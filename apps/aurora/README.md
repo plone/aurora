@@ -12,3 +12,5 @@ From the root of the repository:
 make install
 make start
 ```
+
+To run it with Nick instead of Plone, and test their integration, follow the [Nick backend guide](https://plone-aurora.readthedocs.io/how-to-guides/use-nick-backend.html).
