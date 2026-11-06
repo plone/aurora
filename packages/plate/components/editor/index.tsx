@@ -128,6 +128,7 @@ export {
   useRendererSlot,
   type RenderSlot,
 } from './renderer-slots';
+export { getClosestPloneBlockEntry } from './plugins/plone-block-adapter';
 
 export function PlateRenderer(
   props: Omit<
