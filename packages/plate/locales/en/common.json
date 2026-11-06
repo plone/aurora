@@ -96,7 +96,8 @@
       "anchorHint": "Links to #{{anchor}} open this panel and scroll to it.",
       "anchorTaken": "Another panel already uses this anchor. Choose another one.",
       "panelActions": "Panel actions",
-      "innerImageNote": "Inside an accordion, images always use the panel's full width, so size and alignment aren't offered."
+      "innerImageNote": "Inside an accordion, images always use the panel's full width, so size and alignment aren't offered.",
+      "blockPosition": "Block {{position}} of {{total}} in “{{title}}”"
     },
     "undo": "Undo",
     "undone": "Undone"
