@@ -14,7 +14,13 @@ import { BaseBasicBlocksKit } from '../basic-blocks-base-kit';
 import { NotifyPlugin, type PlateNotification } from '../notify';
 import { handleAccordionKeyDown } from './accordion-editor-plugin';
 import { AccordionKit } from './accordion-kit';
-import { duplicatePanel, movePanel, removePanel } from './editor-transforms';
+import {
+  duplicatePanel,
+  getSettingsTarget,
+  movePanel,
+  removePanel,
+  setAllPanelsOpen,
+} from './editor-transforms';
 
 vi.mock('sonner', () => ({
   toast: Object.assign(
@@ -184,7 +190,11 @@ describe('deleting panels', () => {
 
     expect(removePanel(editor, [0, 1])).toBe(true);
     expect(titles(editor)).toEqual(['A', 'C']);
-    // The caret goes to the panel before.
+    // The accordion is selected, with the caret in the panel before.
+    expect(getSettingsTarget(editor)).toEqual({
+      type: 'accordion',
+      id: 'acc',
+    });
     expect(editor.selection?.anchor).toEqual(editor.api.end([0, 0, 0]));
 
     expect(toast).toHaveBeenCalledWith('Panel “B” deleted', {
@@ -271,6 +281,21 @@ describe('deleting panels', () => {
       editor.tf.insertText('x', { at: editor.api.end([0, 0, 0]) });
     });
     expect(close).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe('expand and collapse all', () => {
+  it('announces that every panel opened or closed', async () => {
+    const editor = createEditor([accordion(panel('a', 'A'), panel('b', 'B'))]);
+
+    setAllPanelsOpen(editor, [0], false);
+    await waitFor(() =>
+      expect(announcer()).toHaveTextContent('All panels collapsed'),
+    );
+    setAllPanelsOpen(editor, [0], true);
+    await waitFor(() =>
+      expect(announcer()).toHaveTextContent('All panels expanded'),
+    );
   });
 });
 
