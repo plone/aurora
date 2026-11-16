@@ -166,7 +166,9 @@
       "fullHint": "Una griglia ha al massimo {{max}} colonne.",
       "column": "Colonna",
       "columnsMerged": "Il contenuto delle colonne da {{from}} a {{last}} è stato spostato nella colonna {{to}}",
-      "innerImageNote": "In una griglia, un'immagine usa la larghezza della sua colonna, quindi dimensione e allineamento non sono disponibili."
+      "innerImageNote": "In una griglia, un'immagine usa la larghezza della sua colonna, quindi dimensione e allineamento non sono disponibili.",
+      "dragColumn": "Trascina per riordinare la colonna {{position}}",
+      "dragHint": "Oppure premi Alt+Maiusc+Sinistra o Destra nella colonna."
     }
   }
 }
