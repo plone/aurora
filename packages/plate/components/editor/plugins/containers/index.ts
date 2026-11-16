@@ -22,3 +22,14 @@ export {
   isTextLikeBlock,
   normalizeInnerBlocks,
 } from './normalize-inner-blocks';
+export {
+  duplicateInnerBlock,
+  getBlockLabel,
+  getInnerBlockEntry,
+  getInnerBlockLabel,
+  getBlocksParentOfBlock,
+  isInnerBlockPath,
+  moveInnerBlock,
+  removeInnerBlock,
+  withNewIds,
+} from './inner-block-actions';

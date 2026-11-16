@@ -48,7 +48,7 @@ import {
   NO_POINTER,
   type AccordionPointer,
 } from './accordion-inner-block';
-import { AccordionSettingsTrigger } from './accordion-settings';
+import { BlockSettingsTrigger, useSettingsTarget } from './block-settings';
 import { useTranslation } from '../editor/plugins/i18n';
 import { BlockInnerContainer } from './block-inner-container';
 import { usePanelCollapse } from './use-panel-collapse';
@@ -83,7 +83,7 @@ const useSelectionInside = (path: Path) => {
  * click on its label, so its settings show.
  */
 const useAccordionChosen = (accordion: TAccordionElement) => {
-  const target = usePluginOption(AccordionEditorPlugin, 'settingsTarget');
+  const target = useSettingsTarget();
   const id = (target as { id?: string } | null)?.id;
   if (!target || !id) return false;
   if (target.type === 'accordion') return id === accordion.id;
@@ -313,7 +313,7 @@ export function AccordionElement(props: PlateElementProps<TAccordionElement>) {
                 flex min-h-8 items-center justify-between gap-2 justify-self-stretch select-none
               `}
             >
-              <AccordionSettingsTrigger
+              <BlockSettingsTrigger
                 target={{ type: 'accordion', id: element.id }}
                 label={t('plate.accordion.accordionSettings', {
                   defaultValue: 'Accordion settings',
@@ -323,7 +323,7 @@ export function AccordionElement(props: PlateElementProps<TAccordionElement>) {
                 className="h-7 rounded-full px-3 text-xs font-normal text-muted-foreground"
               >
                 {t('plate.accordion.label', { defaultValue: 'Accordion' })}
-              </AccordionSettingsTrigger>
+              </BlockSettingsTrigger>
               {showControls && (
                 <div className="flex gap-1.5">
                   <Button
@@ -500,7 +500,7 @@ function PanelActions({
           <Icon aria-hidden="true" className="size-[18px]" />
         </Button>
       ))}
-      <AccordionSettingsTrigger
+      <BlockSettingsTrigger
         target={{ type: 'accordion_panel', id: panelId }}
         label={t('plate.accordion.panelSettings', {
           defaultValue: 'Panel settings',
@@ -511,7 +511,7 @@ function PanelActions({
         `}
       >
         <SlidersHorizontalIcon aria-hidden="true" className="size-[18px]" />
-      </AccordionSettingsTrigger>
+      </BlockSettingsTrigger>
     </span>
   );
 }
