@@ -614,43 +614,6 @@
 }
 
 /*
- * Columns. Each column's width is set inline on its wrapper, the
- * `block-column_group__column` part. Columns are spaced apart by their
- * inline padding.
- */
-
-:where(.block-column_group__row) {
-  display: flex;
-  width: 100%;
-  height: 100%;
-  border-radius: 0.25rem;
-}
-
-:where(.block-column_group__column) {
-  position: relative;
-}
-
-:where(.slate-column) {
-  height: 100%;
-  padding-inline: calc(var(--spacing, 0.25rem) * 2);
-}
-
-:where(.block-column_group__column:first-child > .slate-column) {
-  padding-inline-start: 0;
-}
-
-:where(.block-column_group__column:last-child > .slate-column) {
-  padding-inline-end: 0;
-}
-
-:where(.block-column__content) {
-  position: relative;
-  height: 100%;
-  padding: calc(var(--spacing, 0.25rem) * 1.5);
-  border: 1px solid transparent;
-}
-
-/*
  * Accordion. Each panel title is a heading holding a button that opens and
  * closes the panel; the open state is in the panel's `data-open`.
  */
