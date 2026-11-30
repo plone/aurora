@@ -7,12 +7,13 @@ This file applies only to `packages/theming` and its subdirectories.
 - `@plone/theming` provides the **CSS foundations for Plone Aurora theming**.
 - It defines the core design tokens and primitives that other packages and themes build on:
   - The token contract (`styles/tokens.css`): plain CSS, no Tailwind, with neutral literal defaults for the tokens the framework packages read. A token is there only if a framework package reads it without a fallback or a theme must set it. It has zero specificity (`:where(:root)`) in the `theme` layer. Defaults are plain values, never `var()` of another token. Themes set values on `.app-slot, .content-area`. Names avoid Tailwind's default theme names. The generic tokens in `tailwind.css` stay until the Tailwind side imports `tokens.css`
+  - Entry files the styles loader picks up (`styles/publicui.css`, `styles/cmsui.css`): both import `tokens.css`; the Public UI one adds a minimal base (page colours, system font) in `base` with zero specificity, which Tailwind's preflight overrides when present. No reset by default; `styles/reset.css` is an opt-in reset in `base` for themes without Tailwind
   - Tailwind integration layer (`styles/tailwind.css`): the Tailwind setup, its preflight reset, and the generic tokens, in the `theme` cascade layer
   - Shared utility classes (`styles/utilities.css`): the `icon-*` sizes the `@plone/icons` `Icon` component uses
   - CSS custom properties for colors (`styles/colors.css`) and core theme variables (`styles/theme.css`), used by the Storybooks of `@plone/tooling` and `@plone/layout` only
   - Simple/base styles (`styles/simple/`)
 - It is consumed by `@plone/agave` (the example theme) and can be consumed by any custom theme. A theme imports `styles/tailwind.css` first, then sets the token values.
-- It doesn't style elements: there's no typography here. Without a theme, the site looks like unstyled HTML with the correct layout.
+- It doesn't style elements beyond the minimal base: there's no typography here. Without a theme, the site looks like plain HTML in a system font, with the correct layout and the contract's colours.
 - The generic color tokens follow shadcn: `--accent` is a subtle hover fill. A theme's brand color goes in `--brand`, which Tailwind exposes as the `brand` color (`text-brand`, `bg-brand`).
 - The Quanta palette and the `@source` entries for `@plone/quanta` and `@plone/icons` stay here because the Public UI still renders Quanta components: the toolbar, and `Link`, `Container` and `Input` in a few visitor-facing views. Their utility classes (`text-quanta-sapphire`…) come from this palette.
 
