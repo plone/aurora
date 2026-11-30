@@ -97,6 +97,7 @@ pnpm check:thin-app
 - Keep changes **package-local** unless there is a clear cross-cutting reason.
 - When adding a new package dependency, check whether it already exists in a sibling package or the workspace root before adding it.
 - Declare every import in the `package.json` of its package: the `import/no-extraneous-dependencies` lint rule enforces it. An undeclared import often resolves in the monorepo anyway, but fails in an app that installs the package from npm.
+- The root `catalog.json` is the pnpm catalog of the workspace, and `@plone/aurora` publishes it to projects, with the versions of the `@plone/*` packages. A version there is the one that projects get: change it with care.
 - A package whose components use Tailwind classes declares `tailwindcss` in its `dependencies`, or as an optional peer dependency if it also ships compiled CSS. `@plone/registry` then adds it to the Tailwind sources. Never write `@source` paths into `node_modules`: they only work in the workspace. `pnpm check:thin-app` fails on classes that a build outside the workspace misses.
 - Do not commit secrets, credentials, or environment-specific values.
 

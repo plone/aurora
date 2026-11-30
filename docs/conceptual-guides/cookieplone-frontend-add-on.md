@@ -40,13 +40,17 @@ The generated project contains the following files and folders:
 : The root {file}`package.json` is the app's.
   Its scripts run React Router: `pnpm start` runs `react-router dev`, and `pnpm build` runs `react-router build`.
   Its dependencies are `@plone/aurora`, React, React Router, and your add-on, linked from the workspace.
-  To upgrade Plone Aurora, change the version of `@plone/aurora`.
+  It takes the versions of `@plone/aurora` and of the packages that it shares with Plone Aurora from the catalog, with `catalog:`.
 
 {file}`pnpm-workspace.yaml`
 : This file configures the pnpm workspace.
   It picks up packages in {file}`packages/*` and nested external packages in {file}`packages/**/packages/*`.
-  Its `catalog` holds the versions that the app and your add-on share, such as React, React Router, and TypeScript.
-  Keep `react-router` and `@react-router/dev` at the version that `@plone/aurora` uses.
+  Its `configDependencies` has the version of `@plone/aurora`, the only place where you set it.
+  pnpm installs it before the rest, and {file}`.pnpmfile.cjs` loads its catalog: the versions that go with this release of Plone Aurora, such as those of the `@plone/*` packages, React, React Router, TypeScript, Vite, and the lint and test tools.
+  To add a version, or to change one of the catalog, add it to the `catalog` of {file}`pnpm-workspace.yaml`, which wins over the one of Plone Aurora.
+
+{file}`.pnpmfile.cjs`
+: This file loads the catalog of `@plone/aurora`.
 
 {file}`app`, {file}`react-router.config.ts`, {file}`vite.config.ts`, and {file}`server.js`
 : These files make the root folder a React Router app.
@@ -161,11 +165,11 @@ The project includes the following tooling configurations:
 
 ## Update Plone Aurora
 
-After a Plone Aurora release, change the version of `@plone/aurora` in the root {file}`package.json`.
-If the release notes say so, also change the versions of the `catalog` in {file}`pnpm-workspace.yaml`.
-Then run:
+After a Plone Aurora release, change the version of `@plone/aurora` in the `configDependencies` of {file}`pnpm-workspace.yaml`.
+It brings the catalog of that release, so the app and your add-ons get the versions of the `@plone/*` packages, React, React Router and the tools that go with it.
 
 ```shell
+pnpm add --config @plone/aurora@1.0.0-alpha.29
 make install
 ```
 

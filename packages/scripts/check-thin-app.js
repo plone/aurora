@@ -149,6 +149,55 @@ if (projectArg && fs.existsSync(workspacePath)) {
   fs.writeFileSync(workspacePath, workspace);
 }
 
+// A project loads the catalog of Plone Aurora from `@plone/aurora` as a pnpm
+// config dependency, which must come from npm. Load it from the tarball
+// instead, which may not be on npm yet.
+if (projectArg && tarballs['@plone/aurora']) {
+  const pnpmfilePath = path.join(projectDir, '.pnpmfile.cjs');
+  const configPath = './node_modules/.pnpm-config/@plone/aurora/';
+  if (
+    fs.existsSync(pnpmfilePath) &&
+    fs.readFileSync(pnpmfilePath, 'utf-8').includes(configPath)
+  ) {
+    const auroraDir = path.join(workDir, 'aurora-config');
+    fs.mkdirSync(auroraDir, { recursive: true });
+    run(
+      'tar',
+      [
+        '-xzf',
+        tarballs['@plone/aurora'].replace(/^file:/, ''),
+        '--strip-components=1',
+        '-C',
+        auroraDir,
+      ],
+      workDir,
+    );
+    fs.writeFileSync(
+      pnpmfilePath,
+      fs
+        .readFileSync(pnpmfilePath, 'utf-8')
+        .replaceAll(configPath, `${auroraDir}/`),
+    );
+    // Drop `@plone/aurora` from `configDependencies`, and the key if it's
+    // left empty.
+    const lines = fs.readFileSync(workspacePath, 'utf-8').split('\n');
+    const at = lines.indexOf('configDependencies:');
+    if (at !== -1) {
+      let end = at + 1;
+      while (end < lines.length && /^\s+\S/.test(lines[end])) end++;
+      const entries = lines
+        .slice(at + 1, end)
+        .filter((line) => !/^\s+'?@plone\/aurora'?:/.test(line));
+      lines.splice(
+        at,
+        end - at,
+        ...(entries.length ? ['configDependencies:', ...entries] : []),
+      );
+      fs.writeFileSync(workspacePath, lines.join('\n'));
+    }
+  }
+}
+
 // 4. Install, check the types, and build, as a project would. Build the app
 // in the workspace too, to compare their CSS.
 if (withTestAddon) process.env.PLONE_TEST_ADDON = '1';

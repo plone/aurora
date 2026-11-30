@@ -157,6 +157,9 @@ The packages are released in dependency order, so each package is released after
 4.  Add-on packages: `@plone/plate`, `@plone/blocks`, `@plone/layout`, `@plone/theming`, `@plone/agave`, `@plone/cmsui`, `@plone/publicui`, `@plone/contents`, and `@plone/controlpanels`
 5.  The framework: `@plone/aurora`
 
+`@plone/aurora` also publishes the pnpm catalog that projects load from it: the versions of {file}`catalog.json`, and the current versions of the `@plone/*` packages.
+Release it after the other packages, so its catalog has their new versions.
+
 This order is defined in `RELEASE_GROUPS` in {file}`packages/scripts/preleaser.js`.
 If you add a new releasable package, add it to the right group in that list.
 

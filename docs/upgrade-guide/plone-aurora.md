@@ -273,7 +273,12 @@ To upgrade by hand, make the following changes in your frontend folder.
 
     - Remove the `core` entry from {file}`mrs.developer.json`.
       If it was the only entry, remove the file, and `mrs-developer` from the `devDependencies`.
-    - Remove {file}`.pnpmfile.cjs`, which loaded the pnpm catalog from {file}`core/catalog.json`.
+    - Replace {file}`.pnpmfile.cjs`, which loaded the pnpm catalog from {file}`core/catalog.json`, with one that loads the catalog of `@plone/aurora`.
+
+      ```js
+      module.exports = require('./node_modules/.pnpm-config/@plone/aurora/pnpmfile.cjs');
+      ```
+
     - Remove the {file}`core` folder.
     - In the {file}`Makefile`, remove the `missdev` call for the core, the `build-deps` target, and the `core/packages/*/dist` targets.
       `make install` only runs `pnpm install`.
@@ -282,24 +287,23 @@ To upgrade by hand, make the following changes in your frontend folder.
     {ref}`upgrade-guide-aurora-framework-package` shows their contents.
     Copy a {file}`public` folder with the favicon, and add {file}`.react-router`, {file}`.plone` and {file}`/public/locales/` to {file}`.gitignore`.
 
-3.  In {file}`pnpm-workspace.yaml`, remove the {file}`core` entries from `packages` and the `publicHoistPattern` list, and add a `catalog` with the versions your app and add-ons share.
+3.  In {file}`pnpm-workspace.yaml`, remove the {file}`core` entries from `packages` and the `publicHoistPattern` list.
     Keep the `overrides` of React, React DOM and Jotai.
+    Then add `@plone/aurora` as a config dependency.
+
+    ```shell
+    pnpm add --config @plone/aurora@1.0.0-alpha.29
+    ```
+
+    It adds `configDependencies` to {file}`pnpm-workspace.yaml`.
 
     ```yaml
     packages:
       - 'packages/*'
       - 'packages/**/packages/*'
 
-    catalog:
-      react: ^19.2.7
-      react-dom: ^19.2.7
-      react-router: 8.5.0
-      '@react-router/dev': 8.5.0
-      '@plone/registry': ^4.0.0-alpha.9
-      '@plone/types': ^3.0.0-alpha.11
-      typescript: ^5.9.2
-      vite: ^8.0.8
-      vitest: ^4.1.0
+    configDependencies:
+      '@plone/aurora': 1.0.0-alpha.29
 
     overrides:
       react: ^19.2.7
@@ -307,7 +311,9 @@ To upgrade by hand, make the following changes in your frontend folder.
       jotai: ^2.12.5
     ```
 
-    Keep `react-router` and `@react-router/dev` at the version that `@plone/aurora` uses.
+    pnpm installs config dependencies before the others, and {file}`.pnpmfile.cjs` loads the catalog of `@plone/aurora` from it: the versions that go with that release, such as those of the `@plone/*` packages, React, React Router, TypeScript, Vite, and the lint and test tools.
+    The catalog of Plone Aurora replaces {file}`core/catalog.json`.
+    A version in the `catalog` of {file}`pnpm-workspace.yaml` wins over it.
 
 4.  In the root {file}`package.json`, make the app private, with `"type": "module"`, and change the scripts and the dependencies.
 
@@ -329,7 +335,7 @@ To upgrade by hand, make the following changes in your frontend folder.
        "dependencies": {
     -    "@plone/registry": "workspace:*",
     -    "@plone/aurora": "workspace:*",
-    +    "@plone/aurora": "^1.0.0-alpha.28",
+    +    "@plone/aurora": "catalog:",
     +    "react": "catalog:",
     +    "react-dom": "catalog:",
     +    "react-router": "catalog:",

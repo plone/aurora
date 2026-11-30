@@ -1,0 +1,1 @@
+Projects get their versions from the catalog of `@plone/aurora`, a pnpm config dependency, instead of a `catalog` of their own. @sneridagh

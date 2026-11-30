@@ -13,6 +13,7 @@ This file applies only to `packages/aurora` and its subdirectories.
   - `@plone/aurora/routes`: `auroraRoutes()`, the framework's own routes (`ok`, `@reset-fetcher`), and `getAddonRoutesConfig()`, for the app's `routes.ts`.
   - `@plone/aurora/app/*`: the runtime of an app, as source: the root route (`app/root`, client-safe, and `app/root.server`, its middleware and loader), the entries (`app/entry.client`, `app/entry.server`), the middleware (`app/middleware.server`) and the i18n setup (`app/i18next.server`). The app's own files re-export them.
   - `@plone/aurora/server` and the `plone-aurora-serve` bin: the production Express server.
+  - `pnpmfile.cjs` and `dist/catalog.json`: the pnpm catalog of the release, for the projects that add `@plone/aurora` to their `configDependencies`. `build-catalog.mjs` writes it from the root `catalog.json` and the current versions of the `@plone/*` packages, on `pnpm build` and `pnpm pack`.
 
 ## Package Model
 
@@ -33,6 +34,7 @@ This file applies only to `packages/aurora` and its subdirectories.
 - Keep server-only code out of `src/app/root.tsx` and the other client modules: React Router only strips `loader` and `middleware` from the app's route file, so the server parts live in `*.server.ts` modules that the app re-exports.
 - Don't use Tailwind classes in `src/app/`: Tailwind scans the app's folder and the add-ons that depend on `tailwindcss`, not this package, so the classes would be missing from the CSS. The error page uses inline styles.
 - The runtime runs inside the app: use the working directory for the app's files (as `i18next.server.ts` does for `public/locales` in development), not paths relative to this package.
+- `pnpmfile.cjs` runs inside pnpm, as a config dependency, before anything is installed: it can't import anything but Node.js modules and `dist/catalog.json`. A project's own `catalog` entries win over the ones it adds.
 - Keep `optimizeDeps.include` in `src/vite.ts` in sync with the packages: `pnpm check:vite-optimize-deps` audits it.
 
 ## Validation
