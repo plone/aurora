@@ -1,4 +1,10 @@
 @import 'tailwindcss';
+/*
+ * The token contract: its names and defaults. The app's styles loader
+ * already loads it through this package's entry files, so this import only
+ * matters where `tailwind.css` is used on its own, such as the Storybooks.
+ */
+@import './tokens.css';
 
 @source '../node_modules/@plone/quanta/dist';
 @source '../node_modules/@plone/icons/dist';
@@ -9,38 +15,13 @@
 @custom-variant dark (&:is(.dark *));
 
 /*
- * The generic tokens, in the `theme` layer, so a theme overrides them from
- * any layer. `--accent` is a subtle hover fill, as in shadcn; `--brand` is
- * the site's brand colour, which themes set.
+ * This file only maps the token contract (`tokens.css`) to Tailwind: it
+ * declares no token values. The dark values below wait for the colour mode
+ * work; they have zero specificity, so they never beat the contract, and
+ * nothing sets `.dark` yet.
  */
 @layer theme {
-  :root {
-    --background: hsl(0 0% 100%);
-    --foreground: hsl(222.2 84% 4.9%);
-    --card: hsl(0 0% 100%);
-    --card-foreground: hsl(222.2 84% 4.9%);
-    --popover: hsl(0 0% 100%);
-    --popover-foreground: hsl(222.2 84% 4.9%);
-    --primary: hsl(222.2 47.4% 11.2%);
-    --primary-foreground: hsl(210 40% 98%);
-    --secondary: hsl(210 40% 96.1%);
-    --secondary-foreground: hsl(222.2 47.4% 11.2%);
-    --muted: hsl(210 40% 96.1%);
-    --muted-foreground: hsl(215.4 16.3% 46.9%);
-    --muted-background: hsl(0, 0%, 90%);
-    --accent: hsl(210 40% 96.1%);
-    --accent-foreground: hsl(222.2 47.4% 11.2%);
-    --destructive: hsl(0 84.2% 60.2%);
-    --destructive-foreground: hsl(210 40% 98%);
-    --border: hsl(214.3 31.8% 91.4%);
-    --input: hsl(214.3 31.8% 91.4%);
-    --ring: hsl(222.2 84% 4.9%);
-    --brand: var(--primary);
-    /* Removed custom radius from shadcn */
-    /* --radius: 0.6rem; */
-  }
-
-  .dark {
+  :where(.dark) {
     --background: hsl(222.2 84% 4.9%);
     --foreground: hsl(210 40% 98%);
     --card: hsl(222.2 84% 4.9%);
@@ -65,12 +46,6 @@
 }
 
 @theme {
-  --layout-container-width: 1440px;
-  --default-container-width: 940px;
-  --narrow-container-width: 620px;
-
-  --plone-toolbar-width: 80px;
-
   --color-quanta-air: #fff;
   --color-quanta-space: #000;
   --color-quanta-denim: #021322;
@@ -132,7 +107,6 @@
   --color-secondary-foreground: var(--secondary-foreground);
   --color-muted: var(--muted);
   --color-muted-foreground: var(--muted-foreground);
-  --color-muted-background: var(--muted-background);
   --color-accent: var(--accent);
   --color-accent-foreground: var(--accent-foreground);
   --color-destructive: var(--destructive);
