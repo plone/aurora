@@ -3,10 +3,13 @@
  * Public UI and the CMSUI editor, inside the `plone-content` cascade layer, so
  * the content looks the same in both. Don't wrap these rules in a `@layer`.
  *
- * The tokens are declared on `.app-slot`, which wraps the header, the content
- * and the footer in the Public UI, and on `.content-area`, which wraps the
- * content in both interfaces. `.app-slot` doesn't exist in the CMSUI, so the
- * tokens never reach the editor's own interface.
+ * The token values are set on `:where(.app-slot, .content-area)`, with zero
+ * specificity: `.app-slot` wraps the header, the content and the footer in the
+ * Public UI, and `.content-area` wraps the content in both interfaces.
+ * `.app-slot` doesn't exist in the CMSUI, so the tokens never reach the
+ * editor's own interface. The definitions and defaults of the contract tokens
+ * (and the derived --border, --input, --muted, --muted-foreground) are
+ * @plone/theming's; Agave only sets values.
  *
  * TOKEN LAYERS
  *   A. CORE · REQUIRED   every skin sets these
@@ -33,14 +36,14 @@
  * @plone/theming recomputes --border, --input, --muted and
  * --muted-foreground, so muted text, lines and fills follow automatically.
  * The roles (--primary, --secondary, --accent, --ring) are set once on
- * .app-slot and .content-area and are never re-declared in a region.
+ * `:where(.app-slot, .content-area)` and are never re-declared in a region.
  *
  * SETTINGS on <html>
  *   data-mode="dark"   or the `dark` class: the Public UI's dark colours.
  *                      Nothing sets it yet, so the page is light whatever
  *                      the OS prefers; the editor stays light in any mode
  *   data-skin="<name>" selects a skin other than Default, such as the Nieve
- *                      example in section D, which is commented out
+ *                      example in section D
  *
  * `@plone/layout` lays the blocks out as a stack: each block full width and
  * flush at the top, its content at most `--block-width` wide, then the gap
@@ -73,8 +76,7 @@
 /* ┌────────────────────────────────────────────────────────────────────┐
    │ A. CORE · REQUIRED TOKENS — neutral defaults                        │
    └────────────────────────────────────────────────────────────────────┘ */
-.app-slot,
-.content-area {
+:where(.app-slot, .content-area) {
   /* colour pairs · light-dark() picks the value for the colour mode */
   --background: light-dark(
     #ffffff,
@@ -112,12 +114,10 @@
    │    The lines, --muted and the muted text are @plone/theming's,      │
    │    recomputed on every surface; the roles are set here, once.       │
    └────────────────────────────────────────────────────────────────────┘ */
-.app-slot,
-.content-area {
+:where(.app-slot, .content-area) {
   --type-scale: 1.25; /* ratio between heading levels */
   --heading-tracking: -0.02em;
   --font-meta: var(--font-body); /* dates, small labels */
-  --label-transform: none;
   --space: 1rem; /* all spacing derives from it */
   /* spacing scale: use these steps, nothing in between */
   --space-3xs: calc(var(--space) * 0.25); /*  4px */
@@ -160,9 +160,6 @@
   --underline-thickness: 1.5px;
   --underline-offset: 3px;
   --ease: cubic-bezier(0.2, 0.6, 0.2, 1);
-  --page-background: var(
-    --background
-  ); /* stays the page's, in re-scoped regions */
   --radius-lg: calc(var(--radius) * 1.6); /* cards, images, quotes */
   --radius-control: calc(
     var(--radius) * 100
@@ -177,51 +174,51 @@
   --ring: var(--brand);
 }
 /* the re-scoped regions of the page */
-#header {
+:where(#header) {
   --background: var(--header-background);
   --foreground: var(--header-foreground);
 }
-#footer {
+:where(#footer) {
   --background: var(--footer-background);
   --foreground: var(--footer-foreground);
 }
 
 /* @plone/layout tokens: the room on both sides of the page, and between
    the content and the header and footer */
-.app-slot,
-.content-area {
+:where(.app-slot, .content-area) {
   --gutter: var(--space-xl);
   --content-spacing: var(--space-4xl);
 }
 /* a narrow region keeps a narrower gutter */
 @container header (max-width: 640px) {
-  #header .section {
+  :where(#header .section) {
     --gutter: var(--space-s);
   }
 }
 @container footer (max-width: 640px) {
-  #footer .section {
+  :where(#footer .section) {
     --gutter: var(--space-s);
   }
 }
 @container content (max-width: 640px) {
-  .content-area > * {
+  :where(.content-area > *) {
     --gutter: var(--space-s);
   }
 }
 /* @plone/layout drops the gutter of full width blocks; skins that keep it
    (--full-width-gutter: keep) give them the gutter of their container */
 @container style(--full-width-gutter: keep) {
-  .content-area
-    .slate-editor
-    > :is(.slate-blockWidth-full, [data-style-block-width='full']) {
+  :where(
+    .content-area
+      .slate-editor
+      > :is(.slate-blockWidth-full, [data-style-block-width='full'])
+  ) {
     --gutter: inherit;
   }
 }
 
 /* @plone/theming tokens that follow the core tokens */
-.app-slot,
-.content-area {
+:where(.app-slot, .content-area) {
   --card: var(--background);
   --card-foreground: var(--foreground);
   --popover: var(--background);
@@ -237,8 +234,7 @@
    │    Tokens that re-scope a block's colours are declared here; the    │
    │    rest are read as var(--token, <core fallback>) in block rules.   │
    └────────────────────────────────────────────────────────────────────┘ */
-.app-slot,
-.content-area {
+:where(.app-slot, .content-area) {
   /* The surfaces of coloured blocks, resolved here so a block can re-scope
      --background to them */
   --card-background: var(--muted); /* teasers */
@@ -256,10 +252,10 @@
 
 /* Coloured blocks (data-surface="card", "callout"): muted text, lines and
    --muted follow their surface; the roles stay the page's */
-.block-teaser__content {
+:where(.block-teaser__content) {
   --background: var(--card-background);
 }
-.slate-callout > .block-inner-container {
+:where(.slate-callout > .block-inner-container) {
   --background: var(--callout-background);
   --foreground: var(--callout-foreground);
   --block-callout-background: var(--callout-background);
@@ -275,11 +271,10 @@
    .content-area declares it too: production builds lower light-dark() into
    variables that only exist where color-scheme is declared, so without it
    every colour token is invalid in the editor. */
-.app-slot,
-.content-area {
+:where(.app-slot, .content-area) {
   color-scheme: light;
 }
-:is([data-mode='dark'], .dark) :is(.app-slot, .content-area) {
+:where([data-mode='dark'], .dark) :where(.app-slot, .content-area) {
   color-scheme: dark;
 }
 
@@ -291,8 +286,7 @@
    └────────────────────────────────────────────────────────────────────┘ */
 
 /* ─── DEFAULT · glassy, blue agave blooms, left aligned ─────────── */
-.app-slot,
-.content-area {
+:where(.app-slot, .content-area) {
   --font-body: 'Funnel', system-ui, -apple-system, 'Segoe UI', sans-serif;
   --font-size: 17.5px;
   --heading-weight: 700;
@@ -371,10 +365,9 @@
 }
 
 /* ─── NIEVE · monochrome, square, editorial ────────────────────────── */
-/* An example of another skin, switched off: uncomment it and set
-   data-skin="nieve" on <html> to apply it. */
-
-[data-skin='nieve'] :is(.app-slot, .content-area) {
+/* An example of another skin. It is live CSS: it applies, over Default, when
+   data-skin="nieve" is set on <html>. */
+:where([data-skin='nieve'] :is(.app-slot, .content-area)) {
   --font-body: 'Funnel', system-ui, -apple-system, 'Segoe UI', sans-serif;
   --font-size: 17px;
   --heading-weight: 600;
@@ -390,7 +383,6 @@
   --type-scale: 1.3;
   --heading-tracking: -0.035em;
   --font-meta: ui-monospace, 'SF Mono', Menlo, monospace;
-  --label-transform: uppercase;
   --section-rule: var(--border-width) solid var(--foreground);
   --callout-rule: var(--ring-width) solid var(--brand);
   --callout-background: light-dark(
@@ -513,7 +505,7 @@
 }
 
 /* ── Spacing and layout values ── */
-.content-area {
+:where(.content-area) {
   --block-spacing: calc(var(--font-size) * 1.3);
   /* the room above a heading: 1.5 times its own size */
   --block-h1-spacing-before: calc(var(--font-size-3xl) * 1.5);

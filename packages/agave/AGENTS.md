@@ -12,8 +12,8 @@ This file applies only to `packages/agave` and its subdirectories.
 ## Package Model
 
 - CSS lives under `styles/`.
-  - `content.css` holds the tokens, the skins, the colour modes, the headings and the block styles. The app loads it in both the Public UI and the CMSUI editor (in the `plone-content` layer), so the content looks the same in both. Tokens are declared on `.app-slot` (the Public UI page root) and `.content-area`.
-  - Only the Default skin is active. The Nieve skin stays in `content.css`, commented out, as an example: another skin overrides Default from `data-skin` on `<html>`.
+  - `content.css` holds the tokens, the skins, the colour modes, the headings and the block styles. The app loads it in both the Public UI and the CMSUI editor (in the `plone-content` layer), so the content looks the same in both. Token values are set on `:where(.app-slot, .content-area)` (zero specificity; `.app-slot` is the Public UI page root). The definitions and defaults of the contract tokens, and the derived `--border`, `--input`, `--muted` and `--muted-foreground`, are `@plone/theming`'s; Agave only sets values.
+  - The Default skin applies everywhere. The Nieve skin is live CSS in `content.css`, an example of another skin: it overrides Default when `data-skin="nieve"` is set on `<html>`.
   - The page is light, whatever the OS prefers. The colour tokens carry their dark values with `light-dark()`, and `data-mode="dark"` (or the `dark` class) on `<html>` switches the Public UI to them. Nothing sets it yet; keep it that way unless a mode switch is planned. The editor's content stays light in any mode.
   - The header scrolls with the page. `data-sticky="on"` on `<html>` makes it sticky and raises `--sticky-offset` to clear it (`publicui.css`, section G). Nothing sets it yet.
   - `publicui.css` imports `@plone/theming` first, then styles the frame: the header, the footer and the core views (event, search, sitemap), in the `custom` layer. It only reads tokens.

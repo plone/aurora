@@ -1,0 +1,1 @@
+Agave sets token values only, with zero specificity (`:where()` on the token rules), and `@plone/theming` owns the definitions; the unread `--page-background` and `--label-transform` tokens are removed, and the Nieve skin comments no longer say it is switched off. @deodorhunter

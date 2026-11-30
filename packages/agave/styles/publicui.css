@@ -27,7 +27,7 @@
      (on .app-slot) don't reach: in rem, the --space unit. The sticky offset
      is the room above anchors and the event panel; section G makes it clear
      a sticky header. */
-  :root {
+  :where(:root) {
     --header-h: 4.5rem;
     --sticky-offset: 1.5rem;
   }
@@ -574,7 +574,7 @@
      │ G. SITE SETTING — not theme tokens                                │
      └──────────────────────────────────────────────────────────────────┘ */
   /* A sticky header, and the offset that clears it */
-  :root[data-sticky='on'] {
+  :where(:root[data-sticky='on']) {
     --sticky-offset: calc(var(--header-h) + 4rem);
   }
   :root[data-sticky='on'] #header {
