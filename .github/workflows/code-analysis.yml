@@ -80,10 +80,6 @@ jobs:
         with:
           node-version: ${{ env.node-version }}
 
-      # The control panels publish their compiled CSS, which build-deps doesn't build.
-      - name: Build the control panels CSS
-        run: pnpm --filter @plone/controlpanels build:css
-
       - name: Check the packed packages with publint
         run: pnpm check:packages
 
