@@ -37,10 +37,6 @@ jobs:
           python-version: ${{ env.python-version }}
           enable-cache: false
 
-      # The control panels publish their compiled CSS, which build-deps doesn't build.
-      - name: Build the control panels CSS
-        run: pnpm --filter @plone/controlpanels build:css
-
       - name: Generate Cookieplone-based frontend addon
         run: |
           uvx --prerelease allow cookieplone aurora_addon --no-input
