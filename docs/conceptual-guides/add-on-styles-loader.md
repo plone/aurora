@@ -29,7 +29,9 @@ To style block content, create a file {file}`styles/content.css` at the root of 
 The app loads it in both the Public UI and the CMSUI, so you write block styles once.
 
 The content styles of all add-ons are loaded first, inside the `plone-content` cascade layer.
-This layer sits above the reset in `base` and below `utilities` and site customizations in `custom`.
+This layer sits above the reset in `base` and below `plone-layout`, `utilities` and site customizations in `custom`.
+The `plone-layout` layer holds the framework's own page frame: the header, the content area, the footer, and the slots and views of `@plone/layout` and `@plone/publicui`.
+The rules of a theme's {file}`publicui.css` in `custom` beat the page frame by layer, whatever their specificity or load order.
 The full layer order is set by `@plone/theming` in `config.settings.cssLayers`.
 
 A theme that ships its own reset should load it into the `base` layer, for example with `@import 'modern-normalize.css' layer(base);`.
@@ -92,7 +94,7 @@ Within a layer, rules placed directly in it win over its sub-layers, so your ove
 ```
 
 Styles in {file}`styles/publicui.css`, even inside `@layer custom`, only apply to the Public UI.
-Use them for page-level styling, such as the header, the footer, or the layout, and use {file}`styles/content.css` for anything that targets blocks.
+Use them for page-level styling, such as the header, the footer, or the layout, inside `@layer custom` so they win over the `plone-layout` frame, and use {file}`styles/content.css` for anything that targets blocks.
 
 ## Generated loaders
 

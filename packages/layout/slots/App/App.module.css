@@ -1,4 +1,4 @@
-@layer custom {
+@layer plone-layout {
   .app {
     display: grid;
     height: 100dvh;

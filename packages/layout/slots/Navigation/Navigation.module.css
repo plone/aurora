@@ -1,4 +1,4 @@
-@layer custom {
+@layer plone-layout {
   .navigation {
     display: flex;
     flex: 3.5 1 0;

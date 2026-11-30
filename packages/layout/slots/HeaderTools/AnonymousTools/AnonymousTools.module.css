@@ -1,4 +1,4 @@
-@layer custom {
+@layer plone-layout {
   .anonymoustools {
     display: flex;
     flex-direction: row;

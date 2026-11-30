@@ -1,4 +1,4 @@
-@layer custom {
+@layer plone-layout {
   .language-switcher {
     display: flex;
     margin-right: 20px;
@@ -50,7 +50,7 @@
 /* The menu renders inside a portalled react-aria Popover, outside
    .language-switcher — these classes must style their own surface
    (no global .react-aria-Popover rule exists outside the toolbar). */
-@layer custom {
+@layer plone-layout {
   .language-switcher-menu {
     min-width: 10rem;
     max-height: 70vh;

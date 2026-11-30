@@ -5,11 +5,14 @@
 @import '@plone/components/src/styles/basic/Breadcrumbs.css';
 @import '@plone/components/src/styles/basic/Container.css';
 
-@layer custom {
-  @import './header.css';
-  @import './content-area.css';
-  @import './footer.css';
+/* The page frame, in the `plone-layout` layer, below a theme's `custom`
+   rules. `@import` must stay at the top level of the file: nested in a
+   `@layer` block it's invalid, and the browser drops it. */
+@import './header.css' layer(plone-layout);
+@import './content-area.css' layer(plone-layout);
+@import './footer.css' layer(plone-layout);
 
+@layer plone-layout {
   figure img {
     width: 100%;
   }

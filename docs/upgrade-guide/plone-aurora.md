@@ -216,6 +216,32 @@ If your add-on replaces `config.settings.cssLayers` instead of extending it, add
  ];
 ```
 
+#### Add `plone-layout` if you set `config.settings.cssLayers`
+
+```{versionadded} 1.0.0-alpha.28
+The `plone-layout` cascade layer, between `plone-content` and `utilities`.
+```
+
+The default layer order is now `theme`, `base`, `components`, `plone-components`, `plone-content`, `plone-layout`, `utilities`, and `custom`.
+The framework's page frame from `@plone/layout` and `@plone/publicui` moved from `custom` to `plone-layout`.
+If your add-on replaces `config.settings.cssLayers` instead of extending it, add `plone-layout` in the same position.
+
+```diff
+ config.settings.cssLayers = [
+   'theme',
+   'base',
+   'components',
+   'plone-components',
+   'plone-content',
++  'plone-layout',
+   'utilities',
+   'custom',
+ ];
+```
+
+An add-on's rules in `custom` now always win over the page frame.
+A rule that used to lose to a more specific `@plone/layout` rule, and so had no effect, now applies: check your header, footer and navigation.
+
 #### Move block styles to `styles/content.css`
 
 ```{versionadded} 1.0.0-alpha.19

@@ -1,4 +1,4 @@
-@layer custom {
+@layer plone-layout {
   .footer {
     display: flex;
     flex-direction: column;

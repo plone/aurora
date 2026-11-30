@@ -1,4 +1,4 @@
-@layer custom {
+@layer plone-layout {
   .searchwidget {
     display: flex;
     flex-direction: row-reverse;

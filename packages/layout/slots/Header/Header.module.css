@@ -1,4 +1,4 @@
-@layer custom {
+@layer plone-layout {
   .header-wrapper {
     :global(.section-inner-container) {
       align-items: center;

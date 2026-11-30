@@ -625,6 +625,9 @@
     #header .header-logo-nav-tools-wrapper > .section-inner-container {
       grid-template-columns: minmax(0, auto) minmax(min-content, 1fr) auto;
     }
+    #header .header-logo-nav-tools-wrapper .navigation {
+      justify-self: end;
+    }
   }
   @container header (max-width: 640px) {
     /* the search button alone leads to the search page */

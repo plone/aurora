@@ -1,4 +1,4 @@
-@layer custom {
+@layer plone-layout {
   .event-view {
     display: grid;
     width: 100%;
