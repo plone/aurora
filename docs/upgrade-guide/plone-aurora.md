@@ -305,6 +305,9 @@ To upgrade by hand, make the following changes in your frontend folder.
     configDependencies:
       '@plone/aurora': 1.0.0-alpha.29
 
+    minimumReleaseAgeExclude:
+      - '@plone/*'
+
     overrides:
       react: ^19.2.7
       react-dom: ^19.2.7
@@ -314,6 +317,8 @@ To upgrade by hand, make the following changes in your frontend folder.
     pnpm installs config dependencies before the others, and {file}`.pnpmfile.cjs` loads the catalog of `@plone/aurora` from it: the versions that go with that release, such as those of the `@plone/*` packages, React, React Router, TypeScript, Vite, and the lint and test tools.
     The catalog of Plone Aurora replaces {file}`core/catalog.json`.
     A version in the `catalog` of {file}`pnpm-workspace.yaml` wins over it.
+    pnpm waits a day before it installs a new release, unless the package is in `minimumReleaseAgeExclude`.
+    Add `@plone/*` to it, so you can install a Plone Aurora release as soon as it's out.
 
 4.  In the root {file}`package.json`, make the app private, with `"type": "module"`, and change the scripts and the dependencies.
 
@@ -365,9 +370,10 @@ To upgrade by hand, make the following changes in your frontend folder.
     ```
 
 8.  Replace the {file}`Dockerfile`.
-    It no longer needs the `plone/aurora-builder` and `plone/aurora-prod-config` images, or the `AURORA_VERSION` build argument: it builds the app in a `node` image, and runs `node server.js ./build/server/index.js`.
+    It still builds on the `plone/aurora-builder` and `plone/aurora-prod-config` images, but the builder image no longer has a core checkout: it's a thin app with its dependencies installed.
+    The {file}`Dockerfile` copies the app over it, runs `pnpm install --frozen-lockfile` and `pnpm build`, and removes the development dependencies.
     {doc}`../how-to-guides/deploy-an-app` describes it.
-    In a project, take `AURORA_VERSION` from the `@plone/aurora` dependency in {file}`frontend/package.json`, wherever the {file}`Makefile` or the CI configuration used it.
+    In a project, take `AURORA_VERSION` from the `configDependencies` of {file}`frontend/pnpm-workspace.yaml`, instead of {file}`mrs.developer.json`, wherever the {file}`Makefile` or the CI configuration used it.
 
 Then run `pnpm install`, `make lint`, `make typecheck` and `make test`, and start the app with `make start`.
 

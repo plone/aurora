@@ -76,18 +76,29 @@ Set these environment variables where the server runs.
 
 ## Run it in a container
 
-The frontend that Cookieplone generates has a {file}`Dockerfile`.
-It builds the app in a `node` image, removes the development dependencies, and runs the production server on port `3000` as the `node` user.
+The frontend that Cookieplone generates has a {file}`Dockerfile`, built on two Plone Aurora images with the same version as `@plone/aurora`.
+
+`plone/aurora-builder`
+:   A Plone Aurora app with its dependencies installed, and the pnpm store that has them.
+    The {file}`Dockerfile` copies the app over it, installs its dependencies, builds it, and removes the development dependencies.
+    pnpm only downloads the packages that the app adds to those of `@plone/aurora`.
+
+`plone/aurora-prod-config`
+:   The runtime: Node.js.
+    It runs the production server with `node server.js ./build/server/index.js`, on port `3000`, as the `node` user, and checks that the server listens.
+
+Pass the version of `@plone/aurora`, from the `configDependencies` of {file}`pnpm-workspace.yaml`, as the `AURORA_VERSION` build argument.
+`make build-image` and the CI of a Cookieplone project do it for you.
 
 ```shell
-docker build -t my-site-frontend .
+docker build --build-arg AURORA_VERSION=1.0.0-alpha.29 -t my-site-frontend .
 docker run --rm -p 3000:3000 \
   -e PLONE_API_PATH=http://backend:8080/Plone \
   -e COOKIE_SECRET=change-me \
   my-site-frontend
 ```
 
-The image doesn't depend on any Plone Aurora image, so you can change the Node.js version with the `NODE_VERSION` build argument.
+The [`plone/container-aurora`](https://github.com/plone/container-aurora) repository builds these images, and `plone/aurora`, the image of the Plone Aurora app without add-ons.
 
 ## Deploy to a platform
 
