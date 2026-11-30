@@ -4,6 +4,7 @@ import { createContent } from '../../../tooling/playwright/content';
 import { plainElementMargin } from '../../../tooling/playwright/resets';
 import { waitForPlateEditorReady } from '../../../tooling/playwright/plate';
 import type { Page } from '@playwright/test';
+import { PLONE_BLOCK_TYPE } from '@plone/helpers';
 
 // The Public UI built with @plone/test-theme in place of Agave: plain CSS,
 // no Tailwind. The values asserted here are the theme's in
@@ -126,5 +127,103 @@ test("the editor loads the theme's content tokens", async ({ page }) => {
     '--gutter': '2.5rem',
     '--block-spacing': '2rem',
     '--brand': '#b0154f',
+  });
+});
+
+test.describe('surfaces', () => {
+  const SURFACES_ID = 'theme-surfaces';
+  const TARGET_ID = 'theme-target';
+
+  test.beforeEach(async ({ page }) => {
+    await createContent(page, {
+      contentType: 'Document',
+      contentId: TARGET_ID,
+      contentTitle: 'Theme target',
+      transition: 'publish',
+    });
+    await createContent(page, {
+      contentType: 'Document',
+      contentId: SURFACES_ID,
+      contentTitle: 'Theme surfaces',
+      transition: 'publish',
+      bodyModifier: (body) => ({
+        ...body,
+        blocks: {
+          main: {
+            '@type': 'plate',
+            value: [
+              { type: 'title', children: [{ text: 'Theme surfaces' }] },
+              {
+                type: 'callout',
+                variant: 'info',
+                icon: '💡',
+                children: [{ text: 'A callout.' }],
+              },
+              {
+                type: PLONE_BLOCK_TYPE,
+                '@type': 'teaser',
+                title: 'T',
+                description: 'D',
+                href: [{ '@id': `/${TARGET_ID}`, title: 'Theme target' }],
+                children: [{ text: '' }],
+              },
+            ],
+          },
+        },
+      }),
+    });
+  });
+
+  const surfaces: [string, string][] = [
+    ['header', '#header[data-surface="header"]'],
+    ['footer', '#footer[data-surface="footer"]'],
+    ['teaser', '.block-teaser__content[data-surface="card"]'],
+    [
+      'callout',
+      '.slate-callout > .block-inner-container[data-surface="callout"]',
+    ],
+  ];
+
+  test("a theme's --border-mix and --primary reach every surface", async ({
+    page,
+  }) => {
+    await page.goto(`/${SURFACES_ID}`);
+    await page.locator('[data-slate-editor]').first().waitFor();
+
+    for (const [name, selector] of surfaces) {
+      const surface = page.locator(selector).first();
+      await expect(surface, `the ${name} is a surface`).toBeAttached();
+      const values = await surface.evaluate((element) => {
+        // The colour a value resolves to on this surface, through a probe.
+        const resolve = (color: string) => {
+          const probe = document.createElement('span');
+          probe.style.color = color;
+          element.append(probe);
+          const value = getComputedStyle(probe).color;
+          probe.remove();
+          return value;
+        };
+        const mix = (percentage: string) =>
+          resolve(
+            `color-mix(in oklab, var(--foreground) ${percentage}, var(--background))`,
+          );
+        const style = getComputedStyle(element);
+        return {
+          primary: style.getPropertyValue('--primary').trim(),
+          border: style.getPropertyValue('--border').trim(),
+          resolvedBorder: resolve('var(--border)'),
+          themeMix: mix('20%'),
+          defaultMix: mix('12%'),
+        };
+      });
+
+      expect(values.primary, `--primary on the ${name}`).toBe('#2b4c7e');
+      // Recomputed on the surface, with the theme's knob
+      expect(values.border, `--border on the ${name}`).toContain('20%');
+      expect(values.resolvedBorder, `--border on the ${name}`).toBe(
+        values.themeMix,
+      );
+      expect(values.themeMix).not.toBe(values.defaultMix);
+    }
   });
 });

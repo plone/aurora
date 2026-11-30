@@ -257,7 +257,11 @@ export default function Index() {
             {showToolbar && <Toolbar />}
             <div id="main">
               <div className={clsx(styles.app, 'app-slot')}>
-                <header id="header" className="header-slot">
+                <header
+                  id="header"
+                  className="header-slot"
+                  data-surface="header"
+                >
                   <SlotRenderer
                     name="header"
                     content={content}
@@ -267,7 +271,7 @@ export default function Index() {
                 <div className="main-slot">
                   <Outlet />
                 </div>
-                <footer id="footer">
+                <footer id="footer" data-surface="footer">
                   <SlotRenderer
                     name="footer"
                     content={content}

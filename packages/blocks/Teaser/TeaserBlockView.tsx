@@ -36,7 +36,7 @@ const TeaserBlockView = (props: TeaserViewProps) => {
           responsive={true}
         />
       </div>
-      <div className="block-teaser__content">
+      <div className="block-teaser__content" data-surface="card">
         <h2 className="block-teaser__title">{title}</h2>
         <p className="block-teaser__description">{description}</p>
       </div>

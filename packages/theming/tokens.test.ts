@@ -56,13 +56,21 @@ const scannedFiles = [
 const stripComments = (css: string) => css.replace(/\/\*[\s\S]*?\*\//g, '');
 
 const tokensCss = stripComments(readFileSync(tokensPath, 'utf8'));
+// One `@layer theme` with two rules: the plain defaults on `:where(:root)`,
+// then the derived tokens, a formula recomputed on every surface.
 const shape = tokensCss.match(
-  /^\s*@layer\s+theme\s*\{\s*:where\(:root\)\s*\{([^{}]*)\}\s*\}\s*$/,
+  /^\s*@layer\s+theme\s*\{\s*:where\(:root\)\s*\{([^{}]*)\}\s*:where\(([^{}]*)\)\s*\{([^{}]*)\}\s*\}\s*$/,
 );
-const declarations = [
-  ...(shape?.[1] ?? '').matchAll(/(--[\w-]+)\s*:([^;]*);/g),
+const parse = (block: string | undefined) => [
+  ...(block ?? '').matchAll(/(--[\w-]+)\s*:([^;]*);/g),
 ];
-const tokenNames = declarations.map((match) => match[1]);
+const declarations = parse(shape?.[1]);
+const derivedSelectors = (shape?.[2] ?? '')
+  .split(',')
+  .map((selector) => selector.trim());
+const derived = parse(shape?.[3]);
+const derivedNames = derived.map((match) => match[1]);
+const tokenNames = [...declarations.map((match) => match[1]), ...derivedNames];
 
 describe('token contract', () => {
   it('defines every token the framework reads without a fallback', () => {
@@ -99,9 +107,9 @@ describe('token contract', () => {
   it('keeps tokens.css to plain defaults in `@layer theme` and `:where(:root)`', () => {
     expect(
       shape,
-      'tokens.css must be one `@layer theme { :where(:root) { … } }` block',
+      'tokens.css must be one `@layer theme { :where(:root) { … } :where(<surfaces>) { … } }` block',
     ).not.toBeNull();
-    expect(tokenNames.length).toBeGreaterThan(0);
+    expect(declarations.length).toBeGreaterThan(0);
 
     // Every `--x:` in the file is a declaration the parser found.
     const all = [...tokensCss.matchAll(/(--[\w-]+)\s*:/g)].map((m) => m[1]);
@@ -111,6 +119,15 @@ describe('token contract', () => {
       .filter((match) => match[2].includes('var('))
       .map((match) => match[1]);
     expect(withVar, 'defaults must be plain values, not var()').toEqual([]);
+
+    const knobs = declarations
+      .filter((match) => /^--[\w-]+-mix$/.test(match[1]))
+      .map((match) => [match[1], match[2].trim()]);
+    expect(Object.fromEntries(knobs)).toEqual({
+      '--border-mix': '12%',
+      '--muted-mix': '4%',
+      '--muted-foreground-mix': '65%',
+    });
 
     const tailwind =
       /^--(spacing|font-sans|font-serif|font-mono)$|^--(text|font-weight|radius|tracking|leading|color)-/;
@@ -123,5 +140,41 @@ describe('token contract', () => {
       (name, index) => tokenNames.indexOf(name) !== index,
     );
     expect(duplicates).toEqual([]);
+  });
+});
+
+describe('derived tokens', () => {
+  it('are recomputed on the root and on every surface', () => {
+    expect(derivedSelectors).toEqual([
+      ':root',
+      '.app-slot',
+      '.content-area',
+      '[data-surface]',
+    ]);
+  });
+
+  it('are only the lines, the subtle fill and the muted text', () => {
+    expect(derivedNames).toEqual([
+      '--border',
+      '--input',
+      '--muted',
+      '--muted-foreground',
+    ]);
+  });
+
+  it("mix the surface's own colours by their knob", () => {
+    const formula = (knob: string) =>
+      new RegExp(
+        `^color-mix\\(\\s*in oklab,\\s*var\\(--foreground\\) var\\(${knob}\\),\\s*var\\(--background\\)\\s*\\)$`,
+      );
+    const values = Object.fromEntries(
+      derived.map((match) => [match[1], match[2].trim()]),
+    );
+    expect(values['--border']).toMatch(formula('--border-mix'));
+    expect(values['--muted']).toMatch(formula('--muted-mix'));
+    expect(values['--muted-foreground']).toMatch(
+      formula('--muted-foreground-mix'),
+    );
+    expect(values['--input']).toBe('var(--border)');
   });
 });

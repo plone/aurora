@@ -9,6 +9,10 @@
   --brand: #b0154f;
   --background: #fdfaf3;
   --foreground: #1c1b19;
+  /* a role, set once: it reaches the header, the footer, cards and callouts */
+  --primary: #2b4c7e;
+  /* the derived lines mix in more of each surface's text colour */
+  --border-mix: 20%;
   --gutter: 2.5rem;
   --block-spacing: 2rem;
   --default-container-width: 800px;

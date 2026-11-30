@@ -20,14 +20,20 @@
  *                          brand .............. --brand(-foreground)
  *                          focus .............. --ring
  *                          errors ............. --destructive
+ *                        @plone/theming computes the muted text, the lines
+ *                        and --muted (its knobs: --border-mix, --muted-mix,
+ *                        --muted-foreground-mix); Agave sets the roles once.
  *   C. BLOCK TOKENS      owned by blocks; optional, every one falls back to
  *                        core tokens
  * SKINS (section D) only assign values. The rules below them only read tokens
  * and never mention a skin or a mode.
  *
  * Re-scoping: the header, the footer and any coloured block re-set
- * --background / --foreground locally; layer B is recomputed in those scopes,
- * so muted text, lines and fills follow automatically.
+ * --background / --foreground locally. They carry `data-surface`, where
+ * @plone/theming recomputes --border, --input, --muted and
+ * --muted-foreground, so muted text, lines and fills follow automatically.
+ * The roles (--primary, --secondary, --accent, --ring) are set once on
+ * .app-slot and .content-area and are never re-declared in a region.
  *
  * SETTINGS on <html>
  *   data-mode="dark"   or the `dark` class: the Public UI's dark colours.
@@ -103,7 +109,8 @@
 
 /* ┌────────────────────────────────────────────────────────────────────┐
    │ B. CORE · DERIVED TOKENS                                            │
-   │    Colour-derived ones are re-declared in every re-scoped region.   │
+   │    The lines, --muted and the muted text are @plone/theming's,      │
+   │    recomputed on every surface; the roles are set here, once.       │
    └────────────────────────────────────────────────────────────────────┘ */
 .app-slot,
 .content-area {
@@ -160,35 +167,19 @@
   --radius-control: calc(
     var(--radius) * 100
   ); /* pill when radius > 0, square when 0 */
-}
-.app-slot,
-.content-area,
-#header,
-#footer,
-.block-teaser__content,
-.slate-callout > .block-inner-container {
-  --muted-foreground: color-mix(
-    in oklab,
-    var(--foreground) 65%,
-    var(--background)
-  );
-  --border: color-mix(in oklab, var(--foreground) 12%, var(--background));
-  --input: var(--border);
-  --muted: color-mix(in oklab, var(--foreground) 4%, var(--background));
-  --secondary: var(--muted);
-  --secondary-foreground: var(--foreground);
+  /* the roles, resolved from the page's colours and reaching every region */
   --primary: var(--foreground);
   --primary-foreground: var(--background);
-  --ring: var(--brand);
+  --secondary: var(--muted);
+  --secondary-foreground: var(--foreground);
   --accent: var(--muted);
   --accent-foreground: var(--foreground);
+  --ring: var(--brand);
 }
 /* the re-scoped regions of the page */
 #header {
   --background: var(--header-background);
   --foreground: var(--header-foreground);
-  /* the header band may be translucent; text on a solid fill stays opaque */
-  --primary-foreground: var(--page-background);
 }
 #footer {
   --background: var(--footer-background);
@@ -263,7 +254,8 @@
                             --quote-image           (none)
      Listing headline ..... --section-rule          (none)                  */
 
-/* Coloured blocks: muted text, lines and fills follow their surface */
+/* Coloured blocks (data-surface="card", "callout"): muted text, lines and
+   --muted follow their surface; the roles stay the page's */
 .block-teaser__content {
   --background: var(--card-background);
 }

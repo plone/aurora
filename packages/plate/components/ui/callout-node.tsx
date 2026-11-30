@@ -34,6 +34,7 @@ export function CalloutElement({
     >
       <BlockInnerContainer
         className={className}
+        surface="callout"
         style={{
           backgroundColor: props.element.backgroundColor as any,
         }}

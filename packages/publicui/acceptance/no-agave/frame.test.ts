@@ -142,6 +142,34 @@ test('the content area resolves the contract defaults', async ({ page }) => {
   });
 });
 
+test('the header is a surface, with its own derived tokens', async ({
+  page,
+}) => {
+  await page.goto(`/${PAGE_ID}`);
+  const header = page.locator('#header');
+  await expect(header).toHaveAttribute('data-surface', 'header');
+  const border = await header.evaluate((element) => {
+    const resolve = (color: string) => {
+      const probe = document.createElement('span');
+      probe.style.color = color;
+      element.append(probe);
+      const value = getComputedStyle(probe).color;
+      probe.remove();
+      return value;
+    };
+    return {
+      token: getComputedStyle(element).getPropertyValue('--border').trim(),
+      color: resolve('var(--border)'),
+      formula: resolve(
+        'color-mix(in oklab, var(--foreground) 12%, var(--background))',
+      ),
+    };
+  });
+  // The contract's formula, with its default knob, recomputed on the header
+  expect(border.token).toContain('12%');
+  expect(border.color).toBe(border.formula);
+});
+
 test.describe('views', () => {
   test.beforeEach(async ({ page }) => {
     await createContent(page, {

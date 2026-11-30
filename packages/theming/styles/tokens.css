@@ -20,6 +20,19 @@
  *   reference resolves where it is declared, here on the root, so it would
  *   not follow a theme that sets the other token on `.app-slot`. A theme
  *   that wants one token to follow another sets both.
+ * - The one exception is the derived tokens, `--border`, `--input`,
+ *   `--muted` and `--muted-foreground`: they are a formula, not a default,
+ *   recomputed on every surface from that surface's own `--background` and
+ *   `--foreground`, mixed by the `--border-mix`, `--muted-mix` and
+ *   `--muted-foreground-mix` knobs. A theme tunes the knobs, or sets a
+ *   derived token itself to replace the formula.
+ * - A surface is `.app-slot`, `.content-area`, or any element with a
+ *   `data-surface` attribute: a region that sets its own `--background` and
+ *   `--foreground`, such as the header, the footer, a card or a callout
+ *   (`data-surface="header"`…). Its lines, fills and muted text follow its
+ *   colours. Role tokens (`--primary`, `--secondary`, `--accent`, `--ring`
+ *   and their `-foreground`) are never recomputed per surface: a theme sets
+ *   them once, and they reach every surface.
  * - Light values only. Dark values and user preferences come later.
  * - Names stay out of the exact names in Tailwind's default theme
  *   (`--spacing`, `--text-*`, `--font-sans`, `--radius-sm`…), so the two
@@ -63,23 +76,26 @@
     /* A secondary action's fill */
     --secondary: hsl(210 40% 96.1%);
     --secondary-foreground: hsl(222.2 47.4% 11.2%);
-    /* Subtle fills, and the text that recedes: descriptions, dates, meta */
-    --muted: hsl(210 40% 96.1%);
-    --muted-foreground: hsl(215.4 16.3% 46.9%);
+    /* Subtle fills, and the text that recedes (descriptions, dates, meta):
+       `--muted` and `--muted-foreground` are derived, see below */
     /* The hover fill of an item, such as a menu entry */
     --accent: hsl(210 40% 96.1%);
     --accent-foreground: hsl(222.2 47.4% 11.2%);
     /* Destructive actions and errors */
     --destructive: hsl(0 84.2% 60.2%);
     --destructive-foreground: hsl(210 40% 98%);
-    /* Lines: dividers and borders, form field borders, the focus ring */
-    --border: hsl(214.3 31.8% 91.4%);
-    --input: hsl(214.3 31.8% 91.4%);
+    /* Lines: dividers and borders, form field borders (`--border` and
+       `--input` are derived, see below), the focus ring */
     --ring: hsl(222.2 84% 4.9%);
     /* The site's brand colour: links, the current item. Themes set it; a
        theme may point `--primary` at it. */
     --brand: hsl(222.2 47.4% 11.2%);
     --brand-foreground: hsl(210 40% 98%);
+    /* How much of a surface's --foreground the derived tokens mix into its
+       --background */
+    --border-mix: 12%;
+    --muted-mix: 4%;
+    --muted-foreground-mix: 65%;
 
     /* ── Layout ────────────────────────────────────────────────────────
        Read by @plone/layout and the block width settings. */
@@ -96,5 +112,28 @@
     --block-spacing: 1.25rem;
     /* The width the editing toolbar takes from the page */
     --plone-toolbar-width: 80px;
+  }
+
+  /* ── Derived tokens ────────────────────────────────────────────────
+     The only `var()` in this file. Not defaults but a formula, declared on
+     every surface, so `var()` resolves against that surface's own
+     --background and --foreground instead of the root's. */
+  :where(:root, .app-slot, .content-area, [data-surface]) {
+    --border: color-mix(
+      in oklab,
+      var(--foreground) var(--border-mix),
+      var(--background)
+    );
+    --input: var(--border);
+    --muted: color-mix(
+      in oklab,
+      var(--foreground) var(--muted-mix),
+      var(--background)
+    );
+    --muted-foreground: color-mix(
+      in oklab,
+      var(--foreground) var(--muted-foreground-mix),
+      var(--background)
+    );
   }
 }
