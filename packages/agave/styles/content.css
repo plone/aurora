@@ -279,11 +279,15 @@
 /* Light, whatever the OS prefers. Every colour token has its dark value
    ready: data-mode="dark" (or the `dark` class) on <html> switches the
    Public UI, and nothing sets it yet. .app-slot doesn't exist in the CMSUI,
-   so the editor's content stays light in any mode. */
-.app-slot {
+   so the editor's content stays light in any mode.
+   .content-area declares it too: production builds lower light-dark() into
+   variables that only exist where color-scheme is declared, so without it
+   every colour token is invalid in the editor. */
+.app-slot,
+.content-area {
   color-scheme: light;
 }
-:is([data-mode='dark'], .dark) .app-slot {
+:is([data-mode='dark'], .dark) :is(.app-slot, .content-area) {
   color-scheme: dark;
 }
 
