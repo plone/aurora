@@ -1,0 +1,1 @@
+The Default and Nieve skins no longer name Figtree, Geist and Geist Mono, which nothing loaded outside the dev-only SkinTuner, so their font stacks start with the bundled Funnel; the 18 unused static Funnel font files are removed, and the SIL Open Font License text for Funnel ships next to the fonts. @deodorhunter

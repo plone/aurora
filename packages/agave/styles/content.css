@@ -301,8 +301,7 @@
 /* ─── DEFAULT · glassy, blue agave blooms, left aligned ─────────── */
 .app-slot,
 .content-area {
-  --font-body:
-    'Figtree', 'Funnel', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-body: 'Funnel', system-ui, -apple-system, 'Segoe UI', sans-serif;
   --font-size: 17.5px;
   --heading-weight: 700;
   --radius: 14px;
@@ -384,8 +383,7 @@
    data-skin="nieve" on <html> to apply it. */
 
 [data-skin='nieve'] :is(.app-slot, .content-area) {
-  --font-body:
-    'Geist', 'Funnel', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-body: 'Funnel', system-ui, -apple-system, 'Segoe UI', sans-serif;
   --font-size: 17px;
   --heading-weight: 600;
   --radius: 0px;
@@ -399,7 +397,7 @@
   --card-lift: calc(var(--space-3xs) * 0.25);
   --type-scale: 1.3;
   --heading-tracking: -0.035em;
-  --font-meta: 'Geist Mono', ui-monospace, 'SF Mono', Menlo, monospace;
+  --font-meta: ui-monospace, 'SF Mono', Menlo, monospace;
   --label-transform: uppercase;
   --section-rule: var(--border-width) solid var(--foreground);
   --callout-rule: var(--ring-width) solid var(--brand);
