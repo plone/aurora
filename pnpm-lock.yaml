@@ -408,6 +408,9 @@ importers:
       '@plone/test-addon':
         specifier: workspace:*
         version: link:../../packages/test-addon
+      '@plone/test-theme':
+        specifier: workspace:*
+        version: link:../../packages/test-theme
       '@plone/types':
         specifier: workspace:*
         version: link:../../packages/types
@@ -2130,6 +2133,22 @@ importers:
       '@types/react':
         specifier: 'catalog:'
         version: 19.2.6
+      tsconfig:
+        specifier: workspace:*
+        version: link:../tsconfig
+      typescript:
+        specifier: 'catalog:'
+        version: 5.9.2
+
+  packages/test-theme:
+    dependencies:
+      '@plone/registry':
+        specifier: workspace:*
+        version: link:../registry
+      '@plone/theming':
+        specifier: workspace:*
+        version: link:../theming
+    devDependencies:
       tsconfig:
         specifier: workspace:*
         version: link:../tsconfig

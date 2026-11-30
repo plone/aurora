@@ -23,4 +23,12 @@
     background-color: var(--background);
     color: var(--foreground);
   }
+
+  /* A theme sets its values on .app-slot, which wraps the page, so the
+     page is painted there too: otherwise a theme's --background would
+     never reach the screen. */
+  :where(.app-slot) {
+    background-color: var(--background);
+    color: var(--foreground);
+  }
 }

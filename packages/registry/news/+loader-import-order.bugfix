@@ -1,0 +1,1 @@
+The add-on styles loader writes every `@import` before the first `@source`, so add-on stylesheets after a Tailwind add-on are no longer dropped in an app without a Tailwind theme. @deodorhunter

@@ -1,0 +1,14 @@
+/*
+ * The test theme's page frame, Public UI only. A theme without Tailwind
+ * opts into the reset of @plone/theming, and its frame rules in `custom`
+ * win over the framework's in `plone-layout` by layer, with zero
+ * specificity.
+ */
+@import '@plone/theming/styles/reset.css';
+
+@layer custom {
+  /* Beats `#footer .section` in @plone/layout's footer.css by layer */
+  :where(#footer .section) {
+    padding-block: 3rem;
+  }
+}

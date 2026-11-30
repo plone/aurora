@@ -36,23 +36,27 @@ function header(styleSheetPath: string) {
 function buildLoaderCode(registry: AddonRegistry, styleSheetPath: string) {
   const addonsStylesInfo = registry.getAddonStyles(styleSheetPath);
 
-  let buf = header(styleSheetPath);
-  buf += `@import './content.css' layer(${CONTENT_LAYER});\n`;
+  // Every `@import` comes before the first `@source`. CSS only allows
+  // `@import` before any other statement, so an import after a `@source`
+  // is invalid and dropped. Tailwind, when one of the files imports it,
+  // inlines everything whatever the order, which hides that; without
+  // Tailwind (an app without a Tailwind theme) the stylesheets would be lost.
+  let imports = header(styleSheetPath);
+  imports += `@import './content.css' layer(${CONTENT_LAYER});\n`;
+  let sources = '';
 
   addonsStylesInfo.forEach((addon) => {
-    const customization = `${addon}/${styleSheetPath}`;
-    const line = `@import '${customization}';\n`;
-    buf += line;
+    imports += `@import '${addon}/${styleSheetPath}';\n`;
 
     // Creates an entry `@source 'addonPath';` for each addon if the
     // add-on has tailwindcss as a dependency
     const addonInfo = getAddonInfo(addon, registry);
     if (hasTailwind(addon, registry)) {
-      buf += `@source '${addonInfo!.basePath}';\n`;
+      sources += `@source '${addonInfo!.basePath}';\n`;
     }
   });
 
-  return buf;
+  return imports + sources;
 }
 
 // Block content CSS is plain CSS by contract, so no `@source` entries are

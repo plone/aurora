@@ -108,6 +108,28 @@ describe('buildLoaderCode', () => {
 
     expect(code).toContain(`@source '${registry.getAddons()[0].basePath}';`);
   });
+
+  test('writes every @import before the first @source', () => {
+    // CSS drops an `@import` that follows any other statement, so without
+    // Tailwind to inline them, imports after a `@source` would be lost.
+    const registry = fakeRegistry({
+      styles: {
+        'styles/publicui.css': ['@plone/agave', '@plone/layout', '@plone/x'],
+      },
+      tailwind: ['@plone/agave'],
+    });
+
+    const lines = buildLoaderCode(registry, 'styles/publicui.css')
+      .split('\n')
+      .filter((line) => /^@(import|source)/.test(line));
+    const firstSource = lines.findIndex((line) => line.startsWith('@source'));
+    const lastImport = lines.findLastIndex((line) =>
+      line.startsWith('@import'),
+    );
+
+    expect(firstSource).toBeGreaterThan(-1);
+    expect(lastImport).toBeLessThan(firstSource);
+  });
 });
 
 describe('createAddonsStyleLoader', () => {
