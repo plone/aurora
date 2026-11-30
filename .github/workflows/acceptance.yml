@@ -68,6 +68,9 @@ jobs:
       fail-fast: false
       matrix:
         node-version: [26.x]
+        # A matrix axis, so each include below adds its variable to one
+        # project; includes alone would overwrite each other's keys.
+        project: [no-agave, plain-theme]
         include:
           - project: no-agave
             build-env: PLONE_NO_AGAVE=1
