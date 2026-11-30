@@ -163,8 +163,13 @@ packages/react-router/dist: $(shell find packages/react-router/src -type f)
 packages/devtools/dist: $(shell find packages/devtools/src -type f)
 	pnpm build:devtools
 
+# The compiled CSS for apps without Tailwind, such as Volto. It compiles the
+# classes of the control panels and of the Quanta components they render.
+packages/controlpanels/dist/controlpanels.css: packages/controlpanels/build-css.mjs $(shell find packages/controlpanels/src packages/quanta/src packages/icons/src packages/theming/styles -type f)
+	pnpm build:controlpanels
+
 .PHONY: build-deps
-build-deps: packages/registry/dist packages/icons/dist packages/quanta/dist packages/components/dist packages/client/dist packages/react-router/dist packages/helpers/dist packages/devtools/dist  ## Build dependencies
+build-deps: packages/registry/dist packages/icons/dist packages/quanta/dist packages/components/dist packages/client/dist packages/react-router/dist packages/helpers/dist packages/devtools/dist packages/controlpanels/dist/controlpanels.css  ## Build dependencies
 
 ##### Release
 

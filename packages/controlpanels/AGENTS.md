@@ -20,7 +20,8 @@ This file applies only to `packages/controlpanels` and its subdirectories.
   - `mock/`: `createMockDriver()` and its fixtures, captured from a real site.
   - `workflow/`: pure workflow logic, such as `suggestStateMapping` and `stateColor`.
 - Everything public is exported from `src/index.ts`.
-- Like the other add-on packages, it ships its TypeScript source and has no build step: the app that uses it (Aurora with Vite, Volto with Babel) compiles it.
+- Like the other add-on packages, it ships its TypeScript source: the app that uses it (Aurora with Vite, Volto with Babel) compiles it.
+- Its `build` script (`build-css.mjs`) only compiles `dist/controlpanels.css`, the stylesheet for apps without Tailwind, such as Volto. `make build-deps` at the root runs it, so packing the package or checking it outside the workspace needs no extra step.
 
 ## Dependency Rules
 
@@ -44,4 +45,5 @@ This file applies only to `packages/controlpanels` and its subdirectories.
 ```sh
 pnpm --filter @plone/controlpanels test --run
 pnpm --filter @plone/controlpanels check:ts
+pnpm --filter @plone/controlpanels build
 ```

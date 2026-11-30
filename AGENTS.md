@@ -55,7 +55,8 @@ Run these from the repo root when working across multiple packages or on the ful
 # Install dependencies
 pnpm install
 
-# Build all publishable packages (registry, client, icons, quanta, components, react-router, helpers)
+# Build the packages that need a build (registry, client, icons, quanta, components,
+# react-router, helpers, devtools, and the CSS of controlpanels)
 pnpm build:deps
 
 # Lint the entire repo

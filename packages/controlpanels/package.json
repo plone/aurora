@@ -41,7 +41,8 @@
   "scripts": {
     "test": "vitest",
     "check:ts": "tsc --project tsconfig.json",
-    "build:css": "node build-css.mjs",
+    "build": "node build-css.mjs",
+    "build:css": "pnpm build",
     "i18n": "UPDATE_LOCALES=1 vitest run src/locales.test.ts",
     "storybook": "storybook dev -p 6007",
     "build-storybook": "storybook build",
