@@ -55,6 +55,16 @@ export default defineConfig({
           },
         ]
       : []),
+    ...(process.env.PLONE_XMAS_THEME
+      ? [
+          {
+            name: 'xmas-theme',
+            testMatch:
+              'packages/xmas-theme/acceptance/**/*.{spec,test}.{ts,tsx}',
+            use: { ...devices['Desktop Chrome'] },
+          },
+        ]
+      : []),
   ],
   snapshotPathTemplate:
     '{testDir}/__screenshots__/{testFilePath}/{arg}{-projectName}{ext}',

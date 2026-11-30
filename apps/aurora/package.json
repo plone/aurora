@@ -89,6 +89,7 @@
     "@plone/devtools": "workspace:*",
     "@plone/test-addon": "workspace:*",
     "@plone/test-theme": "workspace:*",
+    "@plone/xmas-theme": "workspace:*",
     "@plone/types": "workspace:*",
     "@react-router/dev": "catalog:",
     "@tailwindcss/vite": "catalog:",

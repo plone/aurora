@@ -1,0 +1,283 @@
+/*
+ * The Xmas theme's tokens, skins and block styles. The app loads this file
+ * in both the Public UI and the editor, inside the `plone-content` layer,
+ * after Agave's, so the same zero specificity wins by order. Plain CSS, no
+ * Tailwind, no `@layer`, and only `:where()` selectors.
+ *
+ * The theme builds on Agave: it sets the values of the token contract of
+ * @plone/theming (`--background`, `--brand`, `--primary`, `--border-mix`…)
+ * and of Agave's own tokens (`--header-background`, `--font-heading`,
+ * `--card-background`…), and never re-declares a derived token: the lines,
+ * fills and muted text follow each surface's colours.
+ *
+ * SKINS (values only)
+ *   noel     the default: cranberry, pine and gold, serif headings
+ *   neve     icy and square, a left-aligned navigation
+ *   dourado  ivory and gold, centred, rounder
+ * A skin other than the default applies from `data-skin` on <html>.
+ *
+ * THEME TOKENS (read by this theme only)
+ *   --header-brand          the brand colour inside the header
+ *   --header-primary(-foreground) the main action inside the header
+ *   --xmas-gold(-foreground) the accent of badges, quotes and bands
+ *   --xmas-pine              the evergreen band, the title's bar
+ *   --title-bar-margin       the title's bar alignment
+ *   and the frame's decoration, listed in publicui.css
+ */
+
+/* ── NOEL · the default skin ── */
+:where(.app-slot, .content-area) {
+  --font-body: 'Funnel', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-heading: Georgia, 'Times New Roman', serif;
+  --font-size: 17px;
+  --heading-weight: 700;
+  --heading-tracking: -0.01em;
+  --type-scale: 1.25;
+  --radius: 8px;
+  --radius-control: 6px;
+  --blur: 0px;
+  --border-width: 1px;
+  --container-width: 1120px;
+  --text-width: 760px;
+  --align: start;
+  --nav-align: center;
+  --full-width-gutter: keep;
+  /* colours */
+  --background: light-dark(#fbf6ec, #13201a);
+  --foreground: light-dark(#2a1a14, #f1e8d8);
+  --brand: light-dark(#9e1b32, #f08a9b);
+  --brand-foreground: light-dark(#fff7e8, #13201a);
+  --header-background: light-dark(#9e1b32, #6e1224);
+  --header-foreground: #fff7e8;
+  --header-brand: #f3d88e;
+  --header-primary: #fff7e8;
+  --header-primary-foreground: #9e1b32;
+  --footer-background: light-dark(#1f4d3a, #163a2b);
+  --footer-foreground: #f3eadb;
+  --error: light-dark(#b42318, #f97066);
+  --background-image: none;
+  --shadow: 0 22px 44px -24px light-dark(rgb(70 30 24 / 30%), rgb(0 0 0 / 70%));
+  /* the roles: the main action takes the brand */
+  --primary: var(--brand);
+  --primary-foreground: var(--brand-foreground);
+  /* the theme's own colours */
+  --xmas-gold: light-dark(#d9b25a, #c9a24c);
+  --xmas-gold-foreground: #2a1a14;
+  --xmas-pine: light-dark(#1f4d3a, #3b7a57);
+  --title-bar-margin: 0 auto 0 0;
+  /* the frame's decoration (publicui.css) */
+  --header-ribbon: repeating-linear-gradient(
+    90deg,
+    #1f4d3a 0 24px,
+    #9e1b32 24px 30px,
+    #1f4d3a 30px 54px,
+    #d9b25a 54px 58px
+  );
+  --header-ribbon-size: 12px;
+  --breadcrumbs-background: light-dark(#f3eadb, #1b2a23);
+  --breadcrumbs-foreground: light-dark(#2a1a14, #f1e8d8);
+  --breadcrumbs-brand: light-dark(#1f4d3a, #8fc7a5);
+  --footer-stripe: repeating-linear-gradient(
+    90deg,
+    #9e1b32 0 20px,
+    #fbf6ec 20px 40px
+  );
+  --logo-filter: brightness(0) invert(1);
+  --snow: block;
+  /* Agave's block tokens */
+  --card-background: light-dark(#fffdf8, #1a2a22);
+  --card-shadow: none;
+  --callout-background: light-dark(#e7efe8, #1c3326);
+  --callout-foreground: light-dark(#1f3a2d, #d7e6db);
+  --callout-rule: 4px solid var(--xmas-pine);
+  --quote-background: light-dark(#fffdf8, #1a2a22);
+  --quote-image: none;
+}
+
+/* ── NEVE · icy and square ── */
+:where([data-skin='neve'] :is(.app-slot, .content-area)) {
+  --font-heading: var(--font-body);
+  --heading-weight: 600;
+  --heading-tracking: -0.03em;
+  --type-scale: 1.3;
+  --radius: 0px;
+  --radius-control: 0px;
+  --blur: 16px;
+  --container-width: 1200px;
+  --text-width: 720px;
+  --nav-align: start;
+  --full-width-gutter: none;
+  --background: #f4f8fb;
+  --foreground: #0f1f2e;
+  --brand: #1d5f8a;
+  --brand-foreground: #ffffff;
+  --header-background: color-mix(in srgb, #f4f8fb 70%, transparent);
+  --header-foreground: #0f1f2e;
+  --header-brand: #1d5f8a;
+  --header-primary: #0f1f2e;
+  --header-primary-foreground: #ffffff;
+  --footer-background: #e6eef4;
+  --footer-foreground: #0f1f2e;
+  --shadow: 0 18px 40px -26px rgb(15 31 46 / 35%);
+  /* lines a little stronger than the contract's default */
+  --border-mix: 18%;
+  --primary: var(--foreground);
+  --primary-foreground: var(--background);
+  --xmas-gold: #9cc3dd;
+  --xmas-gold-foreground: #0f1f2e;
+  --xmas-pine: #2f6f8f;
+  --header-ribbon: none;
+  --header-ribbon-size: 0px;
+  --breadcrumbs-background: #e6eef4;
+  --breadcrumbs-foreground: #0f1f2e;
+  --breadcrumbs-brand: #1d5f8a;
+  --footer-stripe: linear-gradient(90deg, #9cc3dd, #1d5f8a);
+  --logo-filter: none;
+  --card-background: #ffffff;
+  --callout-background: #e3eef6;
+  --callout-foreground: #0f1f2e;
+  --callout-rule: 4px solid var(--brand);
+  --quote-background: #ffffff;
+}
+
+/* ── DOURADO · ivory and gold, centred ── */
+:where([data-skin='dourado'] :is(.app-slot, .content-area)) {
+  --font-size: 18px;
+  --type-scale: 1.333;
+  --heading-tracking: 0em;
+  --radius: 20px;
+  --radius-control: 999px;
+  --container-width: 1080px;
+  --align: center;
+  --nav-align: center;
+  --background: #fffaf0;
+  --foreground: #2b2111;
+  --brand: #8a5a00;
+  --brand-foreground: #fffaf0;
+  --header-background: #2b2111;
+  --header-foreground: #f7e7c0;
+  --header-brand: #f2c14e;
+  --header-primary: #f2c14e;
+  --header-primary-foreground: #2b2111;
+  --footer-background: #2b2111;
+  --footer-foreground: #f7e7c0;
+  --shadow: 0 22px 44px -24px rgb(60 40 0 / 30%);
+  /* softer fills and muted text */
+  --muted-mix: 6%;
+  --muted-foreground-mix: 60%;
+  --xmas-gold: #f2c14e;
+  --xmas-gold-foreground: #2b2111;
+  --xmas-pine: #5b4a1f;
+  --title-bar-margin: 0 auto;
+  --header-ribbon: linear-gradient(90deg, #f2c14e, #8a5a00, #f2c14e);
+  --header-ribbon-size: 4px;
+  --breadcrumbs-background: #f7e7c0;
+  --breadcrumbs-foreground: #2b2111;
+  --breadcrumbs-brand: #8a5a00;
+  --footer-stripe: linear-gradient(90deg, #f2c14e, #8a5a00, #f2c14e);
+  --snow: none;
+  --card-background: #fff4dc;
+  --callout-background: #f7e7c0;
+  --callout-foreground: #2b2111;
+  --callout-rule: 4px solid var(--brand);
+  --quote-background: #fff4dc;
+}
+
+/* ── The header's own brand and main action. The contract never
+   recomputes the roles per surface, so a theme whose header is a coloured
+   band sets them there itself. ── */
+:where(#header) {
+  --brand: var(--header-brand);
+  --primary: var(--header-primary);
+  --primary-foreground: var(--header-primary-foreground);
+}
+
+/* ── Page title: a bar under it ── */
+:where(.content-area .slate-title > .block-inner-container)::after {
+  display: block;
+  width: 88px;
+  height: 4px;
+  border-radius: 2px;
+  margin: var(--title-bar-margin);
+  margin-top: var(--space-2xs);
+  background: var(--xmas-pine);
+  content: '';
+}
+
+/* ── Quote: a gold double frame, in the heading face. Agave draws the
+   frame from --border and --border-width, so the theme only sets them. ── */
+:where(.content-area .slate-blockquote > .block-inner-container) {
+  --border: var(--xmas-gold);
+  --border-width: 2px;
+  font-family: var(--font-heading);
+  outline: 1px solid var(--xmas-gold);
+  outline-offset: 5px;
+}
+
+/* ── Christmas banner (a Plone block): a coloured band, a surface ── */
+:where(.block-christmasBanner__band) {
+  --background: var(--xmas-pine);
+  --foreground: #f6f1e4;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  padding: var(--space-s) var(--space-xl);
+  border: var(--border-width) solid var(--border);
+  border-radius: var(--radius-control);
+  background: var(--background);
+  color: var(--foreground);
+  gap: var(--space-xs) var(--space-s);
+  text-align: center;
+}
+:where(.block-christmasBanner__band[data-variant='candy-cane']) {
+  --background: var(--brand);
+  --foreground: var(--brand-foreground);
+}
+:where(.block-christmasBanner__band[data-variant='gold']) {
+  --background: var(--xmas-gold);
+  --foreground: var(--xmas-gold-foreground);
+}
+:where(.block-christmasBanner__text) {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  margin: 0;
+  gap: var(--space-2xs);
+}
+:where(.block-christmasBanner__greeting) {
+  font-family: var(--font-heading);
+  font-size: var(--font-size-lg);
+}
+/* recomputed on the band, from its own colours */
+:where(.block-christmasBanner__message) {
+  color: var(--muted-foreground);
+}
+:where(.block-christmasBanner__decorations) {
+  letter-spacing: 0.2em;
+}
+
+/* ── Holiday alert (a Plate block): a tinted box, a surface ── */
+:where(.slate-alert > .block-inner-container) {
+  --background: color-mix(in oklab, var(--brand) 9%, var(--page-background));
+  padding: var(--space-m) var(--space-l);
+  border: var(--border-width) solid var(--border);
+  border-radius: var(--radius);
+  background: var(--background);
+  border-inline-start: 4px solid var(--brand);
+  color: var(--foreground);
+}
+:where(.block-alert__body) {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-s);
+}
+:where(.block-alert__icon) {
+  flex: none;
+  font-size: var(--font-size-lg);
+  line-height: 1;
+}
+:where(.block-alert__content) {
+  min-width: 0;
+  flex: 1;
+}

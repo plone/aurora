@@ -1,0 +1,24 @@
+{
+  "xmasTheme": {
+    "greeting": {
+      "label": "Auguri di stagione",
+      "badge": "Tema delle feste",
+      "title": "Buone feste!",
+      "message": "Vi auguriamo delle feste serene e un felice anno nuovo.",
+      "skins": "Skin",
+      "skin": {
+        "noel": "Noel",
+        "neve": "Neve",
+        "dourado": "Dourado"
+      }
+    },
+    "banner": {
+      "greeting": "Buone feste!",
+      "message": "Vi auguriamo delle feste serene e un anno nuovo prospero."
+    },
+    "alert": {
+      "label": "Avviso delle feste",
+      "description": "Un messaggio in evidenza con una campanella"
+    }
+  }
+}

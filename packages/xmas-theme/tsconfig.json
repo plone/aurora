@@ -1,0 +1,10 @@
+{
+  "extends": "tsconfig/react-library.json",
+  "include": ["index.ts", "**/*.ts", "**/*.tsx"],
+  "exclude": ["node_modules", "acceptance"],
+  "compilerOptions": {
+    "paths": {
+      "@plone/xmas-theme/*": ["./*"]
+    }
+  }
+}
