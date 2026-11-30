@@ -6,6 +6,7 @@ This file applies only to `packages/theming` and its subdirectories.
 
 - `@plone/theming` provides the **CSS foundations for Plone Aurora theming**.
 - It defines the core design tokens and primitives that other packages and themes build on:
+  - The token contract (`styles/tokens.css`): plain CSS, no Tailwind, with neutral literal defaults for the tokens the framework packages read. A token is there only if a framework package reads it without a fallback or a theme must set it. It has zero specificity (`:where(:root)`) in the `theme` layer. Defaults are plain values, never `var()` of another token. Themes set values on `.app-slot, .content-area`. Names avoid Tailwind's default theme names. The generic tokens in `tailwind.css` stay until the Tailwind side imports `tokens.css`
   - Tailwind integration layer (`styles/tailwind.css`): the Tailwind setup, its preflight reset, and the generic tokens, in the `theme` cascade layer
   - Shared utility classes (`styles/utilities.css`): the `icon-*` sizes the `@plone/icons` `Icon` component uses
   - CSS custom properties for colors (`styles/colors.css`) and core theme variables (`styles/theme.css`), used by the Storybooks of `@plone/tooling` and `@plone/layout` only
@@ -32,7 +33,11 @@ This file applies only to `packages/theming` and its subdirectories.
 
 ## Validation
 
-This package has no dedicated test script.
+A token contract test checks `styles/tokens.css`:
+
+```sh
+pnpm --filter @plone/theming test --run
+```
 
 For repo-wide CSS linting:
 

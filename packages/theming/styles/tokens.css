@@ -1,0 +1,100 @@
+/*
+ * The Plone Aurora token contract.
+ *
+ * Plain CSS, no Tailwind syntax, so any theme can build on it: with or
+ * without Tailwind, on top of Agave or replacing it. It declares the names
+ * the framework packages (`@plone/layout`, `@plone/plate`, `@plone/blocks`
+ * and the Public UI slots) read, and gives each a neutral default, so
+ * Aurora renders with no theme at all.
+ *
+ * Rules
+ * - A token is here only if a framework package reads it without a
+ *   fallback, or a theme must set it to drive the framework. Tokens that
+ *   only a theme reads stay in that theme.
+ * - Zero specificity (`:where(:root)`) in the `theme` cascade layer: a theme
+ *   overrides any value from any layer.
+ * - Themes only set values. They set them on `.app-slot, .content-area`, the
+ *   pair that wraps the Public UI and the editor's content, so the values
+ *   reach the editor and never the CMSUI's own interface.
+ * - Every default is a plain value, never a `var()` of another token: a
+ *   reference resolves where it is declared, here on the root, so it would
+ *   not follow a theme that sets the other token on `.app-slot`. A theme
+ *   that wants one token to follow another sets both.
+ * - Light values only. Dark values and user preferences come later.
+ * - Names stay out of the exact names in Tailwind's default theme
+ *   (`--spacing`, `--text-*`, `--font-sans`, `--radius-sm`…), so the two
+ *   never fight over a value.
+ *
+ * Hooks read with a fallback are part of the contract too, but have no
+ * declaration here: their default is the fallback where they're read.
+ * A theme sets them to change the default.
+ *   Block stack (@plone/layout) . --block-spacing-after, --block-background,
+ *                                 --block-width
+ *   Block spacing (@plone/plate)  --block-h1-spacing-before …
+ *                                 --block-h6-spacing-before,
+ *                                 --block-title-spacing-after
+ *   Block parts .................. --block-separator-color,
+ *                                 --block-callout-background,
+ *                                 --block-float-max-size,
+ *                                 --block-code-*, --block-table-*,
+ *                                 --block-kbd-background,
+ *                                 --block-mention-background,
+ *                                 --block-highlight-color,
+ *                                 --block-toc-highlight-color
+ */
+@layer theme {
+  :where(:root) {
+    /* ── Colour roles ──────────────────────────────────────────────────
+       shadcn names with shadcn meanings, so a component generated with the
+       shadcn CLI works with any theme. Each role comes with the colour of
+       the text on it (`-foreground`). */
+
+    /* The page and its text */
+    --background: hsl(0 0% 100%);
+    --foreground: hsl(222.2 84% 4.9%);
+    /* Raised surfaces: cards, and floating ones such as popovers and menus */
+    --card: hsl(0 0% 100%);
+    --card-foreground: hsl(222.2 84% 4.9%);
+    --popover: hsl(0 0% 100%);
+    --popover-foreground: hsl(222.2 84% 4.9%);
+    /* The main action's fill, such as a primary button */
+    --primary: hsl(222.2 47.4% 11.2%);
+    --primary-foreground: hsl(210 40% 98%);
+    /* A secondary action's fill */
+    --secondary: hsl(210 40% 96.1%);
+    --secondary-foreground: hsl(222.2 47.4% 11.2%);
+    /* Subtle fills, and the text that recedes: descriptions, dates, meta */
+    --muted: hsl(210 40% 96.1%);
+    --muted-foreground: hsl(215.4 16.3% 46.9%);
+    /* The hover fill of an item, such as a menu entry */
+    --accent: hsl(210 40% 96.1%);
+    --accent-foreground: hsl(222.2 47.4% 11.2%);
+    /* Destructive actions and errors */
+    --destructive: hsl(0 84.2% 60.2%);
+    --destructive-foreground: hsl(210 40% 98%);
+    /* Lines: dividers and borders, form field borders, the focus ring */
+    --border: hsl(214.3 31.8% 91.4%);
+    --input: hsl(214.3 31.8% 91.4%);
+    --ring: hsl(222.2 84% 4.9%);
+    /* The site's brand colour: links, the current item. Themes set it; a
+       theme may point `--primary` at it. */
+    --brand: hsl(222.2 47.4% 11.2%);
+    --brand-foreground: hsl(210 40% 98%);
+
+    /* ── Layout ────────────────────────────────────────────────────────
+       Read by @plone/layout and the block width settings. */
+
+    /* The widths a block can take: layout (wide), default and narrow */
+    --layout-container-width: 1440px;
+    --default-container-width: 940px;
+    --narrow-container-width: 620px;
+    /* The room on both sides of the page */
+    --gutter: 1rem;
+    /* The room between the content and the header and footer */
+    --content-spacing: 2rem;
+    /* The default gap after a block */
+    --block-spacing: 1.25rem;
+    /* The width the editing toolbar takes from the page */
+    --plone-toolbar-width: 80px;
+  }
+}
