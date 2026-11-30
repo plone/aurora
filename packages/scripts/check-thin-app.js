@@ -6,8 +6,7 @@
 // missing from a package, an undeclared dependency or an import into another
 // package's folder still works. Outside, it doesn't.
 //
-// Usage, from the repository root, after `make build-deps` and
-// `pnpm --filter @plone/controlpanels build:css`:
+// Usage, from the repository root, after `make build-deps`:
 //
 //   node packages/scripts/check-thin-app.js [--with-test-addon] [<work-dir>]
 //

@@ -42,6 +42,6 @@ pnpm --filter @plone/aurora build
 pnpm --filter @plone/aurora check:ts
 pnpm --filter @plone/aurora test --run
 pnpm --filter @plone/aurora-dev build
-# After make build-deps and pnpm --filter @plone/controlpanels build:css
+# After make build-deps
 pnpm check:thin-app
 ```
