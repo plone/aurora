@@ -169,7 +169,9 @@ test.describe('Contents view actions', () => {
     });
     await page.goto(`/@@contents/${folderId}`, { waitUntil: 'networkidle' });
 
-    await expect(page.locator('[aria-live="polite"]')).toHaveText('2 items');
+    await expect(page.locator('[aria-live="polite"]')).toHaveText(
+      '2 items found',
+    );
     const imageRow = page.getByRole('row', { name: /An image/ });
     // The dash is hidden from screen readers, which hear a label instead.
     await expect(imageRow.getByText('—')).toHaveAttribute(
@@ -179,7 +181,9 @@ test.describe('Contents view actions', () => {
     await expect(imageRow.getByText('No workflow state')).toBeAttached();
 
     await page.getByRole('searchbox').fill('image');
-    await expect(page.locator('[aria-live="polite"]')).toHaveText('1 item');
+    await expect(page.locator('[aria-live="polite"]')).toHaveText(
+      '1 item found',
+    );
   });
 
   test('deletes an item', async ({ page }) => {
