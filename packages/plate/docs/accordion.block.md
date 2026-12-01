@@ -1,6 +1,7 @@
 ---
 element: accordion
 title: Accordion
+document_model: plone.plate
 ---
 
 A list of panels that open and close. Each panel has a title and its own blocks. Its children are `accordion_panel` elements. Each panel holds an `accordion_panel_title`, with the title text, and an `accordion_panel_content`, with the panel's blocks.
