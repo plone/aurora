@@ -1,0 +1,1 @@
+Add `PortalScope`, which renders the react-aria overlays below it (menus, popovers) inside a given element. The Toolbar's pieces carry `part` attributes (`toolbar`, `toolbar-buttons`, `toolbar-region`, `toolbar-button`, `popover`) for themes to style with `#toolbar::part(...)`, and the `--plone-toolbar-*` variables are documented. @deodorhunter
