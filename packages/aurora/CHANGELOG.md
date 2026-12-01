@@ -8,6 +8,16 @@
 
 <!-- towncrier release notes start -->
 
+## 1.0.0-alpha.30 (2026-12-01)
+
+### Feature
+
+- Served `/robots.txt` and the XML sitemaps (`/sitemap.xml.gz`, `/sitemap.xml.gz?page=N` and `/sitemap-index.xml`) from the Plone backend, with the public URLs, as Volto does. Set `PLONE_ROBOTSTXT` to override `robots.txt`. @sneridagh [#475](https://github.com/plone/aurora/issues/475)
+
+### Documentation
+
+- Documented `/robots.txt`, the XML sitemaps and the `PLONE_ROBOTSTXT` environment variable in the deployment guide. @sneridagh [#475](https://github.com/plone/aurora/issues/475)
+
 ## 1.0.0-alpha.29 (2026-12-01)
 
 ### Feature
