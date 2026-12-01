@@ -105,6 +105,19 @@ describe('PloneAuroraVitePlugin', () => {
       );
     });
 
+    it('replaces raf with a timer', async () => {
+      const source = load(resolveId('raf') as string) as string;
+      const { default: raf } = await import(
+        `data:text/javascript,${encodeURIComponent(source)}`
+      );
+      const time = await new Promise((resolve) => raf(resolve));
+      expect(typeof time).toBe('number');
+      const cancelled = vi.fn();
+      raf.cancel(raf(cancelled));
+      await new Promise((resolve) => setTimeout(resolve, 40));
+      expect(cancelled).not.toHaveBeenCalled();
+    });
+
     it('leaves the other packages alone', () => {
       expect(resolveId('@platejs/juice')).toBeUndefined();
       expect(resolveId('juice/client')).toBeUndefined();

@@ -1,0 +1,1 @@
+Documented how to run an app on runtimes without Node.js, such as Cloudflare Workers or Vercel's Edge runtime. @sneridagh

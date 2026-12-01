@@ -31,6 +31,7 @@ allowBuilds:
   lightningcss-cli: true
   msgpackr-extract: true
   unrs-resolver: true
+  workerd: true
 
 # The default pnpm catalog is loaded from `catalog.json` using `.pnpmfile.cjs`.
 # If you want to customize the versions of the catalog, do it in there.

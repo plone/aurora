@@ -142,7 +142,19 @@ export default {
 Then set the {ref}`environment variables <deploy-an-app-environment-variables>` in the platform's settings: `PLONE_API_PATH` and `COOKIE_SECRET`.
 `PORT`, `HOST`, `TRUST_PROXY` and `REACT_ROUTER_ALLOWED_ACTION_ORIGINS` are settings of the production server, which doesn't run there.
 
-```{warning}
-Plone Aurora hasn't been tested yet on runtimes without Node.js, such as Cloudflare Workers or Vercel's Edge runtime.
-Its server build needs no Node.js modules of its own, but a few of its dependencies have a Node.js entry, so build it with the platform's integration, which picks the entries for its runtime.
-```
+### Runtimes without Node.js
+
+Some platforms run the server build in a runtime that has the web APIs, but no Node.js modules, globals or file system, such as Cloudflare Workers, Vercel's Edge runtime or Netlify Edge Functions.
+The server build of Plone Aurora works there:
+
+- It needs nothing from Node.js but `process.env`, for its environment variables.
+  Vercel's Edge runtime and Netlify Edge Functions provide it.
+  On Cloudflare Workers, enable the `nodejs_compat` compatibility flag, with a compatibility date of 2025-04-01 or later, so the variables of the Worker are in `process.env`.
+- A few of its dependencies have an entry for Node.js and another one for the other runtimes.
+  Build it with the platform's integration, which picks the entries for its runtime, and bundles every dependency into the server build.
+- The server build is about 2 MB gzipped.
+  Check it against the size limit of the platform's plan.
+
+`pnpm check:edge`, in the repository of Plone Aurora, builds the app that way and serves pages from it in workerd, the runtime of Cloudflare Workers, without `nodejs_compat`.
+The continuous integration runs it on every change.
+The integrations of the platforms themselves haven't been tested yet.

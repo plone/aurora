@@ -10,6 +10,8 @@ eslint.xml
 yarn-error.log
 build
 .changelog.draft
+# The files of `pnpm check:edge`, while it runs
+.check-edge
 
 # yarn 3
 .pnp.*
