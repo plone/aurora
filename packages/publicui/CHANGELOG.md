@@ -8,6 +8,13 @@
 
 <!-- towncrier release notes start -->
 
+## 1.0.0-alpha.15 (2026-12-01)
+
+### Feature
+
+- Moved `ContentTypesMenu` to `@plone/layout`, and the toolbar shows the Contents button only to users with the `folderContents` action. @sneridagh 
+- Rendered the `SkipLinks` component at the top of the public site, and made the main content, navigation and footer landmarks focusable targets for it. @Wagner3UB 
+
 ## 1.0.0-alpha.14 (2026-12-01)
 
 ### Bugfix
