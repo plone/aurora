@@ -33,7 +33,8 @@ This file applies only to `packages/aurora` and its subdirectories.
 - Babel presets and plugins resolve from the app's folder when given by name, so pass them resolved from this package (`require.resolve`).
 - Keep server-only code out of `src/app/root.tsx` and the other client modules: React Router only strips `loader` and `middleware` from the app's route file, so the server parts live in `*.server.ts` modules that the app re-exports.
 - Don't use Tailwind classes in `src/app/`: Tailwind scans the app's folder and the add-ons that depend on `tailwindcss`, not this package, so the classes would be missing from the CSS. The error page uses inline styles.
-- The runtime runs inside the app: use the working directory for the app's files (as `i18next.server.ts` does for `public/locales` in development), not paths relative to this package.
+- The runtime runs inside the app: reach the app's files through Vite, with paths from the app's folder (as `locales.server.ts` does with `import.meta.glob('/public/locales/*/*.json')`), not paths relative to this package.
+- The server build must run where there's no file system and no Node.js streams, such as serverless functions: no `node:fs` reads at runtime, and web streams (`renderToReadableStream`) in the server entry.
 - `pnpmfile.cjs` runs inside pnpm, as a config dependency, before anything is installed: it can't import anything but Node.js modules and `dist/catalog.json`. A project's own `catalog` entries win over the ones it adds.
 - Keep `optimizeDeps.include` in `src/vite.ts` in sync with the packages: `pnpm check:vite-optimize-deps` audits it.
 

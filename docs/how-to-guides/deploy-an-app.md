@@ -1,8 +1,8 @@
 ---
 myst:
   html_meta:
-    "description": "How to build a Plone Aurora app for production, run it as a Node.js server or a container, and what to expect from platforms such as Vercel"
-    "property=og:description": "How to build a Plone Aurora app for production, run it as a Node.js server or a container, and what to expect from platforms such as Vercel"
+    "description": "How to build a Plone Aurora app for production, run it as a Node.js server or a container, and deploy it to platforms such as Vercel"
+    "property=og:description": "How to build a Plone Aurora app for production, run it as a Node.js server or a container, and deploy it to platforms such as Vercel"
     "property=og:title": "Deploy a Plone Aurora app"
     "keywords": "Plone Aurora, deployment, production, React Router, Node.js, Docker, Vercel, serverless, environment variables"
 ---
@@ -27,10 +27,11 @@ pnpm build
 `pnpm build` runs `react-router build`, which writes two folders:
 
 {file}`build/client`
-:   The browser assets: the JavaScript and CSS bundles, the files of {file}`public`, and the translations of the add-ons in {file}`build/client/locales`.
+:   The browser assets: the JavaScript and CSS bundles, the files of {file}`public`, and the translations of the add-ons in {file}`build/client/locales`, which the browser loads.
 
 {file}`build/server`
 :   The server build, {file}`build/server/index.js`, which renders the pages and runs the loaders, actions and middleware.
+    It includes the translations of the add-ons, so it reads no file of {file}`build/client` at runtime.
 
 ## Run the production server
 
@@ -116,14 +117,32 @@ It's the pnpm workspace root, with the lock file.
 
 ## Vercel and serverless platforms
 
-Platforms such as Vercel detect a React Router app and build it with `react-router build`.
-They serve {file}`build/client` from their content delivery network, and run the server build in serverless functions, without the production server of `@plone/aurora`.
+Platforms such as Vercel and Netlify detect a React Router app and build it with `react-router build`.
+They serve {file}`build/client` from their content delivery network, and run the server build in functions, without the production server of `@plone/aurora`.
 
-```{warning}
-Plone Aurora doesn't support serverless platforms yet.
-The server loads the translations of the add-ons from the files in {file}`build/client/locales` at runtime.
-In a serverless function, those files aren't there, so the server can't render translated pages.
+A Plone Aurora app runs in their Node.js functions:
+
+- The server build includes the translations of the add-ons, so it needs no files besides itself.
+- The server entry renders to a web `ReadableStream`, and answers the web `Request` that the platform passes to it.
+
+Add the platform's React Router integration to the app, as its documentation describes.
+On Vercel, add the preset of `@vercel/react-router` to {file}`react-router.config.ts`, after the preset of Plone Aurora.
+
+```ts
+import type { Config } from '@react-router/dev/config';
+import { ploneAurora } from '@plone/aurora/preset';
+import { vercelPreset } from '@vercel/react-router/vite';
+
+export default {
+  ssr: true,
+  presets: [ploneAurora(), vercelPreset()],
+} satisfies Config;
 ```
 
-The support for these platforms is part of the plan in [plone/aurora#452](https://github.com/plone/aurora/issues/452): the server build will include the translations, and Plone Aurora will have a server entry for platforms that run web standard `fetch` handlers.
-Until then, deploy Plone Aurora as a Node.js server or a container.
+Then set the {ref}`environment variables <deploy-an-app-environment-variables>` in the platform's settings: `PLONE_API_PATH` and `COOKIE_SECRET`.
+`PORT`, `HOST`, `TRUST_PROXY` and `REACT_ROUTER_ALLOWED_ACTION_ORIGINS` are settings of the production server, which doesn't run there.
+
+```{warning}
+Plone Aurora doesn't run on runtimes without Node.js yet, such as Cloudflare Workers or Vercel's Edge runtime.
+`@plone/client` sends its requests to Plone with the Node.js HTTP modules.
+```

@@ -1,17 +1,13 @@
-import { PassThrough } from 'node:stream';
-
-import type {
-  // AppLoadContext,
-  EntryContext,
-  RouterContextProvider,
-} from 'react-router';
-import { createReadableStreamFromReadable } from '@react-router/node';
+import type { EntryContext, RouterContextProvider } from 'react-router';
 import { ServerRouter } from 'react-router';
 import { isbot } from 'isbot';
-import type { RenderToPipeableStreamOptions } from 'react-dom/server';
-import { renderToPipeableStream } from 'react-dom/server';
+import { renderToReadableStream } from 'react-dom/server';
 import { getInstance } from './i18next.server';
 import { I18nextProvider } from 'react-i18next';
+
+// The server entry renders to a web `ReadableStream`, not to a Node.js stream,
+// so the same build runs on Node.js, with `server.js` or a platform's Node.js
+// functions, and on runtimes with web APIs only, such as Cloudflare Workers.
 
 export const streamTimeout = 5_000;
 
@@ -27,62 +23,51 @@ export default async function handleRequest(
   responseStatusCode: number,
   responseHeaders: Headers,
   routerContext: EntryContext,
-  // loadContext: AppLoadContext,
-  // If you have middleware enabled:
   loadContext: RouterContextProvider,
 ) {
-  // Ensure requests from bots and SPA Mode renders wait for all content to load before responding
-  // https://react.dev/reference/react-dom/server/renderToPipeableStream#waiting-for-all-content-to-load-for-crawlers-and-static-generation
-  const userAgent = request.headers.get('user-agent');
-  const readyOption: keyof RenderToPipeableStreamOptions =
-    (userAgent && isbot(userAgent)) || routerContext.isSpaMode
-      ? 'onAllReady'
-      : 'onShellReady';
-
   const instance = getInstance(loadContext);
 
-  return new Promise((resolve, reject) => {
-    let shellRendered = false;
+  // Abort the rendering after the `streamTimeout`, so the rejected boundaries
+  // have time to flush down.
+  const controller = new AbortController();
+  const timeout = setTimeout(() => controller.abort(), streamTimeout + 1000);
 
-    const { pipe, abort } = renderToPipeableStream(
-      <I18nextProvider i18n={instance}>
-        <ServerRouter context={routerContext} url={request.url} />
-      </I18nextProvider>,
-      {
-        [readyOption]() {
-          shellRendered = true;
-          const body = new PassThrough();
-          const stream = createReadableStreamFromReadable(body);
-
-          responseHeaders.set('Content-Type', 'text/html');
-
-          resolve(
-            new Response(stream, {
-              headers: responseHeaders,
-              status: responseStatusCode,
-            }),
-          );
-
-          pipe(body);
-        },
-        onShellError(error: unknown) {
-          reject(error);
-        },
-        onError(error: unknown) {
-          responseStatusCode = 500;
-          // Log streaming rendering errors from inside the shell.  Don't log
-          // errors encountered during initial shell rendering since they'll
-          // reject and get logged in handleDocumentRequest.
-          if (shellRendered) {
-            // eslint-disable-next-line no-console
-            console.error(error);
-          }
-        },
+  let shellRendered = false;
+  // Rejects when the shell fails to render: React Router logs the error and
+  // renders the error boundary.
+  const body = await renderToReadableStream(
+    <I18nextProvider i18n={instance}>
+      <ServerRouter context={routerContext} url={request.url} />
+    </I18nextProvider>,
+    {
+      signal: controller.signal,
+      onError(error: unknown) {
+        responseStatusCode = 500;
+        // Log the streaming errors from inside the shell. The errors of the
+        // shell itself reject, and React Router logs them.
+        if (shellRendered) {
+          // eslint-disable-next-line no-console
+          console.error(error);
+        }
       },
-    );
+    },
+  );
+  shellRendered = true;
+  body.allReady.then(
+    () => clearTimeout(timeout),
+    () => clearTimeout(timeout),
+  );
 
-    // Abort the rendering stream after the `streamTimeout` so it has time to
-    // flush down the rejected boundaries
-    setTimeout(abort, streamTimeout + 1000);
+  // Bots and SPA mode renders get the whole document at once.
+  // https://react.dev/reference/react-dom/server/renderToReadableStream#waiting-for-all-content-to-load-for-crawlers-and-static-generation
+  const userAgent = request.headers.get('user-agent');
+  if ((userAgent && isbot(userAgent)) || routerContext.isSpaMode) {
+    await body.allReady;
+  }
+
+  responseHeaders.set('Content-Type', 'text/html');
+  return new Response(body, {
+    headers: responseHeaders,
+    status: responseStatusCode,
   });
 }

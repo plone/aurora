@@ -34,8 +34,6 @@ function ploneAuroraConfig(): Plugin {
           // Ships the source of the app's root, entries and middleware, like
           // the add-ons: Vite compiles it with the app instead.
           '@plone/aurora',
-          'i18next-fs-backend',
-          'i18next-fs-backend/cjs',
           'remix-i18next',
         ],
         include: [
@@ -83,7 +81,7 @@ function ploneAuroraConfig(): Plugin {
         noExternal: [/^@plone\//],
         optimizeDeps: {
           exclude: ['@plone/aurora'],
-          include: ['i18next-fs-backend/cjs', 'isbot', 'remix-i18next'],
+          include: ['isbot', 'remix-i18next'],
         },
       },
     }),
