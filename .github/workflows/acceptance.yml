@@ -5,6 +5,9 @@ on: [push, pull_request]
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
+# The jobs only read the repository.
+permissions:
+  contents: read
 
 jobs:
   aurora:
@@ -45,6 +48,16 @@ jobs:
           log-output: stderr,stdout # same as true
 
           log-output-if: failure
+
+      # Tailwind consumes its @source lines; any left in the built CSS would
+      # ship the build machine's absolute paths to production.
+      - name: Check the built CSS has no @source lines
+        shell: bash
+        run: |
+          if grep -l '@source' apps/aurora/build/client/assets/*.css; then
+            echo "::error::The built CSS contains @source lines"
+            exit 1
+          fi
 
       - name: Run Playwright Acceptance Tests
         shell: bash
@@ -99,6 +112,16 @@ jobs:
           wait-for: 10m
           log-output: stderr,stdout
           log-output-if: failure
+
+      # Tailwind consumes its @source lines; any left in the built CSS would
+      # ship the build machine's absolute paths to production.
+      - name: Check the built CSS has no @source lines
+        shell: bash
+        run: |
+          if grep -l '@source' apps/aurora/build/client/assets/*.css; then
+            echo "::error::The built CSS contains @source lines"
+            exit 1
+          fi
 
       - name: Run Playwright Acceptance Tests
         shell: bash
