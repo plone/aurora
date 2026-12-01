@@ -74,6 +74,62 @@ test.describe('Contents view actions', () => {
     ).toBeFocused();
   });
 
+  test('reaches the header buttons with the keyboard, unclipped', async ({
+    page,
+  }) => {
+    await setupFolder(page, ['First']);
+    const arrange = page.getByRole('button', { name: 'Rearrange items by…' });
+    const columns = page.getByRole('button', {
+      name: 'Select columns to show',
+    });
+
+    // From the filter into the grid, to the first row's drag handle, then up
+    // into the header row: the focus lands on the button itself, not on the
+    // header cell around it.
+    await page.getByRole('searchbox').focus();
+    await page.keyboard.press('Tab');
+    await page.keyboard.press('ArrowRight');
+    await page.keyboard.press('ArrowUp');
+    await expect(arrange).toBeFocused();
+    await page.keyboard.press('End');
+    await expect(columns).toBeFocused();
+
+    // Nothing between a button and its header cell clips it, so its hover
+    // background and focus ring aren't cut off.
+    for (const button of [arrange, columns]) {
+      const clippedBy = await button.evaluate((element) => {
+        const box = element.getBoundingClientRect();
+        for (
+          let parent = element.parentElement;
+          parent && parent.getAttribute('role') !== 'columnheader';
+          parent = parent.parentElement
+        ) {
+          const { overflowX, overflowY } = getComputedStyle(parent);
+          const clips = [overflowX, overflowY].some((o) => o !== 'visible');
+          const rect = parent.getBoundingClientRect();
+          if (
+            clips &&
+            (rect.top > box.top - 3 || rect.bottom < box.bottom + 3)
+          ) {
+            return parent.className;
+          }
+        }
+        return null;
+      });
+      expect(clippedBy).toBeNull();
+    }
+
+    // The arrange menu opens with the keyboard, and Escape brings the focus
+    // back to its button.
+    await page.keyboard.press('Home');
+    await expect(arrange).toBeFocused();
+    await page.keyboard.press('Enter');
+    await expect(page.getByRole('menu')).toBeVisible();
+    await page.keyboard.press('Escape');
+    await expect(page.getByRole('menu')).toHaveCount(0);
+    await expect(arrange).toBeFocused();
+  });
+
   test('deletes an item', async ({ page }) => {
     await setupFolder(page, ['Delete me', 'Keep me']);
 
