@@ -8,6 +8,16 @@
 
 <!-- towncrier release notes start -->
 
+## 1.0.0-alpha.20 (2026-12-01)
+
+### Feature
+
+- Added `ScrollRestoration`, which renders the script of React Router's `ScrollRestoration` only on the server and during hydration, for routes that render the whole document. @sneridagh 
+
+### Internal
+
+- Replaced the `RootLoader` imports from the app with `RootLoaderData` from `@plone/types`, so the package no longer depends on being inside the Plone Aurora monorepo. @sneridagh 
+
 ## 1.0.0-alpha.19 (2026-11-18)
 
 ### Breaking
