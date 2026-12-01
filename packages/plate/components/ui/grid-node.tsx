@@ -16,7 +16,7 @@ import { useTranslation } from '../editor/plugins/i18n';
 import { BlockInnerContainer } from './block-inner-container';
 import { useSettingsTarget } from './block-settings';
 import { GridColumnHandle, GridInsertSeam } from './grid-column-controls';
-import { GridColumnDropLine, useGridColumnDrag } from './grid-column-drag';
+import { GridColumnDropTarget, useGridColumnDrag } from './grid-column-drag';
 import {
   getColumnProps,
   getGridAttributes,
@@ -87,7 +87,6 @@ export function GridColumnElement(
   const { children, className, element } = props;
   const { t } = useTranslation();
   const column = getColumnProps(element);
-  const { isDragging, nodeRef, handleRef } = useGridColumnDrag(element);
   // The column's place, read from the editor's value on every change.
   const place = useEditorSelector(
     (editor) => {
@@ -104,6 +103,13 @@ export function GridColumnElement(
     [element],
   );
   const [position, total, holdsCaret] = (place || '1/1/0').split('/');
+  const columnLabel = t('plate.grid.columnOf', {
+    defaultValue: 'Column {{position}} of {{total}}',
+    position,
+    total,
+  });
+  const drag = useGridColumnDrag(element, columnLabel);
+  const { isDragging } = drag;
   // The column holding the caret, or whose settings show, stands out.
   const target = useSettingsTarget();
   const selected =
@@ -133,17 +139,13 @@ export function GridColumnElement(
         ...column.attributes,
         'data-active': active ? 'true' : 'false',
         role: 'group',
-        'aria-label': t('plate.grid.columnOf', {
-          defaultValue: 'Column {{position}} of {{total}}',
-          position,
-          total,
-        }),
+        'aria-label': columnLabel,
       }}
       style={{ ...props.style, ...column.style }}
     >
       <GridInsertSeam element={element} side="before" />
-      <GridColumnHandle element={element} gripRef={handleRef} />
-      <GridColumnDropLine id={element.id} />
+      <GridColumnHandle element={element} drag={drag} />
+      <GridColumnDropTarget element={element} label={columnLabel} />
       {isEmptyColumn(element) && (
         <span
           aria-hidden="true"
@@ -155,9 +157,7 @@ export function GridColumnElement(
           })}
         </span>
       )}
-      <div ref={nodeRef} className="h-full">
-        <GridColumnContext column={element}>{children}</GridColumnContext>
-      </div>
+      <GridColumnContext column={element}>{children}</GridColumnContext>
       <GridInsertSeam element={element} side="after" />
     </PlateElement>
   );

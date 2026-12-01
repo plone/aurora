@@ -33,22 +33,18 @@ const columnsOf = async (page: Page, editorHandle: EditorHandle, index = 0) =>
   ).map((item: any) => `${nodeText(item)}:${item.size}`);
 
 /**
- * Drags a grip onto a side of a target. Playwright's mouse emulation stalls
- * inside a real browser drag session, so this dispatches the drag events
- * with one shared DataTransfer, as the browser does.
+ * Drags a grip onto a column. Playwright's mouse emulation stalls inside a
+ * real browser drag session, so this dispatches the drag events with one
+ * shared DataTransfer, as the browser does.
  */
-async function dragGrip(
-  grip: Locator,
-  target: Locator,
-  side: 'left' | 'right',
-) {
+async function dragGrip(grip: Locator, target: Locator) {
   await grip.evaluate(
-    (source, [dropTarget, where]) => {
+    (source, dropTarget) => {
       const element = dropTarget as Element;
       const dataTransfer = new DataTransfer();
       const box = element.getBoundingClientRect();
       const at = {
-        clientX: where === 'right' ? box.right - 2 : box.left + 2,
+        clientX: box.left + box.width / 2,
         clientY: box.top + box.height / 2,
       };
       const fire = (node: Element, type: string, point = {}) =>
@@ -66,19 +62,18 @@ async function dragGrip(
       fire(element, 'drop', at);
       fire(source, 'dragend');
     },
-    [await target.elementHandle(), side] as const,
+    await target.elementHandle(),
   );
 }
 
-/** The first block of a column: a full-width drop target. */
-const paragraphOf = (page: Page, gridIndex: number, columnIndex: number) =>
+/** The drop target that covers a column while a column is dragged. */
+const dropTargetOf = (page: Page, gridIndex: number, columnIndex: number) =>
   page
     .locator('.slate-grid')
     .nth(gridIndex)
     .locator('.block-grid__column')
     .nth(columnIndex)
-    .locator('[data-slate-node="element"]')
-    .first();
+    .locator('[data-grid-column-drop]');
 
 async function openGrids(page: Page, ...grids: Record<string, unknown>[]) {
   await login(page);
@@ -99,8 +94,7 @@ test('drags a column after another one, with its weight', async ({ page }) => {
   );
 
   const grip = page.getByRole('button', { name: 'Drag to reorder column 1' });
-  const third = paragraphOf(page, 0, 2);
-  await dragGrip(grip, third, 'right');
+  await dragGrip(grip, dropTargetOf(page, 0, 2));
 
   await expect
     .poll(() => columnsOf(page, editorHandle))
@@ -116,6 +110,25 @@ test('drags a column after another one, with its weight', async ({ page }) => {
     .toEqual(['A:2', 'B:1', 'C:1']);
 });
 
+test('drags a column with the keyboard', async ({ page }) => {
+  const editorHandle = await openGrids(
+    page,
+    grid('g', column('a', 1, 'A'), column('b', 1, 'B'), column('c', 1, 'C')),
+  );
+
+  // Enter on the grip starts the drag, Tab goes to the first drop target,
+  // the first column, and Enter drops there: the column takes its place.
+  const grip = page.getByRole('button', { name: 'Drag to reorder column 3' });
+  await grip.focus();
+  await page.keyboard.press('Enter');
+  await page.keyboard.press('Tab');
+  await page.keyboard.press('Enter');
+
+  await expect
+    .poll(() => columnsOf(page, editorHandle))
+    .toEqual(['C:1', 'A:1', 'B:1']);
+});
+
 test('ignores a drop on another grid', async ({ page }) => {
   const editorHandle = await openGrids(
     page,
@@ -124,8 +137,7 @@ test('ignores a drop on another grid', async ({ page }) => {
   );
 
   const grip = page.getByRole('button', { name: 'Drag to reorder column 1' });
-  const other = paragraphOf(page, 1, 1);
-  await dragGrip(grip.first(), other, 'right');
+  await dragGrip(grip.first(), dropTargetOf(page, 1, 1));
 
   await expect
     .poll(() => columnsOf(page, editorHandle, 1))
