@@ -23,4 +23,5 @@ metadata-text-binding
 widgets
 blocks-schema-endpoint
 quanta-components
+theme-tokens-in-tailwind
 ```
