@@ -602,7 +602,6 @@ export function ContentsTable({
           <section className="contents-table">
             {/* Screen readers hear how many items match, also when the filter
                 changes. It counts every match, not only this page's. */}
-
             <VisuallyHidden>
               <span role="status" aria-live="polite">
                 {t('contents.results.number', { count: search.items_total })}
@@ -650,7 +649,15 @@ export function ContentsTable({
                         isRowHeader={column.isRowHeader}
                         width={column.width}
                         minWidth={column.id === '_actions' ? 54 : 120}
-                        className="h-15 text-xs leading-[18px] font-medium text-quanta-sapphire"
+                        className={`
+                          h-15 text-xs leading-[18px] font-medium text-quanta-sapphire
+                          ${
+                            // The header wrapper adds px-2, the body cells
+                            // px-3: px-1 lines the header button up with
+                            // the row buttons.
+                            column.id === '_actions' ? 'px-1' : ''
+                          }
+                        `}
                       >
                         {column.name}
                       </Column>
