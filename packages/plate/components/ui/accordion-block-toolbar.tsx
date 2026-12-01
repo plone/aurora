@@ -97,6 +97,22 @@ const useInnerBlockPosition = (element: TElement) => {
   };
 };
 
+/**
+ * What the pointer is over in an accordion: a panel, by its id, and an insert
+ * point, by its key. Only one "+ Block" shows at a time, and the one under
+ * the pointer wins over the one of the panel that holds the selection.
+ */
+export type AccordionPointer = { panel: string | null; insert: string | null };
+
+export const NO_POINTER: AccordionPointer = { panel: null, insert: null };
+
+export const AccordionPointerContext =
+  React.createContext<AccordionPointer>(NO_POINTER);
+
+/** The key of an insert point, unique in its accordion. */
+export const insertPointKey = (contentPath: Path, index: number) =>
+  `block:${contentPath.join('.')}:${index}`;
+
 export function InsertBlockPoint({
   contentPath,
   index,
@@ -127,6 +143,7 @@ export function InsertBlockPoint({
   return (
     <div
       contentEditable={false}
+      data-accordion-insert={insertPointKey(contentPath, index)}
       className={cn(
         `
           group/insert-block relative flex h-3.5 items-center justify-center select-none

@@ -35,6 +35,7 @@ import {
   findAccordionEntry,
   getCurrentAccordionEntry,
   getSettingsEntry,
+  getSettingsTarget,
   insertAccordionPanel,
   moveCaretOutOfAccordion,
   movePanel,
@@ -674,8 +675,21 @@ export function AccordionSettingsTrigger({
 
   if (settingsContainer) return button;
 
+  // While the popover is open, its accordion or panel is the chosen one, as
+  // in a host's sidebar.
+  const onOpenChange = (next: boolean) => {
+    setOpen(next);
+    if (next) setSettingsTarget(editor, target);
+    else {
+      const current = getSettingsTarget(editor);
+      if (current && 'id' in current && current.id === target.id) {
+        setSettingsTarget(editor, null);
+      }
+    }
+  };
+
   return (
-    <Popover open={open} onOpenChange={setOpen}>
+    <Popover open={open} onOpenChange={onOpenChange}>
       <PopoverTrigger asChild>{button}</PopoverTrigger>
       <PopoverContent
         align="end"
