@@ -19,4 +19,13 @@
     --block-spacing: 2rem;
     --default-container-width: 800px;
   }
+  /*
+   * A surface sets its own pair: a dark header. Theming recomputes the
+   * derived tokens (--border…) from it, so the header's lines differ from
+   * the page's.
+   */
+  :where(#header) {
+    --background: #1c1b19;
+    --foreground: #fdfaf3;
+  }
 }

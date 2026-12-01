@@ -34,10 +34,80 @@ function isTailwindSpecifier(specifier: string) {
   return specifier === 'tailwindcss' || specifier.startsWith('tailwindcss/');
 }
 
+// The target of an `exports` entry for CSS: a string, or the first matching
+// of the `style` and `default` conditions, as Tailwind and Vite read CSS.
+function exportsTarget(target: unknown): string | undefined {
+  if (typeof target === 'string') return target;
+  if (target && typeof target === 'object' && !Array.isArray(target)) {
+    for (const condition of ['style', 'default']) {
+      const resolved = exportsTarget(
+        (target as Record<string, unknown>)[condition],
+      );
+      if (resolved) return resolved;
+    }
+  }
+  return undefined;
+}
+
+// Resolves a subpath through the `style` condition of the package's
+// `exports`, in the `node_modules` folders up the tree. Only a `style` entry
+// is handled here: anything else goes through the other resolutions.
+function resolveStyleExport(specifier: string, fromFile: string) {
+  const match = specifier.match(/^(@[^/]+\/[^/]+|[^@/][^/]*)\/(.+)$/);
+  if (!match) return undefined;
+  const [, name, rest] = match;
+  const subpath = `./${rest}`;
+  let dir = path.dirname(fromFile);
+  for (;;) {
+    const packageDir = path.join(dir, 'node_modules', name);
+    try {
+      const { exports } = JSON.parse(
+        fs.readFileSync(path.join(packageDir, 'package.json'), 'utf-8'),
+      );
+      if (exports && typeof exports === 'object') {
+        for (const [key, value] of Object.entries(exports)) {
+          const star = key.indexOf('*');
+          const captured =
+            star === -1
+              ? key === subpath
+                ? ''
+                : undefined
+              : subpath.startsWith(key.slice(0, star)) &&
+                  subpath.endsWith(key.slice(star + 1)) &&
+                  subpath.length >= key.length - 1
+                ? subpath.slice(star, subpath.length - (key.length - star - 1))
+                : undefined;
+          if (
+            captured === undefined ||
+            !value ||
+            typeof value !== 'object' ||
+            !('style' in value)
+          ) {
+            continue;
+          }
+          const target = exportsTarget(value);
+          if (!target) continue;
+          const file = path.join(packageDir, target.replace('*', captured));
+          if (fs.existsSync(file) && fs.statSync(file).isFile()) return file;
+        }
+      }
+      return undefined;
+    } catch {
+      // no package here: keep looking up the tree
+    }
+    const parent = path.dirname(dir);
+    if (parent === dir) return undefined;
+    dir = parent;
+  }
+}
+
 // Resolves a bare specifier from a file's directory, like a bundler would:
-// first as a Node module, then by looking in the `node_modules` folders up
-// the tree (CSS-only packages often have no `require` export condition).
+// first through a `style` export condition, then as a Node module, then by
+// looking in the `node_modules` folders up the tree (CSS-only packages often
+// have no `require` export condition).
 function resolveBare(specifier: string, fromFile: string) {
+  const styled = resolveStyleExport(specifier, fromFile);
+  if (styled) return styled;
   try {
     return createRequire(fromFile).resolve(specifier);
   } catch {

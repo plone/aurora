@@ -106,6 +106,20 @@ const alpha = (color: string) => {
 const loginPill = (page: Page) =>
   page.locator('#header .anonymoustools > a').first();
 
+/**
+ * The pill's text is the resolved `--primary-foreground`, and opaque. The pill
+ * transitions its colour (0.15s) when the skin changes, so poll until it has
+ * settled on the expected value rather than reading a mid-transition one.
+ */
+const expectOpaquePillText = async (page: Page) => {
+  const pill = loginPill(page);
+  const expected = await resolved(pill, '--primary-foreground');
+  expect(alpha(expected), '--primary-foreground is opaque').toBe(1);
+  await expect
+    .poll(() => pill.evaluate((element) => getComputedStyle(element).color))
+    .toBe(expected);
+};
+
 test('Default: every surface has the page roles', async ({ page }) => {
   await open(page);
   const slot = page.locator('.app-slot');
@@ -115,10 +129,7 @@ test('Default: every surface has the page roles', async ({ page }) => {
       expect(await resolved(region, role), `${role} on ${name}`).toBe(expected);
     }
   }
-  const color = await loginPill(page).evaluate(
-    (element) => getComputedStyle(element).color,
-  );
-  expect(alpha(color), 'the login pill text is opaque').toBe(1);
+  await expectOpaquePillText(page);
 });
 
 test('Nieve: the login pill text is opaque', async ({ page }) => {
@@ -126,10 +137,7 @@ test('Nieve: the login pill text is opaque', async ({ page }) => {
   await page.evaluate(() => {
     document.documentElement.dataset.skin = 'nieve';
   });
-  const color = await loginPill(page).evaluate(
-    (element) => getComputedStyle(element).color,
-  );
-  expect(alpha(color), 'the login pill text is opaque').toBe(1);
+  await expectOpaquePillText(page);
 });
 
 test('a skin with a dark header sets its roles through the header tokens', async ({

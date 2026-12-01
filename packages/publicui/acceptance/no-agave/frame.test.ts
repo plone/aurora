@@ -165,32 +165,15 @@ test('the content area resolves the contract defaults', async ({ page }) => {
   });
 });
 
-test('the header is a surface, with its own derived tokens', async ({
-  page,
-}) => {
+// Without a theme no surface sets its own colours, so what the recompute does
+// per surface is tested in the plain-theme block, with a dark header. Here:
+// only the attribute that marks the header as a surface.
+test('the header is marked as a surface', async ({ page }) => {
   await page.goto(`/${PAGE_ID}`);
-  const header = page.locator('#header');
-  await expect(header).toHaveAttribute('data-surface', 'header');
-  const border = await header.evaluate((element) => {
-    const resolve = (color: string) => {
-      const probe = document.createElement('span');
-      probe.style.color = color;
-      element.append(probe);
-      const value = getComputedStyle(probe).color;
-      probe.remove();
-      return value;
-    };
-    return {
-      token: getComputedStyle(element).getPropertyValue('--border').trim(),
-      color: resolve('var(--border)'),
-      formula: resolve(
-        'color-mix(in oklab, var(--foreground) 12%, var(--background))',
-      ),
-    };
-  });
-  // The contract's formula, with its default knob, recomputed on the header
-  expect(border.token).toContain('12%');
-  expect(border.color).toBe(border.formula);
+  await expect(page.locator('#header')).toHaveAttribute(
+    'data-surface',
+    'header',
+  );
 });
 
 test.describe('views', () => {
@@ -552,10 +535,51 @@ test.describe('with a plain CSS theme', () => {
         expect(values.themeMix).not.toBe(values.defaultMix);
       }
     });
+
+    test("the header's derived tokens follow its own colours", async ({
+      page,
+    }) => {
+      await gotoThemed(page, `/${SURFACES_ID}`);
+      const read = (selector: string) =>
+        page
+          .locator(selector)
+          .first()
+          .evaluate((element) => {
+            const resolve = (color: string) => {
+              const probe = document.createElement('span');
+              probe.style.color = color;
+              element.append(probe);
+              const value = getComputedStyle(probe).color;
+              probe.remove();
+              return value;
+            };
+            const style = getComputedStyle(element);
+            const mix = style.getPropertyValue('--border-mix').trim();
+            return {
+              background: style.getPropertyValue('--background').trim(),
+              border: resolve('var(--border)'),
+              // The contract's formula, on the surface's own colours
+              formula: resolve(
+                `color-mix(in oklab, var(--foreground) ${mix}, var(--background))`,
+              ),
+            };
+          });
+      const header = await read('#header');
+      const slot = await read('.app-slot');
+      expect(header.background).toBe('#1c1b19');
+      expect(slot.background).toBe('#fdfaf3');
+      // Recomputed on the header: not the page's value, but the formula's
+      expect(header.border).toBe(header.formula);
+      expect(header.border).not.toBe(slot.border);
+    });
   });
 });
 
-test('the surfaces keep the contract roles: they are literals', async ({
+// The role tokens are the theme's, never recomputed per surface: with no
+// theme they are the contract's literals, and the header and footer read the
+// same values as the page. (That a role aliasing another token does not
+// follow a surface is a rule of the contract, not tested here.)
+test('the header and footer inherit the page roles, as literals', async ({
   page,
 }) => {
   await page.goto(`/${PAGE_ID}`);

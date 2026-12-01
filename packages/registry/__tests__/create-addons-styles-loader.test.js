@@ -191,6 +191,79 @@ describe('buildLoaderCode', () => {
     );
   });
 
+  test('finds Tailwind in a CSS-only package whose exports have no require condition', () => {
+    // `require.resolve` throws ERR_PACKAGE_PATH_NOT_EXPORTED for this map:
+    // the node_modules lookup has to find the file.
+    const registry = fakeRegistry({
+      styles: { 'styles/publicui.css': ['@plone/agave'] },
+      tailwind: ['@plone/agave'],
+      css: {
+        '@plone/agave/styles/publicui.css':
+          "@import 'css-only/styles/base.css';",
+      },
+      files: {
+        'node_modules/css-only/package.json': JSON.stringify({
+          name: 'css-only',
+          exports: { './styles/*': { import: './styles/*' } },
+        }),
+        'node_modules/css-only/styles/base.css': "@import 'tailwindcss';",
+      },
+    });
+
+    expect(buildLoaderCode(registry, 'styles/publicui.css')).toContain(
+      '@source',
+    );
+  });
+
+  test('follows a style export condition that remaps the subpath', () => {
+    // `./styles/*` is served from `./dist/css/*`; only that file imports
+    // Tailwind (`styles/base.css` does not exist).
+    const registry = fakeRegistry({
+      styles: { 'styles/publicui.css': ['@plone/agave'] },
+      tailwind: ['@plone/agave'],
+      css: {
+        '@plone/agave/styles/publicui.css':
+          "@import 'remapped/styles/base.css';",
+      },
+      files: {
+        'node_modules/remapped/package.json': JSON.stringify({
+          name: 'remapped',
+          exports: {
+            './styles/*': { style: './dist/css/*', import: './nope/*' },
+          },
+        }),
+        'node_modules/remapped/dist/css/base.css': "@import 'tailwindcss';",
+      },
+    });
+
+    expect(buildLoaderCode(registry, 'styles/publicui.css')).toContain(
+      '@source',
+    );
+  });
+
+  test('the style condition wins over a file at the plain path', () => {
+    const registry = fakeRegistry({
+      styles: { 'styles/publicui.css': ['@plone/agave'] },
+      tailwind: ['@plone/agave'],
+      css: {
+        '@plone/agave/styles/publicui.css':
+          "@import 'remapped/styles/base.css';",
+      },
+      files: {
+        'node_modules/remapped/package.json': JSON.stringify({
+          name: 'remapped',
+          exports: { './styles/*': { style: './dist/css/*' } },
+        }),
+        'node_modules/remapped/styles/base.css': "@import 'tailwindcss';",
+        'node_modules/remapped/dist/css/base.css': ':root { --a: 1; }',
+      },
+    });
+
+    expect(buildLoaderCode(registry, 'styles/publicui.css')).not.toContain(
+      '@source',
+    );
+  });
+
   test('survives unresolvable imports and import cycles', () => {
     const registry = fakeRegistry({
       styles: { 'styles/publicui.css': ['@plone/agave'] },
