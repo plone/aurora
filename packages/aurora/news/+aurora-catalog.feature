@@ -1,1 +1,0 @@
-Added the pnpm catalog of Plone Aurora to `@plone/aurora`: a project that adds `@plone/aurora` to the `configDependencies` of its `pnpm-workspace.yaml` gets the versions of the `@plone/*` packages, React, React Router and the tools that go with the release, from `catalog:`. @sneridagh
