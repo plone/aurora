@@ -64,6 +64,35 @@ test('stacks the columns when the grid is narrow', async ({ page }) => {
   expect(Math.round(tours.x)).toBe(Math.round(visit.x));
 });
 
+test('stretches stacked columns to the width of the grid', async ({ page }) => {
+  await page.setViewportSize({ width: 600, height: 900 });
+  const column = (id: string, text: string) => ({
+    type: 'grid_column',
+    id,
+    size: 1,
+    children: [{ type: 'p', children: [{ text }] }],
+  });
+  const pageId = await createNativeBlocksPage(page, [], {
+    extra: [
+      {
+        type: 'grid',
+        id: 'short',
+        gap: 'm',
+        stack: true,
+        children: [column('a', 'One'), column('b', 'Two')],
+      },
+    ],
+  });
+  await openInView(page, pageId);
+
+  // Short content doesn't make a stacked column narrower than the grid.
+  const row = await page.locator('.block-grid__columns').boundingBox();
+  const [one, two] = await columnBoxes(page);
+  expect(two.y).toBeGreaterThanOrEqual(one.y + one.height);
+  expect(Math.round(one.width)).toBe(Math.round(row!.width));
+  expect(Math.round(two.width)).toBe(Math.round(row!.width));
+});
+
 test('keeps the columns in a row when stacking is off', async ({ page }) => {
   await page.setViewportSize({ width: 420, height: 900 });
   const pageId = await createNativeBlocksPage(page, [], {
