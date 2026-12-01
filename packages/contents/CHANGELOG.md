@@ -8,6 +8,18 @@
 
 <!-- towncrier release notes start -->
 
+## 1.0.0-alpha.7 (2026-12-01)
+
+### Bugfix
+
+- Fixed the TypeScript errors in `@plone/contents`. @sneridagh [#454](https://github.com/plone/aurora/issues/454)
+- Fixed the React warning "Encountered a script tag while rendering React component" when navigating between the public UI, the CMS UI and the contents view. @sneridagh 
+
+### Internal
+
+- Removed `../icons/src/svg.d.ts` from the TypeScript configuration: the `*.svg?react` declaration comes from `@plone/types`. @sneridagh 
+- Replaced the imports from the app with `@plone/react-router/context`, `@plone/react-router`, `@plone/types` and `@plone/registry/styles/*`, so the package no longer depends on being inside the Plone Aurora monorepo. @sneridagh 
+
 ## 1.0.0-alpha.6 (2026-11-06)
 
 ### Feature

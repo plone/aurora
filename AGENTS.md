@@ -7,7 +7,8 @@ Each package also has its own `AGENTS.md` with more specific guidance — always
 
 This is a **pnpm monorepo** (`pnpm-workspace.yaml`) containing:
 
-- `apps/aurora` — the main Plone Aurora application
+- `apps/aurora` — `@plone/aurora-dev`, the private app for developing Plone Aurora itself, never published
+- `packages/aurora` — `@plone/aurora`, the framework that Plone Aurora apps install
 - `packages/*` — shared libraries that make up the Plone Aurora stack and tooling
 
 The package manager is **pnpm**. Do not use `npm` or `yarn`.
@@ -17,11 +18,12 @@ The package manager is **pnpm**. Do not use `npm` or `yarn`.
 ### Plone Aurora — the active stack
 
 Every package except `volto` and `volto-slate` belongs to the **Plone Aurora** stack, an API-first, React-based frontend for Plone RESTAPI contract (`plone.restapi`).
-Plone Aurora is composed of focused packages that are assembled into `apps/aurora`:
+Plone Aurora is composed of focused packages that the `@plone/aurora` framework assembles, and that `apps/aurora` runs:
 
 | Layer                      | Packages                                                                                                                     |
 | -------------------------- | ---------------------------------------------------------------------------------------------------------------------------- |
-| App shell                  | `apps/aurora`                                                                                                                |
+| Framework                  | `@plone/aurora`                                                                                                              |
+| App shell                  | `apps/aurora` (`@plone/aurora-dev`)                                                                                          |
 | Public UI (visitor-facing) | `@plone/publicui`, `@plone/layout`, `@plone/blocks`                                                                          |
 | CMS UI (editor-facing)     | `@plone/cmsui`, `@plone/contents`, `@plone/controlpanels`, `@plone/plate`, `@plone/blocks`, `@plone/layout`, `@plone/quanta` |
 | Shared infrastructure      | `@plone/client`, `@plone/registry`, `@plone/react-router`                                                                    |
@@ -55,7 +57,8 @@ Run these from the repo root when working across multiple packages or on the ful
 # Install dependencies
 pnpm install
 
-# Build all publishable packages (registry, client, icons, quanta, components, react-router, helpers)
+# Build the packages that need a build (registry, client, icons, quanta, components,
+# react-router, helpers, devtools, and the CSS of controlpanels)
 pnpm build:deps
 
 # Lint the entire repo
@@ -78,6 +81,12 @@ pnpm visual-test
 
 # Check typings
 pnpm check:ts
+
+# Check the packed packages with publint (build them first: make build-deps)
+pnpm check:packages
+
+# Build and serve apps/aurora outside the workspace, with the packed packages
+pnpm check:thin-app
 ```
 
 ## General Conventions
@@ -87,6 +96,9 @@ pnpm check:ts
 - **Vite** is the bundler for application code; **tsup** is used for library packages.
 - Keep changes **package-local** unless there is a clear cross-cutting reason.
 - When adding a new package dependency, check whether it already exists in a sibling package or the workspace root before adding it.
+- Declare every import in the `package.json` of its package: the `import/no-extraneous-dependencies` lint rule enforces it. An undeclared import often resolves in the monorepo anyway, but fails in an app that installs the package from npm.
+- The root `catalog.json` is the pnpm catalog of the workspace, and `@plone/aurora` publishes it to projects, with the versions of the `@plone/*` packages. A version there is the one that projects get: change it with care.
+- A package whose components use Tailwind classes declares `tailwindcss` in its `dependencies`, or as an optional peer dependency if it also ships compiled CSS. `@plone/registry` then adds it to the Tailwind sources. Never write `@source` paths into `node_modules`: they only work in the workspace. `pnpm check:thin-app` fails on classes that a build outside the workspace misses.
 - Do not commit secrets, credentials, or environment-specific values.
 
 ## Packages for Volto and Plone Aurora
@@ -97,7 +109,7 @@ Before changing one, or creating a new one, read `docs/conceptual-guides/package
 - No framework imports: no `react-router`, i18n library, `@plone/client`, `@plone/cmsui`, `@plone/components` or Volto modules. Enforce it with a lint rule and a test.
 - App services (navigation, translations, notifications, navigation blocking) come from a provider; backend data from a driver with capability flags.
 - Translations: the app passes an i18next-shaped `t`, messages use `{{placeholder}}`s, and the catalogs ship in `locales/<language>/common.json`. Aurora loads them with the registered add-on; Volto adapts react-intl and keeps the messages in its catalogs.
-- Styles: Aurora compiles Tailwind from the source; Volto loads compiled CSS, scoped with `:where()` and without cascade layers.
+- Styles: Aurora compiles Tailwind from the source, found through an optional `tailwindcss` peer dependency; Volto loads compiled CSS, scoped with `:where()` and without cascade layers.
 - `@plone/registry` is a peer dependency only (`^3.0.0 || ^4.0.0-alpha.0`), so each app keeps a single registry.
 
 ## Editing Rules

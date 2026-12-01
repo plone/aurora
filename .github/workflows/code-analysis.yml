@@ -23,11 +23,12 @@ jobs:
           node-version: ${{ env.node-version }}
 
       - name: Aurora app TypeScript check
-        run: pnpm --filter @plone/aurora exec init-loaders && pnpm --filter @plone/aurora run typecheck
+        run: pnpm --filter @plone/aurora-dev run typecheck
 
       - name: Package TypeScript checks
         run: |
           pnpm --filter @plone/types run check:ts
+          pnpm --filter @plone/aurora run check:ts
           pnpm --filter @plone/client run check:ts
           pnpm --filter @plone/components run check:ts
           pnpm --filter @plone/icons run check:ts
@@ -68,6 +69,36 @@ jobs:
 
       - name: Main ESlint check
         run: pnpm lint
+
+  packages:
+    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name != github.event.pull_request.base.repo.full_name
+    name: Package contents
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - name: Set up Node.js environment
+        uses: ./.github/actions/node_env_setup
+        with:
+          node-version: ${{ env.node-version }}
+
+      - name: Check the packed packages with publint
+        run: pnpm check:packages
+
+  # Builds and serves apps/aurora outside the workspace, with the packages as
+  # npm would install them, as a project does.
+  thin-app:
+    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name != github.event.pull_request.base.repo.full_name
+    name: App outside the workspace
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - name: Set up Node.js environment
+        uses: ./.github/actions/node_env_setup
+        with:
+          node-version: ${{ env.node-version }}
+
+      - name: Build and serve the app with the packed packages
+        run: pnpm check:thin-app
 
   vite-optimize-deps:
     if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name != github.event.pull_request.base.repo.full_name

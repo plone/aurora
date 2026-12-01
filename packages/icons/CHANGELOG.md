@@ -8,6 +8,14 @@
 
 <!-- towncrier release notes start -->
 
+## 1.0.0-alpha.4 (2026-12-01)
+
+### Bugfix
+
+- Declared `tailwindcss` as an optional peer dependency, so Plone Aurora generates the classes of the icons. @sneridagh 
+- Declared `vite` as an optional peer dependency of the SVGR Vite plugin, and listed the `types` condition of its export first, so TypeScript resolves it. @sneridagh 
+- `@plone/icons/svg` loads the `*.svg?react` declaration of `@plone/types` instead of declaring its own, which conflicted with it. A type check fails when the props of `Icon` and that declaration differ. @sneridagh 
+
 ## 1.0.0-alpha.3 (2026-10-29)
 
 ### Feature

@@ -97,22 +97,11 @@ Within a layer, rules placed directly in it win over its sub-layers, so your ove
 Styles in {file}`styles/publicui.css`, even inside `@layer custom`, only apply to the Public UI.
 Use them for page-level styling, such as the header, the footer, or the layout, inside `@layer custom` so they win over the `plone-layout` frame, and use {file}`styles/content.css` for anything that targets blocks.
 
-## Tailwind sources
-
-An add-on that lists `tailwindcss` in `dependencies` or `peerDependencies` gets Tailwind `@source` lines in the generated loaders, so Tailwind scans the add-on for utility classes.
-The sources are scoped to code files, `**/*.{js,jsx,mjs,cjs,ts,tsx,html}` inside the add-on, so documentation, news fragments and {file}`package.json` never contribute utilities.
-Test and story files (`*.test.*`, `*.spec.*`, `*.stories.*`) and `acceptance` folders are excluded with `@source not` lines.
-Keep the classes of your add-on in code files.
-The loader emits these lines only when the stylesheet chain of that user interface imports Tailwind.
-It follows the `@import`s of every add-on stylesheet of the Public UI or the CMSUI, recursively, looking for `tailwindcss`.
-Without Tailwind in the chain, such as a Public UI build without a Tailwind theme, `@source` means nothing to the bundler, so it would end up in the production CSS with the paths of the build machine.
-A skin opts into Tailwind by importing `@plone/theming/styles/tailwind.css` from its {file}`styles/publicui.css`.
-Add-on authors don't need to change anything.
-
 ## Generated loaders
 
 `@plone/registry` has a helper utility `createAddonsStyleLoader` which generates the add-ons loader files.
 Each file contains the aggregated files from all the registered add-ons, keeping the order in which they were defined.
+It imports each add-on's stylesheet by the path where the registry found the add-on, so it works for an add-on that the app doesn't depend on itself, such as the official add-ons that come with `@plone/aurora`.
 
 These loaders are also `.css` files and are placed in the {file}`.plone` directory in the root of your application.
 They're called {file}`publicui.css` for the Public UI, {file}`cmsui.css` for the CMSUI, and {file}`content.css` for the content styles.
@@ -123,3 +112,69 @@ This file is generated and maintained by `@plone/registry`.
 You should neither modify it nor add your own styles in here.
 It will be overwritten in the next bundler run.
 ```
+
+(tailwind-sources)=
+
+### Tailwind sources
+
+Tailwind generates only the classes that it finds in the files it scans.
+It scans the app's folder, but not the packages in {file}`node_modules`.
+So the loaders add a `@source` entry for each package whose classes Tailwind must generate:
+
+- each add-on that ships the loader's stylesheet, {file}`styles/publicui.css` or {file}`styles/cmsui.css`, and uses Tailwind;
+- each dependency of such an add-on that uses Tailwind, such as `@plone/quanta`;
+- each dependency of those dependencies that uses Tailwind, and so on.
+
+A package uses Tailwind when it has `tailwindcss` in its `dependencies` or in its `peerDependencies`.
+Tailwind's own packages and plugins, whose names start with `tailwind` or `@tailwindcss/`, aren't scanned.
+
+The loaders write the real path of each package, as the registry finds it from the add-on's folder.
+So the classes are generated wherever the package manager installs the packages: in a pnpm workspace, or in the {file}`node_modules` of an app that installs them from npm.
+
+Each entry covers only the code files of the package, `**/*.{js,jsx,mjs,cjs,ts,tsx,html}`, so documentation, news fragments, and {file}`package.json` never add utilities.
+`@source not` entries leave out test and story files (`*.test.*`, `*.spec.*`, `*.stories.*`) and `acceptance` folders.
+Keep the classes of your package in code files.
+
+The loaders write these entries only when the stylesheets of that user interface import Tailwind.
+They follow the `@import`s of every add-on stylesheet of the Public UI or the CMSUI, recursively, looking for `tailwindcss`.
+Without Tailwind, such as in a Public UI without a Tailwind theme, the bundler doesn't compile the loader, and the `@source` entries would end up in the production CSS with the paths of the build machine.
+A skin opts into Tailwind by importing `@plone/theming/styles/tailwind.css` from its {file}`styles/publicui.css`.
+
+```{note}
+In a pnpm workspace, the Tailwind Vite plugin also scans every module that Vite compiles outside {file}`node_modules`, which includes the workspace packages.
+A class that a package doesn't get through the loaders may then work in your workspace, and be missing in an app that installs the package from npm.
+```
+
+The following sections describe what this means for each kind of package.
+
+#### Add-ons
+
+- Declare `tailwindcss` in your add-on's `dependencies`, not in `devDependencies`.
+- Ship {file}`styles/publicui.css` for the classes of your Public UI components, and {file}`styles/cmsui.css` for those of your CMSUI components.
+  The file can be empty: the loaders scan an add-on only for the stylesheets it ships, as long as one of the user interface's stylesheets imports Tailwind.
+- Don't add `@source` entries with paths into {file}`node_modules` to your stylesheets.
+  These paths depend on how the packages were installed, and the loaders already add the dependencies that use Tailwind.
+
+#### Libraries that add-ons use
+
+A library that isn't an add-on, such as a component library, but ships components with Tailwind classes, declares `tailwindcss` in its `dependencies`.
+If it also ships compiled CSS, for apps that don't use Tailwind, it declares `tailwindcss` as an optional peer dependency instead:
+
+```json
+{
+  "peerDependencies": {
+    "tailwindcss": "^4.0.0"
+  },
+  "peerDependenciesMeta": {
+    "tailwindcss": { "optional": true }
+  }
+}
+```
+
+The loaders don't find a third-party library that ships Tailwind classes, but doesn't declare `tailwindcss`.
+To use one, ask its maintainers to declare it as an optional peer dependency.
+
+#### Projects
+
+The app of a project doesn't need any `@source` entry: Tailwind scans its folder, and the loaders add the add-ons and their dependencies.
+Use Tailwind classes in an add-on of the project, with its own stylesheet, rather than in a library that the app imports directly.

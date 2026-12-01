@@ -8,6 +8,25 @@
 
 <!-- towncrier release notes start -->
 
+## 4.0.0-alpha.10 (2026-12-01)
+
+### Breaking
+
+- Changed the Vite plugin to apply the add-ons' `vite.extend` files itself, so `.plone/vite.loader.js` is no longer generated: remove its import from the app's `vite.config.ts`. A `vite.extend` file can no longer add plugins. @sneridagh 
+
+### Feature
+
+- Added `@plone/registry/init-loaders`, with `initPloneRegistryLoaders()`, which the `init-loaders` command runs. It no longer opens an HMR WebSocket, and evaluating the add-ons twice in one process doesn't repeat their routes. @sneridagh 
+- Added runtime fallbacks and typings for `@plone/registry/addons-loader`, and the new `@plone/registry/addons-loader-server` import, which the Vite plugin resolves to the generated server loader, so an app can apply the add-on configuration without importing its `.plone` folder. @sneridagh 
+- Added the `@plone/registry/styles/cmsui.css` and `@plone/registry/styles/publicui.css` imports, which resolve to the stylesheets generated in the app's `.plone` folder, so add-ons can link them without knowing the app. @sneridagh 
+- Added the version of the `@plone/aurora` framework that the app installs to `@plone/registry/app-info`, as `aurora`. @sneridagh 
+- Made the generated stylesheets add a Tailwind `@source` for the dependencies of an add-on that use Tailwind too, such as `@plone/quanta`, by their real path, so their classes are generated in an app that installs the packages from npm. A package with `tailwindcss` as a peer dependency now counts as using Tailwind. @sneridagh 
+- Made the registry resolve an add-on that the app doesn't depend on through the app's dependencies, so a framework package can bring its add-ons, and made the generated stylesheets import the add-ons' stylesheets by the path the registry resolved. @sneridagh 
+
+### Bugfix
+
+- Declared `vite` as an optional peer dependency of the Vite plugin and `init-loaders`, listed the `types` condition of the Vite plugin export first, so TypeScript resolves it, and added a shebang to `init-loaders`, so it runs with any package manager. @sneridagh 
+
 ## 4.0.0-alpha.9 (2026-11-25)
 
 ### Feature

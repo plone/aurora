@@ -8,6 +8,16 @@
 
 <!-- towncrier release notes start -->
 
+## 1.0.0-alpha.21 (2026-12-01)
+
+### Bugfix
+
+- Declared `@plone/helpers` and `@plone/layout` as dependencies: the blocks import them at runtime, but they were only dev dependencies. @sneridagh 
+
+### Internal
+
+- Removed the paths to the app from the TypeScript configuration, and the app type generation from `check:ts`. @sneridagh 
+
 ## 1.0.0-alpha.20 (2026-11-18)
 
 ### Internal

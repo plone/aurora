@@ -23,7 +23,9 @@ Install Tailwind CSS in your add-on by running the following command from the ro
 pnpm --filter <add-on-name> add tailwindcss
 ```
 
-The styles loader scans an add-on for utility classes when `tailwindcss` is in its `dependencies` or `peerDependencies`.
+This adds `tailwindcss` to the add-on's `dependencies`.
+Keep it there, not in `devDependencies`: it tells `@plone/registry` that Tailwind must scan your add-on.
+The registry also reads `peerDependencies`, for packages that ship compiled CSS too.
 It scans the code files only, and leaves out tests, stories, and `acceptance` folders.
 {doc}`../conceptual-guides/add-on-styles-loader` explains how it builds the stylesheets.
 
@@ -185,3 +187,15 @@ Review what the CLI changed before you commit it.
 
 In the Public UI, overlays such as popovers, dialogs, menus, and tooltips render inside `.app-slot`.
 They take the theme's values like the rest of the page.
+
+(add-tailwind-sources-label)=
+
+## How Tailwind finds your classes
+
+The {file}`styles/publicui.css` file makes `@plone/registry` add your add-on to the Tailwind sources of the Public UI, even when it's empty.
+The registry adds them only when one of the Public UI's stylesheets imports `tailwindcss`, as yours does.
+If your add-on has components for the CMSUI, also create a {file}`styles/cmsui.css` file.
+
+The registry also adds the dependencies of your add-on that use Tailwind, such as `@plone/quanta`.
+So don't add `@source` entries with paths into {file}`node_modules` to your stylesheets: these paths only work with the layout of the packages in your workspace, and break in an app that installs your add-on from npm.
+{ref}`tailwind-sources` explains how the registry finds them.
