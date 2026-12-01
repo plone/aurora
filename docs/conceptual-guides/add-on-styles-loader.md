@@ -99,7 +99,10 @@ Use them for page-level styling, such as the header, the footer, or the layout, 
 
 ## Tailwind sources
 
-An add-on that lists `tailwindcss` in `dependencies` or `peerDependencies` gets a Tailwind `@source` line in the generated loaders, so Tailwind scans the add-on for utility classes.
+An add-on that lists `tailwindcss` in `dependencies` or `peerDependencies` gets Tailwind `@source` lines in the generated loaders, so Tailwind scans the add-on for utility classes.
+The sources are scoped to code files, `**/*.{js,jsx,mjs,cjs,ts,tsx,html}` inside the add-on, so documentation, news fragments and {file}`package.json` never contribute utilities.
+Test and story files (`*.test.*`, `*.spec.*`, `*.stories.*`) and `acceptance` folders are excluded with `@source not` lines.
+Keep the classes of your add-on in code files.
 The loader emits these lines only when the stylesheet chain of that user interface imports Tailwind.
 It follows the `@import`s of every add-on stylesheet of the Public UI or the CMSUI, recursively, looking for `tailwindcss`.
 Without Tailwind in the chain, such as a Public UI build without a Tailwind theme, `@source` means nothing to the bundler, so it would end up in the production CSS with the paths of the build machine.

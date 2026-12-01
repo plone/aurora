@@ -131,7 +131,10 @@ describe('buildLoaderCode', () => {
 
     const code = buildLoaderCode(registry, 'styles/publicui.css');
 
-    expect(code).toContain(`@source '${registry.getAddons()[0].basePath}';`);
+    const base = registry.getAddons()[0].basePath.split(path.sep).join('/');
+    expect(code).toContain(
+      `@source '${base}/**/*.{js,jsx,mjs,cjs,ts,tsx,html}';`,
+    );
   });
 
   test('adds no source when the stylesheets never reach Tailwind', () => {
@@ -287,9 +290,29 @@ describe('buildLoaderCode', () => {
       css: { '@plone/agave/styles/publicui.css': "@import 'tailwindcss';" },
     });
 
+    const base = registry.getAddons()[0].basePath.split(path.sep).join('/');
     expect(buildLoaderCode(registry, 'styles/publicui.css')).toContain(
-      `@source '${registry.getAddons()[0].basePath}';`,
+      `@source '${base}/**/*.{js,jsx,mjs,cjs,ts,tsx,html}';`,
     );
+  });
+
+  test('scopes the sources to code files and skips tests and stories', () => {
+    const registry = fakeRegistry({
+      styles: { 'styles/publicui.css': ['@plone/agave'] },
+      tailwind: ['@plone/agave'],
+      css: { '@plone/agave/styles/publicui.css': "@import 'tailwindcss';" },
+    });
+    const base = registry.getAddons()[0].basePath.split(path.sep).join('/');
+
+    const sources = buildLoaderCode(registry, 'styles/publicui.css')
+      .split('\n')
+      .filter((line) => line.startsWith('@source'));
+
+    expect(sources).toEqual([
+      `@source '${base}/**/*.{js,jsx,mjs,cjs,ts,tsx,html}';`,
+      `@source not '${base}/**/*.{test,spec,stories}.{js,jsx,ts,tsx}';`,
+      `@source not '${base}/**/acceptance/**';`,
+    ]);
   });
 
   test('writes every @import before the first @source', () => {

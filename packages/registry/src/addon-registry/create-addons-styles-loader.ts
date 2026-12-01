@@ -183,6 +183,25 @@ function header(styleSheetPath: string) {
 `;
 }
 
+// Tailwind scans code files only: scanning the whole package would also read
+// README, CHANGELOG, news fragments, tests and stories, so editing a doc could
+// add or remove utilities in the production CSS.
+const SOURCE_EXTENSIONS = '{js,jsx,mjs,cjs,ts,tsx,html}';
+const IGNORED_SOURCES = [
+  '**/*.{test,spec,stories}.{js,jsx,ts,tsx}',
+  '**/acceptance/**',
+];
+
+function buildSources(basePath: string) {
+  // Globs always use forward slashes, also on Windows.
+  const base = basePath.split(path.sep).join('/').replace(/\/+$/, '');
+  let buf = `@source '${base}/**/*.${SOURCE_EXTENSIONS}';\n`;
+  for (const pattern of IGNORED_SOURCES) {
+    buf += `@source not '${base}/${pattern}';\n`;
+  }
+  return buf;
+}
+
 function buildLoaderCode(registry: AddonRegistry, styleSheetPath: string) {
   const addonsStylesInfo = registry.getAddonStyles(styleSheetPath);
 
@@ -198,11 +217,11 @@ function buildLoaderCode(registry: AddonRegistry, styleSheetPath: string) {
   addonsStylesInfo.forEach((addon) => {
     imports += `@import '${addon}/${styleSheetPath}';\n`;
 
-    // Creates an entry `@source 'addonPath';` for each addon that has
-    // tailwindcss as a dependency or peer dependency
+    // Creates the `@source` entries for each addon that has tailwindcss as
+    // a dependency or peer dependency
     const addonInfo = getAddonInfo(addon, registry);
     if (hasTailwind(addon, registry)) {
-      sources += `@source '${addonInfo!.basePath}';\n`;
+      sources += buildSources(addonInfo!.basePath!);
     }
   });
 
