@@ -63,6 +63,10 @@ Set these environment variables where the server runs.
     Set it to a long random value, and keep it the same across restarts and across the servers of a deployment.
     Without it, the server uses a default value, and logs a warning: the app is insecure in production.
 
+`PLONE_ROBOTSTXT`
+:   The content of {file}`/robots.txt`, which replaces the one from the Plone site.
+    See {ref}`deploy-an-app-robots-sitemaps`.
+
 `PORT` and `HOST`
 :   Where the server listens.
     They default to port `3000` on all interfaces.
@@ -74,6 +78,25 @@ Set these environment variables where the server runs.
 
 `NODE_ENV`
 :   The server sets it to `production` when it's not set.
+
+(deploy-an-app-robots-sitemaps)=
+
+### `robots.txt` and the sitemaps
+
+The app serves {file}`/robots.txt` and the XML sitemaps for search engines, from the Plone site.
+It replaces the URLs of the Plone site in them with the public URL of the request.
+
+{file}`/robots.txt`
+:   The {guilabel}`robots.txt` setting of the {guilabel}`Site` control panel.
+    Its `{portal_url}` placeholder becomes the public URL of the site, and Plone's default points to {file}`/sitemap-index.xml`.
+    When `PLONE_ROBOTSTXT` is set, the app serves its value instead, such as `User-agent: *` and `Disallow: /` for a staging site.
+
+{file}`/sitemap-index.xml` and {file}`/sitemap.xml.gz`
+:   The index of the sitemaps, uncompressed or gzipped.
+    It lists the sitemaps {file}`/sitemap.xml.gz?page=1`, {file}`?page=2`, and so on, each with up to 5000 items that anonymous visitors can view, and their last modification date.
+
+The sitemaps exist only when {guilabel}`Expose sitemap.xml.gz` is enabled in the {guilabel}`Site` control panel.
+Otherwise, they answer 404.
 
 ## Run it in a container
 
@@ -139,7 +162,7 @@ export default {
 } satisfies Config;
 ```
 
-Then set the {ref}`environment variables <deploy-an-app-environment-variables>` in the platform's settings: `PLONE_API_PATH` and `COOKIE_SECRET`.
+Then set the {ref}`environment variables <deploy-an-app-environment-variables>` in the platform's settings: `PLONE_API_PATH`, `COOKIE_SECRET`, and `PLONE_ROBOTSTXT` if you use it.
 `PORT`, `HOST`, `TRUST_PROXY` and `REACT_ROUTER_ALLOWED_ACTION_ORIGINS` are settings of the production server, which doesn't run there.
 
 (deploy-an-app-runtimes-without-nodejs)=
