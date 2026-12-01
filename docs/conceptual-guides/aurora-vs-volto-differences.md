@@ -57,6 +57,9 @@ Plone Volto supports TypeScript, but much of its core remains JavaScript.
 Plone Aurora uses standards-based CSS for styling.
 Modern CSS has evolved quickly, and features like custom properties cover many use cases that previously required preprocessors.
 Although Vite can compile Sass, LESS, and other syntaxes, Plone Aurora favors plain CSS to keep the pipeline simple.
+The selectors of the page frame and of the default theme have zero specificity, because they are wrapped in `:where()`, and the framework's styles sit in cascade layers.
+A theme overrides them with any selector, in the `custom` layer, and doesn't need to win a specificity contest.
+{doc}`theming` explains how.
 
 ## Tailwind CSS
 
@@ -64,3 +67,4 @@ Plone Aurora ships with optional Tailwind CSS integration.
 Plone Aurora {term}`CMSUI` uses Tailwind to deliver a cohesive design system out of the box.
 Add-ons and projects can opt in to Tailwind, but it is never mandatory.
 The default theme `@plone/agave` is built with Tailwind, and you are free to replace it with plain CSS or any other approach.
+Without a theme, the token contract of `@plone/theming` and the frame of `@plone/layout` render a readable page without Tailwind.

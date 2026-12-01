@@ -587,7 +587,7 @@ If your add-on replaces `config.settings.cssLayers` instead of extending it, add
 
 #### Add `plone-layout` if you set `config.settings.cssLayers`
 
-```{versionadded} 1.0.0-alpha.28
+```{versionadded} 1.0.0-alpha.29
 The `plone-layout` cascade layer, between `plone-content` and `utilities`.
 ```
 
@@ -610,6 +610,83 @@ If your add-on replaces `config.settings.cssLayers` instead of extending it, add
 
 An add-on's rules in `custom` now always win over the page frame.
 A rule that used to lose to a more specific `@plone/layout` rule, and so had no effect, now applies: check your header, footer and navigation.
+
+The CSS Modules of `@plone/layout` and `@plone/publicui`, for the slots and views, sit in the nested `plone-layout.modules` layer.
+The frame styles directly in `plone-layout` win over them, whatever order the sheets load in.
+You don't need to declare `plone-layout.modules`: a nested layer follows its parent.
+
+#### Framework and Agave selectors have zero specificity
+
+```{versionchanged} 1.0.0-alpha.29
+Every selector in the frame styles of `@plone/layout` and `@plone/publicui`, in their slot and view CSS Modules, and in `@plone/agave` is wrapped in `:where()`.
+```
+
+A rule of your add-on in a layer above now wins over these selectors, whatever its own specificity.
+In the same layer, the source order decides, and your add-on wins when it loads after.
+A rule that lost before because the framework's selector was more specific now applies, so check your header, footer, navigation, and search page.
+You no longer need a long selector, an `!important`, or an ID to win.
+Put your page frame rules in {file}`styles/publicui.css`, inside `@layer custom`, as {doc}`../how-to-guides/create-a-theme-on-top-of-agave` shows.
+
+If another theme may build on yours, wrap your own selectors in `:where()` too.
+Then your rules are as easy to override as the framework's.
+
+#### The header and footer are surfaces
+
+```{versionadded} 1.0.0-alpha.29
+The `data-surface` attribute, and the derived tokens that `@plone/theming` recomputes on every surface.
+```
+
+The header and the footer of the `App` slot carry `data-surface="header"` and `data-surface="footer"`.
+So do the teaser's content (`card`) and the callout's inner container (`callout`).
+On `:root`, `.app-slot`, `.content-area`, and every `[data-surface]` element, `@plone/theming` recomputes `--border`, `--input`, `--muted`, and `--muted-foreground` from that element's own `--background` and `--foreground`.
+`@plone/layout` paints the header and the footer with their own `--background` and `--foreground`, in the `plone-layout` layer.
+Without a theme value on them, they inherit the page's colors and look as before.
+A theme that painted them itself in `custom` keeps winning.
+
+- If your theme recomputed these tokens in a region, remove that rule.
+  Set the region's `--background` and `--foreground`, or change the `--border-mix`, `--muted-mix`, and `--muted-foreground-mix` values.
+- A value that you set for a derived token on `.app-slot` or `.content-area` loses to the formula on every `[data-surface]` element.
+  To replace a derived token everywhere, also set it on `[data-surface]`.
+- The role tokens, `--primary`, `--secondary`, `--accent`, `--ring`, and their `-foreground`, are never recomputed.
+  If a region needs its own, set per-surface role tokens, such as Agave's `--header-primary`.
+- A skin that set a region's `--brand` to change its focus ring, or relied on a region-local `--secondary` or `--accent`, now sets the matching per-surface token on `.app-slot`, such as `--header-ring`.
+
+{doc}`../reference/theme-tokens` lists the tokens.
+
+#### The search page has hook classes
+
+```{versionadded} 1.0.0-alpha.29
+The `search-field`, `search-submit`, and `search-result-title` classes.
+```
+
+The search page's field, submit button, and result titles carry these global classes, and the page's selectors have zero specificity, in the `plone-layout.modules` layer.
+Style them from `custom`.
+If your theme targeted the CSS Module's generated class names, target the hook classes instead.
+The page reads the contract's color tokens.
+
+#### Public UI overlays render inside `.app-slot`
+
+```{versionchanged} 1.0.0-alpha.29
+`PortalScope` renders the overlays of the Public UI, such as menus and popovers, inside `.app-slot` instead of `body`.
+```
+
+An overlay now takes the theme's tokens, font, and line height, which a theme sets on `.app-slot`.
+If your theme styled overlays through `body`, style them through `.app-slot` instead.
+
+Do not set `transform`, `translate`, `rotate`, `scale`, `filter`, `backdrop-filter`, `perspective`, `contain`, `container-type`, or `will-change` of those, or an `overflow` other than `visible` on `.app-slot`.
+The first ones make `.app-slot` the containing block of `position: fixed` overlays.
+`overflow` then clips them.
+
+#### The toolbar's parts are styleable
+
+```{versionadded} 1.0.0-alpha.29
+The toolbar's shadow parts: `toolbar`, `toolbar-buttons`, `toolbar-region`, `toolbar-button`, and `popover`.
+```
+
+The toolbar renders inside a shadow root, and its look stays neutral.
+To change it, set the `--plone-toolbar-*` custom properties on `:root` in {file}`styles/publicui.css`, or style a part with `:where(#toolbar)::part(toolbar-button)`.
+The properties change the toolbar in the Public UI only, because the CMSUI renders the same toolbar without your {file}`publicui.css`.
+A part takes no descendant selectors, and the host page's rules win over the shadow root's own, so prefer a custom property where one exists.
 
 #### Move block styles to `styles/content.css`
 

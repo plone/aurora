@@ -1,0 +1,1 @@
+Document the spacing around blocks in the block anatomy page, and add the theming changes of this release to the upgrade guide: the `plone-layout` layer, zero specificity, `data-surface`, the search page hook classes, the overlays inside `.app-slot` and the toolbar parts. @deodorhunter
