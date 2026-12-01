@@ -1,0 +1,1 @@
+The server build includes the translations of the add-ons, and the server entry renders to a web `ReadableStream`, so a Plone Aurora app runs in the Node.js functions of platforms such as Vercel and Netlify. @sneridagh
