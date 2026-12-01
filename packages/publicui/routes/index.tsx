@@ -258,7 +258,7 @@ export default function Index() {
               </>
             )}
             {showToolbar && <Toolbar />}
-            <div id="main">
+            <div id="app-shell">
               <PortalScope containerRef={appSlotRef}>
                 <div ref={appSlotRef} className={clsx(styles.app, 'app-slot')}>
                   <header
@@ -272,9 +272,9 @@ export default function Index() {
                       location={location}
                     />
                   </header>
-                  <div className="main-slot">
+                  <main id="main" tabIndex={-1} className="main-slot">
                     <Outlet />
-                  </div>
+                  </main>
                   <footer id="footer" data-surface="footer">
                     <SlotRenderer
                       name="footer"

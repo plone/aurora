@@ -16,14 +16,14 @@
     margin-inline: auto;
   }
 
-  :where(.with-toolbar #main) {
+  :where(.with-toolbar #app-shell) {
     margin-inline-start: var(--plone-toolbar-width);
   }
 
   /* The toolbar moves to the bottom of the viewport below 768px: a media
      query, like the toolbar's own. */
   @media (max-width: 767px) {
-    :where(.with-toolbar #main) {
+    :where(.with-toolbar #app-shell) {
       margin-inline-start: 0;
       padding-block-end: calc(64px + env(safe-area-inset-bottom, 0px));
     }
