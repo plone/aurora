@@ -45,16 +45,6 @@ export default defineConfig({
           },
         ]
       : []),
-    ...(process.env.PLONE_PLAIN_THEME
-      ? [
-          {
-            name: 'plain-theme',
-            testMatch:
-              'packages/*/acceptance/plain-theme/**/*.{spec,test}.{ts,tsx}',
-            use: { ...devices['Desktop Chrome'] },
-          },
-        ]
-      : []),
     ...(process.env.PLONE_XMAS_THEME
       ? [
           {

@@ -8,12 +8,9 @@ const addons = [
   '@plone/contents',
   '@plone/controlpanels',
   // The theme. The acceptance tests also build the app without it
-  // (`PLONE_NO_AGAVE`), and with a plain CSS theme in its place
-  // (`PLONE_PLAIN_THEME`), to check the token contract of @plone/theming.
-  ...(process.env.PLONE_NO_AGAVE || process.env.PLONE_PLAIN_THEME
-    ? []
-    : ['@plone/agave']),
-  ...(process.env.PLONE_PLAIN_THEME ? ['@plone/test-theme'] : []),
+  // (`PLONE_NO_AGAVE`), to check the token contract of @plone/theming. They
+  // inject the CSS of a plain theme there instead of building one.
+  ...(process.env.PLONE_NO_AGAVE ? [] : ['@plone/agave']),
   // A theme on top of Agave, with Tailwind and three skins
   // (`PLONE_XMAS_THEME`), to check a theme can build on Agave.
   ...(process.env.PLONE_XMAS_THEME ? ['@plone/xmas-theme'] : []),

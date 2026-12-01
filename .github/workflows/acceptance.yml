@@ -57,9 +57,9 @@ jobs:
           path: blob-report/
           retention-days: 1
 
-  # The theme variants: the app built without Agave, with a plain CSS theme
-  # in its place, and with a theme on top of Agave. Each runs its own
-  # Playwright project, gated by the same variable as the build.
+  # The theme variants: the app built without Agave (its tests also inject
+  # the CSS of a plain theme), and with a theme on top of Agave. Each runs its
+  # own Playwright project, gated by the same variable as the build.
   aurora-themes:
     if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name != github.event.pull_request.base.repo.full_name
     runs-on: ubuntu-latest
@@ -69,11 +69,10 @@ jobs:
       fail-fast: false
       matrix:
         node-version: [26.x]
-        project: [no-agave, plain-theme, xmas-theme]
+        project: [no-agave, xmas-theme]
     # An empty value leaves the variable unset for the build and Playwright.
     env:
       PLONE_NO_AGAVE: ${{ matrix.project == 'no-agave' && '1' || '' }}
-      PLONE_PLAIN_THEME: ${{ matrix.project == 'plain-theme' && '1' || '' }}
       PLONE_XMAS_THEME: ${{ matrix.project == 'xmas-theme' && '1' || '' }}
       # Unsharded runs all write report.zip; a name per project keeps them
       # apart when the report job merges every blob into one folder.
