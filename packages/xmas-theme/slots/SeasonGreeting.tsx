@@ -27,6 +27,8 @@ import {
 export default function SeasonGreeting() {
   const { t } = useTranslation();
   const [skin, setSkin] = useState<Skin>(DEFAULT_SKIN);
+  // Set once the component has hydrated and its buttons respond
+  const [ready, setReady] = useState(false);
 
   // Applies the visitor's earlier choice, if any; otherwise keeps the skin
   // the page already has.
@@ -34,6 +36,7 @@ export default function SeasonGreeting() {
     const stored = storedSkin();
     if (stored) applySkin(stored);
     setSkin(stored ?? currentSkin());
+    setReady(true);
   }, []);
 
   const choose = (next: Skin) => {
@@ -47,6 +50,7 @@ export default function SeasonGreeting() {
         season-greeting mx-auto w-full max-w-(--layout-container-width) px-(--gutter) pt-6 pb-10
       `}
       aria-label={t('xmasTheme.greeting.label')}
+      data-ready={ready || undefined}
     >
       <Card className="candy-stripes gap-4 py-5">
         <CardHeader className="flex flex-wrap items-center gap-3">

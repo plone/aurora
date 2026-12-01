@@ -101,6 +101,8 @@ test('the default skin sets the tokens, and they reach what they drive', async (
 });
 
 test('the shadcn components follow the skin', async ({ page }) => {
+  // Hydration can take longer than the default timeout on a cold start
+  test.setTimeout(30_000);
   await page.goto(`/${PAGE_ID}`);
   const greeting = page.locator('.season-greeting');
   // bg-primary: the theme points --primary at the brand
@@ -113,14 +115,14 @@ test('the shadcn components follow the skin', async ({ page }) => {
     'background-color',
     GOLD,
   );
-  // The skin picker switches the skin, and the components follow it
-  // Retried until the page is hydrated and the button has its handler
-  await expect(async () => {
-    await greeting.locator('[data-skin-option="neve"]').click();
-    await expect(page.locator('html')).toHaveAttribute('data-skin', 'neve', {
-      timeout: 1_000,
-    });
-  }).toPass();
+  // The skin picker switches the skin, and the components follow it.
+  // The greeting sets data-ready once it has hydrated and its buttons
+  // have their handlers.
+  await expect(greeting).toHaveAttribute('data-ready', 'true', {
+    timeout: 20_000,
+  });
+  await greeting.locator('[data-skin-option="neve"]').click();
+  await expect(page.locator('html')).toHaveAttribute('data-skin', 'neve');
   await expect(page.locator('.app-slot')).toHaveCSS(
     'background-color',
     NEVE_PAGE,
