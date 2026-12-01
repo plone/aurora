@@ -8,6 +8,17 @@
 
 <!-- towncrier release notes start -->
 
+## 3.0.0-alpha.12 (2026-12-01)
+
+### Feature
+
+- Added the `RootLoaderData` type, the data of the app's root route, which add-ons can extend with module augmentation, and the `RootLoader` type for the React Router types that take a loader, such as `MetaFunction`. @sneridagh 
+
+### Bugfix
+
+- Fixed the props of `*.svg?react` components: they are the props of the `Icon` component of `@plone/icons`, which wraps them, instead of the props of an `<svg>` element. Add-ons no longer need a `types.d.ts` file to use them. @sneridagh 
+- Typed `contentIcons`, `controlPanelsIcons` and `controlPanelsIconNames` in the settings with the props of the `Icon` component, through the new `SVGReactComponent` type, instead of the props of an `<svg>` element. @sneridagh 
+
 ## 3.0.0-alpha.11 (2026-11-21)
 
 ### Feature
