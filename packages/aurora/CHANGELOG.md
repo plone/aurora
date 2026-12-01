@@ -8,6 +8,24 @@
 
 <!-- towncrier release notes start -->
 
+## 1.0.0-alpha.29 (2026-12-01)
+
+### Feature
+
+- The server build gets a stub of `juice`, which the Plate editor uses to paste from Word in the browser, so it no longer includes cheerio, undici and the Node.js modules they need. @sneridagh 
+- The server build gets a stub of `raf`, which the Plate editor uses to scroll while dragging blocks, so it starts on runtimes without Node.js, such as Cloudflare Workers. @sneridagh 
+- The server build includes the translations of the add-ons, and the server entry renders to a web `ReadableStream`, so a Plone Aurora app runs in the Node.js functions of platforms such as Vercel and Netlify. @sneridagh 
+
+### Internal
+
+- Denied the agent skills of the TanStack devtools packages, so `pnpm install` no longer asks to approve them. @sneridagh 
+- Generated the Cookieplone project of the CI job from the default branch of cookieplone-templates again, which now has the thin app. @sneridagh 
+
+### Documentation
+
+- Documented deploying a Plone Aurora app to Vercel and similar platforms. @sneridagh 
+- Documented how to run an app on runtimes without Node.js, such as Cloudflare Workers or Vercel's Edge runtime, the rules that keep the server build working there, and what to do when `pnpm check:edge` fails. @sneridagh 
+
 ## 1.0.0-alpha.28 (2026-12-01)
 
 ### Breaking
