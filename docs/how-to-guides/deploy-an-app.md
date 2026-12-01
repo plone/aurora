@@ -143,6 +143,6 @@ Then set the {ref}`environment variables <deploy-an-app-environment-variables>` 
 `PORT`, `HOST`, `TRUST_PROXY` and `REACT_ROUTER_ALLOWED_ACTION_ORIGINS` are settings of the production server, which doesn't run there.
 
 ```{warning}
-Plone Aurora doesn't run on runtimes without Node.js yet, such as Cloudflare Workers or Vercel's Edge runtime.
-`@plone/client` sends its requests to Plone with the Node.js HTTP modules.
+Plone Aurora hasn't been tested yet on runtimes without Node.js, such as Cloudflare Workers or Vercel's Edge runtime.
+Its server build needs no Node.js modules of its own, but a few of its dependencies have a Node.js entry, so build it with the platform's integration, which picks the entries for its runtime.
 ```
