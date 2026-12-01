@@ -1,1 +1,0 @@
-Added a `build` script that builds `dist/controlpanels.css`, which `make build-deps` and `pnpm build:deps` now run. `build:css` still works. @sneridagh

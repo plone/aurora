@@ -8,6 +8,16 @@
 
 <!-- towncrier release notes start -->
 
+## 1.0.0-alpha.4 (2026-12-01)
+
+### Bugfix
+
+- Declared `tailwindcss` as an optional peer dependency, so Plone Aurora generates the classes of the control panels in an app that installs them from npm. @sneridagh 
+
+### Internal
+
+- Added a `build` script that builds `dist/controlpanels.css`, which `make build-deps` and `pnpm build:deps` now run. `build:css` still works. @sneridagh 
+
 ## 1.0.0-alpha.3 (2026-11-25)
 
 ### Bugfix
