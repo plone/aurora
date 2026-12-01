@@ -261,6 +261,17 @@
       "home": "Startseite",
       "breadcrumbs": "Brotkrumen",
       "newItem": "Neu: {{type}}"
+    },
+    "linksToItem": {
+      "heading": "Inhalte, die auf \"{{title}}\" verlinken oder verweisen",
+      "back": "Zurück",
+      "isReferencing": "Verlinken dieses Element im Text",
+      "relatedItems": "Verweisen auf dieses Element als verwandtes Element",
+      "relationship": "Verweisen auf dieses Element mit {{relationship}}",
+      "reviewState": "Status",
+      "type": "Typ",
+      "empty": "Keine Links zu diesem Element gefunden.",
+      "relationsControlpanel": "Übersicht der Beziehungen aller Inhalte"
     }
   }
 }
