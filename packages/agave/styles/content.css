@@ -11,6 +11,12 @@
  * (and the derived --border, --input, --muted, --muted-foreground) are
  * @plone/theming's; Agave only sets values.
  *
+ * Every selector is wrapped in `:where()`, so every rule has zero specificity
+ * (a trailing pseudo-element such as `::marker` stays outside the wrapper).
+ * A theme or add-on rule in a later layer, or later in this layer, wins
+ * without fighting specificity. Within this file, source order decides: base
+ * rules come before their state rules (hover, current, reduced motion).
+ *
  * TOKEN LAYERS
  *   A. CORE · REQUIRED   every skin sets these
  *   B. CORE · DERIVED    computed from A; a skin may override. They use the
@@ -417,7 +423,7 @@
 }
 
 /* The content's text follows the skin in both interfaces */
-.content-area {
+:where(.content-area) {
   color: var(--foreground);
   font-family: var(--font-body);
   font-size: var(--font-size);
@@ -425,7 +431,7 @@
 }
 
 /* ── Headings: flush like any block; the stack spaces them ── */
-.content-area :is(h1, h2, h3, h4, h5, h6, .documentFirstHeading) {
+:where(.content-area :is(h1, h2, h3, h4, h5, h6, .documentFirstHeading)) {
   color: inherit;
   font-family: var(--font-heading);
   font-weight: var(--heading-weight);
@@ -433,40 +439,40 @@
   line-height: var(--line-height-tight);
   margin-block: 0;
 }
-.content-area :is(h1, .documentFirstHeading) {
+:where(.content-area :is(h1, .documentFirstHeading)) {
   font-size: clamp(var(--font-size-3xl), 5vw, var(--font-size-display));
   line-height: var(--line-height-tight);
   text-align: var(--align);
 }
 /* Each level is one step of the ramp below the previous one; h6 is the body
    size, set apart by the heading weight */
-.content-area h2 {
+:where(.content-area h2) {
   font-size: var(--font-size-2xl);
 }
-.content-area h3 {
+:where(.content-area h3) {
   font-size: var(--font-size-xl);
 }
-.content-area h4 {
+:where(.content-area h4) {
   font-size: var(--font-size-lg);
 }
-.content-area h5 {
+:where(.content-area h5) {
   font-size: var(--font-size-md);
 }
-.content-area h6 {
+:where(.content-area h6) {
   font-size: var(--font-size);
 }
-.content-area .block-listing__headline {
+:where(.content-area .block-listing__headline) {
   padding-bottom: var(--space-m);
   border-bottom: var(--section-rule, 0 solid transparent);
   margin: 0 0 var(--space-xl);
   font-size: var(--font-size-2xl); /* an h2 */
 }
-.content-area :is(.block-listing__title, .tileHeadline) {
+:where(.content-area :is(.block-listing__title, .tileHeadline)) {
   margin: 0;
   font-size: var(--font-size-lg);
   line-height: var(--line-height-snug);
 }
-.content-area .block-teaser__title {
+:where(.content-area .block-teaser__title) {
   margin: 0;
   font-size: var(--font-size-lg);
   letter-spacing: var(--tracking-tight);
@@ -474,14 +480,14 @@
 }
 
 /* ── Text: links, list markers, the description ── */
-.content-area .documentDescription {
+:where(.content-area .documentDescription) {
   margin: var(--space-l) 0 0;
   color: var(--muted-foreground);
   font-size: var(--font-size-lg);
   line-height: var(--line-height);
   text-align: var(--align);
 }
-.content-area .slate-a {
+:where(.content-area .slate-a) {
   color: var(--brand);
   text-decoration: underline;
   text-decoration-color: currentColor;
@@ -490,17 +496,14 @@
 }
 /* a link in text takes the text's size and the link colour above
    (@plone/components sets its own) */
-.content-area .slate-a .react-aria-Link {
+:where(.content-area .slate-a .react-aria-Link) {
   color: inherit;
   font-size: inherit;
 }
-.content-area .slate-callout .slate-a {
+:where(.content-area .slate-callout .slate-a) {
   color: inherit;
 }
-.content-area .block-p__item::marker {
-  color: var(--brand);
-}
-.content-area .block-listing__title a:hover {
+:where(.content-area .block-p__item)::marker {
   color: var(--brand);
 }
 
@@ -523,12 +526,12 @@
 }
 
 /* ── Text ── */
-.content-area .slate-p {
+:where(.content-area .slate-p) {
   line-height: var(--line-height-prose);
 }
 
 /* ── Quote: a box ── */
-.content-area .slate-blockquote > .block-inner-container {
+:where(.content-area .slate-blockquote > .block-inner-container) {
   padding: var(--space-xl) var(--space-xl);
   border: var(--border-width) solid var(--border);
   border-radius: var(--radius-lg);
@@ -539,13 +542,13 @@
   letter-spacing: var(--tracking-tight);
   line-height: var(--line-height-snug);
 
-  .slate-p {
+  :where(.slate-p) {
     line-height: inherit;
   }
 }
 
 /* ── Callout: a box in colour theme 1 ── */
-.content-area .slate-callout > .block-inner-container {
+:where(.content-area .slate-callout > .block-inner-container) {
   padding: var(--space-m) var(--space-l);
   border: var(--border-width) solid var(--border);
   border-radius: var(--radius);
@@ -555,14 +558,14 @@
 }
 
 /* ── Table: centred when narrower than its block ── */
-.content-area .slate-table > .block-inner-container {
+:where(.content-area .slate-table > .block-inner-container) {
   display: grid;
   justify-items: center;
 }
-.content-area .block-table__table {
+:where(.content-area .block-table__table) {
   font-size: var(--font-size-sm);
 }
-.content-area .slate-th {
+:where(.content-area .slate-th) {
   color: var(--muted-foreground);
   font-family: var(--font-meta, inherit);
   font-size: var(--font-size-xs);
@@ -570,12 +573,12 @@
   letter-spacing: var(--tracking-label);
   text-transform: uppercase;
 }
-.content-area .block-table__cell-content {
+:where(.content-area .block-table__cell-content) {
   padding: var(--space-xs) var(--space-s);
 }
 
 /* ── Table of contents ── */
-.content-area .block-toc__item {
+:where(.content-area .block-toc__item) {
   padding: var(--space-2xs) var(--space-xs);
   border-radius: var(--radius);
   border-left: var(--ring-width) solid transparent;
@@ -583,24 +586,24 @@
   font-size: var(--font-size-sm);
   text-decoration: none;
 }
-.content-area .block-toc__item[data-depth='2'] {
+:where(.content-area .block-toc__item[data-depth='2']) {
   padding-left: var(--space-l);
 }
-.content-area .block-toc__item[data-depth='3'] {
+:where(.content-area .block-toc__item[data-depth='3']) {
   padding-left: var(--space-3xl);
 }
 @media (hover: hover) {
-  .content-area .block-toc__item:hover,
-  .content-area .block-toggle__icon:hover {
+  :where(.content-area .block-toc__item:hover),
+  :where(.content-area .block-toggle__icon:hover) {
     color: var(--foreground);
   }
 }
 
 /* ── Image ── */
-.content-area .block-image__frame img {
+:where(.content-area .block-image__frame img) {
   border-radius: var(--radius-lg);
 }
-.content-area .block-image figcaption {
+:where(.content-area .block-image figcaption) {
   margin-top: var(--space-xs);
   color: var(--muted-foreground);
   font-size: var(--font-size-xs);
@@ -608,7 +611,7 @@
 }
 
 /* ── Teaser: a card ── */
-.content-area .block-teaser__item {
+:where(.content-area .block-teaser__item) {
   display: flex;
   overflow: hidden;
   height: 100%;
@@ -622,24 +625,24 @@
     box-shadow 0.2s var(--ease),
     border-color 0.2s var(--ease);
 }
-.content-area .block-teaser__image {
+:where(.content-area .block-teaser__image) {
   border-bottom: var(
     --card-image-rule,
     var(--border-width) solid var(--border)
   );
 
-  &:empty {
+  &:where(:empty) {
     display: none;
   }
 }
-.content-area .block-teaser__image img {
+:where(.content-area .block-teaser__image img) {
   display: block;
   width: 100%;
   height: auto;
   aspect-ratio: 16 / 10;
   object-fit: cover;
 }
-.content-area .block-teaser__content {
+:where(.content-area .block-teaser__content) {
   display: flex;
   flex: 1;
   flex-direction: column;
@@ -647,10 +650,10 @@
   color: var(--foreground);
   gap: var(--space-xs);
 }
-.content-area .block-teaser__description:empty {
+:where(.content-area .block-teaser__description:empty) {
   display: none;
 }
-.content-area .block-teaser__description {
+:where(.content-area .block-teaser__description) {
   margin: 0;
   color: var(--muted-foreground);
   font-size: var(--font-size-sm);
@@ -658,16 +661,16 @@
 }
 
 /* ── Listing: rows, like search results ── */
-.content-area .block-listing__item {
+:where(.content-area .block-listing__item) {
   padding: var(--space-l) 0;
   border-bottom: var(--border-width) solid var(--border);
 }
-.content-area .block-listing__item[data-variation='summary'] {
+:where(.content-area .block-listing__item[data-variation='summary']) {
   display: flex;
   align-items: flex-start;
   gap: var(--space-m);
 }
-.content-area .block-listing__image {
+:where(.content-area .block-listing__image) {
   width: calc(var(--space) * 10);
   height: auto;
   flex: none;
@@ -676,42 +679,47 @@
   aspect-ratio: 16 / 10;
   object-fit: cover;
 }
-.content-area .block-listing__body {
+:where(.content-area .block-listing__body) {
   min-width: 0;
 }
-.content-area .block-listing__title a {
+:where(.content-area .block-listing__title a) {
   color: var(--foreground);
   text-decoration: none;
 }
-.content-area .block-listing__description {
+:where(.content-area .block-listing__title a:hover) {
+  color: var(--brand);
+}
+:where(.content-area .block-listing__description) {
   max-width: 68ch;
   margin: var(--space-2xs) 0 0;
   color: var(--muted-foreground);
   font-size: var(--font-size-sm);
   line-height: var(--line-height);
 }
-.content-area .block-listing__empty {
+:where(.content-area .block-listing__empty) {
   padding: var(--space-4xl) 0;
   color: var(--muted-foreground);
   text-align: center;
 }
 
 /* ── Teaser: the card lifts on hover ── */
-.content-area .block-teaser .react-aria-Link {
+:where(.content-area .block-teaser .react-aria-Link) {
   display: block;
   height: 100%;
   color: inherit;
   font-size: inherit;
   text-decoration: none;
 
-  &:hover .block-teaser__item {
+  &:where(:hover) :where(.block-teaser__item) {
     border-color: color-mix(in oklab, var(--foreground) 22%, transparent);
     box-shadow: var(--shadow);
     transform: translateY(calc(var(--card-lift, var(--space-3xs)) * -1));
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  .content-area .block-teaser .react-aria-Link:hover .block-teaser__item {
+  :where(
+    .content-area .block-teaser .react-aria-Link:hover .block-teaser__item
+  ) {
     transform: none;
   }
 }

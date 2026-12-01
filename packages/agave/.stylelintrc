@@ -32,6 +32,10 @@
   ],
   "rules": {
     "prettier/prettier": true,
-    "order/properties-alphabetical-order": null
+    "order/properties-alphabetical-order": null,
+    "selector-max-specificity": [
+      "0,0,0",
+      { "ignoreSelectors": ["/^::/", "/^(from|to|\\d+(\\.\\d+)?%)$/"] }
+    ]
   }
 }

@@ -1,4 +1,4 @@
-@layer custom {
+@layer plone-layout {
   /* Search field and submit button */
   .searchForm {
     display: flex;
@@ -237,7 +237,7 @@
   }
 }
 
-/* Outside @layer custom on purpose: must beat the unlayered global h2 typography. */
+/* Outside @layer plone-layout on purpose: must beat the unlayered global h2 typography. */
 .headline {
   margin: 0;
   font-size: 1.3125rem;

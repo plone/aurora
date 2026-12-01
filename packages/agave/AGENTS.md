@@ -17,6 +17,7 @@ This file applies only to `packages/agave` and its subdirectories.
   - The page is light, whatever the OS prefers. The colour tokens carry their dark values with `light-dark()`, and `data-mode="dark"` (or the `dark` class) on `<html>` switches the Public UI to them. Nothing sets it yet; keep it that way unless a mode switch is planned. The editor's content stays light in any mode.
   - The header scrolls with the page. `data-sticky="on"` on `<html>` makes it sticky and raises `--sticky-offset` to clear it (`publicui.css`, section G). Nothing sets it yet.
   - `publicui.css` imports `@plone/theming` first, then styles the frame: the header, the footer and the core views (event, search, sitemap), in the `custom` layer. It only reads tokens.
+- Every selector in `styles/` is wrapped in `:where()`: zero specificity (a trailing pseudo-element such as `::marker` stays outside), gated by stylelint's `selector-max-specificity`. Precedence comes from the layers and, within a file, from source order: base rules before their state rules.
 - Sizes come from the scales in `content.css`, never literal values: spacing from `--space-3xs` to `--space-4xl` (multiples of `--space`, 1rem), text from `--font-size-xs` to `--font-size-display` (from `--font-size` and `--type-scale`), plus the line height, radius, tracking, control and icon size tokens. Round a new value to the nearest step instead of adding one. The exceptions: the skins' own values (base sizes, colours, shadows, background patterns), query breakpoints (CSS doesn't allow `var()` in them), component dimensions written as whole multiples of `--space` (such as the event panel's `calc(var(--space) * 22)`), and the header height and sticky offset, which live on `:root` in rem because the tokens don't reach it.
 - Responsive rules are container queries on the regions `@plone/layout` declares: `@container header`, `footer` and `content` (`#header`, `#footer`, `.content-area`), so each region follows its own width. Settings carried by a token are style queries, such as `@container style(--nav-align: center)`. Media queries are only for device and user preferences (`hover`, `prefers-reduced-motion`).
 - The brand color is `--brand`; `--accent` keeps `@plone/theming`'s meaning, a subtle hover fill.
@@ -32,10 +33,9 @@ This file applies only to `packages/agave` and its subdirectories.
 
 ## Validation
 
-This package has no dedicated test or lint script.
-
-For repo-wide CSS linting:
-
 ```sh
-pnpm stylelint
+pnpm exec stylelint "packages/agave/styles/*.css"
+pnpm --filter @plone/agave test --run
 ```
+
+The test checks that the stylelint gate rejects selectors with specificity.

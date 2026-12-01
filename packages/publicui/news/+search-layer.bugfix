@@ -1,0 +1,1 @@
+Moved the search results styles from the `custom` layer to `plone-layout`, with the other framework layout styles, so a theme in `custom` overrides them. @deodorhunter

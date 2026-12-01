@@ -11,6 +11,11 @@
    skins and the block styles are in content.css, which the editor loads
    too. Rules here only read tokens and never mention a skin or a mode.
 
+   Every selector is wrapped in `:where()`: zero specificity, apart from a
+   trailing pseudo-element. Precedence comes from the layer and, within
+   this file, from source order: base rules before their state rules
+   (hover, current item, container queries, the sticky header).
+
    SETTINGS on <html>
      data-sticky="on"    the header stays at the top. Nothing sets it yet,
                          so the header scrolls with the page
@@ -29,12 +34,12 @@
     --header-h: 4.5rem;
     --sticky-offset: 1.5rem;
   }
-  html {
+  :where(html) {
     scroll-padding-top: var(--sticky-offset);
   }
   /* The page: the tokens live on .app-slot (content.css). Its height lets
      a sticky header stay sticky past the first screen. */
-  :root .app-slot {
+  :where(:root .app-slot) {
     height: auto;
     min-height: 100dvh;
     background: var(--background-image), var(--background);
@@ -45,13 +50,13 @@
     line-height: var(--line-height);
     text-rendering: optimizeLegibility;
   }
-  :is(#header, #footer, .content-area) :focus-visible {
+  :where(:is(#header, #footer, .content-area) :focus-visible) {
     outline: var(--ring-width) solid var(--ring);
     outline-offset: var(--ring-width);
   }
 
   /* ── HEADER (core region) ── */
-  #header {
+  :where(#header) {
     position: relative;
     z-index: 50;
     top: 0;
@@ -61,12 +66,12 @@
     background: var(--background);
     color: var(--foreground);
 
-    .react-aria-Link {
+    :where(.react-aria-Link) {
       font-size: inherit;
       text-decoration: none;
     }
   }
-  #header .header-logo-nav-tools-wrapper > .section-inner-container {
+  :where(#header .header-logo-nav-tools-wrapper > .section-inner-container) {
     min-height: var(--header-h);
     column-gap: var(--space-l);
     grid-template-columns: auto minmax(0, 1fr) auto;
@@ -74,37 +79,37 @@
   /* A centred navigation gives the logo and the tools equal columns, so it's
      centred on the page, not between them. */
   @container style(--nav-align: center) {
-    #header .header-logo-nav-tools-wrapper > .section-inner-container {
+    :where(#header .header-logo-nav-tools-wrapper > .section-inner-container) {
       grid-template-columns: minmax(max-content, 1fr) auto minmax(
           max-content,
           1fr
         );
     }
   }
-  :is(#header, #footer) .logo {
+  :where(:is(#header, #footer) .logo) {
     display: inline-flex;
     flex: none;
     align-items: center;
     justify-self: start;
 
-    img {
+    :where(img) {
       display: block;
       width: auto;
       height: var(--space-xl);
       max-height: none;
     }
   }
-  #header .header-logo-nav-tools-wrapper .navigation {
+  :where(#header .header-logo-nav-tools-wrapper .navigation) {
     justify-content: var(--nav-align);
     justify-self: stretch;
 
-    ul {
+    :where(ul) {
       flex-wrap: wrap;
       justify-content: var(--nav-align);
       gap: var(--space-3xs);
     }
 
-    li a.react-aria-Link {
+    :where(li a.react-aria-Link) {
       display: inline-flex;
       align-items: center;
       padding: var(--space-2xs) var(--space-xs);
@@ -118,35 +123,35 @@
         color 0.15s var(--ease),
         background 0.15s var(--ease);
 
-      &[data-hovered],
-      &:hover {
+      &:where([data-hovered]),
+      &:where(:hover) {
         background: var(--muted);
         color: var(--foreground);
       }
 
-      &[aria-current],
-      &[data-current] {
+      &:where([aria-current]),
+      &:where([data-current]) {
         background: var(--muted);
         color: var(--brand);
         font-weight: 600;
       }
     }
   }
-  #header .header-tools {
+  :where(#header .header-tools) {
     gap: var(--space-xs);
     justify-self: end;
 
-    a.react-aria-Link {
+    :where(a.react-aria-Link) {
       color: var(--muted-foreground);
       font-size: var(--font-size-sm);
 
-      &[data-hovered] {
+      &:where([data-hovered]) {
         color: var(--foreground);
       }
     }
   }
   /* Search field */
-  #header .searchwidget {
+  :where(#header .searchwidget) {
     display: flex;
     height: var(--control-height);
     align-items: center;
@@ -158,15 +163,15 @@
     color: var(--muted-foreground);
     gap: var(--space-2xs);
 
-    &:hover {
+    &:where(:hover) {
       border: var(--border-width) solid var(--border);
     }
 
-    &:focus-within {
+    &:where(:focus-within) {
       border-color: var(--ring);
     }
 
-    input {
+    :where(input) {
       width: calc(var(--space) * 9);
       max-width: none;
       height: auto;
@@ -181,19 +186,19 @@
         color: var(--muted-foreground);
       }
 
-      &:focus-visible {
+      &:where(:focus-visible) {
         outline: none;
       }
     }
 
-    button {
+    :where(button) {
       display: inline-flex;
       padding: 0;
       border: 0;
       background: transparent;
       color: inherit;
 
-      svg {
+      :where(svg) {
         width: var(--icon-size);
         height: var(--icon-size);
         opacity: 1;
@@ -202,11 +207,11 @@
   }
   /* Log in and log out: pills. Logging in is the primary action (the first
      anonymous tool); logging out, a direct link of the tools, the secondary. */
-  #header .anonymoustools {
+  :where(#header .anonymoustools) {
     gap: var(--space-xs);
   }
-  #header .anonymoustools > a.react-aria-Link:first-child,
-  #header .header-tools > a.react-aria-Link {
+  :where(#header .anonymoustools > a.react-aria-Link:first-child),
+  :where(#header .header-tools > a.react-aria-Link) {
     display: inline-flex;
     height: var(--control-height);
     box-sizing: border-box;
@@ -225,25 +230,25 @@
       color 0.15s var(--ease);
     white-space: nowrap;
   }
-  #header .header-tools > a.react-aria-Link {
+  :where(#header .header-tools > a.react-aria-Link) {
     border-color: var(--border);
     background: var(--muted);
     color: var(--foreground);
 
-    &[data-hovered] {
+    &:where([data-hovered]) {
       background: var(--background);
       color: var(--foreground);
     }
   }
   /* Breadcrumbs, hidden when they only lead home */
-  #header .breadcrumbs {
+  :where(#header .breadcrumbs) {
     border-top: var(--border-width) solid var(--border);
 
-    &:not(:has(.react-aria-Breadcrumb + .react-aria-Breadcrumb)) {
+    &:where(:not(:has(.react-aria-Breadcrumb + .react-aria-Breadcrumb))) {
       display: none;
     }
 
-    .react-aria-Breadcrumbs {
+    :where(.react-aria-Breadcrumbs) {
       flex-wrap: wrap;
       justify-content: var(--nav-align);
       color: var(--muted-foreground);
@@ -253,25 +258,25 @@
       padding-block: var(--space-xs);
     }
 
-    .react-aria-Breadcrumb:not(:last-child)::after {
+    :where(.react-aria-Breadcrumb:not(:last-child))::after {
       padding: 0 0 0 var(--space-2xs);
       color: var(--muted-foreground);
       content: '/' / '';
     }
 
-    .react-aria-Link {
+    :where(.react-aria-Link) {
       display: inline-flex;
       align-items: center;
       color: var(--brand);
       font-weight: 500;
       gap: var(--space-2xs);
 
-      &[data-hovered] {
+      &:where([data-hovered]) {
         text-decoration: underline;
         text-underline-offset: var(--underline-offset);
       }
 
-      &[data-current] {
+      &:where([data-current]) {
         color: var(--foreground);
         font-weight: 600;
         text-decoration: none;
@@ -279,12 +284,12 @@
     }
 
     /* The home icon sits on the text's centre line */
-    .react-aria-Breadcrumb {
+    :where(.react-aria-Breadcrumb) {
       display: inline-flex;
       align-items: center;
     }
 
-    svg {
+    :where(svg) {
       width: var(--icon-size);
       height: var(--icon-size);
       flex: none;
@@ -293,31 +298,31 @@
   }
 
   /* ── FOOTER (core region) ── */
-  #footer {
+  :where(#footer) {
     padding-top: var(--space-4xl);
     border-top: var(--border-width) solid var(--border);
     background: var(--background);
     color: var(--foreground);
     font-size: var(--font-size-sm);
 
-    .react-aria-Link,
-    a {
+    :where(.react-aria-Link),
+    :where(a) {
       color: var(--foreground);
       font-size: inherit;
       text-decoration: none;
 
-      &:hover,
-      &[data-hovered] {
+      &:where(:hover),
+      &:where([data-hovered]) {
         text-decoration: underline;
         text-underline-offset: var(--underline-offset);
       }
     }
   }
-  #footer .main-footer {
+  :where(#footer .main-footer) {
     padding-block: 0;
     text-align: start;
 
-    > .section-inner-container {
+    > :where(.section-inner-container) {
       align-items: center;
       gap: 0 var(--space-2xl);
       grid-template-areas:
@@ -337,13 +342,13 @@
       }
     }
 
-    .logo {
+    :where(.logo) {
       margin: 0;
       grid-area: logo;
       justify-self: start;
     }
 
-    ul {
+    :where(ul) {
       display: flex;
       flex-wrap: wrap;
       justify-content: flex-end;
@@ -355,19 +360,19 @@
       list-style: none;
     }
 
-    .footer-message,
-    .powered-by {
+    :where(.footer-message),
+    :where(.powered-by) {
       padding: var(--space-l) 0 var(--space-xl);
       margin-top: var(--space-3xl);
       color: var(--muted-foreground);
       font-size: var(--font-size-xs);
     }
 
-    .footer-message {
+    :where(.footer-message) {
       grid-area: message;
     }
 
-    .powered-by {
+    :where(.powered-by) {
       grid-area: powered;
       justify-self: end;
     }
@@ -375,7 +380,7 @@
 
   /* ── CORE VIEWS: event, search results, sitemap ── */
   /* Event: the details panel sits beside the text */
-  .content-area .event-view {
+  :where(.content-area .event-view) {
     width: 100%;
     max-width: calc(var(--container-width) + 2 * var(--gutter));
     align-items: start;
@@ -385,11 +390,11 @@
     padding-inline: var(--gutter);
 
     /* the layout already has a gutter */
-    .slate-editor > * {
+    :where(.slate-editor > *) {
       padding-inline: 0;
     }
   }
-  .content-area .event-details {
+  :where(.content-area .event-details) {
     position: sticky;
     top: var(--sticky-offset);
     display: flex;
@@ -401,11 +406,11 @@
     box-shadow: var(--shadow);
     gap: var(--space-s);
 
-    dl {
+    :where(dl) {
       margin: 0;
     }
 
-    dt {
+    :where(dt) {
       padding: 0;
       border-bottom: 0;
       margin: 0 0 var(--space-3xs);
@@ -417,24 +422,24 @@
       text-transform: uppercase;
     }
 
-    dd {
+    :where(dd) {
       margin: 0 0 var(--space-s);
       font-size: var(--font-size-sm);
       line-height: var(--line-height);
 
-      ul {
+      :where(ul) {
         padding: 0;
         margin: 0;
         list-style: none;
       }
     }
 
-    a {
+    :where(a) {
       color: var(--brand);
       font-size: inherit;
     }
 
-    .download-event {
+    :where(.download-event) {
       display: flex;
       align-items: center;
       justify-content: center;
@@ -444,13 +449,13 @@
       background: var(--background);
       gap: var(--space-2xs);
 
-      svg {
+      :where(svg) {
         width: var(--icon-size);
         height: var(--icon-size);
         color: var(--brand);
       }
 
-      a {
+      :where(a) {
         margin: 0;
         color: var(--foreground);
         font-size: var(--font-size-sm);
@@ -462,8 +467,8 @@
   }
 
   /* Search and sitemap pages */
-  .content-area .route-search {
-    input[type='search'] {
+  :where(.content-area .route-search) {
+    :where(input[type='search']) {
       width: 100%;
       height: var(--control-height-lg);
       padding: 0 var(--space-m);
@@ -473,17 +478,17 @@
       color: var(--foreground);
       font: 400 var(--font-size) var(--font-body);
 
-      &:focus {
+      &:where(:focus) {
         border-color: var(--ring);
       }
     }
 
-    .tileItem {
+    :where(.tileItem) {
       padding: var(--space-l) 0;
       border-bottom: var(--border-width) solid var(--border);
     }
 
-    .tileBody {
+    :where(.tileBody) {
       max-width: 68ch;
       margin-top: var(--space-2xs);
       color: var(--muted-foreground);
@@ -491,47 +496,47 @@
       line-height: var(--line-height);
     }
 
-    .tileFooter {
+    :where(.tileFooter) {
       margin-top: var(--space-xs);
       color: var(--brand);
       font-size: var(--font-size-sm);
       font-weight: 600;
     }
 
-    .noResults {
+    :where(.noResults) {
       padding: var(--space-4xl) 0;
       color: var(--muted-foreground);
       text-align: center;
     }
   }
-  .content-area .route-sitemap #sitemap {
-    ul {
+  :where(.content-area .route-sitemap #sitemap) {
+    :where(ul) {
       padding: 0;
       margin: 0;
       list-style: none;
     }
 
-    a {
+    :where(a) {
       text-decoration: none;
 
-      &:hover {
+      &:where(:hover) {
         text-decoration: underline;
         text-underline-offset: var(--underline-offset);
       }
     }
 
     /* sections */
-    > ul {
+    > :where(ul) {
       display: grid;
       align-items: start;
       gap: var(--space-2xs) var(--space-4xl);
       grid-template-columns: 1fr 1fr;
 
-      > li {
+      > :where(li) {
         padding: var(--space-l) 0;
         border-top: var(--border-width) solid var(--border);
 
-        > a {
+        > :where(a) {
           color: var(--foreground);
           font-size: var(--font-size-lg);
           font-weight: 700;
@@ -540,13 +545,13 @@
     }
 
     /* pages */
-    > ul > li > ul {
+    > :where(ul) > :where(li) > :where(ul) {
       display: grid;
       padding-left: var(--space-m);
       margin-top: var(--space-s);
       gap: var(--space-xs);
 
-      > li > a {
+      > :where(li) > :where(a) {
         color: var(--brand);
         font-size: var(--font-size-sm);
         font-weight: 600;
@@ -554,14 +559,14 @@
     }
 
     /* sub-pages */
-    > ul > li > ul ul {
+    > :where(ul) > :where(li) > :where(ul) :where(ul) {
       display: grid;
       padding-left: var(--space-m);
       border-left: var(--border-width) solid var(--border);
       margin: var(--space-xs) 0 var(--space-3xs);
       gap: var(--space-2xs);
 
-      a {
+      :where(a) {
         color: var(--muted-foreground);
         font-size: var(--font-size-sm);
       }
@@ -575,7 +580,7 @@
   :where(:root[data-sticky='on']) {
     --sticky-offset: calc(var(--header-h) + 4rem);
   }
-  :root[data-sticky='on'] #header {
+  :where(:root[data-sticky='on'] #header) {
     position: sticky;
   }
 
@@ -583,58 +588,58 @@
      #header, #footer and .content-area the header, footer and content
      containers) ── */
   @container content (max-width: 1000px) {
-    .content-area .event-view {
+    :where(.content-area .event-view) {
       gap: var(--space-2xl);
       grid-template-columns: 1fr;
     }
-    .content-area .event-details {
+    :where(.content-area .event-details) {
       position: static;
     }
   }
   @container header (48rem < width <= 860px) {
     /* the navigation moves to its own row below the logo; at 48rem and
        below, `@plone/layout` collapses it into the menu toggle instead */
-    #header .header-logo-nav-tools-wrapper > .section-inner-container {
+    :where(#header .header-logo-nav-tools-wrapper > .section-inner-container) {
       grid-template-columns: auto minmax(0, 1fr);
       padding-block: var(--space-xs);
       row-gap: var(--space-2xs);
     }
-    #header .header-logo-nav-tools-wrapper .navigation {
+    :where(#header .header-logo-nav-tools-wrapper .navigation) {
       grid-column: 1 / -1;
       grid-row: 2;
       overflow-x: auto;
 
-      ul {
+      :where(ul) {
         flex-wrap: nowrap;
         justify-content: flex-start;
       }
     }
-    #header .header-logo-nav-tools-wrapper .header-tools {
+    :where(#header .header-logo-nav-tools-wrapper .header-tools) {
       grid-column: 2;
       grid-row: 1;
     }
-    #header .searchwidget input {
+    :where(#header .searchwidget input) {
       width: calc(var(--space) * 6);
     }
   }
   @container header (max-width: 48rem) {
     /* the navigation is the menu toggle, which hugs the tools, as in
        `@plone/layout`, also when the navigation is centred */
-    #header .header-logo-nav-tools-wrapper > .section-inner-container {
+    :where(#header .header-logo-nav-tools-wrapper > .section-inner-container) {
       grid-template-columns: minmax(0, auto) minmax(min-content, 1fr) auto;
     }
-    #header .header-logo-nav-tools-wrapper .navigation {
+    :where(#header .header-logo-nav-tools-wrapper .navigation) {
       justify-self: end;
     }
   }
   @container header (max-width: 640px) {
     /* the search button alone leads to the search page */
-    #header .searchwidget input {
+    :where(#header .searchwidget input) {
       display: none;
     }
   }
   @container footer (max-width: 640px) {
-    #footer .main-footer > .section-inner-container {
+    :where(#footer .main-footer > .section-inner-container) {
       grid-template-areas:
         'logo'
         'links'
@@ -647,18 +652,18 @@
         display: none;
       }
     }
-    #footer .main-footer {
-      ul {
+    :where(#footer .main-footer) {
+      :where(ul) {
         justify-content: flex-start;
       }
 
-      .footer-message {
+      :where(.footer-message) {
         padding-bottom: 0;
         border-top: var(--border-width) solid var(--border);
         margin-top: var(--space-xs);
       }
 
-      .powered-by {
+      :where(.powered-by) {
         padding-top: 0;
         margin-top: 0;
         justify-self: start;
@@ -666,7 +671,7 @@
     }
   }
   @container content (max-width: 640px) {
-    .content-area .route-sitemap #sitemap > ul {
+    :where(.content-area .route-sitemap #sitemap > ul) {
       grid-template-columns: 1fr;
     }
   }
