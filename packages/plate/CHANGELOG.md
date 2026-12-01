@@ -8,6 +8,12 @@
 
 <!-- towncrier release notes start -->
 
+## 1.0.0-alpha.31 (2026-12-01)
+
+### Internal
+
+- Fixed the Storybook: it generates the size classes of the icons again. @sneridagh 
+
 ## 1.0.0-alpha.30 (2026-12-01)
 
 ### Internal
