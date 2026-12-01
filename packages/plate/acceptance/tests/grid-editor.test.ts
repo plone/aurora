@@ -156,3 +156,36 @@ test('unwraps a grid pasted into a column', async ({ page }) => {
     expect.arrayContaining(['Pasted A', 'Pasted B']),
   );
 });
+
+test('stretches stacked columns to the width of the grid', async ({ page }) => {
+  // Narrow enough that the grid stacks its columns.
+  await page.setViewportSize({ width: 900, height: 900 });
+  await login(page);
+  const column = (id: string, text: string) => ({
+    type: 'grid_column',
+    id,
+    size: 1,
+    children: [{ type: 'p', children: [{ text }] }],
+  });
+  const pageId = await createNativeBlocksPage(page, [], {
+    extra: [
+      {
+        type: 'grid',
+        id: 'short',
+        gap: 'm',
+        stack: true,
+        children: [column('a', 'One'), column('b', 'Two')],
+      },
+    ],
+  });
+  await openInEditor(page, pageId);
+
+  // Short content doesn't make a stacked column narrower than the grid.
+  const row = await page.locator('.block-grid__columns').boundingBox();
+  const columns = page.locator('.block-grid__column');
+  const one = await columns.nth(0).boundingBox();
+  const two = await columns.nth(1).boundingBox();
+  expect(two!.y).toBeGreaterThanOrEqual(one!.y + one!.height);
+  expect(Math.round(one!.width)).toBe(Math.round(row!.width));
+  expect(Math.round(two!.width)).toBe(Math.round(row!.width));
+});
