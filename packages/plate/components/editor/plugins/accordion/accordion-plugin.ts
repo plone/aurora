@@ -7,6 +7,7 @@ import {
   type TElement,
 } from 'platejs';
 
+import { withSlotFragment } from '../containers/fragment';
 import { getAccordionContainerSpec } from './container';
 import { normalizeAccordionNode } from './normalize';
 import { DEFAULT_ACCORDION_OPTIONS } from './options';
@@ -37,15 +38,18 @@ export const BaseAccordionPlugin = createTSlatePlugin<AccordionConfig>({
     ...DEFAULT_ACCORDION_OPTIONS,
     container: getAccordionContainerSpec,
   },
-}).overrideEditor(({ editor, tf: { normalizeNode } }) => ({
-  transforms: {
-    normalizeNode(entry, options) {
-      const [node, path] = entry;
-      if (normalizeAccordionNode(editor, node, path)) return;
-      return normalizeNode(entry, options);
+})
+  .overrideEditor(({ editor, tf: { normalizeNode } }) => ({
+    transforms: {
+      normalizeNode(entry, options) {
+        const [node, path] = entry;
+        if (normalizeAccordionNode(editor, node, path)) return;
+        return normalizeNode(entry, options);
+      },
     },
-  },
-}));
+  }))
+  // Copying a block of a panel copies the block, not the accordion around it.
+  .overrideEditor(withSlotFragment);
 
 export const BaseAccordionPanelPlugin = createSlatePlugin({
   key: ACCORDION_PANEL_KEY,

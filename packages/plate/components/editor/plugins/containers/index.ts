@@ -17,4 +17,5 @@ export {
   withoutFields,
 } from './inner-block-schema';
 export { getBlockConfig } from './block-config';
+export { getSlotFragment, withSlotFragment } from './fragment';
 export { isTextLikeBlock, normalizeSlotBlocks } from './normalize-inner-blocks';

@@ -2,7 +2,10 @@ import type { Page } from '@playwright/test';
 
 import { expect, test } from '../../../tooling/playwright/test';
 import { login } from '../../../tooling/playwright/login';
-import { selectPlateEditorPoint } from '../../../tooling/playwright/plate';
+import {
+  selectPlateEditorPoint,
+  selectPlateEditorText,
+} from '../../../tooling/playwright/plate';
 import { getEditorHandle } from '@platejs/playwright';
 
 import { getValue, nodeText, type EditorHandle } from '../fixtures/editor';
@@ -162,4 +165,44 @@ test('Enter on a Plone block in a panel adds a paragraph in the panel', async ({
       (await firstPanelBlocks(page, editorHandle)).map(nodeText),
     )
     .toEqual(['Monday to Friday, 9:00 to 17:00.', '', 'After the image']);
+});
+
+test('cuts a block from a panel without its accordion', async ({
+  page,
+  context,
+}) => {
+  await context.grantPermissions(['clipboard-read', 'clipboard-write']);
+  await login(page);
+  const pageId = await createNativeBlocksPage(page, ['accordion'], {
+    extra: [{ type: 'p', children: [{ text: '' }] }],
+  });
+  await openInEditor(page, pageId);
+  const editorHandle = await getEditorHandle(page);
+
+  // The text of the first block of the first panel.
+  const text = 'Monday to Friday, 9:00 to 17:00.';
+  await selectPlateEditorText(
+    page,
+    editorHandle,
+    {
+      anchor: { path: [1, 0, 1, 0, 0], offset: 0 },
+      focus: { path: [1, 0, 1, 0, 0], offset: text.length },
+    },
+    text,
+  );
+  await page.keyboard.press('ControlOrMeta+x');
+  // The empty line after the accordion.
+  await selectPlateEditorPoint(page, editorHandle, {
+    path: [2, 0],
+    offset: 0,
+  });
+  await page.keyboard.press('ControlOrMeta+v');
+
+  await expect
+    .poll(async () =>
+      (await getValue(page, editorHandle)).map((node) => node.type),
+    )
+    .toEqual(['title', 'accordion', 'p']);
+  const value = await getValue(page, editorHandle);
+  expect(nodeText(value[2])).toBe(text);
 });
