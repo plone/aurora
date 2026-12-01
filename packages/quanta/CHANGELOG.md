@@ -8,6 +8,12 @@
 
 <!-- towncrier release notes start -->
 
+## 1.0.0-alpha.7 (2026-12-01)
+
+### Documentation
+
+- Documented that Plone Aurora adds Quanta to the Tailwind sources itself, and that other apps point their `@source` entries to where they install the package. @sneridagh 
+
 ## 1.0.0-alpha.6 (2026-11-22)
 
 ### Feature
