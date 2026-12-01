@@ -1,1 +1,1 @@
-Added acceptance tests for the Public UI without Agave and with a plain CSS theme, run locally with `PLONE_NO_AGAVE=1` or `PLONE_PLAIN_THEME=1`. @deodorhunter
+Added acceptance tests for the Public UI without Agave and with a plain CSS theme (`PLONE_NO_AGAVE=1`, `PLONE_PLAIN_THEME=1`), in their own CI jobs. @deodorhunter

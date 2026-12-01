@@ -4,7 +4,7 @@ A Plone Aurora theme in plain CSS, without Tailwind, that only sets token contra
 
 ## Run the theme contract tests
 
-These tests don't run in CI. Run them locally, with the same variable for the build and for Playwright.
+CI runs these tests in the `Aurora (<project>)` jobs of the acceptance workflow. To run them locally, use the same variable for the build and for Playwright.
 Start the acceptance backend with `make ci-acceptance-backend-start`, then for the plain theme:
 
 ```sh

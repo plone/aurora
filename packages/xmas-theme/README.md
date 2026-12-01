@@ -15,7 +15,7 @@ The skin picker sets `data-skin` on `<html>` in the Public UI only, so the edito
 
 ## Run the theme tests
 
-These tests don't run in CI. Run them locally, with the same variable for the build and for Playwright.
+CI runs these tests in the `Aurora (<project>)` jobs of the acceptance workflow. To run them locally, use the same variable for the build and for Playwright.
 Start the acceptance backend with `make ci-acceptance-backend-start`, then:
 
 ```sh

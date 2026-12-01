@@ -57,9 +57,64 @@ jobs:
           path: blob-report/
           retention-days: 1
 
+  # The theme variants: the app built without Agave, with a plain CSS theme
+  # in its place, and with a theme on top of Agave. Each runs its own
+  # Playwright project, gated by the same variable as the build.
+  aurora-themes:
+    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name != github.event.pull_request.base.repo.full_name
+    runs-on: ubuntu-latest
+    name: Aurora (${{ matrix.project }})
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        node-version: [26.x]
+        project: [no-agave, plain-theme, xmas-theme]
+    # An empty value leaves the variable unset for the build and Playwright.
+    env:
+      PLONE_NO_AGAVE: ${{ matrix.project == 'no-agave' && '1' || '' }}
+      PLONE_PLAIN_THEME: ${{ matrix.project == 'plain-theme' && '1' || '' }}
+      PLONE_XMAS_THEME: ${{ matrix.project == 'xmas-theme' && '1' || '' }}
+      # Unsharded runs all write report.zip; a name per project keeps them
+      # apart when the report job merges every blob into one folder.
+      PLAYWRIGHT_BLOB_OUTPUT_NAME: report-${{ matrix.project }}.zip
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Set up Node.js environment
+        uses: ./.github/actions/acceptance_tests_node_env_setup
+        with:
+          node-version: ${{ matrix.node-version }}
+
+      - uses: JarvusInnovations/background-action@v2
+        name: Start Servers - Aurora and Plone
+        with:
+          run: |
+            make ci-acceptance-backend-start &
+            make acceptance-frontend-prod-start &
+          wait-on: |
+            http-get://localhost:55001/plone
+            http://localhost:3000
+          tail: true
+          log-output-resume: stderr
+          wait-for: 10m
+          log-output: stderr,stdout
+          log-output-if: failure
+
+      - name: Run Playwright Acceptance Tests
+        shell: bash
+        run: pnpm exec playwright test --project=${{ matrix.project }} --reporter=list,blob
+
+      - uses: actions/upload-artifact@v7
+        if: ${{ !cancelled() }}
+        with:
+          name: blob-report-${{ matrix.project }}
+          path: blob-report/
+          retention-days: 1
+
   aurora-report:
     if: ${{ !cancelled() && (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name != github.event.pull_request.base.repo.full_name) }}
-    needs: [aurora]
+    needs: [aurora, aurora-themes]
     runs-on: ubuntu-latest
     name: Aurora (merge reports)
     steps:
