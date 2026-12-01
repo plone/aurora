@@ -43,7 +43,7 @@ const meta = {
     layout: 'padded',
   },
   render: (args) => (
-    <div className="mx-auto w-[760px]">
+    <div style={{ width: 760, marginInline: 'auto' }}>
       <PlateEditor {...args} />
     </div>
   ),
