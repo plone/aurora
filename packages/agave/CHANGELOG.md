@@ -8,6 +8,12 @@
 
 <!-- towncrier release notes start -->
 
+## 1.0.0-alpha.11 (2026-12-01)
+
+### Bugfix
+
+- Declared the `@plone/theming` dependency, whose stylesheet the Public UI styles import. @sneridagh 
+
 ## 1.0.0-alpha.10 (2026-11-06)
 
 ### Bugfix
