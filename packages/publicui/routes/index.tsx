@@ -254,7 +254,7 @@ export default function Index() {
               </>
             )}
             {showToolbar && <Toolbar />}
-            <div id="main">
+            <div id="app-shell">
               <div className={clsx(styles.app, 'app-slot')}>
                 <header id="header" className="header-slot">
                   <SlotRenderer
@@ -263,9 +263,9 @@ export default function Index() {
                     location={location}
                   />
                 </header>
-                <div className="main-slot">
+                <main id="main" tabIndex={-1} className="main-slot">
                   <Outlet />
-                </div>
+                </main>
                 <footer id="footer">
                   <SlotRenderer
                     name="footer"
