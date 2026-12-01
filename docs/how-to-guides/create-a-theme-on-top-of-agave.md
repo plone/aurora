@@ -1,10 +1,10 @@
 ---
 myst:
   html_meta:
-    "description": "Create your own Plone Aurora theme on top of Agave, with skins, Tailwind CSS utilities, and shadcn components."
-    "property=og:description": "Create your own Plone Aurora theme on top of Agave, with skins, Tailwind CSS utilities, and shadcn components."
-    "property=og:title": "Create a theme on top of Agave"
-    "keywords": "Plone Aurora, theme, Agave, skins, tokens, Tailwind CSS, shadcn"
+    'description': 'Create your own Plone Aurora theme on top of Agave, with skins, Tailwind CSS utilities, and shadcn components.'
+    'property=og:description': 'Create your own Plone Aurora theme on top of Agave, with skins, Tailwind CSS utilities, and shadcn components.'
+    'property=og:title': 'Create a theme on top of Agave'
+    'keywords': 'Plone Aurora, theme, Agave, skins, tokens, Tailwind CSS, shadcn'
 ---
 
 # Create a theme on top of Agave
@@ -121,7 +121,7 @@ Set the band's role tokens on `:where(.app-slot, .content-area)`, from the band'
 }
 ```
 
-The `--footer-*` tokens work the same way, and so do `--card-*` and `--callout-*` for teasers and callouts.
+The `--footer-*` tokens work the same way.
 
 (theme-on-agave-skins-label)=
 
@@ -163,9 +163,35 @@ Prefer changing a token on the element over overriding a property.
 }
 ```
 
-A block of your own that has its own background is a surface.
-Give its element a `data-surface` attribute and set its `--background` and `--foreground`.
-The lines, fills, and muted text inside it then follow its colors.
+A block of your own that has its own colors is a block theme.
+Give its element a `data-surface="block"` attribute, and set the block theme properties on it in CSS.
+The framework paints the element with the theme, and sets its `--background`, `--foreground`, `--card`, and muted text from it.
+The lines, muted text, cards, links, and focus ring of the element and of what is inside it follow the theme.
+
+```tsx
+// packages/<theme-name>/blocks/Banner/BannerView.tsx
+<div className="block-banner__band" data-surface="block">
+  <p className="block-banner__text">{text}</p>
+</div>
+```
+
+```css
+/* packages/<theme-name>/styles/content.css */
+:where(.block-banner__band) {
+  --theme-color: var(--brand);
+  --theme-foreground-color: var(--brand-foreground);
+  padding: var(--space-s) var(--space-xl);
+  border-radius: var(--radius);
+}
+```
+
+The values resolve on the band, where `--background`, `--foreground`, `--card`, `--border`, and the other derived tokens are the theme's.
+They may point at the roles, the brand, such as `var(--brand)` here, and any other token, never at those.
+The band's own rules read the theme's tokens: `var(--border)` is the theme's line.
+A block that needs the colors around it, such as a tint of the page's background, sets the values on a parent element.
+
+{ref}`theming-block-themes-label` explains block themes.
+The Christmas banner and the holiday alert of `@plone/xmas-theme` are examples.
 
 (theme-on-agave-frame-label)=
 

@@ -183,3 +183,50 @@ test('a theme with a literal role reaches every surface', async ({ page }) => {
     );
   }
 });
+
+// A block theme, as the style fields render one: `data-surface="block"` and
+// the `--theme-*` properties on the block's element. Applied by DOM injection.
+const THEME = '--theme-color: #204060; --theme-foreground-color: #f0e0d0';
+
+test("a block theme's heading shows the theme's text colour", async ({
+  page,
+}) => {
+  await open(page);
+  const color = await page
+    .locator('.content-area .slate-editor')
+    .first()
+    .evaluate((editor, style) => {
+      const heading = document.createElement('h2');
+      heading.className = 'block';
+      heading.dataset.surface = 'block';
+      heading.setAttribute('style', style);
+      heading.textContent = 'A themed heading';
+      editor.append(heading);
+      const value = getComputedStyle(heading).color;
+      heading.remove();
+      return value;
+    }, THEME);
+  // Agave's `color: inherit` on headings does not override the theme
+  expect(color).toBe('rgb(240, 224, 208)');
+});
+
+test("a block theme's callout box has a valid, opaque background", async ({
+  page,
+}) => {
+  await open(page);
+  const callout = page.locator('.slate-callout').first();
+  await callout.evaluate((element, style) => {
+    element.setAttribute('data-surface', 'block');
+    element.setAttribute('style', style);
+  }, THEME);
+  const box = callout.locator('> .block-inner-container');
+  const background = await box.evaluate(
+    (element) => getComputedStyle(element).backgroundColor,
+  );
+  // No cycle: the box paints Agave's callout fill, from the theme's muted
+  expect(background).not.toBe('rgba(0, 0, 0, 0)');
+  expect(alpha(background), 'the box background is opaque').toBe(1);
+  // The theme's colours reach the box
+  expect(await resolved(box, '--foreground')).toBe('rgb(240, 224, 208)');
+  expect(await resolved(box, '--background')).toBe(background);
+});

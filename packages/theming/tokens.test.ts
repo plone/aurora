@@ -15,6 +15,10 @@ const allowList: Record<string, string> = {
     'Tailwind @theme, read by SearchResults.module.css; replaced in WP9',
   '--color-quanta-sapphire':
     'Tailwind @theme, read by SearchResults.module.css; replaced in WP9',
+  '--theme-color':
+    'Block themes, set on the block by the style fields or a theme; layout/styles/content.css reads it without a fallback on [data-surface="block"], which @plone/plate sets only when the block sets it and --theme-foreground-color',
+  '--theme-foreground-color':
+    'Block themes, set on the block by the style fields or a theme; layout/styles/content.css reads it without a fallback on [data-surface="block"], which @plone/plate sets only when the block sets it and --theme-color',
 };
 
 // Toolbar shadow-DOM CSS reads its own variables.

@@ -32,21 +32,28 @@
  *                        @plone/theming computes the muted text, the lines
  *                        and --muted (its knobs: --border-mix, --muted-mix,
  *                        --muted-foreground-mix); Agave sets the roles on
- *                        the slot and passes them to each surface (below).
+ *                        the slot and passes them to the header and the
+ *                        footer (below).
  *   C. BLOCK TOKENS      owned by blocks; optional, every one falls back to
  *                        core tokens
  * SKINS (section D) only assign values. The rules below them only read tokens
  * and never mention a skin or a mode.
  *
- * Re-scoping: the header, the footer and any coloured block re-set
- * --background / --foreground locally. They carry `data-surface`, where
+ * Block themes (`data-surface="block"`) are @plone/layout's: it paints the
+ * element, sets its colours from the theme and re-points the roles on its
+ * children. Agave only re-resolves, on the element, the aliases it declares
+ * on the slot that point at those colours (section C), so they follow the
+ * theme instead of keeping the page's value.
+ *
+ * Re-scoping: the header and the footer re-set --background / --foreground
+ * locally. They carry `data-surface`, where
  * @plone/theming recomputes --border, --input, --muted and
  * --muted-foreground, so muted text, lines and fills follow automatically.
  * The roles (--primary, --secondary, --accent, --ring and their
  * -foreground) are the theme's, and a var() resolves where it is declared,
  * so a role set once on the slot would reach every surface as the page's
  * colour. Agave therefore declares per-surface role tokens on the slot, for
- * the header, footer, card (teasers) and callout surfaces, such as
+ * the header and footer surfaces, such as
  * --header-primary, --header-primary-foreground, --header-accent, --header-ring.
  * They default to the page's roles, and each surface rule re-points the
  * roles at its own. A theme that sets a literal --primary on the slot
@@ -209,20 +216,6 @@
   --footer-accent: var(--accent);
   --footer-accent-foreground: var(--accent-foreground);
   --footer-ring: var(--ring);
-  --card-primary: var(--primary);
-  --card-primary-foreground: var(--primary-foreground);
-  --card-secondary: var(--secondary);
-  --card-secondary-foreground: var(--secondary-foreground);
-  --card-accent: var(--accent);
-  --card-accent-foreground: var(--accent-foreground);
-  --card-ring: var(--ring);
-  --callout-primary: var(--primary);
-  --callout-primary-foreground: var(--primary-foreground);
-  --callout-secondary: var(--secondary);
-  --callout-secondary-foreground: var(--secondary-foreground);
-  --callout-accent: var(--accent);
-  --callout-accent-foreground: var(--accent-foreground);
-  --callout-ring: var(--ring);
 }
 /* the re-scoped regions of the page */
 :where(#header) {
@@ -318,29 +311,39 @@
                             --quote-image           (none)
      Listing headline ..... --section-rule          (none)                  */
 
-/* Coloured blocks (data-surface="card", "callout"): muted text, lines and
-   --muted follow their surface; the roles are the surface's own tokens */
-:where(.block-teaser__content) {
+/* Coloured blocks: Agave's teaser card and callout */
+:where(.block-teaser__content:not([data-surface])) {
   --background: var(--card-background);
-  --primary: var(--card-primary);
-  --primary-foreground: var(--card-primary-foreground);
-  --secondary: var(--card-secondary);
-  --secondary-foreground: var(--card-secondary-foreground);
-  --accent: var(--card-accent);
-  --accent-foreground: var(--card-accent-foreground);
-  --ring: var(--card-ring);
 }
-:where(.slate-callout > .block-inner-container) {
+:where(.slate-callout > .block-inner-container:not([data-surface])) {
   --background: var(--callout-background);
   --foreground: var(--callout-foreground);
   --block-callout-background: var(--callout-background);
-  --primary: var(--callout-primary);
-  --primary-foreground: var(--callout-primary-foreground);
-  --secondary: var(--callout-secondary);
-  --secondary-foreground: var(--callout-secondary-foreground);
-  --accent: var(--callout-accent);
-  --accent-foreground: var(--callout-accent-foreground);
-  --ring: var(--callout-ring);
+}
+
+/* On a block theme (`data-surface="block"`), @plone/layout sets the
+   element's colours from the theme. The aliases Agave resolved on the slot
+   follow them instead, here on the element: a card takes the theme's high
+   contrast colour (`--card`), a quote and a callout its muted fill, and
+   the lines and rules its lines and text. Skin palette values stay out: a
+   skin's literals are the page's. Agave's own re-scopes (the callout's box,
+   the teaser's content) skip an element that is a block theme itself, so
+   the theme's colours stay. */
+:where(.content-area [data-surface='block']) {
+  --card-background: var(--card);
+  --quote-background: var(--muted);
+  --callout-background: var(--muted);
+  --callout-foreground: var(--foreground);
+  --block-separator-color: var(--border);
+}
+/* Nieve's rules, which point at the foreground and the brand. The brand is
+   the theme's on the children. */
+:where([data-skin='nieve'] .content-area [data-surface='block']) {
+  --section-rule: var(--border-width) solid var(--foreground);
+  --callout-rule: var(--ring-width) solid var(--brand);
+}
+:where([data-skin='nieve'] .content-area [data-surface='block'] > *) {
+  --callout-rule: var(--ring-width) solid var(--brand);
 }
 
 /* ┌────────────────────────────────────────────────────────────────────┐
@@ -506,9 +509,15 @@
   line-height: var(--line-height);
 }
 
-/* ── Headings: flush like any block; the stack spaces them ── */
-:where(.content-area :is(h1, h2, h3, h4, h5, h6, .documentFirstHeading)) {
+/* ── Headings: flush like any block; the stack spaces them ──
+   A heading that is a block theme keeps the theme's text colour. */
+:where(
+  .content-area
+    :is(h1, h2, h3, h4, h5, h6, .documentFirstHeading):not([data-surface])
+) {
   color: inherit;
+}
+:where(.content-area :is(h1, h2, h3, h4, h5, h6, .documentFirstHeading)) {
   font-family: var(--font-heading);
   font-weight: var(--heading-weight);
   letter-spacing: var(--heading-tracking);

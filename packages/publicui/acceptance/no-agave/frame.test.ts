@@ -486,11 +486,6 @@ test.describe('with a plain CSS theme', () => {
     const surfaces: [string, string][] = [
       ['header', '#header[data-surface="header"]'],
       ['footer', '#footer[data-surface="footer"]'],
-      ['teaser', '.block-teaser__content[data-surface="card"]'],
-      [
-        'callout',
-        '.slate-callout > .block-inner-container[data-surface="callout"]',
-      ],
     ];
 
     test("a theme's --border-mix and --primary reach every surface", async ({
@@ -576,6 +571,199 @@ test.describe('with a plain CSS theme', () => {
       // Recomputed on the header: not the page's value, but the formula's
       expect(header.border).toBe(header.formula);
       expect(header.border).not.toBe(slot.border);
+    });
+
+    // A block theme, as the style fields render one: the `--theme-*`
+    // properties on the block's element, and `data-surface="block"`. The
+    // block is injected into the page's stack (`.slate-editor`).
+    type Fixture = {
+      tag?: string;
+      // inside another block, not a piece of the stack
+      nested?: boolean;
+      // a plain piece of the stack after it
+      next?: boolean;
+    };
+    const readBlockTheme = (page: Page, style: string, fixture: Fixture = {}) =>
+      page
+        .locator('.content-area .slate-editor')
+        .first()
+        .evaluate(
+          (editor, { inline, tag, nested, next }) => {
+            const block = document.createElement(tag ?? 'div');
+            block.className = 'block';
+            block.dataset.surface = 'block';
+            block.setAttribute('style', inline);
+            const child = document.createElement('p');
+            child.textContent = 'Inside a block theme.';
+            block.append(child);
+            const root = document.createElement('div');
+            root.className = 'block';
+            let after: HTMLElement | undefined;
+            if (nested) {
+              root.append(block);
+              editor.append(root);
+            } else {
+              editor.append(block);
+              if (next) {
+                after = document.createElement('p');
+                after.className = 'block';
+                after.textContent = 'After the band.';
+                editor.append(after);
+              }
+            }
+            // A colour as its pixel, whatever syntax it computes to
+            const canvas = document.createElement('canvas');
+            canvas.width = 1;
+            canvas.height = 1;
+            const context = canvas.getContext('2d', {
+              willReadFrequently: true,
+            })!;
+            const pixel = (color: string) => {
+              context.clearRect(0, 0, 1, 1);
+              // a sentinel, kept when the colour is invalid
+              context.fillStyle = 'rgb(1, 2, 3)';
+              context.fillStyle = color;
+              context.fillRect(0, 0, 1, 1);
+              return context.getImageData(0, 0, 1, 1).data.join(',');
+            };
+            const resolve = (element: Element, color: string) => {
+              const probe = document.createElement('span');
+              probe.style.color = color;
+              element.append(probe);
+              const value = getComputedStyle(probe).color;
+              probe.remove();
+              return pixel(value);
+            };
+            // a custom property of the element itself
+            const own = (element: Element, name: string) =>
+              pixel(getComputedStyle(element).getPropertyValue(name).trim());
+            const around = editor;
+            const style = getComputedStyle(block);
+            const values = {
+              pagePrimary: resolve(around, 'var(--primary)'),
+              pagePrimaryForeground: resolve(
+                around,
+                'var(--primary-foreground)',
+              ),
+              pageBackground: resolve(around, 'var(--background)'),
+              pageBorder: resolve(around, 'var(--border)'),
+              paint: pixel(style.backgroundColor),
+              text: pixel(style.color),
+              paddingTop: style.paddingTop,
+              paddingBottom: style.paddingBottom,
+              afterPaddingTop: after
+                ? getComputedStyle(after).paddingTop
+                : undefined,
+              ownBackground: own(block, '--background'),
+              ownForeground: own(block, '--foreground'),
+              ownBorder: own(block, '--border'),
+              // the contract's formula, on the element's own colours
+              formula: resolve(
+                block,
+                'color-mix(in oklab, var(--foreground) var(--border-mix), var(--background))',
+              ),
+              primary: resolve(child, 'var(--primary)'),
+              ring: resolve(child, 'var(--ring)'),
+            };
+            root.remove();
+            block.remove();
+            after?.remove();
+            return values;
+          },
+          { inline: style, ...fixture },
+        );
+
+    test('a block theme paints its element and colours what is inside', async ({
+      page,
+    }) => {
+      await gotoThemed(page, `/${SURFACES_ID}`);
+      const theme = await readBlockTheme(
+        page,
+        '--theme-color: #204060; --theme-foreground-color: #f0e0d0',
+      );
+      const background = '32,64,96,255';
+      const foreground = '240,224,208,255';
+      // The element is painted with the theme, and its own tokens are its
+      expect(theme.paint).toBe(background);
+      expect(theme.text).toBe(foreground);
+      expect(theme.ownBackground).toBe(background);
+      expect(theme.ownForeground).toBe(foreground);
+      // The derived tokens are recomputed on it, not the page's
+      expect(theme.ownBorder).toBe(theme.formula);
+      expect(theme.ownBorder).not.toBe(theme.pageBorder);
+      // The roles are the theme's foreground, on the children
+      expect(theme.primary).toBe(foreground);
+      expect(theme.ring).toBe(foreground);
+    });
+
+    test("a block theme that points at the roles gets the page's", async ({
+      page,
+    }) => {
+      await gotoThemed(page, `/${SURFACES_ID}`);
+      const theme = await readBlockTheme(
+        page,
+        '--theme-color: var(--primary); --theme-foreground-color: var(--primary-foreground)',
+      );
+      // The roles are only re-pointed on the children, so the values
+      // resolve to the page's
+      expect(theme.pagePrimary).toBe('43,76,126,255');
+      expect(theme.paint).toBe(theme.pagePrimary);
+      expect(theme.text).toBe(theme.pagePrimaryForeground);
+      expect(theme.ownBackground).toBe(theme.pagePrimary);
+      expect(theme.primary).toBe(theme.pagePrimaryForeground);
+    });
+
+    test("a heading that is a block theme shows the theme's text colour", async ({
+      page,
+    }) => {
+      await gotoThemed(page, `/${SURFACES_ID}`);
+      const theme = await readBlockTheme(
+        page,
+        '--theme-color: #204060; --theme-foreground-color: #f0e0d0',
+        { tag: 'h2' },
+      );
+      expect(theme.paint).toBe('32,64,96,255');
+      expect(theme.text).toBe('240,224,208,255');
+    });
+
+    test('a block theme in the stack is a band with room around it', async ({
+      page,
+    }) => {
+      await gotoThemed(page, `/${SURFACES_ID}`);
+      const style = '--theme-color: #204060; --theme-foreground-color: #f0e0d0';
+      const band = await readBlockTheme(page, style, { next: true });
+      // The same room at the top as its gap
+      expect(band.paddingTop).toBe(band.paddingBottom);
+      expect(band.paddingTop).not.toBe('0px');
+      // The piece after it does not sit flush under the colour
+      expect(band.afterPaddingTop).not.toBe('0px');
+    });
+
+    test('a block theme inside another block gets no room at the top', async ({
+      page,
+    }) => {
+      await gotoThemed(page, `/${SURFACES_ID}`);
+      const nested = await readBlockTheme(
+        page,
+        '--theme-color: #204060; --theme-foreground-color: #f0e0d0',
+        { nested: true },
+      );
+      expect(nested.paddingTop).toBe('0px');
+      expect(nested.paint).toBe('32,64,96,255');
+    });
+
+    test('a block that paints its theme itself turns the band off', async ({
+      page,
+    }) => {
+      await gotoThemed(page, `/${SURFACES_ID}`);
+      const theme = await readBlockTheme(
+        page,
+        '--theme-color: #204060; --theme-foreground-color: #f0e0d0; --block-theme-paint: transparent; --block-theme-spacing-before: 0',
+      );
+      expect(theme.paint).toBe('0,0,0,0');
+      expect(theme.paddingTop).toBe('0px');
+      // Its tokens still follow the theme
+      expect(theme.ownBackground).toBe('32,64,96,255');
     });
   });
 });

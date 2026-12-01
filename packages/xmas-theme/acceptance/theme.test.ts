@@ -222,18 +222,31 @@ test("the theme's blocks follow the block stack", async ({ page }) => {
   }
 });
 
-test("the theme's blocks are surfaces", async ({ page }) => {
+test("the theme's blocks are block themes", async ({ page }) => {
   await page.goto(`/${PAGE_ID}`);
   const content = page.locator('.content-area').first();
   await content.locator('[data-slate-editor]').waitFor();
 
   for (const selector of [
-    '.block-christmasBanner__band[data-surface="banner"]',
-    '.slate-alert > .block-inner-container[data-surface="alert"]',
+    '.block-christmasBanner__band[data-surface="block"]',
+    '.slate-alert > .block-inner-container[data-surface="block"]',
   ]) {
     const surface = content.locator(selector);
     await expect(surface).toBeAttached();
-    // --muted-foreground is recomputed from the surface's own colours
+    const around = surface.locator('xpath=..');
+    // layout paints the element with the theme: its own --background is the
+    // theme's, not the colours around it
+    const paint = await surface.evaluate(
+      (element) => getComputedStyle(element).backgroundColor,
+    );
+    expect(await resolveColor(surface, 'var(--background)')).toBe(paint);
+    expect(await resolveColor(around, 'var(--background)')).not.toBe(paint);
+    // and so is its text
+    await expect(surface).toHaveCSS(
+      'color',
+      await resolveColor(surface, 'var(--foreground)'),
+    );
+    // the derived tokens are recomputed on the element from the theme
     expect(await resolveColor(surface, 'var(--muted-foreground)')).toBe(
       await resolveColor(
         surface,

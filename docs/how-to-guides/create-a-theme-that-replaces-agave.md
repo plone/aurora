@@ -1,10 +1,10 @@
 ---
 myst:
   html_meta:
-    "description": "Create your own Plone Aurora theme in plain CSS that replaces Agave, with the token contract of @plone/theming."
-    "property=og:description": "Create your own Plone Aurora theme in plain CSS that replaces Agave, with the token contract of @plone/theming."
-    "property=og:title": "Create a theme that replaces Agave"
-    "keywords": "Plone Aurora, theme, Agave, plain CSS, tokens, token contract, without Tailwind"
+    'description': 'Create your own Plone Aurora theme in plain CSS that replaces Agave, with the token contract of @plone/theming.'
+    'property=og:description': 'Create your own Plone Aurora theme in plain CSS that replaces Agave, with the token contract of @plone/theming.'
+    'property=og:title': 'Create a theme that replaces Agave'
+    'keywords': 'Plone Aurora, theme, Agave, plain CSS, tokens, token contract, without Tailwind'
 ---
 
 # Create a theme that replaces Agave
@@ -198,6 +198,10 @@ The same is true of `--brand`, which colors links and the current item.
 If a role or `--brand` doesn't stand out on a dark surface, set it on the surface too.
 This is also needed when a role refers to another token, such as `--primary: var(--foreground)`.
 A reference resolves where it is declared, so the surface would inherit the page's color.
+
+Blocks are different.
+A block with its own colors is a block theme: the framework sets its colors from the block theme properties, paints it, and points the roles and `--brand` of its children at the theme's colors.
+{ref}`theming-block-themes-label` explains them.
 
 (theme-replace-agave-specificity-label)=
 

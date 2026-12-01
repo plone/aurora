@@ -25,24 +25,26 @@
  *   recomputed on every surface from that surface's own `--background` and
  *   `--foreground`, mixed by the `--border-mix`, `--muted-mix` and
  *   `--muted-foreground-mix` knobs. A theme tunes the knobs; that is the
- *   usual way. The formula is declared on every `[data-surface]` element
- *   itself, and a declaration on an element beats an inherited value in any
- *   layer. So `--border: red` on `:where(.app-slot, .content-area)` still
- *   loses to the formula on the header, footer, teasers and callouts. To
- *   replace a derived token everywhere, also set it on `[data-surface]`
- *   (`:where(.app-slot, .content-area, [data-surface])`), or per surface.
- * - A surface is `.app-slot`, `.content-area`, or any element with a
- *   `data-surface` attribute: a region that sets its own `--background` and
- *   `--foreground`, such as the header, the footer, a card or a callout
- *   (`data-surface="header"`…). Its lines, fills and muted text follow its
- *   colours. The derived tokens recompute per surface; the role tokens
- *   (`--primary`, `--secondary`, `--accent`, `--ring` and their
- *   `-foreground`) are the theme's, and are never recomputed here. A theme
+ *   usual way. The formula is declared on the surface element itself, and a
+ *   declaration on an element beats an inherited value in any layer. So
+ *   `--border: red` on `:where(.app-slot, .content-area)` still loses to
+ *   the formula on the header, the footer and block themes. To replace a
+ *   derived token everywhere, set it on
+ *   `:where(.app-slot, .content-area, [data-surface])`.
+ * - A surface is `.app-slot`, `.content-area`, or an element with a
+ *   `data-surface` attribute: a region whose colours the framework assigns.
+ *   The values are a closed set: `header`, `footer` and `block`. On the
+ *   header and the footer a theme sets `--background` and `--foreground`.
+ *   On a block theme @plone/layout sets them from the block theme
+ *   properties. The role tokens (`--primary`, `--secondary`, `--accent`,
+ *   `--ring` and their `-foreground`) are never recomputed here. A theme
  *   whose roles alias other tokens (`--primary: var(--foreground)`) must
  *   re-resolve them per surface, because a var() resolves where it is
  *   declared and the surface would inherit the page's colour. Agave's
- *   pattern: per-surface role tokens (`--header-primary`…) declared on the
- *   slot, which each surface rule assigns to the roles.
+ *   pattern for the header and footer: per-surface role tokens
+ *   (`--header-primary`…) declared on the slot, which each surface rule
+ *   assigns to the roles. On a block theme, @plone/layout re-points the
+ *   roles on the block's children.
  * - Light values only. Dark values and user preferences come later.
  * - Names stay out of the names Tailwind's utilities read (`--spacing`,
  *   `--text-*`, `--font-sans`, `--radius-sm`, `--tracking-tight`…): a token

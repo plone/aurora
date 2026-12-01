@@ -1,1 +1,0 @@
-The callout's inner container carries `data-surface="callout"` in the editor and in the static renderer, through a new `surface` prop of `BlockInnerContainer`, so the theme's derived tokens follow the callout's own colours. @deodorhunter

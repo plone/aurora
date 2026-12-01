@@ -1,10 +1,10 @@
 ---
 myst:
   html_meta:
-    "description": "This upgrade guide lists all breaking changes in Plone Aurora, and explains the necessary steps to upgrade your add-on for the latest version."
-    "property=og:description": "This upgrade guide lists all breaking changes in Plone Aurora, and explains the necessary steps to upgrade your add-on for the latest version."
-    "property=og:title": "Plone Aurora upgrade guide"
-    "keywords": "Plone Aurora, Plone, frontend, React, upgrade, guide"
+    'description': 'This upgrade guide lists all breaking changes in Plone Aurora, and explains the necessary steps to upgrade your add-on for the latest version.'
+    'property=og:description': 'This upgrade guide lists all breaking changes in Plone Aurora, and explains the necessary steps to upgrade your add-on for the latest version.'
+    'property=og:title': 'Plone Aurora upgrade guide'
+    'keywords': 'Plone Aurora, Plone, frontend, React, upgrade, guide'
 ---
 
 (plone-aurora-upgrade-guide)=
@@ -74,15 +74,15 @@ The app still exports the request contexts and `getPloneClientClass` from {file}
 These exports will be removed in a later release.
 Change the imports of your add-on as follows.
 
-| Import from the app | Replacement |
-| --- | --- |
-| `ploneClientContext`, `ploneContentContext`, `ploneSiteContext`, `ploneUserContext`, `ploneClearAuthCookieContext` from `@plone/aurora/app/middleware.server` | The same names from `@plone/react-router/context` |
-| `getPloneClientClass` from `@plone/aurora/app/middleware.server` | `getPloneClientClass` from `@plone/react-router` |
-| `getLocale(context)` from `@plone/aurora/app/i18next.server` | `context.get(ploneLocaleContext)`, with `ploneLocaleContext` from `@plone/react-router/context` |
-| `RootLoader` from `@plone/aurora/app/root`, in `useRouteLoaderData` | `RootLoaderData` from `@plone/types` |
-| `RootLoader` from `@plone/aurora/app/root`, in `MetaFunction` | `RootLoader` from `@plone/types` |
-| `@plone/aurora/.plone/cmsui.css?url` | `@plone/registry/styles/cmsui.css?url` |
-| `@plone/aurora/.plone/publicui.css?url` | `@plone/registry/styles/publicui.css?url` |
+| Import from the app                                                                                                                                           | Replacement                                                                                     |
+| ------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------- |
+| `ploneClientContext`, `ploneContentContext`, `ploneSiteContext`, `ploneUserContext`, `ploneClearAuthCookieContext` from `@plone/aurora/app/middleware.server` | The same names from `@plone/react-router/context`                                               |
+| `getPloneClientClass` from `@plone/aurora/app/middleware.server`                                                                                              | `getPloneClientClass` from `@plone/react-router`                                                |
+| `getLocale(context)` from `@plone/aurora/app/i18next.server`                                                                                                  | `context.get(ploneLocaleContext)`, with `ploneLocaleContext` from `@plone/react-router/context` |
+| `RootLoader` from `@plone/aurora/app/root`, in `useRouteLoaderData`                                                                                           | `RootLoaderData` from `@plone/types`                                                            |
+| `RootLoader` from `@plone/aurora/app/root`, in `MetaFunction`                                                                                                 | `RootLoader` from `@plone/types`                                                                |
+| `@plone/aurora/.plone/cmsui.css?url`                                                                                                                          | `@plone/registry/styles/cmsui.css?url`                                                          |
+| `@plone/aurora/.plone/publicui.css?url`                                                                                                                       | `@plone/registry/styles/publicui.css?url`                                                       |
 
 For example:
 
@@ -132,11 +132,11 @@ The framework has the following entries.
 
 `@plone/aurora/preset`
 : `ploneAurora()`, the React Router preset of an app.
-  Before React Router evaluates the app's {file}`routes.ts`, it generates the files of the Plone registry in the app's {file}`.plone` folder, including the routes that the add-ons register.
+Before React Router evaluates the app's {file}`routes.ts`, it generates the files of the Plone registry in the app's {file}`.plone` folder, including the routes that the add-ons register.
 
 `@plone/aurora/registry.config`
 : The official add-ons, which an app or an add-on repository extends in its {file}`registry.config.ts`.
-  `@plone/aurora/registry-publicui.config` has the add-ons of the public UI only.
+`@plone/aurora/registry-publicui.config` has the add-ons of the public UI only.
 
 If your add-on repository runs the core app of a checkout, as the Cookieplone templates do, change the app's package name in its {file}`Makefile` and scripts.
 
@@ -446,7 +446,7 @@ Alternatively, add a target for the package to the {file}`Makefile` of your proj
 ```diff
  core/packages/react-router/dist: $(shell find core/packages/react-router/src -type f)
  	pnpm --filter @plone/react-router build
- 
+
 +core/packages/devtools/dist: $(shell find core/packages/devtools/src -type f)
 +	pnpm --filter @plone/devtools build
 +
@@ -630,26 +630,44 @@ Put your page frame rules in {file}`styles/publicui.css`, inside `@layer custom`
 If another theme may build on yours, wrap your own selectors in `:where()` too.
 Then your rules are as easy to override as the framework's.
 
-#### The header and footer are surfaces
+#### The header, the footer, and block themes are surfaces
 
 ```{versionadded} 1.0.0-alpha.29
 The `data-surface` attribute, and the derived tokens that `@plone/theming` recomputes on every surface.
 ```
 
 The header and the footer of the `App` slot carry `data-surface="header"` and `data-surface="footer"`.
-So do the teaser's content (`card`) and the callout's inner container (`callout`).
-On `:root`, `.app-slot`, `.content-area`, and every `[data-surface]` element, `@plone/theming` recomputes `--border`, `--input`, `--muted`, and `--muted-foreground` from that element's own `--background` and `--foreground`.
+On them, and on `:root`, `.app-slot`, and `.content-area`, `@plone/theming` recomputes `--border`, `--input`, `--muted`, and `--muted-foreground` from the element's own `--background` and `--foreground`.
 `@plone/layout` paints the header and the footer with their own `--background` and `--foreground`, in the `plone-layout` layer.
 Without a theme value on them, they inherit the page's colors and look as before.
 A theme that painted them itself in `custom` keeps winning.
 
 - If your theme recomputed these tokens in a region, remove that rule.
   Set the region's `--background` and `--foreground`, or change the `--border-mix`, `--muted-mix`, and `--muted-foreground-mix` values.
-- A value that you set for a derived token on `.app-slot` or `.content-area` loses to the formula on every `[data-surface]` element.
-  To replace a derived token everywhere, also set it on `[data-surface]`.
-- The role tokens, `--primary`, `--secondary`, `--accent`, `--ring`, and their `-foreground`, are never recomputed.
-  If a region needs its own, set per-surface role tokens, such as Agave's `--header-primary`.
-- A skin that set a region's `--brand` to change its focus ring, or relied on a region-local `--secondary` or `--accent`, now sets the matching per-surface token on `.app-slot`, such as `--header-ring`.
+- A value that you set for a derived token on `.app-slot` or `.content-area` loses to the formula on the header, the footer, and inside block themes.
+  To replace a derived token everywhere, set it on `:where(.app-slot, .content-area, [data-surface])`.
+- The role tokens, `--primary`, `--secondary`, `--accent`, `--ring`, and their `-foreground`, are never recomputed on the header and the footer.
+  If a region needs its own, set per-region role tokens, such as Agave's `--header-primary`.
+- A skin that set a region's `--brand` to change its focus ring, or relied on a region-local `--secondary` or `--accent`, now sets the matching per-region token on `.app-slot`, such as `--header-ring`.
+
+Block themes, the `--theme-*` custom properties of volto-light-theme, now color the whole block in Aurora.
+A block whose style sets both `--theme-color` and `--theme-foreground-color` carries `data-surface="block"`.
+`@plone/layout` sets `--background`, `--foreground`, `--muted-foreground`, and `--card` on its element from the theme, and paints it.
+It points the roles and `--brand` of the element's children at the theme.
+
+- A block theme needs both properties.
+  A preset that only sets colors, such as `--theme-color` alone, does nothing in Aurora.
+  A `default` preset gets an empty `style`.
+- A block theme's values must not point at `--background`, `--foreground`, `--card`, `--card-foreground`, `--border`, `--input`, `--muted`, or `--muted-foreground`.
+  On the element they are the theme's, a cycle.
+  Point at a role, such as `var(--primary)`, or set a color.
+  The style fields warn in the console.
+- To give a block of your own its own colors, make it a block theme: set the `--theme-*` properties on its element, and add `data-surface="block"` to it.
+  `BlockInnerContainer` of `@plone/plate` passes the attribute to its element.
+  A theme that only styles `data-style-theme` in its CSS gets no surface.
+- A block that paints its theme on an inner part sets `--block-theme-paint: transparent` and `--block-theme-spacing-before: 0` on its element.
+
+{ref}`theming-block-themes-label` explains block themes.
 
 {doc}`../reference/theme-tokens` lists the tokens.
 
@@ -794,16 +812,16 @@ The Plone blocks use the block content classnames, `block-<type>__<part>`.
 
 Update theme CSS that targets the old classnames.
 
-| Block | Before | After |
-|---|---|---|
-| Image | `image-block` | `block-image__frame` |
-| Video | `video align block <align>` (wrapper) | `block-video__wrapper` with `data-align` |
-| Video | `video-block`, `video-inner`, `invalid-video-format` | `block-video__figure`, `block-video__inner`, `block-video__invalid` |
-| Video | `full-width` | `[data-align="full"]` on the wrapper |
-| Maps | `maps-block`, `maps-iframe` | `block-maps__frame`, `block-maps__iframe` |
-| Teaser | `teaser-item`, `teaser-image-wrapper`, `teaser-content` | `block-teaser__item`, `block-teaser__image`, `block-teaser__content` |
-| Listing | `item` | `block-listing__item` |
-| Listing | `item summary` | `block-listing__item[data-variation="summary"]` |
+| Block   | Before                                                  | After                                                                |
+| ------- | ------------------------------------------------------- | -------------------------------------------------------------------- |
+| Image   | `image-block`                                           | `block-image__frame`                                                 |
+| Video   | `video align block <align>` (wrapper)                   | `block-video__wrapper` with `data-align`                             |
+| Video   | `video-block`, `video-inner`, `invalid-video-format`    | `block-video__figure`, `block-video__inner`, `block-video__invalid`  |
+| Video   | `full-width`                                            | `[data-align="full"]` on the wrapper                                 |
+| Maps    | `maps-block`, `maps-iframe`                             | `block-maps__frame`, `block-maps__iframe`                            |
+| Teaser  | `teaser-item`, `teaser-image-wrapper`, `teaser-content` | `block-teaser__item`, `block-teaser__image`, `block-teaser__content` |
+| Listing | `item`                                                  | `block-listing__item`                                                |
+| Listing | `item summary`                                          | `block-listing__item[data-variation="summary"]`                      |
 
 #### Plate.js media nodes are removed from the Aurora editor
 
@@ -928,13 +946,13 @@ The `error` widget prop, and the raw field schema keys that the form understands
 A registered widget now receives the props described by `FormWidgetProps` in `@plone/types`.
 If your add-on registers a widget, check the following changes.
 
--   Validation errors arrive as `invalid` and a joined `errorMessage`, instead of the `error` list.
--   `defaultValue` is the schema's `default`, not the current value.
-    Read the current value from `value`.
--   The schema keys that the form understands, such as `type`, `title`, `default`, and `factory`, are no longer passed as props.
-    Read the label from `label`, and the whole field schema from `schema`.
-    Any other key of the field schema is still passed as a prop.
--   The form no longer passes a "Type something..." placeholder to every widget.
+- Validation errors arrive as `invalid` and a joined `errorMessage`, instead of the `error` list.
+- `defaultValue` is the schema's `default`, not the current value.
+  Read the current value from `value`.
+- The schema keys that the form understands, such as `type`, `title`, `default`, and `factory`, are no longer passed as props.
+  Read the label from `label`, and the whole field schema from `schema`.
+  Any other key of the field schema is still passed as a prop.
+- The form no longer passes a "Type something..." placeholder to every widget.
 
 ```diff
 - function MyWidget({ title, error, defaultValue, onChange }) {
@@ -954,10 +972,10 @@ The form store of `@plone/helpers`: `useFormStore`, `FormProvider`, `useFormCont
 
 The forms no longer use TanStack Form, and `@plone/cmsui` no longer depends on `@tanstack/react-form`.
 
--   `useAppForm` and the `field.Quanta` field component are removed.
-    Render schema fields with `SchemaFieldsets` inside a `FormProvider` instead.
--   The `formAtom` registry utility, and `formAtom`, `blockAtomFamily`, and `useFormFieldValue` from `@plone/cmsui/routes/atoms`, are removed.
-    Read and write the form your component is rendered in with the hooks from `@plone/helpers`.
+- `useAppForm` and the `field.Quanta` field component are removed.
+  Render schema fields with `SchemaFieldsets` inside a `FormProvider` instead.
+- The `formAtom` registry utility, and `formAtom`, `blockAtomFamily`, and `useFormFieldValue` from `@plone/cmsui/routes/atoms`, are removed.
+  Read and write the form your component is rendered in with the hooks from `@plone/helpers`.
 
 ```diff
 - const formAtom = config.getUtility({ name: 'formAtom', type: 'atom' }).method();
@@ -1077,13 +1095,13 @@ For each component, see {ref}`quanta-components-label`.
 React Aria 1.18 deprecated its `Checkbox`, `Radio`, and `Switch` components in favor of `CheckboxField` and `CheckboxButton`, `RadioField` and `RadioButton`, and `SwitchField` and `SwitchButton`.
 Quanta's `Checkbox`, `Radio`, `CustomRadio`, and the new `Switch` are built on them.
 
--   Their props are the props of the field: `CheckboxFieldProps`, `RadioFieldProps`, and `SwitchFieldProps`.
--   `className` styles the clickable label, as before.
-    The label is now inside a wrapper `div`.
--   `Checkbox` takes `description` and `errorMessage`, and `Radio` takes `description`.
-    You don't need a separate `Description` linked with `aria-describedby`.
--   `CheckboxGroup` moved to its own module.
-    It's still exported from `@plone/quanta`.
+- Their props are the props of the field: `CheckboxFieldProps`, `RadioFieldProps`, and `SwitchFieldProps`.
+- `className` styles the clickable label, as before.
+  The label is now inside a wrapper `div`.
+- `Checkbox` takes `description` and `errorMessage`, and `Radio` takes `description`.
+  You don't need a separate `Description` linked with `aria-describedby`.
+- `CheckboxGroup` moved to its own module.
+  It's still exported from `@plone/quanta`.
 
 #### Date controls take date values
 

@@ -11,8 +11,9 @@ type ChristmasBannerData = {
 /**
  * A coloured band with a greeting. Only the block contract's classnames
  * (`block-christmasBanner__<part>`): the theme's `content.css` styles it in
- * both the Public UI and the editor. Its band is a surface: it sets its own
- * colours, and the lines and muted text follow them.
+ * both the Public UI and the editor. Its band is a block theme
+ * (`data-surface="block"`): the theme sets its colours with the block theme
+ * properties, `@plone/layout` paints it, and the lines and muted text follow them.
  */
 export default function ChristmasBannerView({ data }: BlockViewProps) {
   const { t } = useTranslation();
@@ -27,7 +28,7 @@ export default function ChristmasBannerView({ data }: BlockViewProps) {
     <div
       className="block-christmasBanner__band"
       data-variant={variant}
-      data-surface="banner"
+      data-surface="block"
     >
       <p className="block-christmasBanner__text">
         {greeting && (

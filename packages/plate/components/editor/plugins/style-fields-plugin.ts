@@ -19,6 +19,12 @@ import {
 } from 'platejs';
 import { toPlatePlugin } from 'platejs/react';
 
+import {
+  completeSurfaceStyle,
+  toSurfaceAttribute,
+  warnOfCyclicThemeReferences,
+} from './block-theme-surface';
+
 export const STYLE_FIELDS_KEY = 'styleFields';
 const DEFAULT_BLOCK_WIDTH = 'default';
 type StyleFieldConfig = {
@@ -273,14 +279,21 @@ export const BaseStyleFieldsPlugin = createSlatePlugin({
           return props;
         }
 
-        const { style, values } = resolveStyleFields({
+        const { style: fieldsStyle, values } = resolveStyleFields({
           data: element as Record<string, unknown>,
           fieldConfigs: getElementStyleFieldConfigs(element),
           container: undefined,
           resolveDefinitions: getStyleFieldDefinitionsFromRegistry,
         });
 
-        const dataAttributes = toStyleFieldDataAttributes(values);
+        const surface = toSurfaceAttribute(fieldsStyle);
+        if (surface['data-surface']) warnOfCyclicThemeReferences(fieldsStyle);
+        const style = completeSurfaceStyle(fieldsStyle);
+
+        const dataAttributes = {
+          ...toStyleFieldDataAttributes(values),
+          ...surface,
+        };
 
         if (!Object.keys(style).length && !Object.keys(dataAttributes).length) {
           return props;

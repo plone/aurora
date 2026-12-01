@@ -9,7 +9,7 @@ export function AlertElement({
 }: ComponentProps<typeof PlateElement>) {
   return (
     <PlateElement {...props}>
-      <BlockInnerContainer surface="alert">
+      <BlockInnerContainer data-surface="block">
         <div className="block-alert__body">
           <span
             className="block-alert__icon"

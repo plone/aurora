@@ -9,7 +9,10 @@
  * `--font-heading`, `--border-mix`…) and of Agave's own tokens
  * (`--header-background`, `--card-background`…), and never re-declares a
  * derived token: the lines,
- * fills and muted text follow each surface's colours.
+ * fills and muted text follow each surface's colours. The theme's coloured
+ * blocks are block themes: they set the block theme properties
+ * (`--theme-color`, `--theme-foreground-color`) and carry
+ * `data-surface="block"`.
  *
  * SKINS (values only)
  *   noel     the default: cranberry, pine and gold, serif headings
@@ -270,10 +273,14 @@
   outline-offset: 5px;
 }
 
-/* ── Christmas banner (a Plone block): a coloured band, a surface ── */
+/* ── Christmas banner (a Plone block): a coloured band, a block theme ──
+   The band carries `data-surface="block"`: @plone/layout paints it with its
+   block theme properties, and every block and component inside follows it.
+   The values point at the brand, a role, and at literals, never at
+   `--background` or `--foreground`: on the band they are the theme's. */
 :where(.block-christmasBanner__band) {
-  --background: var(--xmas-pine);
-  --foreground: #f6f1e4;
+  --theme-color: var(--xmas-pine);
+  --theme-foreground-color: #f6f1e4;
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -281,18 +288,16 @@
   padding: var(--space-s) var(--space-xl);
   border: var(--border-width) solid var(--border);
   border-radius: var(--radius-control);
-  background: var(--background);
-  color: var(--foreground);
   gap: var(--space-xs) var(--space-s);
   text-align: center;
 }
 :where(.block-christmasBanner__band[data-variant='candy-cane']) {
-  --background: var(--brand);
-  --foreground: var(--brand-foreground);
+  --theme-color: var(--brand);
+  --theme-foreground-color: var(--brand-foreground);
 }
 :where(.block-christmasBanner__band[data-variant='gold']) {
-  --background: var(--xmas-gold);
-  --foreground: var(--xmas-gold-foreground);
+  --theme-color: var(--xmas-gold);
+  --theme-foreground-color: var(--xmas-gold-foreground);
 }
 :where(.block-christmasBanner__text) {
   display: flex;
@@ -315,15 +320,20 @@
   letter-spacing: 0.2em;
 }
 
-/* ── Holiday alert (a Plate block): a tinted box, a surface ── */
+/* ── Holiday alert (a Plate block): a tinted box, a block theme ──
+   Its box carries `data-surface="block"`, and @plone/layout paints it. On
+   the box, `--background` and `--foreground` are the theme's, so values that
+   point at them would be a cycle. They are set on the block, the box's
+   parent, where they resolve against the colours around it. */
+:where(.slate-alert) {
+  --theme-color: color-mix(in oklab, var(--brand) 9%, var(--background));
+  --theme-foreground-color: var(--foreground);
+}
 :where(.slate-alert > .block-inner-container) {
-  --background: color-mix(in oklab, var(--brand) 9%, var(--page-background));
   padding: var(--space-m) var(--space-l);
   border: var(--border-width) solid var(--border);
   border-radius: var(--radius);
-  background: var(--background);
   border-inline-start: 4px solid var(--brand);
-  color: var(--foreground);
 }
 :where(.block-alert__body) {
   display: flex;
