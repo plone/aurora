@@ -1,0 +1,1 @@
+Served `/robots.txt` and the XML sitemaps (`/sitemap.xml.gz`, `/sitemap.xml.gz?page=N` and `/sitemap-index.xml`) from the Plone backend, with the public URLs, as Volto does. Set `PLONE_ROBOTSTXT` to override `robots.txt`. @sneridagh

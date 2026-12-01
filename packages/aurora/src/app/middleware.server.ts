@@ -89,17 +89,25 @@ export function isResourcePattern(pattern: string) {
   return pattern.split('/').some((segment) => /^@(?!@)/.test(segment));
 }
 
-// The health check keeps its conventional path, `/ok`, instead of `@ok`.
-const HEALTH_CHECK_PATTERN = 'ok';
+// Resource routes on well-known paths, which keep their conventional names
+// instead of `@`-prefixed ones: the health check, `robots.txt` and the
+// sitemaps.
+const WELL_KNOWN_PATTERNS = [
+  'ok',
+  'robots.txt',
+  'sitemap.xml.gz',
+  'sitemap-index.xml',
+];
 
 /**
  * Whether the route matched by a request doesn't need the Plone content,
- * site and user: resource routes (see `isResourcePattern`) and the health
- * check don't, any other route does.
+ * site and user: resource routes (see `isResourcePattern`) and the routes on
+ * well-known paths (the health check, `robots.txt` and the sitemaps) don't,
+ * any other route does.
  */
 export function routeSkipsContent(pattern: string) {
   return (
-    pattern.replace(/^\/+/, '') === HEALTH_CHECK_PATTERN ||
+    WELL_KNOWN_PATTERNS.includes(pattern.replace(/^\/+/, '')) ||
     isResourcePattern(pattern)
   );
 }
