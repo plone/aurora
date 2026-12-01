@@ -37,6 +37,7 @@ import { FolderIcon } from '@plone/icons';
 import Pencil from '@plone/icons/svg/pencil.svg?react';
 import SlotRenderer from '@plone/layout/slots/SlotRenderer';
 import Toolbar from '@plone/layout/components/Toolbar/Toolbar';
+import SkipLinks from '@plone/layout/slots/SkipLinks/SkipLinks';
 import { shouldShowToolbar } from '@plone/layout/helpers';
 import { Plug, PluggablesProvider } from '@plone/layout/components/Pluggable';
 import clsx from 'clsx';
@@ -171,6 +172,7 @@ export default function Index() {
       >
         {/* We pre-define here the @layer before tailwind does, adding our own layers in a React 19 managed <link> tag */}
         <link rel="stylesheet" href="/@layers.css" precedence="first" />
+        <SkipLinks />
         <RACRouterProvider navigate={navigate}>
           <PluggablesProvider>
             {showToolbar && (
@@ -266,7 +268,7 @@ export default function Index() {
                 <main id="main" tabIndex={-1} className="main-slot">
                   <Outlet />
                 </main>
-                <footer id="footer">
+                <footer id="footer" tabIndex={-1}>
                   <SlotRenderer
                     name="footer"
                     content={content}

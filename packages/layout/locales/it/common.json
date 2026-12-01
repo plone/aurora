@@ -18,6 +18,12 @@
       },
       "navigation": {
         "menu": "Menu"
+      },
+      "skiplinks": {
+        "label": "Skiplinks",
+        "mainContent": "Vai al contenuto principale",
+        "navigation": "Vai alla navigazione",
+        "footer": "Vai al footer"
       }
     },
     "contenttypes": {
