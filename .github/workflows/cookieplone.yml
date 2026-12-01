@@ -3,9 +3,6 @@ on: [push, pull_request]
 
 env:
   python-version: '3.13'
-  # The templates that generate the thin app, until
-  # plone/cookieplone-templates#513 is merged. Then remove this line.
-  COOKIEPLONE_REPOSITORY_TAG: sneridagh/aurora-thin-app
 
 # Cancel the runs of a branch or pull request that a newer push supersedes,
 # except on main, where every commit runs to completion.
