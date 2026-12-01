@@ -162,3 +162,29 @@ describe('grid normalization', () => {
     expect(normalize([column('a', 1, p('Stray'))])).toEqual([p('Stray')]);
   });
 });
+
+describe('grid fragment', () => {
+  const fragmentOf = (anchor: number[], focus = anchor) => {
+    const editor = createSlateEditor({
+      plugins: [...BaseBasicBlocksKit, BaseGridPlugin, BaseGridColumnPlugin],
+      value: structuredClone([
+        grid(column('a', 1, p('One'), h2('Two')), column('b', 1, p('Three'))),
+      ]) as Value,
+    });
+    editor.tf.select({
+      anchor: { path: anchor, offset: 0 },
+      focus: { path: focus, offset: 3 },
+    });
+    return editor.api.getFragment() as any[];
+  };
+
+  it('copies the blocks of a column without the grid', () => {
+    expect(fragmentOf([0, 0, 1, 0]).map((node) => node.type)).toEqual(['h2']);
+  });
+
+  it('copies the grid of a selection across columns', () => {
+    expect(
+      fragmentOf([0, 0, 0, 0], [0, 1, 0, 0]).map((node) => node.type),
+    ).toEqual(['grid']);
+  });
+});
