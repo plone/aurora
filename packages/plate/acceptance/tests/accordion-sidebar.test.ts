@@ -34,7 +34,9 @@ test('shows the panel and accordion settings in the sidebar', async ({
     path: [1, 0, 0, 0],
     offset: 0,
   });
-  await expect(sidebar.getByRole('heading', { name: 'Panel' })).toBeVisible();
+  await expect(
+    sidebar.getByRole('heading', { name: 'Panel', exact: true }),
+  ).toBeVisible();
   await sidebar.getByRole('textbox', { name: 'Title' }).fill('Hours');
   await expect
     .poll(async () =>
@@ -46,10 +48,10 @@ test('shows the panel and accordion settings in the sidebar', async ({
   await page.getByRole('button', { name: 'Accordion settings' }).click();
   await expect(page.getByRole('dialog')).toHaveCount(0);
   await expect(
-    sidebar.getByRole('heading', { name: 'Accordion' }),
+    sidebar.getByRole('heading', { name: 'Accordion', exact: true }),
   ).toBeVisible();
   await expect(
-    sidebar.getByRole('checkbox', { name: 'Only one panel open at a time' }),
+    sidebar.getByRole('switch', { name: 'Only one panel open at a time' }),
   ).toBeVisible();
 });
 
@@ -87,7 +89,7 @@ test('adapts the settings of an image in a panel', async ({ page }) => {
     .getByRole('button', { name: 'Accordion' })
     .click();
   await expect(
-    sidebar.getByRole('heading', { name: 'Accordion' }),
+    sidebar.getByRole('heading', { name: 'Accordion', exact: true }),
   ).toBeVisible();
   await expect(
     sidebar.getByText('Block 1 of 2 in “Opening hours”'),
@@ -108,7 +110,9 @@ test('takes Tab from the accordion through the sidebar to the text after it', as
     offset: 0,
   });
   const sidebar = page.getByRole('complementary', { name: 'Sidebar' });
-  await expect(sidebar.getByRole('heading', { name: 'Panel' })).toBeVisible();
+  await expect(
+    sidebar.getByRole('heading', { name: 'Panel', exact: true }),
+  ).toBeVisible();
 
   // From the accordion's last control, Tab goes to the panel's settings.
   await page.getByRole('button', { name: 'Add a panel at the end' }).focus();
@@ -152,10 +156,12 @@ test('climbs the levels with Esc, from a block to the page', async ({
     page.locator('.block-accordion__content [data-slot="block-selection"]'),
   ).toHaveCount(1);
   await page.keyboard.press('Escape');
-  await expect(sidebar.getByRole('heading', { name: 'Panel' })).toBeVisible();
+  await expect(
+    sidebar.getByRole('heading', { name: 'Panel', exact: true }),
+  ).toBeVisible();
   await page.keyboard.press('Escape');
   await expect(
-    sidebar.getByRole('heading', { name: 'Accordion' }),
+    sidebar.getByRole('heading', { name: 'Accordion', exact: true }),
   ).toBeVisible();
   await page.keyboard.press('Escape');
   await expect(

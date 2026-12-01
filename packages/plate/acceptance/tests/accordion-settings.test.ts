@@ -45,7 +45,7 @@ test('edits the accordion settings', async ({ page }) => {
   // ArrowDown moves to the position after the last panel.
   await sidebar
     .getByRole('row', { name: '1. Opening hours' })
-    .getByRole('button', { name: 'Drag to reorder' })
+    .getByRole('button', { name: /^Drag/ })
     .press('Enter');
   await page.keyboard.press('ArrowDown');
   await page.keyboard.press('Enter');
@@ -57,11 +57,14 @@ test('edits the accordion settings', async ({ page }) => {
     )
     .toEqual(['How to find us', 'Opening hours']);
 
-  await sidebar
-    .getByRole('checkbox', { name: 'Only one panel open at a time' })
-    .uncheck();
-  // The fixture's accordion is grey.
-  await sidebar.getByText('White', { exact: true }).click();
+  const exclusive = sidebar.getByRole('switch', {
+    name: 'Only one panel open at a time',
+  });
+  await expect(exclusive).toBeChecked();
+  await sidebar.getByText('Only one panel open at a time').click();
+  await expect(exclusive).not.toBeChecked();
+  // The background isn't a setting.
+  await expect(sidebar.getByText('Background')).toHaveCount(0);
 
   await savePage(page);
   const stored = (await getStoredValue(page, pageId)).find(
@@ -78,17 +81,20 @@ test('edits the panel settings', async ({ page }) => {
   await expect(sidebar.getByText('Panel 2 of 2 · 1 block')).toBeVisible();
 
   await sidebar.getByRole('textbox', { name: 'Title' }).fill('Directions');
-  await sidebar
-    .getByRole('checkbox', { name: 'Open when the page loads' })
-    .check();
+  await sidebar.getByText('Open when the page loads').click();
+  await expect(
+    sidebar.getByRole('switch', { name: 'Open when the page loads' }),
+  ).toBeChecked();
   const anchor = sidebar.getByRole('textbox', { name: 'Link anchor' });
   await anchor.fill('Opening Hours');
   await anchor.blur();
   // The first panel already uses this anchor.
-  await expect(sidebar.getByRole('alert')).toBeVisible();
+  const taken = sidebar.getByText(/already uses this anchor/);
+  await expect(taken).toBeVisible();
+  await expect(anchor).toHaveAttribute('aria-invalid', 'true');
   await anchor.fill('directions');
   await anchor.blur();
-  await expect(sidebar.getByRole('alert')).toHaveCount(0);
+  await expect(taken).toHaveCount(0);
 
   await savePage(page);
   const stored = (await getStoredValue(page, pageId)).find(
