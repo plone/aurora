@@ -13,6 +13,7 @@ import {
 } from './options';
 import { gridColumnSettingsLevel, gridSettingsLevel } from './settings-levels';
 import { GRID_COLUMN_KEY, GRID_KEY, type GridPluginOptions } from './types';
+import { withInnerBlocksFragment } from '../containers/fragment';
 
 export type GridConfig = PluginConfig<typeof GRID_KEY, GridPluginOptions>;
 
@@ -36,15 +37,18 @@ export const BaseGridPlugin = createTSlatePlugin<GridConfig>({
     schema: gridSchema,
     styleDefinitions: gridStyleDefinitions,
   },
-}).overrideEditor(({ editor, tf: { normalizeNode } }) => ({
-  transforms: {
-    normalizeNode(entry, options) {
-      const [node, path] = entry;
-      if (normalizeGridNode(editor, node, path)) return;
-      return normalizeNode(entry, options);
+})
+  .overrideEditor(({ editor, tf: { normalizeNode } }) => ({
+    transforms: {
+      normalizeNode(entry, options) {
+        const [node, path] = entry;
+        if (normalizeGridNode(editor, node, path)) return;
+        return normalizeNode(entry, options);
+      },
     },
-  },
-}));
+  }))
+  // Copying a block of a column copies the block, not the grid around it.
+  .overrideEditor(withInnerBlocksFragment);
 
 export const BaseGridColumnPlugin = createSlatePlugin({
   key: GRID_COLUMN_KEY,
