@@ -168,7 +168,7 @@ packages/devtools/dist: $(shell find packages/devtools/src -type f)
 packages/controlpanels/dist/controlpanels.css: packages/controlpanels/build-css.mjs $(shell find packages/controlpanels/src packages/quanta/src packages/icons/src packages/theming/styles -type f)
 	pnpm build:controlpanels
 
-packages/aurora/dist: $(shell find packages/aurora/src -type f)
+packages/aurora/dist: packages/aurora/build-catalog.mjs catalog.json $(shell find packages/aurora/src -type f)
 	pnpm build:aurora
 
 .PHONY: build-deps

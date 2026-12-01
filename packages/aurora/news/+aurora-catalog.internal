@@ -1,0 +1,1 @@
+Moved the versions of the lint tools of `@plone/tooling` to the root `catalog.json`, so the catalog of `@plone/aurora` has them. @sneridagh

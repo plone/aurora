@@ -1,0 +1,1 @@
+Documented the `plone/aurora-builder` and `plone/aurora-prod-config` images that the `Dockerfile` of a Cookieplone project builds on, and `minimumReleaseAgeExclude` for the `@plone/*` packages. @sneridagh

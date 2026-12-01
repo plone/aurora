@@ -38,6 +38,7 @@
     "dist",
     "src/app",
     "server.js",
+    "pnpmfile.cjs",
     "README.md"
   ],
   "exports": {
@@ -70,17 +71,20 @@
       "types": "./dist/routes.d.ts",
       "import": "./dist/routes.js"
     },
-    "./server": "./server.js"
+    "./server": "./server.js",
+    "./pnpmfile.cjs": "./pnpmfile.cjs",
+    "./catalog.json": "./dist/catalog.json"
   },
   "scripts": {
-    "build": "tsup",
-    "build:force": "tsup",
+    "build": "tsup && node build-catalog.mjs",
+    "build:force": "tsup && node build-catalog.mjs",
     "dev": "tsup --watch",
     "check:ts": "tsc --project tsconfig.json",
     "test": "vitest",
     "release": "GITHUB_TOKEN=${GITHUB_TOKEN:-$(gh auth token)} release-it",
     "release-alpha": "GITHUB_TOKEN=${GITHUB_TOKEN:-$(gh auth token)} release-it --preRelease=alpha",
-    "dry-release": "GITHUB_TOKEN=${GITHUB_TOKEN:-$(gh auth token)} release-it --dry-run"
+    "dry-release": "GITHUB_TOKEN=${GITHUB_TOKEN:-$(gh auth token)} release-it --dry-run",
+    "prepack": "pnpm build"
   },
   "peerDependencies": {
     "@react-router/dev": "^8.0.0",
