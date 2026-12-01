@@ -196,21 +196,21 @@ export const setGridColumnCount = (
       }
     } else {
       const lastPath = [...gridPath, count - 1];
+      // The blocks of the removed columns, in their order, go to the end of
+      // the last column left.
+      const blocks = grid.children
+        .slice(count)
+        .flatMap((column) => contentOf(column as TElement));
+      const last = editor.api.node<TElement>(lastPath)![0];
+      // An empty last column takes the blocks in place of its paragraph.
+      if (blocks.length > 0 && contentOf(last).length === 0) {
+        editor.tf.removeNodes({ at: [...lastPath, 0] });
+      }
+      const offset = editor.api.node<TElement>(lastPath)![0].children.length;
+      blocks.forEach((block, position) => {
+        editor.tf.insertNodes(block, { at: [...lastPath, offset + position] });
+      });
       for (let index = total - 1; index >= count; index -= 1) {
-        const column = grid.children[index];
-        const blocks = contentOf(column);
-        const last = editor.api.node<TElement>(lastPath)![0];
-        const lastBlocks = contentOf(last);
-        // An empty last column takes the blocks in place of its paragraph.
-        if (blocks.length > 0 && lastBlocks.length === 0) {
-          editor.tf.removeNodes({ at: [...lastPath, 0] });
-        }
-        const offset = editor.api.node<TElement>(lastPath)![0].children.length;
-        blocks.forEach((block, position) => {
-          editor.tf.insertNodes(block, {
-            at: [...lastPath, offset + position],
-          });
-        });
         editor.tf.removeNodes({ at: [...gridPath, index] });
       }
     }

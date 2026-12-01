@@ -166,7 +166,8 @@
       "before": "Prima",
       "after": "Dopo",
       "fullHint": "Una griglia ha al massimo {{max}} colonne.",
-      "column": "Colonna"
+      "column": "Colonna",
+      "columnsMerged": "Il contenuto delle colonne da {{from}} a {{last}} è stato spostato nella colonna {{to}}"
     }
   }
 }
