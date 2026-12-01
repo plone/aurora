@@ -16,6 +16,7 @@ import {
   resolveSlashMenuGroups,
 } from '../slash-menu';
 import { getBlockConfig } from './block-config';
+import { getInnerBlocksFragment } from './fragment';
 import { getAvailableInnerBlocks } from './inner-blocks';
 import { enhanceInnerBlockSchema, withoutFields } from './inner-block-schema';
 import { normalizeInnerBlocks } from './normalize-inner-blocks';
@@ -362,5 +363,46 @@ describe('slash menu inside a container', () => {
     );
     expect(inside).toContain('h2');
     expect(inside).not.toContain('h3');
+  });
+});
+
+describe('getInnerBlocksFragment', () => {
+  const fragmentOf = (value: object[], anchor: number[], focus = anchor) => {
+    const editor = createEditor(value);
+    editor.tf.select({
+      anchor: { path: anchor, offset: 0 },
+      focus: { path: focus, offset: 0 },
+    });
+    return getInnerBlocksFragment(editor, editor.api.getFragment());
+  };
+
+  it('leaves the container out of a block copied from its blocks parent', () => {
+    expect(fragmentOf([box(p('Text'), image())], [0, 0, 1, 0])).toEqual([
+      image(),
+    ]);
+  });
+
+  it('keeps the blocks of a selection across a blocks parent', () => {
+    const fragment = fragmentOf(
+      [box(p('One'), h2('Two'), p('Three'))],
+      [0, 0, 0, 0],
+      [0, 0, 1, 0],
+    );
+    expect(fragment.map((node: any) => node.type)).toEqual(['p', 'h2']);
+  });
+
+  it('keeps the container of a selection that leaves it', () => {
+    const fragment = fragmentOf(
+      [p('Before'), box(p('Inside'))],
+      [0, 0],
+      [1, 0, 0, 0],
+    );
+    expect(fragment.map((node: any) => node.type)).toEqual(['p', 'box']);
+  });
+
+  it('leaves a fragment that has no container alone', () => {
+    const editor = createEditor([box(p('Text'), image())]);
+    editor.tf.select({ path: [0, 0, 1, 0], offset: 0 });
+    expect(getInnerBlocksFragment(editor, [image()] as any)).toEqual([image()]);
   });
 });
