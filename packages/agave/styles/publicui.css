@@ -466,47 +466,48 @@
     }
   }
 
-  /* Search and sitemap pages */
+  /* Search and sitemap pages. The search page's own CSS Module lays it
+     out; Agave restyles it through the global class names of its parts:
+     the field is a muted pill, like the header's, with its one border on
+     the wrapper (the input inside has none). */
   :where(.content-area .route-search) {
-    :where(input[type='search']) {
-      width: 100%;
+    :where(.search-field) {
       height: var(--control-height-lg);
       padding: 0 var(--space-m);
       border: var(--border-width) solid var(--border);
       border-radius: var(--radius-control);
       background: var(--muted);
-      color: var(--foreground);
-      font: 400 var(--font-size) var(--font-body);
+      gap: var(--space-xs);
 
-      &:where(:focus) {
+      &:where(:focus-within) {
         border-color: var(--ring);
+      }
+
+      :where(svg) {
+        width: var(--icon-size);
+        height: var(--icon-size);
+      }
+
+      /* the wrapper shows the focus */
+      :where(input) {
+        font-size: var(--font-size);
+
+        &:where(:focus-visible) {
+          outline: none;
+        }
       }
     }
 
-    :where(.tileItem) {
-      padding: var(--space-l) 0;
-      border-bottom: var(--border-width) solid var(--border);
-    }
-
-    :where(.tileBody) {
-      max-width: 68ch;
-      margin-top: var(--space-2xs);
-      color: var(--muted-foreground);
+    :where(.search-submit) {
+      height: var(--control-height-lg);
+      padding: 0 var(--space-l);
+      border-radius: var(--radius-control);
       font-size: var(--font-size-sm);
-      line-height: var(--line-height);
     }
 
-    :where(.tileFooter) {
-      margin-top: var(--space-xs);
-      color: var(--brand);
-      font-size: var(--font-size-sm);
-      font-weight: 600;
-    }
-
-    :where(.noResults) {
-      padding: var(--space-4xl) 0;
-      color: var(--muted-foreground);
-      text-align: center;
+    :where(.search-result-title) {
+      font-size: var(--font-size-lg);
+      line-height: var(--line-height-snug);
     }
   }
   :where(.content-area .route-sitemap #sitemap) {

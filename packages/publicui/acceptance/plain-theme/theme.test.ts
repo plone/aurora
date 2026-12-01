@@ -1,6 +1,9 @@
 import { expect, test } from '../../../tooling/playwright/test';
 import { login } from '../../../tooling/playwright/login';
-import { createContent } from '../../../tooling/playwright/content';
+import {
+  createContent,
+  setWorkflowSeven,
+} from '../../../tooling/playwright/content';
 import { plainElementMargin } from '../../../tooling/playwright/resets';
 import { waitForPlateEditorReady } from '../../../tooling/playwright/plate';
 import type { Page } from '@playwright/test';
@@ -21,7 +24,6 @@ test.beforeEach(async ({ page }) => {
     contentType: 'Document',
     contentId: PAGE_ID,
     contentTitle: TITLE,
-    transition: 'publish',
     bodyModifier: (body) => ({
       ...body,
       blocks: {
@@ -36,6 +38,13 @@ test.beforeEach(async ({ page }) => {
         },
       },
     }),
+  });
+  // Published with an expiry date in the future: the helper's default
+  // one is in the past, and anonymous search leaves expired items out.
+  await setWorkflowSeven(page, {
+    path: PAGE_ID,
+    review_state: 'publish',
+    expires: '2099-12-31T00:00:00',
   });
 });
 
@@ -88,13 +97,32 @@ test('the theme sets the tokens, and they reach what they drive', async ({
     page.locator('[data-block-type="title"] .block-inner-container').first(),
   ).toHaveCSS('max-width', '800px');
   // --background, --foreground: the minimal base of @plone/theming paints
-  // the page on .app-slot, where the theme sets them. --brand has no
-  // framework consumer without Tailwind yet: asserted as a token only.
+  // the page on .app-slot, where the theme sets them. --brand: see the
+  // search page test.
   await expect(page.locator('.app-slot')).toHaveCSS(
     'background-color',
     'rgb(253, 250, 243)',
   );
   await expect(page.locator('.app-slot')).toHaveCSS('color', 'rgb(28, 27, 25)');
+});
+
+test("the search page reads the theme's tokens", async ({ page }) => {
+  await page.goto('/search?SearchableText=theme');
+  const content = page.locator('.content-area');
+  const field = content.getByRole('searchbox', { name: 'Search terms' });
+  await expect(field).toHaveCSS('border-top-style', 'none');
+  await expect(field.locator('..')).toHaveCSS('border-top-style', 'solid');
+  // --brand: the result titles
+  await expect(
+    content
+      .getByRole('region', { name: 'Search results' })
+      .getByRole('link', { name: TITLE }),
+  ).toHaveCSS('color', 'rgb(176, 21, 79)');
+  // --primary: the submit button
+  await expect(content.getByRole('button', { name: 'Search' })).toHaveCSS(
+    'background-color',
+    'rgb(43, 76, 126)',
+  );
 });
 
 test("the theme's rule in the custom layer beats the frame's", async ({

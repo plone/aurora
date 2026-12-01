@@ -3,7 +3,7 @@
   "plugins": ["stylelint-prettier"],
   "overrides": [
     {
-      "files": ["styles/publicui.css"],
+      "files": ["styles/publicui.css", "components/SearchResults/*.module.css"],
       "rules": {
         "selector-max-specificity": [
           "0,0,0",

@@ -22,6 +22,7 @@ This file applies only to `packages/publicui` and its subdirectories.
   - `layers.css.tsx` — CSS layer declarations injected via React
 - **Components** (`components/`) — components specific to a public page, such as `SearchResults/` for the search route.
 - **Styles** (`styles/publicui.css`) — public-facing page styles.
+- **Specificity**: every selector in `styles/publicui.css` and the `SearchResults` CSS Module is wrapped in `:where()` (a trailing pseudo-element stays outside), gated by stylelint's `selector-max-specificity` (`stylelint-gate.test.ts`). `publicui.css` sits in `plone-layout`, the CSS Module in the nested `plone-layout.modules`, like `@plone/layout`'s; no rule is unlayered. They read contract tokens only, so the pages work without Agave. Parts a theme restyles carry a global class name next to the module's (`search-field`, `search-submit`, `search-result-title`).
 - **Page titles**: routes render their title with `@plone/layout`'s `DocumentTitle`, styled like the title block.
 - **Quanta**: the search and sitemap routes use `Container` and `Input` from `@plone/quanta`. They need the Quanta palette and `@source` entries in `@plone/theming`; keep them until those components are replaced.
 

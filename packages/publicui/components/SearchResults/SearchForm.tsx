@@ -1,4 +1,5 @@
 import { useId } from 'react';
+import clsx from 'clsx';
 import { useTranslation } from 'react-i18next';
 import { Form, useSearchParams } from 'react-router';
 import config from '@plone/registry';
@@ -21,7 +22,7 @@ export function SearchForm() {
 
   return (
     <Form method="get" role="search" className={styles.searchForm}>
-      <div className={styles.searchField}>
+      <div className={clsx(styles.searchField, 'search-field')}>
         <SearchIcon className={styles.searchIcon} aria-hidden="true" />
         <label htmlFor={inputId} className="sr-only">
           {t('publicui.search.inputLabel')}
@@ -39,7 +40,10 @@ export function SearchForm() {
       </div>
       {path && <input type="hidden" name="path" value={path} />}
       {sort && <input type="hidden" name="sort" value={sort} />}
-      <Button type="submit" className={styles.searchSubmit}>
+      <Button
+        type="submit"
+        className={clsx(styles.searchSubmit, 'search-submit')}
+      >
         {t('publicui.search.submit')}
       </Button>
     </Form>

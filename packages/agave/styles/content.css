@@ -467,7 +467,7 @@
   margin: 0 0 var(--space-xl);
   font-size: var(--font-size-2xl); /* an h2 */
 }
-:where(.content-area :is(.block-listing__title, .tileHeadline)) {
+:where(.content-area .block-listing__title) {
   margin: 0;
   font-size: var(--font-size-lg);
   line-height: var(--line-height-snug);

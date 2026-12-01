@@ -1,6 +1,9 @@
 import type { Locator, Page } from '@playwright/test';
 import { expect, test } from '../../../tooling/playwright/test';
-import { createContent } from '../../../tooling/playwright/content';
+import {
+  createContent,
+  setWorkflowSeven,
+} from '../../../tooling/playwright/content';
 import { plainElementMargin } from '../../../tooling/playwright/resets';
 
 // The Public UI built without Agave, so without Tailwind: the framework's
@@ -33,8 +36,14 @@ test.beforeEach(async ({ page }) => {
     contentType: 'Document',
     contentId: PAGE_ID,
     contentTitle: 'Frame page',
-    transition: 'publish',
     bodyModifier: withBlocks('Frame page'),
+  });
+  // Published with an expiry date in the future: the helper's default
+  // one is in the past, and anonymous search leaves expired items out.
+  await setWorkflowSeven(page, {
+    path: PAGE_ID,
+    review_state: 'publish',
+    expires: '2099-12-31T00:00:00',
   });
 });
 
@@ -214,6 +223,31 @@ test.describe('views', () => {
       ).toBeGreaterThan(0);
     });
   }
+});
+
+test('the search page is styled without Tailwind', async ({ page }) => {
+  await page.goto('/search?SearchableText=frame');
+  const content = page.locator('.content-area');
+  // The field's one border is its wrapper's, from the search page's module
+  const field = content.getByRole('searchbox', { name: 'Search terms' });
+  await expect(field).toHaveCSS('border-top-style', 'none');
+  await expect(field.locator('..')).toHaveCSS('border-top-style', 'solid');
+  await expect(field.locator('..')).toHaveCSS('border-top-width', '1px');
+  // A result reads as a link in the contract's --brand, without underline
+  const link = content
+    .getByRole('region', { name: 'Search results' })
+    .getByRole('link', { name: 'Frame page' });
+  await expect(link).toBeVisible();
+  await expect(link).toHaveCSS('text-decoration-line', 'none');
+  const brand = await link.evaluate((element) => {
+    const probe = document.createElement('span');
+    probe.style.color = 'var(--brand)';
+    element.append(probe);
+    const value = getComputedStyle(probe).color;
+    probe.remove();
+    return value;
+  });
+  await expect(link).toHaveCSS('color', brand);
 });
 
 test('there is no horizontal scroll at 375px', async ({ page }) => {
