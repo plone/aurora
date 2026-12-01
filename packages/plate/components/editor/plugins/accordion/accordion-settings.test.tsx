@@ -242,11 +242,14 @@ describe('settings in a popover', () => {
     ]);
 
     fireEvent.click(
-      within(dialog).getByRole('checkbox', {
+      within(dialog).getByRole('switch', {
         name: 'Only one panel open at a time',
       }),
     );
     expect((editor.children[0] as any).exclusive).toBe(false);
+
+    // The background isn't a setting.
+    expect(within(dialog).queryByRole('radio')).toBeNull();
 
     fireEvent.click(within(dialog).getByRole('button', { name: 'Add panel' }));
     expect(titles(editor)).toEqual(['Hours', 'Prices', '']);
@@ -271,7 +274,7 @@ describe('settings in a popover', () => {
     expect(titles(editor)).toEqual(['Opening hours', 'Prices']);
 
     fireEvent.click(
-      within(dialog).getByRole('checkbox', {
+      within(dialog).getByRole('switch', {
         name: 'Open when the page loads',
       }),
     );
@@ -286,13 +289,15 @@ describe('settings in a popover', () => {
     fireEvent.change(anchor, { target: { value: 'Our Hours' } });
     fireEvent.blur(anchor);
     expect((editor.children[0] as any).children[0].anchor).toBe('our-hours');
-    expect(within(dialog).queryByRole('alert')).toBeNull();
+    expect(within(dialog).queryByText(/already uses this anchor/)).toBeNull();
 
     fireEvent.change(anchor, { target: { value: 'taken' } });
     fireEvent.blur(anchor);
-    expect(await within(dialog).findByRole('alert')).toHaveTextContent(
-      'Another panel already uses this anchor.',
-    );
+    expect(
+      await within(dialog).findByText(
+        'Another panel already uses this anchor. Choose another one.',
+      ),
+    ).toBeVisible();
     expect(anchor).toHaveAttribute('aria-invalid', 'true');
   });
 });

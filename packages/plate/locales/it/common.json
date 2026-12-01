@@ -81,11 +81,9 @@
       "panelCrumb": "Pannello “{{title}}”",
       "untitled": "Senza titolo",
       "panels": "Pannelli",
-      "dragToReorder": "Trascina per riordinare",
       "opensOnLoad": "aperto al caricamento",
       "onePanel": "1 pannello",
       "panelCount": "{{count}} pannelli",
-      "outlineHint": "Trascina per riordinare. Seleziona un pannello per aprirlo e vederne le impostazioni.",
       "addPanel": "Aggiungi pannello",
       "behaviour": "Comportamento",
       "exclusive": "Un solo pannello aperto alla volta",
@@ -101,7 +99,9 @@
       "blockPosition": "Blocco {{position}} di {{total}} in “{{title}}”",
       "pageCrumb": "Pagina",
       "pageHint": "Fai clic sulla cornice dell'accordion o sulla sua etichetta, sull'intestazione di un pannello o su un blocco per vederne qui le impostazioni.",
-      "textPlaceholder": "Scrivi del testo, o / per altri blocchi"
+      "textPlaceholder": "Scrivi del testo, o / per altri blocchi",
+      "panelPositionActions": "Posizione",
+      "lastPanel": "Una fisarmonica mantiene almeno un pannello."
     },
     "undo": "Annulla",
     "undone": "Annullato"

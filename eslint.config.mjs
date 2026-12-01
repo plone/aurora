@@ -100,7 +100,8 @@ export default tseslint.config(
   },
   {
     // The accordion block works in any editor that installs @plone/plate,
-    // such as Volto, so it doesn't depend on the Aurora app packages.
+    // such as Volto, so it doesn't depend on the Aurora app packages. It may
+    // use @plone/quanta, which works in both.
     name: 'Plate accordion - host-neutral imports',
     files: [
       'packages/plate/components/editor/plugins/accordion/**/*.{ts,tsx}',
@@ -119,8 +120,6 @@ export default tseslint.config(
                 '@plone/layout/*',
                 '@plone/blocks',
                 '@plone/blocks/*',
-                '@plone/quanta',
-                '@plone/quanta/*',
                 'react-router',
                 'react-router/*',
               ],

@@ -1620,6 +1620,9 @@ importers:
       '@plone/helpers':
         specifier: workspace:^
         version: link:../helpers
+      '@plone/quanta':
+        specifier: workspace:^
+        version: link:../quanta
       '@radix-ui/react-alert-dialog':
         specifier: ^1.1.15
         version: 1.1.15(@types/react-dom@19.2.3(@types/react@19.2.6))(@types/react@19.2.6)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
