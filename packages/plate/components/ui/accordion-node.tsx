@@ -43,6 +43,7 @@ import { usePlateHost } from '../editor/plate-host-context';
 import {
   AccordionPointerContext,
   InsertBlockPoint,
+  INSERT_LINE_MASK,
   insertPointKey,
   NO_POINTER,
   type AccordionPointer,
@@ -220,10 +221,13 @@ function InsertPanelButton({
           group/insert relative flex h-6 items-center justify-center justify-self-stretch
           select-none
           before:absolute before:inset-x-0 before:top-1/2 before:border-t-2 before:border-primary
-          before:opacity-0 before:transition-opacity
+          before:[mask-image:var(--insert-line-mask)] before:opacity-0 before:transition-opacity
           hover:before:opacity-40
           has-[button:focus-visible]:before:opacity-100 has-[button:hover]:before:opacity-100
         `,
+        // The line stops short of the button, so it never shows through it
+        // while the button fades out.
+        INSERT_LINE_MASK,
         className,
       )}
     >
@@ -233,10 +237,12 @@ function InsertPanelButton({
         size="sm"
         className={cn(
           'relative z-10 h-6 rounded-full px-2.5 text-xs',
+          // It fades in, and goes at once when the pointer leaves, so
+          // nothing shows through it while it fades out.
           onHover &&
             `
-              opacity-0 transition-opacity
-              group-hover/insert:opacity-100
+              opacity-0 transition-none
+              group-hover/insert:opacity-100 group-hover/insert:transition-opacity
             `,
         )}
         aria-label={label}

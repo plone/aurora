@@ -109,6 +109,13 @@ export const NO_POINTER: AccordionPointer = { panel: null, insert: null };
 export const AccordionPointerContext =
   React.createContext<AccordionPointer>(NO_POINTER);
 
+/**
+ * A mask for an insert point's line: a gap in its middle, where its button
+ * is. Set it as `--insert-line-mask` on the insert point.
+ */
+export const INSERT_LINE_MASK =
+  '[--insert-line-mask:linear-gradient(to_right,#000_calc(50%-3rem),transparent_calc(50%-3rem),transparent_calc(50%+3rem),#000_calc(50%+3rem))]';
+
 /** The key of an insert point, unique in its accordion. */
 export const insertPointKey = (contentPath: Path, index: number) =>
   `block:${contentPath.join('.')}:${index}`;
@@ -148,47 +155,39 @@ export function InsertBlockPoint({
         `
           group/insert-block relative flex h-3.5 items-center justify-center select-none
           before:absolute before:inset-x-0 before:top-1/2 before:border-t-2 before:border-primary
-          before:opacity-0 before:transition-opacity
+          before:[mask-image:var(--insert-line-mask)] before:opacity-0 before:transition-opacity
           hover:before:opacity-20
           has-[button:active]:before:opacity-100 has-[button:focus-visible]:before:opacity-100
           has-[button:hover]:before:opacity-40
         `,
+        INSERT_LINE_MASK,
         className,
       )}
     >
       {/*
-        While the line shows, an opaque backdrop in the accordion's background
-        keeps it from showing through the faint button. Otherwise the backdrop
-        is transparent, so it never hides the outline of a selected block; it
-        turns transparent once the line and the button have faded out.
+        The line stops short of the button, so it never shows through it
+        while the button fades. The button's own background fades with it,
+        so nothing covers the outline of a selected block once it's gone.
       */}
-      <span
-        className={`
-          relative z-10 inline-flex rounded-full transition-[background-color] delay-150 duration-0
-          group-hover/insert-block:bg-[var(--block-accordion-background,var(--background))]
-          group-hover/insert-block:delay-0
-          focus-within:bg-[var(--block-accordion-background,var(--background))] focus-within:delay-0
-        `}
+      <Button
+        type="button"
+        variant="outline"
+        size="sm"
+        className={cn(
+          `
+            relative z-10 h-6 rounded-full bg-[var(--block-accordion-background,var(--background))]
+            px-2.5 text-xs transition-opacity
+            focus-visible:opacity-100
+          `,
+          buttonClassName,
+        )}
+        aria-label={label}
+        onMouseDown={keepSelection}
+        onClick={() => insertInnerBlockAt(editor, contentPath, index)}
       >
-        <Button
-          type="button"
-          variant="outline"
-          size="sm"
-          className={cn(
-            `
-              h-6 rounded-full px-2.5 text-xs transition-opacity
-              focus-visible:opacity-100
-            `,
-            buttonClassName,
-          )}
-          aria-label={label}
-          onMouseDown={keepSelection}
-          onClick={() => insertInnerBlockAt(editor, contentPath, index)}
-        >
-          <PlusIcon aria-hidden="true" />
-          {t('plate.accordion.block', { defaultValue: 'Block' })}
-        </Button>
-      </span>
+        <PlusIcon aria-hidden="true" />
+        {t('plate.accordion.block', { defaultValue: 'Block' })}
+      </Button>
     </div>
   );
 }
