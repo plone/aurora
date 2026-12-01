@@ -228,6 +228,29 @@ test.describe('Contents view actions', () => {
     ).toBeVisible();
   });
 
+  test('disables Change state for items without a workflow', async ({
+    page,
+  }) => {
+    const folderId = await setupFolder(page, ['With workflow']);
+    await createContent(page, {
+      contentType: 'Image',
+      contentId: 'no-workflow',
+      contentTitle: 'Without workflow',
+      path: folderId,
+      image: true,
+    });
+    await page.reload({ waitUntil: 'networkidle' });
+    const changeState = page
+      .getByRole('toolbar', { name: 'Contents actions' })
+      .getByRole('button', { name: 'Change state', exact: true });
+
+    await selectRow(page, 'With workflow');
+    await expect(changeState).toBeEnabled();
+
+    await selectRow(page, 'Without workflow');
+    await expect(changeState).toBeDisabled();
+  });
+
   test('keeps the selection when a modal closes without saving', async ({
     page,
   }) => {

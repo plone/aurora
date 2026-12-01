@@ -49,6 +49,10 @@ export function ContentsActions({
   const { selected } = useContentsContext();
 
   const hasSelection = selected.size > 0;
+  // Items without a workflow, like files and images, have no review state:
+  // their state cannot change.
+  const canChangeState =
+    hasSelection && [...selected].every((item) => !!item.review_state);
 
   const action = (
     id: string,
@@ -98,7 +102,7 @@ export function ContentsActions({
         t('contents.actions.state'),
         <StateIcon />,
         workflow,
-        !hasSelection,
+        !canChangeState,
       )}
       {action(
         'tags',
