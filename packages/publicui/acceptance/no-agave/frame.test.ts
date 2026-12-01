@@ -554,3 +554,28 @@ test.describe('with a plain CSS theme', () => {
     });
   });
 });
+
+test('the surfaces keep the contract roles: they are literals', async ({
+  page,
+}) => {
+  await page.goto(`/${PAGE_ID}`);
+  const read = (selector: string) =>
+    page
+      .locator(selector)
+      .first()
+      .evaluate((element) => {
+        const resolve = (property: string) => {
+          const probe = document.createElement('span');
+          probe.style.color = `var(${property})`;
+          element.append(probe);
+          const value = getComputedStyle(probe).color;
+          probe.remove();
+          return value;
+        };
+        return { primary: resolve('--primary'), accent: resolve('--accent') };
+      });
+  const root = await read('body');
+  for (const selector of ['#header', '#footer']) {
+    expect(await read(selector), `the roles on ${selector}`).toEqual(root);
+  }
+});

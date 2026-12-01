@@ -31,7 +31,8 @@
  *                          errors ............. --destructive
  *                        @plone/theming computes the muted text, the lines
  *                        and --muted (its knobs: --border-mix, --muted-mix,
- *                        --muted-foreground-mix); Agave sets the roles once.
+ *                        --muted-foreground-mix); Agave sets the roles on
+ *                        the slot and passes them to each surface (below).
  *   C. BLOCK TOKENS      owned by blocks; optional, every one falls back to
  *                        core tokens
  * SKINS (section D) only assign values. The rules below them only read tokens
@@ -41,8 +42,18 @@
  * --background / --foreground locally. They carry `data-surface`, where
  * @plone/theming recomputes --border, --input, --muted and
  * --muted-foreground, so muted text, lines and fills follow automatically.
- * The roles (--primary, --secondary, --accent, --ring) are set once on
- * `:where(.app-slot, .content-area)` and are never re-declared in a region.
+ * The roles (--primary, --secondary, --accent, --ring and their
+ * -foreground) are the theme's, and a var() resolves where it is declared,
+ * so a role set once on the slot would reach every surface as the page's
+ * colour. Agave therefore declares per-surface role tokens on the slot, for
+ * the header, footer, card (teasers) and callout surfaces, such as
+ * --header-primary, --header-primary-foreground, --header-accent, --header-ring.
+ * They default to the page's roles, and each surface rule re-points the
+ * roles at its own. A theme that sets a literal --primary on the slot
+ * reaches every surface; a skin with a dark header sets, on the slot:
+ *   --header-primary: var(--header-foreground);
+ *   --header-primary-foreground: var(--header-background);
+ *   --header-accent: color-mix(in oklab, var(--header-foreground) 15%, var(--header-background));
  *
  * SETTINGS on <html>
  *   data-mode="dark"   or the `dark` class: the Public UI's dark colours.
@@ -178,15 +189,62 @@
   --accent: var(--muted);
   --accent-foreground: var(--foreground);
   --ring: var(--brand);
+  /* The roles per surface. A var() resolves where it is declared, so these
+   resolve here, on the slot, to the page's roles (or to a literal a theme
+   set on the slot), and each surface re-points the roles at its own below.
+   A skin with a dark surface sets that surface's tokens on the slot, where
+   --header-* and --footer-* resolve. */
+  --header-primary: var(--primary);
+  --header-primary-foreground: var(--primary-foreground);
+  --header-secondary: var(--secondary);
+  --header-secondary-foreground: var(--secondary-foreground);
+  --header-accent: var(--accent);
+  --header-accent-foreground: var(--accent-foreground);
+  --header-ring: var(--ring);
+  --footer-primary: var(--primary);
+  --footer-primary-foreground: var(--primary-foreground);
+  --footer-secondary: var(--secondary);
+  --footer-secondary-foreground: var(--secondary-foreground);
+  --footer-accent: var(--accent);
+  --footer-accent-foreground: var(--accent-foreground);
+  --footer-ring: var(--ring);
+  --card-primary: var(--primary);
+  --card-primary-foreground: var(--primary-foreground);
+  --card-secondary: var(--secondary);
+  --card-secondary-foreground: var(--secondary-foreground);
+  --card-accent: var(--accent);
+  --card-accent-foreground: var(--accent-foreground);
+  --card-ring: var(--ring);
+  --callout-primary: var(--primary);
+  --callout-primary-foreground: var(--primary-foreground);
+  --callout-secondary: var(--secondary);
+  --callout-secondary-foreground: var(--secondary-foreground);
+  --callout-accent: var(--accent);
+  --callout-accent-foreground: var(--accent-foreground);
+  --callout-ring: var(--ring);
 }
 /* the re-scoped regions of the page */
 :where(#header) {
   --background: var(--header-background);
   --foreground: var(--header-foreground);
+  --primary: var(--header-primary);
+  --primary-foreground: var(--header-primary-foreground);
+  --secondary: var(--header-secondary);
+  --secondary-foreground: var(--header-secondary-foreground);
+  --accent: var(--header-accent);
+  --accent-foreground: var(--header-accent-foreground);
+  --ring: var(--header-ring);
 }
 :where(#footer) {
   --background: var(--footer-background);
   --foreground: var(--footer-foreground);
+  --primary: var(--footer-primary);
+  --primary-foreground: var(--footer-primary-foreground);
+  --secondary: var(--footer-secondary);
+  --secondary-foreground: var(--footer-secondary-foreground);
+  --accent: var(--footer-accent);
+  --accent-foreground: var(--footer-accent-foreground);
+  --ring: var(--footer-ring);
 }
 
 /* @plone/layout tokens: the room on both sides of the page, and between
@@ -225,6 +283,8 @@
 
 /* @plone/theming tokens that follow the core tokens */
 :where(.app-slot, .content-area) {
+  /* Page values on purpose: the components that paint their own surface set
+     the roles themselves, and popovers portal out of the page anyway */
   --card: var(--background);
   --card-foreground: var(--foreground);
   --popover: var(--background);
@@ -257,14 +317,28 @@
      Listing headline ..... --section-rule          (none)                  */
 
 /* Coloured blocks (data-surface="card", "callout"): muted text, lines and
-   --muted follow their surface; the roles stay the page's */
+   --muted follow their surface; the roles are the surface's own tokens */
 :where(.block-teaser__content) {
   --background: var(--card-background);
+  --primary: var(--card-primary);
+  --primary-foreground: var(--card-primary-foreground);
+  --secondary: var(--card-secondary);
+  --secondary-foreground: var(--card-secondary-foreground);
+  --accent: var(--card-accent);
+  --accent-foreground: var(--card-accent-foreground);
+  --ring: var(--card-ring);
 }
 :where(.slate-callout > .block-inner-container) {
   --background: var(--callout-background);
   --foreground: var(--callout-foreground);
   --block-callout-background: var(--callout-background);
+  --primary: var(--callout-primary);
+  --primary-foreground: var(--callout-primary-foreground);
+  --secondary: var(--callout-secondary);
+  --secondary-foreground: var(--callout-secondary-foreground);
+  --accent: var(--callout-accent);
+  --accent-foreground: var(--callout-accent-foreground);
+  --ring: var(--callout-ring);
 }
 
 /* ┌────────────────────────────────────────────────────────────────────┐

@@ -30,9 +30,14 @@
  *   `data-surface` attribute: a region that sets its own `--background` and
  *   `--foreground`, such as the header, the footer, a card or a callout
  *   (`data-surface="header"`…). Its lines, fills and muted text follow its
- *   colours. Role tokens (`--primary`, `--secondary`, `--accent`, `--ring`
- *   and their `-foreground`) are never recomputed per surface: a theme sets
- *   them once, and they reach every surface.
+ *   colours. The derived tokens recompute per surface; the role tokens
+ *   (`--primary`, `--secondary`, `--accent`, `--ring` and their
+ *   `-foreground`) are the theme's, and are never recomputed here. A theme
+ *   whose roles alias other tokens (`--primary: var(--foreground)`) must
+ *   re-resolve them per surface, because a var() resolves where it is
+ *   declared and the surface would inherit the page's colour. Agave's
+ *   pattern: per-surface role tokens (`--header-primary`…) declared on the
+ *   slot, which each surface rule assigns to the roles.
  * - Light values only. Dark values and user preferences come later.
  * - Names stay out of the exact names in Tailwind's default theme
  *   (`--spacing`, `--text-*`, `--font-sans`, `--radius-sm`…), so the two
