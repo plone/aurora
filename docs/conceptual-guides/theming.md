@@ -22,21 +22,21 @@ Five kinds of package take part.
 
 | Package | Owns | Does not own |
 |---|---|---|
-| `@plone/theming` | The token contract: names, neutral defaults, the cascade layer order, and the entry files. A minimal base: page colors and a system font. | Skins, typography, or any look. |
-| `@plone/layout` | The page frame: the header, the footer, and the content area. It reads the contract tokens, and keeps its own fallbacks. It sets `--block-width` for each block. | The values of the contract tokens. |
+| `@plone/theming` | The token contract: names, neutral defaults, the cascade layer order, and the entry files. A minimal base: page colors and fonts. | Skins, typography, or any look. |
+| `@plone/layout` | The page frame: the header, the footer, the content area, and the focus ring. It reads the contract tokens, and keeps its own fallbacks. It sets `--block-width` for each block. | The values of the contract tokens. |
 | `@plone/plate` and `@plone/blocks` | The block styles, in the `plone-content` layer. They read the tokens, and own the block hooks, such as `--block-callout-background`. | The values of the contract tokens. |
 | `@plone/agave` | The default theme. It sets values, and declares its own tokens: palettes, scales, and block tokens. | The names of the contract tokens. |
 | Your theme | An add-on registered after Agave, or instead of it. | |
 
 Without a theme, Aurora renders with the contract's defaults.
-It looks like plain HTML in a system font, with the correct layout.
+It looks like plain HTML in a system font, with the correct layout and a focus ring.
 
 The contract is in {file}`packages/theming/styles/tokens.css`.
 {doc}`../reference/theme-tokens` lists every token.
 
 A token is in the contract only if a framework package reads it, or a theme must set it to drive the framework.
 A token that only a theme reads stays in that theme.
-Agave's `--header-background` and `--radius` are examples.
+Agave's `--header-background` and `--card-radius` are examples.
 
 (theming-loading-label)=
 
@@ -216,7 +216,25 @@ The rule for each surface assigns them to the roles, such as `--primary: var(--h
 {doc}`../how-to-guides/create-a-theme-on-top-of-agave` shows how to set them.
 
 `--card` and `--popover` keep the page's values on every surface.
-The contract has no radius, shadow, or spacing-scale tokens.
+The contract has a corner radius (`--radius`), a focus ring (`--ring-width`, `--ring-offset`), and two fonts (`--font-body`, `--font-heading`).
+It has no shadow or spacing-scale tokens.
+The Tailwind entry derives `rounded-sm` to `rounded-xl` from `--radius`, and `font-sans` from `--font-body`.
+
+(theming-focus-ring-label)=
+
+### The focus ring
+
+`@plone/layout` draws the focus ring: an outline of `--ring-width`, in `--ring`, offset by `--ring-offset`, on every `:focus-visible` element in the header, the footer, and the content area.
+It is in the `plone-layout` layer, with zero specificity.
+That layer is above `plone-components`, whose basic link styles remove the outline of every link, and below `utilities`.
+So the `outline-none` and `ring-*` utilities of shadcn and Tailwind components win over it, and a component shows one indicator, not two.
+Overlays, such as menus, keep their own focus styles.
+A theme restyles the ring from `custom`, or only sets the three tokens.
+Elements with `tabindex="-1"` get no ring, because script focuses them, such as `<main id="main">` after a skip link.
+
+Names that Tailwind's utilities read stay out of the contract and out of a theme's slot.
+`--radius-lg` or `--tracking-tight` on `.app-slot` would change every `rounded-lg` and `tracking-tight` under it.
+That is why Agave's names are `--card-radius` and `--title-tracking`.
 
 (theming-overlays-label)=
 

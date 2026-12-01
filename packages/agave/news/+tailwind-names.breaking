@@ -1,0 +1,1 @@
+Agave's `--radius-lg` is now `--card-radius` and `--tracking-tight` is now `--title-tracking`, and the focus ring comes from the `@plone/theming` base: the old names are Tailwind's, so declaring them changed every `rounded-lg` and `tracking-tight` in the Public UI. @deodorhunter

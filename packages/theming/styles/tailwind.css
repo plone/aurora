@@ -114,7 +114,17 @@
 
   --quanta-icon-size: var(--spacing);
 
-  /* Removed custom radius from shadcn */
+  /* The corner radius steps, from the contract's --radius. At the default
+     0.5rem they equal Tailwind's own (0.25, 0.375, 0.5, 0.75rem). */
+  --radius-sm: calc(var(--radius) * 0.5);
+  --radius-md: calc(var(--radius) * 0.75);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) * 1.5);
+
+  /* `font-sans` and the preflight follow the theme's body font. There is
+     no --font-heading here: the headings take it in the base, and a
+     self-referencing name would cycle. */
+  --font-sans: var(--font-body);
   /* --radius-sm: calc(var(--radius) - 4px);
   --radius-md: calc(var(--radius) - 2px);
   --radius-lg: var(--radius);

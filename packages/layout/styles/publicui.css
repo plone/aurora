@@ -11,6 +11,7 @@
 @import './header.css' layer(plone-layout);
 @import './content-area.css' layer(plone-layout);
 @import './footer.css' layer(plone-layout);
+@import './focus.css' layer(plone-layout);
 
 /* The rules nested in `plone-layout.modules` are the CSS Modules of the
    slots, views and components: the frame styles directly in `plone-layout`

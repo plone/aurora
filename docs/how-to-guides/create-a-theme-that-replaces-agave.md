@@ -64,7 +64,7 @@ export { addons };
 
 Before you write any CSS, build the app without Agave and your theme.
 The page is already readable.
-`@plone/theming` provides neutral default values for the token contract, and a minimal base: the page's colors and a system font.
+`@plone/theming` provides neutral default values for the token contract, and a minimal base: the page's colors and fonts.
 `@plone/layout` provides the frame: the header, the content area, the footer, the spacing between blocks, and the block widths.
 The page looks like plain HTML in a system font, laid out correctly.
 
@@ -106,13 +106,18 @@ These are the ones to start with:
   Without Agave, only some parts of the framework read it, such as the search field and widget and the plate styles, so set it to a color that stands out.
 - `--gutter`, `--block-spacing`, and the container widths set the room around the content.
 
-The contract has no font tokens.
-Set `font-family` on the same pair, so the page, the editor's content, and the overlays inherit it:
+- `--radius` is the corner radius, and `--ring-width` is the thickness of the focus ring.
+
+The contract has two font tokens.
+Set them on the same pair, so the page, the editor's content, and the overlays inherit them:
 
 ```css
 /* packages/<theme-name>/styles/content.css */
 :where(.app-slot, .content-area) {
-  font-family: 'Source Serif 4', Georgia, serif;
+  --font-body: 'Source Serif 4', Georgia, serif;
+  --font-heading: 'Source Serif 4', Georgia, serif;
+  --radius: 0.25rem;
+  --ring-width: 3px;
 }
 ```
 

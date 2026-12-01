@@ -50,10 +50,6 @@
     line-height: var(--line-height);
     text-rendering: optimizeLegibility;
   }
-  :where(:is(#header, #footer, .content-area) :focus-visible) {
-    outline: var(--ring-width) solid var(--ring);
-    outline-offset: var(--ring-width);
-  }
 
   /* ── HEADER (core region) ── */
   :where(#header) {
@@ -389,7 +385,7 @@
     flex-direction: column;
     padding: var(--space-m) var(--space-l) var(--space-l);
     border: var(--border-width) solid var(--border);
-    border-radius: var(--radius-lg);
+    border-radius: var(--card-radius);
     background: var(--muted);
     box-shadow: var(--shadow);
     gap: var(--space-s);

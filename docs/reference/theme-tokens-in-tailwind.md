@@ -47,8 +47,10 @@ These tokens have no Tailwind color:
 
 Read them with an arbitrary value, such as `max-w-(--default-container-width)` or `px-(--gutter)`.
 
-The `rounded-*` steps keep Tailwind's own values.
-They don't read the theme's `--radius`.
+The `rounded-*` steps derive from the theme's `--radius`: `--radius-sm` is 0.5 times it, `--radius-md` 0.75, `--radius-lg` 1, and `--radius-xl` 1.5.
+At the default `0.5rem` they equal Tailwind's own values.
+`font-sans` and the preflight read `--font-body`, through `--font-sans`.
+`--font-heading` is not mapped: the base sets it on the headings.
 
 (theme-tokens-in-tailwind-resolve-label)=
 
@@ -79,7 +81,8 @@ Do not set `transform`, `filter`, `contain`, or `overflow: hidden` on it.
 ## Names that Tailwind owns
 
 Tailwind reads custom properties in these namespaces to build its utilities.
-Do not declare custom properties with these names outside a Tailwind `@theme` block.
+Do not declare custom properties with a name that one of these utilities reads outside a Tailwind `@theme` block, such as `--radius-lg`, `--tracking-tight`, or `--font-sans`.
+Other names in a namespace that no utility reads, such as `--radius` and `--font-body`, are safe.
 
 | Namespace | Utilities that read it |
 |---|---|

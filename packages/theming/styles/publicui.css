@@ -3,8 +3,8 @@
  * the styles loader, unlayered, so each rule declares its own layer.
  *
  * It's the thin set that makes Aurora work without a theme: the token
- * contract and a minimal base. No reset: a theme without Tailwind can opt
- * into `@plone/theming/styles/reset.css`.
+ * contract and a minimal base (page colours, fonts). No reset:
+ * a theme without Tailwind can opt into `@plone/theming/styles/reset.css`.
  */
 @import './tokens.css';
 
@@ -12,11 +12,15 @@
  * The minimal base, with zero specificity in `base`. Tailwind's preflight
  * sets the same properties in `base` on `html` and `body`, so with Tailwind
  * these rules change nothing; without it, the page takes the contract's
- * colours and a system font instead of the browser's defaults.
+ * colours and fonts instead of the browser's defaults.
  */
 @layer base {
   :where(html) {
-    font-family: system-ui, sans-serif;
+    font-family: var(--font-body);
+  }
+
+  :where(h1, h2, h3, h4, h5, h6) {
+    font-family: var(--font-heading);
   }
 
   :where(body) {

@@ -688,6 +688,39 @@ To change it, set the `--plone-toolbar-*` custom properties on `:root` in {file}
 The properties change the toolbar in the Public UI only, because the CMSUI renders the same toolbar without your {file}`publicui.css`.
 A part takes no descendant selectors, and the host page's rules win over the shadow root's own, so prefer a custom property where one exists.
 
+#### The contract has radius, focus ring, and font tokens
+
+```{versionadded} 1.0.0-alpha.29
+The `--radius`, `--ring-width`, `--ring-offset`, `--font-body`, and `--font-heading` tokens.
+```
+
+The Tailwind entry derives `rounded-sm` to `rounded-xl` from `--radius`, and `font-sans` from `--font-body`.
+At the defaults they equal Tailwind's own values, so nothing changes until a theme sets them.
+The base of the Public UI sets the page's font from `--font-body` and the headings' from `--font-heading`.
+If your theme set `font-family` on `.app-slot` or the headings, set the tokens instead.
+
+#### The focus ring comes from `@plone/layout`
+
+```{versionchanged} 1.0.0-alpha.29
+`@plone/layout` draws a focus ring on every `:focus-visible` element in the header, the footer, and the content area, except `[tabindex='-1']`.
+```
+
+The rule is in the `plone-layout` layer with zero specificity, and reads `--ring`, `--ring-width`, and `--ring-offset`.
+A theme that styles focus in `custom` keeps winning.
+The `outline-none` and `ring-*` utilities of Tailwind components now win over it, so a component shows one indicator.
+Agave no longer has its own focus rule, and sets `--ring-offset` to `--ring-width`.
+
+#### Agave renames two tokens that clash with Tailwind
+
+```{versionchanged} 1.0.0-alpha.29
+Agave's `--radius-lg` is now `--card-radius`, and `--tracking-tight` is now `--title-tracking`.
+```
+
+This breaks a theme on top of Agave that sets either old name.
+Tailwind's `rounded-lg` and `tracking-tight` read `--radius-lg` and `--tracking-tight`, so declaring them on the slot changed every such utility in the Public UI.
+Rename your values to the new names.
+Agave still gives the slate headings the same letter spacing through `--title-tracking`.
+
 #### Move block styles to `styles/content.css`
 
 ```{versionadded} 1.0.0-alpha.19

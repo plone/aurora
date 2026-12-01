@@ -24,7 +24,7 @@ The last column says what to do in a theme:
 
 Defaults are plain values.
 A default is never a `var()` of another token.
-The contract has no radius, shadow, or spacing-scale tokens.
+The contract has no shadow or spacing-scale tokens.
 
 (theme-tokens-where-label)=
 
@@ -147,6 +147,24 @@ The frame reads `--gutter` (in the header and the footer) and `--content-spacing
 That is why the contract declares them.
 Only `--block-spacing`, and `--gutter` in the block stack, have a fallback.
 
+(theme-tokens-shape-label)=
+
+## Shape and focus ring
+
+The Tailwind entry derives `rounded-sm` to `rounded-xl` from `--radius`.
+The focus ring of `@plone/layout` reads `--ring-width` and `--ring-offset`.
+
+| Token | Default | Meaning | Read by | Theme |
+|---|---|---|---|---|
+| `--radius` | `0.5rem` | The corner radius. `rounded-sm`, `rounded-md`, `rounded-lg`, and `rounded-xl` are 0.5, 0.75, 1, and 1.5 times it. | The Tailwind entry | Can set |
+| `--ring-width` | `2px` | The thickness of the focus ring. | The focus ring of `@plone/layout` | Can set |
+| `--ring-offset` | `2px` | The gap between an element and its focus ring. | The focus ring of `@plone/layout` | Can set |
+
+The focus ring is `outline: var(--ring-width) solid var(--ring)` on `:focus-visible` in the header, the footer, and the content area, except on `[tabindex='-1']`.
+It has zero specificity, in the `plone-layout` layer, below `utilities`.
+The `outline-none` and `ring-*` utilities of a component win over it.
+{ref}`theming-focus-ring-label` explains why.
+
 (theme-tokens-hooks-label)=
 
 ## Block hooks without a declaration
@@ -174,13 +192,17 @@ The header of {file}`packages/theming/styles/tokens.css` lists the hooks.
 
 ## Fonts
 
-The contract has no font tokens.
-The minimal base of the Public UI sets `font-family: system-ui, sans-serif` on `html`, in the `base` layer.
-Tailwind's preflight sets the same property when Tailwind is present.
+| Token | Default | Meaning | Read by | Theme |
+|---|---|---|---|---|
+| `--font-body` | Tailwind's default sans stack | The font of the page and its text. | The base of the Public UI, the Tailwind `font-sans` | Can set |
+| `--font-heading` | Tailwind's default sans stack | The font of `h1` to `h6`. | The focus ring of `@plone/layout` | Can set |
 
-Agave declares its own font tokens, `--font-body` and `--font-heading`.
-They are Agave's, and a theme that replaces Agave does not have them.
-The `--font-*` names are in Tailwind's namespace.
+The default of both is `ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol', 'Noto Color Emoji'`, the value of Tailwind's own `--font-sans`.
+Nothing changes visually until a theme sets them.
+
+The minimal base of the Public UI sets `font-family: var(--font-body)` on `html` and `font-family: var(--font-heading)` on the headings, in the `base` layer.
+With Tailwind, `font-sans` and the preflight follow `--font-body`.
+The names are not `--font-sans` or `--font-serif`, which are in Tailwind's namespace.
 {ref}`theme-tokens-in-tailwind-names-label` lists the names a theme must not declare outside `@theme`.
 
 (theme-tokens-toolbar-label)=
@@ -196,6 +218,7 @@ The toolbar reads its own `--plone-toolbar-*` custom properties inside its shado
 ## Names that Tailwind owns
 
 Tailwind builds its utilities from custom properties in some namespaces, such as `--color-*`, `--radius-*`, and `--spacing`.
-A theme must not declare a custom property with such a name outside `@theme`.
+A theme must not declare a custom property with a name that a Tailwind utility reads, such as `--radius-lg` or `--tracking-tight`, outside `@theme`.
+Names that no utility reads, such as `--radius` and `--font-body`, are safe.
 The contract's names stay out of them.
 {ref}`theme-tokens-in-tailwind-names-label` lists the namespaces.

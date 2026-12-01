@@ -44,9 +44,11 @@
  *   pattern: per-surface role tokens (`--header-primary`…) declared on the
  *   slot, which each surface rule assigns to the roles.
  * - Light values only. Dark values and user preferences come later.
- * - Names stay out of the exact names in Tailwind's default theme
- *   (`--spacing`, `--text-*`, `--font-sans`, `--radius-sm`…), so the two
- *   never fight over a value.
+ * - Names stay out of the names Tailwind's utilities read (`--spacing`,
+ *   `--text-*`, `--font-sans`, `--radius-sm`, `--tracking-tight`…): a token
+ *   declared on `.app-slot` would silently change every `rounded-lg` or
+ *   `tracking-tight` under it. The Tailwind entry maps `--radius` to the
+ *   `--radius-*` steps and `--font-body` to `--font-sans` instead.
  *
  * Hooks read with a fallback are part of the contract too, but have no
  * declaration here: their default is the fallback where they're read.
@@ -122,6 +124,25 @@
     --block-spacing: 1.25rem;
     /* The width the editing toolbar takes from the page */
     --plone-toolbar-width: 80px;
+
+    /* ── Shape and type ────────────────────────────────────────────────
+       Read by the Tailwind entry (the corner radius steps) and by the
+       Public UI base (the focus ring and the fonts). */
+
+    /* Corner radius, shadcn's own token: the Tailwind entry derives
+       rounded-sm … rounded-xl from it */
+    --radius: 0.5rem;
+    /* The focus ring: its thickness and the gap between it and the element */
+    --ring-width: 2px;
+    --ring-offset: 2px;
+    /* Fonts: the text, and the headings (h1 to h6). The default is
+       Tailwind's own sans stack. */
+    --font-body:
+      ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji',
+      'Segoe UI Emoji', 'Segoe UI Symbol', 'Noto Color Emoji';
+    --font-heading:
+      ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji',
+      'Segoe UI Emoji', 'Segoe UI Symbol', 'Noto Color Emoji';
   }
 
   /* ── Derived tokens ────────────────────────────────────────────────
