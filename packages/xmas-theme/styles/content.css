@@ -5,9 +5,10 @@
  * Tailwind, no `@layer`, and only `:where()` selectors.
  *
  * The theme builds on Agave: it sets the values of the token contract of
- * @plone/theming (`--background`, `--brand`, `--primary`, `--border-mix`…)
- * and of Agave's own tokens (`--header-background`, `--font-heading`,
- * `--card-background`…), and never re-declares a derived token: the lines,
+ * @plone/theming (`--background`, `--brand`, `--primary`, `--radius`,
+ * `--font-heading`, `--border-mix`…) and of Agave's own tokens
+ * (`--header-background`, `--card-background`…), and never re-declares a
+ * derived token: the lines,
  * fills and muted text follow each surface's colours.
  *
  * SKINS (values only)

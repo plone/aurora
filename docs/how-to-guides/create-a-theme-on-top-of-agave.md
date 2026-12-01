@@ -74,16 +74,18 @@ Set your values in {file}`styles/content.css`, on `:where(.app-slot, .content-ar
   --brand-foreground: #fff7e8;
   --primary: var(--brand);
   --primary-foreground: var(--brand-foreground);
+  --radius: 8px;
+  --font-heading: Georgia, 'Times New Roman', serif;
   --block-spacing: calc(var(--font-size) * 2);
   /* Agave's tokens */
-  --font-heading: Georgia, 'Times New Roman', serif;
-  --radius: 8px;
   --header-background: #9e1b32;
   --header-foreground: #fff7e8;
   --footer-background: #1f4d3a;
   --footer-foreground: #f3eadb;
 }
 ```
+
+`--radius` also sets the corners of the shadcn components, through the `rounded-*` utilities.
 
 Set only values.
 Do not declare the derived tokens, `--border`, `--input`, `--muted`, and `--muted-foreground`.
