@@ -21,11 +21,15 @@ Editors insert a grid from the slash menu, under "Advanced blocks", or turn sele
 A new grid has two equal columns, with the caret in the first one, and its settings open.
 
 - Each column holds blocks, as a small document: {kbd}`Enter` adds a block, and {kbd}`/` offers the blocks a column can hold.
-- A handle at the top of a column moves, duplicates, and deletes it, and its grip drags it to another position.
+- A handle at the top of a column moves, duplicates, and deletes it, and its grip drags it onto another column of the grid, whose place it takes.
+  The grip works with the mouse, touch, and the keyboard: {kbd}`Enter` starts the drag, {kbd}`Tab` goes to a column, and {kbd}`Enter` drops.
   {kbd}`Alt+Shift+←` and {kbd}`Alt+Shift+→` move the column that holds the caret.
 - A {guilabel}`+` in the gaps between columns, and at the outer edges, inserts a column there.
 - {kbd}`Esc` selects the level above: a block, its column, the grid, then the page.
 - The grid's settings set the column count, the layout, the headline, the gap, and whether the columns stack on narrow widths.
+- A column's settings show a map of the grid, to go to another column, and group its actions: its position, adding a column before or after it, and duplicating or deleting it.
+- The settings are built with Quanta, so they look like the host's other settings.
+- Copying or cutting blocks inside a column copies the blocks only, without the grid around them.
 
 ## Options
 
@@ -144,8 +148,8 @@ Settings
     A host with a settings sidebar passes `settingsContainer`, a function that returns the sidebar's element, to `PlateEditor`, and the settings render there instead.
 
 Drag and drop
-:   The grid's kit renders a `DndProvider` from `react-dnd`, for the column grips.
-    In an editor that already has `@plone/plate`'s `DndKit`, the two share one provider.
+:   The column grips use React Aria's drag and drop, which needs no provider.
+    An editor that also has `@plone/plate`'s `DndKit`, for its block handles, gives grid columns no block handle of their own.
 
 Plone blocks
 :   Image, Teaser, Video, and Listing blocks in columns need the Plone block adapter, which Aurora's `somersault` presets include.
