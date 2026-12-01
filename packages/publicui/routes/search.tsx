@@ -98,7 +98,10 @@ export default function SearchRoute() {
 
   return (
     <div className="content-area">
-      <Container width="default" className="route-search">
+      <Container
+        width="default"
+        className="route-search default-container-width"
+      >
         <DocumentTitle>{t('publicui.search.heading')}</DocumentTitle>
         <SearchForm />
         <SearchResults

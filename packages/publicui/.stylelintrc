@@ -1,6 +1,19 @@
 {
   "extends": ["stylelint-config-idiomatic-order"],
   "plugins": ["stylelint-prettier"],
+  "overrides": [
+    {
+      "files": ["styles/publicui.css"],
+      "rules": {
+        "selector-max-specificity": [
+          "0,0,0",
+          {
+            "ignoreSelectors": ["/^::/", "/^(from|to|\\d+(\\.\\d+)?%)$/"]
+          }
+        ]
+      }
+    }
+  ],
   "rules": {
     "prettier/prettier": true,
     "order/properties-alphabetical-order": null

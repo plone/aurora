@@ -12,12 +12,16 @@
 @import './content-area.css' layer(plone-layout);
 @import './footer.css' layer(plone-layout);
 
+/* The rules nested in `plone-layout.modules` are the CSS Modules of the
+   slots, views and components: the frame styles directly in `plone-layout`
+   (these and the imports above) win over them, whatever order the sheets
+   load in. Every selector is wrapped in `:where()`, zero specificity. */
 @layer plone-layout {
-  figure img {
+  :where(figure img) {
     width: 100%;
   }
 
-  .sr-only {
+  :where(.sr-only) {
     position: absolute;
     overflow: hidden;
     width: 1px;

@@ -1,16 +1,29 @@
+/* Every selector is wrapped in `:where()`: zero specificity. Precedence
+   comes from the layer and source order. */
 @layer plone-layout {
   /* Reserve the scrollbar gutter on the search page, so its width doesn't
      shift when the result count changes. */
-  html:has(body.search-route) {
+  :where(html:has(body.search-route)) {
     scrollbar-gutter: stable;
   }
 
-  .with-toolbar #main {
+  /* The default width of the search and sitemap pages, in plain CSS, as
+     `@plone/components`' Container gives the other views: their Quanta
+     Container's width utilities only exist with Tailwind. */
+  :where(.default-container-width) {
+    max-width: var(--default-container-width);
+    container-type: inline-size;
+    margin-inline: auto;
+  }
+
+  :where(.with-toolbar #main) {
     margin-inline-start: var(--plone-toolbar-width);
   }
 
+  /* The toolbar moves to the bottom of the viewport below 768px: a media
+     query, like the toolbar's own. */
   @media (max-width: 767px) {
-    .with-toolbar #main {
+    :where(.with-toolbar #main) {
       margin-inline-start: 0;
       padding-block-end: calc(64px + env(safe-area-inset-bottom, 0px));
     }

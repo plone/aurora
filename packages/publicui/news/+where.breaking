@@ -1,0 +1,1 @@
+The Public UI frame styles in `styles/publicui.css` are wrapped in `:where()`, so they have zero specificity: a rule later in the `plone-layout` layer now wins over them, whatever its own specificity. @deodorhunter

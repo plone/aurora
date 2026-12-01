@@ -54,7 +54,10 @@ export default function SitemapRoute({ loaderData }: SitemapRouteProps) {
 
   return (
     <div className="content-area">
-      <Container width="default" className="route-sitemap">
+      <Container
+        width="default"
+        className="route-sitemap default-container-width"
+      >
         <DocumentTitle>{t('publicui.sitemap')}</DocumentTitle>
         <Sitemap items={sitemapnavigation.items} />
       </Container>

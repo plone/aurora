@@ -1,23 +1,25 @@
-.content-area {
+/* Every selector is wrapped in `:where()`: zero specificity. Precedence
+   comes from the layer and source order. */
+:where(.content-area) {
   container-name: content;
   container-type: inline-size;
 
   /* The room between the content and the header and footer, set by the
      theme with `--content-spacing` */
-  padding-block: var(--content-spacing, calc(var(--spacing, 0.25rem) * 8));
+  padding-block: var(--content-spacing);
 
   /* The blocks' spatial relationships live in `content.css`, which the
      editor loads too. */
 
-  .documentDescription {
+  :where(.documentDescription) {
     margin-bottom: 1rem;
   }
 }
 
 /* Blocks & Inner containers */
 
-[class*='section'] {
-  & .section-inner-container {
+:where([class*='section']) {
+  & :where(.section-inner-container) {
     display: grid;
     width: 100%;
     max-width: var(--block-width, 100%);
@@ -27,15 +29,15 @@
     justify-items: var(--justify-items, start);
   }
 
-  &.layout {
+  &:where(.layout) {
     --block-width: var(--layout-container-width);
   }
 
-  &.default {
+  &:where(.default) {
     --block-width: var(--default-container-width);
   }
 
-  &.narrow {
+  &:where(.narrow) {
     --block-width: var(--narrow-container-width);
   }
 }

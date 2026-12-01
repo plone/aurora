@@ -1,5 +1,5 @@
-@layer plone-layout {
-  .anonymoustools {
+@layer plone-layout.modules {
+  :where(.anonymoustools) {
     display: flex;
     flex-direction: row;
     align-items: center;

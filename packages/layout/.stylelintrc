@@ -28,6 +28,25 @@
           }
         ]
       }
+    },
+    {
+      "files": [
+        "styles/publicui.css",
+        "styles/header.css",
+        "styles/content-area.css",
+        "styles/footer.css",
+        "slots/**/*.module.css",
+        "views/**/*.module.css",
+        "components/EventDetails/*.module.css"
+      ],
+      "rules": {
+        "selector-max-specificity": [
+          "0,0,0",
+          {
+            "ignoreSelectors": ["/^::/", "/^(from|to|\\d+(\\.\\d+)?%)$/"]
+          }
+        ]
+      }
     }
   ],
   "rules": {

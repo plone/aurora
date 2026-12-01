@@ -1,11 +1,13 @@
-@layer plone-layout {
-  .footer {
+@layer plone-layout.modules {
+  :where(.footer) {
     display: flex;
     flex-direction: column;
-    padding: 2rem 0;
+    /* Block padding only: the inline padding is the page gutter, from
+       footer.css. */
+    padding-block: 2rem;
     text-align: center;
 
-    :global(.logo) {
+    :where(:global(.logo)) {
       margin: 20px 0;
       place-self: center;
     }

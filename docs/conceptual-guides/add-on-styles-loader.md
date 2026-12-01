@@ -31,6 +31,7 @@ The app loads it in both the Public UI and the CMSUI, so you write block styles 
 The content styles of all add-ons are loaded first, inside the `plone-content` cascade layer.
 This layer sits above the reset in `base` and below `plone-layout`, `utilities` and site customizations in `custom`.
 The `plone-layout` layer holds the framework's own page frame: the header, the content area, the footer, and the slots and views of `@plone/layout` and `@plone/publicui`.
+Its selectors have zero specificity, and the CSS Modules of `@plone/layout` sit in the nested `plone-layout.modules` layer, so the frame styles win over them whatever order the sheets load in.
 The rules of a theme's {file}`publicui.css` in `custom` beat the page frame by layer, whatever their specificity or load order.
 The full layer order is set by `@plone/theming` in `config.settings.cssLayers`.
 

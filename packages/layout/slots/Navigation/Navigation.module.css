@@ -1,22 +1,22 @@
-@layer plone-layout {
-  .navigation {
+@layer plone-layout.modules {
+  :where(.navigation) {
     display: flex;
     flex: 3.5 1 0;
     align-self: center;
     justify-content: center;
 
-    ul {
+    :where(ul) {
       display: flex;
       padding: 0;
       margin: 0;
       list-style: none;
 
-      li a {
+      :where(li a) {
         padding: 1rem 0;
         margin-left: 1rem;
       }
 
-      li:first-child a {
+      :where(li:first-child a) {
         margin-left: 0;
       }
     }
@@ -25,7 +25,7 @@
   /* The menu toggle exists only in the collapsed header: header.css shows it
      under its 48rem container query. Same reset as the LanguageSwitcher
      trigger it sits next to. */
-  .toggle {
+  :where(.toggle) {
     display: none;
     align-items: center;
     justify-content: center;
@@ -37,8 +37,7 @@
     font: inherit;
   }
 
-  .toggle[data-hovered='true'],
-  .toggle[aria-expanded='true'] {
+  :where(.toggle[data-hovered='true'], .toggle[aria-expanded='true']) {
     color: var(--accent-color);
   }
 }

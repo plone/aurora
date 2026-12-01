@@ -1,23 +1,15 @@
-#footer {
+/* Every selector is wrapped in `:where()`: zero specificity. Precedence
+   comes from the layer and source order. */
+:where(#footer) {
   container-name: footer;
   container-type: inline-size;
 }
 
 /* The room on both sides of the page, set by the theme with `--gutter` */
-#footer .section {
-  padding-inline: var(--gutter, calc(var(--spacing, 0.25rem) * 4));
+:where(#footer .section) {
+  padding-inline: var(--gutter);
 }
 
-.section-footer {
-  &.main-footer {
-    --justify-items: center;
-    .block-inner-container {
-      grid-auto-flow: row;
-      text-align: center;
-
-      .powered-by {
-        place-self: center;
-      }
-    }
-  }
+:where(.section-footer.main-footer) {
+  --justify-items: center;
 }
