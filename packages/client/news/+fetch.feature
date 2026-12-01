@@ -1,0 +1,1 @@
+Replaced axios with the web `fetch` API, so that `@plone/client` runs in runtimes without Node.js, such as Cloudflare Workers or Vercel's Edge runtime, returns binary responses as a `Blob`, and logs under the `plone-client` debug namespace instead of `axios`. @sneridagh
