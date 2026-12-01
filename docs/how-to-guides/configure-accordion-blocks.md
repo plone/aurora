@@ -104,7 +104,7 @@ See the accordion in {doc}`style-blocks-in-a-theme`.
 
 ## Use the accordion outside Aurora
 
-The accordion depends only on Plate.js and `@plone/plate`.
+The accordion depends only on Plate.js, `@plone/plate`, and `@plone/quanta`, which runs in Plone Aurora and in Volto.
 An editor outside Aurora, such as one in Volto, gets it from the `block-editor` and `block-renderer` presets of `@plone/plate`.
 
 Translations
@@ -117,6 +117,7 @@ Styles
 Settings
 :   The settings of the accordion and its panels open in a popover from the accordion's label and the panels' Settings buttons.
     A host with a settings sidebar passes `settingsContainer`, a function that returns the sidebar's element, to `PlateEditor`, and the settings render there instead.
+    They're built with Quanta's fields and buttons, so they look like the host's other settings.
 
 Notifications
 :   `PlateEditor` renders a sonner `Toaster` for its notifications, such as the Undo after deleting a panel.
