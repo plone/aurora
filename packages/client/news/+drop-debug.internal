@@ -1,1 +1,0 @@
-Removed the `debug` logging of the requests, whose Node.js entry loads the `tty` module, so the client runs on runtimes without Node.js. @sneridagh

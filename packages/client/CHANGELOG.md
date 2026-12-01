@@ -8,6 +8,16 @@
 
 <!-- towncrier release notes start -->
 
+## 2.0.0-alpha.13 (2026-12-01)
+
+### Feature
+
+- Replaced axios with the web `fetch` API, so that `@plone/client` runs in runtimes without Node.js, such as Cloudflare Workers or Vercel's Edge runtime, returns binary responses as a `Blob`, and logs under the `plone-client` debug namespace instead of `axios`. @sneridagh 
+
+### Internal
+
+- Removed the `debug` logging of the requests, whose Node.js entry loads the `tty` module, so the client runs on runtimes without Node.js. @sneridagh 
+
 ## 2.0.0-alpha.12 (2026-11-21)
 
 ### Feature
