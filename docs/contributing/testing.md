@@ -111,3 +111,22 @@ pnpm --filter @plone/client test
 ```{seealso}
 See the chapter {doc}`acceptance-tests`.
 ```
+
+
+(testing-app-checks-label)=
+
+## Checks of the app
+
+Two scripts check that an app built with the packages of Plone Aurora works where projects deploy it.
+Build the packages first, with `make build-deps`.
+The continuous integration runs both on every change.
+
+`pnpm check:thin-app`
+:   Packs the packages as npm publishes them, and builds and serves {file}`apps/aurora` outside the workspace with them, as a project does.
+    It fails on a file missing from a package, an undeclared dependency, or Tailwind classes that the build outside the workspace misses.
+    It needs no backend.
+
+`pnpm check:edge`
+:   Builds {file}`apps/aurora` for a runtime without Node.js, such as Cloudflare Workers, and serves pages from it in workerd, with the acceptance backend.
+    It fails on Node.js modules or globals in the server build.
+    See {doc}`/development/server-build-without-nodejs` for how to run it, and what to do when it fails.

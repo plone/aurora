@@ -142,6 +142,8 @@ export default {
 Then set the {ref}`environment variables <deploy-an-app-environment-variables>` in the platform's settings: `PLONE_API_PATH` and `COOKIE_SECRET`.
 `PORT`, `HOST`, `TRUST_PROXY` and `REACT_ROUTER_ALLOWED_ACTION_ORIGINS` are settings of the production server, which doesn't run there.
 
+(deploy-an-app-runtimes-without-nodejs)=
+
 ### Runtimes without Node.js
 
 Some platforms run the server build in a runtime that has the web APIs, but no Node.js modules, globals or file system, such as Cloudflare Workers, Vercel's Edge runtime or Netlify Edge Functions.
@@ -158,3 +160,4 @@ The server build of Plone Aurora works there:
 `pnpm check:edge`, in the repository of Plone Aurora, builds the app that way and serves pages from it in workerd, the runtime of Cloudflare Workers, without `nodejs_compat`.
 The continuous integration runs it on every change.
 The integrations of the platforms themselves haven't been tested yet.
+{doc}`/development/server-build-without-nodejs` explains the rules that keep the server build working there, for the developers of Plone Aurora and its add-ons.

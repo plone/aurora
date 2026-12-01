@@ -1,1 +1,1 @@
-Documented how to run an app on runtimes without Node.js, such as Cloudflare Workers or Vercel's Edge runtime. @sneridagh
+Documented how to run an app on runtimes without Node.js, such as Cloudflare Workers or Vercel's Edge runtime, the rules that keep the server build working there, and what to do when `pnpm check:edge` fails. @sneridagh
