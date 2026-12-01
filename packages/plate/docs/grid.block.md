@@ -1,6 +1,7 @@
 ---
 element: grid
 title: Grid
+document_model: plone.plate
 ---
 
 Columns side by side, each with its own blocks. Its children are `grid_column` elements, from 1 to 4 by default. Each column holds its blocks and a width weight.
