@@ -1,6 +1,6 @@
 import React from 'react';
 import type { BlockConfigBase } from '@plone/types';
-import { ListIcon } from '@plone/components/Icons';
+import { ListIcon } from '@plone/icons';
 import { ListingSchema } from './schema';
 
 const ListingBlockInfo = {

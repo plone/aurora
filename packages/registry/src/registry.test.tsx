@@ -1,5 +1,5 @@
 import React from 'react';
-import config from './index';
+import config, { routeId } from './index';
 import { describe, expect, it, afterEach, beforeEach } from 'vitest';
 import type { WidgetsConfig } from '@plone/types';
 
@@ -1185,11 +1185,115 @@ describe('Utilities registry', () => {
       }),
     ).toEqual([]);
   });
+
+  it('getUtilities - does not match dependency values that share a prefix', () => {
+    config.registerUtility({
+      name: 'url',
+      type: 'validator',
+      dependencies: { widget: 'url' },
+      method: () => 'url validator',
+    });
+    config.registerUtility({
+      name: 'urlList',
+      type: 'validator',
+      dependencies: { widget: 'url_list' },
+      method: () => 'url_list validator',
+    });
+
+    const utilities = config.getUtilities({
+      type: 'validator',
+      dependencies: { widget: 'url' },
+    });
+    expect(utilities.map((utility) => utility.method())).toEqual([
+      'url validator',
+    ]);
+  });
+
+  it('getUtilities - matches multiple dependencies regardless of key order', () => {
+    config.registerUtility({
+      name: 'required',
+      type: 'validator',
+      dependencies: { fieldName: 'title', behaviorName: 'dublincore' },
+      method: () => 'required validator',
+    });
+
+    const sorted = config.getUtilities({
+      type: 'validator',
+      dependencies: { behaviorName: 'dublincore', fieldName: 'title' },
+    });
+    const unsorted = config.getUtilities({
+      type: 'validator',
+      dependencies: { fieldName: 'title', behaviorName: 'dublincore' },
+    });
+    expect(sorted.map((utility) => utility.method())).toEqual([
+      'required validator',
+    ]);
+    expect(unsorted.map((utility) => utility.method())).toEqual([
+      'required validator',
+    ]);
+  });
+
+  it('getUtilities - without dependencies returns every utility of the type', () => {
+    config.registerUtility({
+      name: 'plain',
+      type: 'validator',
+      method: () => 'plain',
+    });
+    config.registerUtility({
+      name: 'withDeps',
+      type: 'validator',
+      dependencies: { widget: 'url' },
+      method: () => 'withDeps',
+    });
+
+    expect(
+      config
+        .getUtilities({ type: 'validator' })
+        .map((utility) => utility.method()),
+    ).toEqual(['plain', 'withDeps']);
+  });
+
+  it('getUtility - finds the utility with unsorted dependency keys', () => {
+    config.registerUtility({
+      name: 'required',
+      type: 'validator',
+      dependencies: { fieldName: 'title', behaviorName: 'dublincore' },
+      method: () => 'required validator',
+    });
+
+    expect(
+      config
+        .getUtility({
+          name: 'required',
+          type: 'validator',
+          dependencies: { fieldName: 'title', behaviorName: 'dublincore' },
+        })
+        .method(),
+    ).toEqual('required validator');
+  });
+
+  it('getUtility - does not mix the dependencies and the name', () => {
+    config.registerUtility({
+      name: 'url',
+      type: 'validator',
+      dependencies: { widget: 'url' },
+      method: () => 'url validator',
+    });
+
+    expect(
+      config.getUtility({
+        name: 'rl',
+        type: 'validator',
+        dependencies: { widget: 'urlu' },
+      }),
+    ).toEqual({});
+  });
 });
 
 describe('Routes registry', () => {
   afterEach(() => {
     config.set('routes', []);
+    config.set('routeOverrides', {});
   });
 
   it('registers a simple route', () => {
@@ -1256,6 +1360,20 @@ describe('Routes registry', () => {
     ]);
   });
 
+  it('does not register the same route twice', () => {
+    const install = () =>
+      config.registerRoute({
+        type: 'layout',
+        file: 'layout.tsx',
+        children: [{ type: 'route', path: '/login', file: 'login.tsx' }],
+      });
+
+    install();
+    install();
+
+    expect(config.routes).toHaveLength(1);
+  });
+
   it('registers a couple of routes', () => {
     config.registerRoute({
       type: 'route',
@@ -1298,6 +1416,12 @@ describe('Widgets registry: registerWidget/registerDefaultWidget', () => {
   it('registers a default widget', () => {
     config.registerDefaultWidget(AnotherWidget);
     expect(config.widgets?.default.displayName).toBe('AnotherWidget');
+  });
+  it('registers the choices widget', () => {
+    // A component with keys of its own, such as `displayName`, is still
+    // registered as the widget of the slot.
+    config.registerWidget({ key: 'choices', definition: DummyWidget });
+    expect(config.widgets?.choices).toBe(DummyWidget);
   });
   it('errors when trying to register a default widget with the wrong API', () => {
     expect(() => {
@@ -1420,5 +1544,181 @@ describe('Widgets registry: getWidget', () => {
   it('does NOT return widgets.default', () => {
     const Widget = config.getWidget('default');
     expect(Widget).not.toBe(config.widgets.default);
+  });
+
+  it('gets a widget from the given category', () => {
+    expect(config.getWidget('special', 'widget')).toBe(
+      config.widgets.widget.special,
+    );
+    expect(config.getWidget('title', 'id')).toBe(config.widgets.id.title);
+  });
+
+  it('does not match a key registered in another category', () => {
+    expect(config.getWidget('title', 'widget')).toBeUndefined();
+    expect(config.getWidget('special', 'id')).toBeUndefined();
+  });
+});
+
+describe('routeId', () => {
+  it('is the explicit id when there is one', () => {
+    expect(
+      routeId({
+        type: 'route',
+        path: 'edit',
+        file: '@plone/cmsui/routes/edit.tsx',
+        options: { id: 'edit' },
+      }),
+    ).toBe('edit');
+  });
+
+  it('is the file as registered, without its extension', () => {
+    expect(
+      routeId({
+        type: 'route',
+        path: 'x',
+        file: '@plone/cmsui/routes/edit.tsx',
+      }),
+    ).toBe('@plone/cmsui/routes/edit');
+    expect(routeId({ type: 'index', file: './home.tsx' })).toBe('home');
+    expect(
+      routeId({ type: 'layout', file: 'my-addon/layout.jsx', children: [] }),
+    ).toBe('my-addon/layout');
+  });
+
+  it('is undefined for a prefix, which only groups routes', () => {
+    expect(
+      routeId({ type: 'prefix', path: '@@edit', children: [] }),
+    ).toBeUndefined();
+  });
+});
+
+describe('Overriding and removing routes', () => {
+  const install = () =>
+    config.registerRoute({
+      type: 'layout',
+      file: '@plone/cmsui/routes/layout.tsx',
+      children: [
+        {
+          type: 'prefix',
+          path: 'login',
+          children: [
+            { type: 'route', path: '*', file: '@plone/cmsui/routes/login.tsx' },
+          ],
+        },
+        {
+          type: 'route',
+          path: '@@sharing/*',
+          file: '@plone/cmsui/routes/sharing.tsx',
+        },
+      ],
+    });
+
+  beforeEach(() => {
+    config.set('routes', []);
+    config.set('routeOverrides', {});
+    install();
+  });
+
+  afterEach(() => {
+    config.set('routes', []);
+    config.set('routeOverrides', {});
+  });
+
+  it('replaces the file of a nested route, which keeps its id', () => {
+    config.overrideRoute('@plone/cmsui/routes/login', {
+      file: 'my-project/routes/login.tsx',
+    });
+
+    const login = (config.routes as any)[0].children[0].children[0];
+    expect(login).toEqual({
+      type: 'route',
+      path: '*',
+      file: 'my-project/routes/login.tsx',
+      options: { id: '@plone/cmsui/routes/login' },
+    });
+  });
+
+  it('keeps the registered routes as they were', () => {
+    config.overrideRoute('@plone/cmsui/routes/login', {
+      file: 'my-project/routes/login.tsx',
+    });
+
+    expect(JSON.stringify(config.get('routes'))).not.toContain('my-project');
+  });
+
+  it('merges the changes of repeated overrides', () => {
+    config.overrideRoute('@plone/cmsui/routes/sharing', {
+      file: 'my-project/routes/sharing.tsx',
+    });
+    config.overrideRoute('@plone/cmsui/routes/sharing', {
+      options: { caseSensitive: true },
+    });
+
+    expect((config.routes as any)[0].children[1]).toEqual({
+      type: 'route',
+      path: '@@sharing/*',
+      file: 'my-project/routes/sharing.tsx',
+      options: { id: '@plone/cmsui/routes/sharing', caseSensitive: true },
+    });
+  });
+
+  it('replaces the children of a layout', () => {
+    config.overrideRoute('@plone/cmsui/routes/layout', {
+      children: [
+        { type: 'route', path: 'about', file: 'my-project/about.tsx' },
+      ],
+    });
+
+    expect((config.routes as any)[0].children).toEqual([
+      { type: 'route', path: 'about', file: 'my-project/about.tsx' },
+    ]);
+  });
+
+  it('removes a route', () => {
+    config.removeRoute('@plone/cmsui/routes/sharing');
+
+    const children = (config.routes as any)[0].children;
+    expect(children).toHaveLength(1);
+    expect(JSON.stringify(children)).not.toContain('sharing');
+  });
+
+  it('removes a route with its children', () => {
+    config.removeRoute('@plone/cmsui/routes/layout');
+
+    expect(config.routes).toEqual([]);
+  });
+
+  it('throws for an id that is not registered', () => {
+    expect(() =>
+      config.overrideRoute('@plone/cmsui/routes/nope', { file: 'x.tsx' }),
+    ).toThrow('No route with the id "@plone/cmsui/routes/nope" is registered.');
+    expect(() => config.removeRoute('@plone/cmsui/routes/nope')).toThrow(
+      'No route with the id "@plone/cmsui/routes/nope" is registered.',
+    );
+  });
+
+  it('throws when overriding a removed route', () => {
+    config.removeRoute('@plone/cmsui/routes/sharing');
+
+    expect(() =>
+      config.overrideRoute('@plone/cmsui/routes/sharing', { file: 'x.tsx' }),
+    ).toThrow('The route "@plone/cmsui/routes/sharing" was removed');
+  });
+
+  it('gives the same routes when the configuration is applied twice', () => {
+    const project = () => {
+      config.overrideRoute('@plone/cmsui/routes/login', {
+        file: 'my-project/routes/login.tsx',
+      });
+      config.removeRoute('@plone/cmsui/routes/sharing');
+    };
+    project();
+    const once = JSON.stringify(config.routes);
+
+    // As HMR does in development: every add-on, then the project, again.
+    install();
+    project();
+
+    expect(JSON.stringify(config.routes)).toBe(once);
   });
 });

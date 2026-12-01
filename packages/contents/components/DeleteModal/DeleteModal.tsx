@@ -1,17 +1,25 @@
 import { useEffect } from 'react';
 import { useFetcher } from 'react-router';
-import { Heading } from 'react-aria-components';
 import { useTranslation } from 'react-i18next';
-import { Button, Dialog, Modal } from '@plone/components/quanta';
-import { BinIcon } from '@plone/components/Icons';
-import CloseSVG from '@plone/components/icons/close.svg?react';
-import BinSVG from '@plone/components/icons/bin.svg?react';
+import { Button, Heading, ModalSheet } from '@plone/quanta';
+import { BinIcon } from '@plone/icons';
+import CloseSVG from '@plone/icons/svg/close.svg?react';
+import BinSVG from '@plone/icons/svg/bin.svg?react';
 import { type ToastItem } from '@plone/layout/config/toast';
 import { useContentsContext } from '../../providers/contents';
 
+type DeleteError = {
+  __error: { status: number; data: { type: string; message?: string } };
+};
+
+type DeleteResult = {
+  ok: Array<{ title: string }>;
+  errors: Array<DeleteError>;
+};
+
 export default function DeleteModal() {
   const { t } = useTranslation();
-  const fetcher = useFetcher();
+  const fetcher = useFetcher<DeleteResult>();
   const {
     showDelete,
     setShowDelete,
@@ -28,21 +36,18 @@ export default function DeleteModal() {
       // La richiesta è terminata.
       const data = fetcher.data;
 
-      if (data?.ok?.length > 0) {
-        const toast: ToastItem = { title: '', icon: <BinIcon /> };
-        if (data.ok.length === 1) {
-          toast.title = t('contents.actions.deleted', {
+      if (data?.ok?.length) {
+        const toast: ToastItem = {
+          title: t('contents.actions.deleted', {
+            count: data.ok.length,
             title: data.ok[0].title,
-          });
-        } else {
-          toast.title = t('contents.actions.deleted_multiple', {
-            number: data.ok.length,
-          });
-        }
+          }),
+          icon: <BinIcon />,
+        };
 
         showToast(toast);
       }
-      if (data?.errors?.length > 0) {
+      if (data?.errors?.length) {
         data.errors.forEach((e) => {
           const toast: ToastItem = {
             title: `${t('contents.error')} ${e.__error.status} - ${e.__error.data.type}`,
@@ -76,7 +81,7 @@ export default function DeleteModal() {
       {
         method: 'DELETE',
         encType: 'application/json',
-        action: '/@@contents/@@delete',
+        action: '/@@contents/@delete',
       },
     );
     close();
@@ -84,46 +89,48 @@ export default function DeleteModal() {
 
   //TODO: check linkintegrity
   return (
-    <Modal isDismissable isOpen={showDelete} onOpenChange={setShowDelete}>
-      <Dialog className="p-8">
-        <Heading
-          slot="title"
-          className="react-aria-Heading mb-1 text-center text-xl font-bold"
-        >
-          {itemsToDelete.size > 1
-            ? t('contents.modal_delete.multi.title', {
-                n: itemsToDelete.size,
-              })
-            : t('contents.modal_delete.single.title', {
-                item: [...itemsToDelete][0].title,
-              })}
-        </Heading>
+    <ModalSheet
+      isOpen={showDelete}
+      onOpenChange={setShowDelete}
+      className="[--modal-max-width:360px]"
+    >
+      <Heading
+        slot="title"
+        className="react-aria-Heading mb-1 text-center text-xl font-bold"
+      >
+        {itemsToDelete.size > 1
+          ? t('contents.modal_delete.multi.title', {
+              n: itemsToDelete.size,
+            })
+          : t('contents.modal_delete.single.title', {
+              item: [...itemsToDelete][0].title,
+            })}
+      </Heading>
 
-        <p className="text-center text-sm">
-          {t('contents.modal_delete.description')}
-        </p>
-        <div className="mt-8 flex justify-center gap-3">
-          <Button
-            className="react-aria-Button close"
-            onPress={close}
-            aria-label={t('contents.modal.close')}
-            accent={true}
-            size="L"
-          >
-            <CloseSVG />
-          </Button>
-          <Button
-            className="react-aria-Button delete"
-            onPress={submitDelete}
-            aria-label={t('contents.modal_delete.confirm')}
-            variant="destructive"
-            accent={true}
-            size="L"
-          >
-            <BinSVG />
-          </Button>
-        </div>
-      </Dialog>
-    </Modal>
+      <p className="text-center text-sm">
+        {t('contents.modal_delete.description')}
+      </p>
+      <div className="mt-8 flex justify-center gap-3">
+        <Button
+          className="react-aria-Button close"
+          onPress={close}
+          aria-label={t('contents.modal.close')}
+          accent={true}
+          size="L"
+        >
+          <CloseSVG />
+        </Button>
+        <Button
+          className="react-aria-Button delete"
+          onPress={submitDelete}
+          aria-label={t('contents.modal_delete.confirm')}
+          variant="destructive"
+          accent={true}
+          size="L"
+        >
+          <BinSVG />
+        </Button>
+      </div>
+    </ModalSheet>
   );
 }

@@ -8,6 +8,80 @@
 
 <!-- towncrier release notes start -->
 
+## 3.0.0-alpha.11 (2026-11-21)
+
+### Feature
+
+- Add `config.settings.behaviorMetadata`, which describes behaviors to the content types control panel: their group, the behaviors they include, their alternatives, and whether they're deprecated. @sneridagh 
+- Add `config.settings.workflowStateColors`, the colors the content types control panel shows workflow states with, by state id. @sneridagh 
+
+## 3.0.0-alpha.10 (2026-11-06)
+
+### Feature
+
+- Added the `description`, `icon` and `group_id` fields of `plone.restapi` 10.2.0 to `Controlpanel`, and the `controlPanelsIconNames` setting. @sneridagh 
+- Typed `config.settings.filterControlPanels` as a function and added `plone_restapi_version` and `plone.distribution` to `GetSystemResponse`. @sneridagh 
+
+### Internal
+
+- Use bundler moduleResolution instead of deprecated node10. @aryan7081 
+
+## 3.0.0-alpha.9 (2026-10-29)
+
+### Feature
+
+- Support more_menu entries in the actions response type. @sneridagh 
+- Support personal tools entries in the actions response type. @sneridagh 
+
+## 3.0.0-alpha.8 (2026-10-29)
+
+### Feature
+
+- Add shared form widget prop and component types. 
+- Add the `languageSwitcherMenuThreshold` setting. @mpalomaki 
+- Added `ComponentsPropsMap`, `ComponentSignature` and `RegisteredComponent`: a package declares the props of the components it registers, so the component registry types them. Without a declaration, any props are accepted, as before. @pnicolli 
+- Added `WidgetPropsMap` and `RegisteredWidgetProps`: an app declares the props its registered widgets take, and the widget registry types its widget slots with them. Without a declaration, any props are accepted, as before. Added `pattern_options` to `WidgetOptions`. @sneridagh 
+- Added the `ContentExpander` type for Plone Aurora `apiExpanders` settings, with `match`, `expand`, and an optional `authenticated` key. @sneridagh 
+- Added the `FieldSchema` type, and the `invalid` and `schema` props to `FormWidgetProps`. @sneridagh 
+- Added the optional `contentsPageSize` setting, the page size of the Contents view. @sneridagh 
+- Added the optional `docs` function to the block configuration and `schemaEnhancer` to block variations. @sneridagh 
+- The `validator` utility also receives `t` (i18next) and the field's name as `fieldName`, next to `formatMessage`, so validators written for Plone Aurora and for Volto both type-check. @sneridagh 
+- `ComponentsConfig` entries accept components with required props, by typing them as `ComponentType<any>`. @pnicolli 
+
+### Internal
+
+- Removed the unreleased `skipContent` option from `ReactRouterRouteEntry`: the root middleware decides from the route path whether it loads the content. @sneridagh 
+
+## 3.0.0-alpha.7 (2026-10-03)
+
+### Internal
+
+- The `release` scripts now take the GitHub token from `gh auth token` when `GITHUB_TOKEN` is not set, and run `towncrier` with `uvx` instead of `pipx`. @sneridagh 
+
+## 3.0.0-alpha.6 (2026-09-29)
+
+### Bugfix
+
+- Fixed the `SharingResponse` type: `entries` is an array, and role values can be the read-only sentinels `'global'` and `'acquired'` besides `boolean`. @jmevissen [#29](https://github.com/plone/aurora/issues/29)
+
+## 3.0.0-alpha.5 (2026-09-21)
+
+### Internal
+
+- Replaced remaining `Seven` references with `Plone Aurora` in type definition comments. @sneridagh 
+
+## 3.0.0-alpha.4 (2026-09-16)
+
+### Feature
+
+- Add optional `alignments` and `sizes` style definitions to `BlocksConfig`. @sneridagh @TimoBroeskamp 
+
+## 3.0.0-alpha.3 (2026-09-05)
+
+### Internal
+
+- Reformatted type declarations for compatibility with Prettier 3.8. @sneridagh 
+
 ## 3.0.0-alpha.2 (2026-07-02)
 
 ### Breaking

@@ -2,7 +2,10 @@ import { expect, describe, it, vi, afterEach } from 'vitest';
 import config from '@plone/registry';
 import { loader, action } from './add';
 import { RouterContextProvider } from 'react-router';
-import { ploneClientContext } from '@plone/aurora/app/middleware.server';
+import {
+  ploneClientContext,
+  ploneContentContext,
+} from '@plone/aurora/app/middleware.server';
 
 vi.mock('@plone/react-router', () => ({
   requireAuthCookie: vi.fn().mockResolvedValue('fake-token'),
@@ -32,6 +35,7 @@ describe('Add route', () => {
       config.settings.apiPath = 'http://example.com';
       const context = new RouterContextProvider();
       context.set(ploneClientContext, { getType: getTypeMock } as any);
+      context.set(ploneContentContext, {} as any);
 
       const request = new Request(
         'http://example.com/@@add/my-folder/?type=Document',
@@ -41,8 +45,8 @@ describe('Add route', () => {
         request,
         params: { '*': 'my-folder' },
         context,
-        unstable_pattern: '/my-folder/add',
-        unstable_url: new URL(request.url),
+        pattern: '/my-folder/add',
+        url: new URL(request.url),
       });
 
       expect(getTypeMock).toHaveBeenCalledWith({ type: 'Document' });
@@ -53,6 +57,7 @@ describe('Add route', () => {
       config.settings.apiPath = 'http://example.com';
       const context = new RouterContextProvider();
       context.set(ploneClientContext, { getType: getTypeMock } as any);
+      context.set(ploneContentContext, {} as any);
 
       const request = new Request(
         'http://example.com/@@add/my-folder/?type=Document',
@@ -62,8 +67,8 @@ describe('Add route', () => {
         request,
         params: { '*': 'my-folder' },
         context,
-        unstable_pattern: '/my-folder/add',
-        unstable_url: new URL(request.url),
+        pattern: '/my-folder/add',
+        url: new URL(request.url),
       });
 
       expect((result as any).data).toEqual({
@@ -76,6 +81,7 @@ describe('Add route', () => {
       config.settings.apiPath = 'http://example.com';
       const context = new RouterContextProvider();
       context.set(ploneClientContext, {} as any);
+      context.set(ploneContentContext, {} as any);
 
       const request = new Request('http://example.com/my-folder/add');
 
@@ -84,8 +90,8 @@ describe('Add route', () => {
           request,
           params: { '*': 'my-folder' },
           context,
-          unstable_pattern: '/my-folder/add',
-          unstable_url: new URL(request.url),
+          pattern: '/my-folder/add',
+          url: new URL(request.url),
         }),
       ).rejects.toEqual(
         expect.objectContaining({
@@ -102,6 +108,7 @@ describe('Add route', () => {
       config.settings.apiPath = 'http://example.com';
       const context = new RouterContextProvider();
       context.set(ploneClientContext, { getType: getTypeMock } as any);
+      context.set(ploneContentContext, {} as any);
 
       const request = new Request('http://example.com/@@add?type=Document');
 
@@ -110,8 +117,8 @@ describe('Add route', () => {
         request,
         params: {},
         context,
-        unstable_pattern: '/add',
-        unstable_url: new URL(request.url),
+        pattern: '/add',
+        url: new URL(request.url),
       });
 
       expect((result as any).data.type).toBe('Document');
@@ -140,8 +147,8 @@ describe('Add route', () => {
         request,
         params: { '*': 'my-folder' },
         context,
-        unstable_pattern: '/my-folder/add',
-        unstable_url: new URL(request.url),
+        pattern: '/my-folder/add',
+        url: new URL(request.url),
       });
 
       expect(createContentMock).toHaveBeenCalledWith({
@@ -170,8 +177,8 @@ describe('Add route', () => {
         request,
         params: { '*': 'my-folder' },
         context,
-        unstable_pattern: '/my-folder/add',
-        unstable_url: new URL(request.url),
+        pattern: '/my-folder/add',
+        url: new URL(request.url),
       });
 
       expect((result as Response).status).toBe(302);
@@ -200,8 +207,8 @@ describe('Add route', () => {
         request,
         params: {},
         context,
-        unstable_pattern: '/add',
-        unstable_url: new URL(request.url),
+        pattern: '/add',
+        url: new URL(request.url),
       });
 
       expect((result as Response).status).toBe(302);
@@ -237,7 +244,7 @@ describe('Add route', () => {
             data-content-type={props.content['@type']}
             data-content-title={props.content.title}
           >
-            {props.heading}
+            {props.breadcrumbs.at(-1)?.title}
           </div>
         ),
       }));
@@ -245,14 +252,20 @@ describe('Add route', () => {
       // Dynamic imports to pick up the mocks
       const { render, screen } = await import('@testing-library/react');
       const { default: AddMocked } = await import('./add');
+      const { MemoryRouter } = await import('react-router');
 
-      render(<AddMocked />);
+      render(
+        <MemoryRouter initialEntries={['/folder/@@add?type=Document']}>
+          <AddMocked />
+        </MemoryRouter>,
+      );
 
       const form = screen.getByTestId('content-form');
       expect(form).toHaveAttribute('data-submit-method', 'post');
       expect(form).toHaveAttribute('data-content-type', 'Document');
       expect(form).toHaveAttribute('data-content-title', '');
-      expect(form.textContent).toContain('Page');
+      // The trail ends with the new item.
+      expect(form.textContent).toContain('cmsui.editor.newItem');
     });
   });
 });

@@ -1,13 +1,13 @@
 # @plone/aurora
 
-[![Unit Tests](https://github.com/plone/volto/actions/workflows/unit.yml/badge.svg?branch=seven)](https://github.com/plone/volto/actions/workflows/unit.yml)
-[![Acceptance Tests](https://github.com/plone/volto/actions/workflows/acceptance.yml/badge.svg?branch=seven)](https://github.com/plone/volto/actions/workflows/acceptance.yml)
-[![Build Status Docs](https://github.com/plone/volto/actions/workflows/docs.yml/badge.svg?branch=seven)](https://github.com/plone/volto/actions)
+[![Unit Tests](https://github.com/plone/aurora/actions/workflows/unit.yml/badge.svg?branch=main)](https://github.com/plone/aurora/actions/workflows/unit.yml)
+[![Acceptance Tests](https://github.com/plone/aurora/actions/workflows/acceptance.yml/badge.svg?branch=main)](https://github.com/plone/aurora/actions/workflows/acceptance.yml)
+[![Build Status Docs](https://github.com/plone/aurora/actions/workflows/docs.yml/badge.svg?branch=main)](https://github.com/plone/aurora/actions)
 
 
 ## Introduction
 
-[Plone Aurora](https://github.com/plone/volto) is a ReactJS-based frontend for the [Plone](https://plone.org) Content Management System compatible with the `plone.restapi` specification.
+[Plone Aurora](https://github.com/plone/aurora) is a ReactJS-based frontend for the [Plone](https://plone.org) Content Management System compatible with the `plone.restapi` specification.
 
 [Plone](https://plone.org) is a CMS built on Python with more than 25 years of history and experience.
 
@@ -48,6 +48,7 @@ This allows the code to be shared effectively, and unifies tracking of changes a
 | [`@plone/publicui`](https://www.npmjs.com/package/@plone/publicui) | [`packages/publicui`](https://github.com/plone/aurora/tree/main/packages/publicui#readme) |
 | [`@plone/cmsui`](https://www.npmjs.com/package/@plone/cmsui) | [`packages/cmsui`](https://github.com/plone/aurora/tree/main/packages/cmsui#readme) |
 | [`@plone/contents`](https://www.npmjs.com/package/@plone/contents) | [`packages/contents`](https://github.com/plone/aurora/tree/main/packages/contents#readme) |
+| [`@plone/controlpanels`](https://www.npmjs.com/package/@plone/controlpanels) | [`packages/controlpanels`](https://github.com/plone/aurora/tree/main/packages/controlpanels#readme) |
 | [`@plone/plate`](https://www.npmjs.com/package/@plone/plate) | [`packages/plate`](https://github.com/plone/aurora/tree/main/packages/plate#readme) |
 | [`@plone/agave`](https://www.npmjs.com/package/@plone/agave) | [`packages/agave`](https://github.com/plone/aurora/tree/main/packages/agave#readme) |
 

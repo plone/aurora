@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { type ReactNode, useEffect, useState } from 'react';
 import { VisuallyHidden } from 'react-aria';
 import {
   TooltipTrigger,
@@ -8,10 +8,9 @@ import {
 } from 'react-aria-components';
 import { useFetcher, useLoaderData, useNavigate } from 'react-router';
 import { useDebounceCallback, useMediaQuery } from 'usehooks-ts';
-import { Pagination } from '@plone/components';
-
 import {
   Button,
+  Pagination,
   Container,
   Breadcrumbs,
   Breadcrumb,
@@ -23,7 +22,7 @@ import {
   TableBody,
   Row,
   Cell,
-} from '@plone/components/quanta';
+} from '@plone/quanta';
 import {
   // AddIcon,
   HomeIcon,
@@ -33,7 +32,7 @@ import {
   CopyIcon,
   CutIcon,
   BinIcon,
-} from '@plone/components/Icons';
+} from '@plone/icons';
 import type { ArrayElement, Brain } from '@plone/types';
 
 import Topbar from '../Topbar';
@@ -52,6 +51,18 @@ import { type ToastItem } from '@plone/layout/config/toast';
 
 import './ContentsTable.css';
 
+type ContentsColumn = {
+  id: keyof Brain | '_actions';
+  name: ReactNode;
+  isRowHeader: boolean;
+  width: number | undefined;
+};
+
+type ContentsRow = {
+  id: string;
+  textValue: string;
+} & Partial<Record<ContentsColumn['id'], ReactNode>>;
+
 interface ContentsTableProps {
   pathname: string;
   // objectActions: ActionsResponse['object'];
@@ -62,11 +73,6 @@ interface ContentsTableProps {
   indexes: TableIndexes;
   onSelectIndex: (index: string) => void;
   sortItems: (index: string) => void;
-  upload: () => Promise<void>;
-  rename: () => Promise<void>;
-  workflow: () => Promise<void>;
-  tags: () => Promise<void>;
-  properties: () => Promise<void>;
   // cut: (item?: object) => Promise<void>;
   // copy: (item?: object) => Promise<void>;
   // paste: () => Promise<void>;
@@ -89,11 +95,6 @@ export function ContentsTable({
   indexes: baseIndexes,
   onSelectIndex,
   sortItems,
-  upload,
-  rename,
-  workflow,
-  tags,
-  properties,
   // cut,
   // copy,
   // paste,
@@ -111,6 +112,10 @@ export function ContentsTable({
     setShowDelete,
     setItemsToDelete,
     setShowUpload,
+    setShowRename,
+    setShowWorkflow,
+    setShowTags,
+    setShowProperties,
     showToast,
   } = useContentsContext();
   const fetcher = useFetcher();
@@ -169,6 +174,11 @@ export function ContentsTable({
     setShowUpload(true);
   };
 
+  const openRename = () => setShowRename(true);
+  const openWorkflow = () => setShowWorkflow(true);
+  const openTags = () => setShowTags(true);
+  const openProperties = () => setShowProperties(true);
+
   const orderItem = async (id: string, delta: number | 'bottom' | 'top') => {
     await fetcher.submit(
       {
@@ -179,7 +189,7 @@ export function ContentsTable({
       {
         method: 'PATCH',
         encType: 'application/json',
-        action: `/@@contents/@@order`,
+        action: `/@@contents/@order`,
       },
     );
   };
@@ -198,14 +208,6 @@ export function ContentsTable({
   const showClipboardActionToast = (data: ClipboardType, toastConfig: any) => {
     const l = data?.items?.length;
     if (l > 0) {
-      if (l > 1) {
-        Object.keys(toastConfig).forEach(
-          (action) =>
-            (toastConfig[action].title =
-              `${toastConfig[action].title}_multiple`),
-        );
-      }
-
       const title = l > 1 ? undefined : data.items[0].title;
 
       const toastContent: ToastItem = data.action
@@ -215,7 +217,7 @@ export function ContentsTable({
       if (toastContent) {
         showToast({
           title: t(toastContent.title, {
-            number: l,
+            count: l,
             title,
           }),
           icon: toastContent.icon,
@@ -319,7 +321,7 @@ export function ContentsTable({
     await fetcher.submit(clipboard, {
       method: 'POST',
       encType: 'application/json',
-      action: `/@@contents/@@paste${pathname}`,
+      action: `/@@contents/@paste${pathname}`,
     });
     // TODO when do we clean the clipboard?
   };
@@ -352,7 +354,7 @@ export function ContentsTable({
   }, [fetcher.state]);
 
   /******************* TABLE ITEMS ************** */
-  const columns = [
+  const columns: ContentsColumn[] = [
     {
       id: 'title',
       name: t('contents.indexes.title'),
@@ -363,7 +365,8 @@ export function ContentsTable({
       ? indexes.order
           .filter((index) => indexes.values[index].selected)
           .map((index) => ({
-            id: index,
+            // Catalog index names are metadata columns of the brain
+            id: index as keyof Brain,
             // TODO: use translation
             name: indexes.values[index].label,
             isRowHeader: false,
@@ -401,10 +404,10 @@ export function ContentsTable({
         </TooltipTrigger>
       ) : null,
     },
-  ] as const;
+  ];
 
   const rows = items.map((item, itemIndex) =>
-    columns.reduce(
+    columns.reduce<ContentsRow>(
       (cells, column) => ({
         ...cells,
         [column.id]: (
@@ -547,10 +550,10 @@ export function ContentsTable({
               {!isMobileScreenSize && (
                 <ContentsActions
                   upload={openUpload}
-                  rename={rename}
-                  workflow={workflow}
-                  tags={tags}
-                  properties={properties}
+                  rename={openRename}
+                  workflow={openWorkflow}
+                  tags={openTags}
+                  properties={openProperties}
                   cut={cut}
                   copy={copy}
                   paste={paste}
@@ -634,6 +637,7 @@ export function ContentsTable({
                   totalPages={Math.ceil(search.items_total / b_size)}
                   currentPage={currentPage}
                   onPageChange={(page) => onPageChange(page)}
+                  className="mt-8 justify-end"
                 />
               </>
             ) : (
