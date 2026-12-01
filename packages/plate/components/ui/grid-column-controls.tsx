@@ -211,7 +211,7 @@ export function GridInsertSeam({
       data-grid-insert-seam={side}
       className={cn(
         `
-          group/seam absolute top-0 bottom-0 z-10 flex w-4 -translate-x-1/2 items-center
+          group/seam absolute top-0 bottom-0 z-10 flex w-6 -translate-x-1/2 items-center
           justify-center select-none
         `,
         side === 'before'
@@ -219,8 +219,8 @@ export function GridInsertSeam({
           : 'left-[calc(100%+var(--block-grid-gap)/2)]',
         `
           before:absolute before:inset-y-0 before:left-1/2 before:w-0.5 before:-translate-x-1/2
-          before:bg-primary before:opacity-0
-          hover:before:opacity-40
+          before:bg-quanta-sapphire before:opacity-0
+          hover:before:opacity-60
         `,
       )}
     >
@@ -234,14 +234,17 @@ export function GridInsertSeam({
           const path = findGridNodePath(editor as any, element);
           if (path) addColumnAt(editor as any, PathApi.parent(path), position);
         }}
+        // A round button: it never shrinks in the narrow seam, and the + is
+        // centred in it.
         className={`
-          relative grid size-5 place-items-center rounded-full border border-primary bg-background
-          text-primary opacity-0 transition-opacity
+          relative flex size-6 shrink-0 items-center justify-center rounded-full border-2
+          border-quanta-sapphire bg-white p-0 text-quanta-sapphire opacity-0 shadow-sm transition
           group-hover/seam:opacity-100
-          [&_svg]:size-3
+          hover:bg-quanta-sapphire hover:text-white
+          [&_svg]:block [&_svg]:size-3.5
         `}
       >
-        <PlusIcon />
+        <PlusIcon strokeWidth={3} aria-hidden="true" />
       </button>
     </div>
   );
