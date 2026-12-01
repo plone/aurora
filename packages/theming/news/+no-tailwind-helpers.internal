@@ -1,1 +1,1 @@
-Removed the unused `tailwind-merge` and `tailwind-variants` dependencies, and added a test that the plain contract files (`tokens.css`, `publicui.css`, `cmsui.css`, `reset.css`, `simple/reset.css`) contain no Tailwind syntax. @deodorhunter
+Added a test that the plain contract files (`tokens.css`, `publicui.css`, `cmsui.css`, `reset.css`, `simple/reset.css`) contain no Tailwind syntax. @deodorhunter
