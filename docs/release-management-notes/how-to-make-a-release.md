@@ -151,8 +151,8 @@ Framework
 
 The packages are released in dependency order, so each package is released after the packages it depends on.
 
-1.  `@plone/types`
-2.  Core packages: `@plone/client`, `@plone/components`, and `@plone/registry`
+1.  `@plone/types`, and the icons: `@plone/icons`
+2.  Core packages: `@plone/client`, `@plone/components`, `@plone/devtools`, `@plone/quanta`, and `@plone/registry`
 3.  Utilities packages: `@plone/helpers` and `@plone/react-router`
 4.  Add-on packages: `@plone/plate`, `@plone/blocks`, `@plone/layout`, `@plone/theming`, `@plone/agave`, `@plone/cmsui`, `@plone/publicui`, `@plone/contents`, and `@plone/controlpanels`
 5.  The framework: `@plone/aurora`
@@ -162,6 +162,7 @@ Release it after the other packages, so its catalog has their new versions.
 
 This order is defined in `RELEASE_GROUPS` in {file}`packages/scripts/preleaser.js`.
 If you add a new releasable package, add it to the right group in that list.
+The script refuses to run when `@plone/aurora` depends on a package of the repository that isn't in the list.
 
 
 ### Run the releases
