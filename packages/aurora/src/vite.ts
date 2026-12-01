@@ -146,6 +146,15 @@ export const SERVER_STUBS: Record<string, string> = {
   // (`@platejs/juice`), which brings cheerio, undici and `fs`. Pasting happens
   // in the browser only: on the server, the HTML stays as it is.
   juice: 'export default function juice(html) { return html; }',
+  // The Plate editor scrolls while dragging blocks with raf (`@platejs/dnd`),
+  // which reads the Node.js `global` when it loads. Dragging happens in the
+  // browser only: on the server, a timer will do.
+  raf: [
+    'const raf = (callback) => setTimeout(() => callback(Date.now()), 16);',
+    'raf.cancel = (handle) => clearTimeout(handle);',
+    'raf.polyfill = () => {};',
+    'export default raf;',
+  ].join('\n'),
 };
 
 const STUB_PREFIX = '\0plone-aurora-server-stub:';

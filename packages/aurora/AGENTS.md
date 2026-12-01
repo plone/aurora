@@ -34,8 +34,8 @@ This file applies only to `packages/aurora` and its subdirectories.
 - Keep server-only code out of `src/app/root.tsx` and the other client modules: React Router only strips `loader` and `middleware` from the app's route file, so the server parts live in `*.server.ts` modules that the app re-exports.
 - Don't use Tailwind classes in `src/app/`: Tailwind scans the app's folder and the add-ons that depend on `tailwindcss`, not this package, so the classes would be missing from the CSS. The error page uses inline styles.
 - The runtime runs inside the app: reach the app's files through Vite, with paths from the app's folder (as `locales.server.ts` does with `import.meta.glob('/public/locales/*/*.json')`), not paths relative to this package.
-- The server build must run where there's no file system and no Node.js streams, such as serverless functions: no `node:fs` reads at runtime, and web streams (`renderToReadableStream`) in the server entry.
-- A browser-only dependency that needs Node.js modules goes in `SERVER_STUBS` in `src/vite.ts`, which replaces it with a stub in the server build, such as `juice` for the Plate editor's Word paste.
+- The server build must run where there's no file system and no Node.js, such as serverless functions and Cloudflare Workers: no `node:fs` reads at runtime, web streams (`renderToReadableStream`) in the server entry, and nothing from Node.js but `process.env`. `pnpm check:edge` runs it in workerd, with a Plone backend.
+- A browser-only dependency that needs Node.js modules or globals goes in `SERVER_STUBS` in `src/vite.ts`, which replaces it with a stub in the server build, such as `juice` for the Plate editor's Word paste, or `raf` for its drag and drop.
 - `pnpmfile.cjs` runs inside pnpm, as a config dependency, before anything is installed: it can't import anything but Node.js modules and `dist/catalog.json`. A project's own `catalog` entries win over the ones it adds.
 - Keep `optimizeDeps.include` in `src/vite.ts` in sync with the packages: `pnpm check:vite-optimize-deps` audits it.
 
@@ -48,4 +48,6 @@ pnpm --filter @plone/aurora test --run
 pnpm --filter @plone/aurora-dev build
 # After make build-deps
 pnpm check:thin-app
+# After make build-deps, with the acceptance backend
+pnpm check:edge
 ```

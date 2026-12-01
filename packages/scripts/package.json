@@ -51,6 +51,7 @@
     "wait-on": "^8.0.0"
   },
   "devDependencies": {
+    "miniflare": "^4.20260730.0",
     "release-it": "catalog:",
     "typescript": "catalog:"
   }
