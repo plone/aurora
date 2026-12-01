@@ -30,6 +30,7 @@ This file applies only to `packages/plate` and its subdirectories.
 - Follow Plate.js plugin and component conventions when adding new editor features.
 - If a block needs both an edit and a view component, the edit component lives in `@plone/blocks`; the renderer preset wires it up here.
 - Write migration tests for any data format changes.
+- A shadcn component that opens a Radix portal passes `container={usePortalContainer()}` (`hooks/use-portal-container.ts`), so it renders where react-aria's portal provider says: inside the theme scope in the Aurora Public UI, in `document.body` elsewhere.
 
 ## Validation
 

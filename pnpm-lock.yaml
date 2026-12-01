@@ -1628,6 +1628,9 @@ importers:
       react:
         specifier: ^19.2.7
         version: 19.3.1
+      react-aria:
+        specifier: 'catalog:'
+        version: 3.53.1(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       react-aria-components:
         specifier: 'catalog:'
         version: 1.22.1(react-dom@19.3.1(react@19.3.1))(react@19.3.1)

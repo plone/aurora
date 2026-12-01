@@ -105,6 +105,30 @@ test("shadcn components follow each of Agave's skins", async ({ page }) => {
   expect(new Set(fills).size).toBe(SKINS.length);
 });
 
+test('a popover renders in the theme scope and follows the skin', async ({
+  page,
+}) => {
+  await page.goto(`/${PAGE_ID}`);
+  const block = page.locator('.content-area .shadcn-test');
+  await expect(block).toBeVisible();
+  await setSkin(page, 'nieve');
+  const content = page.locator('[data-slot="popover-content"]');
+  // Retried until the page is hydrated and the trigger has its handler
+  await expect(async () => {
+    await block.locator('[data-slot="popover-trigger"]').click();
+    await expect(content).toBeVisible({ timeout: 1_000 });
+  }).toPass();
+  // The Radix portal renders into the container of `@plone/layout`'s
+  // PortalScope, inside .app-slot, so it gets the skin's values
+  await expect(
+    page.locator('.app-slot [data-slot="popover-content"]'),
+  ).toBeVisible();
+  await expect(content).toHaveCSS(
+    'background-color',
+    await resolveColor(block, 'var(--popover)'),
+  );
+});
+
 // Known problems that wait for a decision on #441. Each test states what
 // should happen and fails today: `test.fail` keeps the run green, and
 // Playwright reports the test as soon as it passes, so whoever fixes the
@@ -115,26 +139,6 @@ test.describe('waiting for a decision', () => {
     await expect(page.locator('.content-area .shadcn-test')).toBeVisible();
     await setSkin(page, 'nieve');
   });
-
-  test.fail(
-    'a popover follows the skin, though it renders in a portal',
-    async ({ page }) => {
-      const block = page.locator('.content-area .shadcn-test');
-      const content = page.locator('[data-slot="popover-content"]');
-      // Retried until the page is hydrated and the trigger has its handler
-      await expect(async () => {
-        await block.locator('[data-slot="popover-trigger"]').click();
-        await expect(content).toBeVisible({ timeout: 1_000 });
-      }).toPass();
-      // The popover renders on <body>, outside .app-slot, so it gets the
-      // contract's defaults on :root instead of the skin's values
-      await expect(content).toHaveCSS(
-        'background-color',
-        await resolveColor(block, 'var(--popover)'),
-        { timeout: 1_000 },
-      );
-    },
-  );
 
   test.fail("the corners follow the skin's --radius", async ({ page }) => {
     // Nieve is square, but `rounded-md` reads Tailwind's own step
