@@ -103,7 +103,8 @@
       "pageHint": "Fai clic sulla cornice dell'accordion o sulla sua etichetta, sull'intestazione di un pannello o su un blocco per vederne qui le impostazioni.",
       "textPlaceholder": "Scrivi del testo, o / per altri blocchi",
       "panelPositionActions": "Posizione",
-      "lastPanel": "Una fisarmonica mantiene almeno un pannello."
+      "lastPanel": "Una fisarmonica mantiene almeno un pannello.",
+      "insertPanelBetween": "Inserisci un pannello tra i pannelli {{before}} e {{after}}"
     },
     "undo": "Annulla",
     "undone": "Annullato"

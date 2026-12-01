@@ -389,7 +389,7 @@ describe('accordion editor view', () => {
     expect(screen.queryByText('Untitled panel')).toBeNull();
   });
 
-  it('shows the panel controls only while the selection is in the accordion', () => {
+  it('shows the panel controls while the selection is in the accordion', () => {
     const value = [accordion(panel('a', 'A'), panel('b', 'B')), p('After')];
     const outside = renderEditor(value);
     expect(screen.queryByRole('button', { name: 'Expand all' })).toBeNull();
@@ -408,10 +408,12 @@ describe('accordion editor view', () => {
 
     expect(screen.getByRole('button', { name: 'Expand all' })).toBeVisible();
     expect(screen.getByRole('button', { name: 'Collapse all' })).toBeVisible();
-    // Panels are only added at the end.
+    // Between two panels, the insert point is for the pointer only.
     expect(
-      screen.getAllByRole('button', { name: /^(Add|Insert) a panel/ }),
-    ).toHaveLength(1);
+      screen.getByRole('button', {
+        name: 'Insert a panel between panels 1 and 2',
+      }),
+    ).toHaveAttribute('tabindex', '-1');
 
     fireEvent.click(
       screen.getByRole('button', { name: 'Add a panel at the end' }),
@@ -422,6 +424,75 @@ describe('accordion editor view', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Collapse all' }));
     expect(isPanelOpen(editor, 'a')).toBe(false);
     expect(isPanelOpen(editor, 'b')).toBe(false);
+  });
+
+  it('inserts a panel between two panels', () => {
+    const { editor } = renderEditor([
+      accordion(panel('a', 'A'), panel('b', 'B')),
+    ]);
+
+    fireEvent.click(
+      screen.getByRole('button', {
+        name: 'Insert a panel between panels 1 and 2',
+      }),
+    );
+    expect(
+      (editor.children[0] as any).children.map((item: any) =>
+        editor.api.string([
+          0,
+          (editor.children[0] as any).children.indexOf(item),
+          0,
+        ]),
+      ),
+    ).toEqual(['A', '', 'B']);
+  });
+
+  it('shows the panel controls while the accordion is chosen', async () => {
+    renderEditor([accordion(panel('a', 'A')), p('After')]);
+    expect(
+      screen.queryByRole('button', { name: 'Add a panel at the end' }),
+    ).toBeNull();
+
+    // A click on its label, without moving the caret into it.
+    fireEvent.click(screen.getByRole('button', { name: 'Accordion settings' }));
+
+    expect(
+      await screen.findByRole('button', { name: 'Add a panel at the end' }),
+    ).toBeVisible();
+    expect(screen.getByRole('button', { name: 'Expand all' })).toBeVisible();
+  });
+
+  it('shows one "+ Block" at a time, the one under the pointer first', () => {
+    const editor = createEditor([accordion(panel('a', 'A'), panel('b', 'B'))]);
+    editor.tf.select(editor.api.start([0, 0, 1, 0]));
+    const { container } = render(
+      <Plate editor={editor}>
+        <PlateContent />
+      </Plate>,
+    );
+    const addToA = screen.getByRole('button', { name: 'Add a block to “A”' });
+    const addToB = screen.getByRole('button', { name: 'Add a block to “B”' });
+    // The panel with the selection shows its own.
+    expect(addToA).toHaveClass('opacity-100');
+    expect(addToB).toHaveClass('opacity-0');
+
+    // The pointer over the other panel wins.
+    const panels = container.querySelectorAll('.block-accordion__panel');
+    fireEvent.mouseOver(panels[1]);
+    expect(addToA).toHaveClass('opacity-0');
+    expect(addToB).toHaveClass('opacity-40');
+
+    // And so does an insert point under the pointer.
+    fireEvent.mouseOver(
+      screen.getByRole('button', {
+        name: 'Insert a panel between panels 1 and 2',
+      }),
+    );
+    expect(addToA).toHaveClass('opacity-0');
+    expect(addToB).toHaveClass('opacity-0');
+
+    fireEvent.mouseLeave(panels[0].closest('[data-exclusive]')!);
+    expect(addToA).toHaveClass('opacity-100');
   });
 
   it('moves the caret out of the accordion on Tab from its edge controls', () => {
