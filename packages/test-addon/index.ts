@@ -1,6 +1,7 @@
 import type { ConfigType } from '@plone/registry';
 import type { BlockConfigBase } from '@plone/types';
 import ObjectListTestBlockInfo from './ObjectListTest';
+import ShadcnTestBlockInfo from './ShadcnTest';
 
 /**
  * Registers what the acceptance and visual regression tests need, and the
@@ -10,6 +11,8 @@ import ObjectListTestBlockInfo from './ObjectListTest';
 export default function install(config: ConfigType) {
   config.blocks.blocksConfig.objectListTest =
     ObjectListTestBlockInfo as unknown as BlockConfigBase;
+  config.blocks.blocksConfig.shadcnTest =
+    ShadcnTestBlockInfo as unknown as BlockConfigBase;
 
   // TEMPORARY: Agave's skin tuner opens over the toolbar and breaks the
   // tests. Remove with SkinTuner in @plone/agave. `getSlotComponent` throws

@@ -2126,6 +2126,9 @@ importers:
 
   packages/test-addon:
     dependencies:
+      '@plone/plate':
+        specifier: workspace:*
+        version: link:../plate
       '@plone/registry':
         specifier: workspace:*
         version: link:../registry
