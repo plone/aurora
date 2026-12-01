@@ -116,17 +116,13 @@ describe('the grid settings', () => {
       grid(column('a', 1, 'A'), column('b', 1, 'B')),
     ]);
     await act(async () => {
-      fireEvent.click(
-        side().getByRole('button', { name: 'Add a column at the end' }),
-      );
+      fireEvent.click(side().getByRole('button', { name: /^Increase/ }));
     });
     expect(editor.children[0].children).toHaveLength(3);
 
     for (const remaining of ['2 columns', '1 column']) {
       await act(async () => {
-        fireEvent.click(
-          side().getByRole('button', { name: 'Remove the last column' }),
-        );
+        fireEvent.click(side().getByRole('button', { name: /^Decrease/ }));
       });
       await waitFor(() =>
         expect(side().getByText(remaining)).toBeInTheDocument(),
@@ -142,23 +138,25 @@ describe('the grid settings', () => {
       'The content of column 2 moved to column 1',
       expect.anything(),
     );
-    expect(
-      side().getByRole('button', { name: 'Remove the last column' }),
-    ).toBeDisabled();
+    expect(side().getByRole('button', { name: /^Decrease/ })).toBeDisabled();
   });
 
-  it('sets the background, the headline, the gap and the stacking', async () => {
+  it('sets the headline, the gap and the stacking', async () => {
     const editor = await renderGrid([grid(column('a', 1, 'A'))]);
     await act(async () => {
-      fireEvent.click(side().getByRole('radio', { name: 'Grey' }));
       fireEvent.change(side().getByLabelText('Headline'), {
         target: { value: 'Plan your visit' },
       });
       fireEvent.click(side().getByRole('radio', { name: 'Large' }));
-      fireEvent.click(side().getByRole('radio', { name: 'Keep in a row' }));
+      fireEvent.click(
+        side().getByRole('switch', {
+          name: 'Stack the columns on narrow widths',
+        }),
+      );
     });
+    // The background isn't a setting.
+    expect(side().queryByText('Background')).toBeNull();
     expect(editor.children[0]).toMatchObject({
-      theme: 'grey',
       headline: 'Plan your visit',
       gap: 'l',
       stack: false,
@@ -195,6 +193,26 @@ describe('the column settings', () => {
       fireEvent.click(side().getByRole('button', { name: 'Add column after' }));
     });
     expect(editor.children[0].children).toHaveLength(3);
+  });
+
+  it('shows another column from the map of the columns', async () => {
+    const editor = await renderGrid([
+      grid(column('a', 2, 'A'), column('b', 1, 'B')),
+    ]);
+    await act(async () =>
+      setSettingsTarget(editor, { type: 'grid_column', id: 'b' }),
+    );
+    const map = await side().findByRole('radiogroup', { name: 'Columns' });
+    expect(within(map).getByRole('radio', { name: 'Column 2' })).toBeChecked();
+
+    await act(async () => {
+      fireEvent.click(within(map).getByRole('radio', { name: 'Column 1' }));
+    });
+    await waitFor(() =>
+      expect(
+        side().getByRole('heading', { name: 'Column 1 of 2' }),
+      ).toBeVisible(),
+    );
   });
 });
 

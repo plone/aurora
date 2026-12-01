@@ -41,12 +41,13 @@ test('a new grid opens its settings in the sidebar', async ({ page }) => {
   const sidebar = sidebarOf(page);
 
   await insertWithSlashMenu(page, editorHandle, 1, 'Grid');
-  await expect(sidebar.getByRole('heading', { name: 'Grid' })).toBeVisible();
+  await expect(
+    sidebar.getByRole('heading', { name: 'Grid', exact: true }),
+  ).toBeVisible();
   await expect(sidebar.getByText('2 columns')).toBeVisible();
 
-  await sidebar
-    .getByRole('button', { name: 'Add a column at the end' })
-    .click();
+  await sidebar.getByRole('button', { name: /^Increase/ }).click();
+  await expect(sidebar.getByText('3 columns')).toBeVisible();
   await sidebar.getByText('1:2:1').click();
   await expect
     .poll(async () =>
@@ -56,24 +57,22 @@ test('a new grid opens its settings in the sidebar', async ({ page }) => {
     )
     .toEqual([1, 2, 1]);
 
-  await sidebar.getByText('Grey', { exact: true }).click();
+  // The background isn't a setting.
+  await expect(sidebar.getByText('Background')).toHaveCount(0);
   await sidebar
     .getByRole('textbox', { name: 'Headline' })
     .fill('Plan your visit');
-  await sidebar.getByRole('radio', { name: 'Keep in a row' }).check({
-    force: true,
-  });
+  await sidebar.getByText('Stack the columns on narrow widths').click();
   await expect
     .poll(async () => {
       const grid = await gridOf(page, editorHandle);
-      return [grid?.theme, grid?.headline, grid?.stack];
+      return [grid?.headline, grid?.stack];
     })
-    .toEqual(['grey', 'Plan your visit', false]);
+    .toEqual(['Plan your visit', false]);
 
   await savePage(page);
   const stored = await getStoredValue(page, pageId);
   expect(stored.find((node: any) => node.type === 'grid')).toMatchObject({
-    theme: 'grey',
     headline: 'Plan your visit',
   });
   await openInView(page, pageId);
@@ -104,7 +103,9 @@ test('shows the column, and Esc goes up to the grid and the page', async ({
   ).toBeVisible();
 
   await page.keyboard.press('Escape');
-  await expect(sidebar.getByRole('heading', { name: 'Grid' })).toBeVisible();
+  await expect(
+    sidebar.getByRole('heading', { name: 'Grid', exact: true }),
+  ).toBeVisible();
   await page.keyboard.press('Escape');
   await expect(
     sidebar
@@ -128,7 +129,9 @@ test('a press on the gap between columns selects the grid', async ({
     (first.x + first.width + second.x) / 2,
     first.y + first.height - 4,
   );
-  await expect(sidebar.getByRole('heading', { name: 'Grid' })).toBeVisible();
+  await expect(
+    sidebar.getByRole('heading', { name: 'Grid', exact: true }),
+  ).toBeVisible();
 });
 
 test('shows an image in a column under the levels above it', async ({

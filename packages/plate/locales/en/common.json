@@ -143,21 +143,11 @@
       "gapLarge": "Large",
       "columnCount": "{{count}} columns",
       "columns": "Columns",
-      "removeLastColumn": "Remove the last column",
-      "addColumnAtEnd": "Add a column at the end",
       "layout": "Layout",
       "layoutName": "Widths {{ratio}}",
-      "background": "Background",
-      "themes": {
-        "default": "Default",
-        "grey": "Grey"
-      },
       "headline": "Headline",
       "optional": "Optional",
       "gap": "Gap",
-      "narrowWidths": "On narrow widths",
-      "stack": "Stack",
-      "keepRow": "Keep in a row",
       "stackHint": "Stacking follows the grid's own width, not the screen's.",
       "deleteGrid": "Delete grid",
       "columnWidth": "Width: {{size}} of {{parts}} parts, set by the grid layout.",
@@ -165,7 +155,18 @@
       "addBefore": "Add column before",
       "addAfter": "Add column after",
       "gridSettings": "Grid settings",
-      "oneColumn": "1 column"
+      "oneColumn": "1 column",
+      "columnNumber": "Number of columns",
+      "appearance": "Appearance",
+      "stackOnNarrow": "Stack the columns on narrow widths",
+      "gridActions": "Grid actions",
+      "columnN": "Column {{position}}",
+      "position": "Position",
+      "addColumn": "Add a column",
+      "before": "Before",
+      "after": "After",
+      "fullHint": "A grid has at most {{max}} columns.",
+      "column": "Column"
     }
   }
 }
