@@ -18,11 +18,14 @@
  *
  * THEME TOKENS (read by this theme only)
  *   --header-brand          the brand colour inside the header
- *   --header-primary(-foreground) the main action inside the header
  *   --xmas-gold(-foreground) the accent of badges, quotes and bands
  *   --xmas-pine              the evergreen band, the title's bar
  *   --title-bar-margin       the title's bar alignment
  *   and the frame's decoration, listed in publicui.css
+ *
+ * The header and footer are dark bands in Noel and Dourado, so the skins
+ * also set Agave's surface role tokens (--header-primary … --header-ring,
+ * --footer-primary … --footer-ring): the roles each band re-points at.
  */
 
 /* ── NOEL · the default skin ── */
@@ -60,6 +63,37 @@
   /* the roles: the main action takes the brand */
   --primary: var(--brand);
   --primary-foreground: var(--brand-foreground);
+  /* the roles on the header and footer bands, which are dark: Agave's
+     surface role tokens, resolved here on the slot from the bands' own
+     colours */
+  --header-secondary: color-mix(
+    in oklab,
+    var(--header-foreground) 15%,
+    var(--header-background)
+  );
+  --header-secondary-foreground: var(--header-foreground);
+  --header-accent: color-mix(
+    in oklab,
+    var(--header-foreground) 15%,
+    var(--header-background)
+  );
+  --header-accent-foreground: var(--header-foreground);
+  --header-ring: var(--header-brand);
+  --footer-primary: var(--footer-foreground);
+  --footer-primary-foreground: var(--footer-background);
+  --footer-secondary: color-mix(
+    in oklab,
+    var(--footer-foreground) 15%,
+    var(--footer-background)
+  );
+  --footer-secondary-foreground: var(--footer-foreground);
+  --footer-accent: color-mix(
+    in oklab,
+    var(--footer-foreground) 15%,
+    var(--footer-background)
+  );
+  --footer-accent-foreground: var(--footer-foreground);
+  --footer-ring: var(--xmas-gold);
   /* the theme's own colours */
   --xmas-gold: light-dark(#d9b25a, #c9a24c);
   --xmas-gold-foreground: #2a1a14;
@@ -123,6 +157,19 @@
   --border-mix: 18%;
   --primary: var(--foreground);
   --primary-foreground: var(--background);
+  /* the header and footer are light here: back to the page's roles */
+  --header-secondary: var(--secondary);
+  --header-secondary-foreground: var(--secondary-foreground);
+  --header-accent: var(--accent);
+  --header-accent-foreground: var(--accent-foreground);
+  --header-ring: var(--ring);
+  --footer-primary: var(--primary);
+  --footer-primary-foreground: var(--primary-foreground);
+  --footer-secondary: var(--secondary);
+  --footer-secondary-foreground: var(--secondary-foreground);
+  --footer-accent: var(--accent);
+  --footer-accent-foreground: var(--accent-foreground);
+  --footer-ring: var(--ring);
   --xmas-gold: #9cc3dd;
   --xmas-gold-foreground: #0f1f2e;
   --xmas-pine: #2f6f8f;
@@ -183,13 +230,10 @@
   --quote-background: #fff4dc;
 }
 
-/* ── The header's own brand and main action. The contract never
-   recomputes the roles per surface, so a theme whose header is a coloured
-   band sets them there itself. ── */
+/* ── The header's own brand. Agave re-points the roles at the header's
+   tokens (--header-primary…), but not the brand. ── */
 :where(#header) {
   --brand: var(--header-brand);
-  --primary: var(--header-primary);
-  --primary-foreground: var(--header-primary-foreground);
 }
 
 /* ── Titles in the brand colour: the page's and the cards'. Agave's

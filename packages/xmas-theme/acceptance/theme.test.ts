@@ -159,6 +159,33 @@ test('each skin sets its own values', async ({ page }) => {
   );
 });
 
+test('the dark bands have roles of their own', async ({ page }) => {
+  await page.goto(`/${PAGE_ID}`);
+  const header = page.locator('#header');
+  const footer = page.locator('#footer');
+  await header.waitFor();
+
+  // Noel: a gold ring on the cranberry header and the pine footer, through
+  // Agave's --header-ring and --footer-ring
+  expect(await resolveColor(header, 'var(--ring)')).toBe('rgb(243, 216, 142)');
+  expect(await resolveColor(footer, 'var(--ring)')).toBe(GOLD);
+
+  for (const skin of [null, 'neve', 'dourado']) {
+    await setSkin(page, skin);
+    for (const band of [header, footer]) {
+      const background = await band.evaluate(
+        (element) => getComputedStyle(element).backgroundColor,
+      );
+      for (const role of ['--ring', '--accent', '--primary']) {
+        expect(
+          await resolveColor(band, `var(${role})`),
+          `${role} on the ${await band.getAttribute('id')} in ${skin ?? 'noel'}`,
+        ).not.toBe(background);
+      }
+    }
+  }
+});
+
 test('the search page follows the skin', async ({ page }) => {
   // Agave restyles the search page through its hook classes, from tokens
   // only, so a skin of a theme on top of Agave reaches it with no rule
