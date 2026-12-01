@@ -193,7 +193,8 @@ They take the theme's values like the rest of the page.
 ## How Tailwind finds your classes
 
 The {file}`styles/publicui.css` file makes `@plone/registry` add your add-on to the Tailwind sources of the Public UI, even when it's empty.
-The registry adds them only when one of the Public UI's stylesheets imports `tailwindcss`, as yours does.
+The registry adds them only when one of the Public UI's stylesheets imports `tailwindcss`.
+That stylesheet is the theme's, such as Agave's, or yours when your add-on is the theme.
 If your add-on has components for the CMSUI, also create a {file}`styles/cmsui.css` file.
 
 The registry also adds the dependencies of your add-on that use Tailwind, such as `@plone/quanta`.

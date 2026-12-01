@@ -37,13 +37,19 @@ Your theme's styles live in two files:
 
 ## Register the theme after Agave
 
-List your theme after `@plone/agave` in your project's add-ons, as {doc}`register-an-add-on` shows.
+The official add-ons of `@plone/aurora` include `@plone/agave`, last in the list.
+Add your theme after them in your project's {file}`registry.config.ts`.
 
-```json
-{
-  "addons": ["@plone/agave", "<theme-name>"]
-}
+```ts
+// registry.config.ts
+import { addons as auroraAddons } from '@plone/aurora/registry.config';
+
+const addons = [...auroraAddons, '<theme-name>'];
+
+export { addons };
 ```
+
+{doc}`register-an-add-on` shows the other ways to register an add-on.
 
 The styles loader keeps this order.
 Agave's rules and your theme's rules have zero specificity.
