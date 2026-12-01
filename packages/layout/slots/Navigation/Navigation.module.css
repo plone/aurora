@@ -38,6 +38,6 @@
   }
 
   :where(.toggle[data-hovered='true'], .toggle[aria-expanded='true']) {
-    color: var(--accent-color);
+    color: var(--brand);
   }
 }

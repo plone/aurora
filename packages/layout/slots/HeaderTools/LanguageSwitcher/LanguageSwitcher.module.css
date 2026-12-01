@@ -32,7 +32,7 @@
     .language-switcher-trigger[data-hovered='true'],
     .language-switcher-trigger[aria-expanded='true']
   ) {
-    color: var(--accent-color);
+    color: var(--brand);
   }
 
   /* Sized here, not by the icon's size utility, which a public theme
@@ -81,8 +81,8 @@
     .language-switcher-item[data-hovered='true'],
     .language-switcher-item[data-focused='true']
   ) {
-    background: color-mix(in oklab, var(--accent-color) 10%, var(--background));
-    color: var(--accent-color);
+    background: var(--accent);
+    color: var(--accent-foreground);
   }
 
   :where(.language-switcher-item.selected) {

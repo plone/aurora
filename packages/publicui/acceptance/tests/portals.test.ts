@@ -1,4 +1,4 @@
-import type { Page } from '@playwright/test';
+import type { Locator, Page } from '@playwright/test';
 import { expect, test } from '../../../tooling/playwright/test';
 import { test as multilingual } from '../../../tooling/playwright/multilingual';
 import { login } from '../../../tooling/playwright/login';
@@ -57,6 +57,64 @@ multilingual.describe('Language switcher menu', () => {
         .click();
       await expect(menu).toBeVisible();
       await expect(menu).toHaveCSS('background-color', 'rgb(255, 0, 0)');
+    },
+  );
+
+  // A span with `color: var(--x)` resolves the token where it is read.
+  const resolve = (scope: Locator, token: string) =>
+    scope.evaluate((element, token) => {
+      const probe = document.createElement('span');
+      probe.style.color = `var(${token})`;
+      element.appendChild(probe);
+      const color = getComputedStyle(probe).color;
+      probe.remove();
+      return color;
+    }, token);
+
+  multilingual(
+    'the trigger takes --brand on hover and the hovered item the --accent fill',
+    async ({ page }) => {
+      await page.goto('/en', { waitUntil: 'networkidle' });
+      const trigger = page.locator('#header').getByRole('button', {
+        name: 'English',
+      });
+      await trigger.hover();
+      const brand = await resolve(page.locator('#header'), '--brand');
+      await expect(trigger).toHaveCSS('color', brand);
+
+      await trigger.click();
+      const item = page.getByRole('menuitem').nth(1);
+      await item.hover();
+      // The menu portals into .app-slot, outside #header: its --accent is
+      // the slot's.
+      const slot = page.locator('.app-slot');
+      const accent = await resolve(slot, '--accent');
+      const background = await item.evaluate(
+        (element) => getComputedStyle(element).backgroundColor,
+      );
+      expect(background).not.toBe('rgba(0, 0, 0, 0)');
+      expect(background).not.toBe('transparent');
+      expect(background).toBe(accent);
+      await expect(item).toHaveCSS(
+        'color',
+        await resolve(slot, '--accent-foreground'),
+      );
+    },
+  );
+
+  multilingual(
+    'the phone menu toggle takes --brand when hovered',
+    async ({ page }) => {
+      await page.setViewportSize({ width: 375, height: 800 });
+      await page.goto('/en', { waitUntil: 'networkidle' });
+      const toggle = page.getByRole('button', { name: 'Menu' });
+      await toggle.hover();
+      const brand = await resolve(page.locator('#header'), '--brand');
+      await expect(toggle).toHaveCSS('color', brand);
+      await page.mouse.move(0, 0);
+      await toggle.click();
+      await page.mouse.move(0, 0);
+      await expect(toggle).toHaveCSS('color', brand);
     },
   );
 

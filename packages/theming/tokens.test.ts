@@ -9,7 +9,6 @@ const tokensPath = join(root, 'packages/theming/styles/tokens.css');
 
 // Read without a fallback, defined by something other than tokens.css.
 const allowList: Record<string, string> = {
-  '--accent-color': 'from the @plone/components basic theme',
   '--quanta-cobalt':
     'Quanta palette, imported unlayered by layout/styles/publicui.css',
   '--color-quanta-peacock':
