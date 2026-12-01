@@ -106,7 +106,8 @@
       "editing": "Editor, blocchi e versioni",
       "imaging": "Dimensioni e qualità delle immagini",
       "usergroup": "Elenco membri e modalità molti utenti",
-      "security": "Registrazione, accesso e cartelle utente"
+      "security": "Registrazione, accesso e cartelle utente",
+      "undo": "Annullare le modifiche recenti al sito"
     },
     "controlpanelGroups": {
       "plone-general": "Generale",
@@ -183,6 +184,38 @@
       "done": "Aggiornamento completato. Il tuo sito è aggiornato.",
       "dryRunDone": "Prova completata. Nessuna modifica è stata salvata.",
       "error": "L'aggiornamento non è riuscito."
+    },
+    "undo": {
+      "title": "Annulla modifiche",
+      "description": "Annulla le modifiche salvate nelle transazioni del sito. Una transazione si annulla per intero, e l'operazione può non riuscire se una transazione successiva ha modificato lo stesso contenuto.",
+      "searchLabel": "Filtra le transazioni",
+      "searchPlaceholder": "Filtra per utente o percorso",
+      "date": "Data",
+      "transactions": "Transazioni",
+      "what": "Cosa",
+      "who": "Chi",
+      "when": "Quando",
+      "undoBadge": "Annullamento",
+      "noDescription": "Nessuna descrizione",
+      "empty": "Nessuna transazione trovata.",
+      "noMatches": "Nessuna transazione corrisponde ai filtri.",
+      "resultsCount_one": "{{count}} transazione trovata",
+      "resultsCount_other": "{{count}} transazioni trovate",
+      "selectedCount_one": "{{count}} transazione selezionata",
+      "selectedCount_other": "{{count}} transazioni selezionate",
+      "run": "Annulla modifiche",
+      "confirmTitle_one": "Annullare {{count}} transazione?",
+      "confirmTitle_other": "Annullare {{count}} transazioni?",
+      "confirmDescription": "Le modifiche salvate nelle transazioni selezionate vengono annullate. L'annullamento è salvato come nuova transazione, che a sua volta si può annullare.",
+      "confirmSystem": "Alcune sono state fatte da Zope stesso, come la creazione del sito: annullarle può rompere il sito.",
+      "cancel": "Indietro",
+      "done_one": "{{count}} transazione annullata.",
+      "done_other": "{{count}} transazioni annullate.",
+      "error": "Non è stato possibile annullare le transazioni.",
+      "pages": "Pagine delle transazioni",
+      "previousPage": "Pagina precedente",
+      "nextPage": "Pagina successiva",
+      "page": "Pagina"
     },
     "blocksEditor": {
       "blocksTab": "Blocchi",

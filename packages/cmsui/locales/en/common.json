@@ -106,7 +106,8 @@
       "editing": "Editor, locking and versioning",
       "imaging": "Image scales and quality",
       "usergroup": "Member listing and many-users mode",
-      "security": "Registration, login and user folders"
+      "security": "Registration, login and user folders",
+      "undo": "Revert recent changes to the site"
     },
     "controlpanelGroups": {
       "plone-general": "General",
@@ -193,6 +194,38 @@
       "done": "The upgrade finished. Your site is up to date.",
       "dryRunDone": "Dry run finished. No changes were saved.",
       "error": "The upgrade failed."
+    },
+    "undo": {
+      "title": "Undo",
+      "description": "Revert the changes saved in the site's transactions. A transaction is undone as a whole, and undoing it can fail when a later transaction changed the same content.",
+      "searchLabel": "Filter transactions",
+      "searchPlaceholder": "Filter by user or path",
+      "date": "Date",
+      "transactions": "Transactions",
+      "what": "What",
+      "who": "Who",
+      "when": "When",
+      "undoBadge": "Undo",
+      "noDescription": "No description",
+      "empty": "No transactions found.",
+      "noMatches": "No transactions match the filters.",
+      "resultsCount_one": "{{count}} transaction found",
+      "resultsCount_other": "{{count}} transactions found",
+      "selectedCount_one": "{{count}} transaction selected",
+      "selectedCount_other": "{{count}} transactions selected",
+      "run": "Undo",
+      "confirmTitle_one": "Undo {{count}} transaction?",
+      "confirmTitle_other": "Undo {{count}} transactions?",
+      "confirmDescription": "The changes saved in the selected transactions are reverted. The undo is saved as a new transaction, which can be undone in turn.",
+      "confirmSystem": "Some of them were made by Zope itself, such as the creation of the site. Undoing them can break the site.",
+      "cancel": "Cancel",
+      "done_one": "{{count}} transaction undone.",
+      "done_other": "{{count}} transactions undone.",
+      "error": "The transactions couldn't be undone.",
+      "pages": "Transaction pages",
+      "previousPage": "Previous page",
+      "nextPage": "Next page",
+      "page": "Page"
     },
     "blocksEditor": {
       "blocksTab": "Blocks",

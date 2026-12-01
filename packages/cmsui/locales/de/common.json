@@ -58,7 +58,8 @@
       "editing": "Editor, Sperren und Versionierung",
       "imaging": "Bildgrößen und Qualität",
       "usergroup": "Mitgliederliste und Modus für viele Benutzer",
-      "security": "Registrierung, Anmeldung und Benutzerordner"
+      "security": "Registrierung, Anmeldung und Benutzerordner",
+      "undo": "Letzte Änderungen an der Website rückgängig machen"
     },
     "controlpanelGroups": {
       "plone-general": "Allgemein",
@@ -145,6 +146,38 @@
       "done": "Das Upgrade ist abgeschlossen. Ihre Website ist auf dem neuesten Stand.",
       "dryRunDone": "Testlauf abgeschlossen. Es wurden keine Änderungen gespeichert.",
       "error": "Das Upgrade ist fehlgeschlagen."
+    },
+    "undo": {
+      "title": "Rückgängig machen",
+      "description": "Machen Sie Änderungen rückgängig, die in den Transaktionen der Website gespeichert sind. Eine Transaktion wird vollständig rückgängig gemacht. Das kann fehlschlagen, wenn eine spätere Transaktion denselben Inhalt geändert hat.",
+      "searchLabel": "Transaktionen filtern",
+      "searchPlaceholder": "Nach Benutzer oder Pfad filtern",
+      "date": "Datum",
+      "transactions": "Transaktionen",
+      "what": "Was",
+      "who": "Wer",
+      "when": "Wann",
+      "undoBadge": "Rückgängig",
+      "noDescription": "Keine Beschreibung",
+      "empty": "Keine Transaktionen gefunden.",
+      "noMatches": "Keine Transaktion passt zu den Filtern.",
+      "resultsCount_one": "{{count}} Transaktion gefunden",
+      "resultsCount_other": "{{count}} Transaktionen gefunden",
+      "selectedCount_one": "{{count}} Transaktion ausgewählt",
+      "selectedCount_other": "{{count}} Transaktionen ausgewählt",
+      "run": "Rückgängig machen",
+      "confirmTitle_one": "{{count}} Transaktion rückgängig machen?",
+      "confirmTitle_other": "{{count}} Transaktionen rückgängig machen?",
+      "confirmDescription": "Die in den ausgewählten Transaktionen gespeicherten Änderungen werden rückgängig gemacht. Das wird als neue Transaktion gespeichert, die sich ebenfalls rückgängig machen lässt.",
+      "confirmSystem": "Einige davon hat Zope selbst vorgenommen, etwa beim Anlegen der Website. Sie rückgängig zu machen, kann die Website beschädigen.",
+      "cancel": "Abbrechen",
+      "done_one": "{{count}} Transaktion rückgängig gemacht.",
+      "done_other": "{{count}} Transaktionen rückgängig gemacht.",
+      "error": "Die Transaktionen konnten nicht rückgängig gemacht werden.",
+      "pages": "Seiten der Transaktionen",
+      "previousPage": "Vorherige Seite",
+      "nextPage": "Nächste Seite",
+      "page": "Seite"
     },
     "blocksEditor": {
       "blocksTab": "Blöcke",

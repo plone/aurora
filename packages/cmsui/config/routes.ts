@@ -189,6 +189,11 @@ export default function install(config: ConfigType) {
           },
           {
             type: 'route',
+            path: 'undo',
+            file: '@plone/cmsui/routes/controlpanelUndo.tsx',
+          },
+          {
+            type: 'route',
             path: ':id',
             file: '@plone/cmsui/routes/controlpanel.tsx',
           },

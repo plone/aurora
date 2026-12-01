@@ -1,7 +1,8 @@
 {
   "cmsui": {
     "controlpanelDescriptions": {
-      "addons": "Instale, atualize e remova complementos"
+      "addons": "Instale, atualize e remova complementos",
+      "undo": "Desfaça as alterações recentes do site"
     },
     "addons": {
       "title": "Complementos",
@@ -44,6 +45,38 @@
       "done": "A atualização terminou. Seu site está atualizado.",
       "dryRunDone": "Simulação concluída. Nenhuma alteração foi salva.",
       "error": "A atualização falhou."
+    },
+    "undo": {
+      "title": "Desfazer",
+      "description": "Desfaça as alterações salvas nas transações do site. Uma transação é desfeita por inteiro, e isso pode falhar se uma transação posterior alterou o mesmo conteúdo.",
+      "searchLabel": "Filtrar transações",
+      "searchPlaceholder": "Filtrar por usuário ou caminho",
+      "date": "Data",
+      "transactions": "Transações",
+      "what": "O quê",
+      "who": "Quem",
+      "when": "Quando",
+      "undoBadge": "Desfazer",
+      "noDescription": "Sem descrição",
+      "empty": "Nenhuma transação encontrada.",
+      "noMatches": "Nenhuma transação corresponde aos filtros.",
+      "resultsCount_one": "{{count}} transação encontrada",
+      "resultsCount_other": "{{count}} transações encontradas",
+      "selectedCount_one": "{{count}} transação selecionada",
+      "selectedCount_other": "{{count}} transações selecionadas",
+      "run": "Desfazer",
+      "confirmTitle_one": "Desfazer {{count}} transação?",
+      "confirmTitle_other": "Desfazer {{count}} transações?",
+      "confirmDescription": "As alterações salvas nas transações selecionadas são revertidas. A operação é salva como uma nova transação, que também pode ser desfeita.",
+      "confirmSystem": "Algumas foram feitas pelo próprio Zope, como a criação do site: desfazê-las pode quebrar o site.",
+      "cancel": "Cancelar",
+      "done_one": "{{count}} transação desfeita.",
+      "done_other": "{{count}} transações desfeitas.",
+      "error": "Não foi possível desfazer as transações.",
+      "pages": "Páginas de transações",
+      "previousPage": "Página anterior",
+      "nextPage": "Próxima página",
+      "page": "Página"
     }
   }
 }

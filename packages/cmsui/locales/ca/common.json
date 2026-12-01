@@ -1,7 +1,8 @@
 {
   "cmsui": {
     "controlpanelDescriptions": {
-      "addons": "Instal·la, actualitza i elimina complements"
+      "addons": "Instal·la, actualitza i elimina complements",
+      "undo": "Desfà els canvis recents del lloc"
     },
     "addons": {
       "title": "Complements",
@@ -44,6 +45,38 @@
       "done": "L'actualització ha acabat. El teu lloc està actualitzat.",
       "dryRunDone": "Simulació acabada. No s'ha desat cap canvi.",
       "error": "L'actualització ha fallat."
+    },
+    "undo": {
+      "title": "Desfés",
+      "description": "Desfés els canvis desats a les transaccions del lloc. Una transacció es desfà sencera, i pot fallar si una transacció posterior ha canviat el mateix contingut.",
+      "searchLabel": "Filtra les transaccions",
+      "searchPlaceholder": "Filtra per usuari o camí",
+      "date": "Data",
+      "transactions": "Transaccions",
+      "what": "Què",
+      "who": "Qui",
+      "when": "Quan",
+      "undoBadge": "Desfer",
+      "noDescription": "Sense descripció",
+      "empty": "No s'ha trobat cap transacció.",
+      "noMatches": "Cap transacció no coincideix amb els filtres.",
+      "resultsCount_one": "{{count}} transacció trobada",
+      "resultsCount_other": "{{count}} transaccions trobades",
+      "selectedCount_one": "{{count}} transacció seleccionada",
+      "selectedCount_other": "{{count}} transaccions seleccionades",
+      "run": "Desfés",
+      "confirmTitle_one": "Vols desfer {{count}} transacció?",
+      "confirmTitle_other": "Vols desfer {{count}} transaccions?",
+      "confirmDescription": "Es reverteixen els canvis desats a les transaccions seleccionades. L'operació es desa com una nova transacció, que també es pot desfer.",
+      "confirmSystem": "Algunes les ha fet el mateix Zope, com la creació del lloc: desfer-les pot trencar el lloc.",
+      "cancel": "Cancel·la",
+      "done_one": "{{count}} transacció desfeta.",
+      "done_other": "{{count}} transaccions desfetes.",
+      "error": "No s'han pogut desfer les transaccions.",
+      "pages": "Pàgines de transaccions",
+      "previousPage": "Pàgina anterior",
+      "nextPage": "Pàgina següent",
+      "page": "Pàgina"
     }
   }
 }
