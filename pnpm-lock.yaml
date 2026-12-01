@@ -1770,6 +1770,9 @@ importers:
       '@plone/quanta':
         specifier: workspace:*
         version: link:../quanta
+      '@plone/react-router':
+        specifier: workspace:*
+        version: link:../react-router
       '@plone/registry':
         specifier: workspace:*
         version: link:../registry
