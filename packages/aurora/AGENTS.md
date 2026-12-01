@@ -35,6 +35,7 @@ This file applies only to `packages/aurora` and its subdirectories.
 - Don't use Tailwind classes in `src/app/`: Tailwind scans the app's folder and the add-ons that depend on `tailwindcss`, not this package, so the classes would be missing from the CSS. The error page uses inline styles.
 - The runtime runs inside the app: reach the app's files through Vite, with paths from the app's folder (as `locales.server.ts` does with `import.meta.glob('/public/locales/*/*.json')`), not paths relative to this package.
 - The server build must run where there's no file system and no Node.js streams, such as serverless functions: no `node:fs` reads at runtime, and web streams (`renderToReadableStream`) in the server entry.
+- A browser-only dependency that needs Node.js modules goes in `SERVER_STUBS` in `src/vite.ts`, which replaces it with a stub in the server build, such as `juice` for the Plate editor's Word paste.
 - `pnpmfile.cjs` runs inside pnpm, as a config dependency, before anything is installed: it can't import anything but Node.js modules and `dist/catalog.json`. A project's own `catalog` entries win over the ones it adds.
 - Keep `optimizeDeps.include` in `src/vite.ts` in sync with the packages: `pnpm check:vite-optimize-deps` audits it.
 

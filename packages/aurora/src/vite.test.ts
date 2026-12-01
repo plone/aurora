@@ -69,4 +69,47 @@ describe('PloneAuroraVitePlugin', () => {
       '@plone/aurora > isbot',
     ]);
   });
+
+  describe('the server stubs', () => {
+    const plugin = () => getPlugin('plone-aurora:server-stubs');
+    const call = <T>(hook: unknown, ...args: unknown[]) =>
+      (hook as (...a: unknown[]) => T)(...args);
+    type Hook = { filter: { id: RegExp }; handler: unknown };
+    const resolveId = (id: string) => {
+      const hook = plugin().resolveId as unknown as Hook;
+      return hook.filter.id.test(id) ? call(hook.handler, id) : undefined;
+    };
+    const load = (id: string) => {
+      const hook = plugin().load as unknown as Hook;
+      return hook.filter.id.test(id)
+        ? call<string>(hook.handler, id)
+        : undefined;
+    };
+
+    it('applies to the server build only', () => {
+      const applies = (consumer: 'client' | 'server') =>
+        call<boolean>(plugin().applyToEnvironment, { config: { consumer } });
+      expect(applies('server')).toBe(true);
+      expect(applies('client')).toBe(false);
+    });
+
+    it('replaces juice with a function that returns the HTML as it is', async () => {
+      const id = resolveId('juice') as string;
+      expect(id).toMatch(/^\0/);
+      const source = load(id) as string;
+      const { default: juice } = await import(
+        `data:text/javascript,${encodeURIComponent(source)}`
+      );
+      expect(juice('<p style="color: red">Hi</p>')).toBe(
+        '<p style="color: red">Hi</p>',
+      );
+    });
+
+    it('leaves the other packages alone', () => {
+      expect(resolveId('@platejs/juice')).toBeUndefined();
+      expect(resolveId('juice/client')).toBeUndefined();
+      expect(resolveId('react')).toBeUndefined();
+      expect(load('/app/root.tsx')).toBeUndefined();
+    });
+  });
 });
