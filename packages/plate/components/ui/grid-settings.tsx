@@ -2,14 +2,31 @@ import * as React from 'react';
 
 import type { Path } from 'platejs';
 
-import { MinusIcon, PlusIcon } from 'lucide-react';
+import {
+  ArrowleftIcon,
+  ArrowrightIcon,
+  BinIcon,
+  ColumnafterIcon,
+  ColumnbeforeIcon,
+  CopyIcon,
+} from '@plone/icons';
+import {
+  NumberField,
+  Switch,
+  TextField,
+  ToggleButton,
+  ToggleButtonGroup,
+} from '@plone/quanta';
 import { PathApi } from 'platejs';
 import { useEditorRef } from 'platejs/react';
 
 import { announce } from '../../lib/announce';
 import { showUndoToast } from '../../lib/undo-toast';
 import { cn } from '../../lib/utils';
-import type { NodeSettingsProps } from '../editor/plugins/block-settings';
+import {
+  setSettingsTarget,
+  type NodeSettingsProps,
+} from '../editor/plugins/block-settings';
 import {
   addColumnAt,
   deleteColumn,
@@ -28,97 +45,49 @@ import {
   getGridSizes,
   setGridColumnCount,
 } from '../editor/plugins/grid/transforms';
-import type {
-  GridGap,
-  TGridColumnElement,
-  TGridElement,
+import {
+  GRID_COLUMN_KEY,
+  type GridGap,
+  type TGridColumnElement,
+  type TGridElement,
 } from '../editor/plugins/grid/types';
 import { useTranslation } from '../editor/plugins/i18n';
 import { SettingsBreadcrumb } from './block-settings';
-import { Button } from './button';
-import { Input } from './input';
+import {
+  SettingsAction,
+  SettingsActions,
+  SettingsSection,
+} from './settings-controls';
 
 /*
- * The settings of a grid and of its columns. They render in the host's
- * settings container, such as a sidebar, or in a popover.
+ * The settings of a grid and of its columns, built with Quanta. They render
+ * in the host's settings container, such as a sidebar, or in a popover.
  */
 
-const fieldClass = 'flex flex-col gap-1.5';
-const labelClass = 'text-sm font-medium';
-const hintClass = 'text-xs text-muted-foreground';
-const groupClass = 'flex flex-col gap-3 border-t pt-4';
-const choiceClass = `
-  flex min-h-10 cursor-pointer items-center gap-2 rounded-md border bg-background
-  px-2 py-1.5 text-sm
-  has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-ring
-`;
-
-type Choice<T extends string> = {
-  value: T;
-  label: React.ReactNode;
-  /** The accessible name, when the visible label isn't text. */
-  name?: string;
-};
-
-/**
- * A group of choices as native radio buttons, so the arrow keys move and
- * select, and screen readers announce the group and the choice.
- */
-function ChoiceGroup<T extends string>({
-  legend,
-  name,
-  value,
-  choices,
-  onChange,
-}: {
-  legend: string;
-  name: string;
-  value: T | undefined;
-  choices: Choice<T>[];
-  onChange: (value: T) => void;
-}) {
-  return (
-    <fieldset className={groupClass}>
-      <legend className={cn(labelClass, 'float-left mb-3 w-full')}>
-        {legend}
-      </legend>
-      <div className="flex flex-wrap gap-2">
-        {choices.map((choice) => {
-          const checked = choice.value === value;
-          return (
-            <label
-              key={choice.value}
-              className={cn(
-                choiceClass,
-                checked && 'border-primary ring-1 ring-primary',
-              )}
-            >
-              <input
-                type="radio"
-                name={name}
-                value={choice.value}
-                checked={checked}
-                aria-label={choice.name}
-                className="sr-only"
-                onChange={() => onChange(choice.value)}
-              />
-              {choice.label}
-            </label>
-          );
-        })}
-      </div>
-    </fieldset>
-  );
-}
+const hintClass = 'text-xs text-quanta-pigeon';
 
 /** A layout drawn as bars in proportion to the column weights. */
-function LayoutBars({ layout }: { layout: number[] }) {
+function LayoutBars({
+  layout,
+  current,
+  className,
+}: {
+  layout: number[];
+  /** The index of a column to highlight. */
+  current?: number;
+  className?: string;
+}) {
   return (
-    <span aria-hidden="true" className="flex h-4 w-12 gap-0.5">
+    <span aria-hidden="true" className={cn('flex h-4 w-12 gap-0.5', className)}>
       {layout.map((size, index) => (
         <span
           key={index}
-          className="block rounded-sm bg-current opacity-60"
+          className={cn(
+            'block rounded-sm bg-current',
+            current === undefined || index === current
+              ? 'opacity-70'
+              : 'opacity-25',
+          )}
           style={{ flex: size }}
         />
       ))}
@@ -133,6 +102,10 @@ const withMerging = (editor: any, change: () => void) => {
   else change();
 };
 
+/** The key of the single selected item of a `ToggleButtonGroup`. */
+const singleKey = (keys: Set<React.Key>) =>
+  keys.size > 0 ? String([...keys][0]) : undefined;
+
 export function GridSettings({
   grid,
   path,
@@ -146,7 +119,6 @@ export function GridSettings({
   const count = grid.children.length;
   const layouts = getGridLayouts(options, count);
   const active = findMatchingLayout(getGridSizes(grid), layouts);
-  const headlineId = React.useId();
   const gridPath = () => findGridNodePath(editor as any, grid) ?? path;
 
   const columnsLabel = (value: number) =>
@@ -158,6 +130,7 @@ export function GridSettings({
         });
 
   const setCount = (next: number) => {
+    if (!Number.isFinite(next) || next === count) return;
     const at = gridPath();
     const removed = grid.children[count - 1];
     const hadContent =
@@ -213,170 +186,115 @@ export function GridSettings({
         <p className={hintClass}>{columnsLabel(count)}</p>
       </div>
 
-      <div className={groupClass}>
-        <span className={labelClass} id={`${headlineId}-columns`}>
-          {t('plate.grid.columns', { defaultValue: 'Columns' })}
-        </span>
-        <div
-          role="group"
-          aria-labelledby={`${headlineId}-columns`}
-          className="flex items-center gap-2"
-        >
-          <Button
-            type="button"
-            variant="outline"
-            size="icon"
-            className="size-8"
-            aria-label={t('plate.grid.removeLastColumn', {
-              defaultValue: 'Remove the last column',
-            })}
-            disabled={count <= 1}
-            onClick={() => setCount(count - 1)}
-          >
-            <MinusIcon />
-          </Button>
-          <output
-            aria-live="polite"
-            className="min-w-6 text-center font-mono text-sm"
-          >
-            {count}
-          </output>
-          <Button
-            type="button"
-            variant="outline"
-            size="icon"
-            className="size-8"
-            aria-label={t('plate.grid.addColumnAtEnd', {
-              defaultValue: 'Add a column at the end',
-            })}
-            disabled={count >= options.maxColumns}
-            onClick={() => setCount(count + 1)}
-          >
-            <PlusIcon />
-          </Button>
-        </div>
-      </div>
-
-      {layouts.length > 1 && (
-        <ChoiceGroup
-          legend={t('plate.grid.layout', { defaultValue: 'Layout' })}
-          name={`grid-${grid.id}-layout`}
-          value={active >= 0 ? String(active) : undefined}
-          choices={layouts.map((layout, index) => ({
-            value: String(index),
-            name: t('plate.grid.layoutName', {
-              defaultValue: 'Widths {{ratio}}',
-              ratio: layout.join(':'),
-            }),
-            label: (
-              <>
-                <LayoutBars layout={layout} />
-                <span aria-hidden="true">{layout.join(':')}</span>
-              </>
-            ),
-          }))}
-          onChange={(value) =>
-            applyGridLayout(editor as any, gridPath(), layouts[Number(value)])
-          }
+      <SettingsSection
+        title={t('plate.grid.columns', { defaultValue: 'Columns' })}
+      >
+        <NumberField
+          label={t('plate.grid.columnNumber', {
+            defaultValue: 'Number of columns',
+          })}
+          minValue={1}
+          maxValue={options.maxColumns}
+          step={1}
+          value={count}
+          onChange={setCount}
         />
-      )}
-
-      {options.themes.length > 1 && (
-        <ChoiceGroup
-          legend={t('plate.grid.background', { defaultValue: 'Background' })}
-          name={`grid-${grid.id}-background`}
-          value={grid.theme}
-          choices={options.themes.map((theme) => ({
-            value: theme.name,
-            label: (
-              <>
-                <span
-                  aria-hidden="true"
-                  className="block size-6 rounded-full border"
-                  style={{
-                    background:
-                      (theme.style as Record<string, string>)?.[
-                        '--theme-color'
-                      ] ?? 'transparent',
-                  }}
-                />
-                {t(`plate.grid.themes.${theme.name}`, {
-                  defaultValue: theme.label,
+        {layouts.length > 1 && (
+          <ToggleButtonGroup
+            aria-label={t('plate.grid.layout', { defaultValue: 'Layout' })}
+            selectionMode="single"
+            disallowEmptySelection
+            selectedKeys={active >= 0 ? [String(active)] : []}
+            onSelectionChange={(keys) => {
+              const key = singleKey(keys as Set<React.Key>);
+              if (key !== undefined) {
+                applyGridLayout(editor as any, gridPath(), layouts[+key]);
+              }
+            }}
+            className="flex-wrap"
+          >
+            {layouts.map((layout, index) => (
+              <ToggleButton
+                key={index}
+                id={String(index)}
+                aria-label={t('plate.grid.layoutName', {
+                  defaultValue: 'Widths {{ratio}}',
+                  ratio: layout.join(':'),
                 })}
-              </>
-            ),
-          }))}
-          onChange={(value) => set({ theme: value })}
-        />
-      )}
+              >
+                <LayoutBars layout={layout} className="w-10" />
+                <span aria-hidden="true" className="font-mono text-xs">
+                  {layout.join(':')}
+                </span>
+              </ToggleButton>
+            ))}
+          </ToggleButtonGroup>
+        )}
+      </SettingsSection>
 
-      <div className={cn(groupClass, fieldClass)}>
-        <label htmlFor={headlineId} className={labelClass}>
-          {t('plate.grid.headline', { defaultValue: 'Headline' })}
-        </label>
-        <Input
-          id={headlineId}
+      <SettingsSection
+        title={t('plate.grid.appearance', { defaultValue: 'Appearance' })}
+      >
+        <TextField
+          label={t('plate.grid.headline', { defaultValue: 'Headline' })}
           value={grid.headline ?? ''}
           placeholder={t('plate.grid.optional', { defaultValue: 'Optional' })}
-          onChange={(event) => {
-            const headline = event.target.value;
+          onChange={(headline) =>
             withMerging(editor, () =>
               headline
                 ? set({ headline })
                 : editor.tf.unsetNodes('headline', { at: gridPath() }),
-            );
-          }}
+            )
+          }
         />
-      </div>
-
-      <ChoiceGroup
-        legend={t('plate.grid.gap', { defaultValue: 'Gap' })}
-        name={`grid-${grid.id}-gap`}
-        value={grid.gap}
-        choices={GRID_GAPS.map((gap) => ({
-          value: gap,
-          name: gapNames[gap],
-          label: <span aria-hidden="true">{gap.toUpperCase()}</span>,
-        }))}
-        onChange={(value) => set({ gap: value })}
-      />
-
-      <ChoiceGroup
-        legend={t('plate.grid.narrowWidths', {
-          defaultValue: 'On narrow widths',
-        })}
-        name={`grid-${grid.id}-stack`}
-        value={grid.stack === false ? 'row' : 'stack'}
-        choices={[
-          {
-            value: 'stack',
-            label: t('plate.grid.stack', { defaultValue: 'Stack' }),
-          },
-          {
-            value: 'row',
-            label: t('plate.grid.keepRow', { defaultValue: 'Keep in a row' }),
-          },
-        ]}
-        onChange={(value) => set({ stack: value === 'stack' })}
-      />
-      <p className={cn(hintClass, '-mt-2')}>
-        {t('plate.grid.stackHint', {
-          defaultValue:
-            "Stacking follows the grid's own width, not the screen's.",
-        })}
-      </p>
-
-      <div className={groupClass}>
-        <Button
-          type="button"
-          variant="outline"
-          size="sm"
-          className="self-start text-destructive"
-          onClick={deleteGrid}
+        <div className="flex flex-col gap-1">
+          <span
+            id={`grid-${grid.id}-gap`}
+            className="text-xs font-medium text-quanta-pigeon"
+          >
+            {t('plate.grid.gap', { defaultValue: 'Gap' })}
+          </span>
+          <ToggleButtonGroup
+            aria-labelledby={`grid-${grid.id}-gap`}
+            selectionMode="single"
+            disallowEmptySelection
+            selectedKeys={grid.gap ? [grid.gap] : []}
+            onSelectionChange={(keys) => {
+              const gap = singleKey(keys as Set<React.Key>);
+              if (gap) set({ gap });
+            }}
+            className="self-start"
+          >
+            {GRID_GAPS.map((gap) => (
+              <ToggleButton key={gap} id={gap} aria-label={gapNames[gap]}>
+                <span aria-hidden="true">{gap.toUpperCase()}</span>
+              </ToggleButton>
+            ))}
+          </ToggleButtonGroup>
+        </div>
+        <Switch
+          isSelected={grid.stack !== false}
+          description={t('plate.grid.stackHint', {
+            defaultValue:
+              "Stacking follows the grid's own width, not the screen's.",
+          })}
+          onChange={(stack) => set({ stack })}
         >
-          {t('plate.grid.deleteGrid', { defaultValue: 'Delete grid' })}
-        </Button>
-      </div>
+          {t('plate.grid.stackOnNarrow', {
+            defaultValue: 'Stack the columns on narrow widths',
+          })}
+        </Switch>
+      </SettingsSection>
+
+      <SettingsSection
+        title={t('plate.grid.gridActions', { defaultValue: 'Grid actions' })}
+      >
+        <div>
+          <SettingsAction icon={<BinIcon />} destructive onPress={deleteGrid}>
+            {t('plate.grid.deleteGrid', { defaultValue: 'Delete grid' })}
+          </SettingsAction>
+        </div>
+      </SettingsSection>
     </div>
   );
 }
@@ -396,48 +314,17 @@ export function GridColumnSettings({
 
   const index = path.at(-1) ?? 0;
   const total = gridNode.children.length;
-  const parts = getGridSizes(gridNode).reduce((sum, size) => sum + size, 0);
-  const full = total >= getGridOptions(editor).maxColumns;
+  const sizes = getGridSizes(gridNode);
+  const parts = sizes.reduce((sum, size) => sum + size, 0);
+  const { maxColumns } = getGridOptions(editor);
+  const full = total >= maxColumns;
   const columnPath = () => findGridNodePath(editor as any, column) ?? path;
   const gridPath = () => PathApi.parent(columnPath());
-
-  const actions = [
-    {
-      label: t('plate.grid.moveLeft', { defaultValue: 'Move left' }),
-      disabled: index === 0,
-      run: () => moveColumnBy(editor as any, columnPath(), -1),
-    },
-    {
-      label: t('plate.grid.moveRight', { defaultValue: 'Move right' }),
-      disabled: index >= total - 1,
-      run: () => moveColumnBy(editor as any, columnPath(), 1),
-    },
-    {
-      label: t('plate.grid.addBefore', { defaultValue: 'Add column before' }),
-      disabled: full,
-      run: () =>
-        addColumnAt(editor as any, gridPath(), columnPath().at(-1) ?? 0),
-    },
-    {
-      label: t('plate.grid.addAfter', { defaultValue: 'Add column after' }),
-      disabled: full,
-      run: () =>
-        addColumnAt(editor as any, gridPath(), (columnPath().at(-1) ?? 0) + 1),
-    },
-    {
-      label: t('plate.grid.duplicateColumn', {
-        defaultValue: 'Duplicate column',
-      }),
-      disabled: full,
-      run: () => duplicateColumn(editor as any, columnPath()),
-    },
-    {
-      label: t('plate.grid.deleteColumn', { defaultValue: 'Delete column' }),
-      disabled: total <= 1,
-      danger: true,
-      run: () => deleteColumn(editor as any, columnPath()),
-    },
-  ];
+  const columnLabel = (position: number) =>
+    t('plate.grid.columnN', {
+      defaultValue: 'Column {{position}}',
+      position,
+    });
 
   return (
     <div className="flex flex-col gap-4" data-grid-column-settings="">
@@ -459,26 +346,145 @@ export function GridColumnSettings({
           })}
         </p>
       </div>
-      <div className={groupClass}>
-        <span className={labelClass}>
-          {t('plate.grid.columnActions', { defaultValue: 'Column actions' })}
-        </span>
-        <div className="flex flex-wrap gap-1.5">
-          {actions.map((action) => (
-            <Button
-              key={action.label}
-              type="button"
-              variant="outline"
-              size="sm"
-              className={cn(action.danger && 'text-destructive')}
-              disabled={action.disabled}
-              onClick={action.run}
-            >
-              {action.label}
-            </Button>
-          ))}
-        </div>
-      </div>
+
+      {/* A map of the grid: the columns in proportion, this one
+          highlighted. Choosing another one shows its settings. */}
+      <ToggleButtonGroup
+        aria-label={t('plate.grid.columns', { defaultValue: 'Columns' })}
+        selectionMode="single"
+        disallowEmptySelection
+        selectedKeys={[String(index)]}
+        onSelectionChange={(keys) => {
+          const key = singleKey(keys as Set<React.Key>);
+          const target =
+            key === undefined ? undefined : gridNode.children[+key];
+          if (target && target.id !== column.id) {
+            setSettingsTarget(editor as any, {
+              type: GRID_COLUMN_KEY,
+              id: String(target.id),
+            });
+          }
+        }}
+        className="w-full"
+        data-grid-column-map=""
+      >
+        {sizes.map((size, position) => (
+          <ToggleButton
+            key={position}
+            id={String(position)}
+            aria-label={columnLabel(position + 1)}
+            className="min-w-0 px-1"
+            style={{ flex: size }}
+          >
+            <span aria-hidden="true" className="font-mono text-xs">
+              {position + 1}
+            </span>
+          </ToggleButton>
+        ))}
+      </ToggleButtonGroup>
+
+      <SettingsSection
+        title={t('plate.grid.position', { defaultValue: 'Position' })}
+      >
+        <SettingsActions
+          label={t('plate.grid.position', { defaultValue: 'Position' })}
+        >
+          <SettingsAction
+            icon={<ArrowleftIcon />}
+            isDisabled={index === 0}
+            onPress={() => moveColumnBy(editor as any, columnPath(), -1)}
+          >
+            {t('plate.grid.moveLeft', { defaultValue: 'Move left' })}
+          </SettingsAction>
+          <SettingsAction
+            icon={<ArrowrightIcon />}
+            isDisabled={index >= total - 1}
+            onPress={() => moveColumnBy(editor as any, columnPath(), 1)}
+          >
+            {t('plate.grid.moveRight', { defaultValue: 'Move right' })}
+          </SettingsAction>
+        </SettingsActions>
+      </SettingsSection>
+
+      <SettingsSection
+        title={t('plate.grid.addColumn', { defaultValue: 'Add a column' })}
+      >
+        <SettingsActions
+          label={t('plate.grid.addColumn', { defaultValue: 'Add a column' })}
+        >
+          <SettingsAction
+            icon={<ColumnbeforeIcon />}
+            isDisabled={full}
+            aria-label={t('plate.grid.addBefore', {
+              defaultValue: 'Add column before',
+            })}
+            onPress={() =>
+              addColumnAt(editor as any, gridPath(), columnPath().at(-1) ?? 0)
+            }
+          >
+            {t('plate.grid.before', { defaultValue: 'Before' })}
+          </SettingsAction>
+          <SettingsAction
+            icon={<ColumnafterIcon />}
+            isDisabled={full}
+            aria-label={t('plate.grid.addAfter', {
+              defaultValue: 'Add column after',
+            })}
+            onPress={() =>
+              addColumnAt(
+                editor as any,
+                gridPath(),
+                (columnPath().at(-1) ?? 0) + 1,
+              )
+            }
+          >
+            {t('plate.grid.after', { defaultValue: 'After' })}
+          </SettingsAction>
+        </SettingsActions>
+        {full && (
+          <p className={hintClass}>
+            {t('plate.grid.fullHint', {
+              defaultValue: 'A grid has at most {{max}} columns.',
+              max: maxColumns,
+            })}
+          </p>
+        )}
+      </SettingsSection>
+
+      <SettingsSection
+        title={t('plate.grid.column', { defaultValue: 'Column' })}
+      >
+        <SettingsActions
+          label={t('plate.grid.columnActions', {
+            defaultValue: 'Column actions',
+          })}
+        >
+          <SettingsAction
+            icon={<CopyIcon />}
+            isDisabled={full}
+            onPress={() => duplicateColumn(editor as any, columnPath())}
+          >
+            {t('plate.grid.duplicateColumn', {
+              defaultValue: 'Duplicate column',
+            })}
+          </SettingsAction>
+          <SettingsAction
+            icon={<BinIcon />}
+            destructive
+            isDisabled={total <= 1}
+            onPress={() => deleteColumn(editor as any, columnPath())}
+          >
+            {t('plate.grid.deleteColumn', { defaultValue: 'Delete column' })}
+          </SettingsAction>
+        </SettingsActions>
+        {total <= 1 && (
+          <p className={hintClass}>
+            {t('plate.grid.deleteOnly', {
+              defaultValue: 'A grid needs at least one column',
+            })}
+          </p>
+        )}
+      </SettingsSection>
     </div>
   );
 }
