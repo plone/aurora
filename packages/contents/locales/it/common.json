@@ -2,8 +2,8 @@
   "contents": {
     "loading": "Caricamento...",
     "results": {
-      "number_one": "{{count}} elemento",
-      "number_other": "{{count}} elementi",
+      "number_one": "{{count}} elemento trovato",
+      "number_other": "{{count}} elementi trovati",
       "contents_of": "Contenuti di {title}",
       "no_results": "Nessun elemento trovato"
     },

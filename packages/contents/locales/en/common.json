@@ -2,8 +2,8 @@
   "contents": {
     "loading": "Loading...",
     "results": {
-      "number_one": "{{count}} item",
-      "number_other": "{{count}} items",
+      "number_one": "{{count}} item found",
+      "number_other": "{{count}} items found",
       "contents_of": "Contents of {{title}}",
       "no_results": "No items found"
     },
