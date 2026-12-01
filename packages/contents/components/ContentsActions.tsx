@@ -50,9 +50,9 @@ export function ContentsActions({
 
   const hasSelection = selected.size > 0;
   // Items without a workflow, like files and images, have no review state:
-  // their state cannot change.
-  const canChangeState =
-    hasSelection && [...selected].every((item) => !!item.review_state);
+  // their state cannot change. The action needs at least one item with a
+  // workflow, and skips the others.
+  const canChangeState = [...selected].some((item) => !!item.review_state);
 
   const action = (
     id: string,

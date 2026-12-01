@@ -139,6 +139,8 @@
       "transition": "Transizione",
       "select_transition": "Seleziona nuovo stato…",
       "no_common_transitions": "Gli elementi selezionati non hanno transizioni in comune.",
+      "skipped_no_workflow_one": "{{count}} elemento selezionato non ha un workflow: il suo stato non cambierà.",
+      "skipped_no_workflow_other": "{{count}} elementi selezionati non hanno un workflow: il loro stato non cambierà.",
       "comment": "Commento",
       "include_children": "Applica agli elementi contenuti"
     }

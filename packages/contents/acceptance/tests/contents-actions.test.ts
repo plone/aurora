@@ -228,7 +228,7 @@ test.describe('Contents view actions', () => {
     ).toBeVisible();
   });
 
-  test('disables Change state for items without a workflow', async ({
+  test('changes the state only of the items with a workflow', async ({
     page,
   }) => {
     const folderId = await setupFolder(page, ['With workflow']);
@@ -244,11 +244,22 @@ test.describe('Contents view actions', () => {
       .getByRole('toolbar', { name: 'Contents actions' })
       .getByRole('button', { name: 'Change state', exact: true });
 
-    await selectRow(page, 'With workflow');
-    await expect(changeState).toBeEnabled();
-
+    // Only items without a workflow: their state cannot change.
     await selectRow(page, 'Without workflow');
     await expect(changeState).toBeDisabled();
+
+    // A mixed selection changes the state of the items with a workflow, and
+    // says which are skipped.
+    await selectRow(page, 'With workflow');
+    await expect(changeState).toBeEnabled();
+    await changeState.click();
+    await expect(
+      page
+        .getByRole('dialog')
+        .getByText(
+          '1 selected item has no workflow: its state will not change.',
+        ),
+    ).toBeVisible();
   });
 
   test('keeps the selection when a modal closes without saving', async ({

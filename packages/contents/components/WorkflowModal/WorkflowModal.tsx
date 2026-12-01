@@ -28,7 +28,13 @@ export default function WorkflowModal() {
   const { showWorkflow, setShowWorkflow, selected, setSelected, showToast } =
     useContentsContext();
 
-  const items = useMemo(() => [...selected], [selected]);
+  // Items without a workflow, like files and images, have no review state:
+  // the state changes only for the others.
+  const items = useMemo(
+    () => [...selected].filter((item) => !!item.review_state),
+    [selected],
+  );
+  const skipped = selected.size - items.length;
   const [transition, setTransition] = useState('');
   const [comment, setComment] = useState('');
   const [includeChildren, setIncludeChildren] = useState(false);
@@ -129,6 +135,13 @@ export default function WorkflowModal() {
         {stateSummary && (
           <p className="text-quanta-graphite text-sm">
             {t('contents.modal_workflow.current_state')}: {stateSummary}
+          </p>
+        )}
+        {skipped > 0 && (
+          <p className="text-quanta-graphite text-sm">
+            {t('contents.modal_workflow.skipped_no_workflow', {
+              count: skipped,
+            })}
           </p>
         )}
 

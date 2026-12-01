@@ -139,6 +139,8 @@
       "transition": "Transition",
       "select_transition": "Select new state…",
       "no_common_transitions": "The selected items share no common transition.",
+      "skipped_no_workflow_one": "{{count}} selected item has no workflow: its state will not change.",
+      "skipped_no_workflow_other": "{{count}} selected items have no workflow: their state will not change.",
       "comment": "Comment",
       "include_children": "Apply to contained items"
     }
