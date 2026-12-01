@@ -34,6 +34,7 @@
         "styles/publicui.css",
         "styles/header.css",
         "styles/content-area.css",
+        "styles/content.css",
         "styles/footer.css",
         "slots/**/*.module.css",
         "views/**/*.module.css",

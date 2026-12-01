@@ -22,6 +22,7 @@ describe('the selector-max-specificity gate', () => {
     'styles/header.css',
     'styles/footer.css',
     'styles/content-area.css',
+    'styles/content.css',
     'styles/publicui.css',
     'slots/Header/Header.module.css',
     'views/EventView.module.css',

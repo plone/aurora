@@ -205,13 +205,11 @@
       }
     }
   }
-  /* Log in and log out: pills. Logging in is the primary action (the first
-     anonymous tool); logging out, a direct link of the tools, the secondary. */
+  /* Log in: a pill, the primary action (the first anonymous tool). */
   :where(#header .anonymoustools) {
     gap: var(--space-xs);
   }
-  :where(#header .anonymoustools > a.react-aria-Link:first-child),
-  :where(#header .header-tools > a.react-aria-Link) {
+  :where(#header .anonymoustools > a.react-aria-Link:first-child) {
     display: inline-flex;
     height: var(--control-height);
     box-sizing: border-box;
@@ -229,16 +227,6 @@
       background 0.15s var(--ease),
       color 0.15s var(--ease);
     white-space: nowrap;
-  }
-  :where(#header .header-tools > a.react-aria-Link) {
-    border-color: var(--border);
-    background: var(--muted);
-    color: var(--foreground);
-
-    &:where([data-hovered]) {
-      background: var(--background);
-      color: var(--foreground);
-    }
   }
   /* Breadcrumbs, hidden when they only lead home */
   :where(#header .breadcrumbs) {
