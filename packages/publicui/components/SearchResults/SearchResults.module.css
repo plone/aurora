@@ -273,7 +273,12 @@
     }
   }
 
-  @media (max-width: 600px) {
+  /* Stack the form and the results bar when the content area is narrow. The
+     area has no inline padding of its own (the gutters sit on the blocks
+     inside it), so for an anonymous visitor its width is the viewport's:
+     600px keeps the old breakpoint. With the toolbar shown it is narrower,
+     and the layout stacks when the room is, not when the window is. */
+  @container content (max-width: 600px) {
     :where(.searchForm) {
       flex-direction: column;
     }
