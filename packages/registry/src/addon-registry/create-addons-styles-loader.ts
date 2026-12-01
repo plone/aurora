@@ -1,4 +1,5 @@
 import fs from 'fs';
+import { createRequire } from 'module';
 import path from 'path';
 import type { AddonRegistry } from './addon-registry';
 
@@ -18,7 +19,86 @@ function hasTailwind(addon: string, registry: AddonRegistry) {
     const packageJson = JSON.parse(
       fs.readFileSync(addonInfo.packageJson, 'utf-8'),
     );
-    return packageJson.dependencies && packageJson.dependencies['tailwindcss'];
+    return Boolean(
+      packageJson.dependencies?.['tailwindcss'] ||
+      packageJson.peerDependencies?.['tailwindcss'],
+    );
+  }
+  return false;
+}
+
+const IMPORT_RE =
+  /@import\s+(?:url\(\s*(?:"([^"]*)"|'([^']*)'|([^)\s]*))\s*\)|"([^"]*)"|'([^']*)')/g;
+
+function isTailwindSpecifier(specifier: string) {
+  return specifier === 'tailwindcss' || specifier.startsWith('tailwindcss/');
+}
+
+// Resolves a bare specifier from a file's directory, like a bundler would:
+// first as a Node module, then by looking in the `node_modules` folders up
+// the tree (CSS-only packages often have no `require` export condition).
+function resolveBare(specifier: string, fromFile: string) {
+  try {
+    return createRequire(fromFile).resolve(specifier);
+  } catch {
+    // fall through
+  }
+  let dir = path.dirname(fromFile);
+  for (;;) {
+    const candidate = path.join(dir, 'node_modules', specifier);
+    if (fs.existsSync(candidate) && fs.statSync(candidate).isFile()) {
+      return candidate;
+    }
+    const parent = path.dirname(dir);
+    if (parent === dir) return undefined;
+    dir = parent;
+  }
+}
+
+function resolveImport(specifier: string, fromFile: string) {
+  if (/^(https?:)?\/\/|^data:/.test(specifier)) return undefined;
+  const relative = path.resolve(path.dirname(fromFile), specifier);
+  if (/^\.{1,2}\//.test(specifier) || path.isAbsolute(specifier)) {
+    return path.isAbsolute(specifier) ? specifier : relative;
+  }
+  return (
+    resolveBare(specifier, fromFile) ??
+    (fs.existsSync(relative) ? relative : undefined)
+  );
+}
+
+/**
+ * Whether any of the stylesheets, or a file they `@import` (recursively),
+ * imports `tailwindcss`. Unresolvable imports are ignored.
+ */
+function chainImportsTailwind(files: string[]) {
+  const visited = new Set<string>();
+  const queue = [...files];
+  while (queue.length) {
+    const file = queue.pop()!;
+    if (visited.has(file)) continue;
+    visited.add(file);
+    let css: string;
+    try {
+      css = fs.readFileSync(file, 'utf-8');
+    } catch {
+      continue;
+    }
+    css = css.replace(/\/\*[\s\S]*?\*\//g, '');
+    for (const match of css.matchAll(IMPORT_RE)) {
+      const specifier = (
+        match[1] ??
+        match[2] ??
+        match[3] ??
+        match[4] ??
+        match[5] ??
+        ''
+      ).trim();
+      if (!specifier) continue;
+      if (isTailwindSpecifier(specifier)) return true;
+      const resolved = resolveImport(specifier, file);
+      if (resolved) queue.push(resolved);
+    }
   }
   return false;
 }
@@ -48,13 +128,26 @@ function buildLoaderCode(registry: AddonRegistry, styleSheetPath: string) {
   addonsStylesInfo.forEach((addon) => {
     imports += `@import '${addon}/${styleSheetPath}';\n`;
 
-    // Creates an entry `@source 'addonPath';` for each addon if the
-    // add-on has tailwindcss as a dependency
+    // Creates an entry `@source 'addonPath';` for each addon that has
+    // tailwindcss as a dependency or peer dependency
     const addonInfo = getAddonInfo(addon, registry);
     if (hasTailwind(addon, registry)) {
       sources += `@source '${addonInfo!.basePath}';\n`;
     }
   });
+
+  // `@source` only means something to Tailwind. Without it in the chain of
+  // this UI's stylesheets the file isn't compiled and passes through to the
+  // production CSS, which would ship build-machine paths. So emit the
+  // sources only when the chain reaches Tailwind.
+  const stylesheets = addonsStylesInfo.flatMap((addon) => {
+    const addonInfo = getAddonInfo(addon, registry);
+    const root = addonInfo?.modulePath ?? addonInfo?.basePath;
+    return root ? [path.join(root, styleSheetPath)] : [];
+  });
+  if (!sources || !chainImportsTailwind(stylesheets)) {
+    return imports;
+  }
 
   return imports + sources;
 }

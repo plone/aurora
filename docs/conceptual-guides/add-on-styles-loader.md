@@ -97,6 +97,15 @@ Within a layer, rules placed directly in it win over its sub-layers, so your ove
 Styles in {file}`styles/publicui.css`, even inside `@layer custom`, only apply to the Public UI.
 Use them for page-level styling, such as the header, the footer, or the layout, inside `@layer custom` so they win over the `plone-layout` frame, and use {file}`styles/content.css` for anything that targets blocks.
 
+## Tailwind sources
+
+An add-on that lists `tailwindcss` in `dependencies` or `peerDependencies` gets a Tailwind `@source` line in the generated loaders, so Tailwind scans the add-on for utility classes.
+The loader emits these lines only when the stylesheet chain of that user interface imports Tailwind.
+It follows the `@import`s of every add-on stylesheet of the Public UI or the CMSUI, recursively, looking for `tailwindcss`.
+Without Tailwind in the chain, such as a Public UI build without a Tailwind theme, `@source` means nothing to the bundler, so it would end up in the production CSS with the paths of the build machine.
+A skin opts into Tailwind by importing `@plone/theming/styles/tailwind.css` from its {file}`styles/publicui.css`.
+Add-on authors don't need to change anything.
+
 ## Generated loaders
 
 `@plone/registry` has a helper utility `createAddonsStyleLoader` which generates the add-ons loader files.

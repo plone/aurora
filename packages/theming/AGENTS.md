@@ -10,8 +10,10 @@ This file applies only to `packages/theming` and its subdirectories.
   - Entry files the styles loader picks up (`styles/publicui.css`, `styles/cmsui.css`): both import `tokens.css`; the Public UI one adds a minimal base (page colours, system font) in `base` with zero specificity, which Tailwind's preflight overrides when present. No reset by default; `styles/reset.css` is an opt-in reset in `base` for themes without Tailwind
   - Tailwind integration layer (`styles/tailwind.css`): the Tailwind setup, its preflight reset, and the mapping of the contract to Tailwind (`@theme inline`, so `bg-primary` resolves `--primary` where it's used and follows a theme's values on `.app-slot` and every surface). It imports `tokens.css` for the Storybooks, and declares no token values of its own: only the dark values, with zero specificity, until the colour mode work. Don't add plain `:root` token blocks here or in `@plone/cmsui`'s `cmsui.css`: in the same `theme` layer they beat the contract's `:where(:root)`
   - Shared utility classes (`styles/utilities.css`): the `icon-*` sizes the `@plone/icons` `Icon` component uses
-  - CSS custom properties for colors (`styles/colors.css`) and core theme variables (`styles/theme.css`), used by the Storybooks of `@plone/tooling` and `@plone/layout` only
-  - Simple/base styles (`styles/simple/`)
+  - Tailwind-only colour variables (`styles/colors.css`), also imported by `packages/controlpanels/src/styles/controlpanels.css`
+  - `styles/reset.css` and `styles/simple/reset.css` are plain resets for themes without Tailwind
+  - Legacy plain CSS, not part of the contract: `styles/theme.css`, `styles/simple/base.css` and `styles/simple/components.css`. Only the Storybooks of `@plone/tooling` and `@plone/layout` (`.storybook/preview`) use them. Don't build on them
+- The rule: the contract files (`tokens.css`, `publicui.css`, `cmsui.css`, `reset.css`, `simple/reset.css`) import nothing Tailwind. A skin opts in by importing `@plone/theming/styles/tailwind.css`. A test checks it (`plain-contract.test.ts`).
 - It is consumed by `@plone/agave` (the example theme) and can be consumed by any custom theme. A theme imports `styles/tailwind.css` first, then sets the token values.
 - It doesn't style elements beyond the minimal base: there's no typography here. Without a theme, the site looks like plain HTML in a system font, with the correct layout and the contract's colours.
 - The generic color tokens follow shadcn: `--accent` is a subtle hover fill. A theme's brand color goes in `--brand`, which Tailwind exposes as the `brand` color (`text-brand`, `bg-brand`).
@@ -24,7 +26,7 @@ This file applies only to `packages/theming` and its subdirectories.
 
 - All theming primitives are exposed as **CSS custom properties** (CSS variables) so they can be overridden at any scope.
 - Changes here affect every package and theme that imports from `@plone/theming`.
-- The `styles/simple/` folder provides baseline reset and component styles for plain/unstyled contexts.
+- The `styles/simple/` folder provides a baseline reset for plain/unstyled contexts; its `base.css` and `components.css` are legacy (see above).
 
 ## Editing Rules
 
@@ -34,7 +36,7 @@ This file applies only to `packages/theming` and its subdirectories.
 
 ## Validation
 
-A token contract test checks `styles/tokens.css`:
+A token contract test checks `styles/tokens.css`, and a guard test checks that the plain contract files contain no Tailwind syntax:
 
 ```sh
 pnpm --filter @plone/theming test --run

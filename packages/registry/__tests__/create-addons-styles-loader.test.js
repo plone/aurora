@@ -18,7 +18,13 @@ afterEach(() => {
  * A minimal stand-in for `AddonRegistry`: `styles` maps each stylesheet path
  * to the add-ons that ship it, in add-on order.
  */
-function fakeRegistry({ styles = {}, tailwind = [] } = {}) {
+function fakeRegistry({
+  styles = {},
+  tailwind = [],
+  peerTailwind = [],
+  css = {},
+  files = {},
+} = {}) {
   const projectRootPath = fs.mkdtempSync(
     path.join(os.tmpdir(), 'registry-styles-'),
   );
@@ -28,16 +34,34 @@ function fakeRegistry({ styles = {}, tailwind = [] } = {}) {
   const addons = [...new Set(Object.values(styles).flat())].map((name) => {
     const basePath = path.join(projectRootPath, 'node_modules', name);
     let packageJson;
-    if (tailwind.includes(name)) {
+    if (tailwind.includes(name) || peerTailwind.includes(name)) {
       fs.mkdirSync(basePath, { recursive: true });
       packageJson = path.join(basePath, 'package.json');
+      const deps = { tailwindcss: '*' };
       fs.writeFileSync(
         packageJson,
-        JSON.stringify({ name, dependencies: { tailwindcss: '*' } }),
+        JSON.stringify(
+          tailwind.includes(name)
+            ? { name, dependencies: deps }
+            : { name, peerDependencies: deps },
+        ),
       );
     }
-    return { name, basePath, packageJson };
+    return { name, basePath, modulePath: basePath, packageJson };
   });
+
+  // `css` maps `<add-on>/<stylesheet path>` to its content (written in the
+  // project's node_modules); `files` maps any path under the project root,
+  // e.g. a faked package in node_modules.
+  const write = (file, content) => {
+    const target = path.join(projectRootPath, file);
+    fs.mkdirSync(path.dirname(target), { recursive: true });
+    fs.writeFileSync(target, content);
+  };
+  Object.entries(css).forEach(([file, content]) =>
+    write(path.join('node_modules', file), content),
+  );
+  Object.entries(files).forEach(([file, content]) => write(file, content));
 
   return {
     projectRootPath,
@@ -102,11 +126,97 @@ describe('buildLoaderCode', () => {
     const registry = fakeRegistry({
       styles: { 'styles/publicui.css': ['@plone/agave'] },
       tailwind: ['@plone/agave'],
+      css: { '@plone/agave/styles/publicui.css': "@import 'tailwindcss';" },
     });
 
     const code = buildLoaderCode(registry, 'styles/publicui.css');
 
     expect(code).toContain(`@source '${registry.getAddons()[0].basePath}';`);
+  });
+
+  test('adds no source when the stylesheets never reach Tailwind', () => {
+    const registry = fakeRegistry({
+      styles: { 'styles/publicui.css': ['@plone/theming'] },
+      tailwind: ['@plone/theming'],
+      css: {
+        '@plone/theming/styles/publicui.css':
+          "/* @import 'tailwindcss'; */\n@import './tokens.css';",
+        '@plone/theming/styles/tokens.css': ':root { --a: 1; }',
+      },
+    });
+
+    const code = buildLoaderCode(registry, 'styles/publicui.css');
+
+    expect(code).not.toContain('@source');
+    expect(code).toContain("@import '@plone/theming/styles/publicui.css';");
+  });
+
+  test.each([
+    ['double quotes', '@import "tailwindcss";'],
+    ['url()', "@import url('tailwindcss');"],
+    ['a subpath', "@import 'tailwindcss/theme.css' layer(theme);"],
+  ])('keeps the sources for a direct import with %s', (_, content) => {
+    const registry = fakeRegistry({
+      styles: { 'styles/publicui.css': ['@plone/agave'] },
+      tailwind: ['@plone/agave'],
+      css: { '@plone/agave/styles/publicui.css': content },
+    });
+
+    expect(buildLoaderCode(registry, 'styles/publicui.css')).toContain(
+      '@source',
+    );
+  });
+
+  test('follows imports through another package to find Tailwind', () => {
+    const registry = fakeRegistry({
+      styles: { 'styles/publicui.css': ['@plone/agave'] },
+      tailwind: ['@plone/agave'],
+      css: {
+        '@plone/agave/styles/publicui.css':
+          "@import '@plone/skin/styles/tailwind.css';",
+      },
+      files: {
+        'node_modules/@plone/skin/package.json': JSON.stringify({
+          name: '@plone/skin',
+          exports: { './styles/*': './styles/*' },
+        }),
+        'node_modules/@plone/skin/styles/tailwind.css':
+          "@import './inner.css' layer(base);",
+        'node_modules/@plone/skin/styles/inner.css': "@import 'tailwindcss';",
+      },
+    });
+
+    expect(buildLoaderCode(registry, 'styles/publicui.css')).toContain(
+      '@source',
+    );
+  });
+
+  test('survives unresolvable imports and import cycles', () => {
+    const registry = fakeRegistry({
+      styles: { 'styles/publicui.css': ['@plone/agave'] },
+      tailwind: ['@plone/agave'],
+      css: {
+        '@plone/agave/styles/publicui.css':
+          "@import 'missing-pkg/x.css';\n@import './a.css';",
+        '@plone/agave/styles/a.css': "@import './publicui.css';",
+      },
+    });
+
+    expect(buildLoaderCode(registry, 'styles/publicui.css')).not.toContain(
+      '@source',
+    );
+  });
+
+  test('detects add-ons that have Tailwind as a peer dependency', () => {
+    const registry = fakeRegistry({
+      styles: { 'styles/publicui.css': ['@plone/agave'] },
+      peerTailwind: ['@plone/agave'],
+      css: { '@plone/agave/styles/publicui.css': "@import 'tailwindcss';" },
+    });
+
+    expect(buildLoaderCode(registry, 'styles/publicui.css')).toContain(
+      `@source '${registry.getAddons()[0].basePath}';`,
+    );
   });
 
   test('writes every @import before the first @source', () => {
@@ -117,6 +227,7 @@ describe('buildLoaderCode', () => {
         'styles/publicui.css': ['@plone/agave', '@plone/layout', '@plone/x'],
       },
       tailwind: ['@plone/agave'],
+      css: { '@plone/agave/styles/publicui.css': "@import 'tailwindcss';" },
     });
 
     const lines = buildLoaderCode(registry, 'styles/publicui.css')
