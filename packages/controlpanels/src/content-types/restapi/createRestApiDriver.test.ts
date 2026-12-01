@@ -1,9 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
-import {
-  createRestApiDriver,
-  detectRestApi,
-  type RestApiRequest,
-} from './createRestApiDriver';
+import type { RestApiRequest } from '../../shared/restapi/request';
+import { createRestApiDriver } from './createRestApiDriver';
 
 const ALL = { contentTypes: true, behaviors: true, workflows: true };
 const NONE = { contentTypes: false, behaviors: false, workflows: false };
@@ -35,54 +32,6 @@ const overview = {
     ],
   },
 };
-
-describe('detectRestApi', () => {
-  it('tells which services the backend has', async () => {
-    const request = fakeRequest({
-      'get /': { '@type': 'Plone Site' },
-      'get /@content-types/Plone%20Site': {},
-      'get /@workflows': {},
-    });
-    expect(await detectRestApi(request)).toEqual({
-      backend: {
-        siteType: 'Plone Site',
-        contentTypes: true,
-        behaviors: false,
-        workflows: true,
-      },
-      clear: true,
-    });
-  });
-
-  it("finds @content-types under the site's own type, such as Nick's", async () => {
-    const request = fakeRequest({
-      'get /': { '@type': 'Site' },
-      'get /@content-types/Site': {},
-      'get /@behaviors': {},
-      'get /@workflows': {},
-    });
-    expect(await detectRestApi(request)).toEqual({
-      backend: { siteType: 'Site', ...ALL },
-      clear: true,
-    });
-  });
-
-  it("doesn't keep the answer without the site's type", async () => {
-    const request = fakeRequest({
-      'get /@content-types/Plone%20Site': {},
-    });
-    const { backend, clear } = await detectRestApi(request);
-    expect(backend.siteType).toBe('Plone Site');
-    expect(clear).toBe(false);
-  });
-
-  it("doesn't trust an answer it can't tell", async () => {
-    const request = vi.fn(async () => {
-      throw { status: 401 };
-    }) as unknown as RestApiRequest;
-    expect((await detectRestApi(request)).clear).toBe(false);
-  });
-});
 
 describe('createRestApiDriver', () => {
   it("marks the backend's site type as the site", async () => {
