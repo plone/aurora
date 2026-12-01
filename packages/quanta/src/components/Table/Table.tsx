@@ -69,7 +69,7 @@ const columnHeaderStyles = tv({
 
 const columnStyles = tv({
   extend: focusRing,
-  base: 'box-border flex h-5 flex-1 items-center gap-1 overflow-hidden px-2',
+  base: 'box-border flex h-full flex-1 items-center gap-1 overflow-hidden px-2',
 });
 
 const resizerStyles = tv({
@@ -96,7 +96,7 @@ export function Column(props: ColumnProps) {
         props.children,
         (children, { allowsSorting, sortDirection }) =>
           typeof children === 'string' || typeof children === 'number' ? (
-            <div className="flex items-center">
+            <div className="flex h-full items-center">
               <Group role="presentation" tabIndex={-1} className={columnStyles}>
                 <span className="truncate">{children}</span>
                 {allowsSorting && (
@@ -126,7 +126,7 @@ export function Column(props: ColumnProps) {
             // label: it isn't truncated, so the control keeps its size, hover
             // background and focus ring, and the keyboard focus goes to the
             // control itself.
-            <div className="flex items-center px-2">{children}</div>
+            <div className="flex h-full items-center px-2">{children}</div>
           ),
       )}
     </AriaColumn>
