@@ -1,6 +1,7 @@
 import { type ReactNode, useEffect, useState } from 'react';
 import { VisuallyHidden } from 'react-aria';
 import {
+  DropIndicator,
   TooltipTrigger,
   useDragAndDrop,
   DialogTrigger,
@@ -436,11 +437,27 @@ export function ContentsTable({
   );
 
   const { dragAndDropHooks } = useDragAndDrop({
-    isDisabled: isMobileScreenSize || selected.size > 1,
+    // With a single row there is nowhere to move it.
+    isDisabled: isMobileScreenSize || selected.size > 1 || rows.length <= 1,
     getItems: (keys) =>
       [...keys].map((key) => ({
         'text/plain': key.toString(),
       })),
+    // A line between the rows shows where the dragged row will land, for
+    // mouse and keyboard drags alike.
+    renderDropIndicator: (target) => (
+      <DropIndicator
+        target={target}
+        className={({ isDropTarget }) =>
+          isDropTarget
+            ? `
+              outline-1 outline-quanta-sapphire outline-solid
+              forced-colors:outline-[Highlight]
+            `
+            : ''
+        }
+      />
+    ),
     onReorder(e) {
       if (e.keys.size !== 1) {
         showToast({
@@ -645,8 +662,10 @@ export function ContentsTable({
                           text-quanta-space
                           selected:bg-quanta-arctic selected:text-quanta-space
                           selected:hover:bg-quanta-arctic
+                          dragging:opacity-50
                           [&_[slot=drag]]:text-quanta-dolphin
                           [&_[slot=drag]_svg]:size-4.5
+                          [&_[slot=drag][data-disabled]]:text-quanta-silver
                         `}
                       >
                         {(column) => (
