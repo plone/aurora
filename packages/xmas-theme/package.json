@@ -26,9 +26,10 @@
     "@plone/theming": "workspace:*",
     "@radix-ui/react-slot": "^1.2.3",
     "class-variance-authority": "^0.7.1",
-    "cn": "^0.5.2",
+    "clsx": "^2.1.1",
     "platejs": "^53.3.14",
     "react-i18next": "catalog:",
+    "tailwind-merge": "catalog:",
     "tailwindcss": "catalog:"
   },
   "devDependencies": {
