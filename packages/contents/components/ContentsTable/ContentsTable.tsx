@@ -437,7 +437,8 @@ export function ContentsTable({
   );
 
   const { dragAndDropHooks } = useDragAndDrop({
-    isDisabled: isMobileScreenSize || selected.size > 1,
+    // With a single row there is nowhere to move it.
+    isDisabled: isMobileScreenSize || selected.size > 1 || rows.length <= 1,
     getItems: (keys) =>
       [...keys].map((key) => ({
         'text/plain': key.toString(),
@@ -664,6 +665,7 @@ export function ContentsTable({
                           dragging:opacity-50
                           [&_[slot=drag]]:text-quanta-dolphin
                           [&_[slot=drag]_svg]:size-4.5
+                          [&_[slot=drag][data-disabled]]:text-quanta-silver
                         `}
                       >
                         {(column) => (
