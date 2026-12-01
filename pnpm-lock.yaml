@@ -669,9 +669,6 @@ importers:
 
   packages/client:
     dependencies:
-      axios:
-        specifier: ^1.15.0
-        version: 1.15.2(debug@4.3.4(supports-color@8.1.1))
       debug:
         specifier: 4.3.4
         version: 4.3.4(supports-color@8.1.1)
