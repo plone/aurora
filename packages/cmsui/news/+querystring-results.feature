@@ -1,0 +1,1 @@
+Moved the query search out of the Querystring widget into the `useQuerystringResults` hook, registered as the `default` `querystringResults` utility for the live preview of listing blocks, and added a select for the values of the criteria with choices. @nileshgulia1

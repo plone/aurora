@@ -13,11 +13,12 @@ export interface Query {
 }
 
 export interface QuerystringParameter {
-  b_start?: string;
-  b_size?: string;
-  limit?: string;
+  b_start?: string | number;
+  b_size?: string | number;
+  limit?: string | number;
   sort_on?: string;
-  sort_order?: string;
+  // Volto stores `true` for a reversed sort order.
+  sort_order?: string | boolean;
   fullobjects?: boolean;
   query: Query[];
   post?: boolean;

@@ -27,6 +27,21 @@ export const defaultApiExpanders: ContentExpander[] = [
   { match: '', expand: ['types'], authenticated: true },
 ];
 
+/**
+ * Finds the listing blocks with a query, at any depth: as top-level blocks,
+ * and as Plone blocks inside the editor's value or container blocks.
+ */
+function findListingBlocks(value: unknown): ListingBlockFormData[] {
+  if (Array.isArray(value)) return value.flatMap(findListingBlocks);
+  if (!value || typeof value !== 'object') return [];
+  const node = value as Record<string, unknown>;
+  const nested = Object.values(node).flatMap(findListingBlocks);
+  const block = node as unknown as ListingBlockFormData;
+  return block['@type'] === 'listing' && block.querystring?.query?.length
+    ? [block, ...nested]
+    : nested;
+}
+
 export default function install() {
   config.settings.apiPath =
     process.env.PLONE_API_PATH || 'http://localhost:8080/Plone';
@@ -43,20 +58,29 @@ export default function install() {
     name: 'ListingBlocksContentLoading',
     type: 'rootContentSubRequest',
     method: async (args: LoaderUtilityArgs) => {
-      const listingBlocks: { id: string; block: ListingBlockFormData }[] =
-        Object.entries(args.content.blocks ?? {})
-          .filter(([, block]) => block['@type'] === 'listing')
-          .map(([id, block]) => ({ id, block: block as ListingBlockFormData }));
-      for (let i = 0; i < listingBlocks.length; i++) {
-        const { id, block } = listingBlocks[i];
-        if (block.querystring) {
-          const results = await args.cli.querystringSearch(block.querystring);
-          const flattened = flattenToAppURL(
-            results?.data ?? { items: [], items_total: 0 },
-          );
-          args.content.blocks[id].items = flattened.items;
-        }
+      // The CMS UI views (`@@edit`, `@@add`, ...) share this content with
+      // their forms, which would save the items. The editor previews them.
+      const { pathname } = new URL(args.request.url);
+      if (pathname.split('/').some((segment) => segment.startsWith('@@'))) {
+        return;
       }
+      const listingBlocks = findListingBlocks(args.content.blocks);
+      await Promise.all(
+        listingBlocks.map(async (block) => {
+          try {
+            const results = await args.cli.querystringSearch({
+              ...block.querystring!,
+              // Searching in the page leaves the page out of its own listing.
+              path: args.content['@id'],
+              post: true,
+            });
+            block.items = flattenToAppURL(results.data).items;
+          } catch {
+            // A broken query empties its listing instead of failing the page.
+            block.items = [];
+          }
+        }),
+      );
     },
   });
 

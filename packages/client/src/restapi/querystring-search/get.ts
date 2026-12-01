@@ -5,7 +5,7 @@ import type { QuerystringSearchResponse } from '@plone/types';
 import type PloneClient from '../../client';
 import type { RequestResponse } from '../types';
 
-export type QuerystringSearchArgs = z.infer<typeof querystringSearchDataSchema>;
+export type QuerystringSearchArgs = z.input<typeof querystringSearchDataSchema>;
 
 export async function querystringSearch(
   this: PloneClient,
@@ -20,7 +20,9 @@ export async function querystringSearch(
     limit,
     b_start,
     fullobjects,
+    path,
   } = querystringSearchDataSchema.parse(args);
+  const querystringSearchPath = `${path === '/' ? '' : (path ?? '')}/@querystring-search`;
 
   // Build the complete query object with all parameters
   const queryObject = {
@@ -39,7 +41,7 @@ export async function querystringSearch(
       config: this.config,
     };
 
-    return apiRequest('post', '/@querystring-search', options);
+    return apiRequest('post', querystringSearchPath, options);
   } else {
     const querystring = JSON.stringify(queryObject);
     const encodedQuery = encodeURIComponent(querystring);
@@ -51,6 +53,6 @@ export async function querystringSearch(
       },
     };
 
-    return apiRequest('get', '/@querystring-search', options);
+    return apiRequest('get', querystringSearchPath, options);
   }
 }

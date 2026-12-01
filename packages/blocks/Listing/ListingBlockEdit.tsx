@@ -1,36 +1,48 @@
-import type { BlockEditProps } from '@plone/types';
-
+import type {
+  BlockEditProps,
+  ListingBlockFormData,
+  QuerystringResultsUtility,
+} from '@plone/types';
+import config from '@plone/registry';
+import { ListIcon } from '@plone/icons';
 import ListingBlockView from './ListingBlockView';
 
-const hasQuery = (value: any): boolean => {
-  if (!value) return false;
-
-  if (typeof value === 'object' && 'query' in value) {
-    const query = value.query;
-    return Array.isArray(query) && query.length > 0;
-  }
-
-  return false;
-};
+// Without the CMS UI's preview, the editor shows the items from the server.
+const noPreview: QuerystringResultsUtility = () => ({
+  items: [],
+  total: 0,
+  loading: false,
+  loaded: false,
+});
 
 const ListingEdit = (props: BlockEditProps) => {
-  const { data } = props;
-  const hasListingQuery = hasQuery(data.querystring as any);
+  const data = props.data as ListingBlockFormData;
+  const useQuerystringResults: QuerystringResultsUtility =
+    config.getUtility({ name: 'default', type: 'querystringResults' }).method ??
+    noPreview;
+  const { items, loaded } = useQuerystringResults(data.querystring);
 
-  if (!hasListingQuery) {
+  if (!data.querystring?.query?.length) {
     return (
       <div
         className={[
-          'placeholder rounded-md border border-dashed border-quanta-azure bg-quanta-air',
+          'block-listing__placeholder rounded-md border border-dashed border-quanta-azure bg-quanta-air',
           'p-6 text-center text-quanta-iron',
         ].join(' ')}
       >
-        <p>No Results Found</p>
+        <ListIcon className="mx-auto mb-2 size-10 text-quanta-pigeon" />
+        <p>Add criteria in the sidebar to choose the content to list</p>
       </div>
     );
   }
 
-  return <ListingBlockView {...props} isEditMode />;
+  return (
+    <ListingBlockView
+      {...(props as any)}
+      data={{ ...data, items: loaded ? items : (data.items ?? []) }}
+      isEditMode
+    />
+  );
 };
 
 export default ListingEdit;

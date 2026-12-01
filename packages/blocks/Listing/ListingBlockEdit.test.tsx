@@ -1,0 +1,99 @@
+import { render, screen } from '@testing-library/react';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import config from '@plone/registry';
+import type { BlockEditProps } from '@plone/types';
+import ListingBlockEdit from './ListingBlockEdit';
+
+vi.mock('react-i18next', () => ({
+  useTranslation: () => ({ t: (key: string) => key }),
+}));
+
+const query = [
+  {
+    i: 'portal_type',
+    o: 'plone.app.querystring.operation.selection.any',
+    v: ['Document'],
+  },
+];
+
+const makeProps = (data: Record<string, unknown>) =>
+  ({ block: 'listing-id', data: { '@type': 'listing', ...data } }) as any;
+
+const registerPreview = (method: (...args: any[]) => any) =>
+  config.registerUtility({
+    name: 'default',
+    type: 'querystringResults',
+    method,
+  });
+
+describe('ListingBlockEdit', () => {
+  afterEach(() => {
+    const utilities = config.utilities as Partial<Record<string, unknown>>;
+    delete utilities.querystringResults;
+  });
+
+  it('asks for criteria when the block has no query', () => {
+    render(<ListingBlockEdit {...(makeProps({}) as BlockEditProps)} />);
+
+    expect(
+      screen.getByText(
+        'Add criteria in the sidebar to choose the content to list',
+      ),
+    ).toBeInTheDocument();
+  });
+
+  it('shows the live preview of the query', () => {
+    const useQuerystringResults = vi.fn().mockReturnValue({
+      items: [{ '@id': '/news', title: 'News' }],
+      total: 1,
+      loading: false,
+      loaded: true,
+    });
+    registerPreview(useQuerystringResults);
+
+    render(
+      <ListingBlockEdit
+        {...(makeProps({ querystring: { query } }) as BlockEditProps)}
+      />,
+    );
+
+    expect(useQuerystringResults).toHaveBeenCalledWith({ query });
+    expect(screen.getByRole('link', { name: 'News' })).toHaveAttribute(
+      'href',
+      '/news',
+    );
+  });
+
+  it('shows the items from the server until the preview loads', () => {
+    registerPreview(() => ({
+      items: [],
+      total: 0,
+      loading: true,
+      loaded: false,
+    }));
+
+    render(
+      <ListingBlockEdit
+        {...(makeProps({
+          querystring: { query },
+          items: [{ '@id': '/events', title: 'Events' }],
+        }) as BlockEditProps)}
+      />,
+    );
+
+    expect(screen.getByRole('link', { name: 'Events' })).toBeInTheDocument();
+  });
+
+  it('works without the preview utility', () => {
+    render(
+      <ListingBlockEdit
+        {...(makeProps({
+          querystring: { query },
+          items: [{ '@id': '/events', title: 'Events' }],
+        }) as BlockEditProps)}
+      />,
+    );
+
+    expect(screen.getByRole('link', { name: 'Events' })).toBeInTheDocument();
+  });
+});

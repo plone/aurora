@@ -1,1 +1,1 @@
-add queryParams to request body @nileshgulia1
+Sent the search options (`sort_on`, `sort_order`, `b_size`, `limit`, `b_start`, `fullobjects`) with `querystringSearch`, accepted the numbers and the boolean sort order that blocks store, and added a `path` argument to search in a content object. @nileshgulia1

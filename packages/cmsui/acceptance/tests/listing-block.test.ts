@@ -3,9 +3,27 @@ import { PLONE_BLOCK_TYPE } from '@plone/helpers';
 import { login } from '../../../tooling/playwright/login';
 import { createContent } from '../../../tooling/playwright/content';
 import { waitForPlateEditorReady } from '../../../tooling/playwright/plate';
-import type { Page } from '@playwright/test';
+import type { APIRequestContext, Page } from '@playwright/test';
 
 const PAGE_ID = 'listing-block-page';
+
+const API = 'http://localhost:55001/plone';
+const AUTH = `Basic ${Buffer.from('admin:secret').toString('base64')}`;
+
+const getJSON = async (request: APIRequestContext, path: string) =>
+  (
+    await request.get(`${API}${path}`, {
+      headers: { Accept: 'application/json', Authorization: AUTH },
+    })
+  ).json();
+
+const findListingBlocks = (value: unknown): Record<string, unknown>[] => {
+  if (Array.isArray(value)) return value.flatMap(findListingBlocks);
+  if (!value || typeof value !== 'object') return [];
+  const node = value as Record<string, unknown>;
+  const nested = Object.values(node).flatMap(findListingBlocks);
+  return node['@type'] === 'listing' ? [node, ...nested] : nested;
+};
 
 async function setupListingBlockPage(page: Page) {
   await createContent(page, {
@@ -133,7 +151,11 @@ test.describe('Listing block', () => {
     await page.goto('/@@edit/empty-listing-page');
     await waitForPlateEditorReady(page);
 
-    await expect(page.getByText('No Results Found')).toBeVisible();
+    await expect(
+      page.getByText(
+        'Add criteria in the sidebar to choose the content to list',
+      ),
+    ).toBeVisible();
   });
 
   test('displays listing block items in view', async ({ page }) => {
@@ -205,5 +227,37 @@ test.describe('Listing block', () => {
     await expect(
       page.getByRole('heading', { name: 'First News Article' }),
     ).toBeVisible();
+  });
+
+  test('renders the items on the server, and the editor does not save them', async ({
+    page,
+    request,
+  }) => {
+    await login(page);
+    await setupListingBlockPage(page);
+    await expect(page.getByText('First News Article')).toBeVisible({
+      timeout: 10000,
+    });
+
+    // Save from the editor, with the items the server and the preview give it.
+    await page.getByRole('heading', { name: 'Listing Block Page' }).click();
+    await page.keyboard.press('End');
+    await page.keyboard.type(' saved');
+    await page
+      .locator('#toolbar')
+      .getByRole('button', { name: /save/i })
+      .first()
+      .click();
+    await expect(page).toHaveURL(new RegExp(`/${PAGE_ID}$`));
+
+    const content = await getJSON(request, `/${PAGE_ID}`);
+    const [listing] = findListingBlocks(content.blocks);
+    expect(listing.querystring).toBeTruthy();
+    expect(listing).not.toHaveProperty('items');
+
+    // The server's HTML has the items, before any script runs.
+    const html = await (await page.request.get(`/${PAGE_ID}`)).text();
+    expect(html).toContain('First News Article');
+    expect(html).toContain('Second News Article');
   });
 });
