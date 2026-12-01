@@ -192,6 +192,14 @@
   --primary-foreground: var(--header-primary-foreground);
 }
 
+/* ── Titles in the brand colour: the page's and the cards'. Agave's
+   heading rules have zero specificity too, so this file wins by order. ── */
+:where(
+  .content-area :is(.documentFirstHeading, .slate-title, .block-teaser__title)
+) {
+  color: var(--brand);
+}
+
 /* ── Page title: a bar under it ── */
 :where(.content-area .slate-title > .block-inner-container)::after {
   display: block;

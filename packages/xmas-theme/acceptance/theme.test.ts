@@ -78,6 +78,8 @@ test('the default skin sets the tokens, and they reach what they drive', async (
   await content.locator('[data-slate-editor]').waitFor();
 
   expect(await resolveColor(content, 'var(--brand)')).toBe(CRANBERRY);
+  // The page title takes the brand, over Agave's heading rule
+  await expect(content.locator('.slate-title')).toHaveCSS('color', CRANBERRY);
   // The header is a cranberry band, the footer a pine one
   await expect(page.locator('#header')).toHaveCSS(
     'background-color',
@@ -155,6 +157,23 @@ test('each skin sets its own values', async ({ page }) => {
     'text-align',
     'center',
   );
+});
+
+test('the search page follows the skin', async ({ page }) => {
+  // Agave restyles the search page through its hook classes, from tokens
+  // only, so a skin of a theme on top of Agave reaches it with no rule
+  await page.goto('/search?SearchableText=xmas');
+  const submit = page.locator('.content-area .search-submit');
+  const field = page.locator('.content-area .search-field');
+  await expect(submit).toHaveCSS('background-color', CRANBERRY);
+
+  await setSkin(page, 'neve');
+  await expect(submit).toHaveCSS('background-color', 'rgb(15, 31, 46)');
+  await expect(field).toHaveCSS('border-top-left-radius', '0px');
+
+  await setSkin(page, 'dourado');
+  await expect(submit).toHaveCSS('background-color', DOURADO_BRAND);
+  await expect(field).toHaveCSS('border-top-left-radius', '999px');
 });
 
 test("the theme's blocks follow the block stack", async ({ page }) => {

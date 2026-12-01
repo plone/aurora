@@ -12,6 +12,7 @@ It brings:
 - The page frame's decoration in `styles/publicui.css`, in the `custom` layer.
 
 The skin picker sets `data-skin` on `<html>` in the Public UI only, so the editor always shows the default skin.
+It's temporary: switching skins moves to a dedicated package, apart from Agave, and the picker goes once that package lands.
 
 ## Run the theme tests
 
