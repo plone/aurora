@@ -15,7 +15,10 @@ import { Separator } from '@plone/plate/components/ui/separator';
  */
 export default function ShadcnTestView() {
   return (
-    <div className="shadcn-test">
+    <div
+      className="shadcn-test"
+      style={{ display: 'grid', gap: '1rem', justifyItems: 'start' }}
+    >
       <div style={{ display: 'flex', gap: '0.5rem' }}>
         <Button data-variant="default">Default</Button>
         <Button data-variant="secondary" variant="secondary">
@@ -25,7 +28,7 @@ export default function ShadcnTestView() {
           Outline
         </Button>
       </div>
-      <Separator style={{ margin: '1rem 0' }} />
+      <Separator />
       <Input aria-label="shadcn input" placeholder="Input" />
       <Checkbox aria-label="shadcn checkbox" defaultChecked />
       <Popover>

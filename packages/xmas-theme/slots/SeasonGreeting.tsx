@@ -43,7 +43,9 @@ export default function SeasonGreeting() {
 
   return (
     <aside
-      className="season-greeting mx-auto w-full max-w-(--layout-container-width) px-(--gutter) pt-6"
+      className={`
+        season-greeting mx-auto w-full max-w-(--layout-container-width) px-(--gutter) pt-6 pb-10
+      `}
       aria-label={t('xmasTheme.greeting.label')}
     >
       <Card className="candy-stripes gap-4 py-5">
