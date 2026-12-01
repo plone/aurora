@@ -8,6 +8,50 @@
 
 <!-- towncrier release notes start -->
 
+## 1.0.0-alpha.28 (2026-12-01)
+
+### Breaking
+
+- Turned `@plone/aurora` into the Plone Aurora framework, in `packages/aurora`, with `@plone/aurora/vite` (`PloneAuroraVitePlugin()`, the Vite plugins and configuration of an app) and `@plone/aurora/registry.config` (the official add-ons). The app that develops Plone Aurora is now the private `@plone/aurora-dev`. Add-on repositories that run the core app have to use the new name. @sneridagh 
+
+### Feature
+
+- Added `@plone/aurora/preset`, with `ploneAurora()`, the React Router preset of an app: it generates the Plone registry files, including the add-ons' routes, before React Router evaluates `routes.ts`, so `react-router dev`, `build` and `typegen` no longer need `init-loaders` first. @sneridagh 
+- Added the pnpm catalog of Plone Aurora to `@plone/aurora`: a project that adds `@plone/aurora` to the `configDependencies` of its `pnpm-workspace.yaml` gets the versions of the `@plone/*` packages, React, React Router and the tools that go with the release, from `catalog:`. @sneridagh 
+- Changed the app to take its request contexts and `getPloneClientClass` from `@plone/react-router`, to set the negotiated locale in `ploneLocaleContext`, and to check its root loader data against `RootLoaderData`. The old exports of `app/middleware.server` remain for add-ons that still import them. @sneridagh 
+- Made `@plone/aurora` depend on the official add-ons and the libraries they need, so an app depends on `@plone/aurora` only, besides React, React Router and its build tools. Added `getAddonRoutesConfig` to `@plone/aurora/routes`. `PloneAuroraVitePlugin()` now bundles every `@plone/*` package into the server build, and resolves the `optimizeDeps` entries that the app lacks through `@plone/aurora`. @sneridagh 
+- Moved the runtime of the app into `@plone/aurora`: the root route (`@plone/aurora/app/root` and `@plone/aurora/app/root.server`), the entries, the middleware, the i18n setup, the configuration, the routes (`@plone/aurora/routes`), and the production server (`@plone/aurora/server`, and the `plone-aurora-serve` command). The app's files re-export them, and its unit tests are now the package's. @sneridagh 
+
+### Internal
+
+- Enabled the `@plone/contents` TypeScript check in CI. @sneridagh [#454](https://github.com/plone/aurora/issues/454)
+- Added a lint rule that forbids importing `@plone/aurora` from the packages. @sneridagh 
+- Added a lint rule that requires every import to be declared in the `package.json` of its package, and a CI job that checks the packed packages with `publint`. @sneridagh 
+- Built the CSS of `@plone/controlpanels` in `make build-deps` and `pnpm build:deps`, so it needs no manual step. @sneridagh 
+- Changed the app to import its add-on loaders from `@plone/registry/addons-loader` and `@plone/registry/addons-loader-server`, and its add-on routes through `getAddonRoutesConfig()`, instead of importing its `.plone` folder. @sneridagh 
+- Moved the versions of the lint tools of `@plone/tooling` to the root `catalog.json`, so the catalog of `@plone/aurora` has them. @sneridagh 
+- Reduced `apps/aurora` to the thin app, which depends on `@plone/aurora` only, and added `pnpm check:thin-app` and a CI job that build and serve it outside the workspace, with the packed packages. The changelog check of `@plone/aurora` now looks in `packages/aurora`. @sneridagh 
+- The Cookieplone CI job installs the packed packages of the branch into the generated add-on, and builds and serves it with `check-thin-app.js --project`. @sneridagh 
+
+### Documentation
+
+- Added the "Deploy a Plone Aurora app" how-to guide, and the upgrade steps for projects that checked out the Plone Aurora core. @sneridagh 
+- Added the upgrade steps to build `@plone/devtools` in the `build-deps` of projects and add-ons. @sneridagh 
+- Documented developing an add-on or project against an unreleased Plone Aurora, with the core overlay of the Cookieplone templates. @sneridagh 
+- Documented how the registry finds the Tailwind sources of add-ons and their dependencies, and what add-ons, libraries and projects declare for it. @sneridagh 
+- Documented in the upgrade guide how add-ons replace their imports from the app. @sneridagh 
+- Documented in the upgrade guide that `getAddonRoutesConfig` moved to `@plone/react-router/routes`. @sneridagh 
+- Documented that `*.svg?react` components need no type declaration in add-ons, and how to upgrade code that passes them `<svg>` props. @sneridagh 
+- Documented that the add-on loaders are in the app's `.plone` folder, and how the app imports them. @sneridagh 
+- Documented the `@plone/aurora` framework and the `@plone/aurora-dev` app in the upgrade guide, the release guide and the contributor docs. @sneridagh 
+- Documented the `plone/aurora-builder` and `plone/aurora-prod-config` images that the `Dockerfile` of a Cookieplone project builds on, and `minimumReleaseAgeExclude` for the `@plone/*` packages. @sneridagh 
+- Documented the dependencies of an app in the upgrade guide, and fixed the linting guide, which ran the commands from `apps/aurora`. @sneridagh 
+- Documented where the request middleware, the editor migrations, and the app's entries now live in `@plone/aurora`, and how an app re-exports them. @sneridagh 
+- Listed `@plone/devtools`, `@plone/icons` and `@plone/quanta` in the release order of the release guide. @sneridagh 
+- Projects get their versions from the catalog of `@plone/aurora`, a pnpm config dependency, instead of a `catalog` of their own. @sneridagh 
+- Updated the documentation to import the request contexts from `@plone/react-router/context` and to type the root loader data with `RootLoaderData`. @sneridagh 
+- Updated the frontend add-on anatomy for the thin app that the Cookieplone templates generate: it installs `@plone/aurora` from npm, without a `core` checkout. @sneridagh 
+
 ## 1.0.0-alpha.27 (2026-11-25)
 
 ### Feature
