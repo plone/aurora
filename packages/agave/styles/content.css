@@ -284,7 +284,8 @@
 /* @plone/theming tokens that follow the core tokens */
 :where(.app-slot, .content-area) {
   /* Page values on purpose: the components that paint their own surface set
-     the roles themselves, and popovers portal out of the page anyway */
+     the roles themselves, and popovers read these from `.app-slot`, where the
+     Public UI renders its overlays (`PortalScope`), so page values are right */
   --card: var(--background);
   --card-foreground: var(--foreground);
   --popover: var(--background);

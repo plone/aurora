@@ -24,8 +24,13 @@
  *   `--muted` and `--muted-foreground`: they are a formula, not a default,
  *   recomputed on every surface from that surface's own `--background` and
  *   `--foreground`, mixed by the `--border-mix`, `--muted-mix` and
- *   `--muted-foreground-mix` knobs. A theme tunes the knobs, or sets a
- *   derived token itself to replace the formula.
+ *   `--muted-foreground-mix` knobs. A theme tunes the knobs; that is the
+ *   usual way. The formula is declared on every `[data-surface]` element
+ *   itself, and a declaration on an element beats an inherited value in any
+ *   layer. So `--border: red` on `:where(.app-slot, .content-area)` still
+ *   loses to the formula on the header, footer, teasers and callouts. To
+ *   replace a derived token everywhere, also set it on `[data-surface]`
+ *   (`:where(.app-slot, .content-area, [data-surface])`), or per surface.
  * - A surface is `.app-slot`, `.content-area`, or any element with a
  *   `data-surface` attribute: a region that sets its own `--background` and
  *   `--foreground`, such as the header, the footer, a card or a callout
