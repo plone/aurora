@@ -1,1 +1,1 @@
-The header and footer of the `App` slot carry `data-surface="header"` and `data-surface="footer"`, so the theme's derived tokens follow their own colours. @deodorhunter
+The header and footer of the `App` slot carry `data-surface="header"` and `data-surface="footer"`, so the theme's derived tokens follow their own colours, and the frame paints them with their own `--background` and `--foreground`: a theme gives them their own colours by setting the two tokens. @deodorhunter

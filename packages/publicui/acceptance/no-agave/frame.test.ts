@@ -557,6 +557,8 @@ test.describe('with a plain CSS theme', () => {
             const mix = style.getPropertyValue('--border-mix').trim();
             return {
               background: style.getPropertyValue('--background').trim(),
+              paint: style.backgroundColor,
+              text: style.color,
               border: resolve('var(--border)'),
               // The contract's formula, on the surface's own colours
               formula: resolve(
@@ -568,6 +570,9 @@ test.describe('with a plain CSS theme', () => {
       const slot = await read('.app-slot');
       expect(header.background).toBe('#1c1b19');
       expect(slot.background).toBe('#fdfaf3');
+      // The frame paints the surface with its own colours
+      expect(header.paint).toBe('rgb(28, 27, 25)');
+      expect(header.text).toBe('rgb(253, 250, 243)');
       // Recomputed on the header: not the page's value, but the formula's
       expect(header.border).toBe(header.formula);
       expect(header.border).not.toBe(slot.border);

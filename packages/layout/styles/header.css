@@ -5,6 +5,11 @@
    because the modules sit in the nested `plone-layout.modules` layer, which
    the rules directly in `plone-layout` beat. */
 :where(#header) {
+  /* The header is a surface (`data-surface="header"`): a theme gives it its
+     own colours by setting --background and --foreground on it, and the
+     frame paints it with them. Without a theme it inherits the page's. */
+  background-color: var(--background);
+  color: var(--foreground);
   container-name: header;
   container-type: inline-size;
 
