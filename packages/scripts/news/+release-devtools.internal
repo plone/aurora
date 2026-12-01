@@ -1,0 +1,1 @@
+Added `@plone/devtools` to the release plan of the `prereleaser` script: `@plone/aurora` depends on it. The script now refuses to run when a package that `@plone/aurora` depends on is missing from the plan. @sneridagh
