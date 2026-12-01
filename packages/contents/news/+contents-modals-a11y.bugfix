@@ -1,0 +1,1 @@
+Fixed the focus styles of the fields in the contents view modals, made Change state skip the selected items without a workflow and disabled it when none has one, disabled the state select and its confirm button when the selected items share no transition, and kept the selection when a modal closes without saving. @giuliaghisini

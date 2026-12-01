@@ -227,4 +227,67 @@ test.describe('Contents view actions', () => {
       page.getByRole('dialog').getByText('Select new state…'),
     ).toBeVisible();
   });
+
+  test('changes the state only of the items with a workflow', async ({
+    page,
+  }) => {
+    const folderId = await setupFolder(page, ['With workflow']);
+    await createContent(page, {
+      contentType: 'Image',
+      contentId: 'no-workflow',
+      contentTitle: 'Without workflow',
+      path: folderId,
+      image: true,
+    });
+    await page.reload({ waitUntil: 'networkidle' });
+    const changeState = page
+      .getByRole('toolbar', { name: 'Contents actions' })
+      .getByRole('button', { name: 'Change state', exact: true });
+
+    // Only items without a workflow: their state cannot change.
+    await selectRow(page, 'Without workflow');
+    await expect(changeState).toBeDisabled();
+
+    // A mixed selection changes the state of the items with a workflow, and
+    // says which are skipped.
+    await selectRow(page, 'With workflow');
+    await expect(changeState).toBeEnabled();
+    await changeState.click();
+    await expect(
+      page
+        .getByRole('dialog')
+        .getByText(
+          '1 selected item has no workflow: its state will not change.',
+        ),
+    ).toBeVisible();
+  });
+
+  test('keeps the selection when a modal closes without saving', async ({
+    page,
+  }) => {
+    await setupFolder(page, ['Keep me selected']);
+    const checkbox = page
+      .getByRole('row', { name: 'Keep me selected' })
+      .getByRole('checkbox');
+
+    await selectRow(page, 'Keep me selected');
+    for (const name of [
+      'Rename',
+      'Change state',
+      'Tags',
+      'Properties',
+      'Delete',
+    ]) {
+      await page
+        .getByRole('toolbar', { name: 'Contents actions' })
+        .getByRole('button', { name, exact: true })
+        .click();
+      await page
+        .getByRole('dialog')
+        .getByRole('button', { name: 'Close', exact: true })
+        .click();
+      await expect(page.getByRole('dialog')).toHaveCount(0);
+      await expect(checkbox).toBeChecked();
+    }
+  });
 });
