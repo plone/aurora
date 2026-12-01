@@ -129,6 +129,38 @@ test('a popover renders in the theme scope and follows the skin', async ({
   );
 });
 
+// Decided on #441: the contract's --radius drives the `rounded-*` steps,
+// and the focus ring sits below Tailwind's utilities.
+test.describe('the skin drives shadcn components', () => {
+  test.beforeEach(async ({ page }) => {
+    await page.goto(`/${PAGE_ID}`);
+    await expect(page.locator('.content-area .shadcn-test')).toBeVisible();
+    await setSkin(page, 'nieve');
+  });
+
+  test("the corners follow the skin's --radius", async ({ page }) => {
+    // Nieve is square: `rounded-md` derives from its --radius
+    await expect(
+      page.locator('.content-area .shadcn-test button[data-variant="default"]'),
+    ).toHaveCSS('border-top-left-radius', '0px', { timeout: 1_000 });
+  });
+
+  test('a focused component shows one focus indicator', async ({ page }) => {
+    const button = page.locator(
+      '.content-area .shadcn-test button[data-variant="default"]',
+    );
+    await button.focus();
+    await page.keyboard.press('Shift+Tab');
+    await page.keyboard.press('Tab');
+    await expect(button).toBeFocused();
+    // shadcn draws a ring and sets `outline-none`, which wins over the
+    // frame's focus outline in `plone-layout`, below Tailwind's utilities
+    await expect(button).toHaveCSS('outline-style', 'none', {
+      timeout: 1_000,
+    });
+  });
+});
+
 // Known problems that wait for a decision on #441. Each test states what
 // should happen and fails today: `test.fail` keeps the run green, and
 // Playwright reports the test as soon as it passes, so whoever fixes the
@@ -139,31 +171,6 @@ test.describe('waiting for a decision', () => {
     await expect(page.locator('.content-area .shadcn-test')).toBeVisible();
     await setSkin(page, 'nieve');
   });
-
-  test.fail("the corners follow the skin's --radius", async ({ page }) => {
-    // Nieve is square, but `rounded-md` reads Tailwind's own step
-    await expect(
-      page.locator('.content-area .shadcn-test button[data-variant="default"]'),
-    ).toHaveCSS('border-top-left-radius', '0px', { timeout: 1_000 });
-  });
-
-  test.fail(
-    'a focused component shows one focus indicator',
-    async ({ page }) => {
-      const button = page.locator(
-        '.content-area .shadcn-test button[data-variant="default"]',
-      );
-      await button.focus();
-      await page.keyboard.press('Shift+Tab');
-      await page.keyboard.press('Tab');
-      await expect(button).toBeFocused();
-      // shadcn draws a ring and sets `outline-none`, but Agave's focus
-      // outline is in the `custom` layer, above Tailwind's utilities
-      await expect(button).toHaveCSS('outline-style', 'none', {
-        timeout: 1_000,
-      });
-    },
-  );
 
   test.fail(
     "the dark: variant follows Agave's colour mode",
