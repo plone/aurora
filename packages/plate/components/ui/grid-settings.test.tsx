@@ -116,18 +116,24 @@ describe('the grid settings', () => {
       grid(column('a', 1, 'A'), column('b', 1, 'B')),
     ]);
     await act(async () => {
-      fireEvent.click(side().getByRole('button', { name: /^Increase/ }));
+      fireEvent.click(side().getByRole('radio', { name: '3 columns' }));
     });
     expect(editor.children[0].children).toHaveLength(3);
 
-    for (const remaining of ['2 columns', '1 column']) {
-      await act(async () => {
-        fireEvent.click(side().getByRole('button', { name: /^Decrease/ }));
-      });
-      await waitFor(() =>
-        expect(side().getByText(remaining)).toBeInTheDocument(),
-      );
-    }
+    // One step back: column 3, empty, goes without a notice.
+    await act(async () => {
+      fireEvent.click(side().getByRole('radio', { name: '2 columns' }));
+    });
+    expect(editor.children[0].children).toHaveLength(2);
+    expect(toast).not.toHaveBeenCalled();
+
+    // Column 2 merges into column 1.
+    await act(async () => {
+      fireEvent.click(side().getByRole('radio', { name: '1 column' }));
+    });
+    await waitFor(() =>
+      expect(side().getByRole('radio', { name: '1 column' })).toBeChecked(),
+    );
     expect(editor.children[0].children).toHaveLength(1);
     expect(
       editor.children[0].children[0].children.map(
@@ -138,7 +144,24 @@ describe('the grid settings', () => {
       'The content of column 2 moved to column 1',
       expect.anything(),
     );
-    expect(side().getByRole('button', { name: /^Decrease/ })).toBeDisabled();
+  });
+
+  it('merges several columns at once into the last one left', async () => {
+    const editor = await renderGrid([
+      grid(column('a', 1, 'A'), column('b', 1, 'B'), column('c', 1, 'C')),
+    ]);
+    await act(async () => {
+      fireEvent.click(side().getByRole('radio', { name: '1 column' }));
+    });
+    expect(
+      editor.children[0].children[0].children.map(
+        (block: any) => block.children[0].text,
+      ),
+    ).toEqual(['A', 'B', 'C']);
+    expect(toast).toHaveBeenCalledWith(
+      'The content of columns 2 to 3 moved to column 1',
+      expect.anything(),
+    );
   });
 
   it('sets the headline, the gap and the stacking', async () => {

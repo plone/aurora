@@ -18,6 +18,10 @@ import {
   ToggleButtonGroup,
 } from '@plone/quanta';
 import { PathApi } from 'platejs';
+import {
+  ToggleButton as AriaToggleButton,
+  ToggleButtonGroup as AriaToggleButtonGroup,
+} from 'react-aria-components';
 import { useEditorRef } from 'platejs/react';
 
 import { announce } from '../../lib/announce';
@@ -65,6 +69,8 @@ import {
  */
 
 const hintClass = 'text-xs text-quanta-pigeon';
+/** A field label, as Quanta draws them. */
+const labelClass = 'text-xs font-medium text-quanta-pigeon';
 
 /** A layout drawn as bars in proportion to the column weights. */
 function LayoutBars({
@@ -119,6 +125,7 @@ export function GridSettings({
   const count = grid.children.length;
   const layouts = getGridLayouts(options, count);
   const active = findMatchingLayout(getGridSizes(grid), layouts);
+  const fieldId = React.useId();
   const gridPath = () => findGridNodePath(editor as any, grid) ?? path;
 
   const columnsLabel = (value: number) =>
@@ -132,22 +139,36 @@ export function GridSettings({
   const setCount = (next: number) => {
     if (!Number.isFinite(next) || next === count) return;
     const at = gridPath();
-    const removed = grid.children[count - 1];
+    // The columns after the new count merge into the last one left.
     const hadContent =
       next < count &&
-      removed.children.some(
-        (block: any) =>
-          block.type !== 'p' || block.children.some((child: any) => child.text),
-      );
+      (grid.children as TGridColumnElement[])
+        .slice(next)
+        .some((column) =>
+          column.children.some(
+            (block: any) =>
+              block.type !== 'p' ||
+              block.children.some((child: any) => child.text),
+          ),
+        );
     if (!setGridColumnCount(editor as any, at, next)) return;
     if (hadContent) {
       showUndoToast(
         editor as any,
-        t('plate.grid.columnMerged', {
-          defaultValue: 'The content of column {{from}} moved to column {{to}}',
-          from: count,
-          to: next,
-        }),
+        count - next === 1
+          ? t('plate.grid.columnMerged', {
+              defaultValue:
+                'The content of column {{from}} moved to column {{to}}',
+              from: count,
+              to: next,
+            })
+          : t('plate.grid.columnsMerged', {
+              defaultValue:
+                'The content of columns {{from}} to {{last}} moved to column {{to}}',
+              from: next + 1,
+              last: count,
+              to: next,
+            }),
       );
     }
     announce(columnsLabel(next));
@@ -189,46 +210,101 @@ export function GridSettings({
       <SettingsSection
         title={t('plate.grid.columns', { defaultValue: 'Columns' })}
       >
-        <NumberField
-          label={t('plate.grid.columnNumber', {
-            defaultValue: 'Number of columns',
-          })}
-          minValue={1}
-          maxValue={options.maxColumns}
-          step={1}
-          value={count}
-          onChange={setCount}
-        />
+        <div className="flex flex-col gap-1">
+          <span id={`${fieldId}-count`} className={labelClass}>
+            {t('plate.grid.columnNumber', {
+              defaultValue: 'Number of columns',
+            })}
+          </span>
+          {options.maxColumns <= 6 ? (
+            // Few enough to show them all: one click sets the count.
+            <ToggleButtonGroup
+              aria-labelledby={`${fieldId}-count`}
+              selectionMode="single"
+              disallowEmptySelection
+              selectedKeys={[String(count)]}
+              onSelectionChange={(keys) => {
+                const key = singleKey(keys as Set<React.Key>);
+                if (key !== undefined) setCount(+key);
+              }}
+              className="w-full"
+            >
+              {Array.from({ length: options.maxColumns }, (_, index) => (
+                <ToggleButton
+                  key={index}
+                  id={String(index + 1)}
+                  aria-label={columnsLabel(index + 1)}
+                  className="flex-1"
+                >
+                  {index + 1}
+                </ToggleButton>
+              ))}
+            </ToggleButtonGroup>
+          ) : (
+            <NumberField
+              aria-labelledby={`${fieldId}-count`}
+              minValue={1}
+              maxValue={options.maxColumns}
+              step={1}
+              value={count}
+              onChange={setCount}
+              className="w-32"
+            />
+          )}
+        </div>
         {layouts.length > 1 && (
-          <ToggleButtonGroup
-            aria-label={t('plate.grid.layout', { defaultValue: 'Layout' })}
-            selectionMode="single"
-            disallowEmptySelection
-            selectedKeys={active >= 0 ? [String(active)] : []}
-            onSelectionChange={(keys) => {
-              const key = singleKey(keys as Set<React.Key>);
-              if (key !== undefined) {
-                applyGridLayout(editor as any, gridPath(), layouts[+key]);
-              }
-            }}
-            className="flex-wrap"
-          >
-            {layouts.map((layout, index) => (
-              <ToggleButton
-                key={index}
-                id={String(index)}
-                aria-label={t('plate.grid.layoutName', {
-                  defaultValue: 'Widths {{ratio}}',
-                  ratio: layout.join(':'),
-                })}
-              >
-                <LayoutBars layout={layout} className="w-10" />
-                <span aria-hidden="true" className="font-mono text-xs">
-                  {layout.join(':')}
-                </span>
-              </ToggleButton>
-            ))}
-          </ToggleButtonGroup>
+          <div className="flex flex-col gap-1">
+            <span id={`${fieldId}-layout`} className={labelClass}>
+              {t('plate.grid.layout', { defaultValue: 'Layout' })}
+            </span>
+            {/* Cards in a grid, so they wrap cleanly in a narrow sidebar. */}
+            <AriaToggleButtonGroup
+              aria-labelledby={`${fieldId}-layout`}
+              selectionMode="single"
+              disallowEmptySelection
+              selectedKeys={active >= 0 ? [String(active)] : []}
+              onSelectionChange={(keys) => {
+                const key = singleKey(keys as Set<React.Key>);
+                if (key !== undefined) {
+                  applyGridLayout(editor as any, gridPath(), layouts[+key]);
+                }
+              }}
+              className="grid grid-cols-2 gap-1.5"
+            >
+              {layouts.map((layout, index) => (
+                <AriaToggleButton
+                  key={index}
+                  id={String(index)}
+                  aria-label={t('plate.grid.layoutName', {
+                    defaultValue: 'Widths {{ratio}}',
+                    ratio: layout.join(':'),
+                  })}
+                  className={({ isSelected, isFocusVisible }) =>
+                    cn(
+                      `
+                        flex cursor-default flex-col items-center gap-1 rounded-md border
+                        border-quanta-silver bg-quanta-air px-2 py-2 text-quanta-iron transition
+                        outline-none
+                        hover:bg-quanta-snow
+                      `,
+                      isSelected &&
+                        `
+                          border-quanta-sapphire bg-quanta-arctic text-quanta-royal
+                          hover:bg-quanta-arctic
+                        `,
+                      isFocusVisible &&
+                        'ring-2 ring-quanta-sapphire ring-offset-1',
+                    )
+                  }
+                >
+                  <LayoutBars layout={layout} className="h-5 w-full" />
+                  <span aria-hidden="true" className="font-mono text-xs">
+                    {layout.join(':')}
+                  </span>
+                </AriaToggleButton>
+              ))}
+            </AriaToggleButtonGroup>
+          </div>
         )}
       </SettingsSection>
 
@@ -248,10 +324,7 @@ export function GridSettings({
           }
         />
         <div className="flex flex-col gap-1">
-          <span
-            id={`grid-${grid.id}-gap`}
-            className="text-xs font-medium text-quanta-pigeon"
-          >
+          <span id={`grid-${grid.id}-gap`} className={labelClass}>
             {t('plate.grid.gap', { defaultValue: 'Gap' })}
           </span>
           <ToggleButtonGroup

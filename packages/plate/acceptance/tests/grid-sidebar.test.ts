@@ -46,7 +46,7 @@ test('a new grid opens its settings in the sidebar', async ({ page }) => {
   ).toBeVisible();
   await expect(sidebar.getByText('2 columns')).toBeVisible();
 
-  await sidebar.getByRole('button', { name: /^Increase/ }).click();
+  await sidebar.getByRole('radio', { name: '3 columns' }).click();
   await expect(sidebar.getByText('3 columns')).toBeVisible();
   await sidebar.getByText('1:2:1').click();
   await expect

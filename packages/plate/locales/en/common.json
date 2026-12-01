@@ -164,7 +164,8 @@
       "before": "Before",
       "after": "After",
       "fullHint": "A grid has at most {{max}} columns.",
-      "column": "Column"
+      "column": "Column",
+      "columnsMerged": "The content of columns {{from}} to {{last}} moved to column {{to}}"
     }
   }
 }
