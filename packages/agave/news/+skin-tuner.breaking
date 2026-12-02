@@ -1,0 +1,1 @@
+Agave no longer registers the skin tuner, which showed on every page of a site with Agave. Add `@plone/theming-demo` to a demo site to get it. @Humanaice

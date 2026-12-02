@@ -11,7 +11,6 @@ This file applies only to `packages/test-addon` and its subdirectories.
 ## Package Model
 
 - `index.ts` registers everything in the configuration.
-- It also unregisters Agave's temporary `SkinTuner` slot component, which breaks the tests; remove that with the SkinTuner.
 - Each block has its own folder, such as `ObjectListTest/`, with its schema and view.
 - The app loads the add-on only when `PLONE_TEST_ADDON` is set when it's built or started (see `apps/aurora/registry.config.ts`). The acceptance `make` targets set it.
 

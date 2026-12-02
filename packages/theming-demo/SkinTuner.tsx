@@ -1,17 +1,20 @@
 /*
- * TEMPORARY testing tool — remove together with its registration in index.ts.
+ * The skin tuner, a demo tool for Agave's skins. Only demo sites load it,
+ * through this add-on; production sites don't.
  *
  * A floating panel to try each skin's main tokens: the base colours
  * (background, foreground, brand, and atmosphere where the skin has one) in
  * light and dark mode, and the fonts, base font size, line height, corner
  * radius and spacing unit. It also switches the
  * skin and the colour mode on <html>. It overrides only the tokens you change,
- * through an unlayered <style> tag, so content.css stays the source of truth.
+ * through an unlayered <style> tag, so Agave's content.css stays the source
+ * of truth. The panel starts closed. A font with a `google` entry below
+ * loads from Google Fonts when chosen.
  */
 import { useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
 
-type Skin = 'default' | 'nieve' | 'xmas';
+type Skin = 'default' | 'nieve';
 type Mode = 'light' | 'dark';
 type Key = 'background' | 'foreground' | 'brand' | 'atmosphere';
 type Pair = [light: string, dark: string];
@@ -26,7 +29,7 @@ type Tokens = Record<Skin, Partial<Record<TokenKey, string>>>;
 
 const KEYS: Key[] = ['background', 'foreground', 'brand', 'atmosphere'];
 
-// Mirrors the values in styles/content.css
+// Mirrors the values in @plone/agave's styles/content.css
 const DEFAULTS: Record<Skin, Palette> = {
   default: {
     background: ['#ffffff', '#0b1314'],
@@ -40,19 +43,12 @@ const DEFAULTS: Record<Skin, Palette> = {
     brand: ['#46605d', '#a3bab7'],
     // no atmosphere: Nieve's background is plain
   },
-  xmas: {
-    background: ['#fbf6ec', '#13201a'],
-    foreground: ['#2a1a14', '#f1e8d8'],
-    brand: ['#9e1b32', '#f08a9b'],
-    // no atmosphere: the page is plain, the snow is an overlay
-  },
 };
 
-// Mirrors styles/content.css; fonts are the skin's first choice, which falls
-// back to the bundled Funnel until it's installed
+// Mirrors @plone/agave's styles/content.css: both skins use the bundled Funnel
 const TOKEN_DEFAULTS: Record<Skin, Record<TokenKey, string>> = {
   default: {
-    fontBody: 'Figtree',
+    fontBody: 'Funnel',
     fontHeading: 'body',
     fontSize: '17.5',
     lineHeight: '1.6',
@@ -60,19 +56,11 @@ const TOKEN_DEFAULTS: Record<Skin, Record<TokenKey, string>> = {
     space: '16',
   },
   nieve: {
-    fontBody: 'Geist',
+    fontBody: 'Funnel',
     fontHeading: 'body',
     fontSize: '17',
     lineHeight: '1.6',
     radius: '0',
-    space: '16',
-  },
-  xmas: {
-    fontBody: 'Source Sans 3',
-    fontHeading: 'Playfair Display',
-    fontSize: '17',
-    lineHeight: '1.6',
-    radius: '8',
     space: '16',
   },
 };
@@ -211,7 +199,6 @@ const keysFor = (skin: Skin) =>
 const SELECTOR: Record<Skin, string> = {
   default: 'html:root:not([data-skin]) :is(.app-slot, .content-area)',
   nieve: "html:root[data-skin='nieve'] :is(.app-slot, .content-area)",
-  xmas: "html:root[data-skin='xmas'] :is(.app-slot, .content-area)",
 };
 
 const SKINS = Object.keys(SELECTOR) as Skin[];
@@ -258,8 +245,8 @@ function fontsHref(t: Tokens, skin: Skin) {
   return `https://fonts.googleapis.com/css2?${q}&display=swap`;
 }
 
-const EMPTY: Overrides = { default: {}, nieve: {}, xmas: {} };
-const EMPTY_TOKENS: Tokens = { default: {}, nieve: {}, xmas: {} };
+const EMPTY: Overrides = { default: {}, nieve: {} };
+const EMPTY_TOKENS: Tokens = { default: {}, nieve: {} };
 
 function load(): {
   overrides?: Overrides;
@@ -286,7 +273,7 @@ function headElement<T extends HTMLElement>(id: string, tag: string) {
 
 const SkinTuner = () => {
   const [mounted, setMounted] = useState(false);
-  const [open, setOpen] = useState(true);
+  const [open, setOpen] = useState(false);
   const [skin, setSkin] = useState<Skin>('default');
   const [mode, setMode] = useState<Mode>('light');
   const [overrides, setOverrides] = useState<Overrides>(EMPTY);

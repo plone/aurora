@@ -348,6 +348,9 @@ importers:
       '@plone/test-addon':
         specifier: workspace:*
         version: link:../../packages/test-addon
+      '@plone/theming-demo':
+        specifier: workspace:*
+        version: link:../../packages/theming-demo
       '@plone/xmas-theme':
         specifier: workspace:*
         version: link:../../packages/xmas-theme
@@ -2282,6 +2285,34 @@ importers:
       vitest:
         specifier: 'catalog:'
         version: 4.1.4(@opentelemetry/api@1.9.0)(@types/node@26.6.5)(@vitest/coverage-v8@4.1.4)(jsdom@28.1.0(supports-color@8.1.1))(vite@8.0.8(@types/node@26.6.5)(esbuild@0.25.11)(jiti@2.6.1)(terser@5.30.3)(yaml@2.8.1))
+
+  packages/theming-demo:
+    dependencies:
+      '@plone/registry':
+        specifier: workspace:*
+        version: link:../registry
+      react:
+        specifier: ^19.2.7
+        version: 19.3.1
+      react-dom:
+        specifier: ^19.2.7
+        version: 19.3.1(react@19.3.1)
+    devDependencies:
+      '@types/react':
+        specifier: 'catalog:'
+        version: 19.2.6
+      '@types/react-dom':
+        specifier: 'catalog:'
+        version: 19.2.3(@types/react@19.2.6)
+      release-it:
+        specifier: 'catalog:'
+        version: 19.0.5(@types/node@26.6.5)(magicast@0.3.5)(supports-color@8.1.1)
+      tsconfig:
+        specifier: workspace:*
+        version: link:../tsconfig
+      typescript:
+        specifier: 'catalog:'
+        version: 5.9.2
 
   packages/tooling:
     devDependencies:

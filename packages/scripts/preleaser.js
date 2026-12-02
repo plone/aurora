@@ -45,6 +45,7 @@ const RELEASE_GROUPS = [
       '@plone/layout',
       '@plone/theming',
       '@plone/agave',
+      '@plone/theming-demo',
       '@plone/cmsui',
       '@plone/publicui',
       '@plone/contents',
