@@ -186,6 +186,36 @@ test.describe('Contents view actions', () => {
     );
   });
 
+  test('announces and highlights an item moved to the top or bottom', async ({
+    page,
+  }) => {
+    await setupFolder(page, ['First', 'Second', 'Third']);
+    const rows = page.getByRole('row');
+
+    await page.getByRole('button', { name: 'More options for Third' }).click();
+    await page.getByRole('menuitem', { name: 'Move to top folder' }).click();
+
+    await expect(
+      page.getByText("Item 'Third' moved to top of folder"),
+    ).toBeVisible();
+    // The header row comes first.
+    await expect(rows.nth(1)).toContainText('Third');
+    await expect(rows.nth(1)).toHaveClass(/bg-quanta-banana/);
+    // The highlight goes away after a while.
+    await expect(rows.nth(1)).not.toHaveClass(/bg-quanta-banana/, {
+      timeout: 5000,
+    });
+
+    await page.getByRole('button', { name: 'More options for First' }).click();
+    await page.getByRole('menuitem', { name: 'Move to bottom folder' }).click();
+
+    await expect(
+      page.getByText("Item 'First' moved to bottom of folder"),
+    ).toBeVisible();
+    await expect(rows.last()).toContainText('First');
+    await expect(rows.last()).toHaveClass(/bg-quanta-banana/);
+  });
+
   test('deletes an item', async ({ page }) => {
     await setupFolder(page, ['Delete me', 'Keep me']);
 
