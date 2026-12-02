@@ -285,7 +285,7 @@ To upgrade by hand, make the following changes in your frontend folder.
 
 2.  Add the app files that `@plone/aurora` needs: the {file}`app` folder with {file}`root.tsx`, {file}`routes.ts`, {file}`entry.client.tsx` and {file}`entry.server.tsx`, {file}`react-router.config.ts`, {file}`vite.config.ts`, {file}`server.js` and {file}`tsconfig.json`.
     {ref}`upgrade-guide-aurora-framework-package` shows their contents.
-    Copy a {file}`public` folder with the favicon, and add {file}`.react-router`, {file}`.plone` and {file}`/public/locales/` to {file}`.gitignore`.
+    Create a {file}`public` folder for the files that your app serves at the root of the site, and add {file}`.react-router`, {file}`.plone` and {file}`/public/locales/` to {file}`.gitignore`.
 
 3.  In {file}`pnpm-workspace.yaml`, remove the {file}`core` entries from `packages` and the `publicHoistPattern` list.
     Keep the `overrides` of React, React DOM and Jotai.

@@ -1,0 +1,1 @@
+Added the default Plone icons in a `public` folder (`favicon.ico`, `icon.svg`, `apple-touch-icon.png`, `android-chrome-192x192.png` and `android-chrome-512x512.png`), and `iconLinks` in `@plone/layout/helpers/iconLinks`, the links to the icons and the web app manifest for the layout routes. @sneridagh

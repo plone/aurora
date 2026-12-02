@@ -47,6 +47,7 @@ import config from '@plone/registry';
 
 import styles from '@plone/layout/slots/App/App.module.css';
 import stylesheet from '@plone/registry/styles/publicui.css?url';
+import { iconLinks } from '@plone/layout/helpers/iconLinks';
 
 export const meta: MetaFunction = (args) => {
   const loaderData = args.loaderData as
@@ -65,17 +66,7 @@ export const meta: MetaFunction = (args) => {
 
 export const links: LinksFunction = () => [
   { rel: 'stylesheet', href: stylesheet },
-  {
-    rel: 'icon',
-    href: '/favicon.ico',
-    type: 'image/x-icon',
-    sizes: 'any',
-  },
-  {
-    rel: 'icon',
-    href: '/icon.svg',
-    type: 'image/svg+xml',
-  },
+  ...iconLinks,
   { rel: 'preconnect', href: 'https://fonts.googleapis.com' },
   {
     rel: 'preconnect',
