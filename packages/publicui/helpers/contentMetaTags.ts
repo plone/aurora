@@ -74,23 +74,65 @@ function contentLanguage(content: Content): string | undefined {
   return token || undefined;
 }
 
+type ImageInfo = Pick<Image, 'download' | 'width' | 'height' | 'scales'>;
+
+/** The largest scale of an image that suits Open Graph, or the original. */
+function openGraphScale(
+  image: ImageInfo,
+  prefix = '',
+): { download: string; width?: number; height?: number } {
+  for (const name of OPENGRAPH_IMAGE_SCALES) {
+    const scale = image.scales?.[name];
+    if (scale?.download) return { ...scale, download: prefix + scale.download };
+  }
+  return { ...image, download: prefix + image.download };
+}
+
+/**
+ * The image of a `preview_image_link` relation (`plone.volto`, Plone 6.1 and
+ * Nick): a summary of the linked Image, whose `image_scales` have URLs
+ * relative to it.
+ */
+function linkedImage(link: unknown) {
+  const target = link as
+    | {
+        '@id'?: string;
+        image_field?: string;
+        image_scales?: Record<
+          string,
+          Array<ImageInfo & { base_path?: string }>
+        >;
+      }
+    | null
+    | undefined;
+  const field = target?.image_field || 'image';
+  const image = target?.image_scales?.[field]?.[0];
+  if (!image?.download) return undefined;
+  const base = image.base_path || target?.['@id'];
+  if (!base) return undefined;
+  return openGraphScale(image, `${base.replace(/\/+$/, '')}/`);
+}
+
 function openGraphImage(content: Content) {
   const fields = content as unknown as Record<string, unknown>;
   const candidates = [
-    fields.opengraph_image,
-    fields.preview_image,
-    fields.image,
-  ] as Array<Image | null | undefined>;
+    () => ownImage(fields.opengraph_image),
+    () => ownImage(fields.preview_image),
+    () => linkedImage(fields.preview_image_link),
+    () => ownImage(fields.image),
+  ];
 
-  for (const image of candidates) {
-    if (!image?.download) continue;
-    for (const name of OPENGRAPH_IMAGE_SCALES) {
-      const scale = image.scales?.[name];
-      if (scale?.download) return scale;
-    }
-    return image;
+  for (const candidate of candidates) {
+    const image = candidate();
+    if (image) return image;
   }
   return undefined;
+}
+
+/** An image field of the content itself, whose URLs are full paths. */
+function ownImage(field: unknown) {
+  const image = field as ImageInfo | null | undefined;
+  return image?.download ? openGraphScale(image) : undefined;
 }
 
 /**

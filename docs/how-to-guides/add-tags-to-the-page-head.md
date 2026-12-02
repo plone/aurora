@@ -15,7 +15,7 @@ The public content pages of Plone Aurora have these tags in their head, rendered
 - `<link rel="canonical">`, with the absolute public URL of the content, or the `seo_canonical_url` field;
 - `<meta name="robots" content="noindex">`, when the `seo_noindex` field is set;
 - on a multilingual site, a `<link rel="alternate" hreflang="…">` for the content and each of its translations, and `hreflang="x-default"` for the translation in the site's default language;
-- Open Graph: `og:type`, `og:title`, `og:description`, `og:url`, `og:site_name`, `og:locale` and `og:locale:alternate`, and `og:image`, with its size, from the `opengraph_image`, `preview_image` or `image` field;
+- Open Graph: `og:type`, `og:title`, `og:description`, `og:url`, `og:site_name`, `og:locale` and `og:locale:alternate`, and `og:image`, with its size, from the first of the `opengraph_image` field, the `preview_image` field, the image linked in the `preview_image_link` field, or the `image` field;
 - `twitter:card`.
 
 The absolute URLs use the origin that the visitor reached the site at, like the XML sitemaps.

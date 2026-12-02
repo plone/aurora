@@ -238,6 +238,66 @@ describe('getContentMetaTags', () => {
     });
   });
 
+  it('takes the Open Graph image from a preview_image_link relation', () => {
+    const tags = getContentMetaTags({
+      content: makeContent({
+        preview_image_link: {
+          '@id': '/de/bilder/titelbild.jpg',
+          '@type': 'Image',
+          title: 'Titelbild',
+          image_field: 'image',
+          image_scales: {
+            image: [
+              {
+                download: '@@images/image-2400-abc.jpeg',
+                width: 2400,
+                height: 1260,
+                scales: {
+                  great: {
+                    download: '@@images/image-1200-abc.jpeg',
+                    width: 1200,
+                    height: 630,
+                  },
+                },
+              },
+            ],
+          },
+        },
+        image: {
+          download: '/de/nachrichten/@@images/image-800-def.jpeg',
+          width: 800,
+          height: 400,
+          scales: {},
+        },
+      }),
+      site,
+      publicURL,
+    });
+    expect(find(tags, { property: 'og:image' })).toEqual([
+      {
+        property: 'og:image',
+        content:
+          'https://www.example.com/de/bilder/titelbild.jpg/@@images/image-1200-abc.jpeg',
+      },
+    ]);
+    expect(tags).toContainEqual({
+      property: 'og:image:height',
+      content: '630',
+    });
+  });
+
+  it('skips a preview_image_link without image scales', () => {
+    const tags = getContentMetaTags({
+      content: makeContent({
+        preview_image_link: { '@id': '/de/bilder/geloescht', title: 'Weg' },
+      }),
+      site,
+      publicURL,
+    });
+    expect(find(tags, { property: 'og:image' })).toHaveLength(0);
+    expect(tags).toContainEqual({ name: 'twitter:card', content: 'summary' });
+  });
+
   it('adds the tags of the contentMetaTags utilities', () => {
     config.registerUtility({
       name: 'structured-data',
