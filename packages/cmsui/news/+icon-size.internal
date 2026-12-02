@@ -1,0 +1,1 @@
+Set `--quanta-icon-size` as a runtime CSS custom property, and stopped importing `@plone/icons/icons.css`: `Icon` needs no stylesheet anymore. @sneridagh
