@@ -8,6 +8,16 @@
 
 <!-- towncrier release notes start -->
 
+## 1.0.0-alpha.21 (2026-12-01)
+
+### Feature
+
+- Protected the `@@edit` view with the `edit` action, like Volto: users who cannot modify the item get an Unauthorized page. @sneridagh 
+
+### Internal
+
+- Fixed the Storybook: it generates the classes of the Quanta components and icons again. @sneridagh 
+
 ## 1.0.0-alpha.20 (2026-12-01)
 
 ### Feature

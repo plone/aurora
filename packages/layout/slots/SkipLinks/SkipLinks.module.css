@@ -1,0 +1,21 @@
+@layer custom {
+  .skiplinks {
+    position: absolute;
+    top: -100%;
+  }
+
+  .skiplink {
+    display: inline-block;
+    color: var(--quanta-sapphire);
+
+    &:focus {
+      position: fixed;
+      z-index: 9999;
+      top: 10px;
+      left: 10px;
+      padding: 10px;
+      background: var(--quanta-snow, #f3f5f7);
+      outline: 3px solid var(--quanta-royal);
+    }
+  }
+}

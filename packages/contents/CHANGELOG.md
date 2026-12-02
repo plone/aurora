@@ -8,6 +8,25 @@
 
 <!-- towncrier release notes start -->
 
+## 1.0.0-alpha.8 (2026-12-01)
+
+### Breaking
+
+- Rebuilt the contents row actions, rearrange and column menus on Quanta `Menu` and `Popover` with Tailwind, removed `PopoverListItem` and the package CSS files, and stopped loading the `@plone/components` and `quanta.css` stylesheets in the contents layout. Shadows of `ItemActionsPopover` or `RearrangePopover` need updating. @sneridagh 
+
+### Feature
+
+- Polished the folder contents view after the Quanta Figma design: full-width table with taller rows, light blue selected rows, and a Quanta `SearchField` filter. @sneridagh 
+- Protected the `@@contents` view with the `folderContents` action, like Volto: users without it get an Unauthorized page. The toolbar of the view now has the edit, back, add content and more buttons, and the personal tools. @sneridagh 
+- The contents view always shows the row "More options" button and every toolbar action, disabled until it can be used, so users don't have to discover them. The toolbar is a single tab stop where the arrow keys move between actions, and each row button names its item. @sneridagh 
+- The contents view shows a line where a dragged row will land, for mouse and keyboard drags, and dims the dragged row. @sneridagh 
+
+### Bugfix
+
+- Fixed the contents view's results count for screen readers, which read out an i18n error, and made it count every match with singular and plural forms. Items without a workflow state, like images and files, keep their dash on screen but are announced as "No workflow state". @sneridagh 
+- Fixed the focus styles of the fields in the contents view modals, made Change state skip the selected items without a workflow and disabled it when none has one, disabled the state select and its confirm button when the selected items share no transition, and kept the selection when a modal closes without saving. @giuliaghisini 
+- The contents view no longer lets you drag a row when the table shows only one item. @giuliaghisini 
+
 ## 1.0.0-alpha.7 (2026-12-01)
 
 ### Bugfix

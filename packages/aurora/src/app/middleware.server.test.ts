@@ -1673,11 +1673,15 @@ describe('middleware', () => {
       expect(routeSkipsContent('@reset-fetcher')).toBe(true);
       expect(routeSkipsContent('ok')).toBe(true);
       expect(routeSkipsContent('/ok')).toBe(true);
+      expect(routeSkipsContent('robots.txt')).toBe(true);
+      expect(routeSkipsContent('sitemap.xml.gz')).toBe(true);
+      expect(routeSkipsContent('sitemap-index.xml')).toBe(true);
       expect(routeSkipsContent('@@edit/*')).toBe(false);
       expect(routeSkipsContent('*')).toBe(false);
       expect(routeSkipsContent('/')).toBe(false);
       // A content item named `ok` is matched by the content route.
       expect(routeSkipsContent('folder/ok')).toBe(false);
+      expect(routeSkipsContent('folder/robots.txt')).toBe(false);
     });
   });
 

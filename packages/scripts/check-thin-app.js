@@ -30,8 +30,12 @@ const args = process.argv.slice(2);
 const withTestAddon = args.includes('--with-test-addon');
 const projectIndex = args.indexOf('--project');
 const projectArg = projectIndex === -1 ? undefined : args[projectIndex + 1];
+// The work directory is the argument that is neither an option nor the
+// value of `--project`.
 const [workDirArg] = args.filter(
-  (arg, index) => !arg.startsWith('--') && index !== projectIndex + 1,
+  (arg, index) =>
+    !arg.startsWith('--') &&
+    (projectIndex === -1 || index !== projectIndex + 1),
 );
 const workDir = path.resolve(
   workDirArg ||

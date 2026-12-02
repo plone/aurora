@@ -194,6 +194,7 @@ export default tseslint.config(
             // The release and audit scripts of this repository.
             'packages/scripts/prepublish.js',
             'packages/scripts/check-vite-optimize-deps.js',
+            'packages/scripts/check-edge.js',
             // A private package: the Playwright helpers of this repository.
             'packages/tooling/**',
             // Evaluated by React Router at build time only.
