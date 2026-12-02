@@ -1,0 +1,1 @@
+Stopped importing `@plone/icons/icons.css` and scanning `@plone/icons` in the Storybook: `Icon` needs neither anymore. @sneridagh

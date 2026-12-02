@@ -7,8 +7,6 @@
 @import 'tailwindcss';
 @import '@plone/components/src/styles/basic/theme.css' layer(theme);
 @import '@plone/quanta/src/styles/colors.css' layer(theme);
-/* Its own `plone-icons` layer nests in `components`, below the utilities. */
-@import '@plone/icons/icons.css' layer(components);
 @import '@plone/components/src/styles/basic/Toast.css' layer(components);
 
 @plugin 'tailwindcss-react-aria-components';
@@ -18,6 +16,9 @@
 
 @layer theme {
   :root {
+    /* A runtime variable, so `Icon` sizes from @plone/icons scale with it. */
+    --quanta-icon-size: var(--spacing);
+
     --background: hsl(0 0% 100%);
     --foreground: hsl(222.2 84% 4.9%);
     --card: hsl(0 0% 100%);
@@ -154,8 +155,6 @@
   --color-chart-3: var(--chart-3);
   --color-chart-4: var(--chart-4);
   --color-chart-5: var(--chart-5);
-
-  --quanta-icon-size: var(--spacing);
 
   /* Removed custom radius from shadcn */
   /* --radius-sm: calc(var(--radius) - 4px);
