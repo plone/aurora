@@ -26,7 +26,7 @@ const ListingEdit = (props: BlockEditProps) => {
     return (
       <div
         className={[
-          'block-listing__placeholder rounded-md border border-dashed border-quanta-azure bg-quanta-air',
+          'block-listing__placeholder w-full rounded-md border border-dashed border-quanta-azure bg-quanta-air',
           'p-6 text-center text-quanta-iron',
         ].join(' ')}
       >
