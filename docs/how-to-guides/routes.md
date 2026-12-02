@@ -24,8 +24,9 @@ Name the route paths after their kind, following the Plone conventions.
 -   Resources, the routes that only return data or handle an action for the UI, use a single `@` prefix, like the Plone REST API endpoints.
     Examples are `@search`, `@objectBrowserWidget`, or the `@delete` action of the Contents view.
     Resources that belong to one view can be nested in its path, like `/@@contents/@delete`, so they don't collide with the resources of other add-ons.
+-   Resources on well-known paths keep their conventional names: the health check `ok`, `robots.txt`, `sitemap.xml.gz`, and `sitemap-index.xml`, which `@plone/aurora` provides.
 
-The root middleware doesn't load the Plone content, site, and user for resource routes, the routes whose path has a segment that starts with a single `@`, since they don't render a page.
+The root middleware doesn't load the Plone content, site, and user for resource routes, the routes whose path has a segment that starts with a single `@`, and for the routes on well-known paths, since they don't render a page.
 Their loaders and actions must not read `ploneContentContext`, `ploneSiteContext`, or `ploneUserContext`, because these are not set.
 Use the Plone client from `ploneClientContext` to request what they need.
 Import these contexts from `@plone/react-router/context`.

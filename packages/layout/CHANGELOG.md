@@ -8,6 +8,13 @@
 
 <!-- towncrier release notes start -->
 
+## 1.0.0-alpha.21 (2026-12-01)
+
+### Feature
+
+- Added a `SkipLinks` component that lets keyboard and screen reader users jump directly to the main content, navigation, or footer, skipping repeated page chrome. @Wagner3UB 
+- Moved `ContentTypesMenu` here from `@plone/publicui`, with a `path` prop, and added the `canEdit`, `canViewContents` and `getMoreMenuData` helpers, so other views can check the same permissions and build the same toolbar. @sneridagh 
+
 ## 1.0.0-alpha.20 (2026-12-01)
 
 ### Feature

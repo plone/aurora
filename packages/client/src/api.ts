@@ -1,8 +1,5 @@
 import type { PloneClientConfig } from './validation/config';
 import qs from 'query-string';
-import debugFactory from 'debug';
-
-const debug = debugFactory('plone-client');
 
 export type ApiRequestParams = {
   config: PloneClientConfig;
@@ -127,8 +124,6 @@ export function fetchRequestAdapter(
     params,
   );
 
-  debug({ url, method: upperMethod });
-
   return { url, init };
 }
 
@@ -196,7 +191,6 @@ export async function apiRequest(
       response = await fetch(url, { ...init, redirect: 'follow' });
     }
   } catch (error) {
-    debug(error);
     const rejection: ApiError = {
       status: networkErrorCode(error),
       data: undefined,
@@ -216,7 +210,6 @@ export async function apiRequest(
     };
   }
 
-  debug({ url, status: response.status, data });
   const rejection: ApiError = {
     status: response.status,
     data,

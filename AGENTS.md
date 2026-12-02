@@ -87,6 +87,10 @@ pnpm check:packages
 
 # Build and serve apps/aurora outside the workspace, with the packed packages
 pnpm check:thin-app
+
+# Build apps/aurora for a runtime without Node.js, and serve it in workerd
+# (with the acceptance backend: make acceptance-backend-start)
+pnpm check:edge
 ```
 
 ## General Conventions

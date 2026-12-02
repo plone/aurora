@@ -18,6 +18,12 @@
       },
       "navigation": {
         "menu": "Menu"
+      },
+      "skiplinks": {
+        "label": "Skiplinks",
+        "mainContent": "Vai al contenuto principale",
+        "navigation": "Vai alla navigazione",
+        "footer": "Vai al footer"
       }
     },
     "contenttypes": {
@@ -32,7 +38,10 @@
       }
     },
     "toolbar": {
-      "label": "Barra degli strumenti"
+      "label": "Barra degli strumenti",
+      "edit": "Modifica",
+      "addContent": "Aggiungi contenuto",
+      "back": "Indietro"
     },
     "views": {
       "link": {

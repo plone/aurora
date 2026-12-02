@@ -11,6 +11,10 @@ const tokensPath = join(root, 'packages/theming/styles/tokens.css');
 const allowList: Record<string, string> = {
   '--quanta-cobalt':
     'Quanta palette, imported unlayered by layout/styles/publicui.css',
+  '--quanta-sapphire':
+    'Quanta palette, read by the skip links, which render outside .app-slot',
+  '--quanta-royal':
+    'Quanta palette, read by the skip links, which render outside .app-slot',
   '--color-quanta-peacock':
     'Tailwind @theme, read by SearchResults.module.css; replaced in WP9',
   '--color-quanta-sapphire':

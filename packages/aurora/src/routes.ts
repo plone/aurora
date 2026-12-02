@@ -27,6 +27,10 @@ const appDir = path.resolve(
  * ```
  *
  * - `ok`: a health check, which answers without the backend.
+ * - `robots.txt`: the `PLONE_ROBOTSTXT` environment variable, or the
+ *   backend's `robots.txt`.
+ * - `sitemap.xml.gz` and `sitemap-index.xml`: the backend's XML sitemaps,
+ *   when they are enabled in the Site control panel.
  * - `@reset-fetcher`: the route that resets a fetcher's data.
  *
  * `getAddonRoutesConfig()` is re-exported from `@plone/react-router/routes`,
@@ -35,6 +39,15 @@ const appDir = path.resolve(
 export function auroraRoutes(): RouteConfigEntry[] {
   return [
     route('ok', path.join(appDir, 'okroute.tsx'), { id: 'ok' }),
+    route('robots.txt', path.join(appDir, 'robotstxt.tsx'), {
+      id: 'robots.txt',
+    }),
+    route('sitemap.xml.gz', path.join(appDir, 'sitemap.tsx'), {
+      id: 'sitemap.xml.gz',
+    }),
+    route('sitemap-index.xml', path.join(appDir, 'sitemap.tsx'), {
+      id: 'sitemap-index.xml',
+    }),
     route('@reset-fetcher', path.join(appDir, 'reset-fetcher.tsx'), {
       id: 'reset-fetcher',
     }),

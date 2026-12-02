@@ -1,5 +1,5 @@
 import './storybook-base.css';
-import '../../theming/styles/tailwind.css';
+import './storybook.css';
 import '@plone/icons/icons.css';
 import '../src/styles/main.css';
 

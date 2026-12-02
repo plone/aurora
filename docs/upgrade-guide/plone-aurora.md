@@ -587,7 +587,7 @@ If your add-on replaces `config.settings.cssLayers` instead of extending it, add
 
 #### Add `plone-layout` if you set `config.settings.cssLayers`
 
-```{versionadded} 1.0.0-alpha.29
+```{versionadded} 1.0.0-alpha.31
 The `plone-layout` cascade layer, between `plone-content` and `utilities`.
 ```
 
@@ -617,7 +617,7 @@ You don't need to declare `plone-layout.modules`: a nested layer follows its par
 
 #### Framework and Agave selectors have zero specificity
 
-```{versionchanged} 1.0.0-alpha.29
+```{versionchanged} 1.0.0-alpha.31
 Every selector in the frame styles of `@plone/layout` and `@plone/publicui`, in their slot and view CSS Modules, and in `@plone/agave` is wrapped in `:where()`.
 ```
 
@@ -632,7 +632,7 @@ Then your rules are as easy to override as the framework's.
 
 #### The header, the footer, and block themes are surfaces
 
-```{versionadded} 1.0.0-alpha.29
+```{versionadded} 1.0.0-alpha.31
 The `data-surface` attribute, and the derived tokens that `@plone/theming` recomputes on every surface.
 ```
 
@@ -673,7 +673,7 @@ It points the roles and `--brand` of the element's children at the theme.
 
 #### The search page has hook classes
 
-```{versionadded} 1.0.0-alpha.29
+```{versionadded} 1.0.0-alpha.31
 The `search-field`, `search-submit`, and `search-result-title` classes.
 ```
 
@@ -684,7 +684,7 @@ The page reads the contract's color tokens.
 
 #### Public UI overlays render inside `.app-slot`
 
-```{versionchanged} 1.0.0-alpha.29
+```{versionchanged} 1.0.0-alpha.31
 `PortalScope` renders the overlays of the Public UI, such as menus and popovers, inside `.app-slot` instead of `body`.
 ```
 
@@ -697,7 +697,7 @@ The first ones make `.app-slot` the containing block of `position: fixed` overla
 
 #### The toolbar's parts are styleable
 
-```{versionadded} 1.0.0-alpha.29
+```{versionadded} 1.0.0-alpha.31
 The toolbar's shadow parts: `toolbar`, `toolbar-buttons`, `toolbar-region`, `toolbar-button`, and `popover`.
 ```
 
@@ -708,7 +708,7 @@ A part takes no descendant selectors, and the host page's rules win over the sha
 
 #### The contract has radius, focus ring, and font tokens
 
-```{versionadded} 1.0.0-alpha.29
+```{versionadded} 1.0.0-alpha.31
 The `--radius`, `--ring-width`, `--ring-offset`, `--font-body`, and `--font-heading` tokens.
 ```
 
@@ -719,7 +719,7 @@ If your theme set `font-family` on `.app-slot` or the headings, set the tokens i
 
 #### The focus ring comes from `@plone/layout`
 
-```{versionchanged} 1.0.0-alpha.29
+```{versionchanged} 1.0.0-alpha.31
 `@plone/layout` draws a focus ring on every `:focus-visible` element in the header, the footer, and the content area, except `[tabindex='-1']`.
 ```
 
@@ -730,7 +730,7 @@ Agave no longer has its own focus rule, and sets `--ring-offset` to `--ring-widt
 
 #### Agave renames two tokens that clash with Tailwind
 
-```{versionchanged} 1.0.0-alpha.29
+```{versionchanged} 1.0.0-alpha.31
 Agave's `--radius-lg` is now `--card-radius`, and `--tracking-tight` is now `--title-tracking`.
 ```
 
@@ -780,7 +780,7 @@ If your theme overrides them, move the overrides to your {file}`styles/content.c
 
 #### Blocks are flush, and `@plone/layout` spaces them
 
-```{versionchanged} 1.0.0-alpha.20
+```{versionchanged} 1.0.0-alpha.31
 The Plate.js blocks no longer set outer margins or padding. `@plone/layout` lays out the stack of blocks, and the block tokens are renamed.
 ```
 

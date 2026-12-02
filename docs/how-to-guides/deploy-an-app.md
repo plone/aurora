@@ -1,8 +1,8 @@
 ---
 myst:
   html_meta:
-    "description": "How to build a Plone Aurora app for production, run it as a Node.js server or a container, and what to expect from platforms such as Vercel"
-    "property=og:description": "How to build a Plone Aurora app for production, run it as a Node.js server or a container, and what to expect from platforms such as Vercel"
+    "description": "How to build a Plone Aurora app for production, run it as a Node.js server or a container, and deploy it to platforms such as Vercel"
+    "property=og:description": "How to build a Plone Aurora app for production, run it as a Node.js server or a container, and deploy it to platforms such as Vercel"
     "property=og:title": "Deploy a Plone Aurora app"
     "keywords": "Plone Aurora, deployment, production, React Router, Node.js, Docker, Vercel, serverless, environment variables"
 ---
@@ -27,10 +27,11 @@ pnpm build
 `pnpm build` runs `react-router build`, which writes two folders:
 
 {file}`build/client`
-:   The browser assets: the JavaScript and CSS bundles, the files of {file}`public`, and the translations of the add-ons in {file}`build/client/locales`.
+:   The browser assets: the JavaScript and CSS bundles, the files of {file}`public`, and the translations of the add-ons in {file}`build/client/locales`, which the browser loads.
 
 {file}`build/server`
 :   The server build, {file}`build/server/index.js`, which renders the pages and runs the loaders, actions and middleware.
+    It includes the translations of the add-ons, so it reads no file of {file}`build/client` at runtime.
 
 ## Run the production server
 
@@ -62,6 +63,10 @@ Set these environment variables where the server runs.
     Set it to a long random value, and keep it the same across restarts and across the servers of a deployment.
     Without it, the server uses a default value, and logs a warning: the app is insecure in production.
 
+`PLONE_ROBOTSTXT`
+:   The content of {file}`/robots.txt`, which replaces the one from the Plone site.
+    See {ref}`deploy-an-app-robots-sitemaps`.
+
 `PORT` and `HOST`
 :   Where the server listens.
     They default to port `3000` on all interfaces.
@@ -73,6 +78,25 @@ Set these environment variables where the server runs.
 
 `NODE_ENV`
 :   The server sets it to `production` when it's not set.
+
+(deploy-an-app-robots-sitemaps)=
+
+### `robots.txt` and the sitemaps
+
+The app serves {file}`/robots.txt` and the XML sitemaps for search engines, from the Plone site.
+It replaces the URLs of the Plone site in them with the public URL of the request.
+
+{file}`/robots.txt`
+:   The {guilabel}`robots.txt` setting of the {guilabel}`Site` control panel.
+    Its `{portal_url}` placeholder becomes the public URL of the site, and Plone's default points to {file}`/sitemap-index.xml`.
+    When `PLONE_ROBOTSTXT` is set, the app serves its value instead, such as `User-agent: *` and `Disallow: /` for a staging site.
+
+{file}`/sitemap-index.xml` and {file}`/sitemap.xml.gz`
+:   The index of the sitemaps, uncompressed or gzipped.
+    It lists the sitemaps {file}`/sitemap.xml.gz?page=1`, {file}`?page=2`, and so on, each with up to 5000 items that anonymous visitors can view, and their last modification date.
+
+The sitemaps exist only when {guilabel}`Expose sitemap.xml.gz` is enabled in the {guilabel}`Site` control panel.
+Otherwise, they answer 404.
 
 ## Run it in a container
 
@@ -116,14 +140,47 @@ It's the pnpm workspace root, with the lock file.
 
 ## Vercel and serverless platforms
 
-Platforms such as Vercel detect a React Router app and build it with `react-router build`.
-They serve {file}`build/client` from their content delivery network, and run the server build in serverless functions, without the production server of `@plone/aurora`.
+Platforms such as Vercel and Netlify detect a React Router app and build it with `react-router build`.
+They serve {file}`build/client` from their content delivery network, and run the server build in functions, without the production server of `@plone/aurora`.
 
-```{warning}
-Plone Aurora doesn't support serverless platforms yet.
-The server loads the translations of the add-ons from the files in {file}`build/client/locales` at runtime.
-In a serverless function, those files aren't there, so the server can't render translated pages.
+A Plone Aurora app runs in their Node.js functions:
+
+- The server build includes the translations of the add-ons, so it needs no files besides itself.
+- The server entry renders to a web `ReadableStream`, and answers the web `Request` that the platform passes to it.
+
+Add the platform's React Router integration to the app, as its documentation describes.
+On Vercel, add the preset of `@vercel/react-router` to {file}`react-router.config.ts`, after the preset of Plone Aurora.
+
+```ts
+import type { Config } from '@react-router/dev/config';
+import { ploneAurora } from '@plone/aurora/preset';
+import { vercelPreset } from '@vercel/react-router/vite';
+
+export default {
+  ssr: true,
+  presets: [ploneAurora(), vercelPreset()],
+} satisfies Config;
 ```
 
-The support for these platforms is part of the plan in [plone/aurora#452](https://github.com/plone/aurora/issues/452): the server build will include the translations, and Plone Aurora will have a server entry for platforms that run web standard `fetch` handlers.
-Until then, deploy Plone Aurora as a Node.js server or a container.
+Then set the {ref}`environment variables <deploy-an-app-environment-variables>` in the platform's settings: `PLONE_API_PATH`, `COOKIE_SECRET`, and `PLONE_ROBOTSTXT` if you use it.
+`PORT`, `HOST`, `TRUST_PROXY` and `REACT_ROUTER_ALLOWED_ACTION_ORIGINS` are settings of the production server, which doesn't run there.
+
+(deploy-an-app-runtimes-without-nodejs)=
+
+### Runtimes without Node.js
+
+Some platforms run the server build in a runtime that has the web APIs, but no Node.js modules, globals or file system, such as Cloudflare Workers, Vercel's Edge runtime or Netlify Edge Functions.
+The server build of Plone Aurora works there:
+
+- It needs nothing from Node.js but `process.env`, for its environment variables.
+  Vercel's Edge runtime and Netlify Edge Functions provide it.
+  On Cloudflare Workers, enable the `nodejs_compat` compatibility flag, with a compatibility date of 2025-04-01 or later, so the variables of the Worker are in `process.env`.
+- A few of its dependencies have an entry for Node.js and another one for the other runtimes.
+  Build it with the platform's integration, which picks the entries for its runtime, and bundles every dependency into the server build.
+- The server build is about 2 MB gzipped.
+  Check it against the size limit of the platform's plan.
+
+`pnpm check:edge`, in the repository of Plone Aurora, builds the app that way and serves pages from it in workerd, the runtime of Cloudflare Workers, without `nodejs_compat`.
+The continuous integration runs it on every change.
+The integrations of the platforms themselves haven't been tested yet.
+{doc}`/development/server-build-without-nodejs` explains the rules that keep the server build working there, for the developers of Plone Aurora and its add-ons.

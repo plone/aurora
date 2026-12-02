@@ -1,7 +1,7 @@
 {
   "name": "@plone/aurora",
   "description": "Plone Aurora is the next-generation frontend for Plone CMS: the framework that Plone Aurora apps are built on",
-  "version": "1.0.0-alpha.28",
+  "version": "1.0.0-alpha.30",
   "maintainers": [
     {
       "name": "Plone Foundation",
@@ -115,14 +115,12 @@
     "@plone/theming": "workspace:*",
     "@plone/types": "workspace:*",
     "@react-router/express": "catalog:",
-    "@react-router/node": "catalog:",
     "@tailwindcss/vite": "catalog:",
     "babel-plugin-react-compiler": "1.0.0",
     "compression": "^1.8.1",
     "express": "^5.2.1",
     "i18next": "catalog:",
     "i18next-browser-languagedetector": "^8.0.4",
-    "i18next-fs-backend": "^2.6.0",
     "i18next-http-backend": "^3.0.2",
     "isbot": "^5.1.27",
     "jwt-decode": "^4.0.0",

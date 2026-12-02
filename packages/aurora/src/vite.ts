@@ -34,8 +34,6 @@ function ploneAuroraConfig(): Plugin {
           // Ships the source of the app's root, entries and middleware, like
           // the add-ons: Vite compiles it with the app instead.
           '@plone/aurora',
-          'i18next-fs-backend',
-          'i18next-fs-backend/cjs',
           'remix-i18next',
         ],
         include: [
@@ -83,7 +81,7 @@ function ploneAuroraConfig(): Plugin {
         noExternal: [/^@plone\//],
         optimizeDeps: {
           exclude: ['@plone/aurora'],
-          include: ['i18next-fs-backend/cjs', 'isbot', 'remix-i18next'],
+          include: ['isbot', 'remix-i18next'],
         },
       },
     }),
@@ -139,6 +137,59 @@ function ploneAuroraOptimizeDeps(): Plugin {
 }
 
 /**
+ * Browser-only packages that the server build gets as a stub, because they
+ * need Node.js modules that runtimes such as Cloudflare Workers don't have,
+ * and the server never runs them. Each stub is the module's source.
+ */
+export const SERVER_STUBS: Record<string, string> = {
+  // The Plate editor inlines the styles of HTML pasted from Word with juice
+  // (`@platejs/juice`), which brings cheerio, undici and `fs`. Pasting happens
+  // in the browser only: on the server, the HTML stays as it is.
+  juice: 'export default function juice(html) { return html; }',
+  // The Plate editor scrolls while dragging blocks with raf (`@platejs/dnd`),
+  // which reads the Node.js `global` when it loads. Dragging happens in the
+  // browser only: on the server, a timer will do.
+  raf: [
+    'const raf = (callback) => setTimeout(() => callback(Date.now()), 16);',
+    'raf.cancel = (handle) => clearTimeout(handle);',
+    'raf.polyfill = () => {};',
+    'export default raf;',
+  ].join('\n'),
+};
+
+const STUB_PREFIX = '\0plone-aurora-server-stub:';
+
+const escapeRegExp = (text: string) =>
+  text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+
+/** Replaces the `SERVER_STUBS` packages with their stub in the server build. */
+function ploneAuroraServerStubs(): Plugin {
+  const ids = Object.keys(SERVER_STUBS).map(escapeRegExp).join('|');
+  return {
+    name: 'plone-aurora:server-stubs',
+    enforce: 'pre',
+    applyToEnvironment: (environment) =>
+      environment.config.consumer === 'server',
+    // The filters let Rolldown skip the hooks for every other module, instead
+    // of calling into JavaScript for each of them.
+    resolveId: {
+      filter: { id: new RegExp(`^(?:${ids})$`) },
+      handler(id) {
+        if (Object.hasOwn(SERVER_STUBS, id)) return `${STUB_PREFIX}${id}`;
+      },
+    },
+    load: {
+      filter: { id: new RegExp(`^${escapeRegExp(STUB_PREFIX)}`) },
+      handler(id) {
+        if (id.startsWith(STUB_PREFIX)) {
+          return SERVER_STUBS[id.slice(STUB_PREFIX.length)];
+        }
+      },
+    },
+  };
+}
+
+/**
  * The Vite plugins and configuration of a Plone Aurora app. Add it to the
  * app's `vite.config.ts`, before React Router's plugin:
  *
@@ -174,6 +225,7 @@ export function PloneAuroraVitePlugin(): PluginOption[] {
     }),
     devtoolsJson(),
     ploneAuroraConfig(),
+    ploneAuroraServerStubs(),
     ploneAuroraOptimizeDeps(),
   ];
 }
