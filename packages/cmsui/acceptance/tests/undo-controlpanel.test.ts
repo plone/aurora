@@ -19,11 +19,10 @@ test('As a site administrator, I can open the Undo control panel from the site s
 
   await expect(page).toHaveURL(/\/@@controlpanel\/undo$/);
   await expect(page.locator('h1', { hasText: 'Undo' })).toBeVisible();
-  // The acceptance backend runs on a DemoStorage, which keeps no undo
-  // history: `@transactions` lists nothing there.
-  await expect(
-    page
-      .getByRole('grid', { name: 'Transactions' })
-      .or(page.getByText('No transactions found.')),
-  ).toBeVisible();
+  // The list loads through the `@transactions` resource route. The
+  // acceptance backend runs on a DemoStorage, which keeps no undo history,
+  // so the list is empty.
+  const transactions = page.getByRole('grid', { name: 'Transactions' });
+  await expect(transactions).toBeVisible();
+  await expect(transactions.getByText('No transactions found.')).toBeVisible();
 });
