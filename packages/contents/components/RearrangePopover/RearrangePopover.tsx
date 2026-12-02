@@ -53,6 +53,7 @@ export function RearrangePopover({ indexes, sortItems }: Props) {
                   key={index}
                   id={`${indexes[index].sort_on}|${order.id}`}
                   className={itemClassName}
+                  aria-label={`${t(indexes[index].label)} ${t(order.label)}`}
                 >
                   {t(indexes[index].label)}
                 </MenuItem>
