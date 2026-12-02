@@ -1,5 +1,4 @@
 import './storybook-base.css';
-import '../src/styles/icons.css';
 
 export const parameters = {
   backgrounds: {},

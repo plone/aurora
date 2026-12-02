@@ -18,6 +18,11 @@
  * nothing sets `.dark` yet.
  */
 @layer theme {
+  :where(:root) {
+    /* A runtime variable, so `Icon` sizes from @plone/icons scale with it. */
+    --quanta-icon-size: var(--spacing);
+  }
+
   :where(.dark) {
     --background: hsl(222.2 84% 4.9%);
     --foreground: hsl(210 40% 98%);
@@ -111,8 +116,6 @@
   --color-border: var(--border);
   --color-input: var(--input);
   --color-ring: var(--ring);
-
-  --quanta-icon-size: var(--spacing);
 
   /* The corner radius steps, from the contract's --radius. At the default
      0.5rem they equal Tailwind's own (0.25, 0.375, 0.5, 0.75rem). */

@@ -1,0 +1,1 @@
+Set `--quanta-icon-size` as a runtime CSS custom property, so that the sizes of `Icon` from `@plone/icons` scale with `--spacing`. @sneridagh

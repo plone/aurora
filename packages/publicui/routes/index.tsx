@@ -31,7 +31,6 @@ import {
   ploneSiteContext,
   ploneUserContext,
 } from '@plone/react-router/context';
-import type { RootLoader } from '@plone/types';
 import { PersonalTools } from '@plone/layout/components/Toolbar/PersonalTools/PersonalTools';
 import { MoreMenu } from '@plone/layout/components/Toolbar/MoreMenu/MoreMenu';
 import { ContentTypesMenu } from '@plone/layout/components/Toolbar/ContentTypesMenu/ContentTypesMenu';
@@ -45,40 +44,31 @@ import { canViewContents, shouldShowToolbar } from '@plone/layout/helpers';
 import { Plug, PluggablesProvider } from '@plone/layout/components/Pluggable';
 import PortalScope from '@plone/layout/components/PortalScope/PortalScope';
 import clsx from 'clsx';
+import { getContentMetaTags } from '../helpers/contentMetaTags';
 import config from '@plone/registry';
 
 import styles from '@plone/layout/slots/App/App.module.css';
 import stylesheet from '@plone/registry/styles/publicui.css?url';
+import { iconLinks } from '@plone/layout/helpers/iconLinks';
 
-export const meta: MetaFunction<unknown, { root: RootLoader }> = ({
-  matches,
-}) => {
-  const content = matches.find((match) => match.id === 'root')?.loaderData
-    ?.content;
-  if (!content) {
+export const meta: MetaFunction = (args) => {
+  const loaderData = args.loaderData as
+    Awaited<ReturnType<typeof loader>> | undefined;
+  if (!loaderData?.content) {
     return [];
   }
 
-  return [
-    { title: content.title },
-    { name: 'description', content: content.description },
-    { name: 'generator', content: 'Plone 7 - https://plone.org' },
-  ];
+  return getContentMetaTags({
+    content: loaderData.content,
+    site: loaderData.site,
+    publicURL: loaderData.publicURL,
+    multilingual: loaderData.multilingual,
+  });
 };
 
 export const links: LinksFunction = () => [
   { rel: 'stylesheet', href: stylesheet },
-  {
-    rel: 'icon',
-    href: '/favicon.ico',
-    type: 'image/x-icon',
-    sizes: 'any',
-  },
-  {
-    rel: 'icon',
-    href: '/icon.svg',
-    type: 'image/svg+xml',
-  },
+  ...iconLinks,
   { rel: 'preconnect', href: 'https://fonts.googleapis.com' },
   {
     rel: 'preconnect',
@@ -92,18 +82,27 @@ export const links: LinksFunction = () => [
 ];
 
 export async function loader({
+  request,
   context,
 }: LoaderFunctionArgs<RouterContextProvider>) {
   const locale = context.get(ploneLocaleContext);
   const content = context.get(ploneContentContext);
   const user = context.get(ploneUserContext);
-  const multilingual = !!context.get(ploneSiteContext)?.features?.multilingual;
+  const site = context.get(ploneSiteContext);
+  const multilingual = !!site?.features?.multilingual;
   const cli = context.get(ploneClientContext);
   const moreData = await getMoreMenuData(cli, content);
   return {
     content,
     moreData,
     multilingual,
+    // What the head tags need of the site, and the origin that the visitor
+    // reached it at, for their absolute URLs, as the sitemap has them.
+    site: site && {
+      'plone.site_title': site['plone.site_title'],
+      'plone.default_language': site['plone.default_language'],
+    },
+    publicURL: new URL(request.url).origin,
     user: user && {
       id: user.id,
       username: user.username,

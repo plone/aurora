@@ -1,4 +1,4 @@
-import { type ReactNode, useEffect, useState } from 'react';
+import { type ReactNode, useEffect, useRef, useState } from 'react';
 import { VisuallyHidden } from 'react-aria';
 import {
   DropIndicator,
@@ -31,6 +31,8 @@ import {
   CopyIcon,
   CutIcon,
   BinIcon,
+  RowafterIcon,
+  RowbeforeIcon,
 } from '@plone/icons';
 import type { ArrayElement, Brain } from '@plone/types';
 
@@ -192,8 +194,27 @@ export function ContentsTable({
     );
   };
 
-  const moveToBottom = (item: Item) => orderItem(item.id, 'bottom');
-  const moveToTop = (item: Item) => orderItem(item.id, 'top');
+  // The item moved to the top or bottom, until the listing reloads: then a
+  // toast tells sighted and screen reader users where it went, and the row
+  // is highlighted for a while.
+  const pendingMove = useRef<{
+    item: Item;
+    position: 'top' | 'bottom';
+  } | null>(null);
+  const [movedItemId, setMovedItemId] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (!movedItemId) return;
+    const timeout = setTimeout(() => setMovedItemId(null), 3000);
+    return () => clearTimeout(timeout);
+  }, [movedItemId]);
+
+  const moveTo = (item: Item, position: 'top' | 'bottom') => {
+    pendingMove.current = { item, position };
+    return orderItem(item.id, position);
+  };
+  const moveToBottom = (item: Item) => moveTo(item, 'bottom');
+  const moveToTop = (item: Item) => moveTo(item, 'top');
 
   /********* CLIPBOARD ************* */
   type ClipboardType = {
@@ -331,6 +352,18 @@ export function ContentsTable({
     } else if (fetcher.state == 'idle') {
       // La richiesta è terminata.
       const data = fetcher.data;
+
+      if (pendingMove.current) {
+        const { item, position } = pendingMove.current;
+        pendingMove.current = null;
+        showToast({
+          title: t(`contents.actions.moved_to_${position}`, {
+            title: item.title,
+          }),
+          icon: position === 'top' ? <RowbeforeIcon /> : <RowafterIcon />,
+        });
+        setMovedItemId(item['@id']);
+      }
 
       // Show toast for copy+paste and cut+paste
       showClipboardActionToast(data, {
@@ -676,6 +709,15 @@ export function ContentsTable({
                           [&_[slot=drag]]:text-quanta-dolphin
                           [&_[slot=drag]_svg]:size-4.5
                           [&_[slot=drag][data-disabled]]:text-quanta-silver
+                          ${
+                            row.id === movedItemId
+                              ? `
+                                bg-quanta-banana
+                                forced-colors:outline-2 forced-colors:-outline-offset-2
+                                forced-colors:outline-[Highlight] forced-colors:outline-solid
+                              `
+                              : ''
+                          }
                         `}
                       >
                         {(column) => (

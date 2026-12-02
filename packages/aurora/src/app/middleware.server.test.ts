@@ -1676,6 +1676,7 @@ describe('middleware', () => {
       expect(routeSkipsContent('robots.txt')).toBe(true);
       expect(routeSkipsContent('sitemap.xml.gz')).toBe(true);
       expect(routeSkipsContent('sitemap-index.xml')).toBe(true);
+      expect(routeSkipsContent('site.webmanifest')).toBe(true);
       expect(routeSkipsContent('@@edit/*')).toBe(false);
       expect(routeSkipsContent('*')).toBe(false);
       expect(routeSkipsContent('/')).toBe(false);
