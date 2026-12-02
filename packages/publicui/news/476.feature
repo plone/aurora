@@ -1,0 +1,1 @@
+Added the canonical link, the `hreflang` alternates of a multilingual site with `x-default`, Open Graph and Twitter tags to the head of the public content pages, with the SEO fields (`seo_title`, `seo_description`, `seo_canonical_url`, `seo_noindex`) where a site has them. Add-ons add their own tags, like structured data (JSON-LD), with `contentMetaTags` utilities. @sneridagh

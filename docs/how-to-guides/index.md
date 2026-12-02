@@ -31,6 +31,7 @@ customize-login-screen
 shadow-a-component
 fetch-additional-data-root-loader
 add-content-expanders
+add-tags-to-the-page-head
 document-blocks
 add-client-endpoints
 add-tailwind
