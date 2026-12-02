@@ -57,6 +57,31 @@ type ContentsColumn = {
   width: number | '1fr';
 };
 
+/**
+ * Screen readers don't hear the column header when the focus is on a cell,
+ * because the whole row is interactive for drag and drop: describe each cell
+ * by its header. React Aria doesn't pass `aria-describedby` on to the cells,
+ * so it's set on the elements, with the id that React Aria gives the headers.
+ * A header that holds a control, like the drag, selection and actions ones,
+ * is not a label: its cells are left alone.
+ */
+function describeCellsByColumnHeaders(table: HTMLTableElement | null) {
+  const headers = table?.tHead?.rows[0]?.cells;
+  if (!table || !headers) return;
+  for (const body of table.tBodies) {
+    for (const row of body.rows) {
+      for (const cell of row.cells) {
+        const header = headers[cell.cellIndex];
+        if (header?.id && !header.querySelector('button, input')) {
+          cell.setAttribute('aria-describedby', header.id);
+        } else {
+          cell.removeAttribute('aria-describedby');
+        }
+      }
+    }
+  }
+}
+
 type ContentsRow = {
   id: string;
   textValue: string;
@@ -558,6 +583,20 @@ export function ContentsTable({
     navigate(`${path}${querystring}`);
   };
 
+  const tableSectionRef = useRef<HTMLElement>(null);
+  // React Aria renders the rows after this component, and the rows and the
+  // columns change: describe the cells whenever the table changes.
+  useEffect(() => {
+    const section = tableSectionRef.current;
+    if (!section) return;
+    const describe = () =>
+      describeCellsByColumnHeaders(section.querySelector('table'));
+    describe();
+    const observer = new MutationObserver(describe);
+    observer.observe(section, { childList: true, subtree: true });
+    return () => observer.disconnect();
+  }, []);
+
   return (
     <ContentsDropZone>
       <Container
@@ -632,7 +671,7 @@ export function ContentsTable({
               />
             </div>
           </Topbar>
-          <section className="contents-table">
+          <section className="contents-table" ref={tableSectionRef}>
             {/* Screen readers hear how many items match, also when the filter
                 changes. It counts every match, not only this page's. */}
             <VisuallyHidden>
