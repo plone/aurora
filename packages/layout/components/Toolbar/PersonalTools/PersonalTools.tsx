@@ -6,6 +6,7 @@ import {
   MenuItem,
   MenuSection,
   Text,
+  VisuallyHidden,
 } from 'react-aria-components';
 import { useTranslation } from 'react-i18next';
 import styles from './PersonalTools.css?inline';
@@ -43,18 +44,35 @@ export function PersonalTools({ user, actions }: PersonalToolsProps) {
       placement="right bottom"
     >
       <Menu
-        className="personal-tools-menu"
+        className="toolbar-menu personal-tools-menu"
         aria-label={t('layout.personalTools.label', {
           defaultValue: 'Personal tools',
         })}
       >
-        <MenuSection>
+        <MenuSection className="personal-tools-identity">
+          <Header className="user-name">
+            {name}
+            {user?.email && user.email !== name ? ` — ${user.email}` : ''}
+          </Header>
+          <MenuItem
+            id="logout-header"
+            className="personal-tools-logout"
+            href="/logout"
+            textValue={t('layout.personalTools.logout', {
+              defaultValue: 'Log out',
+            })}
+          >
+            <OutIcon color="--quanta-candy" />
+            <VisuallyHidden>
+              {t('layout.personalTools.logout', {
+                defaultValue: 'Log out',
+              })}
+            </VisuallyHidden>
+          </MenuItem>
+        </MenuSection>
+        <MenuSection className="personal-tools-avatar-section">
           <Header>
-            <div className="personal-tools-identity">
-              {name}
-              {user?.email && user.email !== name ? ` — ${user.email}` : ''}
-            </div>
-            <div className="personal-tools-avatar">
+            <div className="personal-tools-avatar personal-tools-profile">
               {user?.portrait ? (
                 <img
                   className="personal-tools-portrait"
@@ -84,11 +102,12 @@ export function PersonalTools({ user, actions }: PersonalToolsProps) {
                 textValue={t('layout.personalTools.profile', {
                   defaultValue: 'Profile',
                 })}
+                className="personal-tools-profile"
               >
-                <UserIcon />
+                {/* <UserIcon /> */}
                 <Text slot="label">
                   {t('layout.personalTools.profile', {
-                    defaultValue: 'Profile',
+                    defaultValue: 'Edit your Profile',
                   })}
                 </Text>
               </MenuItem>
@@ -120,19 +139,6 @@ export function PersonalTools({ user, actions }: PersonalToolsProps) {
                   </Text>
                 </MenuItem>
               )}
-              <MenuItem
-                href="/logout"
-                textValue={t('layout.personalTools.logout', {
-                  defaultValue: 'Log out',
-                })}
-              >
-                <OutIcon />
-                <Text slot="label">
-                  {t('layout.personalTools.logout', {
-                    defaultValue: 'Log out',
-                  })}
-                </Text>
-              </MenuItem>
             </>
           )}
         </MenuSection>

@@ -70,6 +70,13 @@
         "visitWebsite": "Visita il sito web",
         "downloadEvent": "Scarica evento"
       }
+    },
+    "personalTools": {
+      "label": "Strumenti personali",
+      "profile": "Modifica il tuo Profilo",
+      "preferences": "Preferenze",
+      "siteSetup": "Configurazione del sito",
+      "logout": "Disconnetti"
     }
   }
 }

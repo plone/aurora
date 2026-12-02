@@ -41,7 +41,7 @@ import { ArrowleftIcon } from '@plone/icons';
 import { useTranslation } from 'react-i18next';
 import config from '@plone/registry';
 import type { RegisteredComponent } from '@plone/types';
-
+import toolbarMenuStyles from './ToolbarMenu.css?inline';
 export interface ToolbarMenuProps extends ComponentProps<
   RegisteredComponent<'MenuTrigger'>
 > {
@@ -186,6 +186,7 @@ export function ToolbarMenu({
   if (isMobile) {
     return (
       <>
+        <style>{toolbarMenuStyles}</style>
         {styles && <style>{styles}</style>}
         <button
           type="button"
@@ -243,6 +244,7 @@ export function ToolbarMenu({
 
   return (
     <>
+      <style>{toolbarMenuStyles}</style>
       {styles && <style>{styles}</style>}
       <MenuTrigger
         isOpen={isOpen}
