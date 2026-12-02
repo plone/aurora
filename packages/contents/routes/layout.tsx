@@ -40,6 +40,7 @@ import Pencil from '@plone/icons/svg/pencil.svg?react';
 
 // eslint-disable-next-line import/no-unresolved
 import stylesheet from '@plone/registry/styles/cmsui.css?url';
+import { iconLinks } from '@plone/layout/helpers/iconLinks';
 
 export const meta: MetaFunction<unknown, { root: RootLoader }> = ({
   matches,
@@ -59,17 +60,7 @@ export const meta: MetaFunction<unknown, { root: RootLoader }> = ({
 
 export const links: LinksFunction = () => [
   { rel: 'stylesheet', href: stylesheet },
-  {
-    rel: 'icon',
-    href: '/favicon.ico',
-    type: 'image/x-icon',
-    sizes: 'any',
-  },
-  {
-    rel: 'icon',
-    href: '/icon.svg',
-    type: 'image/svg+xml',
-  },
+  ...iconLinks,
   { rel: 'preconnect', href: 'https://fonts.googleapis.com' },
   {
     rel: 'preconnect',

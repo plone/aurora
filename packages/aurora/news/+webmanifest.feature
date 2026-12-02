@@ -1,0 +1,1 @@
+Added the `/site.webmanifest` route, the web app manifest, with the site title as its name and the site's default language. A `site.webmanifest` file in the `public` folder of an add-on or of the app replaces it. @sneridagh
