@@ -285,6 +285,11 @@ export default function install(config: ConfigType) {
     ],
   });
   config.registerRoute({
+    type: 'route',
+    path: '@transactions',
+    file: '@plone/cmsui/routes/api/transactions.tsx',
+  });
+  config.registerRoute({
     type: 'prefix',
     path: '@createContent',
     children: [

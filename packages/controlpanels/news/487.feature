@@ -1,0 +1,1 @@
+Add the Undo control panel: `UndoControlPanel`, which lists the transactions of the site and undoes the selected ones after asking, its `UndoDriver` interface, `createRestApiUndoDriver` on plone.restapi's `@transactions`, and `createMockUndoDriver`, which undoes like the ZODB does. @giulio-red-turtle

@@ -1,1 +1,1 @@
-Added the Undo control panel at `@@controlpanel/undo`, which lists the transactions of the site and reverts the selected ones through the `@transactions` endpoint. @giulio-red-turtle
+Added the Undo control panel at `@@controlpanel/undo`, with the screen of `@plone/controlpanels`. Its driver calls the new `@transactions` resource route, which runs the plone.restapi driver on the server. @giulio-red-turtle

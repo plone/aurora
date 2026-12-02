@@ -45,38 +45,6 @@
       "done": "La actualización terminó. Tu sitio está actualizado.",
       "dryRunDone": "Simulación terminada. No se guardó ningún cambio.",
       "error": "La actualización falló."
-    },
-    "undo": {
-      "title": "Deshacer",
-      "description": "Deshaz los cambios guardados en las transacciones del sitio. Una transacción se deshace por completo, y puede fallar si una transacción posterior cambió el mismo contenido.",
-      "searchLabel": "Filtrar transacciones",
-      "searchPlaceholder": "Filtrar por usuario o ruta",
-      "date": "Fecha",
-      "transactions": "Transacciones",
-      "what": "Qué",
-      "who": "Quién",
-      "when": "Cuándo",
-      "undoBadge": "Deshacer",
-      "noDescription": "Sin descripción",
-      "empty": "No se ha encontrado ninguna transacción.",
-      "noMatches": "Ninguna transacción coincide con los filtros.",
-      "resultsCount_one": "{{count}} transacción encontrada",
-      "resultsCount_other": "{{count}} transacciones encontradas",
-      "selectedCount_one": "{{count}} transacción seleccionada",
-      "selectedCount_other": "{{count}} transacciones seleccionadas",
-      "run": "Deshacer",
-      "confirmTitle_one": "¿Deshacer {{count}} transacción?",
-      "confirmTitle_other": "¿Deshacer {{count}} transacciones?",
-      "confirmDescription": "Se revierten los cambios guardados en las transacciones seleccionadas. La operación se guarda como una nueva transacción, que a su vez se puede deshacer.",
-      "confirmSystem": "Algunas las hizo el propio Zope, como la creación del sitio: deshacerlas puede romper el sitio.",
-      "cancel": "Cancelar",
-      "done_one": "{{count}} transacción deshecha.",
-      "done_other": "{{count}} transacciones deshechas.",
-      "error": "No se han podido deshacer las transacciones.",
-      "pages": "Páginas de transacciones",
-      "previousPage": "Página anterior",
-      "nextPage": "Página siguiente",
-      "page": "Página"
     }
   }
 }

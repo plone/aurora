@@ -12,29 +12,13 @@ import {
   type WorkflowChangePreview,
   type WorkflowInfo,
 } from '@plone/controlpanels';
+import {
+  jsonRequest as send,
+  resourceRequest as request,
+} from '../../helpers/resourceRequest';
 
 /** Where the driver's resource routes live (see `routes/api/contentTypes.tsx`). */
 const API = '/@content-types';
-
-async function request<T>(path: string, init?: RequestInit): Promise<T> {
-  const response = await fetch(path, {
-    ...init,
-    headers: { Accept: 'application/json', ...init?.headers },
-  });
-  const body = await response.json().catch(() => ({}));
-  if (!response.ok) {
-    throw new Error(
-      body?.message || `${response.status} ${response.statusText}`,
-    );
-  }
-  return body as T;
-}
-
-const send = (method: string, body: unknown): RequestInit => ({
-  method,
-  headers: { 'Content-Type': 'application/json' },
-  body: JSON.stringify(body),
-});
 
 /**
  * The content types control panel's driver in Aurora. It calls Aurora's
