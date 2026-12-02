@@ -33,6 +33,8 @@
       "add": "Add content",
       "move_to_top_folder": "Move to top folder",
       "move_to_bottom_folder": "Move to bottom folder",
+      "moved_to_top": "Item '{{title}}' moved to top of folder",
+      "moved_to_bottom": "Item '{{title}}' moved to bottom of folder",
       "uploaded_one": "Item '{{title}}' successfully uploaded",
       "uploaded_other": "{{count}} items successfully uploaded",
       "renamed_one": "Item '{{title}}' successfully renamed",

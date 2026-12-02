@@ -56,8 +56,11 @@ export {
 } from './content-types/paths';
 export type { ContentTypeTab } from './content-types/paths';
 export { isValidShortName, toShortName } from './content-types/shortName';
-export { useDriverData } from './content-types/useDriverData';
-export type { DriverData } from './content-types/useDriverData';
+export { useDriverData } from './shared/useDriverData';
+export type { DriverData } from './shared/useDriverData';
+export { useDebouncedValue } from './shared/useDebouncedValue';
+export { settleAll } from './shared/settleAll';
+export type { SettleAllOptions, SettleAllResult } from './shared/settleAll';
 export { messages as contentTypesMessages } from './content-types/messages';
 export { ContentTypesList } from './content-types/components/ContentTypesList/ContentTypesList';
 export type { ContentTypesListProps } from './content-types/components/ContentTypesList/ContentTypesList';
@@ -107,11 +110,11 @@ export {
 } from './provider/ControlPanelsScope';
 export * from './content-types/restapi/contentTypesService';
 export * from './content-types/restapi/dexterityTypes';
-export {
-  createRestApiDriver,
-  detectRestApi,
-  type RestApiRequest,
-} from './content-types/restapi/createRestApiDriver';
+export { createRestApiDriver } from './content-types/restapi/createRestApiDriver';
+export { detectRestApi } from './shared/restapi/detectRestApi';
+export type { RestApiBackend } from './shared/restapi/detectRestApi';
+export { withQuery } from './shared/restapi/request';
+export type { RestApiRequest } from './shared/restapi/request';
 
 /**
  * As a Plone Aurora add-on, the package brings its translations

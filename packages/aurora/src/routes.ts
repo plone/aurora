@@ -31,6 +31,8 @@ const appDir = path.resolve(
  *   backend's `robots.txt`.
  * - `sitemap.xml.gz` and `sitemap-index.xml`: the backend's XML sitemaps,
  *   when they are enabled in the Site control panel.
+ * - `site.webmanifest`: the web app manifest, with the site title and
+ *   language. A `site.webmanifest` file in a `public` folder replaces it.
  * - `@reset-fetcher`: the route that resets a fetcher's data.
  *
  * `getAddonRoutesConfig()` is re-exported from `@plone/react-router/routes`,
@@ -47,6 +49,9 @@ export function auroraRoutes(): RouteConfigEntry[] {
     }),
     route('sitemap-index.xml', path.join(appDir, 'sitemap.tsx'), {
       id: 'sitemap-index.xml',
+    }),
+    route('site.webmanifest', path.join(appDir, 'webmanifest.tsx'), {
+      id: 'site.webmanifest',
     }),
     route('@reset-fetcher', path.join(appDir, 'reset-fetcher.tsx'), {
       id: 'reset-fetcher',
