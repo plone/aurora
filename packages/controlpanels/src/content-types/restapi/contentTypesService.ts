@@ -10,6 +10,7 @@ import type {
   WorkflowChangeRequest,
   WorkflowInfo,
 } from '../types';
+import type { RestApiBackend } from '../../shared/restapi/detectRestApi';
 import { SITE_TYPE } from './dexterityTypes';
 
 // plone.restapi's `@content-types`, `@behaviors` and `@workflows`
@@ -17,14 +18,11 @@ import { SITE_TYPE } from './dexterityTypes';
 // own shapes. These helpers translate them to and from the control panel's
 // model (`@plone/controlpanels`).
 
-/** Which of the services of plone/plone.restapi#2061 a backend has. */
-export interface ContentTypesBackend {
-  contentTypes: boolean;
-  behaviors: boolean;
-  workflows: boolean;
-  /** The site root's type id: `Plone Site` (the default) in Plone, `Site` in Nick. */
-  siteType?: string;
-}
+/** The part of `RestApiBackend` the content types control panel reads. */
+export interface ContentTypesBackend extends Pick<
+  RestApiBackend,
+  'siteType' | 'contentTypes' | 'behaviors' | 'workflows'
+> {}
 
 /** The driver's capabilities on a backend. */
 export function toCapabilities(
