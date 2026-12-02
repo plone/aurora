@@ -65,7 +65,13 @@
         flex-direction: column;
         padding: 0.5rem 0;
         border-bottom: 1px solid var(--border);
-        background: var(--background);
+        /* The header's colour over the page's (`--popover` keeps the page's
+           value on the header): a translucent header, glass, stays tinted,
+           while the page under the panel doesn't show through. The panel
+           drops out of the header's box, so the header's backdrop filter
+           doesn't reach it. */
+        background:
+          linear-gradient(var(--background), var(--background)), var(--popover);
         box-shadow: 0 8px 24px -8px
           color-mix(in oklab, var(--foreground) 40%, transparent);
 
