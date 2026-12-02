@@ -201,6 +201,7 @@ export function ToolbarMenu({
         {createPortal(
           <UNSAFE_PortalProvider getContainer={() => document.body}>
             <style>{sheetStyles}</style>
+            <style>{toolbarMenuStyles}</style>
             {styles && <style>{styles}</style>}
             <DialogContext.Provider value={{ 'aria-label': triggerLabel }}>
               <Sheet
