@@ -39,7 +39,11 @@ export interface QuerystringValue {
 export interface FieldMetadata {
   name: string;
   title: string;
-  operators: Array<{ value: string; label: string }>;
+  /**
+   * The operators, with the widget Plone gives each one, such as
+   * `MultipleSelectionWidget` for "Matches any of".
+   */
+  operators: Array<{ value: string; label: string; widget?: string | null }>;
   valueType?: 'text' | 'date' | 'number' | 'select';
   valueOptions?: Array<{ value: string; label: string }>;
 }
@@ -92,6 +96,7 @@ export function transformBackendIndexes(
         operators: Object.entries(index.operators).map(([key, op]) => ({
           value: key,
           label: op.title,
+          widget: op.widget,
         })),
         valueType,
         valueOptions,

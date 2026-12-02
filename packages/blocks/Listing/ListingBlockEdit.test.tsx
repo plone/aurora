@@ -58,10 +58,9 @@ describe('ListingBlockEdit', () => {
     );
 
     expect(useQuerystringResults).toHaveBeenCalledWith({ query });
-    expect(screen.getByRole('link', { name: 'News' })).toHaveAttribute(
-      'href',
-      '/news',
-    );
+    expect(screen.getByText('News')).toBeInTheDocument();
+    // Its items aren't links in the editor, so a click doesn't leave it.
+    expect(screen.queryByRole('link')).toBeNull();
   });
 
   it('shows the items from the server until the preview loads', () => {
@@ -81,7 +80,7 @@ describe('ListingBlockEdit', () => {
       />,
     );
 
-    expect(screen.getByRole('link', { name: 'Events' })).toBeInTheDocument();
+    expect(screen.getByText('Events')).toBeInTheDocument();
   });
 
   it('works without the preview utility', () => {
@@ -94,6 +93,6 @@ describe('ListingBlockEdit', () => {
       />,
     );
 
-    expect(screen.getByRole('link', { name: 'Events' })).toBeInTheDocument();
+    expect(screen.getByText('Events')).toBeInTheDocument();
   });
 });

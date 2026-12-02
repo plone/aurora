@@ -44,4 +44,53 @@ describe('querystringSearchDataSchema', () => {
   test('requires the query', () => {
     expect(() => querystringSearchDataSchema.parse({ limit: 2 })).toThrow();
   });
+
+  describe('depth', () => {
+    const path = {
+      i: 'path',
+      o: 'plone.app.querystring.operation.string.absolutePath',
+      v: '/news',
+    };
+
+    test('adds the depth to the path criteria, as Plone takes it', () => {
+      const parsed = querystringSearchDataSchema.parse({
+        query: [...query, path],
+        depth: 1,
+      });
+
+      expect(parsed.query).toEqual([...query, { ...path, v: '/news::1' }]);
+      expect(parsed).not.toHaveProperty('depth');
+    });
+
+    test('takes a depth of 0, for the path itself', () => {
+      expect(
+        querystringSearchDataSchema.parse({ query: [path], depth: 0 }).query[0]
+          .v,
+      ).toBe('/news::0');
+    });
+
+    test('leaves the path criteria alone without a depth', () => {
+      for (const depth of [undefined, null, '']) {
+        expect(
+          querystringSearchDataSchema.parse({ query: [path], depth }).query[0]
+            .v,
+        ).toBe('/news');
+      }
+    });
+
+    test('keeps a depth that is already in the path, and empty paths', () => {
+      const parsed = querystringSearchDataSchema.parse({
+        query: [
+          { ...path, v: '/news::2' },
+          { ...path, v: '' },
+        ],
+        depth: 1,
+      });
+
+      expect(parsed.query.map((criterion) => criterion.v)).toEqual([
+        '/news::2',
+        '',
+      ]);
+    });
+  });
 });

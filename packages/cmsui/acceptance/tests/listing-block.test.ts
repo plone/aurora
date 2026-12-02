@@ -260,4 +260,94 @@ test.describe('Listing block', () => {
     expect(html).toContain('First News Article');
     expect(html).toContain('Second News Article');
   });
+
+  test('items are not links in the editor, so a click stays in it', async ({
+    page,
+  }) => {
+    await login(page);
+    await setupListingBlockPage(page);
+
+    const editor = page.locator('[data-slate-editor]');
+    await expect(editor.getByText('First News Article')).toBeVisible({
+      timeout: 10000,
+    });
+    await expect(
+      editor.getByRole('link', { name: 'First News Article' }),
+    ).toHaveCount(0);
+
+    await editor.getByText('First News Article').click();
+    await expect(page).toHaveURL(new RegExp(`/@@edit/${PAGE_ID}$`));
+  });
+
+  test('renders a listing saved by Volto, with several types and a depth', async ({
+    page,
+  }) => {
+    await login(page);
+    await createContent(page, {
+      contentType: 'Document',
+      contentId: 'news-folder',
+      contentTitle: 'News Folder',
+    });
+    for (const id of ['news-item-1', 'news-item-2']) {
+      await createContent(page, {
+        contentType: 'Document',
+        contentId: id,
+        contentTitle:
+          id === 'news-item-1' ? 'First News Article' : 'Second News Article',
+        path: '/news-folder',
+      });
+    }
+    // The shape Volto saves: a top-level block, the values of "Matches any
+    // of" as a list, and the depth of the path criteria apart.
+    await createContent(page, {
+      contentType: 'Document',
+      contentId: 'volto-listing',
+      contentTitle: 'Volto Listing',
+      bodyModifier: (body) => ({
+        ...body,
+        blocks: {
+          title: { '@type': 'title' },
+          listing: {
+            '@type': 'listing',
+            headline: 'From Volto',
+            variation: 'default',
+            querystring: {
+              query: [
+                {
+                  i: 'portal_type',
+                  o: 'plone.app.querystring.operation.selection.any',
+                  v: ['Document', 'News Item'],
+                },
+                {
+                  i: 'path',
+                  o: 'plone.app.querystring.operation.string.absolutePath',
+                  v: '/news-folder',
+                },
+              ],
+              depth: 1,
+              sort_on: 'sortable_title',
+            },
+          },
+        },
+        blocks_layout: { items: ['title', 'listing'] },
+      }),
+    });
+
+    // Depth 1 lists what is in the folder, not the folder itself.
+    const html = await (await page.request.get('/volto-listing')).text();
+    expect(html).toContain('First News Article');
+    expect(html).toContain('Second News Article');
+    await page.goto('/volto-listing');
+    const items = page.locator('.block-listing__item');
+    await expect(items).toHaveCount(2);
+    await expect(items.filter({ hasText: 'News Folder' })).toHaveCount(0);
+
+    // The editor shows every stored value of the criterion.
+    await page.goto('/@@edit/volto-listing');
+    await waitForPlateEditorReady(page);
+    await page.locator('[data-slate-editor]').getByText('From Volto').click();
+    const values = page.getByRole('grid', { name: 'Value' });
+    await expect(values).toContainText('Page');
+    await expect(values).toContainText('News Item');
+  });
 });

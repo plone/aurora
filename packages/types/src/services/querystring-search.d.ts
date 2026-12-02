@@ -20,6 +20,8 @@ export interface QuerystringParameter {
   // Volto stores `true` for a reversed sort order.
   sort_order?: string | boolean;
   fullobjects?: boolean;
+  // How many levels below the path criteria to search, as Volto stores it.
+  depth?: string | number;
   query: Query[];
   post?: boolean;
 }

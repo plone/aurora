@@ -1,10 +1,20 @@
 import { render, screen } from '@testing-library/react';
 import { axe, toHaveNoViolations } from 'jest-axe';
 import ListingBlockView from './ListingBlockView';
-import { expect, it } from 'vitest';
+import { beforeAll, expect, it } from 'vitest';
+import config from '@plone/registry';
 import type { BlocksFormData, BlockViewProps } from '@plone/types';
 
 expect.extend(toHaveNoViolations);
+
+beforeAll(() => {
+  config.registerComponent({
+    name: 'Link',
+    component: ({ href, children }: { href: string; children: any }) => (
+      <a href={href}>{children}</a>
+    ),
+  });
+});
 
 it('ListingBlockView basic test', async () => {
   const props = {
@@ -284,4 +294,21 @@ it('ListingBlockView basic test', async () => {
   expect(results).toHaveNoViolations();
   const link = screen.getAllByRole('link')[0];
   expect(link.getAttribute('href')).toBe('/test-page/news1');
+});
+
+it('ListingBlockView renders no links in the editor', () => {
+  render(
+    <ListingBlockView
+      {...({
+        data: {
+          '@type': 'listing',
+          items: [{ '@id': '/news', title: 'News' }],
+        },
+        isEditMode: true,
+      } as unknown as BlockViewProps)}
+    />,
+  );
+
+  expect(screen.getByText('News')).toBeInTheDocument();
+  expect(screen.queryByRole('link')).toBeNull();
 });

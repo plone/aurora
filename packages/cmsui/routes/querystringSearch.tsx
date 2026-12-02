@@ -14,10 +14,17 @@ export interface QuerystringSearchResult {
 
 type SearchOptions = Pick<
   QuerystringParameter,
-  'sort_on' | 'sort_order' | 'b_size' | 'b_start' | 'limit'
+  'sort_on' | 'sort_order' | 'b_size' | 'b_start' | 'limit' | 'depth'
 > & { path?: string };
 
-const OPTIONS = ['sort_on', 'sort_order', 'b_size', 'b_start', 'limit'];
+const OPTIONS = [
+  'sort_on',
+  'sort_order',
+  'b_size',
+  'b_start',
+  'limit',
+  'depth',
+];
 
 /**
  * Parses the `query` parameter: a querystring value, as the listing block

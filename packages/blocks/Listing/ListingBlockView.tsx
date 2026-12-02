@@ -1,4 +1,5 @@
 import type { BlockViewProps, Brain, ListingBlockFormData } from '@plone/types';
+import config from '@plone/registry';
 import { useTranslation } from 'react-i18next';
 
 /**
@@ -11,6 +12,15 @@ const ListingBlockView = (props: BlockViewProps) => {
   const HeadlineTag = data.headlineTag || 'h2';
   const ItemTitleTag = data.headlineTag === 'h2' ? 'h3' : 'h4';
   const { t } = useTranslation();
+  const Link = config.getComponent('Link').component!;
+
+  // In the editor, the items aren't links, so a click doesn't leave the page.
+  const renderTitle = (item: Brain) =>
+    props.isEditMode ? (
+      item.title || item.id
+    ) : (
+      <Link href={item['@id']}>{item.title || item.id}</Link>
+    );
 
   const getPreviewImageUrl = (item: Brain) => {
     const imageField = item.image_field;
@@ -25,7 +35,7 @@ const ListingBlockView = (props: BlockViewProps) => {
     return (
       <div key={item['@id']} className="block-listing__item">
         <ItemTitleTag className="block-listing__title">
-          <a href={item['@id']}>{item.title || item.id}</a>
+          {renderTitle(item)}
         </ItemTitleTag>
         {item.description && (
           <p className="block-listing__description">{item.description}</p>
@@ -46,7 +56,7 @@ const ListingBlockView = (props: BlockViewProps) => {
         {url && <img className="block-listing__image" src={url} alt=""></img>}
         <div className="block-listing__body">
           <ItemTitleTag className="block-listing__title">
-            <a href={item['@id']}>{item.title || item.id}</a>
+            {renderTitle(item)}
           </ItemTitleTag>
           {item.description && (
             <p className="block-listing__description">{item.description}</p>
