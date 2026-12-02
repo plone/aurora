@@ -64,9 +64,10 @@ export default function DeleteModal() {
 
   if (!showDelete) return null;
 
+  // Cancelling keeps the selection, so the user can pick another action
+  // for the same items.
   const close = () => {
     setItemsToDelete(new Set());
-    setSelected('none');
     setShowDelete(false);
   };
 
@@ -84,6 +85,7 @@ export default function DeleteModal() {
         action: '/@@contents/@delete',
       },
     );
+    setSelected('none');
     close();
   };
 

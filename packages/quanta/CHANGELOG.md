@@ -8,6 +8,26 @@
 
 <!-- towncrier release notes start -->
 
+## 1.0.0-alpha.8 (2026-12-01)
+
+### Feature
+
+- Made the `Table` `Row` and `Cell` components accept a `className`. @sneridagh 
+
+### Bugfix
+
+- Fixed the `Table` header controls and the `MenuItem` focus ring. A `Column` that holds a control, like a menu button, no longer clips it to a 20px label, so the control keeps its hover background and focus ring and takes the keyboard focus itself. The drag column header doesn't clip its control either. `MenuItem` draws its focus ring inside, like the other collection items, so a sticky `MenuSection` title can't cover it. @sneridagh 
+
+### Internal
+
+- Fixed the Storybook: it generates the size classes of the icons again, such as `icon-2xs`. @sneridagh 
+
+## 1.0.0-alpha.7 (2026-12-01)
+
+### Documentation
+
+- Documented that Plone Aurora adds Quanta to the Tailwind sources itself, and that other apps point their `@source` entries to where they install the package. @sneridagh 
+
 ## 1.0.0-alpha.6 (2026-11-22)
 
 ### Feature

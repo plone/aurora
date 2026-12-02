@@ -8,6 +8,12 @@
 
 <!-- towncrier release notes start -->
 
+## 5.0.0-alpha.8 (2026-12-01)
+
+### Internal
+
+- Removed `../icons/src/svg.d.ts` from the TypeScript configuration: the `*.svg?react` declaration comes from `@plone/types`. @sneridagh 
+
 ## 5.0.0-alpha.7 (2026-10-30)
 
 ### Feature

@@ -9,7 +9,7 @@
   ],
   "funding": "https://github.com/sponsors/plone",
   "license": "MIT",
-  "version": "1.0.0-alpha.10",
+  "version": "1.0.0-alpha.11",
   "repository": {
     "type": "git",
     "url": "https://github.com/plone/aurora.git",
@@ -54,6 +54,7 @@
   "dependencies": {
     "@plone/components": "workspace:*",
     "@plone/registry": "workspace:*",
+    "@plone/theming": "workspace:*",
     "tailwind-merge": "catalog:",
     "tailwind-variants": "catalog:",
     "tailwindcss": "catalog:",

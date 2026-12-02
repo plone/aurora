@@ -8,6 +8,19 @@
 
 <!-- towncrier release notes start -->
 
+## 1.0.0-alpha.31 (2026-12-01)
+
+### Internal
+
+- Fixed the Storybook: it generates the size classes of the icons again. @sneridagh 
+
+## 1.0.0-alpha.30 (2026-12-01)
+
+### Internal
+
+- Removed `../icons/src/svg.d.ts` from the TypeScript configuration: the `*.svg?react` declaration comes from `@plone/types`. @sneridagh 
+- Removed the stale `@plone/aurora/*` path to the app from the TypeScript configuration. @sneridagh 
+
 ## 1.0.0-alpha.29 (2026-11-22)
 
 ### Internal

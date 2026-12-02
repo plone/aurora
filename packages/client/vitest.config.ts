@@ -17,7 +17,7 @@ export default defineConfig({
           to avoid CORS issue.
 
           This is because JSDom environment sets the
-          origin header (axios cannot control it on its own, just like in a
+          origin header (fetch cannot control it on its own, just like in a
           browser) automatically to the url specified here.
 
           If this url is not provided then vitest sets the default value as

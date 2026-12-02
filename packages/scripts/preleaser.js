@@ -28,6 +28,7 @@ const RELEASE_GROUPS = [
     packages: [
       '@plone/client',
       '@plone/components',
+      '@plone/devtools',
       '@plone/quanta',
       '@plone/registry',
     ],
@@ -51,7 +52,7 @@ const RELEASE_GROUPS = [
     ],
   },
   {
-    label: 'Application',
+    label: 'Framework',
     packages: ['@plone/aurora'],
   },
 ];
@@ -75,6 +76,7 @@ function getPackageMetadata() {
         dir: packageDir,
         name: packageJson.name,
         hasReleaseScript: Boolean(packageJson.scripts?.release),
+        dependencies: Object.keys(packageJson.dependencies ?? {}),
       });
       metadata.byName.set(packageJson.name, packageDir);
 
@@ -251,6 +253,22 @@ function validateReleasePlan(packageMetadata) {
   if (missing.length > 0) {
     throw new Error(
       `Release plan references unknown packages: ${missing.join(', ')}`,
+    );
+  }
+
+  // A package that `@plone/aurora` depends on must be released before it, or
+  // `@plone/aurora` can't be installed.
+  const planned = new Set(RELEASE_GROUPS.flatMap((group) => group.packages));
+  const auroraDir = packageMetadata.byName.get('@plone/aurora');
+  const unplannedDependencies = packageMetadata.byDir
+    .get(auroraDir)
+    .dependencies.filter(
+      (name) => packageMetadata.byName.has(name) && !planned.has(name),
+    );
+
+  if (unplannedDependencies.length > 0) {
+    throw new Error(
+      `@plone/aurora depends on packages that are not in the release plan: ${unplannedDependencies.join(', ')}`,
     );
   }
 

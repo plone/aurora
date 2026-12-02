@@ -1,1 +1,0 @@
-Built the CSS of `@plone/controlpanels` in `make build-deps` and `pnpm build:deps`, so it needs no manual step. @sneridagh

@@ -1,5 +1,5 @@
 import './storybook-base.css';
-import '../../theming/styles/tailwind.css';
+import './storybook.css';
 import i18next from 'i18next';
 import { initReactI18next } from 'react-i18next';
 import common from '../locales/en/common.json';

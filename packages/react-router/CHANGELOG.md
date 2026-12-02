@@ -8,6 +8,21 @@
 
 <!-- towncrier release notes start -->
 
+## 2.0.0-alpha.10 (2026-12-01)
+
+### Breaking
+
+- Moved `getAddonRoutesConfig` to the new `@plone/react-router/routes` entry, and made `@react-router/dev` an optional peer dependency. The main entry no longer includes a copy of the route helpers of `@react-router/dev`, nor imports `node:path`. Import `getAddonRoutesConfig` from `@plone/react-router/routes` in your app's `routes.ts`. @sneridagh 
+
+### Feature
+
+- Added `@plone/react-router/context` with the request contexts (`ploneClientContext`, `ploneContentContext`, `ploneSiteContext`, `ploneUserContext`, `ploneClearAuthCookieContext`) and the new `ploneLocaleContext`, and moved `getPloneClientClass` here from the app, so add-ons can use them without importing the app. @sneridagh 
+- Changed `getAddonRoutesConfig()` to read the routes and add-ons generated in the app's `.plone` folder when it's called without arguments. @sneridagh 
+
+### Internal
+
+- Changed the error of `getAddonRoutesConfig()` for missing generated files to suggest the `@plone/aurora` preset. @sneridagh 
+
 ## 2.0.0-alpha.9 (2026-11-25)
 
 ### Feature

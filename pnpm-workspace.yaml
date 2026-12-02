@@ -31,6 +31,16 @@ allowBuilds:
   lightningcss-cli: true
   msgpackr-extract: true
   unrs-resolver: true
+  workerd: true
 
 # The default pnpm catalog is loaded from `catalog.json` using `.pnpmfile.cjs`.
 # If you want to customize the versions of the catalog, do it in there.
+
+# What dependencies may do besides build scripts (`pnpm approve`). The agent
+# skills of the TanStack devtools help with writing TanStack Devtools plugins
+# only, so they would be noise in every agent session on this repository.
+permissions:
+  '@tanstack/devtools-event-client':
+    skills: false
+  '@tanstack/devtools-vite':
+    skills: false

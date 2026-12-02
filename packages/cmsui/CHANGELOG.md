@@ -8,6 +8,34 @@
 
 <!-- towncrier release notes start -->
 
+## 1.0.0-alpha.21 (2026-12-01)
+
+### Feature
+
+- Protected the `@@edit` view with the `edit` action, like Volto: users who cannot modify the item get an Unauthorized page. @sneridagh 
+
+### Internal
+
+- Fixed the Storybook: it generates the classes of the Quanta components and icons again. @sneridagh 
+
+## 1.0.0-alpha.20 (2026-12-01)
+
+### Feature
+
+- Changed the site overview to show the version of the `@plone/aurora` framework as Plone Aurora, and a project's own app on its own line. @sneridagh 
+
+### Bugfix
+
+- Fixed the React warning "Encountered a script tag while rendering React component" when navigating between the public UI, the CMS UI and the contents view. @sneridagh 
+
+### Internal
+
+- Mask the version numbers in the control panels overview visual test, so a release doesn't break its baseline. @sneridagh 
+- Removed `../icons/src/svg.d.ts` from the TypeScript configuration: the `*.svg?react` declaration comes from `@plone/types`. @sneridagh 
+- Removed the `@source` entries with paths into `node_modules`, which only worked in the workspace: the registry adds them now. @sneridagh 
+- Replaced the imports from the app with `@plone/react-router/context`, `@plone/react-router`, `@plone/types` and `@plone/registry/styles/*`, so the package no longer depends on being inside the Plone Aurora monorepo. @sneridagh 
+- Typed the control panel icon maps with `SVGReactComponent` from `@plone/types`. @sneridagh 
+
 ## 1.0.0-alpha.19 (2026-11-22)
 
 ### Feature

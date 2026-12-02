@@ -54,6 +54,375 @@ Use `className` or `style` instead, or the `size` and `color` props of `Icon`.
 +<ChevronIcon size="sm" />
 ```
 
+(upgrade-guide-no-imports-from-the-app)=
+
+### Add-ons don't import from the app
+
+```{versionchanged} 1.0.0-alpha.28
+These steps apply when you upgrade an add-on from Plone Aurora 1.0.0-alpha.27 or earlier to 1.0.0-alpha.28 or later.
+```
+
+```{deprecated} 1.0.0-alpha.28
+Importing from `@plone/aurora/app/*` and `@plone/aurora/.plone/*` in an add-on.
+```
+
+An add-on can't know which app it runs in, so it must not import from the app.
+Those imports only resolved inside the Plone Aurora monorepo, through the `@plone/aurora/*` paths of each package's {file}`tsconfig.json`.
+Everything they provided now comes from packages, and the core packages no longer import from the app.
+
+The app still exports the request contexts and `getPloneClientClass` from {file}`app/middleware.server.ts`, so your add-on keeps working for now.
+These exports will be removed in a later release.
+Change the imports of your add-on as follows.
+
+| Import from the app | Replacement |
+| --- | --- |
+| `ploneClientContext`, `ploneContentContext`, `ploneSiteContext`, `ploneUserContext`, `ploneClearAuthCookieContext` from `@plone/aurora/app/middleware.server` | The same names from `@plone/react-router/context` |
+| `getPloneClientClass` from `@plone/aurora/app/middleware.server` | `getPloneClientClass` from `@plone/react-router` |
+| `getLocale(context)` from `@plone/aurora/app/i18next.server` | `context.get(ploneLocaleContext)`, with `ploneLocaleContext` from `@plone/react-router/context` |
+| `RootLoader` from `@plone/aurora/app/root`, in `useRouteLoaderData` | `RootLoaderData` from `@plone/types` |
+| `RootLoader` from `@plone/aurora/app/root`, in `MetaFunction` | `RootLoader` from `@plone/types` |
+| `@plone/aurora/.plone/cmsui.css?url` | `@plone/registry/styles/cmsui.css?url` |
+| `@plone/aurora/.plone/publicui.css?url` | `@plone/registry/styles/publicui.css?url` |
+
+For example:
+
+```diff
+-import { ploneClientContext } from '@plone/aurora/app/middleware.server';
+-import { getLocale } from '@plone/aurora/app/i18next.server';
+-import type { RootLoader } from '@plone/aurora/app/root';
++import {
++  ploneClientContext,
++  ploneLocaleContext,
++} from '@plone/react-router/context';
++import type { RootLoaderData } from '@plone/types';
+
+ export async function loader({ context }: Route.LoaderArgs) {
+   const cli = context.get(ploneClientContext);
+-  const locale = getLocale(context);
++  const locale = context.get(ploneLocaleContext);
+   // ...
+ }
+
+-const rootData = useRouteLoaderData<RootLoader>('root');
++const rootData = useRouteLoaderData<RootLoaderData>('root');
+```
+
+`RootLoaderData` only declares the data that the app's root loader returns itself.
+If your add-on reads data that a `rootLoaderData` utility adds, declare it with module augmentation, as described in {doc}`../how-to-guides/fetch-additional-data-root-loader`.
+
+Add `@plone/react-router` to the `dependencies` of your add-on, and `@plone/types` to its `devDependencies`, if they are not there yet.
+If its {file}`tsconfig.json` maps `@plone/aurora/*` to the app, or includes the app's {file}`.react-router/types`, remove those entries.
+
+(upgrade-guide-aurora-framework-package)=
+
+### `@plone/aurora` is the framework, and the core app is `@plone/aurora-dev`
+
+```{versionchanged} 1.0.0-alpha.28
+These steps apply when you upgrade from Plone Aurora 1.0.0-alpha.27 or earlier to 1.0.0-alpha.28 or later.
+```
+
+`@plone/aurora` is now the Plone Aurora framework, in {file}`packages/aurora` of the Plone Aurora repository: what an app installs to build on Plone Aurora.
+The app that develops Plone Aurora in {file}`apps/aurora` is now `@plone/aurora-dev`, which is private and never published.
+The `@plone/aurora` package continues the version history and the git tags of the app.
+
+The framework has the following entries.
+
+`@plone/aurora/vite`
+: `PloneAuroraVitePlugin()`, the Vite plugins and configuration that the app's {file}`vite.config.ts` had: the Plone registry, Tailwind, the React Compiler, SVG imports, the Plone devtools, and the `optimizeDeps` lists.
+
+`@plone/aurora/preset`
+: `ploneAurora()`, the React Router preset of an app.
+  Before React Router evaluates the app's {file}`routes.ts`, it generates the files of the Plone registry in the app's {file}`.plone` folder, including the routes that the add-ons register.
+
+`@plone/aurora/registry.config`
+: The official add-ons, which an app or an add-on repository extends in its {file}`registry.config.ts`.
+  `@plone/aurora/registry-publicui.config` has the add-ons of the public UI only.
+
+If your add-on repository runs the core app of a checkout, as the Cookieplone templates do, change the app's package name in its {file}`Makefile` and scripts.
+
+```diff
+-pnpm --filter @plone/aurora start
++pnpm --filter @plone/aurora-dev start
+```
+
+The `import { addons } from '@plone/aurora/registry.config'` in your {file}`registry.config.ts` keeps working: it now imports the list from the framework.
+Run `make build-deps` after updating the checkout, because the core app now needs the built `@plone/aurora` package.
+
+If you maintain your own app, use the framework in its {file}`vite.config.ts`, before React Router's plugin, instead of the plugins and the configuration it had.
+
+```ts
+import { reactRouter } from '@react-router/dev/vite';
+import { PloneAuroraVitePlugin } from '@plone/aurora/vite';
+import { defineConfig } from 'vite';
+
+export default defineConfig({
+  plugins: [PloneAuroraVitePlugin(), reactRouter()],
+});
+```
+
+Add the preset to the app's {file}`react-router.config.ts`, and remove `init-loaders` from the scripts that run `react-router dev`, `react-router build` or `react-router typegen`.
+Keep it before the unit tests, which don't run React Router.
+
+```ts
+import type { Config } from '@react-router/dev/config';
+import { ploneAurora } from '@plone/aurora/preset';
+
+export default {
+  ssr: true,
+  presets: [ploneAurora()],
+} satisfies Config;
+```
+
+```diff
+-    "dev": "pnpm exec init-loaders && react-router dev",
+-    "build": "pnpm exec init-loaders && react-router build",
++    "dev": "react-router dev",
++    "build": "react-router build",
+```
+
+The framework also has the runtime of an app, which was in the app's {file}`app` folder: the root route, the entries, the middleware, the i18n setup, the configuration, and the production server.
+An app's files re-export them.
+
+```{code-block} ts
+:caption: app/root.tsx
+
+export { handle, Layout, ErrorBoundary } from '@plone/aurora/app/root';
+export { middleware, loader } from '@plone/aurora/app/root.server';
+```
+
+```{code-block} ts
+:caption: app/entry.client.tsx
+
+import '@plone/aurora/app/entry.client';
+```
+
+```{code-block} ts
+:caption: app/entry.server.tsx
+
+export {
+  default,
+  streamTimeout,
+  instrumentations,
+} from '@plone/aurora/app/entry.server';
+```
+
+```{code-block} ts
+:caption: app/routes.ts
+
+import type { RouteConfig } from '@react-router/dev/routes';
+import { auroraRoutes, getAddonRoutesConfig } from '@plone/aurora/routes';
+
+export default [
+  ...auroraRoutes(),
+  ...getAddonRoutesConfig(),
+] satisfies RouteConfig;
+```
+
+The production server is the `plone-aurora-serve` command of `@plone/aurora`, or `import '@plone/aurora/server'` in the app's {file}`server.js`, so `node server.js build/server/index.js` keeps working.
+
+An app depends on `@plone/aurora` only, besides React, React Router and its build tools.
+The framework depends on the official add-ons and on the libraries that the runtime uses, so they always come in versions that work together.
+Remove them from the app's {file}`package.json`, and keep your own add-ons and the third-party ones.
+
+```json
+{
+  "dependencies": {
+    "@plone/aurora": "^1.0.0-alpha.28",
+    "react": "^19.2.7",
+    "react-dom": "^19.2.7",
+    "react-router": "8.5.0"
+  },
+  "devDependencies": {
+    "@react-router/dev": "8.5.0",
+    "@types/node": "^26",
+    "@types/react": "^19.2.0",
+    "@types/react-dom": "^19.2.0",
+    "typescript": "^5.9.2",
+    "vite": "^8.0.8"
+  }
+}
+```
+
+The {file}`registry.config.ts` still lists the official add-ons by name: when the app doesn't depend on an add-on, `@plone/registry` resolves it through the app's dependencies.
+The `compilerOptions.types` of the app's {file}`tsconfig.json` only need `vite/client`.
+
+Add-ons that still import the request contexts from `@plone/aurora/app/middleware.server` keep working, because the framework exports that module.
+Import them from `@plone/react-router/context` instead, as described in {ref}`upgrade-guide-no-imports-from-the-app`.
+
+`@plone/registry` no longer generates {file}`.plone/vite.loader.js`: its Vite plugin applies the add-ons' `vite.extend` files itself.
+Remove the `applyAddonViteConfiguration` import from your app's {file}`vite.config.ts`, and return the config directly.
+A `vite.extend` file can no longer add or remove plugins, because Vite resolves the plugins before it runs the plugins' `config` hooks: add plugins in the app's {file}`vite.config.ts`.
+
+(upgrade-guide-thin-app-projects)=
+
+### Projects install `@plone/aurora` instead of checking out the core
+
+```{versionchanged} 1.0.0-alpha.28
+These steps apply when you upgrade a project or an add-on repository that Cookieplone generated for Plone Aurora 1.0.0-alpha.27 or earlier.
+```
+
+The Cookieplone templates checked out the Plone Aurora repository in a {file}`core` folder with {term}`mrs-developer`, and ran its app with your {file}`registry.config.ts`.
+Now the frontend folder is a React Router app that installs `@plone/aurora` from npm, as described in {ref}`upgrade-guide-aurora-framework-package`.
+It's still the pnpm workspace root, and your add-ons stay in {file}`packages`, registered in {file}`registry.config.ts`.
+{doc}`../conceptual-guides/cookieplone-frontend-add-on` describes the new structure.
+
+The quickest way to upgrade is to generate a new add-on or project with Cookieplone, with the same names, and copy your add-ons into it.
+To upgrade by hand, make the following changes in your frontend folder.
+
+1.  Remove the core checkout and the files that set it up.
+
+    - Remove the `core` entry from {file}`mrs.developer.json`.
+      If it was the only entry, remove the file, and `mrs-developer` from the `devDependencies`.
+    - Replace {file}`.pnpmfile.cjs`, which loaded the pnpm catalog from {file}`core/catalog.json`, with one that loads the catalog of `@plone/aurora`.
+
+      ```js
+      module.exports = require('./node_modules/.pnpm-config/@plone/aurora/pnpmfile.cjs');
+      ```
+
+    - Remove the {file}`core` folder.
+    - In the {file}`Makefile`, remove the `missdev` call for the core, the `build-deps` target, and the `core/packages/*/dist` targets.
+      `make install` only runs `pnpm install`.
+
+2.  Add the app files that `@plone/aurora` needs: the {file}`app` folder with {file}`root.tsx`, {file}`routes.ts`, {file}`entry.client.tsx` and {file}`entry.server.tsx`, {file}`react-router.config.ts`, {file}`vite.config.ts`, {file}`server.js` and {file}`tsconfig.json`.
+    {ref}`upgrade-guide-aurora-framework-package` shows their contents.
+    Copy a {file}`public` folder with the favicon, and add {file}`.react-router`, {file}`.plone` and {file}`/public/locales/` to {file}`.gitignore`.
+
+3.  In {file}`pnpm-workspace.yaml`, remove the {file}`core` entries from `packages` and the `publicHoistPattern` list.
+    Keep the `overrides` of React, React DOM and Jotai.
+    Then add `@plone/aurora` as a config dependency.
+
+    ```shell
+    pnpm add --config @plone/aurora@1.0.0-alpha.29
+    ```
+
+    It adds `configDependencies` to {file}`pnpm-workspace.yaml`.
+
+    ```yaml
+    packages:
+      - 'packages/*'
+      - 'packages/**/packages/*'
+
+    configDependencies:
+      '@plone/aurora': 1.0.0-alpha.29
+
+    minimumReleaseAgeExclude:
+      - '@plone/*'
+
+    overrides:
+      react: ^19.2.7
+      react-dom: ^19.2.7
+      jotai: ^2.12.5
+    ```
+
+    pnpm installs config dependencies before the others, and {file}`.pnpmfile.cjs` loads the catalog of `@plone/aurora` from it: the versions that go with that release, such as those of the `@plone/*` packages, React, React Router, TypeScript, Vite, and the lint and test tools.
+    The catalog of Plone Aurora replaces {file}`core/catalog.json`.
+    A version in the `catalog` of {file}`pnpm-workspace.yaml` wins over it.
+    pnpm waits a day before it installs a new release, unless the package is in `minimumReleaseAgeExclude`.
+    Add `@plone/*` to it, so you can install a Plone Aurora release as soon as it's out.
+
+4.  In the root {file}`package.json`, make the app private, with `"type": "module"`, and change the scripts and the dependencies.
+
+    ```diff
+    -    "dev": "REGISTRYCONFIG=$(pwd)/registry.config.ts pnpm --filter @plone/aurora dev",
+    -    "start": "REGISTRYCONFIG=$(pwd)/registry.config.ts pnpm --filter @plone/aurora dev",
+    -    "start:prod": "pnpm --filter @plone/aurora start:prod",
+    -    "build": "REGISTRYCONFIG=$(pwd)/registry.config.ts pnpm --filter @plone/aurora build",
+    +    "dev": "react-router dev",
+    +    "start": "react-router dev",
+    +    "start:prod": "node server.js ./build/server/index.js",
+    +    "build": "react-router build",
+    +    "typecheck": "react-router typegen && tsc",
+    -    "lint": "REGISTRYCONFIG=$(pwd)/registry.config.ts eslint --max-warnings=0 'packages/**/*.{js,jsx,ts,tsx}'",
+    +    "lint": "eslint --max-warnings=0 'packages/**/*.{js,jsx,ts,tsx}'",
+    ```
+
+    ```diff
+       "dependencies": {
+    -    "@plone/registry": "workspace:*",
+    -    "@plone/aurora": "workspace:*",
+    +    "@plone/aurora": "catalog:",
+    +    "react": "catalog:",
+    +    "react-dom": "catalog:",
+    +    "react-router": "catalog:",
+         "my-add-on": "workspace:*"
+       },
+    ```
+
+    Add the build and lint tools to the `devDependencies`, from the catalog: `@react-router/dev`, `vite`, `typescript`, the `@types` packages, ESLint, Prettier, Stylelint and their plugins, and Playwright.
+    Remove the `build:deps` script.
+
+5.  In your add-ons' {file}`package.json`, replace `workspace:*` for the `@plone/*` packages with versions, such as `catalog:`.
+    Make `@plone/registry` a peer dependency, because the app has a single registry.
+    If an add-on's {file}`.release-it.json` loads {file}`../../core/packages/scripts/prepublish.js`, load `@plone/scripts/prepublish.js` instead, and add `@plone/scripts` to its `devDependencies`.
+
+6.  Replace {file}`eslint.config.mjs`, which imported {file}`./core/eslint.config.mjs`, with a configuration of its own.
+    The one that Cookieplone generates uses `typescript-eslint`, `eslint-plugin-react`, `eslint-plugin-react-hooks`, `eslint-plugin-jsx-a11y` and `eslint-config-prettier`.
+
+7.  Give each add-on its own {file}`vitest.config.ts`.
+    Otherwise Vitest loads the app's {file}`vite.config.ts`, with the React Router plugin, and the tests fail to start.
+
+    ```ts
+    import { defineConfig } from 'vitest/config';
+
+    export default defineConfig({
+      test: {},
+    });
+    ```
+
+8.  Replace the {file}`Dockerfile`.
+    It still builds on the `plone/aurora-builder` and `plone/aurora-prod-config` images, but the builder image no longer has a core checkout: it's a thin app with its dependencies installed.
+    The {file}`Dockerfile` copies the app over it, runs `pnpm install --frozen-lockfile` and `pnpm build`, and removes the development dependencies.
+    {doc}`../how-to-guides/deploy-an-app` describes it.
+    In a project, take `AURORA_VERSION` from the `configDependencies` of {file}`frontend/pnpm-workspace.yaml`, instead of {file}`mrs.developer.json`, wherever the {file}`Makefile` or the CI configuration used it.
+
+Then run `pnpm install`, `make lint`, `make typecheck` and `make test`, and start the app with `make start`.
+
+To develop against an unreleased version of Plone Aurora, add the core overlay of the Cookieplone templates: {file}`.pnpmfile.cjs`, the {file}`core/packages/*` entries of {file}`pnpm-workspace.yaml`, and the `core`, `build-core` and `remove-core` targets of the {file}`Makefile`.
+Exclude {file}`core` in {file}`tsconfig.json`, {file}`eslint.config.mjs`, {file}`.gitignore` and {file}`.dockerignore`.
+{ref}`develop-against-unreleased-aurora` describes how it works.
+
+### Tailwind sources come from the add-ons' dependencies
+
+```{versionchanged} 1.0.0-alpha.28
+These steps apply when you upgrade from Plone Aurora 1.0.0-alpha.27 or earlier to 1.0.0-alpha.28 or later.
+```
+
+`@plone/registry` now adds a Tailwind `@source` entry for each dependency of an add-on that uses Tailwind, such as `@plone/quanta` and `@plone/icons`, by the path where the package manager installed it.
+`@plone/cmsui` and `@plone/theming` no longer add these entries themselves, with paths into {file}`node_modules` that only worked in the Plone Aurora repository.
+
+A package uses Tailwind when it has `tailwindcss` in its `dependencies` or in its `peerDependencies`.
+In your add-ons:
+
+- Remove the `@source` entries with paths into {file}`node_modules` from your stylesheets, such as `@source '../node_modules/@plone/quanta/dist';`.
+- Move `tailwindcss` from `devDependencies` to `dependencies` if your add-on's components use Tailwind classes.
+  If your package also ships compiled CSS, declare it as an optional peer dependency instead.
+
+{ref}`tailwind-sources` explains the rules.
+
+(upgrade-guide-react-router-routes)=
+
+### `getAddonRoutesConfig` moved to `@plone/react-router/routes`
+
+```{versionchanged} 1.0.0-alpha.28
+These steps apply when you upgrade from Plone Aurora 1.0.0-alpha.27 or earlier to 1.0.0-alpha.28 or later.
+```
+
+`getAddonRoutesConfig` builds the React Router route config from the registered routes, at build time.
+It uses `@react-router/dev` and `node:path`, so it moved out of the main entry of `@plone/react-router`, which is runtime code, to its own `@plone/react-router/routes` entry.
+Before, the main entry included a copy of the route helpers of `@react-router/dev`.
+
+If your app's {file}`app/routes.ts` imports `getAddonRoutesConfig`, change the import.
+
+```diff
+-import { getAddonRoutesConfig } from '@plone/react-router';
++import { getAddonRoutesConfig } from '@plone/react-router/routes';
+```
+
+An app that uses `@plone/aurora` imports it from `@plone/aurora/routes`, which re-exports it.
+
+`@react-router/dev` is now an optional peer dependency of `@plone/react-router`.
+A React Router app already has it among its `devDependencies`.
+
 (upgrade-guide-build-plone-devtools)=
 
 ### Build `@plone/devtools` in `build-deps`

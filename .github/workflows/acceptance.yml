@@ -92,3 +92,29 @@ jobs:
           name: playwright-report
           path: playwright-report/
           retention-days: 15
+
+  # Builds the app for a runtime without Node.js, such as Cloudflare Workers or
+  # Vercel's Edge runtime, and serves pages from it in workerd.
+  edge:
+    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name != github.event.pull_request.base.repo.full_name
+    runs-on: ubuntu-latest
+    name: Aurora without Node.js
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Set up Node.js environment
+        uses: ./.github/actions/node_env_setup
+        with:
+          node-version: 26.x
+
+      - uses: JarvusInnovations/background-action@v2
+        name: Start the Plone backend
+        with:
+          run: make ci-acceptance-backend-start &
+          wait-on: http-get://localhost:55001/plone
+          wait-for: 10m
+          log-output-if: failure
+
+      - name: Build the app and serve it in workerd
+        run: pnpm check:edge

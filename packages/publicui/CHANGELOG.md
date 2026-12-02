@@ -8,6 +8,29 @@
 
 <!-- towncrier release notes start -->
 
+## 1.0.0-alpha.15 (2026-12-01)
+
+### Feature
+
+- Moved `ContentTypesMenu` to `@plone/layout`, and the toolbar shows the Contents button only to users with the `folderContents` action. @sneridagh 
+- Rendered the `SkipLinks` component at the top of the public site, and made the main content, navigation and footer landmarks focusable targets for it. @Wagner3UB 
+
+## 1.0.0-alpha.14 (2026-12-01)
+
+### Bugfix
+
+- Fixed the public site shell's `#main` id pointing at the whole page wrapper (header, content and footer together) instead of the content area, by renaming the wrapper to `#page-shell` and turning the content area into a real `<main>` landmark. @Wagner3UB 
+
+## 1.0.0-alpha.13 (2026-12-01)
+
+### Bugfix
+
+- Fixed the React warning "Encountered a script tag while rendering React component" when navigating between the public UI, the CMS UI and the contents view. @sneridagh 
+
+### Internal
+
+- Replaced the imports from the app with `@plone/react-router/context`, `@plone/react-router`, `@plone/types` and `@plone/registry/styles/*`, so the package no longer depends on being inside the Plone Aurora monorepo. @sneridagh 
+
 ## 1.0.0-alpha.12 (2026-11-18)
 
 ### Internal

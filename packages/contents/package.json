@@ -9,7 +9,7 @@
   ],
   "funding": "https://github.com/sponsors/plone",
   "license": "MIT",
-  "version": "1.0.0-alpha.6",
+  "version": "1.0.0-alpha.8",
   "repository": {
     "type": "git",
     "url": "https://github.com/plone/aurora.git",
@@ -54,7 +54,6 @@
   "dependencies": {
     "@plone/client": "workspace:*",
     "@plone/cmsui": "workspace:*",
-    "@plone/components": "workspace:*",
     "@plone/icons": "workspace:*",
     "@plone/helpers": "workspace:*",
     "@plone/layout": "workspace:*",

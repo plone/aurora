@@ -8,6 +8,12 @@
 
 <!-- towncrier release notes start -->
 
+## 1.0.0-alpha.11 (2026-12-01)
+
+### Internal
+
+- Removed the `@source` entries with paths into `node_modules`, which only worked in the workspace: the registry adds them now. @sneridagh 
+
 ## 1.0.0-alpha.10 (2026-10-29)
 
 ### Internal
