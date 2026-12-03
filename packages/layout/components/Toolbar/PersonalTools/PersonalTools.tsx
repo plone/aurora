@@ -74,7 +74,7 @@ export function PersonalTools({ user, actions }: PersonalToolsProps) {
           <Header>
             <VisuallyHidden>
               {t('layout.personalTools.profile', {
-                defaultValue: 'Profile',
+                defaultValue: 'Edit your Profile',
               })}
             </VisuallyHidden>
             <div className="personal-tools-avatar personal-tools-profile">
@@ -106,11 +106,10 @@ export function PersonalTools({ user, actions }: PersonalToolsProps) {
               <MenuItem
                 href="/@@personal-information"
                 textValue={t('layout.personalTools.profile', {
-                  defaultValue: 'Profile',
+                  defaultValue: 'Edit your Profile',
                 })}
                 className="personal-tools-profile"
               >
-                {/* <UserIcon /> */}
                 <Text slot="label">
                   {t('layout.personalTools.profile', {
                     defaultValue: 'Edit your Profile',
