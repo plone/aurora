@@ -1,1 +1,0 @@
-The frame CSS (`header.css`, `content-area.css`, `footer.css`) and the slot and view CSS Modules moved from the `custom` layer to the new `plone-layout` layer, so a theme's rules in `custom` now win over them. Fixed `header.css`, `content-area.css` and `footer.css` being imported inside a `@layer` block, which browsers ignore. @deodorhunter
