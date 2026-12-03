@@ -6,6 +6,7 @@ import VideoBlockInfo from './Video';
 import TeaserBlockInfo from './Teaser';
 import ListingBlockInfo from './Listing';
 import MapsBlockInfo from './Maps';
+import { defaultLayoutSettings } from './helpers/imageSizes';
 
 export default function install(config: ConfigType) {
   // @ts-expect-error this is a quick hack for now
@@ -13,6 +14,14 @@ export default function install(config: ConfigType) {
   // We of course are assuming that this package will be installed before any
   // other package that wants to add blocks.
   config.blocks.blocksConfig = {};
+  // The pixel widths of the layout, for the `sizes` attribute of images.
+  // Keep them in step with the theme's container width tokens.
+  if (config.settings) {
+    config.settings.layout = {
+      ...defaultLayoutSettings,
+      ...config.settings.layout,
+    };
+  }
   config.blocks.widths = [
     {
       style: {

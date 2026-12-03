@@ -1,16 +1,22 @@
 import type { BlockViewProps } from '@plone/types';
 import Image from '@plone/layout/components/Image/Image';
 import config from '@plone/registry';
+import { useColumnWidth } from '@plone/helpers';
 import {
   getImageBlockHref,
   getImageBlockItem,
+  getImageBlockSizes,
   getImageBlockSrc,
 } from './utils';
 
 const ImageBlockView = (props: BlockViewProps) => {
   const { data } = props;
   const Link = config.getComponent('Link').component!;
+  const columnWidth = useColumnWidth();
   if (!data.url) return null;
+
+  const getSizes =
+    config.blocks.blocksConfig.image?.getSizes ?? getImageBlockSizes;
 
   const href = getImageBlockHref(data);
   const openInNewTab = Boolean(data.openLinkInNewTab);
@@ -22,6 +28,7 @@ const ImageBlockView = (props: BlockViewProps) => {
       alt={(data.alt as string) || ''}
       loading="lazy"
       responsive={true}
+      sizes={getSizes({ data, columnWidth })}
     />
   );
 

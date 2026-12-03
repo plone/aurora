@@ -59,8 +59,25 @@ interface PlateSettings {
   block: PlateConfig;
 }
 
+/**
+ * Pixel widths of the layout, for the `sizes` attribute of images. A `sizes`
+ * value cannot read CSS custom properties, so keep these in step with the
+ * theme's container width tokens.
+ */
+export interface LayoutSettings {
+  /** Below this viewport width, in pixels, blocks take the full viewport. */
+  tabletBreakpoint: number;
+  /**
+   * The largest width, in pixels, of each block width in
+   * `config.blocks.widths`, by name. A block width not listed here, such as
+   * `full`, takes the whole viewport.
+   */
+  containerWidths: Record<string, number>;
+}
+
 export interface SettingsConfig {
   [key: string]: unknown;
+  layout?: LayoutSettings;
   host: string;
   port: string;
   publicURL: string;

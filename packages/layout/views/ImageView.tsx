@@ -17,6 +17,11 @@ export default function ImageView() {
   }
 
   const { content } = rootData;
+  // The image fills the default container. It loads eagerly, so `sizes` cannot
+  // start with `auto`, which only lazy loaded images support.
+  const containerWidth =
+    config.settings.layout?.containerWidths?.default ?? 940;
+  const sizes = `(max-width: ${containerWidth}px) 100vw, ${containerWidth}px`;
 
   return (
     <Container width="default">
@@ -25,7 +30,7 @@ export default function ImageView() {
       {content.image?.download ? (
         <Link href={content.image.download} download={content.image.filename}>
           <figure>
-            <Image item={content} alt="" />
+            <Image item={content} alt="" sizes={sizes} />
             <figcaption>
               {t('layout.contenttypes.common.size')}{' '}
               {prettybytes(content.image.size)}
