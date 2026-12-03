@@ -199,6 +199,7 @@ export function UndoControlPanel({ pageSize = 20 }: UndoControlPanelProps) {
             showPage(0);
           }}
           className="w-full max-w-md"
+          aria-controls="results"
         />
         <DatePicker
           label={t(messages.date)}
@@ -207,120 +208,125 @@ export function UndoControlPanel({ pageSize = 20 }: UndoControlPanelProps) {
             setDay(value);
             showPage(0);
           }}
+          aria-controls="results"
         />
       </div>
 
-      <VisuallyHidden>
-        <p role="status">
-          {data ? t(messages.found, { count: shown.length }) : ''}
-        </p>
+      <VisuallyHidden aria-live="polite" aria-atomic="true">
+        {data ? t(messages.found, { count: shown.length }) : ''}
       </VisuallyHidden>
 
-      {error ? (
-        <div role="alert" className="flex items-center gap-3 text-sm">
-          <span>{t(messages.loadError)}</span>
-          <Button onPress={() => void reload()}>{t(messages.retry)}</Button>
-        </div>
-      ) : (
-        <Table
-          aria-label={t(messages.transactions)}
-          selectionMode="multiple"
-          selectionBehavior="toggle"
-          selectedKeys={selected}
-          onSelectionChange={setSelected}
-          className="max-h-none"
-        >
-          <TableHeader>
-            <Column id="what" resizable={false} isRowHeader>
-              {t(messages.columnWhat)}
-            </Column>
-            <Column id="who" width={140}>
-              {t(messages.columnWho)}
-            </Column>
-            <Column id="when" width={200}>
-              {t(messages.columnWhen)}
-            </Column>
-          </TableHeader>
-          <TableBody
-            items={pageRows}
-            renderEmptyState={() => (
-              <div className="p-4 text-sm">
-                {isLoading && !data
-                  ? t(messages.loading)
-                  : search || date
-                    ? t(messages.noMatches)
-                    : t(messages.empty)}
-              </div>
-            )}
+      <div id="results" role="region">
+        {error ? (
+          <div role="alert" className="flex items-center gap-3 text-sm">
+            <span>{t(messages.loadError)}</span>
+            <Button onPress={() => void reload()}>{t(messages.retry)}</Button>
+          </div>
+        ) : (
+          <Table
+            aria-label={t(messages.transactions)}
+            selectionMode="multiple"
+            selectionBehavior="toggle"
+            selectedKeys={selected}
+            onSelectionChange={setSelected}
+            className="max-h-none"
           >
-            {(row) => {
-              // The note, with the path it was made on below; or the path.
-              const title = row.note || row.path;
-              const detail = row.note ? row.path : '';
-              return (
-                <Row id={row.id} textValue={title || row.time}>
-                  <Cell>
-                    <span className="flex min-w-0 flex-col">
-                      <span className="flex min-w-0 items-center gap-2">
-                        {row.isUndo && (
-                          <Badge color="warning">{t(messages.undoBadge)}</Badge>
-                        )}
-                        {title ? (
-                          <span className="truncate">{title}</span>
-                        ) : (
-                          <>
-                            <span aria-hidden="true">—</span>
-                            <VisuallyHidden>
-                              {t(messages.noDescription)}
-                            </VisuallyHidden>
-                          </>
+            <TableHeader>
+              <Column id="what" resizable={false} isRowHeader>
+                {t(messages.columnWhat)}
+              </Column>
+              <Column id="who" width={140}>
+                {t(messages.columnWho)}
+              </Column>
+              <Column id="when" width={200}>
+                {t(messages.columnWhen)}
+              </Column>
+            </TableHeader>
+            <TableBody
+              items={pageRows}
+              renderEmptyState={() => (
+                <div className="p-4 text-sm">
+                  {isLoading && !data
+                    ? t(messages.loading)
+                    : search || date
+                      ? t(messages.noMatches)
+                      : t(messages.empty)}
+                </div>
+              )}
+            >
+              {(row) => {
+                // The note, with the path it was made on below; or the path.
+                const title = row.note || row.path;
+                const detail = row.note ? row.path : '';
+                return (
+                  <Row id={row.id} textValue={title || row.time}>
+                    <Cell>
+                      <span className="flex min-w-0 flex-col">
+                        <span className="flex min-w-0 items-center gap-2">
+                          {row.isUndo && (
+                            <Badge color="warning">
+                              {t(messages.undoBadge)}
+                            </Badge>
+                          )}
+                          {title ? (
+                            <span className="truncate">{title}</span>
+                          ) : (
+                            <>
+                              <span aria-hidden="true">—</span>
+                              <VisuallyHidden>
+                                {t(messages.noDescription)}
+                              </VisuallyHidden>
+                            </>
+                          )}
+                        </span>
+                        {detail && (
+                          <span className="truncate font-mono text-xs text-quanta-pigeon">
+                            {detail}
+                          </span>
                         )}
                       </span>
-                      {detail && (
-                        <span className="truncate font-mono text-xs text-quanta-pigeon">
-                          {detail}
-                        </span>
-                      )}
-                    </span>
-                  </Cell>
-                  <Cell>{row.user ?? ZOPE}</Cell>
-                  <Cell>
-                    <span className="tabular-nums">{formatTime(row.time)}</span>
-                  </Cell>
-                </Row>
-              );
-            }}
-          </TableBody>
-        </Table>
-      )}
+                    </Cell>
+                    <Cell>{row.user ?? ZOPE}</Cell>
+                    <Cell>
+                      <span className="tabular-nums">
+                        {formatTime(row.time)}
+                      </span>
+                    </Cell>
+                  </Row>
+                );
+              }}
+            </TableBody>
+          </Table>
+        )}
 
-      {shown.length > 0 && (
-        <div className="flex flex-wrap items-center justify-between gap-4">
-          <div className="flex flex-wrap items-center gap-4">
-            <Button
-              variant="primary"
-              accent
-              isDisabled={selectedRows.length === 0}
-              isPending={isUndoing}
-              onPress={() => setConfirming(true)}
-            >
-              {t(messages.undo)}
-            </Button>
-            <span className="text-[13px] text-quanta-pigeon">
-              {t(messages.selected, { count: selectedRows.length })}
-            </span>
+        {shown.length > 0 && (
+          <div className="mt-6 flex flex-wrap items-center justify-between gap-4">
+            <div className="flex flex-wrap items-center gap-4">
+              <Button
+                variant="primary"
+                accent
+                isDisabled={selectedRows.length === 0}
+                isPending={isUndoing}
+                onPress={() => setConfirming(true)}
+              >
+                {t(messages.undo)}
+              </Button>
+              <span className="text-[13px] text-quanta-pigeon">
+                {t(messages.selected, { count: selectedRows.length })}
+              </span>
+            </div>
+            <Pagination
+              totalPages={totalPages}
+              currentPage={currentPage}
+              onPageChange={showPage}
+              aria-label={t(messages.pages)}
+              prevLabel={t(messages.previousPage)}
+              nextLabel={t(messages.nextPage)}
+              pageLabel={t(messages.page)}
+            />
           </div>
-          <Pagination
-            totalPages={totalPages}
-            currentPage={currentPage}
-            onPageChange={showPage}
-            aria-label={t(messages.pages)}
-            prevLabel={t(messages.previousPage)}
-            nextLabel={t(messages.nextPage)}
-            pageLabel={t(messages.page)}
-          />
-        </div>
-      )}
+        )}
+      </div>
 
       <ConfirmUndoDialog
         transactions={selectedRows}
