@@ -1,0 +1,1 @@
+Removed `tailwind-variants` of `@plone/icons` from the pre-bundled dependencies, and documented that `@plone/icons` needs no Tailwind and no stylesheet. @sneridagh

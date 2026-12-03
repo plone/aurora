@@ -31,6 +31,33 @@ It is usually better and quicker to move your items into new locations and copy 
 
 ## Upgrading to Plone Aurora
 
+(upgrade-guide-icons-without-tailwind)=
+
+### `@plone/icons` needs no Tailwind and no stylesheet
+
+```{versionchanged} 1.0.0-alpha.31
+These steps apply when you upgrade from Plone Aurora 1.0.0-alpha.30 or earlier to 1.0.0-alpha.31 or later.
+```
+
+The `Icon` component of `@plone/icons` now sets its size, its default fill and `pointer-events="none"` as SVG presentation attributes, instead of relying on the `icon-*` Tailwind utilities and on {file}`@plone/icons/icons.css`.
+Icons now have their size in any theme, including a public UI theme without Tailwind, and any CSS rule still overrides it.
+`@plone/icons` doesn't use Tailwind anymore, so `@plone/registry` no longer adds it to the Tailwind sources.
+
+In your add-ons:
+
+-   Remove the imports of {file}`@plone/icons/icons.css`.
+    The file is empty and deprecated, and will be removed in a future release.
+
+    ```diff
+    -@import '@plone/icons/icons.css';
+    ```
+
+-   Remove any Tailwind `@source` entry for `@plone/icons`.
+-   To change the icon sizes in your theme, set the `--quanta-icon-size` CSS custom property to scale all of them, or `--quanta-icon-size-<size>`, such as `--quanta-icon-size-sm`, to change one.
+    `@plone/theming` and `@plone/cmsui` set `--quanta-icon-size` to Tailwind's `--spacing`.
+
+The `icon-*` Tailwind utilities of `@plone/theming` and `@plone/cmsui`, such as `className="icon-xl"` or `className="icon-[70px]"`, still work.
+
 (upgrade-guide-svg-react-icon-props)=
 
 ### `*.svg?react` components take the props of `Icon`
