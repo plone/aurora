@@ -156,7 +156,23 @@ export interface BlockConfigBase {
    * Only needed for special cases.
    */
   docs?: (args: BlockDocsArgs) => string;
+  /**
+   * Returns the `sizes` attribute for the images the block renders, so the
+   * browser can pick a scale from the `srcset` that fits the image's real
+   * rendered width. Blocks with images call it from their view.
+   */
+  getSizes?: (args: BlockGetSizesArgs) => string | undefined;
 }
+
+export type BlockGetSizesArgs = {
+  /** The block's data. */
+  data: BlocksFormData;
+  /**
+   * The share of the content area's width that the column the block renders
+   * in takes, between 0 and 1. It is 1 outside any column.
+   */
+  columnWidth?: number;
+};
 
 export type BlockDocsArgs = {
   blockConfig: BlockConfigBase;
