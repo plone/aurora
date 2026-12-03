@@ -2,10 +2,17 @@ import { ToolbarMenu } from '../ToolbarMenu';
 import Add from '@plone/icons/svg/add.svg?react';
 import Page from '@plone/icons/svg/page.svg?react';
 import type { Content, GetTypesResponse, Type } from '@plone/types';
-import { Header, Menu, MenuSection, Text } from 'react-aria-components';
+import {
+  Header,
+  Menu,
+  MenuSection,
+  Text,
+  VisuallyHidden,
+} from 'react-aria-components';
 import { useTranslation } from 'react-i18next';
 import config from '@plone/registry';
 import contentTypesMenuStyles from './ContentTypesMenu.css?inline';
+import { ChevronrightIcon } from '@plone/icons';
 
 interface ContentTypesMenuProps {
   content: Content;
@@ -32,7 +39,10 @@ export const ContentTypesMenu = ({ content, path }: ContentTypesMenuProps) => {
     (type) => !mostUsedTypes.includes(type.id),
   );
 
-  const ContentTypeMenuItem = (type: Type) => {
+  const ContentTypeMenuItem = ({
+    chevron = false,
+    ...type
+  }: Type & { chevron?: boolean }) => {
     const typeToAdd = type['@id'].split('@types/')[1];
     const Icon = config.settings.contentIcons[type.id] ?? Page;
     const MenuItem = config.getComponent('MenuItem').component!;
@@ -40,7 +50,11 @@ export const ContentTypesMenu = ({ content, path }: ContentTypesMenuProps) => {
     return (
       <MenuItem id={type.id} href={`/@@add${path}?type=${typeToAdd}`}>
         <Icon />
-        <Text slot="label">{type.title}</Text>
+        <Text slot="label">
+          <VisuallyHidden>{t('layout.toolbar.addContent')}</VisuallyHidden>
+          {type.title}
+        </Text>
+        {chevron && <ChevronrightIcon />}
       </MenuItem>
     );
   };
@@ -53,20 +67,26 @@ export const ContentTypesMenu = ({ content, path }: ContentTypesMenuProps) => {
       styles={contentTypesMenuStyles}
     >
       <Menu
-        className="menu-contenttypes-add"
+        className="toolbar-menu menu-contenttypes-add"
         aria-label={t('layout.toolbar.addContent')}
       >
-        <MenuSection className="most-used">
-          <Header>{t('layout.toolbar.addContent')}</Header>
+        <Header aria-hidden="true">{t('layout.toolbar.addContent')}</Header>
+        <MenuSection
+          className="most-used"
+          aria-label={t('layout.toolbar.mostUsedContentTypes')}
+        >
           {highlightedTypes.length > 0 &&
             highlightedTypes.map((type) => (
               <ContentTypeMenuItem key={type.id} {...type} />
             ))}
         </MenuSection>
-        <MenuSection className="types">
+        <MenuSection
+          className="types"
+          aria-label={t('layout.toolbar.otherContentTypes')}
+        >
           {otherTypes.length > 0 &&
             otherTypes.map((type) => (
-              <ContentTypeMenuItem key={type.id} {...type} />
+              <ContentTypeMenuItem key={type.id} {...type} chevron={true} />
             ))}
         </MenuSection>
       </Menu>
