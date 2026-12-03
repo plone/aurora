@@ -106,7 +106,8 @@
       "editing": "Editor, locking and versioning",
       "imaging": "Image scales and quality",
       "usergroup": "Member listing and many-users mode",
-      "security": "Registration, login and user folders"
+      "security": "Registration, login and user folders",
+      "undo": "Revert recent changes to the site"
     },
     "controlpanelGroups": {
       "plone-general": "General",

@@ -116,6 +116,20 @@ export type { RestApiBackend } from './shared/restapi/detectRestApi';
 export { withQuery } from './shared/restapi/request';
 export type { RestApiRequest } from './shared/restapi/request';
 
+export { UndoDriverProvider, useUndoDriver } from './undo/driver';
+export type { UndoDriver } from './undo/driver';
+export type { Transaction } from './undo/types';
+export { messages as undoMessages } from './undo/messages';
+export { createMockUndoDriver } from './undo/mock/createMockUndoDriver';
+export type { MockUndoDriverOptions } from './undo/mock/createMockUndoDriver';
+export {
+  createRestApiUndoDriver,
+  toTransaction,
+  type TransactionResponse,
+} from './undo/restapi/createRestApiUndoDriver';
+export { UndoControlPanel } from './undo/components/UndoControlPanel/UndoControlPanel';
+export type { UndoControlPanelProps } from './undo/components/UndoControlPanel/UndoControlPanel';
+
 /**
  * As a Plone Aurora add-on, the package brings its translations
  * (`src/locales`), and no configuration.
