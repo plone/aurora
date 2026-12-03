@@ -1,10 +1,11 @@
 @import 'tailwindcss';
 /*
  * The token contract: its names and defaults. The app's styles loader
- * already loads it through this package's entry files, so this import only
- * matters where `tailwind.css` is used on its own, such as the Storybooks.
+ * already loads it, as this package's `styles/tokens.css` entry, so this
+ * import only matters where `tailwind.css` is used on its own, such as the
+ * Storybooks. The file declares no layer, so it's imported into `theme`.
  */
-@import './tokens.css';
+@import './tokens.css' layer(theme);
 
 @plugin 'tailwindcss-react-aria-components';
 @plugin 'tailwindcss-animate';

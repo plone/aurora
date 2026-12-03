@@ -4,6 +4,7 @@ import path from 'path';
 import { afterEach, describe, expect, test } from 'vitest';
 import {
   buildContentLoaderCode,
+  buildTokensLoaderCode,
   buildLoaderCode,
   createAddonsStyleLoader,
 } from '../src/addon-registry/create-addons-styles-loader';
@@ -120,9 +121,46 @@ describe('buildContentLoaderCode', () => {
   });
 });
 
+describe('buildTokensLoaderCode', () => {
+  test('without add-ons shipping token styles, only has the header', () => {
+    const code = buildTokensLoaderCode(fakeRegistry());
+
+    expect(code).toContain('Add a ./styles/tokens.css in your add-on');
+    expect(code).not.toContain('@import');
+  });
+
+  test('imports every add-on token stylesheet, in add-on order', () => {
+    const registry = fakeRegistry({
+      styles: {
+        'styles/tokens.css': ['@plone/theming', '@plone/agave', 'my-theme'],
+      },
+    });
+    const code = buildTokensLoaderCode(registry);
+
+    const at = (name) =>
+      `@import '${path.join(registry.projectRootPath, 'node_modules', name, 'styles/tokens.css')}';`;
+    expect(code.match(/^@import .*$/gm)).toEqual([
+      at('@plone/theming'),
+      at('@plone/agave'),
+      at('my-theme'),
+    ]);
+  });
+
+  test('emits no Tailwind sources, even for add-ons using Tailwind', () => {
+    const code = buildTokensLoaderCode(
+      fakeRegistry({
+        styles: { 'styles/tokens.css': ['@plone/agave'] },
+        tailwind: ['@plone/agave'],
+      }),
+    );
+
+    expect(code).not.toContain('@source');
+  });
+});
+
 describe('buildLoaderCode', () => {
   test.each(['styles/publicui.css', 'styles/cmsui.css'])(
-    '%s imports the content styles first, in the plone-content layer',
+    '%s imports the token styles in theme, then the content styles in plone-content',
     (styleSheetPath) => {
       const registry = fakeRegistry({
         styles: { [styleSheetPath]: ['@plone/layout'] },
@@ -130,6 +168,7 @@ describe('buildLoaderCode', () => {
       const code = buildLoaderCode(registry, styleSheetPath);
 
       expect(code.match(/^@import .*$/gm)).toEqual([
+        "@import './tokens.css' layer(theme);",
         "@import './content.css' layer(plone-content);",
         `@import '${path.join(registry.getAddons()[0].basePath, styleSheetPath)}';`,
       ]);
@@ -399,9 +438,10 @@ describe('buildLoaderCode', () => {
 });
 
 describe('createAddonsStyleLoader', () => {
-  test('writes the content, Public UI and CMSUI loaders', () => {
+  test('writes the tokens, content, Public UI and CMSUI loaders', () => {
     const registry = fakeRegistry({
       styles: {
+        'styles/tokens.css': ['@plone/theming'],
         'styles/content.css': ['@plone/plate'],
         'styles/publicui.css': ['@plone/layout'],
         'styles/cmsui.css': ['@plone/cmsui'],
@@ -414,8 +454,14 @@ describe('createAddonsStyleLoader', () => {
       fs.readFileSync(path.join(registry.projectRootPath, '.plone', file), {
         encoding: 'utf-8',
       });
+    expect(read('tokens.css')).toContain(
+      `@import '${path.join(registry.projectRootPath, 'node_modules', '@plone/theming', 'styles/tokens.css')}';`,
+    );
     expect(read('content.css')).toContain(
       `@import '${path.join(registry.projectRootPath, 'node_modules', '@plone/plate', 'styles/content.css')}';`,
+    );
+    expect(read('publicui.css')).toContain(
+      "@import './tokens.css' layer(theme);",
     );
     expect(read('publicui.css')).toContain(
       "@import './content.css' layer(plone-content);",

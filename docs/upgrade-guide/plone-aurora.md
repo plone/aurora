@@ -744,6 +744,27 @@ At the defaults they equal Tailwind's own values, so nothing changes until a the
 The base of the Public UI sets the page's font from `--font-body` and the headings' from `--font-heading`.
 If your theme set `font-family` on `.app-slot` or the headings, set the tokens instead.
 
+#### Set token values in `styles/tokens.css`
+
+```{versionadded} 1.0.0-alpha.31
+The `styles/tokens.css` add-on file.
+```
+
+The styles loader reads a new file from each add-on, {file}`styles/tokens.css`.
+The app loads it in both the Public UI and the CMSUI editor, inside the `theme` cascade layer, before the block content styles.
+`@plone/theming` ships the token contract there, so it comes first, and the token values of Agave and of your theme come after it.
+`@plone/theming` no longer has a {file}`styles/cmsui.css`, and its {file}`styles/tokens.css` no longer declares a `@layer`.
+
+Token values set in {file}`styles/content.css` still work.
+Move them to {file}`styles/tokens.css`, and keep the block styles in {file}`styles/content.css`.
+Keep a token that you set on a block's own element, such as the colors of a teaser card or a block theme, with the block's rules in {file}`styles/content.css`.
+Don't declare a `@layer` in {file}`styles/tokens.css`.
+If you import `@plone/theming/styles/tokens.css` yourself, import it into the `theme` layer:
+
+```css
+@import '@plone/theming/styles/tokens.css' layer(theme);
+```
+
 #### The focus ring comes from `@plone/layout`
 
 ```{versionchanged} 1.0.0-alpha.31

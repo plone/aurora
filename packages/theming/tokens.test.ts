@@ -63,10 +63,11 @@ const scannedFiles = [
 const stripComments = (css: string) => css.replace(/\/\*[\s\S]*?\*\//g, '');
 
 const tokensCss = stripComments(readFileSync(tokensPath, 'utf8'));
-// One `@layer theme` with two rules: the plain defaults on `:where(:root)`,
-// then the derived tokens, a formula recomputed on every surface.
+// Two rules and no `@layer`, since the styles loader imports the file into
+// `theme`: the plain defaults on `:where(:root)`, then the derived tokens, a
+// formula recomputed on every surface.
 const shape = tokensCss.match(
-  /^\s*@layer\s+theme\s*\{\s*:where\(:root\)\s*\{([^{}]*)\}\s*:where\(([^{}]*)\)\s*\{([^{}]*)\}\s*\}\s*$/,
+  /^\s*:where\(:root\)\s*\{([^{}]*)\}\s*:where\(([^{}]*)\)\s*\{([^{}]*)\}\s*$/,
 );
 const parse = (block: string | undefined) => [
   ...(block ?? '').matchAll(/(--[\w-]+)\s*:([^;]*);/g),
@@ -111,10 +112,10 @@ describe('token contract', () => {
     ).toEqual([]);
   });
 
-  it('keeps tokens.css to plain defaults in `@layer theme` and `:where(:root)`', () => {
+  it('keeps tokens.css to plain defaults on `:where(:root)`, with no `@layer`', () => {
     expect(
       shape,
-      'tokens.css must be one `@layer theme { :where(:root) { … } :where(<surfaces>) { … } }` block',
+      'tokens.css must be `:where(:root) { … } :where(<surfaces>) { … }`, with no `@layer`: the styles loader imports it into `theme`',
     ).not.toBeNull();
     expect(declarations.length).toBeGreaterThan(0);
 

@@ -9,6 +9,14 @@ import type { AddonRegistry } from './addon-registry';
 export const CONTENT_STYLESHEET = 'styles/content.css';
 export const CONTENT_LAYER = 'plone-content';
 
+// Token values shared by the Public UI and the CMSUI. Every add-on's
+// `styles/tokens.css` is aggregated into `.plone/tokens.css`, which both UI
+// loaders import before the content styles, inside the `theme` cascade layer.
+// `@plone/theming` ships the token contract there, so it comes first, and
+// the themes after it set the values.
+export const TOKENS_STYLESHEET = 'styles/tokens.css';
+export const TOKENS_LAYER = 'theme';
+
 function getAddonInfo(addon: string, registry: AddonRegistry) {
   return registry.getAddons().find((a) => a.name === addon);
 }
@@ -290,6 +298,7 @@ function buildLoaderCode(registry: AddonRegistry, styleSheetPath: string) {
   // inlines everything whatever the order, which hides that; without
   // Tailwind (an app without a Tailwind theme) the stylesheets would be lost.
   let imports = header(styleSheetPath);
+  imports += `@import './tokens.css' layer(${TOKENS_LAYER});\n`;
   imports += `@import './content.css' layer(${CONTENT_LAYER});\n`;
   let sources = '';
 
@@ -329,22 +338,38 @@ function buildLoaderCode(registry: AddonRegistry, styleSheetPath: string) {
   return imports + sources;
 }
 
-// Block content CSS is plain CSS by contract, so no `@source` entries are
-// emitted, and the files don't declare a layer: the UI loaders assign it.
-function buildContentLoaderCode(registry: AddonRegistry) {
-  const addonsStylesInfo = registry.getAddonStyles(CONTENT_STYLESHEET);
+// Token and block content CSS are plain CSS by contract, so no `@source`
+// entries are emitted, and the files don't declare a layer: the UI loaders
+// assign it.
+function buildSharedLoaderCode(
+  registry: AddonRegistry,
+  styleSheetPath: string,
+) {
+  const addonsStylesInfo = registry.getAddonStyles(styleSheetPath);
 
-  let buf = header(CONTENT_STYLESHEET);
+  let buf = header(styleSheetPath);
   addonsStylesInfo.forEach((addon) => {
-    buf += `@import '${addonStyleSheet(addon, CONTENT_STYLESHEET, registry)}';\n`;
+    buf += `@import '${addonStyleSheet(addon, styleSheetPath, registry)}';\n`;
   });
 
   return buf;
 }
 
+function buildContentLoaderCode(registry: AddonRegistry) {
+  return buildSharedLoaderCode(registry, CONTENT_STYLESHEET);
+}
+
+function buildTokensLoaderCode(registry: AddonRegistry) {
+  return buildSharedLoaderCode(registry, TOKENS_STYLESHEET);
+}
+
 export function createAddonsStyleLoader(registry: AddonRegistry) {
   const ploneDir = path.join(registry.projectRootPath, '.plone');
 
+  fs.writeFileSync(
+    path.join(ploneDir, 'tokens.css'),
+    buildTokensLoaderCode(registry),
+  );
   fs.writeFileSync(
     path.join(ploneDir, 'content.css'),
     buildContentLoaderCode(registry),
@@ -359,4 +384,4 @@ export function createAddonsStyleLoader(registry: AddonRegistry) {
   );
 }
 
-export { buildLoaderCode, buildContentLoaderCode };
+export { buildLoaderCode, buildContentLoaderCode, buildTokensLoaderCode };

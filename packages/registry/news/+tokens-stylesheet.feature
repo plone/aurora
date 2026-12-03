@@ -1,0 +1,1 @@
+The add-on styles loader aggregates each add-on's `styles/tokens.css` into `.plone/tokens.css`, which the Public UI and CMSUI loaders import first, in the `theme` cascade layer, before the content styles. Themes set their token values there instead of in `styles/content.css`. @sneridagh

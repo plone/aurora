@@ -6,7 +6,7 @@ It is the worked example for writing your own theme on top of Agave.
 
 It brings:
 
-- Three skins, `noel` (the default), `neve` and `dourado`, which only set token values in `styles/content.css`.
+- Three skins, `noel` (the default), `neve` and `dourado`, which only set token values in `styles/tokens.css`.
 - A Plone block, `christmasBanner`, and a Plate block, `alert`, styled with the block contract's classnames.
 - A greeting above the content, built with Tailwind utilities and shadcn components, with a skin picker.
 - The page frame's decoration in `styles/publicui.css`, in the `custom` layer.

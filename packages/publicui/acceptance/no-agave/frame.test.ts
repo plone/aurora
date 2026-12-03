@@ -280,8 +280,8 @@ const fixture = (name: string) =>
 // The theme's CSS, in the layers a theme's files land in: the opt-in reset
 // of @plone/theming in `base` (as its `reset.css` imports it, so in the
 // nested `base.reset` layer), the frame in `custom` and the token values in
-// `plone-content`. The layer order is the app's own: an injected layer joins
-// the one it declares.
+// `theme`. The layer order is the app's own: an injected layer joins the one
+// it declares.
 const THEME_CSS = [
   `@layer base {\n${readFileSync(
     fileURLToPath(
@@ -290,7 +290,7 @@ const THEME_CSS = [
     'utf-8',
   )}\n}`,
   fixture('plain-theme.publicui.css'),
-  fixture('plain-theme.content.css'),
+  fixture('plain-theme.tokens.css'),
 ];
 
 /** Navigates, then injects the theme: a new document drops injected styles. */

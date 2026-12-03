@@ -10,7 +10,6 @@ const stylesDir = fileURLToPath(new URL('./styles', import.meta.url));
 const contractFiles = [
   'tokens.css',
   'publicui.css',
-  'cmsui.css',
   'reset.css',
   'simple/reset.css',
 ];

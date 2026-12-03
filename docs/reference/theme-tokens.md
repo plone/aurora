@@ -30,7 +30,7 @@ The contract has no shadow or spacing-scale tokens.
 
 ## Where to set them
 
-Set the values on `:where(.app-slot, .content-area)`, the same pair every time.
+Set the values in your theme's {file}`styles/tokens.css`, on `:where(.app-slot, .content-area)`, the same pair every time.
 The exception is `--plone-toolbar-width` and the other `--plone-toolbar-*` properties.
 Set them on `:root`, because the toolbar and the page's margin read them outside `.app-slot`.
 The values then reach the Public UI and the editor's content, and never the CMSUI's own interface.
@@ -38,6 +38,7 @@ Set a value for the header or the footer on `#header` or `#footer`.
 {ref}`theming-where-label` and {ref}`theming-surfaces-label` explain why.
 
 ```css
+/* my-theme/styles/tokens.css */
 :where(.app-slot, .content-area) {
   --brand: #9e1b32;
   --primary: #9e1b32;

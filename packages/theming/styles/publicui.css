@@ -2,11 +2,11 @@
  * The Public UI entry of @plone/theming, loaded first among the add-ons by
  * the styles loader, unlayered, so each rule declares its own layer.
  *
- * It's the thin set that makes Aurora work without a theme: the token
- * contract and a minimal base (page colours, fonts). No reset:
- * a theme without Tailwind can opt into `@plone/theming/styles/reset.css`.
+ * With the token contract, which the loader imports from `tokens.css` in
+ * both user interfaces, it's the thin set that makes Aurora work without a
+ * theme: a minimal base (page colours, fonts). No reset: a theme without
+ * Tailwind can opt into `@plone/theming/styles/reset.css`.
  */
-@import './tokens.css';
 
 /*
  * The minimal base, with zero specificity in `base`. Tailwind's preflight

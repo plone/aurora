@@ -28,9 +28,11 @@ Add the theming package to its dependencies.
 pnpm --filter <theme-name> add @plone/theming
 ```
 
-Your theme's styles live in two files:
+Your theme's styles live in three files:
 
-- {file}`styles/content.css` holds the token values and the block styles.
+- {file}`styles/tokens.css` holds the token values.
+  The app loads it in both the Public UI and the editor, after the token contract.
+- {file}`styles/content.css` holds the block styles.
   The app loads it in both the Public UI and the editor.
 - {file}`styles/publicui.css` holds the page frame's decoration.
   The app loads it in the Public UI only.
@@ -74,13 +76,13 @@ Your theme starts from this and only changes what you want to look different.
 
 ## Set the token values
 
-Set your values in {file}`styles/content.css`, on `:where(.app-slot, .content-area)`.
+Set your values in {file}`styles/tokens.css`, on `:where(.app-slot, .content-area)`.
 `.app-slot` wraps the Public UI.
 `.content-area` wraps the content in the Public UI and the editor.
 So the values reach the visitor's page and the editor's content, and never the interface of the CMSUI, which keeps its own look.
 
 ```css
-/* packages/<theme-name>/styles/content.css */
+/* packages/<theme-name>/styles/tokens.css */
 :where(.app-slot, .content-area) {
   --background: #fdfaf3;
   --foreground: #1c1b19;
@@ -112,7 +114,7 @@ The contract has two font tokens.
 Set them on the same pair, so the page, the editor's content, and the overlays inherit them:
 
 ```css
-/* packages/<theme-name>/styles/content.css */
+/* packages/<theme-name>/styles/tokens.css */
 :where(.app-slot, .content-area) {
   --font-body: 'Source Serif 4', Georgia, serif;
   --font-heading: 'Source Serif 4', Georgia, serif;
@@ -131,14 +133,18 @@ Change the mix knobs instead, `--border-mix`, `--muted-mix`, and `--muted-foregr
 
 Style the blocks in {file}`styles/content.css`, as {doc}`style-blocks-in-a-theme` shows.
 Prefer setting a block hook, when the block reads one, over overriding a property.
+Set the hooks with your other values, in {file}`styles/tokens.css`.
 {ref}`theme-tokens-hooks-label` lists the hooks.
 
 ```css
-/* packages/<theme-name>/styles/content.css */
+/* packages/<theme-name>/styles/tokens.css */
 :where(.content-area) {
   --block-callout-background: #f3e8d2;
 }
+```
 
+```css
+/* packages/<theme-name>/styles/content.css */
 :where(.content-area .slate-blockquote > .block-inner-container) {
   border-left-color: var(--brand);
 }

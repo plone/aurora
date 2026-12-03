@@ -15,8 +15,8 @@
 @custom-variant dark (&:where(.dark, .dark *));
 
 /*
- * The token contract of @plone/theming (loaded first, through its CMSUI
- * entry) gives the colour roles their defaults. The CMSUI's own interface
+ * The token contract of @plone/theming (loaded first, by the styles
+ * loader's token files) gives the colour roles their defaults. The CMSUI's own interface
  * keeps its slate lines, fills and muted text, instead of the contract's
  * derived ones, and the chart colours. Zero specificity: they never beat a
  * value set on the editor's content (`.content-area`). The dark values wait

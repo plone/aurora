@@ -10,7 +10,7 @@ myst:
 # Add-ons styles loader
 
 Add-ons that are compatible with the `@plone/registry` may declare styles that should be loaded by the app.
-The loader loads styles for the end user interface ({term}`Public UI`) part, which displays content to both authenticated and anonymous users, for the content management system user interface ({term}`CMSUI`) part of the app, and for the block content, which both of them render.
+The loader loads styles for the end user interface ({term}`Public UI`) part, which displays content to both authenticated and anonymous users, for the content management system user interface ({term}`CMSUI`) part of the app, and for the token values and the block content, which both of them use.
 
 ## Public UI styles
 
@@ -21,6 +21,19 @@ This file is a `.css` file containing the styles that you want your app to load 
 
 Similar to the Public UI, you can create a file {file}`styles/cmsui.css` at the root of your add-on package to serve as the entry point for the CMSUI styles.
 This file is also a CSS file containing the styles that you want your app to load for the CMSUI.
+
+## Token styles
+
+A theme sets the values of the design tokens, such as its colors, fonts, and spacing, and they must be the same in the Public UI and the CMSUI editor's content.
+To set token values, create a file {file}`styles/tokens.css` at the root of your add-on package.
+The app loads it in both the Public UI and the CMSUI, so you set the values once.
+
+The token styles of all add-ons are loaded first, inside the `theme` cascade layer, the lowest one.
+`@plone/theming` loads first, so its {file}`styles/tokens.css`, the token contract, declares every token and its default before any other add-on sets a value.
+The add-ons after it set the values, and the later add-on wins.
+
+Follow the same authoring rules as for the content styles below: don't declare a `@layer` in the file, and set the values on `:where(.app-slot, .content-area)`.
+{doc}`theming` explains the token contract and where to set each value.
 
 ## Content styles
 
@@ -51,11 +64,12 @@ Follow these rules in {file}`styles/content.css`, so the same file works under a
 - Don't use CSS Modules or Tailwind utilities.
   Use the block anatomy classnames instead, such as `.block`, `.block-<type>`, `.category-<category>`, and `.slate-<type>`.
 - Read values from custom properties with a fallback, such as `var(--block-caption-color, var(--muted-foreground))`, and don't declare those properties in framework styles.
-  Themes then change a value by setting the property.
+  Themes then change a value by setting the property in their {file}`styles/tokens.css`.
 - Don't target `:root`, `html`, `body`, or bare element selectors such as `h1` or `figure img`.
-  Declare content tokens on the `.content-area` element, which wraps the block content in both user interfaces.
-  A theme that shares its tokens with the header and footer can declare them on `.app-slot` too, the element that wraps the header, the content, and the footer in the Public UI.
+  Set token values in {file}`styles/tokens.css`, on the `.content-area` element, which wraps the block content in both user interfaces.
+  A theme that shares its tokens with the header and footer can set them on `.app-slot` too, the element that wraps the header, the content, and the footer in the Public UI.
   `.app-slot` doesn't exist in the CMSUI, so these tokens never reach the editor's own interface.
+  A token set on a block's own element, such as a block's colors, stays in {file}`styles/content.css`, with the block's rules.
 
 ### Override block styles from an add-on
 
@@ -74,11 +88,14 @@ The framework styles use zero specificity:
 A theme can either change a token, which is the preferred way, or override the rule:
 
 ```css
-/* my-theme/styles/content.css */
+/* my-theme/styles/tokens.css */
 .content-area {
   --block-callout-background: var(--accent-color);
 }
+```
 
+```css
+/* my-theme/styles/content.css */
 .block-callout .block-inner-container {
   border-left: 4px solid var(--primary);
 }
@@ -104,8 +121,8 @@ Each file contains the aggregated files from all the registered add-ons, keeping
 It imports each add-on's stylesheet by the path where the registry found the add-on, so it works for an add-on that the app doesn't depend on itself, such as the official add-ons that come with `@plone/aurora`.
 
 These loaders are also `.css` files and are placed in the {file}`.plone` directory in the root of your application.
-They're called {file}`publicui.css` for the Public UI, {file}`cmsui.css` for the CMSUI, and {file}`content.css` for the content styles.
-Both {file}`publicui.css` and {file}`cmsui.css` import {file}`content.css` first, inside the `plone-content` layer.
+They're called {file}`publicui.css` for the Public UI, {file}`cmsui.css` for the CMSUI, {file}`tokens.css` for the token styles, and {file}`content.css` for the content styles.
+Both {file}`publicui.css` and {file}`cmsui.css` import {file}`tokens.css` first, inside the `theme` layer, then {file}`content.css`, inside the `plone-content` layer.
 
 ```{important}
 This file is generated and maintained by `@plone/registry`.

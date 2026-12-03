@@ -12,8 +12,12 @@
  *   fallback, or a theme must set it to drive the framework. Tokens that
  *   only a theme reads stay in that theme.
  * - Zero specificity (`:where(:root)`) in the `theme` cascade layer: a theme
- *   overrides any value from any layer.
- * - Themes only set values. They set them on `.app-slot, .content-area`, the
+ *   overrides any value from any layer. The file declares no `@layer`: it's
+ *   this package's `styles/tokens.css` entry, so the styles loader imports
+ *   it into `theme`, first among the add-ons' token files. A file that
+ *   imports it on its own, such as `tailwind.css`, imports it into `theme`.
+ * - Themes only set values. They set them in their own `styles/tokens.css`,
+ *   which the loader imports after this one, on `.app-slot, .content-area`, the
  *   pair that wraps the Public UI and the editor's content, so the values
  *   reach the editor and never the CMSUI's own interface.
  * - Every default is a plain value, never a `var()` of another token: a
@@ -69,104 +73,102 @@
  *                                 --block-highlight-color,
  *                                 --block-toc-highlight-color
  */
-@layer theme {
-  :where(:root) {
-    /* ── Colour roles ──────────────────────────────────────────────────
-       shadcn names with shadcn meanings, so a component generated with the
-       shadcn CLI works with any theme. Each role comes with the colour of
-       the text on it (`-foreground`). */
+:where(:root) {
+  /* ── Colour roles ──────────────────────────────────────────────────
+     shadcn names with shadcn meanings, so a component generated with the
+     shadcn CLI works with any theme. Each role comes with the colour of
+     the text on it (`-foreground`). */
 
-    /* The page and its text */
-    --background: hsl(0 0% 100%);
-    --foreground: hsl(222.2 84% 4.9%);
-    /* Raised surfaces: cards, and floating ones such as popovers and menus */
-    --card: hsl(0 0% 100%);
-    --card-foreground: hsl(222.2 84% 4.9%);
-    --popover: hsl(0 0% 100%);
-    --popover-foreground: hsl(222.2 84% 4.9%);
-    /* The main action's fill, such as a primary button */
-    --primary: hsl(222.2 47.4% 11.2%);
-    --primary-foreground: hsl(210 40% 98%);
-    /* A secondary action's fill */
-    --secondary: hsl(210 40% 96.1%);
-    --secondary-foreground: hsl(222.2 47.4% 11.2%);
-    /* Subtle fills, and the text that recedes (descriptions, dates, meta):
-       `--muted` and `--muted-foreground` are derived, see below */
-    /* The hover fill of an item, such as a menu entry */
-    --accent: hsl(210 40% 96.1%);
-    --accent-foreground: hsl(222.2 47.4% 11.2%);
-    /* Destructive actions and errors */
-    --destructive: hsl(0 84.2% 60.2%);
-    --destructive-foreground: hsl(210 40% 98%);
-    /* Lines: dividers and borders, form field borders (`--border` and
-       `--input` are derived, see below), the focus ring */
-    --ring: hsl(222.2 84% 4.9%);
-    /* The site's brand colour: links, the current item. Themes set it; a
-       theme may point `--primary` at it. */
-    --brand: hsl(222.2 47.4% 11.2%);
-    --brand-foreground: hsl(210 40% 98%);
-    /* How much of a surface's --foreground the derived tokens mix into its
-       --background */
-    --border-mix: 12%;
-    --muted-mix: 4%;
-    --muted-foreground-mix: 65%;
+  /* The page and its text */
+  --background: hsl(0 0% 100%);
+  --foreground: hsl(222.2 84% 4.9%);
+  /* Raised surfaces: cards, and floating ones such as popovers and menus */
+  --card: hsl(0 0% 100%);
+  --card-foreground: hsl(222.2 84% 4.9%);
+  --popover: hsl(0 0% 100%);
+  --popover-foreground: hsl(222.2 84% 4.9%);
+  /* The main action's fill, such as a primary button */
+  --primary: hsl(222.2 47.4% 11.2%);
+  --primary-foreground: hsl(210 40% 98%);
+  /* A secondary action's fill */
+  --secondary: hsl(210 40% 96.1%);
+  --secondary-foreground: hsl(222.2 47.4% 11.2%);
+  /* Subtle fills, and the text that recedes (descriptions, dates, meta):
+     `--muted` and `--muted-foreground` are derived, see below */
+  /* The hover fill of an item, such as a menu entry */
+  --accent: hsl(210 40% 96.1%);
+  --accent-foreground: hsl(222.2 47.4% 11.2%);
+  /* Destructive actions and errors */
+  --destructive: hsl(0 84.2% 60.2%);
+  --destructive-foreground: hsl(210 40% 98%);
+  /* Lines: dividers and borders, form field borders (`--border` and
+     `--input` are derived, see below), the focus ring */
+  --ring: hsl(222.2 84% 4.9%);
+  /* The site's brand colour: links, the current item. Themes set it; a
+     theme may point `--primary` at it. */
+  --brand: hsl(222.2 47.4% 11.2%);
+  --brand-foreground: hsl(210 40% 98%);
+  /* How much of a surface's --foreground the derived tokens mix into its
+     --background */
+  --border-mix: 12%;
+  --muted-mix: 4%;
+  --muted-foreground-mix: 65%;
 
-    /* ── Layout ────────────────────────────────────────────────────────
-       Read by @plone/layout and the block width settings. */
+  /* ── Layout ────────────────────────────────────────────────────────
+     Read by @plone/layout and the block width settings. */
 
-    /* The widths a block can take: layout (wide), default and narrow */
-    --layout-container-width: 1440px;
-    --default-container-width: 940px;
-    --narrow-container-width: 620px;
-    /* The room on both sides of the page */
-    --gutter: 1rem;
-    /* The room between the content and the header and footer */
-    --content-spacing: 2rem;
-    /* The default gap after a block */
-    --block-spacing: 1.25rem;
-    /* The width the editing toolbar takes from the page */
-    --plone-toolbar-width: 80px;
+  /* The widths a block can take: layout (wide), default and narrow */
+  --layout-container-width: 1440px;
+  --default-container-width: 940px;
+  --narrow-container-width: 620px;
+  /* The room on both sides of the page */
+  --gutter: 1rem;
+  /* The room between the content and the header and footer */
+  --content-spacing: 2rem;
+  /* The default gap after a block */
+  --block-spacing: 1.25rem;
+  /* The width the editing toolbar takes from the page */
+  --plone-toolbar-width: 80px;
 
-    /* ── Shape and type ────────────────────────────────────────────────
-       Read by the Tailwind entry (the corner radius steps) and by the
-       Public UI base (the focus ring and the fonts). */
+  /* ── Shape and type ────────────────────────────────────────────────
+     Read by the Tailwind entry (the corner radius steps) and by the
+     Public UI base (the focus ring and the fonts). */
 
-    /* Corner radius, shadcn's own token: the Tailwind entry derives
-       rounded-sm … rounded-xl from it */
-    --radius: 0.5rem;
-    /* The focus ring: its thickness and the gap between it and the element */
-    --ring-width: 2px;
-    --ring-offset: 2px;
-    /* Fonts: the text, and the headings (h1 to h6). The default is
-       Tailwind's own sans stack. */
-    --font-body:
-      ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji',
-      'Segoe UI Emoji', 'Segoe UI Symbol', 'Noto Color Emoji';
-    --font-heading:
-      ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji',
-      'Segoe UI Emoji', 'Segoe UI Symbol', 'Noto Color Emoji';
-  }
+  /* Corner radius, shadcn's own token: the Tailwind entry derives
+     rounded-sm … rounded-xl from it */
+  --radius: 0.5rem;
+  /* The focus ring: its thickness and the gap between it and the element */
+  --ring-width: 2px;
+  --ring-offset: 2px;
+  /* Fonts: the text, and the headings (h1 to h6). The default is
+     Tailwind's own sans stack. */
+  --font-body:
+    ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji',
+    'Segoe UI Symbol', 'Noto Color Emoji';
+  --font-heading:
+    ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji',
+    'Segoe UI Symbol', 'Noto Color Emoji';
+}
 
-  /* ── Derived tokens ────────────────────────────────────────────────
-     The only `var()` in this file. Not defaults but a formula, declared on
-     every surface, so `var()` resolves against that surface's own
-     --background and --foreground instead of the root's. */
-  :where(:root, .app-slot, .content-area, [data-surface]) {
-    --border: color-mix(
-      in oklab,
-      var(--foreground) var(--border-mix),
-      var(--background)
-    );
-    --input: var(--border);
-    --muted: color-mix(
-      in oklab,
-      var(--foreground) var(--muted-mix),
-      var(--background)
-    );
-    --muted-foreground: color-mix(
-      in oklab,
-      var(--foreground) var(--muted-foreground-mix),
-      var(--background)
-    );
-  }
+/* ── Derived tokens ────────────────────────────────────────────────
+   The only `var()` in this file. Not defaults but a formula, declared on
+   every surface, so `var()` resolves against that surface's own
+   --background and --foreground instead of the root's. */
+:where(:root, .app-slot, .content-area, [data-surface]) {
+  --border: color-mix(
+    in oklab,
+    var(--foreground) var(--border-mix),
+    var(--background)
+  );
+  --input: var(--border);
+  --muted: color-mix(
+    in oklab,
+    var(--foreground) var(--muted-mix),
+    var(--background)
+  );
+  --muted-foreground: color-mix(
+    in oklab,
+    var(--foreground) var(--muted-foreground-mix),
+    var(--background)
+  );
 }

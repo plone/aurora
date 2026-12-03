@@ -40,7 +40,7 @@ pnpm --filter @plone/publicui test --run
 pnpm --filter @plone/publicui check:ts
 ```
 
-The `acceptance/no-agave/` tests prove the token contract of `@plone/theming` with the app built without Agave (`PLONE_NO_AGAVE=1`); a `with a plain CSS theme` block injects the CSS in `fixtures/` (`plain-theme.publicui.css` in `custom`, `plain-theme.content.css` in `plone-content`, plus the theming reset in `base`) after each navigation. To run them locally, start the acceptance backend with `make ci-acceptance-backend-start`, then:
+The `acceptance/no-agave/` tests prove the token contract of `@plone/theming` with the app built without Agave (`PLONE_NO_AGAVE=1`); a `with a plain CSS theme` block injects the CSS in `fixtures/` (`plain-theme.publicui.css` in `custom`, `plain-theme.tokens.css` in `theme`, plus the theming reset in `base`) after each navigation. To run them locally, start the acceptance backend with `make ci-acceptance-backend-start`, then:
 
 ```sh
 PLONE_NO_AGAVE=1 make acceptance-frontend-prod-start

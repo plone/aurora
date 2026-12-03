@@ -17,13 +17,17 @@ What you write applies in both the Public UI and the CMSUI editor, so editors se
 
 Create the file {file}`styles/content.css` at the root of your add-on package.
 The app loads it in both the Public UI and the CMSUI, inside the `plone-content` cascade layer, after the content styles of the framework packages.
+Set the token values in a second file, {file}`styles/tokens.css`, which the app loads in both too, inside the `theme` cascade layer.
 
 ```css
-/* my-theme/styles/content.css */
+/* my-theme/styles/tokens.css */
 .content-area {
   --block-callout-background: var(--accent-color);
 }
+```
 
+```css
+/* my-theme/styles/content.css */
 .block-listing .block-listing__item {
   border-bottom: 1px solid var(--border);
 }
@@ -38,7 +42,7 @@ There are two ways to change how a block looks.
 
 Set a token
 :   The framework styles read their values from custom properties with a fallback, such as `var(--block-callout-background, var(--muted))`.
-    Set the property on `.content-area`, the element that wraps the block content in both user interfaces.
+    Set the property in {file}`styles/tokens.css`, on `.content-area`, the element that wraps the block content in both user interfaces.
     This is the preferred way, because it keeps working when the framework's rules change.
 
 Override a rule
@@ -46,12 +50,16 @@ Override a rule
     Any selector of yours wins over them, such as `.block-callout .block-callout__body`.
 
 ```css
-/* my-theme/styles/content.css */
+/* my-theme/styles/tokens.css */
 
 /* A token: the code blocks' keyword color. */
 .content-area {
   --block-code-token-keyword: #c2185b;
 }
+```
+
+```css
+/* my-theme/styles/content.css */
 
 /* A rule: more room between the callout's icon and its text. */
 .block-callout .block-callout__body {
@@ -174,7 +182,7 @@ These include colors such as `--muted`, `--muted-foreground`, `--primary`, `--bo
 This theme gives code blocks dark colors when the visitor prefers a dark color scheme, in both the Public UI and the editor.
 
 ```css
-/* my-theme/styles/content.css */
+/* my-theme/styles/tokens.css */
 @media (prefers-color-scheme: dark) {
   .content-area {
     --block-code-block-background: #1e293b;

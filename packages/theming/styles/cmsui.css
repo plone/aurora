@@ -1,6 +1,0 @@
-/*
- * The CMSUI entry of @plone/theming, loaded first among the add-ons by the
- * styles loader. It brings only the token contract, which the block content
- * CSS reads in the editor. No base: the CMSUI styles its own interface.
- */
-@import './tokens.css';

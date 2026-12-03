@@ -1,15 +1,12 @@
 /*
- * Agave's tokens, skins and block styles. The app loads this file in both the
- * Public UI and the CMSUI editor, inside the `plone-content` cascade layer, so
- * the content looks the same in both. Don't wrap these rules in a `@layer`.
+ * Agave's block styles. The app loads this file in both the Public UI and the
+ * CMSUI editor, inside the `plone-content` cascade layer, so the content looks
+ * the same in both. Don't wrap these rules in a `@layer`.
  *
- * The token values are set on `:where(.app-slot, .content-area)`, with zero
- * specificity: `.app-slot` wraps the header, the content and the footer in the
- * Public UI, and `.content-area` wraps the content in both interfaces.
- * `.app-slot` doesn't exist in the CMSUI, so the tokens never reach the
- * editor's own interface. The definitions and defaults of the contract tokens
- * (and the derived --border, --input, --muted, --muted-foreground) are
- * @plone/theming's; Agave only sets values.
+ * The token values and the skins are in `tokens.css`; the rules here only read
+ * tokens and never mention a skin or a mode, except the few that must set a
+ * token on a block (the re-scopes of the teaser, the callout and the block
+ * themes) or override a framework rule on the same element.
  *
  * Every selector is wrapped in `:where()`, so every rule has zero specificity
  * (a trailing pseudo-element such as `::marker` stays outside the wrapper).
@@ -17,63 +14,17 @@
  * without fighting specificity. Within this file, source order decides: base
  * rules come before their state rules (hover, current, reduced motion).
  *
- * TOKEN LAYERS
- *   A. CORE · REQUIRED   every skin sets these
- *   B. CORE · DERIVED    computed from A; a skin may override. They use the
- *                        @plone/theming names, so Tailwind utilities and
- *                        components follow the skin:
- *                          muted text ......... --muted-foreground
- *                          lines .............. --border, --input
- *                          subtle fills ....... --muted, --secondary, --accent
- *                          solid buttons ...... --primary(-foreground)
- *                          brand .............. --brand(-foreground)
- *                          focus .............. --ring
- *                          errors ............. --destructive
- *                        @plone/theming computes the muted text, the lines
- *                        and --muted (its knobs: --border-mix, --muted-mix,
- *                        --muted-foreground-mix); Agave sets the roles on
- *                        the slot and passes them to the header and the
- *                        footer (below).
- *   C. BLOCK TOKENS      owned by blocks; optional, every one falls back to
- *                        core tokens
- * SKINS (section D) only assign values. The rules below them only read tokens
- * and never mention a skin or a mode.
- *
  * Block themes (`data-surface="block"`) are @plone/layout's: it paints the
  * element, sets its colours from the theme and re-points the roles on its
  * children. Agave only re-resolves, on the element, the aliases it declares
- * on the slot that point at those colours (section C), so they follow the
- * theme instead of keeping the page's value.
- *
- * Re-scoping: the header and the footer re-set --background / --foreground
- * locally. They carry `data-surface`, where
- * @plone/theming recomputes --border, --input, --muted and
- * --muted-foreground, so muted text, lines and fills follow automatically.
- * The roles (--primary, --secondary, --accent, --ring and their
- * -foreground) are the theme's, and a var() resolves where it is declared,
- * so a role set once on the slot would reach every surface as the page's
- * colour. Agave therefore declares per-surface role tokens on the slot, for
- * the header and footer surfaces, such as
- * --header-primary, --header-primary-foreground, --header-accent, --header-ring.
- * They default to the page's roles, and each surface rule re-points the
- * roles at its own. A theme that sets a literal --primary on the slot
- * reaches every surface; a skin with a dark header sets, on the slot:
- *   --header-primary: var(--header-foreground);
- *   --header-primary-foreground: var(--header-background);
- *   --header-accent: color-mix(in oklab, var(--header-foreground) 15%, var(--header-background));
- *
- * SETTINGS on <html>
- *   data-mode="dark"   or the `dark` class: the Public UI's dark colours.
- *                      Nothing sets it yet, so the page is light whatever
- *                      the OS prefers; the editor stays light in any mode
- *   data-skin="<name>" selects a skin other than Default, such as the Nieve
- *                      example in section D
+ * on the slot (section C of `tokens.css`) that point at those colours, so
+ * they follow the theme instead of keeping the page's value.
  *
  * `@plone/layout` lays the blocks out as a stack: each block full width and
  * flush at the top, its content at most `--block-width` wide, then the gap
- * after it. Agave only sets the values: 1.3em between blocks, and 1.5
- * times a heading's own size above it. The per-block rules below only style
- * what a block draws.
+ * after it. Agave only sets the values, in `tokens.css`: 1.3em between
+ * blocks, and 1.5 times a heading's own size above it. The per-block rules
+ * below only style what a block draws.
  */
 
 /* Typography: the bundled font, the fallback of every skin. Variable fonts:
@@ -99,172 +50,6 @@
   src: url('./fonts/FunnelSans-Italic-Variable.woff2') format('woff2');
 }
 
-/* ┌────────────────────────────────────────────────────────────────────┐
-   │ A. CORE · REQUIRED TOKENS — neutral defaults                        │
-   └────────────────────────────────────────────────────────────────────┘ */
-:where(.app-slot, .content-area) {
-  /* colour pairs · light-dark() picks the value for the colour mode */
-  --background: light-dark(
-    #ffffff,
-    #111416
-  ); /* page background — a plain colour */
-  --foreground: light-dark(#16191a, #eceeef); /* page text */
-  --brand: light-dark(#1e7671, #8fd0c6); /* brand: links, current item, focus */
-  --brand-foreground: light-dark(#ffffff, #111416); /* text on a brand fill */
-  --header-background: var(
-    --background
-  ); /* header band (translucent = glass) */
-  --header-foreground: var(--foreground); /* header text & icons */
-  --footer-background: transparent; /* footer band */
-  --footer-foreground: var(--foreground); /* footer text & icons */
-  --error: light-dark(#b42318, #f97066); /* form / validation messages */
-  --background-image: none; /* page atmosphere (gradients, patterns) */
-  --shadow: 0 18px 40px -24px rgb(0 0 0 / 30%); /* the one elevation */
-  /* set once per skin */
-  --blur: 0px; /* glass blur strength (0 = none) */
-  --border-width: 1px; /* every line & outline */
-  --font-body: 'Funnel', system-ui, -apple-system, 'Segoe UI', sans-serif;
-  --font-heading: var(--font-body);
-  --font-size: 17px; /* base size; headings derive from it */
-  --heading-weight: 700;
-  --radius: 8px; /* base corner rounding */
-  --container-width: 1200px; /* max page width */
-  --text-width: 720px; /* max width of running text */
-  --align: start; /* start | center — the title and description */
-  --nav-align: start; /* start | center — the navigation and breadcrumbs */
-  --full-width-gutter: keep; /* keep | none — full width blocks' gutter */
-}
-
-/* ┌────────────────────────────────────────────────────────────────────┐
-   │ B. CORE · DERIVED TOKENS                                            │
-   │    The lines, --muted and the muted text are @plone/theming's,      │
-   │    recomputed on every surface; the roles are set here, once.       │
-   └────────────────────────────────────────────────────────────────────┘ */
-:where(.app-slot, .content-area) {
-  --type-scale: 1.25; /* ratio between heading levels */
-  --heading-tracking: -0.02em;
-  --font-meta: var(--font-body); /* dates, small labels */
-  --space: 1rem; /* all spacing derives from it */
-  /* spacing scale: use these steps, nothing in between */
-  --space-3xs: calc(var(--space) * 0.25); /*  4px */
-  --space-2xs: calc(var(--space) * 0.5); /*  8px */
-  --space-xs: calc(var(--space) * 0.75); /* 12px */
-  --space-s: var(--space); /* 16px */
-  --space-m: calc(var(--space) * 1.25); /* 20px */
-  --space-l: calc(var(--space) * 1.5); /* 24px */
-  --space-xl: calc(var(--space) * 2); /* 32px */
-  --space-2xl: calc(var(--space) * 2.5); /* 40px */
-  --space-3xl: calc(var(--space) * 3); /* 48px */
-  --space-4xl: calc(var(--space) * 4); /* 64px */
-  /* type scale: small text by fixed ratios; above the body, half steps of
-     --type-scale, so each heading level is the next one times √ratio */
-  --font-size-xs: calc(var(--font-size) * 0.75); /* labels, captions, dates */
-  --font-size-sm: calc(
-    var(--font-size) * 0.875
-  ); /* navigation, buttons, descriptions */
-  --font-size-md: calc(var(--font-size) * pow(var(--type-scale), 0.5)); /* h5 */
-  --font-size-lg: calc(var(--font-size) * var(--type-scale)); /* h4 */
-  --font-size-xl: calc(var(--font-size) * pow(var(--type-scale), 1.5)); /* h3 */
-  --font-size-2xl: calc(var(--font-size) * pow(var(--type-scale), 2)); /* h2 */
-  --font-size-3xl: calc(
-    var(--font-size) * pow(var(--type-scale), 3)
-  ); /* the page title, at its smallest */
-  --font-size-display: calc(
-    var(--font-size) * pow(var(--type-scale), 5)
-  ); /* the page title, at its largest */
-  --line-height: 1.6; /* body and small text */
-  --line-height-prose: 1.7; /* running text */
-  --line-height-snug: 1.35; /* titles, quotes */
-  --line-height-tight: 1.1; /* headings */
-  --title-tracking: -0.015em; /* titles, quotes */
-  --tracking-label: 0.06em; /* uppercase labels */
-  /* sizes */
-  --control-height: calc(var(--space) * 2.5); /* fields and buttons */
-  --control-height-lg: calc(var(--space) * 3.5); /* the search page's field */
-  --icon-size: var(--space);
-  --ring-width: 2px; /* focus outline, current item rule */
-  --ring-offset: var(--ring-width); /* gap between element and focus outline */
-  --underline-thickness: 1.5px;
-  --underline-offset: 3px;
-  --ease: cubic-bezier(0.2, 0.6, 0.2, 1);
-  --card-radius: calc(var(--radius) * 1.6); /* cards, images, quotes */
-  --radius-control: calc(
-    var(--radius) * 100
-  ); /* pill when radius > 0, square when 0 */
-  /* the roles, resolved from the page's colours and reaching every region */
-  --primary: var(--foreground);
-  --primary-foreground: var(--background);
-  --secondary: var(--muted);
-  --secondary-foreground: var(--foreground);
-  --accent: var(--muted);
-  --accent-foreground: var(--foreground);
-  --ring: var(--brand);
-  /* The roles per surface. A var() resolves where it is declared, so these
-   resolve here, on the slot, to the page's roles (or to a literal a theme
-   set on the slot), and each surface re-points the roles at its own below.
-   A skin with a dark surface sets that surface's tokens on the slot, where
-   --header-* and --footer-* resolve. */
-  --header-primary: var(--primary);
-  --header-primary-foreground: var(--primary-foreground);
-  --header-secondary: var(--secondary);
-  --header-secondary-foreground: var(--secondary-foreground);
-  --header-accent: var(--accent);
-  --header-accent-foreground: var(--accent-foreground);
-  --header-ring: var(--ring);
-  --footer-primary: var(--primary);
-  --footer-primary-foreground: var(--primary-foreground);
-  --footer-secondary: var(--secondary);
-  --footer-secondary-foreground: var(--secondary-foreground);
-  --footer-accent: var(--accent);
-  --footer-accent-foreground: var(--accent-foreground);
-  --footer-ring: var(--ring);
-}
-/* the re-scoped regions of the page */
-:where(#header) {
-  --background: var(--header-background);
-  --foreground: var(--header-foreground);
-  --primary: var(--header-primary);
-  --primary-foreground: var(--header-primary-foreground);
-  --secondary: var(--header-secondary);
-  --secondary-foreground: var(--header-secondary-foreground);
-  --accent: var(--header-accent);
-  --accent-foreground: var(--header-accent-foreground);
-  --ring: var(--header-ring);
-}
-:where(#footer) {
-  --background: var(--footer-background);
-  --foreground: var(--footer-foreground);
-  --primary: var(--footer-primary);
-  --primary-foreground: var(--footer-primary-foreground);
-  --secondary: var(--footer-secondary);
-  --secondary-foreground: var(--footer-secondary-foreground);
-  --accent: var(--footer-accent);
-  --accent-foreground: var(--footer-accent-foreground);
-  --ring: var(--footer-ring);
-}
-
-/* @plone/layout tokens: the room on both sides of the page, and between
-   the content and the header and footer */
-:where(.app-slot, .content-area) {
-  --gutter: var(--space-xl);
-  --content-spacing: var(--space-4xl);
-}
-/* a narrow region keeps a narrower gutter */
-@container header (max-width: 640px) {
-  :where(#header .section) {
-    --gutter: var(--space-s);
-  }
-}
-@container footer (max-width: 640px) {
-  :where(#footer .section) {
-    --gutter: var(--space-s);
-  }
-}
-@container content (max-width: 640px) {
-  :where(.content-area > *) {
-    --gutter: var(--space-s);
-  }
-}
 /* @plone/layout drops the gutter of full width blocks; skins that keep it
    (--full-width-gutter: keep) give them the gutter of their container */
 @container style(--full-width-gutter: keep) {
@@ -276,42 +61,6 @@
     --gutter: inherit;
   }
 }
-
-/* @plone/theming tokens that follow the core tokens */
-:where(.app-slot, .content-area) {
-  /* Page values on purpose: the components that paint their own surface set
-     the roles themselves, and popovers read these from `.app-slot`, where the
-     Public UI renders its overlays (`PortalScope`), so page values are right */
-  --card: var(--background);
-  --card-foreground: var(--foreground);
-  --popover: var(--background);
-  --popover-foreground: var(--foreground);
-  --destructive: var(--error);
-  --destructive-foreground: #ffffff;
-  --layout-container-width: var(--container-width);
-  --narrow-container-width: var(--text-width);
-}
-
-/* ┌────────────────────────────────────────────────────────────────────┐
-   │ C. BLOCK TOKENS — owned by blocks; optional for skins               │
-   │    Tokens that re-scope a block's colours are declared here; the    │
-   │    rest are read as var(--token, <core fallback>) in block rules.   │
-   └────────────────────────────────────────────────────────────────────┘ */
-:where(.app-slot, .content-area) {
-  /* The surfaces of coloured blocks, resolved here so a block can re-scope
-     --background to them */
-  --card-background: var(--muted); /* teasers */
-  --callout-background: var(--muted);
-  --callout-foreground: var(--foreground);
-}
-/* Read in block rules with core fallbacks (no declaration needed):
-     Teaser ............... --card-shadow           (none)
-                            --card-lift             (--space-3xs, on hover)
-                            --card-image-rule       (border-width + --border)
-     Callout .............. --callout-rule          (border-width + --border)
-     Quote ................ --quote-background      (--muted)
-                            --quote-image           (none)
-     Listing headline ..... --section-rule          (none)                  */
 
 /* Coloured blocks: Agave's teaser card and callout */
 :where(.block-teaser__content:not([data-surface])) {
@@ -346,161 +95,6 @@
 }
 :where([data-skin='nieve'] .content-area [data-surface='block'] > *) {
   --callout-rule: var(--ring-width) solid var(--brand);
-}
-
-/* ┌────────────────────────────────────────────────────────────────────┐
-   │ COLOUR MODES — light-dark() follows color-scheme                    │
-   └────────────────────────────────────────────────────────────────────┘ */
-/* Light, whatever the OS prefers. Every colour token has its dark value
-   ready: data-mode="dark" (or the `dark` class) on <html> switches the
-   Public UI, and nothing sets it yet. .app-slot doesn't exist in the CMSUI,
-   so the editor's content stays light in any mode.
-   .content-area declares it too: production builds lower light-dark() into
-   variables that only exist where color-scheme is declared, so without it
-   every colour token is invalid in the editor. */
-:where(.app-slot, .content-area) {
-  color-scheme: light;
-}
-:where([data-mode='dark'], .dark) :where(.app-slot, .content-area) {
-  color-scheme: dark;
-}
-
-/* ┌────────────────────────────────────────────────────────────────────┐
-   │ D. SKINS — values only                                              │
-   │    Fonts name the skin's typeface first; until it's installed, the  │
-   │    bundled Funnel stands in. Default applies everywhere; another    │
-   │    skin overrides it from data-skin on <html>.                      │
-   └────────────────────────────────────────────────────────────────────┘ */
-
-/* ─── DEFAULT · glassy, blue agave blooms, left aligned ─────────── */
-:where(.app-slot, .content-area) {
-  --font-body: 'Funnel', system-ui, -apple-system, 'Segoe UI', sans-serif;
-  --font-size: 17.5px;
-  --heading-weight: 700;
-  --radius: 14px;
-  --blur: 18px;
-  --border-width: 1px;
-  --container-width: 1200px;
-  --text-width: 720px;
-  --align: start;
-  --nav-align: center;
-  /* derived overrides */
-  --type-scale: 1.25;
-  --heading-tracking: -0.03em;
-  /* block tokens: glass cards and quote, a callout tinted with the
-     gradient's bloom colour */
-  --card-background: light-dark(
-    color-mix(in srgb, var(--background) 72%, transparent),
-    color-mix(
-      in srgb,
-      color-mix(in srgb, var(--brand) 8.5%, var(--background)) 60%,
-      transparent
-    )
-  );
-  --card-shadow: 0 1px 2px light-dark(rgb(15 26 28 / 4%), rgb(0 0 0 / 20%));
-  --card-lift: calc(var(--space-3xs) * 0.5);
-  --card-image-rule: none;
-  --callout-background: color-mix(
-    in oklab,
-    light-dark(#99d0db, #134a55) 24%,
-    var(--background)
-  );
-  --callout-foreground: color-mix(
-    in oklab,
-    var(--foreground) 78%,
-    var(--background)
-  );
-  --quote-background: light-dark(
-    color-mix(in srgb, var(--background) 55%, transparent),
-    color-mix(in srgb, var(--background) 50%, transparent)
-  );
-  --quote-image: radial-gradient(
-    200% 180% at -25% -35%,
-    light-dark(rgb(153 208 219 / 34%), rgb(19 74 85 / 34%)) 0%,
-    light-dark(rgb(153 208 219 / 21%), rgb(19 74 85 / 18%)) 48%,
-    transparent 86%
-  );
-  /* colours */
-  --background: light-dark(#ffffff, #0b1314);
-  --foreground: light-dark(#0f1a1c, #e8f0ef);
-  --brand: light-dark(#1f6763, #8fd0c6);
-  --brand-foreground: light-dark(#ffffff, #0b1314);
-  --header-background: light-dark(
-    color-mix(in srgb, var(--background) 55%, transparent),
-    color-mix(in srgb, var(--background) 50%, transparent)
-  );
-  --header-foreground: var(--foreground);
-  --footer-background: transparent;
-  --footer-foreground: var(--foreground);
-  --error: light-dark(#b42318, #f97066);
-  --background-image:
-    radial-gradient(
-      130% 1300px at 25% -560px,
-      light-dark(#99d0db, #134a55) 0%,
-      light-dark(rgb(153 208 219 / 62%), rgb(19 74 85 / 52%)) 40%,
-      light-dark(rgb(153 208 219 / 36%), rgb(19 74 85 / 30%)) 55%,
-      light-dark(rgb(153 208 219 / 14%), rgb(19 74 85 / 12%)) 70%,
-      transparent 86%
-    ),
-    radial-gradient(
-      100% 680px at 50% calc(100% + 120px),
-      light-dark(rgb(153 208 219 / 68%), rgb(19 74 85 / 68%)) 0%,
-      light-dark(rgb(153 208 219 / 34%), rgb(19 74 85 / 30%)) 45%,
-      transparent 80%
-    );
-  --shadow: 0 22px 44px -24px light-dark(rgb(30 60 62 / 38%), rgb(0 0 0 / 70%));
-}
-
-/* ─── NIEVE · monochrome, square, editorial ────────────────────────── */
-/* An example of another skin. It is live CSS: it applies, over Default, when
-   data-skin="nieve" is set on <html>. */
-:where([data-skin='nieve'] :is(.app-slot, .content-area)) {
-  --font-body: 'Funnel', system-ui, -apple-system, 'Segoe UI', sans-serif;
-  --font-size: 17px;
-  --heading-weight: 600;
-  --radius: 0px;
-  --blur: 16px;
-  --border-width: 1px;
-  --container-width: 1200px;
-  --text-width: 720px;
-  --align: start;
-  --nav-align: start;
-  --full-width-gutter: none;
-  --card-lift: calc(var(--space-3xs) * 0.25);
-  --type-scale: 1.3;
-  --heading-tracking: -0.035em;
-  --font-meta: ui-monospace, 'SF Mono', Menlo, monospace;
-  --section-rule: var(--border-width) solid var(--foreground);
-  --callout-rule: var(--ring-width) solid var(--brand);
-  --callout-background: light-dark(
-    color-mix(in oklab, #446256 6%, var(--background)),
-    color-mix(in oklab, #a2bdb2 11%, var(--background))
-  );
-  --quote-background: light-dark(
-    rgb(255 255 255 / 35%),
-    rgb(255 255 255 / 2.5%)
-  );
-  --quote-image: none;
-  /* cards: a white lift on the off-white page; dark keeps Default's lift */
-  --card-background: light-dark(
-    rgb(255 255 255 / 72%),
-    color-mix(
-      in srgb,
-      color-mix(in srgb, var(--brand) 8.5%, var(--background)) 60%,
-      transparent
-    )
-  );
-  --background: light-dark(#f4f5f5, #0e1011);
-  --foreground: light-dark(#111416, #eceeef);
-  --brand: light-dark(#46605d, #a3bab7);
-  --brand-foreground: light-dark(#ffffff, #0e1011);
-  --header-background: color-mix(in srgb, var(--background) 62%, transparent);
-  --header-foreground: var(--foreground);
-  --footer-background: transparent;
-  --footer-foreground: var(--foreground);
-  --error: light-dark(#b42318, #f97066);
-  --background-image: none;
-  --shadow: 0 18px 40px -26px light-dark(rgb(17 20 22 / 35%), rgb(0 0 0 / 80%));
 }
 
 /* The content's text follows the skin in both interfaces */
@@ -592,24 +186,6 @@
 }
 :where(.content-area .block-p__item)::marker {
   color: var(--brand);
-}
-
-/* ── Spacing and layout values ── */
-:where(.content-area) {
-  --block-spacing: calc(var(--font-size) * 1.3);
-  /* the room above a heading: 1.5 times its own size */
-  --block-h1-spacing-before: calc(var(--font-size-3xl) * 1.5);
-  --block-h2-spacing-before: calc(var(--font-size-2xl) * 1.5);
-  --block-h3-spacing-before: calc(var(--font-size-xl) * 1.5);
-  --block-h4-spacing-before: calc(var(--font-size-lg) * 1.5);
-  --block-h5-spacing-before: calc(var(--font-size-md) * 1.5);
-  --block-h6-spacing-before: calc(var(--font-size) * 1.5);
-  /* a step of the scale, not `em`: the title's size follows the viewport,
-     and the editor's content is narrower than the page's */
-  --block-title-spacing-after: var(--space-2xl);
-  /* Floated images keep room for the wrapping content (framework default). */
-  --block-float-max-size: 66%;
-  --block-separator-color: var(--border);
 }
 
 /* ── Text ── */

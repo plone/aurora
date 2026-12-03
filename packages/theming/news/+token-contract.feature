@@ -1,1 +1,1 @@
-Added `styles/tokens.css`, the token contract: the tokens the framework packages read, with neutral defaults, in plain CSS with no Tailwind, so any theme can set them. It is not loaded yet. @deodorhunter
+Added `styles/tokens.css`, the token contract: the tokens the framework packages read, with neutral defaults, in plain CSS with no Tailwind, so any theme can set them. The styles loader loads it first among the add-ons' `styles/tokens.css`, in the `theme` layer, so it declares no `@layer` of its own. @deodorhunter

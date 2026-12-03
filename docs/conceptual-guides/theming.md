@@ -42,26 +42,33 @@ Agave's `--header-background` and `--card-radius` are examples.
 
 ## How a theme is loaded
 
-The {doc}`styles loader <add-on-styles-loader>` reads three files from each add-on, in the add-on order.
+The {doc}`styles loader <add-on-styles-loader>` reads four files from each add-on, in the add-on order.
 It writes them into the `.plone` folder of your project.
 
-| Add-on file | Loaded in | Output |
-|---|---|---|
-| {file}`styles/publicui.css` | The Public UI | {file}`.plone/publicui.css` |
-| {file}`styles/cmsui.css` | The CMSUI | {file}`.plone/cmsui.css` |
-| {file}`styles/content.css` | The Public UI and the editor | {file}`.plone/content.css` |
+| Add-on file | Loaded in | Layer | Output |
+|---|---|---|---|
+| {file}`styles/tokens.css` | The Public UI and the editor | `theme` | {file}`.plone/tokens.css` |
+| {file}`styles/content.css` | The Public UI and the editor | `plone-content` | {file}`.plone/content.css` |
+| {file}`styles/publicui.css` | The Public UI | Its own | {file}`.plone/publicui.css` |
+| {file}`styles/cmsui.css` | The CMSUI | Its own | {file}`.plone/cmsui.css` |
 
-Both UI loaders import {file}`.plone/content.css` first, inside the `plone-content` cascade layer.
-The file must not declare a layer.
+Both UI loaders import {file}`.plone/tokens.css` first, inside the `theme` cascade layer, then {file}`.plone/content.css`, inside the `plone-content` cascade layer.
+These two files must not declare a layer.
 The loader assigns it.
 
-`@plone/theming` has a {file}`styles/publicui.css` and a {file}`styles/cmsui.css`, and the loader loads them first.
-Both import the token contract.
-The Public UI one adds a minimal base, which Tailwind's preflight overrides when present.
-The CMSUI one adds nothing else, because the CMSUI styles its own interface.
+`@plone/theming` is the first add-on, so its {file}`styles/tokens.css`, the token contract, comes first.
+The token values of Agave and of your theme come after it.
+Its {file}`styles/publicui.css` adds a minimal base to the Public UI, which Tailwind's preflight overrides when present.
 
-A theme sets its token values in {file}`styles/content.css`, so the Public UI and the editor's content get the same values.
-It decorates the page frame in {file}`styles/publicui.css`.
+A theme has a file for each job:
+
+- {file}`styles/tokens.css` sets its token values and its skins, so the Public UI and the editor's content get the same values.
+- {file}`styles/content.css` styles the blocks.
+- {file}`styles/publicui.css` decorates the page frame.
+
+A rule that sets a token on a block, such as the colors of a teaser card or of a block theme, belongs to the block's styles in {file}`styles/content.css`.
+It sets the token on the same element as the framework's block rules in `plone-content`, so it must be in that layer to win over them.
+The values in {file}`styles/tokens.css` reach the elements below `.app-slot` and `.content-area` by inheritance, which no layer changes.
 
 (theming-layers-label)=
 
@@ -82,7 +89,7 @@ From the lowest to the highest priority:
 
 | Layer | Holds |
 |---|---|
-| `theme` | The token contract, and the dark values of Tailwind's entry. |
+| `theme` | The token contract and the token values of every add-on, from {file}`styles/tokens.css`, and the dark values of Tailwind's entry. |
 | `base` | Resets, and the minimal base. |
 | `components` | Component styles, such as the icons and toasts the CMSUI loads. Tailwind's own `components` layer is here too. |
 | `plone-components` | The basic styles of `@plone/components`, in the nested `plone-components.base` layer. |
@@ -126,7 +133,7 @@ Wrap each selector in `:where()`, so a later add-on can override yours.
 
 ## Where a theme sets values
 
-A theme sets its values on `:where(.app-slot, .content-area)`, the same pair of selectors every time.
+A theme sets its values in its {file}`styles/tokens.css`, on `:where(.app-slot, .content-area)`, the same pair of selectors every time.
 The one exception is `--plone-toolbar-width` and the other `--plone-toolbar-*` properties.
 Set them on `:root`, because the toolbar and the page's margin read them outside `.app-slot`.
 
@@ -380,7 +387,7 @@ Prefer a custom property when one exists for what you want to change.
 ## Tailwind is optional
 
 The contract imports nothing from Tailwind.
-The files `tokens.css`, `publicui.css`, `cmsui.css`, and `reset.css` of `@plone/theming` are plain CSS.
+The files `tokens.css`, `publicui.css`, and `reset.css` of `@plone/theming` are plain CSS.
 A test checks it.
 
 A theme opts in to Tailwind by importing the Tailwind entry of `@plone/theming` once, in the Public UI:

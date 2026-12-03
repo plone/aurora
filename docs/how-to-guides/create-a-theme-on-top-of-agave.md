@@ -26,9 +26,11 @@ Add Agave, the theming package, and Tailwind CSS to its dependencies.
 pnpm --filter <theme-name> add @plone/agave @plone/theming tailwindcss
 ```
 
-Your theme's styles live in two files:
+Your theme's styles live in three files:
 
-- {file}`styles/content.css` holds the token values and the block styles.
+- {file}`styles/tokens.css` holds the token values and the skins.
+  The app loads it in both the Public UI and the editor, after the token contract and Agave's values.
+- {file}`styles/content.css` holds the block styles.
   The app loads it in both the Public UI and the editor.
 - {file}`styles/publicui.css` holds the Tailwind extensions and the page frame's decoration.
   The app loads it in the Public UI only.
@@ -60,12 +62,12 @@ Your theme's rules come after Agave's.
 
 ## Set the token values
 
-Set your values in {file}`styles/content.css`, on `:where(.app-slot, .content-area)`.
+Set your values in {file}`styles/tokens.css`, on `:where(.app-slot, .content-area)`.
 `.app-slot` wraps the Public UI.
 `.content-area` wraps the content in the Public UI and the editor.
 
 ```css
-/* packages/<theme-name>/styles/content.css */
+/* packages/<theme-name>/styles/tokens.css */
 :where(.app-slot, .content-area) {
   /* the token contract of @plone/theming */
   --background: #fbf6ec;
@@ -106,7 +108,7 @@ When your header or footer is a dark band, the page's roles don't stand out on i
 Set the band's role tokens on `:where(.app-slot, .content-area)`, from the band's own colors.
 
 ```css
-/* packages/<theme-name>/styles/content.css */
+/* packages/<theme-name>/styles/tokens.css */
 :where(.app-slot, .content-area) {
   --header-primary: var(--header-foreground);
   --header-primary-foreground: var(--header-background);
@@ -132,7 +134,7 @@ Agave selects a skin from the `data-skin` attribute on the `html` element.
 Write each skin after your default values, with the same zero specificity.
 
 ```css
-/* packages/<theme-name>/styles/content.css */
+/* packages/<theme-name>/styles/tokens.css */
 :where([data-skin='snow'] :is(.app-slot, .content-area)) {
   --background: #f4f8fb;
   --foreground: #0f1f2e;
