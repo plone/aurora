@@ -643,7 +643,6 @@ export function ContentsTable({
             {rows?.length > 0 ? (
               <>
                 <Table
-                  className="max-h-none overflow-visible rounded-none border-0"
                   aria-label={t('contents.results.contents_of', { title })}
                   selectionMode={!isMobileScreenSize ? 'multiple' : undefined}
                   selectedKeys={[...selected].map((s) => s['@id'])}
@@ -653,9 +652,6 @@ export function ContentsTable({
                   <TableHeader
                     columns={[...columns]}
                     dragColumnWidth={42}
-                    className={`
-                      static rounded-none border-b-quanta-smoke bg-quanta-air backdrop-blur-none
-                    `}
                     dragColumnHeader={
                       <MenuTrigger placement="bottom start">
                         <TooltipTrigger>
@@ -682,15 +678,6 @@ export function ContentsTable({
                         isRowHeader={column.isRowHeader}
                         width={column.width}
                         minWidth={column.id === '_actions' ? 54 : 120}
-                        className={`
-                          h-15 text-xs leading-[18px] font-medium text-quanta-sapphire
-                          ${
-                            // The header wrapper adds px-2, the body cells
-                            // px-3: px-1 lines the header button up with
-                            // the row buttons.
-                            column.id === '_actions' ? 'px-1' : ''
-                          }
-                        `}
                       >
                         {column.name}
                       </Column>
@@ -701,35 +688,17 @@ export function ContentsTable({
                       <Row
                         columns={[...columns]}
                         textValue={row.textValue}
-                        className={`
-                          text-quanta-space
-                          selected:bg-quanta-arctic selected:text-quanta-space
-                          selected:hover:bg-quanta-arctic
-                          dragging:opacity-50
-                          [&_[slot=drag]]:text-quanta-dolphin
-                          [&_[slot=drag]_svg]:size-4.5
-                          [&_[slot=drag][data-disabled]]:text-quanta-silver
-                          ${
-                            row.id === movedItemId
-                              ? `
-                                bg-quanta-banana
-                                forced-colors:outline-2 forced-colors:-outline-offset-2
-                                forced-colors:outline-[Highlight] forced-colors:outline-solid
-                              `
-                              : ''
-                          }
-                        `}
+                        className={
+                          row.id === movedItemId
+                            ? `
+                              bg-quanta-banana
+                              forced-colors:outline-2 forced-colors:-outline-offset-2
+                              forced-colors:outline-[Highlight] forced-colors:outline-solid
+                            `
+                            : undefined
+                        }
                       >
-                        {(column) => (
-                          <Cell
-                            className={`
-                              h-15 px-3 py-0
-                              [--selected-border:var(--color-quanta-smoke)]
-                            `}
-                          >
-                            {row[column.id]}
-                          </Cell>
-                        )}
+                        {(column) => <Cell>{row[column.id]}</Cell>}
                       </Row>
                     )}
                   </TableBody>
