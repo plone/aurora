@@ -1,1 +1,0 @@
-The search and sitemap pages keep the default content width without Tailwind: their container has the new `default-container-width` class, plain CSS that reads `--default-container-width`. @deodorhunter

@@ -8,6 +8,34 @@
 
 <!-- towncrier release notes start -->
 
+## 1.0.0-alpha.16 (2026-12-03)
+
+### Breaking
+
+- The Public UI frame styles in `styles/publicui.css` are wrapped in `:where()`, so they have zero specificity: a rule later in the `plone-layout` layer now wins over them, whatever its own specificity. @deodorhunter 
+
+### Feature
+
+- Added the canonical link, the `hreflang` alternates of a multilingual site with `x-default`, Open Graph and Twitter tags to the head of the public content pages, with the SEO fields (`seo_title`, `seo_description`, `seo_canonical_url`, `seo_noindex`) where a site has them. The Open Graph image comes from the `opengraph_image` or `preview_image` field, the image that `preview_image_link` links to, or the `image` field. Add-ons add their own tags, like structured data (JSON-LD), with `contentMetaTags` utilities. @sneridagh [#476](https://github.com/plone/volto/issues/476)
+- Linked the site icons, the `apple-touch-icon` and the web app manifest with `iconLinks` from `@plone/layout`, so that add-ons can override the icons with their `public` folder. @sneridagh 
+- The header and footer of the Public UI carry `data-surface="header"` and `data-surface="footer"`, so the theme's derived tokens follow their own colours, with acceptance tests that a theme's `--border-mix` and `--primary` reach every surface. @deodorhunter 
+- The overlays of the page, such as the language switcher's menu, render inside `.app-slot` instead of `body`, so they take the theme's colours, font and line height. @deodorhunter 
+- The search and sitemap pages render their title with `DocumentTitle`, so it's styled like the title block. @danalvrz 
+
+### Bugfix
+
+- Removed the `secondary` class from the contents link in the toolbar. @giuliaghisini [#533](https://github.com/plone/volto/issues/533)
+- Moved the search results styles from the `custom` layer to `plone-layout`, with the other framework layout styles, so a theme in `custom` overrides them. @deodorhunter 
+- The search and sitemap pages keep the default content width without Tailwind: their container has the new `default-container-width` class, plain CSS that reads `--default-container-width`. @deodorhunter 
+- The search page styles have zero specificity (every selector in `:where()`, gated by stylelint) and sit in the nested `plone-layout.modules` layer, with no unlayered rules left: a theme in `custom` restyles every part, the result titles included. They read contract tokens only (`--brand` for the result titles and the current page, `--ring` for focus, `--input` for the field and the sort select, `--primary` for the submit button, which now has a default look without a theme), and the field, the submit button and the result titles carry the global class names `search-field`, `search-submit` and `search-result-title` for themes. Added acceptance tests for the search page. @deodorhunter 
+
+### Internal
+
+- Added acceptance tests for the Public UI without Agave built with `PLONE_NO_AGAVE=1`, in their own CI job. The tests also inject the CSS of a plain theme. @deodorhunter 
+- Replaced the private `@plone/test-theme` package and the `plain-theme` acceptance project with CSS fixtures that the `no-agave` tests inject. @deodorhunter 
+- The `publicui.css` styles moved from the `custom` layer to the new `plone-layout` layer. @deodorhunter 
+- The search page's narrow layout (stacked form and results bar) is now a container query on the `content` container instead of a viewport media query, so it follows the room the content area really has. @deodorhunter 
+
 ## 1.0.0-alpha.15 (2026-12-01)
 
 ### Feature
