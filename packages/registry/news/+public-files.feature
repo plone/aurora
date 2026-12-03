@@ -1,1 +1,0 @@
-Added the `public` folders of the add-ons to the Vite plugin, as in Volto: their files are served at the root of the site in development, and copied to the client build. An add-on that loads later overrides the file of an earlier one, and the app's own `public` folder overrides them all. @sneridagh
