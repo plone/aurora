@@ -1,10 +1,10 @@
 ---
 myst:
   html_meta:
-    "description": "How to add a migration that shapes content for the unified editor in Plone Aurora"
-    "property=og:description": "How to add a migration that shapes content for the unified editor in Plone Aurora"
-    "property=og:title": "Add an editor content migration"
-    "keywords": "Plone Aurora, editor, Plate.js, Somersault, migration, blocks, utilities, server"
+    'description': 'How to add a migration that shapes content for the unified editor in Plone Aurora'
+    'property=og:description': 'How to add a migration that shapes content for the unified editor in Plone Aurora'
+    'property=og:title': 'Add an editor content migration'
+    'keywords': 'Plone Aurora, editor, Plate.js, Somersault, migration, blocks, utilities, server'
 ---
 
 # Add an editor content migration
@@ -35,14 +35,14 @@ Legacy content is stored as a **map of blocks** plus a separate **layout order**
 So block migrations never see the final value, and value migrations never see individual blocks — a value migration always operates on the complete list already produced by the assembly phase.
 
 `somersaultBlockMigration` — the **assembly** phase
-:   Answers the question: _"given this stored block, what node(s) should appear in the editor, and where?"_
-    It runs once per legacy block, in `blocks_layout.items` order, and works at the **block boundary**: it receives one block (with its `blockId` and the full `content`) and returns the Plate node(s) that block becomes.
-    This is where the block map turns into an ordered node list.
+: Answers the question: _"given this stored block, what node(s) should appear in the editor, and where?"_
+It runs once per legacy block, in `blocks_layout.items` order, and works at the **block boundary**: it receives one block (with its `blockId` and the full `content`) and returns the Plate node(s) that block becomes.
+This is where the block map turns into an ordered node list.
 
 `somersaultMigration` — the **normalization** phase
-:   Answers the question: _"given nodes that are already in the tree, is their internal shape correct?"_
-    It runs once over the **whole assembled value**, ignores block boundaries, and fixes **cross-cutting** shapes that can appear inside any node — regardless of which block produced them.
-    The built-in ones convert legacy Slate shapes (bold, italic, strikethrough, links, lists, block widths) to Plate standards.
+: Answers the question: _"given nodes that are already in the tree, is their internal shape correct?"_
+It runs once over the **whole assembled value**, ignores block boundaries, and fixes **cross-cutting** shapes that can appear inside any node — regardless of which block produced them.
+The built-in ones convert legacy Slate shapes (bold, italic, strikethrough, links, lists, block widths) to Plate standards.
 
 ### Which one should I write?
 
@@ -64,9 +64,10 @@ They run in this registration order.
 
 1. `somersaultBlockMigrationTitle` — turns the `title` block into a Plate.js `title` node, using the content's `title` metadata as its text.
 2. `somersaultBlockMigrationLegacyValue` — passes through the `value` array of a legacy text block (already Slate nodes) into the editor value.
-3. `somersaultBlockMigrationUnknown` — wraps any other registered block (image, listing, teaser, custom blocks) into a `ploneBlock` node, preserving its data and computing its `blockWidth`.
+3. `somersaultBlockMigrationVoltoCodeBlock` — turns the `codeBlock` block of the Volto add-on `@plonegovbr/volto-code-block` into a Plate.js `code_block` node, with one `code_line` per line of code, followed by its caption as paragraphs. It leaves the block alone when an add-on registers a `codeBlock` block in `blocksConfig`.
+4. `somersaultBlockMigrationUnknown` — wraps any other registered block (image, listing, teaser, custom blocks) into a `ploneBlock` node, preserving its data and computing its `blockWidth`.
 
-Because each block is offered to all three, and each returns `[]` when it does not apply, every block is handled by exactly one of them.
+Because each block is offered to all four, and each returns `[]` when it does not apply, every block is handled by exactly one of them.
 The result is the assembled `__somersault__` value.
 
 **Normalization** — the `somersaultMigration` utilities, each run over that whole assembled value, in order:
