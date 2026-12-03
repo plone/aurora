@@ -1,1 +1,0 @@
-Removed the temporary Xmas skin (`styles/xmas.css`): it is now the default skin of `@plone/xmas-theme`, a theme built on top of Agave. @Humanaice
