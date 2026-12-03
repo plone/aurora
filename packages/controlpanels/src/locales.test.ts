@@ -1,7 +1,8 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { messages } from './content-types/messages';
+import { messages as contentTypesMessages } from './content-types/messages';
+import { messages as usersGroupsMessages } from './users-groups/messages';
 
 // The catalogs, in i18next's `common` namespace. `en` is generated from the
 // messages: `pnpm i18n` writes it, and this test fails when it's outdated.
@@ -49,7 +50,10 @@ const read = (language: string): Catalog =>
   );
 
 const english = Object.fromEntries(
-  Object.values(messages).map(({ id, defaultMessage }) => [id, defaultMessage]),
+  [
+    ...Object.values(contentTypesMessages),
+    ...Object.values(usersGroupsMessages),
+  ].map(({ id, defaultMessage }) => [id, defaultMessage]),
 );
 
 describe('the catalogs', () => {

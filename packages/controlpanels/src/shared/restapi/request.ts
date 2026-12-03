@@ -17,8 +17,18 @@ export function statusOf(error: unknown): number | undefined {
 }
 
 /**
+ * Leaves out the query string of every path in `text`: it may hold searches
+ * or emails. Only a `?...` that follows a path segment goes ("Are you sure?"
+ * stays).
+ */
+function withoutQuery(text: string): string {
+  return text.replace(/(\/[^\s?#"'<>]*)\?[^\s#"'<>)]*/g, '$1');
+}
+
+/**
  * The message of a plone.restapi error, for the UI: from the body, as
- * `@plone/client` (`data`) or superagent (`response.body`) give it.
+ * `@plone/client` (`data`) or superagent (`response.body`) give it. Query
+ * strings are left out of it: they may hold searches or emails.
  */
 export function errorMessage(error: unknown, fallback: string): string {
   const failure = error as {
@@ -27,14 +37,16 @@ export function errorMessage(error: unknown, fallback: string): string {
     message?: string;
   };
   const body = failure?.data ?? failure?.response?.body;
-  return body?.message || body?.error?.message || failure?.message || fallback;
+  return withoutQuery(
+    body?.message || body?.error?.message || failure?.message || fallback,
+  );
 }
 
 /**
  * Wraps an app's request so it fails with plone.restapi's message and the
  * status: rejects with an `Error` whose `message` is `errorMessage(error,
  * fallback)` and whose `status` is `statusOf(error)`. The fallback is
- * `${status} ${method} ${path}` without the query string of `path`, which may
+ * `GET /path failed (404)` (method, path, status) without the query string of `path`, which may
  * hold searches or emails, so they never reach an error shown or copied in
  * the UI.
  * Resolves exactly as `send` does. Both panels' plone.restapi mappings use it.
@@ -52,7 +64,9 @@ export function wrapRequest(send: RestApiRequest): RestApiRequest {
         new Error(
           errorMessage(
             error,
-            `${status ?? ''} ${method} ${path.split('?')[0]}`,
+            `${method.toUpperCase()} ${path.split('?')[0]} failed${
+              status ? ` (${status})` : ''
+            }`,
           ),
         ),
         { status },

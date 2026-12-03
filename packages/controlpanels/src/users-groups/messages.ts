@@ -1,0 +1,201 @@
+import { defineMessages, type Message } from '../provider/messages';
+import type { AccessReason } from './permissions';
+import type { SkipReason } from './types';
+
+export const messages = defineMessages({
+  roleManager: {
+    id: 'controlpanels.usersGroups.role.manager',
+    defaultMessage: 'Manager',
+  },
+  roleSiteAdministrator: {
+    id: 'controlpanels.usersGroups.role.siteAdministrator',
+    defaultMessage: 'Site Administrator',
+  },
+  roleEditor: {
+    id: 'controlpanels.usersGroups.role.editor',
+    defaultMessage: 'Editor',
+  },
+  roleContributor: {
+    id: 'controlpanels.usersGroups.role.contributor',
+    defaultMessage: 'Contributor',
+  },
+  roleReviewer: {
+    id: 'controlpanels.usersGroups.role.reviewer',
+    defaultMessage: 'Reviewer',
+  },
+  roleReader: {
+    id: 'controlpanels.usersGroups.role.reader',
+    defaultMessage: 'Reader',
+  },
+  roleMember: {
+    id: 'controlpanels.usersGroups.role.member',
+    defaultMessage: 'Member',
+  },
+
+  reasonNoAccess: {
+    id: 'controlpanels.usersGroups.reason.noAccess',
+    defaultMessage: 'You need the Manager or Site Administrator role.',
+  },
+  reasonManagerOnly: {
+    id: 'controlpanels.usersGroups.reason.managerOnly',
+    defaultMessage: 'Only Managers can assign the Manager role.',
+  },
+  reasonRoleNotHeld: {
+    id: 'controlpanels.usersGroups.reason.roleNotHeld',
+    defaultMessage:
+      'When adding a user, you can only give roles you have yourself.',
+  },
+  reasonSourceNotReported: {
+    id: 'controlpanels.usersGroups.reason.sourceNotReported',
+    defaultMessage:
+      "Inherited, but Plone doesn't report where from, so it can't be changed here.",
+  },
+  reasonEmailNotRemovable: {
+    id: 'controlpanels.usersGroups.reason.emailNotRemovable',
+    defaultMessage: "The email can't be removed yet, only changed.",
+  },
+  reasonProtectedUser: {
+    id: 'controlpanels.usersGroups.reason.protectedUser',
+    defaultMessage: 'This user is a Manager. Only Managers can change them.',
+  },
+  reasonProtectedGroup: {
+    id: 'controlpanels.usersGroups.reason.protectedGroup',
+    defaultMessage:
+      'This group gives the Manager role. Only Managers can change it.',
+  },
+  reasonGrantsManager: {
+    id: 'controlpanels.usersGroups.reason.grantsManager',
+    defaultMessage:
+      'This group gives the Manager role. Only Managers can add members to it.',
+  },
+  reasonSpecialGroup: {
+    id: 'controlpanels.usersGroups.reason.specialGroup',
+    defaultMessage: 'Plone manages this group: every logged-in user is in it.',
+  },
+  reasonRolesNotReported: {
+    id: 'controlpanels.usersGroups.reason.rolesNotReported',
+    defaultMessage:
+      "Plone doesn't report the roles of this group, so they can't be changed here.",
+  },
+  reasonLoop: {
+    id: 'controlpanels.usersGroups.reason.loop',
+    defaultMessage: 'This would put the group inside itself.',
+  },
+  reasonUnknownGroup: {
+    id: 'controlpanels.usersGroups.reason.unknownGroup',
+    defaultMessage: "This group's details aren't loaded yet.",
+  },
+  reasonUncertainRole: {
+    id: 'controlpanels.usersGroups.reason.uncertainRole',
+    defaultMessage:
+      "Inherited from a group, and maybe also assigned directly. It can't be changed here until Plone tells the two apart.",
+  },
+  reasonSelf: {
+    id: 'controlpanels.usersGroups.reason.self',
+    defaultMessage: "You can't delete yourself.",
+  },
+  reasonOwnAccess: {
+    id: 'controlpanels.usersGroups.reason.ownAccess',
+    defaultMessage: 'This would remove your own access to this control panel.',
+  },
+
+  failureBadRequest: {
+    id: 'controlpanels.usersGroups.failure.badRequest',
+    defaultMessage: 'Plone refused the change.',
+  },
+  failureUnauthorized: {
+    id: 'controlpanels.usersGroups.failure.unauthorized',
+    defaultMessage: 'Your session has expired. Log in again and retry.',
+  },
+  failureForbidden: {
+    id: 'controlpanels.usersGroups.failure.forbidden',
+    defaultMessage: "You don't have permission to do this.",
+  },
+  failureNotFound: {
+    id: 'controlpanels.usersGroups.failure.notFound',
+    defaultMessage: 'Not found: it may have been deleted.',
+  },
+  failureConflict: {
+    id: 'controlpanels.usersGroups.failure.conflict',
+    defaultMessage: 'Someone else changed it at the same time. Retry.',
+  },
+  failureOther: {
+    id: 'controlpanels.usersGroups.failure.other',
+    defaultMessage: "The change couldn't be made.",
+  },
+  failureServer: {
+    id: 'controlpanels.usersGroups.failure.server',
+    defaultMessage: 'The site had a problem. Retry later.',
+  },
+  failureNetwork: {
+    id: 'controlpanels.usersGroups.failure.network',
+    defaultMessage:
+      "The site couldn't be reached. Check the connection and retry.",
+  },
+
+  skipProtected: {
+    id: 'controlpanels.usersGroups.skip.protected',
+    defaultMessage: 'Skipped: only Managers can change it.',
+  },
+  skipSelf: {
+    id: 'controlpanels.usersGroups.skip.self',
+    defaultMessage: "Skipped: it's you.",
+  },
+});
+
+/** Why something is unavailable, by `AccessReason`. */
+export const REASON_MESSAGES: Record<AccessReason, Message> = {
+  noAccess: messages.reasonNoAccess,
+  managerOnly: messages.reasonManagerOnly,
+  roleNotHeld: messages.reasonRoleNotHeld,
+  protectedUser: messages.reasonProtectedUser,
+  protectedGroup: messages.reasonProtectedGroup,
+  grantsManager: messages.reasonGrantsManager,
+  specialGroup: messages.reasonSpecialGroup,
+  rolesNotReported: messages.reasonRolesNotReported,
+  loop: messages.reasonLoop,
+  unknownGroup: messages.reasonUnknownGroup,
+  uncertainRole: messages.reasonUncertainRole,
+  sourceNotReported: messages.reasonSourceNotReported,
+  emailNotRemovable: messages.reasonEmailNotRemovable,
+  self: messages.reasonSelf,
+  ownAccess: messages.reasonOwnAccess,
+};
+
+/** Why the panel left an item out of a bulk change. */
+export const SKIP_REASON_MESSAGES: Record<SkipReason, Message> = {
+  protected: messages.skipProtected,
+  self: messages.skipSelf,
+};
+
+const ROLE_MESSAGES: Record<string, Message> = {
+  Manager: messages.roleManager,
+  'Site Administrator': messages.roleSiteAdministrator,
+  Editor: messages.roleEditor,
+  Contributor: messages.roleContributor,
+  Reviewer: messages.roleReviewer,
+  Reader: messages.roleReader,
+  Member: messages.roleMember,
+};
+
+/** The message of a core role, or `undefined`: then the screens show the title the backend gives. */
+export function roleMessage(roleId: string): Message | undefined {
+  return Object.prototype.hasOwnProperty.call(ROLE_MESSAGES, roleId)
+    ? ROLE_MESSAGES[roleId]
+    : undefined;
+}
+
+/**
+ * The panel's own text for a failed change, chosen by the status only. Plone's
+ * message is shown as details, never as the main text.
+ */
+export function failureMessage(status?: number): Message {
+  if (status === undefined) return messages.failureNetwork;
+  if (status === 400) return messages.failureBadRequest;
+  if (status === 401) return messages.failureUnauthorized;
+  if (status === 403) return messages.failureForbidden;
+  if (status === 404) return messages.failureNotFound;
+  if (status === 409) return messages.failureConflict;
+  if (status >= 500) return messages.failureServer;
+  return messages.failureOther;
+}
