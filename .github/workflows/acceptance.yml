@@ -71,8 +71,8 @@ jobs:
           retention-days: 1
 
   # The theme variants: the app built without Agave (its tests also inject
-  # the CSS of a plain theme), and with a theme on top of Agave. Each runs its
-  # own Playwright project, gated by the same variable as the build.
+  # the CSS of a plain theme). Each runs its own Playwright project, gated by
+  # the same variable as the build.
   aurora-themes:
     if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name != github.event.pull_request.base.repo.full_name
     runs-on: ubuntu-latest
@@ -82,11 +82,10 @@ jobs:
       fail-fast: false
       matrix:
         node-version: [26.x]
-        project: [no-agave, xmas-theme]
+        project: [no-agave]
     # An empty value leaves the variable unset for the build and Playwright.
     env:
       PLONE_NO_AGAVE: ${{ matrix.project == 'no-agave' && '1' || '' }}
-      PLONE_XMAS_THEME: ${{ matrix.project == 'xmas-theme' && '1' || '' }}
       # Unsharded runs all write report.zip; a name per project keeps them
       # apart when the report job merges every blob into one folder.
       PLAYWRIGHT_BLOB_OUTPUT_NAME: report-${{ matrix.project }}.zip
@@ -133,6 +132,75 @@ jobs:
           name: blob-report-${{ matrix.project }}
           path: blob-report/
           retention-days: 1
+
+  # A theme on top of Agave, from its own repository: plone/xmas-theme, with
+  # this checkout in core/. Its core overlay (`.pnpmfile.cjs`) links every
+  # @plone/* package to the one in core/packages, so the theme builds with
+  # the packages of this commit, and the job runs the theme's own acceptance
+  # tests. The app here doesn't depend on the theme.
+  xmas-theme:
+    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name != github.event.pull_request.base.repo.full_name
+    runs-on: ubuntu-latest
+    name: Aurora (xmas-theme)
+    timeout-minutes: 30
+    steps:
+      - name: Check out plone/xmas-theme
+        uses: actions/checkout@v7
+        with:
+          repository: plone/xmas-theme
+
+      - name: Check out Plone Aurora in core/
+        uses: actions/checkout@v7
+        with:
+          path: core
+
+      - name: Use Node.js 26.x
+        uses: actions/setup-node@v7
+        with:
+          node-version: 26.x
+
+      - name: Install and enable Corepack
+        run: |
+          npm install --global corepack@latest
+          corepack enable
+
+      # The core overlay doesn't write the lock file, so a frozen install,
+      # the default in CI, refuses it.
+      - name: Install dependencies, with the packages of core/
+        run: pnpm install --no-frozen-lockfile
+
+      - name: Build the packages of core/
+        run: make build-core
+
+      - name: Install Playwright browsers
+        run: make install-acceptance
+
+      - uses: JarvusInnovations/background-action@v2
+        name: Start Servers - the theme's app and Plone
+        with:
+          run: |
+            make ci-acceptance-backend-start &
+            make acceptance-frontend-prod-start &
+          wait-on: |
+            http-get://localhost:55001/plone
+            http://localhost:3000
+          tail: true
+          log-output-resume: stderr
+          wait-for: 10m
+          log-output: stderr,stdout
+          log-output-if: failure
+
+      - name: Run the theme's acceptance tests
+        run: make ci-acceptance-test
+
+      - uses: actions/upload-artifact@v7
+        if: ${{ !cancelled() }}
+        with:
+          name: playwright-report-xmas-theme
+          path: |
+            playwright-report
+            acceptance/results
+          retention-days: 15
 
   aurora-report:
     if: ${{ !cancelled() && (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name != github.event.pull_request.base.repo.full_name) }}

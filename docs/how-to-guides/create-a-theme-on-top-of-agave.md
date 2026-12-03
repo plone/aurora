@@ -13,7 +13,8 @@ This guide shows you how to create a theme that builds on Agave, the default the
 Your theme sets new values for Agave's tokens, adds skins, styles its own blocks, and decorates the page frame.
 It keeps Agave's rules for everything it doesn't change.
 
-The `@plone/xmas-theme` package in the Aurora repository is a complete example of such a theme, with three skins.
+The [`@plone/xmas-theme`](https://github.com/plone/xmas-theme) repository has a complete example of such a theme, with three skins.
+Its layout is the one of the {term}`Cookieplone` add-on template.
 
 (theme-on-agave-package-label)=
 
@@ -193,7 +194,7 @@ The band's own rules read the theme's tokens: `var(--border)` is the theme's lin
 A block that needs the colors around it, such as a tint of the page's background, sets the values on a parent element.
 
 {ref}`theming-block-themes-label` explains block themes.
-The Christmas banner and the holiday alert of `@plone/xmas-theme` are examples.
+The Christmas banner and the holiday alert of [`@plone/xmas-theme`](https://github.com/plone/xmas-theme) are examples.
 
 (theme-on-agave-frame-label)=
 
@@ -251,4 +252,5 @@ Build the app and check your theme in the Public UI and in the editor.
 - Move the focus with the keyboard into the header and the footer.
   The focus ring stands out from each band.
 
-The acceptance tests of `@plone/xmas-theme`, in {file}`packages/xmas-theme/acceptance`, check each of these points with Playwright.
+The acceptance tests of [`@plone/xmas-theme`](https://github.com/plone/xmas-theme), in {file}`acceptance/tests/xmas-theme.test.ts`, check each of these points with Playwright.
+The acceptance workflow of Plone Aurora runs them against every change, with the packages of that change.
