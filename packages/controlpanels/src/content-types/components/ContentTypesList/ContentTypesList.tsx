@@ -299,7 +299,7 @@ export function ContentTypesList({
           className="max-h-none"
         >
           <TableHeader>
-            <Column id="type" isRowHeader>
+            <Column id="type" isRowHeader resizable={false}>
               {t(messages.columnType)}
             </Column>
             {capabilities.workflows ? (
