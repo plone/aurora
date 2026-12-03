@@ -1,1 +1,0 @@
-`querystringSearch` now takes a `path`, the context of the search, and sends `b_start`, `b_size`, `limit`, `sort_on`, `sort_order`, `fullobjects` and `metadata_fields` along with the query, instead of only the query. @sneridagh
