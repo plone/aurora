@@ -1,0 +1,14 @@
+{
+  "@id": "http://localhost:8080/Plone/@groups/plip479-editors",
+  "description": "Edit content",
+  "email": "editors@example.com",
+  "groupname": "plip479-editors",
+  "id": "plip479-editors",
+  "members": {
+    "@id": "http://localhost:8080/Plone/++api++/@groups/plip479-editors",
+    "items": ["plip479-anna", "plip479-dup", "plip479-press"],
+    "items_total": 3
+  },
+  "roles": ["Editor", "Authenticated"],
+  "title": "PLIP Editors"
+}

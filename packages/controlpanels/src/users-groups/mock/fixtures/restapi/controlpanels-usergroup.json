@@ -1,0 +1,40 @@
+{
+  "@id": "http://localhost:8080/Plone/@controlpanels/usergroup",
+  "data": {
+    "many_groups": false,
+    "many_users": false
+  },
+  "description": "",
+  "group": "Users",
+  "group_id": "plone-users",
+  "icon": "toggles",
+  "schema": {
+    "fieldsets": [
+      {
+        "behavior": "plone",
+        "fields": ["many_groups", "many_users"],
+        "id": "default",
+        "title": "Default"
+      }
+    ],
+    "properties": {
+      "many_groups": {
+        "default": false,
+        "description": "Determines if your Plone is optimized for small or large sites. In environments with a lot of groups it can be very slow or impossible to build a list all groups. This option tunes the user interface and behaviour of Plone for this case by allowing you to search for groups instead of listing all of them.",
+        "factory": "Yes/No",
+        "title": "Many groups?",
+        "type": "boolean"
+      },
+      "many_users": {
+        "default": false,
+        "description": "Determines if your Plone is optimized for small or large sites. In environments with a lot of users it can be very slow or impossible to build a list all users. This option tunes the user interface and behaviour of Plone for this case by allowing you to search for users instead of listing all of them.",
+        "factory": "Yes/No",
+        "title": "Many users?",
+        "type": "boolean"
+      }
+    },
+    "required": [],
+    "type": "object"
+  },
+  "title": "User and Group Settings"
+}

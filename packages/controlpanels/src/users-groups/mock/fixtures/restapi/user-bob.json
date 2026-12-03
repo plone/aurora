@@ -1,0 +1,30 @@
+{
+  "@id": "http://localhost:8080/Plone/@users/plip479-bob",
+  "description": null,
+  "email": "bob@example.com",
+  "fullname": "Bob Bianchi",
+  "groups": {
+    "@id": "http://localhost:8080/Plone/++api++/@users/plip479-bob",
+    "items": [
+      {
+        "id": "AuthenticatedUsers",
+        "title": "AuthenticatedUsers"
+      },
+      {
+        "id": "plip479-editors",
+        "title": "plip479-editors"
+      },
+      {
+        "id": "plip479-press",
+        "title": "plip479-press"
+      }
+    ],
+    "items_total": 3
+  },
+  "home_page": null,
+  "id": "plip479-bob",
+  "location": null,
+  "portrait": null,
+  "roles": ["Contributor", "Editor", "Member", "Reviewer"],
+  "username": "plip479-bob"
+}

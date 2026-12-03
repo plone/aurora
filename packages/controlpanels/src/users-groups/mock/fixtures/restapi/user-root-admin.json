@@ -1,0 +1,12 @@
+{
+  "@id": "http://localhost:8080/Plone/@users/admin",
+  "description": null,
+  "email": null,
+  "fullname": null,
+  "home_page": null,
+  "id": "admin",
+  "location": null,
+  "portrait": null,
+  "roles": ["Manager"],
+  "username": "admin"
+}
