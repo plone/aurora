@@ -88,6 +88,22 @@
   );
 }
 
+/* The `belowTitle` slot, such as a byline, sits close to the title and takes
+   the title's gap below it. */
+:where(.slate-title:has(+ .slate-below-title)) {
+  --block-spacing-after: var(
+    --block-below-title-spacing-before,
+    calc(var(--spacing, 0.25rem) * 2)
+  );
+}
+
+:where(.slate-below-title) {
+  --block-spacing-after: var(
+    --block-title-spacing-after,
+    calc(var(--spacing, 0.25rem) * 8)
+  );
+}
+
 :where(.slate-h1, .slate-h2, .slate-h3, .slate-h4, .slate-h5, .slate-h6) {
   position: relative;
 }

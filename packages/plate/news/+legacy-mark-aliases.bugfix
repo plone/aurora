@@ -1,0 +1,1 @@
+The legacy bold, italic and strikethrough migrations now also convert the Volto elements `b`, `i` and `s`, which rendered as untyped blocks before. @sneridagh

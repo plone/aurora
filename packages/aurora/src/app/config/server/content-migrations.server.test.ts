@@ -71,6 +71,55 @@ describe('content migrations', () => {
     });
   });
 
+  it('migrates legacy inline code and b elements into marks', () => {
+    config.blocks = {
+      blocksConfig: {},
+    } as typeof config.blocks;
+    installMigrations();
+
+    const content: TestContent = {
+      '@id': 'http://example.com/',
+      title: 'Page title',
+      blocks: {
+        text: {
+          '@type': 'slate',
+          value: [
+            {
+              type: 'p',
+              children: [
+                { text: 'Run ' },
+                { type: 'code', children: [{ text: 'make install' }] },
+                { text: ' with ' },
+                { type: 'b', children: [{ text: 'care' }] },
+              ],
+            },
+          ],
+        },
+      },
+      blocks_layout: {
+        items: ['text'],
+      },
+    };
+
+    const migrated = migrateContent(content as unknown as Content);
+
+    expect(migrated.blocks?.[MAIN_REGION]).toEqual({
+      '@type': PLATE_TYPE,
+      value: [
+        {
+          blockWidth: 'default',
+          type: 'p',
+          children: [
+            { text: 'Run ' },
+            { text: 'make install', code: true },
+            { text: ' with ' },
+            { text: 'care', bold: true },
+          ],
+        },
+      ],
+    });
+  });
+
   it('migrates legacy flat blockquotes into blockquote containers', () => {
     config.blocks = {
       blocksConfig: {},

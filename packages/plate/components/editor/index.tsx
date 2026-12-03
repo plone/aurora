@@ -17,6 +17,7 @@ import {
   translationFromIntl,
   type TranslateFunction,
 } from './plugins/i18n';
+import { RendererSlotsContext, type RenderSlot } from './renderer-slots';
 
 export function PlateEditor(props: {
   editorConfig: Parameters<typeof usePlateEditor>[0];
@@ -114,17 +115,27 @@ export {
   useEditorSelector,
 } from 'platejs/react';
 export { BlockSelectionPlugin };
+export {
+  RendererSlotsContext,
+  useRendererSlot,
+  type RenderSlot,
+} from './renderer-slots';
 
 export function PlateRenderer(
   props: Omit<
     PlateViewProps & {
       editorConfig: Parameters<typeof usePlateEditor>[0];
       value: Value;
+      /**
+       * Renders the components registered for a slot, such as `belowTitle`,
+       * which the title renders below the page title.
+       */
+      renderSlot?: RenderSlot;
     },
     'editor'
   >,
 ) {
-  const { editorConfig, ...rest } = props;
+  const { editorConfig, renderSlot, ...rest } = props;
 
   const editor = usePlateEditor({
     ...editorConfig,
@@ -132,13 +143,15 @@ export function PlateRenderer(
   }) as unknown as TPlateEditor<Value, AnyPluginConfig>;
 
   return (
-    <Plate editor={editor} readOnly>
-      <EditorView
-        {...rest}
-        editor={editor as unknown as SlateEditor}
-        className={props.className}
-      />
-    </Plate>
+    <RendererSlotsContext.Provider value={renderSlot}>
+      <Plate editor={editor} readOnly>
+        <EditorView
+          {...rest}
+          editor={editor as unknown as SlateEditor}
+          className={props.className}
+        />
+      </Plate>
+    </RendererSlotsContext.Provider>
   );
 }
 
