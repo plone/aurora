@@ -212,6 +212,13 @@ export type {
 export { createUsersGroupsRestApiDriver } from './users-groups/restapi/createRestApiDriver';
 export { toUsersGroupsCapabilities } from './users-groups/restapi/usersGroupsService';
 export type { UsersGroupsBackend } from './users-groups/restapi/usersGroupsService';
+export { createUsersGroupsMockDriver } from './users-groups/mock/createMockDriver';
+export type {
+  MockGroup,
+  MockUser,
+  UsersGroupsMockData,
+  UsersGroupsMockOptions,
+} from './users-groups/mock/createMockDriver';
 export { withQuery } from './shared/restapi/request';
 export type { RestApiRequest } from './shared/restapi/request';
 
