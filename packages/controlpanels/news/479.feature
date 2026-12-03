@@ -1,0 +1,1 @@
+Added the foundation of the users and groups control panel, without screens yet: its data model, the `UsersGroupsDriver` interface and capabilities, the paths and messages, and the pure rules for direct and inherited roles, nested groups, Manager protection and self-lockout. `RestApiBackend` has a new `directRoles` flag. @sabrina-bongiovanni

@@ -86,4 +86,33 @@ describe('dependencies', () => {
     }
     expect(offending).toEqual([]);
   });
+
+  it('keeps the control panels independent of each other', () => {
+    // A control panel only imports from its own folder, `src/shared/` and
+    // `src/provider/`.
+    const offending: string[] = [];
+    for (const panel of ['content-types', 'users-groups']) {
+      const own = join(root, 'src', panel);
+      const allowed = [
+        own,
+        join(root, 'src', 'shared'),
+        join(root, 'src', 'provider'),
+      ];
+      for (const file of sourceFiles(own)) {
+        for (const match of readFileSync(file, 'utf8').matchAll(imports)) {
+          const specifier = match[1] ?? match[2];
+          if (!specifier.startsWith('.')) continue;
+          const target = resolve(dirname(file), specifier);
+          if (
+            !allowed.some(
+              (dir) => target === dir || target.startsWith(dir + sep),
+            )
+          ) {
+            offending.push(`${file.slice(root.length + 1)}: ${specifier}`);
+          }
+        }
+      }
+    }
+    expect(offending).toEqual([]);
+  });
 });
