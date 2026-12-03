@@ -7,9 +7,9 @@ const addons = [
   ...auroraAddons.filter(
     (addon) => !(process.env.PLONE_NO_AGAVE && addon === '@plone/agave'),
   ),
-  // The skin tuner of `@plone/theming-demo`, for demo sites only
-  // (`PLONE_THEMING_DEMO`). The acceptance builds never load it.
-  ...(process.env.PLONE_THEMING_DEMO ? ['@plone/theming-demo'] : []),
+  // The skin tuner of `@plone/skin-tuner`, for demo sites only
+  // (`PLONE_SKIN_TUNER`). The acceptance builds never load it.
+  ...(process.env.PLONE_SKIN_TUNER ? ['@plone/skin-tuner'] : []),
   // Blocks and fields for the acceptance and visual regression tests only.
   ...(process.env.PLONE_TEST_ADDON ? ['@plone/test-addon'] : []),
 ];
