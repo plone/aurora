@@ -593,6 +593,9 @@ importers:
       '@plone/layout':
         specifier: workspace:*
         version: link:../layout
+      '@plone/plate':
+        specifier: workspace:*
+        version: link:../plate
       '@plone/registry':
         specifier: workspace:*
         version: link:../registry

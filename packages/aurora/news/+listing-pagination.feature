@@ -1,1 +1,1 @@
-Rendered the page of a listing in the URL on the server, and kept the id of the blocks migrated from Volto. @nileshgulia1
+Moved the server-side loading of the listing blocks' results from the app configuration to `@plone/blocks`, which registers it in its server configuration, and kept the id of the blocks migrated from Volto. @nileshgulia1
