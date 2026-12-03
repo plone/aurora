@@ -271,13 +271,19 @@ You can also run commands for a specific workspace using the `--filter` feature 
 
 ## Develop other libraries in a workspace
 
-If a package is a dependency of another package in the monorepo, and it's declared as a workspace, they can be declared as usual in the {file}`package.json` as follows:
+If a package is a dependency of another package in the monorepo, and it's declared as a workspace, declare it in the {file}`package.json` with the `workspace:^` protocol:
 
 ```json
 "dependencies": {
-  "@plone/types": "workspace:*"
+  "@plone/types": "workspace:^"
 }
 ```
+
+When pnpm publishes the package, it replaces `workspace:^` with a caret range of the current version, such as `^3.0.0-alpha.13`.
+A package that isn't released again then still accepts the later versions of its dependencies, and a project installs a single copy of each.
+With `workspace:*`, pnpm writes the exact version instead, and a project that installs a newer release of the dependency gets two copies of it.
+Two copies of `@plone/registry` mean two configuration registries, and the app breaks.
+`pnpm check:workspace-ranges` fails on a published package that uses `workspace:*` for a dependency.
 
 ```{seealso}
 [Documentation of pnpm workspaces](https://pnpm.io/workspaces).

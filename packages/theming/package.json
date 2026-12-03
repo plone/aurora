@@ -52,10 +52,10 @@
     }
   },
   "dependencies": {
-    "@plone/components": "workspace:*",
-    "@plone/icons": "workspace:*",
-    "@plone/quanta": "workspace:*",
-    "@plone/registry": "workspace:*",
+    "@plone/components": "workspace:^",
+    "@plone/icons": "workspace:^",
+    "@plone/quanta": "workspace:^",
+    "@plone/registry": "workspace:^",
     "tailwind-merge": "catalog:",
     "tailwind-variants": "catalog:",
     "tailwindcss": "catalog:",

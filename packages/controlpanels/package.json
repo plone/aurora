@@ -68,9 +68,9 @@
     }
   },
   "dependencies": {
-    "@plone/helpers": "workspace:*",
-    "@plone/icons": "workspace:*",
-    "@plone/quanta": "workspace:*",
+    "@plone/helpers": "workspace:^",
+    "@plone/icons": "workspace:^",
+    "@plone/quanta": "workspace:^",
     "jotai": "^2.12.3",
     "react-aria": "catalog:",
     "react-aria-components": "catalog:"
