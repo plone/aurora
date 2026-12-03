@@ -70,14 +70,20 @@ export const ContentTypesMenu = ({ content, path }: ContentTypesMenuProps) => {
         className="toolbar-menu menu-contenttypes-add"
         aria-label={t('layout.toolbar.addContent')}
       >
-        <MenuSection className="most-used">
-          <Header>{t('layout.toolbar.addContent')}</Header>
+        <Header aria-hidden="true">{t('layout.toolbar.addContent')}</Header>
+        <MenuSection
+          className="most-used"
+          aria-label={t('layout.toolbar.mostUsedContentTypes')}
+        >
           {highlightedTypes.length > 0 &&
             highlightedTypes.map((type) => (
               <ContentTypeMenuItem key={type.id} {...type} />
             ))}
         </MenuSection>
-        <MenuSection className="types">
+        <MenuSection
+          className="types"
+          aria-label={t('layout.toolbar.otherContentTypes')}
+        >
           {otherTypes.length > 0 &&
             otherTypes.map((type) => (
               <ContentTypeMenuItem key={type.id} {...type} chevron={true} />

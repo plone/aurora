@@ -41,7 +41,9 @@
       "label": "Werkzeugleiste",
       "edit": "Bearbeiten",
       "addContent": "Inhalt hinzufügen",
-      "back": "Zurück"
+      "back": "Zurück",
+      "mostUsedContentTypes": "Meistverwendete Inhaltstypen",
+      "otherContentTypes": "Weitere Inhaltstypen"
     },
     "views": {
       "link": {
@@ -70,6 +72,13 @@
         "visitWebsite": "Webseite besuchen",
         "downloadEvent": "Event herunterladen"
       }
+    },
+    "personalTools": {
+      "label": "Persönliche Werkzeuge",
+      "profile": "Profil bearbeiten",
+      "preferences": "Einstellungen",
+      "siteSetup": "Website-Konfiguration",
+      "logout": "Abmelden"
     }
   }
 }

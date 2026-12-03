@@ -41,7 +41,9 @@
       "label": "Barra degli strumenti",
       "edit": "Modifica",
       "addContent": "Aggiungi contenuto",
-      "back": "Indietro"
+      "back": "Indietro",
+      "mostUsedContentTypes": "Tipi di contenuto più usati",
+      "otherContentTypes": "Altri tipi di contenuto"
     },
     "views": {
       "link": {

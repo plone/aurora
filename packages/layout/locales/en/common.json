@@ -41,7 +41,9 @@
       "label": "Toolbar",
       "edit": "Edit",
       "addContent": "Add content",
-      "back": "Back"
+      "back": "Back",
+      "mostUsedContentTypes": "Most used content types",
+      "otherContentTypes": "Other content types"
     },
     "views": {
       "link": {
