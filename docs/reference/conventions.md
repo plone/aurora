@@ -103,6 +103,8 @@ You can see the Storybook for this package at [@plone/layout Storybook](https://
 
 This package needs to support all kinds of theming systems, so avoid using CSS framework-specific classes (like Tailwind CSS or Bootstrap) in these components.
 That means all components here should be free of Tailwind or any other CSS framework.
+Write the selectors of the frame styles inside `:where()`, so they have zero specificity and the cascade layers decide precedence.
+The frame styles sit in the `plone-layout` cascade layer, so a theme's rules in `custom` win over them.
 
 This package will hold components that are tied to Plone data models and specific concepts.
 For example, the `Image` component which is tightly coupled to the Plone image scales model used in Plone.

@@ -1,0 +1,1 @@
+The shadcn overlays (popover, dialog, alert dialog, dropdown and context menus, tooltip) render into the container that react-aria's portal provider names, when the host sets one, such as the Aurora Public UI's theme scope, so they take the theme's values. Without a provider they render into `document.body`, as before. @Humanaice

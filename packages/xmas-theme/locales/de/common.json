@@ -1,0 +1,24 @@
+{
+  "xmasTheme": {
+    "greeting": {
+      "label": "Festtagsgrüße",
+      "badge": "Festtagsthema",
+      "title": "Frohe Festtage!",
+      "message": "Wir wünschen Ihnen frohe Festtage und ein friedliches neues Jahr.",
+      "skins": "Skin",
+      "skin": {
+        "noel": "Noel",
+        "neve": "Neve",
+        "dourado": "Dourado"
+      }
+    },
+    "banner": {
+      "greeting": "Frohe Festtage!",
+      "message": "Wir wünschen Ihnen frohe Festtage und ein erfolgreiches neues Jahr."
+    },
+    "alert": {
+      "label": "Festtagshinweis",
+      "description": "Eine hervorgehobene Nachricht mit einer Glocke"
+    }
+  }
+}

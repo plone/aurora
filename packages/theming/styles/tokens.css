@@ -1,0 +1,174 @@
+/*
+ * The Plone Aurora token contract.
+ *
+ * Plain CSS, no Tailwind syntax, so any theme can build on it: with or
+ * without Tailwind, on top of Agave or replacing it. It declares the names
+ * the framework packages (`@plone/layout`, `@plone/plate`, `@plone/blocks`
+ * and the Public UI slots) read, and gives each a neutral default, so
+ * Aurora renders with no theme at all.
+ *
+ * Rules
+ * - A token is here only if a framework package reads it without a
+ *   fallback, or a theme must set it to drive the framework. Tokens that
+ *   only a theme reads stay in that theme.
+ * - Zero specificity (`:where(:root)`) in the `theme` cascade layer: a theme
+ *   overrides any value from any layer. The file declares no `@layer`: it's
+ *   this package's `styles/tokens.css` entry, so the styles loader imports
+ *   it into `theme`, first among the add-ons' token files. A file that
+ *   imports it on its own, such as `tailwind.css`, imports it into `theme`.
+ * - Themes only set values. They set them in their own `styles/tokens.css`,
+ *   which the loader imports after this one, on `.app-slot, .content-area`, the
+ *   pair that wraps the Public UI and the editor's content, so the values
+ *   reach the editor and never the CMSUI's own interface.
+ * - Every default is a plain value, never a `var()` of another token: a
+ *   reference resolves where it is declared, here on the root, so it would
+ *   not follow a theme that sets the other token on `.app-slot`. A theme
+ *   that wants one token to follow another sets both.
+ * - The one exception is the derived tokens, `--border`, `--input`,
+ *   `--muted` and `--muted-foreground`: they are a formula, not a default,
+ *   recomputed on every surface from that surface's own `--background` and
+ *   `--foreground`, mixed by the `--border-mix`, `--muted-mix` and
+ *   `--muted-foreground-mix` knobs. A theme tunes the knobs; that is the
+ *   usual way. The formula is declared on the surface element itself, and a
+ *   declaration on an element beats an inherited value in any layer. So
+ *   `--border: red` on `:where(.app-slot, .content-area)` still loses to
+ *   the formula on the header, the footer and block themes. To replace a
+ *   derived token everywhere, set it on
+ *   `:where(.app-slot, .content-area, [data-surface])`.
+ * - A surface is `.app-slot`, `.content-area`, or an element with a
+ *   `data-surface` attribute: a region whose colours the framework assigns.
+ *   The values are a closed set: `header`, `footer` and `block`. On the
+ *   header and the footer a theme sets `--background` and `--foreground`.
+ *   On a block theme @plone/layout sets them from the block theme
+ *   properties. The role tokens (`--primary`, `--secondary`, `--accent`,
+ *   `--ring` and their `-foreground`) are never recomputed here. A theme
+ *   whose roles alias other tokens (`--primary: var(--foreground)`) must
+ *   re-resolve them per surface, because a var() resolves where it is
+ *   declared and the surface would inherit the page's colour. Agave's
+ *   pattern for the header and footer: per-surface role tokens
+ *   (`--header-primary`…) declared on the slot, which each surface rule
+ *   assigns to the roles. On a block theme, @plone/layout re-points the
+ *   roles on the block's children.
+ * - Light values only. Dark values and user preferences come later.
+ * - Names stay out of the names Tailwind's utilities read (`--spacing`,
+ *   `--text-*`, `--font-sans`, `--radius-sm`, `--tracking-tight`…): a token
+ *   declared on `.app-slot` would silently change every `rounded-lg` or
+ *   `tracking-tight` under it. The Tailwind entry maps `--radius` to the
+ *   `--radius-*` steps and `--font-body` to `--font-sans` instead.
+ *
+ * Hooks read with a fallback are part of the contract too, but have no
+ * declaration here: their default is the fallback where they're read.
+ * A theme sets them to change the default.
+ *   Block stack (@plone/layout) . --block-spacing-after, --block-background,
+ *                                 --block-width
+ *   Block spacing (@plone/plate)  --block-h1-spacing-before …
+ *                                 --block-h6-spacing-before,
+ *                                 --block-title-spacing-after
+ *   Block parts .................. --block-separator-color,
+ *                                 --block-callout-background,
+ *                                 --block-float-max-size,
+ *                                 --block-code-*, --block-table-*,
+ *                                 --block-kbd-background,
+ *                                 --block-mention-background,
+ *                                 --block-highlight-color,
+ *                                 --block-toc-highlight-color
+ */
+:where(:root) {
+  /* ── Colour roles ──────────────────────────────────────────────────
+     shadcn names with shadcn meanings, so a component generated with the
+     shadcn CLI works with any theme. Each role comes with the colour of
+     the text on it (`-foreground`). */
+
+  /* The page and its text */
+  --background: hsl(0 0% 100%);
+  --foreground: hsl(222.2 84% 4.9%);
+  /* Raised surfaces: cards, and floating ones such as popovers and menus */
+  --card: hsl(0 0% 100%);
+  --card-foreground: hsl(222.2 84% 4.9%);
+  --popover: hsl(0 0% 100%);
+  --popover-foreground: hsl(222.2 84% 4.9%);
+  /* The main action's fill, such as a primary button */
+  --primary: hsl(222.2 47.4% 11.2%);
+  --primary-foreground: hsl(210 40% 98%);
+  /* A secondary action's fill */
+  --secondary: hsl(210 40% 96.1%);
+  --secondary-foreground: hsl(222.2 47.4% 11.2%);
+  /* Subtle fills, and the text that recedes (descriptions, dates, meta):
+     `--muted` and `--muted-foreground` are derived, see below */
+  /* The hover fill of an item, such as a menu entry */
+  --accent: hsl(210 40% 96.1%);
+  --accent-foreground: hsl(222.2 47.4% 11.2%);
+  /* Destructive actions and errors */
+  --destructive: hsl(0 84.2% 60.2%);
+  --destructive-foreground: hsl(210 40% 98%);
+  /* Lines: dividers and borders, form field borders (`--border` and
+     `--input` are derived, see below), the focus ring */
+  --ring: hsl(222.2 84% 4.9%);
+  /* The site's brand colour: links, the current item. Themes set it; a
+     theme may point `--primary` at it. */
+  --brand: hsl(222.2 47.4% 11.2%);
+  --brand-foreground: hsl(210 40% 98%);
+  /* How much of a surface's --foreground the derived tokens mix into its
+     --background */
+  --border-mix: 12%;
+  --muted-mix: 4%;
+  --muted-foreground-mix: 65%;
+
+  /* ── Layout ────────────────────────────────────────────────────────
+     Read by @plone/layout and the block width settings. */
+
+  /* The widths a block can take: layout (wide), default and narrow */
+  --layout-container-width: 1440px;
+  --default-container-width: 940px;
+  --narrow-container-width: 620px;
+  /* The room on both sides of the page */
+  --gutter: 1rem;
+  /* The room between the content and the header and footer */
+  --content-spacing: 2rem;
+  /* The default gap after a block */
+  --block-spacing: 1.25rem;
+  /* The width the editing toolbar takes from the page */
+  --plone-toolbar-width: 80px;
+
+  /* ── Shape and type ────────────────────────────────────────────────
+     Read by the Tailwind entry (the corner radius steps) and by the
+     Public UI base (the focus ring and the fonts). */
+
+  /* Corner radius, shadcn's own token: the Tailwind entry derives
+     rounded-sm … rounded-xl from it */
+  --radius: 0.5rem;
+  /* The focus ring: its thickness and the gap between it and the element */
+  --ring-width: 2px;
+  --ring-offset: 2px;
+  /* Fonts: the text, and the headings (h1 to h6). The default is
+     Tailwind's own sans stack. */
+  --font-body:
+    ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji',
+    'Segoe UI Symbol', 'Noto Color Emoji';
+  --font-heading:
+    ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji',
+    'Segoe UI Symbol', 'Noto Color Emoji';
+}
+
+/* ── Derived tokens ────────────────────────────────────────────────
+   The only `var()` in this file. Not defaults but a formula, declared on
+   every surface, so `var()` resolves against that surface's own
+   --background and --foreground instead of the root's. */
+:where(:root, .app-slot, .content-area, [data-surface]) {
+  --border: color-mix(
+    in oklab,
+    var(--foreground) var(--border-mix),
+    var(--background)
+  );
+  --input: var(--border);
+  --muted: color-mix(
+    in oklab,
+    var(--foreground) var(--muted-mix),
+    var(--background)
+  );
+  --muted-foreground: color-mix(
+    in oklab,
+    var(--foreground) var(--muted-foreground-mix),
+    var(--background)
+  );
+}

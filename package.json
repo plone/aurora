@@ -29,7 +29,7 @@
     "lint:fix": "make build-deps && pnpm --filter @plone/aurora-dev typegen && eslint --max-warnings=0 '{apps,packages}/**/*.{js,jsx,ts,tsx}' --fix",
     "test": "pnpm --filter @plone/aurora run test",
     "test:all": "pnpm test:ci",
-    "test:ci": "pnpm --filter @plone/* --filter \"!@plone/scripts\" --filter \"!@plone/theming\" run test --run",
+    "test:ci": "pnpm --filter @plone/* --filter \"!@plone/scripts\" run test --run",
     "check:vite-optimize-deps": "node packages/scripts/check-vite-optimize-deps.js",
     "prettier": "prettier --check '{apps,packages}/**/*.{js,jsx,ts,tsx}'",
     "prettier:fix": "prettier --write '{apps,packages}/**/*.{js,jsx,ts,tsx}'",

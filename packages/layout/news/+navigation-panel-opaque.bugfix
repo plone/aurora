@@ -1,0 +1,1 @@
+On phones, the navigation panel is opaque: it lays the header's colour over the page's (`--popover`), so a translucent header no longer lets the page show through the open menu. @deodorhunter

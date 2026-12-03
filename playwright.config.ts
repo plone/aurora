@@ -33,6 +33,28 @@ export default defineConfig({
       name: 'chromium',
       use: { ...devices['Desktop Chrome'] },
     },
+    // The token contract of @plone/theming: only with the app built the same
+    // way, so a default run never picks them up.
+    ...(process.env.PLONE_NO_AGAVE
+      ? [
+          {
+            name: 'no-agave',
+            testMatch:
+              'packages/*/acceptance/no-agave/**/*.{spec,test}.{ts,tsx}',
+            use: { ...devices['Desktop Chrome'] },
+          },
+        ]
+      : []),
+    ...(process.env.PLONE_XMAS_THEME
+      ? [
+          {
+            name: 'xmas-theme',
+            testMatch:
+              'packages/xmas-theme/acceptance/**/*.{spec,test}.{ts,tsx}',
+            use: { ...devices['Desktop Chrome'] },
+          },
+        ]
+      : []),
   ],
   snapshotPathTemplate:
     '{testDir}/__screenshots__/{testFilePath}/{arg}{-projectName}{ext}',

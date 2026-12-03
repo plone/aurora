@@ -113,6 +113,7 @@
     "lucide-react": "^0.544.0",
     "pdf-lib": "^1.17.1",
     "platejs": "^53.3.14",
+    "react-aria": "catalog:",
     "react-aria-components": "catalog:",
     "react-dnd": "^16.0.1",
     "react-dnd-html5-backend": "^16.0.1",

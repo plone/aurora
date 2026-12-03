@@ -348,6 +348,12 @@ importers:
       '@plone/test-addon':
         specifier: workspace:*
         version: link:../../packages/test-addon
+      '@plone/theming-demo':
+        specifier: workspace:*
+        version: link:../../packages/theming-demo
+      '@plone/xmas-theme':
+        specifier: workspace:*
+        version: link:../../packages/xmas-theme
       '@react-router/dev':
         specifier: 'catalog:'
         version: 8.5.0(@react-router/serve@8.5.0(react-router@8.5.0(@types/react-dom@19.2.3(@types/react@19.2.6))(@types/react@19.2.6)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(supports-color@8.1.1)(typescript@5.9.2))(babel-plugin-macros@3.1.0)(react-router@8.5.0(@types/react-dom@19.2.3(@types/react@19.2.6))(@types/react@19.2.6)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(supports-color@8.1.1)(typescript@5.9.2)(vite@8.0.8(@types/node@26.6.5)(esbuild@0.25.11)(jiti@2.6.1)(terser@5.30.3)(yaml@2.8.1))
@@ -412,6 +418,9 @@ importers:
       release-it:
         specifier: 'catalog:'
         version: 19.0.5(@types/node@26.6.5)(magicast@0.3.5)(supports-color@8.1.1)
+      stylelint:
+        specifier: 'catalog:'
+        version: 16.25.0(supports-color@8.1.1)(typescript@5.9.2)
       tailwindcss-react-aria-components:
         specifier: 'catalog:'
         version: 2.2.0(tailwindcss@4.2.2)
@@ -421,6 +430,9 @@ importers:
       typescript:
         specifier: 'catalog:'
         version: 5.9.2
+      vitest:
+        specifier: 'catalog:'
+        version: 4.1.4(@opentelemetry/api@1.9.0)(@types/node@26.6.5)(@vitest/coverage-v8@4.1.4)(jsdom@28.1.0(supports-color@8.1.1))(vite@8.0.8(@types/node@26.6.5)(esbuild@0.25.11)(jiti@2.6.1)(terser@5.30.3)(yaml@2.8.1))
 
   packages/aurora:
     dependencies:
@@ -1491,6 +1503,9 @@ importers:
       storybook:
         specifier: ^10.4.0
         version: 10.4.0(@emnapi/core@1.9.2)(@emnapi/runtime@1.11.3)(@testing-library/dom@10.4.1)(@types/react@19.2.6)(prettier@3.9.6)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+      stylelint:
+        specifier: 'catalog:'
+        version: 16.25.0(supports-color@8.1.1)(typescript@5.9.2)
       tsconfig:
         specifier: workspace:*
         version: link:../tsconfig
@@ -1674,6 +1689,9 @@ importers:
       react:
         specifier: ^19.2.7
         version: 19.3.1
+      react-aria:
+        specifier: 'catalog:'
+        version: 3.53.1(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       react-aria-components:
         specifier: 'catalog:'
         version: 1.22.1(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
@@ -1883,6 +1901,9 @@ importers:
       release-it:
         specifier: 'catalog:'
         version: 19.0.5(@types/node@26.6.5)(magicast@0.3.5)(supports-color@8.1.1)
+      stylelint:
+        specifier: 'catalog:'
+        version: 16.25.0(supports-color@8.1.1)(typescript@5.9.2)
       tsconfig:
         specifier: workspace:*
         version: link:../tsconfig
@@ -2178,6 +2199,9 @@ importers:
 
   packages/test-addon:
     dependencies:
+      '@plone/plate':
+        specifier: workspace:*
+        version: link:../plate
       '@plone/registry':
         specifier: workspace:*
         version: link:../registry
@@ -2237,6 +2261,37 @@ importers:
       '@plone/types':
         specifier: workspace:*
         version: link:../types
+      '@types/react':
+        specifier: 'catalog:'
+        version: 19.2.6
+      '@types/react-dom':
+        specifier: 'catalog:'
+        version: 19.2.3(@types/react@19.2.6)
+      release-it:
+        specifier: 'catalog:'
+        version: 19.0.5(@types/node@26.6.5)(magicast@0.3.5)(supports-color@8.1.1)
+      tsconfig:
+        specifier: workspace:*
+        version: link:../tsconfig
+      typescript:
+        specifier: 'catalog:'
+        version: 5.9.2
+      vitest:
+        specifier: 'catalog:'
+        version: 4.1.4(@opentelemetry/api@1.9.0)(@types/node@26.6.5)(@vitest/coverage-v8@4.1.4)(jsdom@28.1.0(supports-color@8.1.1))(vite@8.0.8(@types/node@26.6.5)(esbuild@0.25.11)(jiti@2.6.1)(terser@5.30.3)(yaml@2.8.1))
+
+  packages/theming-demo:
+    dependencies:
+      '@plone/registry':
+        specifier: workspace:*
+        version: link:../registry
+      react:
+        specifier: ^19.2.7
+        version: 19.3.1
+      react-dom:
+        specifier: ^19.2.7
+        version: 19.3.1(react@19.3.1)
+    devDependencies:
       '@types/react':
         specifier: 'catalog:'
         version: 19.2.6
@@ -2363,6 +2418,67 @@ importers:
       release-it:
         specifier: 'catalog:'
         version: 19.0.5(@types/node@26.6.5)(magicast@0.3.5)(supports-color@8.1.1)
+      tsconfig:
+        specifier: workspace:*
+        version: link:../tsconfig
+      typescript:
+        specifier: 'catalog:'
+        version: 5.9.2
+
+  packages/xmas-theme:
+    dependencies:
+      '@plone/agave':
+        specifier: workspace:*
+        version: link:../agave
+      '@plone/plate':
+        specifier: workspace:*
+        version: link:../plate
+      '@plone/registry':
+        specifier: workspace:*
+        version: link:../registry
+      '@plone/theming':
+        specifier: workspace:*
+        version: link:../theming
+      '@radix-ui/react-slot':
+        specifier: ^1.2.3
+        version: 1.2.3(@types/react@19.2.6)(react@19.3.1)
+      class-variance-authority:
+        specifier: ^0.7.1
+        version: 0.7.1
+      clsx:
+        specifier: ^2.1.1
+        version: 2.1.1
+      platejs:
+        specifier: ^53.3.14
+        version: 53.3.14(@babel/core@7.29.7(supports-color@8.1.1))(@babel/template@7.29.7)(@types/react@19.2.6)(immer@10.1.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(scheduler@0.28.0)(use-sync-external-store@1.6.0(react@19.3.1))
+      react:
+        specifier: ^19.2.7
+        version: 19.3.1
+      react-dom:
+        specifier: ^19.2.7
+        version: 19.3.1(react@19.3.1)
+      react-i18next:
+        specifier: 'catalog:'
+        version: 15.7.3(i18next@26.3.6(typescript@5.9.2))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@5.9.2)
+      tailwind-merge:
+        specifier: 'catalog:'
+        version: 3.5.0
+      tailwindcss:
+        specifier: 'catalog:'
+        version: 4.2.2
+    devDependencies:
+      '@plone/helpers':
+        specifier: workspace:*
+        version: link:../helpers
+      '@plone/types':
+        specifier: workspace:*
+        version: link:../types
+      '@types/react':
+        specifier: 'catalog:'
+        version: 19.2.6
+      '@types/react-dom':
+        specifier: 'catalog:'
+        version: 19.2.3(@types/react@19.2.6)
       tsconfig:
         specifier: workspace:*
         version: link:../tsconfig

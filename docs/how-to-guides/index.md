@@ -37,6 +37,9 @@ document-blocks
 add-client-endpoints
 add-tailwind
 style-blocks-in-a-theme
+create-a-theme-on-top-of-agave
+add-the-theming-demo
+create-a-theme-that-replaces-agave
 icons
 configure-plate-code-block-languages
 add-plate-plugins
