@@ -8,6 +8,22 @@
 
 <!-- towncrier release notes start -->
 
+## 1.0.0-alpha.32 (2026-12-03)
+
+### Breaking
+
+- The blocks no longer set outer margins or padding; `@plone/layout` spaces them. An app that loads `@plone/plate`'s `content.css` without `@plone/layout`, such as Volto with volto-plate, must space the blocks and set their width in its own theme. The room around headings and the title is set with `--block-title-spacing-after` and `--block-h1-spacing-before` to `--block-h6-spacing-before`. Renamed `--code-token-*` to `--block-code-token-*` and the inline `--cellBackground` to `--block-table-cell-background`. The table of contents' highlight and empty message use theme tokens instead of palette colors. @danalvrz 
+
+### Feature
+
+- The shadcn overlays (popover, dialog, alert dialog, dropdown and context menus, tooltip) render into the container that react-aria's portal provider names, when the host sets one, such as the Aurora Public UI's theme scope, so they take the theme's values. Without a provider they render into `document.body`, as before. @Humanaice 
+- The style fields mark a block with `data-surface="block"` when its block theme sets both `--theme-color` and `--theme-foreground-color`, so Aurora paints the block with its theme. They set every optional block theme property that the theme leaves out to `initial`, so a nested block theme doesn't inherit the outer theme's, and warn in the console when a value points at a token that follows the theme on the block (`--background`, `--foreground`, `--card`, `--border`, `--muted`…), a cycle. `BlockInnerContainer` passes other attributes to its element. @deodorhunter 
+
+### Internal
+
+- Add an acceptance test that the shadcn components follow each of Agave's skins, with the problems that wait for a decision marked as expected failures. @Humanaice 
+- Fix `components.json`, so the shadcn CLI runs in the package again: it points at `@plone/theming/styles/tailwind.css` and uses the CLI 4 registry format. @Humanaice 
+
 ## 1.0.0-alpha.31 (2026-12-01)
 
 ### Internal
