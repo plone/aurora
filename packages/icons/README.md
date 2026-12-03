@@ -132,15 +132,15 @@ An explicit `color` prop is the exception: it's an inline style, so it wins.
 Each `size` is a multiple of `--quanta-icon-size`, which defaults to `0.25rem`:
 
 | `size` | Multiple | Default |
-| --- | --- | --- |
-| `2xs` | 3 | 12px |
-| `xs` | 4 | 16px |
-| `sm` | 5 | 20px |
-| `base` | 6 | 24px |
-| `lg` | 7 | 28px |
-| `xl` | 8 | 32px |
-| `2xl` | 9 | 36px |
-| `3xl` | 10 | 40px |
+| ------ | -------- | ------- |
+| `2xs`  | 3        | 12px    |
+| `xs`   | 4        | 16px    |
+| `sm`   | 5        | 20px    |
+| `base` | 6        | 24px    |
+| `lg`   | 7        | 28px    |
+| `xl`   | 8        | 32px    |
+| `2xl`  | 9        | 36px    |
+| `3xl`  | 10       | 40px    |
 
 Without a `size`, the icon keeps the `width` and `height` of its SVG, 24px for the Quanta icons.
 
