@@ -13,7 +13,8 @@
           "register": "Register"
         },
         "searchWidget": {
-          "searchSite": "Search site"
+          "searchSite": "Search site",
+          "search": "Search"
         }
       },
       "navigation": {
