@@ -1,7 +1,6 @@
-# @plone/theming-demo
+# @plone/skin-tuner
 
-Demo tools for Plone Aurora themes.
-It holds the skin tuner, a floating panel that shows off Agave's skins: it switches the skin and the colour mode, and lets you try other colours, fonts, font size, line height, corner radius and spacing on the live page.
+The skin tuner of Plone Aurora, a floating panel that shows off Agave's skins: it switches the skin and the colour mode, and lets you try other colours, fonts, font size, line height, corner radius and spacing on the live page.
 
 ## For demo sites only
 
@@ -20,15 +19,15 @@ Add this add-on after them in the project's `registry.config.ts`:
 ```ts
 import { addons as auroraAddons, theme } from '@plone/aurora/registry.config';
 
-const addons = [...auroraAddons, '@plone/theming-demo'];
+const addons = [...auroraAddons, '@plone/skin-tuner'];
 
 export { addons, theme };
 ```
 
-In the Aurora repository, the development app loads it when `PLONE_THEMING_DEMO` is set:
+In the Aurora repository, the development app loads it when `PLONE_SKIN_TUNER` is set:
 
 ```sh
-PLONE_THEMING_DEMO=1 pnpm --filter @plone/aurora-dev start
+PLONE_SKIN_TUNER=1 pnpm --filter @plone/aurora-dev start
 ```
 
 ## Fonts

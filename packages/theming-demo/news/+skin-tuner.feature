@@ -1,1 +1,0 @@
-Add `@plone/theming-demo`, an add-on with demo tools for Plone Aurora themes, for demo sites only. It holds the skin tuner that was in `@plone/agave`, which now starts closed and tunes the Default and Nieve skins. @Humanaice

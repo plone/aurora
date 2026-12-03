@@ -1,1 +1,0 @@
-The skin tuner of `@plone/theming-demo` no longer loads fonts from Google Fonts. The add-on bundles the variable `woff2` files of Figtree, Geist, Inter, Source Sans 3, Playfair Display, Source Serif 4, and Fraunces, with their SIL Open Font License texts, and declares them in `styles/publicui.css`. @deodorhunter

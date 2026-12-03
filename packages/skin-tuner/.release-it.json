@@ -17,13 +17,13 @@
     "changelog": "uvx towncrier build --draft --yes --version 0.0.0",
     "requireUpstream": false,
     "requireCleanWorkingDir": false,
-    "commitMessage": "Release @plone/theming-demo ${version}",
-    "tagName": "plone-theming-demo-${version}",
-    "tagAnnotation": "Release @plone/theming-demo ${version}"
+    "commitMessage": "Release @plone/skin-tuner ${version}",
+    "tagName": "plone-skin-tuner-${version}",
+    "tagAnnotation": "Release @plone/skin-tuner ${version}"
   },
   "github": {
     "release": true,
-    "releaseName": "@plone/theming-demo ${version}",
+    "releaseName": "@plone/skin-tuner ${version}",
     "releaseNotes": "cat .changelog.draft"
   }
 }

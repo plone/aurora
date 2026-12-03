@@ -318,6 +318,7 @@ latex_logo = "_static/logo_2x.png"
 # https://documatt.com/sphinx-reredirects/usage.html
 redirects = {
     "reference/storybook": "https://plone-storybook.readthedocs.io/",
+    "how-to-guides/add-the-theming-demo": "add-the-skin-tuner.html",
 }
 
 

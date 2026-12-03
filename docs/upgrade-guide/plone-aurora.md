@@ -787,16 +787,16 @@ Tailwind's `rounded-lg` and `tracking-tight` read `--radius-lg` and `--tracking-
 Rename your values to the new names.
 Agave still gives the slate headings the same letter spacing through `--title-tracking`.
 
-#### Agave's skin tuner moved to `@plone/theming-demo`
+#### Agave's skin tuner moved to `@plone/skin-tuner`
 
 ```{versionchanged} 1.0.0-alpha.31
 Agave no longer registers the skin tuner.
-It is in the new `@plone/theming-demo` add-on.
+It is in the new `@plone/skin-tuner` add-on.
 ```
 
 The skin tuner is the floating panel that switches Agave's skins.
 Agave showed it on every page of a site.
-To keep it on a demo site, add `@plone/theming-demo` after the official add-ons, as {doc}`../how-to-guides/add-the-theming-demo` shows.
+To keep it on a demo site, add `@plone/skin-tuner` after the official add-ons, as {doc}`../how-to-guides/add-the-skin-tuner` shows.
 Do not add it to a production site.
 
 #### Move block styles to `styles/content.css`

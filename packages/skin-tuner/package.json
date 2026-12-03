@@ -1,6 +1,6 @@
 {
-  "name": "@plone/theming-demo",
-  "description": "Demo tools for Plone Aurora themes, such as a skin tuner for Agave. For demo sites only.",
+  "name": "@plone/skin-tuner",
+  "description": "The skin tuner of Plone Aurora: a floating panel that switches Agave's skins, and tries other colours, fonts and sizes on the live page. For demo sites only.",
   "maintainers": [
     {
       "name": "Plone Foundation",
@@ -13,7 +13,7 @@
   "repository": {
     "type": "git",
     "url": "https://github.com/plone/aurora.git",
-    "directory": "packages/theming-demo"
+    "directory": "packages/skin-tuner"
   },
   "bugs": {
     "url": "https://github.com/plone/aurora/issues"
@@ -24,6 +24,7 @@
     "plone7",
     "aurora",
     "theme",
+    "skins",
     "demo"
   ],
   "publishConfig": {

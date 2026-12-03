@@ -1,10 +1,10 @@
 # AGENTS.md
 
-This file applies only to `packages/theming-demo` and its subdirectories.
+This file applies only to `packages/skin-tuner` and its subdirectories.
 
 ## What This Package Is
 
-- `@plone/theming-demo` holds demo tools for Plone Aurora themes. Today it holds the skin tuner (`SkinTuner.tsx`), a floating panel that switches Agave's skins and colour mode, and tries other colours, fonts and sizes on the live page.
+- `@plone/skin-tuner` is the skin tuner (`SkinTuner.tsx`), a floating panel that switches Agave's skins and colour mode, and tries other colours, fonts and sizes on the live page.
 - It is for demo sites only, such as the Plone demo site. Never add it to `@plone/aurora`'s official add-ons, `@plone/agave`, or the acceptance builds.
 - It lives in this repository, and is released with Aurora, so it follows Agave's tokens and skins without a release of its own after each Aurora release.
 
@@ -23,6 +23,6 @@ This file applies only to `packages/theming-demo` and its subdirectories.
 ## Validation
 
 ```sh
-pnpm --filter @plone/theming-demo exec tsc --noEmit
-PLONE_THEMING_DEMO=1 pnpm --filter @plone/aurora-dev build
+pnpm --filter @plone/skin-tuner exec tsc --noEmit
+PLONE_SKIN_TUNER=1 pnpm --filter @plone/aurora-dev build
 ```
