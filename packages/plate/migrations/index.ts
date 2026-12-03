@@ -21,6 +21,11 @@ import {
   cloneValueToWritable,
 } from '../components/editor/plugins/legacy-utils';
 import { migrateLegacyBlockWidthsInValue } from './block-width';
+import {
+  isVoltoCodeBlock,
+  migrateVoltoCodeBlock,
+  VOLTO_CODE_BLOCK_TYPE,
+} from './volto-code-block';
 
 export {
   migrateLegacyBlockquotesInValue,
@@ -33,6 +38,9 @@ export {
   migrateLegacyStrikethrough,
   migrateLegacyStrikethroughInValue,
   migrateLegacyListsInValue,
+  isVoltoCodeBlock,
+  migrateVoltoCodeBlock,
+  VOLTO_CODE_BLOCK_TYPE,
 };
 
 export const normalizeLegacyValue = (value?: Value, linkType = KEYS.link) => {
@@ -62,5 +70,6 @@ export const legacyMigrations = {
   migrateLegacyBlockWidthsInValue,
   migrateLegacyLinksInValueStatic,
   migrateLegacyListsInValue,
+  migrateVoltoCodeBlock,
   normalizeLegacyValue,
 };
