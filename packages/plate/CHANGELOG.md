@@ -8,6 +8,12 @@
 
 <!-- towncrier release notes start -->
 
+## 1.0.0-alpha.33 (2026-12-03)
+
+### Bugfix
+
+- Declare the dependencies on the other `@plone/*` packages as caret ranges (`workspace:^`), not exact versions: a project that installs a newer release of one of them no longer gets two copies of it, such as two configuration registries of `@plone/registry`. @sneridagh 
+
 ## 1.0.0-alpha.32 (2026-12-03)
 
 ### Breaking
