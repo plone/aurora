@@ -1,0 +1,1 @@
+Paged the results of the Listing block, with the page in the URL as Volto does (`page`, or `page_<block id>` with several listings), and set the `defaultPageSize` setting to 25 for listings without "Paginate every". @nileshgulia1

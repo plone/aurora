@@ -1,7 +1,11 @@
 {
   "blocks": {
     "listing": {
-      "no-results": "No results."
+      "no-results": "No results.",
+      "pagination": "Pagination",
+      "previous": "Previous page",
+      "next": "Next page",
+      "page": "Page {{page}}"
     },
     "maps": {
       "maps-block-input-placeholder": "Enter map Embed Code",

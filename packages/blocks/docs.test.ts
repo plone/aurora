@@ -20,6 +20,7 @@ const files = Object.fromEntries(
 const FRONTMATTER = /^---\n([\s\S]*?)\n---\n/;
 
 const blocksConfig = install({
+  settings: {},
   blocks: { blocksConfig: {} },
   registerUtility: vi.fn(),
 } as unknown as ConfigType).blocks.blocksConfig;

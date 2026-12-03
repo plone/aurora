@@ -1,7 +1,7 @@
-import { render, screen } from '@testing-library/react';
+import { render, screen, within } from '@testing-library/react';
 import { axe, toHaveNoViolations } from 'jest-axe';
 import ListingBlockView from './ListingBlockView';
-import { beforeAll, expect, it } from 'vitest';
+import { beforeAll, describe, expect, it } from 'vitest';
 import config from '@plone/registry';
 import type { BlocksFormData, BlockViewProps } from '@plone/types';
 
@@ -10,8 +10,8 @@ expect.extend(toHaveNoViolations);
 beforeAll(() => {
   config.registerComponent({
     name: 'Link',
-    component: ({ href, children }: { href: string; children: any }) => (
-      <a href={href}>{children}</a>
+    component: ({ children, ...props }: { children: any }) => (
+      <a {...props}>{children}</a>
     ),
   });
 });
@@ -311,4 +311,76 @@ it('ListingBlockView renders no links in the editor', () => {
 
   expect(screen.getByText('News')).toBeInTheDocument();
   expect(screen.queryByRole('link')).toBeNull();
+});
+
+describe('ListingBlockView pagination', () => {
+  const items = [{ '@id': '/b', title: 'B' }];
+  const render3Pages = (extra: Record<string, unknown> = {}) =>
+    render(
+      <ListingBlockView
+        {...({
+          data: {
+            '@type': 'listing',
+            headline: 'News',
+            querystring: { query: [], b_size: 1 },
+            items,
+            pagination: {
+              page: 2,
+              total: 3,
+              pageKey: 'page',
+              path: '/news',
+              search: 'page=2',
+              blockId: 'l1',
+            },
+          },
+          ...extra,
+        } as unknown as BlockViewProps)}
+      />,
+    );
+
+  it('links to the other pages, and to the listing in them', () => {
+    render3Pages();
+
+    const pages = screen.getByRole('navigation', {
+      name: 'blocks.listing.pagination',
+    });
+    expect(
+      within(pages).getByRole('link', { name: 'blocks.listing.previous' }),
+    ).toHaveAttribute('href', '/news#listing-l1');
+    expect(
+      within(pages).getByRole('link', { name: 'blocks.listing.next' }),
+    ).toHaveAttribute('href', '/news?page=3#listing-l1');
+    expect(within(pages).getByText('2')).toHaveAttribute(
+      'aria-current',
+      'page',
+    );
+    expect(screen.getByRole('heading', { name: 'News' })).toHaveAttribute(
+      'id',
+      'listing-l1',
+    );
+  });
+
+  it('has no pages when the results fit in one', () => {
+    render(
+      <ListingBlockView
+        {...({
+          data: {
+            '@type': 'listing',
+            querystring: { query: [] },
+            items,
+            pagination: { page: 1, total: 1, pageKey: 'page', path: '/news' },
+          },
+        } as unknown as BlockViewProps)}
+      />,
+    );
+
+    expect(screen.queryByRole('navigation')).toBeNull();
+  });
+
+  it('shows the pages without links in the editor', () => {
+    render3Pages({ isEditMode: true });
+
+    expect(screen.getByRole('navigation')).toHaveTextContent('123');
+    expect(screen.queryByRole('link')).toBeNull();
+  });
 });

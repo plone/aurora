@@ -6,6 +6,7 @@ import type {
 import config from '@plone/registry';
 import { ListIcon } from '@plone/icons';
 import ListingBlockView from './ListingBlockView';
+import { getPageSize } from './pagination';
 
 // Without the CMS UI's preview, the editor shows the items from the server.
 const noPreview: QuerystringResultsUtility = () => ({
@@ -20,7 +21,13 @@ const ListingEdit = (props: BlockEditProps) => {
   const useQuerystringResults: QuerystringResultsUtility =
     config.getUtility({ name: 'default', type: 'querystringResults' }).method ??
     noPreview;
-  const { items, loaded } = useQuerystringResults(data.querystring);
+  // The preview shows the first page, with the page size of the view.
+  const { items, total, loaded } = useQuerystringResults(
+    data.querystring && {
+      ...data.querystring,
+      b_size: getPageSize(data.querystring),
+    },
+  );
 
   if (!data.querystring?.query?.length) {
     return (
@@ -39,7 +46,11 @@ const ListingEdit = (props: BlockEditProps) => {
   return (
     <ListingBlockView
       {...(props as any)}
-      data={{ ...data, items: loaded ? items : (data.items ?? []) }}
+      data={{
+        ...data,
+        items: loaded ? items : (data.items ?? []),
+        pagination: loaded ? { page: 1, total } : data.pagination,
+      }}
       isEditMode
     />
   );

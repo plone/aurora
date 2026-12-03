@@ -57,7 +57,8 @@ describe('ListingBlockEdit', () => {
       />,
     );
 
-    expect(useQuerystringResults).toHaveBeenCalledWith({ query });
+    // The preview asks for one page, as the view shows it.
+    expect(useQuerystringResults).toHaveBeenCalledWith({ query, b_size: 25 });
     expect(screen.getByText('News')).toBeInTheDocument();
     // Its items aren't links in the editor, so a click doesn't leave it.
     expect(screen.queryByRole('link')).toBeNull();

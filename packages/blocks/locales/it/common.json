@@ -1,5 +1,11 @@
 {
   "blocks": {
+    "listing": {
+      "pagination": "Paginazione",
+      "previous": "Pagina precedente",
+      "next": "Pagina successiva",
+      "page": "Pagina {{page}}"
+    },
     "maps": {
       "maps-block-input-placeholder": "Inserisci il codice di incorporamento della mappa",
       "embedded-map-block": "Blocco mappa incorporato",

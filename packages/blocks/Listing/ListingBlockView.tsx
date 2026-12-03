@@ -1,6 +1,8 @@
+import type { ReactNode } from 'react';
 import type { BlockViewProps, Brain, ListingBlockFormData } from '@plone/types';
 import config from '@plone/registry';
 import { useTranslation } from 'react-i18next';
+import { getPageHref, getPageNumbers, getPageSize } from './pagination';
 
 /**
  * View listing block component.
@@ -13,6 +15,14 @@ const ListingBlockView = (props: BlockViewProps) => {
   const ItemTitleTag = data.headlineTag === 'h2' ? 'h3' : 'h4';
   const { t } = useTranslation();
   const Link = config.getComponent('Link').component!;
+  const pagination = data.pagination;
+  const totalPages = pagination
+    ? Math.ceil(pagination.total / getPageSize(data.querystring))
+    : 0;
+  // The pages link to the listing, so the browser scrolls to it.
+  const anchor = pagination?.blockId ? `listing-${pagination.blockId}` : '';
+  const pagesAreLinks =
+    !props.isEditMode && anchor && pagination?.pageKey && pagination.path;
 
   // In the editor, the items aren't links, so a click doesn't leave the page.
   const renderTitle = (item: Brain) =>
@@ -31,9 +41,13 @@ const ListingBlockView = (props: BlockViewProps) => {
     return `${imageScales.base_path || item['@id'] || ''}/${imageScales.scales.thumb?.download}`;
   };
 
-  const renderDefault = (item: Brain) => {
+  // Without a headline, the first item is the top of the listing.
+  const itemId = (index: number) =>
+    !data.headline && index === 0 && anchor ? anchor : undefined;
+
+  const renderDefault = (item: Brain, index: number) => {
     return (
-      <div key={item['@id']} className="block-listing__item">
+      <div key={item['@id']} id={itemId(index)} className="block-listing__item">
         <ItemTitleTag className="block-listing__title">
           {renderTitle(item)}
         </ItemTitleTag>
@@ -44,12 +58,13 @@ const ListingBlockView = (props: BlockViewProps) => {
     );
   };
 
-  const renderSummary = (item: Brain) => {
+  const renderSummary = (item: Brain, index: number) => {
     const url = getPreviewImageUrl(item);
 
     return (
       <div
         key={item['@id']}
+        id={itemId(index)}
         className="block-listing__item"
         data-variation="summary"
       >
@@ -66,26 +81,107 @@ const ListingBlockView = (props: BlockViewProps) => {
     );
   };
 
+  // The page links keep the class of the links, which themes style.
+  const renderPage = (
+    page: number,
+    label: ReactNode,
+    className: string,
+    ariaLabel?: string,
+  ) => (
+    <span key={className + page} className={className}>
+      {pagesAreLinks ? (
+        <Link
+          aria-label={ariaLabel}
+          href={getPageHref({
+            path: pagination!.path!,
+            search: pagination!.search ?? '',
+            pageKey: pagination!.pageKey!,
+            page,
+            anchor,
+          })}
+        >
+          {label}
+        </Link>
+      ) : (
+        label
+      )}
+    </span>
+  );
+
+  const renderPagination = () => {
+    if (!pagination || totalPages < 2) return null;
+    const current = pagination.page;
+    return (
+      <nav
+        className="block-listing__pagination"
+        aria-label={t('blocks.listing.pagination')}
+      >
+        {current > 1 &&
+          renderPage(
+            current - 1,
+            t('blocks.listing.previous'),
+            'block-listing__page-previous',
+          )}
+        {getPageNumbers(current, totalPages).map((page, index) =>
+          page === null ? (
+            <span
+              key={`gap-${index}`}
+              className="block-listing__page-gap"
+              aria-hidden
+            >
+              …
+            </span>
+          ) : page === current ? (
+            <span
+              key={page}
+              className="block-listing__page"
+              aria-current="page"
+            >
+              {page}
+            </span>
+          ) : (
+            renderPage(
+              page,
+              page,
+              'block-listing__page',
+              t('blocks.listing.page', { page }),
+            )
+          ),
+        )}
+        {current < totalPages &&
+          renderPage(
+            current + 1,
+            t('blocks.listing.next'),
+            'block-listing__page-next',
+          )}
+      </nav>
+    );
+  };
+
   return (
     <>
       {data.headline ? (
-        <HeadlineTag className="block-listing__headline">
+        <HeadlineTag
+          id={anchor || undefined}
+          className="block-listing__headline"
+        >
           {data.headline}
         </HeadlineTag>
       ) : (
         ''
       )}
       {!data.items || data.items?.length === 0 ? (
-        <div className="block-listing__empty">
+        <div id={itemId(0)} className="block-listing__empty">
           {t('blocks.listing.no-results')}
         </div>
       ) : (
-        data.items.map((item) =>
+        data.items.map((item, index) =>
           data.variation === 'summary'
-            ? renderSummary(item)
-            : renderDefault(item),
+            ? renderSummary(item, index)
+            : renderDefault(item, index),
         )
       )}
+      {renderPagination()}
     </>
   );
 };

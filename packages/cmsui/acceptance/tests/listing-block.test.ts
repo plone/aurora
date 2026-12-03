@@ -350,4 +350,67 @@ test.describe('Listing block', () => {
     await expect(values).toContainText('Page');
     await expect(values).toContainText('News Item');
   });
+
+  test('pages the results, with the page in the URL as Volto does', async ({
+    page,
+  }) => {
+    await login(page);
+    await createContent(page, {
+      contentType: 'Document',
+      contentId: 'paged-folder',
+      contentTitle: 'Paged Folder',
+    });
+    for (const title of ['Alpha', 'Beta', 'Gamma']) {
+      await createContent(page, {
+        contentType: 'Document',
+        contentId: title.toLowerCase(),
+        contentTitle: title,
+        path: '/paged-folder',
+      });
+    }
+    await createContent(page, {
+      contentType: 'Document',
+      contentId: 'paged-listing',
+      contentTitle: 'Paged Listing',
+      bodyModifier: (body) => ({
+        ...body,
+        blocks: {
+          title: { '@type': 'title' },
+          listing: {
+            '@type': 'listing',
+            headline: 'One per page',
+            querystring: {
+              query: [
+                {
+                  i: 'path',
+                  o: 'plone.app.querystring.operation.string.absolutePath',
+                  v: '/paged-folder',
+                },
+              ],
+              depth: 1,
+              sort_on: 'sortable_title',
+              b_size: 1,
+            },
+          },
+        },
+        blocks_layout: { items: ['title', 'listing'] },
+      }),
+    });
+
+    await page.goto('/paged-listing');
+    const items = page.locator('.block-listing__item');
+    const pages = page.getByRole('navigation', { name: 'Pagination' });
+    await expect(items).toHaveText(['Alpha']);
+    await expect(pages.locator('[aria-current="page"]')).toHaveText('1');
+
+    await pages.getByRole('link', { name: 'Page 2' }).click();
+    await expect(page).toHaveURL(/\/paged-listing\?page=2#listing-listing$/);
+    await expect(items).toHaveText(['Beta']);
+    await expect(pages.locator('[aria-current="page"]')).toHaveText('2');
+
+    // The server renders the page in the URL.
+    const html = await (await page.request.get('/paged-listing?page=3')).text();
+    expect(html).toContain('Gamma');
+    expect(html).not.toContain('>Alpha<');
+  });
 });

@@ -118,3 +118,20 @@
   border: 0;
   aspect-ratio: 16 / 9;
 }
+
+/*
+ * Listing block. Its pages, under the items: the previous and next pages,
+ * and the page numbers, with the current one marked by `aria-current`.
+ */
+
+:where(.block-listing__pagination) {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5em 1em;
+  margin-block-start: 1.5em;
+}
+
+:where(.block-listing__page[aria-current='page']) {
+  font-weight: bold;
+}
