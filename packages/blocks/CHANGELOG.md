@@ -8,6 +8,16 @@
 
 <!-- towncrier release notes start -->
 
+## 1.0.0-alpha.22 (2026-12-03)
+
+### Breaking
+
+- A floated image sets `--block-spacing-after` instead of `--block-bottom-spacing`. @danalvrz 
+
+### Bugfix
+
+- Fixed the summary variation of the listing block failing on items without an image. @sneridagh 
+
 ## 1.0.0-alpha.21 (2026-12-01)
 
 ### Bugfix
