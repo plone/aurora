@@ -8,6 +8,32 @@
 
 <!-- towncrier release notes start -->
 
+## 1.0.0-alpha.12 (2026-12-03)
+
+### Breaking
+
+- The generic tokens are in the `theme` cascade layer, so a theme overrides them from any layer. Removed the `h2` and `.documentFirstHeading` typography and the unused chart colors. Added the `--brand` token, the site's brand color, which `--color-brand` now follows; `--accent` stays a subtle hover fill. @danalvrz 
+
+### Feature
+
+- Added `styles/publicui.css`, which the styles loader picks up in the Public UI. With the token contract, which the loader picks up from `styles/tokens.css` in both user interfaces, Aurora renders without a theme too. The entry adds a minimal base (the contract's page colours on `body` and `.app-slot`, where themes set them, and a system font) that Tailwind's preflight overrides when present. Added `styles/reset.css`, an opt-in reset in the `base` layer for themes without Tailwind. @deodorhunter 
+- Added `styles/tokens.css`, the token contract: the tokens the framework packages read, with neutral defaults, in plain CSS with no Tailwind, so any theme can set them. The styles loader loads it first among the add-ons' `styles/tokens.css`, in the `theme` layer, so it declares no `@layer` of its own. @deodorhunter 
+- Added the `plone-layout` cascade layer to `config.settings.cssLayers`, between `plone-content` and `utilities`. It holds the framework's own page frame, so a theme's rules in `custom` win over it by layer, whatever their specificity or load order. @deodorhunter 
+- The token contract has new tokens, `--radius`, `--ring-width`, `--ring-offset`, `--font-body` and `--font-heading`: the Tailwind entry derives `rounded-sm` to `rounded-xl` from `--radius` and `font-sans` from `--font-body`, the Public UI base sets the headings' font from `--font-heading`, and `@plone/layout`'s focus ring reads `--ring-width` and `--ring-offset`. @deodorhunter 
+- `--border`, `--input`, `--muted` and `--muted-foreground` are now derived in `tokens.css`, recomputed from each surface's own `--background` and `--foreground` by the new `--border-mix`, `--muted-mix` and `--muted-foreground-mix` knobs on `:root`, `.app-slot`, `.content-area` and every `[data-surface]` element (the header, the footer and block themes). Role tokens such as `--primary` are set once by the theme. @deodorhunter 
+- `styles/tailwind.css` now only maps the token contract to Tailwind: it imports `tokens.css` and no longer declares its own token values on `:root`, nor the container and toolbar widths in `@theme`, which beat the contract's defaults in the same layer. The unused `--muted-background` token and its `muted-background` colour are removed, and the dark values have zero specificity. @Humanaice 
+
+### Internal
+
+- Added a test that the plain contract files (`tokens.css`, `publicui.css`, `reset.css`, `simple/reset.css`) contain no Tailwind syntax. @deodorhunter 
+- Set `--quanta-icon-size` as a runtime CSS custom property, so that the sizes of `Icon` from `@plone/icons` scale with `--spacing`. @sneridagh 
+
+### Documentation
+
+- Add the "Theme tokens in Tailwind" reference: the utilities that read the token contract, where they read their value, the names Tailwind owns, and a table for themes coming from Volto Light Theme. @Humanaice 
+- Add the "Theming in Plone Aurora" conceptual guide, the "Theme tokens" reference, and the "Create a theme that replaces Agave" how-to guide. @deodorhunter 
+- Update the "Add Tailwind CSS to your add-on" guide: when to import the Tailwind entry of `@plone/theming`, the role utilities that follow the theme, `@theme inline` for an add-on's own colors, and adding shadcn components. @Humanaice 
+
 ## 1.0.0-alpha.11 (2026-12-01)
 
 ### Internal

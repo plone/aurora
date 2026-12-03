@@ -1,1 +1,0 @@
-Update the "Add Tailwind CSS to your add-on" guide: when to import the Tailwind entry of `@plone/theming`, the role utilities that follow the theme, `@theme inline` for an add-on's own colors, and adding shadcn components. @Humanaice

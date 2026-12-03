@@ -1,1 +1,0 @@
-Added a test that the plain contract files (`tokens.css`, `publicui.css`, `reset.css`, `simple/reset.css`) contain no Tailwind syntax. @deodorhunter
