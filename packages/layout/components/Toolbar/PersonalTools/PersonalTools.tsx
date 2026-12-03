@@ -72,6 +72,11 @@ export function PersonalTools({ user, actions }: PersonalToolsProps) {
         </MenuSection>
         <MenuSection className="personal-tools-avatar-section">
           <Header>
+            <VisuallyHidden>
+              {t('layout.personalTools.profile', {
+                defaultValue: 'Profile',
+              })}
+            </VisuallyHidden>
             <div className="personal-tools-avatar personal-tools-profile">
               {user?.portrait ? (
                 <img
@@ -84,6 +89,7 @@ export function PersonalTools({ user, actions }: PersonalToolsProps) {
               )}
             </div>
           </Header>
+
           {personalActions?.length ? (
             personalActions.map((action) => (
               <MenuItem
