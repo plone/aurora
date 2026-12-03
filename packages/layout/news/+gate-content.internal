@@ -1,1 +1,0 @@
-The `selector-max-specificity` gate now covers `styles/content.css`, so the content styles stay at zero specificity. @deodorhunter

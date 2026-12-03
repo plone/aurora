@@ -1,1 +1,0 @@
-Added acceptance tests for the Public UI without Agave built with `PLONE_NO_AGAVE=1`, in their own CI job. The tests also inject the CSS of a plain theme. @deodorhunter

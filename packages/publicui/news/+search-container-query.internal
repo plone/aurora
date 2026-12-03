@@ -1,1 +1,0 @@
-The search page's narrow layout (stacked form and results bar) is now a container query on the `content` container instead of a viewport media query, so it follows the room the content area really has. @deodorhunter

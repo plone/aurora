@@ -1,1 +1,0 @@
-Fix `components.json`, so the shadcn CLI runs in the package again: it points at `@plone/theming/styles/tailwind.css` and uses the CLI 4 registry format. @Humanaice

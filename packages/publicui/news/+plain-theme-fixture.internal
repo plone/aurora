@@ -1,1 +1,0 @@
-Replaced the private `@plone/test-theme` package and the `plain-theme` acceptance project with CSS fixtures that the `no-agave` tests inject. @deodorhunter

@@ -8,6 +8,12 @@
 
 <!-- towncrier release notes start -->
 
+## 3.0.0-alpha.13 (2026-12-03)
+
+### Bugfix
+
+- Typed the `depth` and `metadata_fields` of `QuerystringParameter`, numbers for its batch and limit fields, and a boolean `sort_order`, as Volto stores them. @sneridagh 
+
 ## 3.0.0-alpha.12 (2026-12-01)
 
 ### Feature

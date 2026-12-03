@@ -1,1 +1,0 @@
-The phone menu toggle and the language switcher no longer read the undefined `--accent-color`: the trigger and toggle take `--brand` when hovered or expanded, and a hovered or focused menu item takes the `--accent` fill with `--accent-foreground` text. @deodorhunter

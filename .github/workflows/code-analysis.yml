@@ -41,6 +41,21 @@ jobs:
           pnpm --filter @plone/publicui run check:ts
           pnpm --filter @plone/contents run check:ts
 
+  # Published packages declare their workspace dependencies with
+  # `workspace:^`, so a package that isn't released again still accepts the
+  # later versions of its dependencies (see check-workspace-ranges.js).
+  workspace-ranges:
+    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name != github.event.pull_request.base.repo.full_name
+    name: Workspace dependency ranges
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: ${{ env.node-version }}
+      - name: Check the workspace dependency ranges
+        run: node packages/scripts/check-workspace-ranges.js
+
   prettier:
     if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name != github.event.pull_request.base.repo.full_name
     name: Prettier

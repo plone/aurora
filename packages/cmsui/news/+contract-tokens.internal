@@ -1,1 +1,0 @@
-The CMSUI's `cmsui.css` no longer re-declares the token contract's colour roles and container widths on `:root`, so the contract's defaults apply. Its own slate lines, fills and muted text, the chart colours and the dark values stay, with zero specificity. @Humanaice

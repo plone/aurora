@@ -1,1 +1,0 @@
-Every selector in Agave's styles is wrapped in `:where()`, so it has zero specificity: a theme or add-on rule later in the same cascade layer now wins over Agave's, whatever its own specificity. @deodorhunter

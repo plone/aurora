@@ -1,1 +1,0 @@
-`Icon` no longer needs Tailwind or a stylesheet: it sets its size, its default fill and `pointer-events` as SVG attributes, which any CSS overrides. Sizes scale with `--quanta-icon-size`, and `--quanta-icon-size-<size>` overrides one size. `@plone/icons/icons.css` is deprecated and empty. Removed the `tailwind-variants` dependency and the `tailwindcss` peer dependency. @sneridagh

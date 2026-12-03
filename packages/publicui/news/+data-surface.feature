@@ -1,1 +1,0 @@
-The header and footer of the Public UI carry `data-surface="header"` and `data-surface="footer"`, so the theme's derived tokens follow their own colours, with acceptance tests that a theme's `--border-mix` and `--primary` reach every surface. @deodorhunter

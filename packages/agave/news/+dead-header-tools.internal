@@ -1,1 +1,0 @@
-The Agave header no longer styles a link that is a direct child of `.header-tools`: the header tools render no such link (the tools sit in `.header-tools-collapsible`, next to the search form), so the rule matched nothing. @deodorhunter

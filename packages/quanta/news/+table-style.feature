@@ -1,1 +1,0 @@
-Gave the Quanta `Table` the look of the contents table: no border and no rounded corners, white header with the column labels in sapphire, 60 px rows with `px-3` cells, light blue selected rows, and a dimmed row while dragging. It no longer has a maximum height: add one with `className`, such as `max-h-80`, to scroll the rows under the sticky header. @giuliaghisini

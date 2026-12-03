@@ -8,6 +8,12 @@
 
 <!-- towncrier release notes start -->
 
+## 2.0.0-alpha.14 (2026-12-03)
+
+### Bugfix
+
+- `querystringSearch` now takes a `path`, the context of the search, and sends `b_start`, `b_size`, `limit`, `sort_on`, `sort_order`, `fullobjects` and `metadata_fields` along with the query, instead of only the query. @sneridagh 
+
 ## 2.0.0-alpha.13 (2026-12-01)
 
 ### Feature

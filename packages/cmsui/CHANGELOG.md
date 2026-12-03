@@ -8,6 +8,28 @@
 
 <!-- towncrier release notes start -->
 
+## 1.0.0-alpha.23 (2026-12-03)
+
+### Bugfix
+
+- Declare the dependencies on the other `@plone/*` packages as caret ranges (`workspace:^`), not exact versions: a project that installs a newer release of one of them no longer gets two copies of it, such as two configuration registries of `@plone/registry`. @sneridagh 
+
+## 1.0.0-alpha.22 (2026-12-03)
+
+### Feature
+
+- Linked the site icons, the `apple-touch-icon` and the web app manifest with `iconLinks` from `@plone/layout`, so that add-ons can override the icons with their `public` folder. @sneridagh 
+
+### Bugfix
+
+- Used `ToolbarBackButton` from `@plone/layout` for the back button in the toolbar of the control panel and content type routes. @giuliaghisini [#533](https://github.com/plone/aurora/issues/533)
+
+### Internal
+
+- Set `--quanta-icon-size` as a runtime CSS custom property, and stopped importing `@plone/icons/icons.css`: `Icon` needs no stylesheet anymore. @sneridagh 
+- The CMSUI's `cmsui.css` no longer re-declares the token contract's colour roles and container widths on `:root`, so the contract's defaults apply. Its own slate lines, fills and muted text, the chart colours and the dark values stay, with zero specificity. @Humanaice 
+- The block width acceptance test reads the container widths from `.content-area`, where a theme can set them, instead of `:root`. @sneridagh 
+
 ## 1.0.0-alpha.21 (2026-12-01)
 
 ### Feature
