@@ -8,6 +8,20 @@
 
 <!-- towncrier release notes start -->
 
+## 1.0.0-alpha.9 (2026-12-03)
+
+### Feature
+
+- Linked the site icons, the `apple-touch-icon` and the web app manifest with `iconLinks` from `@plone/layout`, so that add-ons can override the icons with their `public` folder. @sneridagh 
+
+### Bugfix
+
+- Used `ToolbarBackButton` from `@plone/layout` for the back button in the toolbar of the contents route. @giuliaghisini [#533](https://github.com/plone/aurora/issues/533)
+
+### Internal
+
+- Removed the styles and attributes of the contents table that the Quanta `Table` now applies by default. @giuliaghisini 
+
 ## 1.0.0-alpha.8 (2026-12-01)
 
 ### Breaking
