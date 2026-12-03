@@ -8,6 +8,22 @@
 
 <!-- towncrier release notes start -->
 
+## 1.0.0-alpha.31 (2026-12-03)
+
+### Feature
+
+- Added the `/site.webmanifest` route, the web app manifest, with the site title as its name and the site's default language. A `site.webmanifest` file in the `public` folder of an add-on or of the app replaces it. @sneridagh 
+
+### Bugfix
+
+- Fixed listing blocks saved by Volto: the root loader now fills the listings that the page renders, in the Plate `main` region, searches in the context of the page with the sort order, batch size, limit and depth of the block, and a failed search no longer breaks the page. @sneridagh 
+
+### Internal
+
+- Removed `tailwind-variants` of `@plone/icons` from the pre-bundled dependencies, and documented that `@plone/icons` needs no Tailwind and no stylesheet. @sneridagh 
+- Renamed `@plone/theming-demo` to `@plone/skin-tuner`, and its build variable `PLONE_THEMING_DEMO` to `PLONE_SKIN_TUNER`. The how-to is now "Add the skin tuner to a demo site". @sneridagh 
+- The acceptance workflow tests `@plone/xmas-theme`, a theme with three skins on top of Agave, from its own repository, plone/xmas-theme: it builds the theme with the packages of the Aurora checkout, and runs the theme's acceptance tests. The app no longer depends on the theme, and `PLONE_XMAS_THEME` is gone. @Humanaice @sneridagh 
+
 ## 1.0.0-alpha.30 (2026-12-01)
 
 ### Feature

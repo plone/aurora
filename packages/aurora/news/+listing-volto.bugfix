@@ -1,1 +1,0 @@
-Fixed listing blocks saved by Volto: the root loader now fills the listings that the page renders, in the Plate `main` region, searches in the context of the page with the sort order, batch size, limit and depth of the block, and a failed search no longer breaks the page. @sneridagh
