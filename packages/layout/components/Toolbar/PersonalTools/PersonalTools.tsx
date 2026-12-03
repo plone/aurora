@@ -31,7 +31,10 @@ export function PersonalTools({ user, actions }: PersonalToolsProps) {
   const canManageSite = actions?.user?.some(
     (action) => action.id === 'plone_setup',
   );
-  const personalActions = actions?.personal_tools;
+  // Log out is always shown next to the user name, so skip the backend action.
+  const personalActions = actions?.personal_tools?.filter(
+    (action) => action.id !== 'logout',
+  );
 
   return (
     <ToolbarMenu

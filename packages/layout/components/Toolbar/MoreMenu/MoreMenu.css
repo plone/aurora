@@ -1,7 +1,7 @@
 /* #toolbar-portals .react-aria-Popover:has(.more-menu) {
   width: 360px;
   max-width: min(360px, calc(100vw - 80px));
-}
+} */
 
 #toolbar-portals .react-aria-Popover.more-menu-dropdown,
 .react-aria-Popover.more-menu-dropdown {
@@ -29,7 +29,7 @@
   .react-aria-MenuItem[data-focused] {
     background: var(--quanta-snow);
   }
-} */
+}
 
 .more-menu {
   .more-menu-label {
