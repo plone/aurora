@@ -1,0 +1,1 @@
+The frame draws the focus ring of the header, the footer and the content area with the contract's `--ring`, `--ring-width` and `--ring-offset`, in the `plone-layout` layer: above the basic link styles of `@plone/components`, which remove the outline, and below `utilities`, so Tailwind and shadcn components keep a single focus indicator. @deodorhunter

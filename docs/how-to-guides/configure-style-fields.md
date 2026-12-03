@@ -110,15 +110,14 @@ config.blocks.themes = [
   {
     name: 'default',
     label: 'Default',
-    style: {
-      '--theme-color': 'white',
-    },
+    style: {},
   },
   {
     name: 'sand',
     label: 'Sand',
     style: {
       '--theme-color': 'wheat',
+      '--theme-foreground-color': '#2b2111',
     },
   },
   {
@@ -126,6 +125,7 @@ config.blocks.themes = [
     label: 'Night',
     style: {
       '--theme-color': '#111',
+      '--theme-foreground-color': '#fff',
     },
   },
 ];
@@ -231,15 +231,14 @@ config.blocks.themes = [
   {
     name: 'default',
     label: 'Default',
-    style: {
-      '--theme-color': 'white',
-    },
+    style: {},
   },
   {
     name: 'sand',
     label: 'Sand',
     style: {
       '--theme-color': 'wheat',
+      '--theme-foreground-color': '#2b2111',
     },
   },
 ];
@@ -315,8 +314,49 @@ That `sand` value is resolved at runtime to:
 ```ts
 {
   '--theme-color': 'wheat',
+  '--theme-foreground-color': '#2b2111',
 }
 ```
+
+(configure-style-fields-block-themes-label)=
+
+## Block themes color the whole block
+
+A `theme` style field follows the block themes of volto-light-theme: the same property names work in Volto.
+In Aurora, a theme that sets both `--theme-color` and `--theme-foreground-color` colors the whole block:
+
+- The block gets `data-surface="block"`, and is painted with the theme.
+- The blocks and components inside it follow the theme: lines, muted text, cards, links, buttons, and the focus ring.
+
+| Property | Required | For |
+| --- | --- | --- |
+| `--theme-color` | Yes | The background. |
+| `--theme-foreground-color` | Yes | The text. |
+| `--theme-low-contrast-foreground-color` | No | The muted text. |
+| `--theme-high-contrast-color` | No | What sits on the theme, such as a teaser's card. |
+| `--theme-accent-color`, `--theme-accent-foreground-color` | No, Aurora only | Links, buttons, and the focus ring. Without them, they use the text color. |
+
+A theme without both required properties, such as a `default` with an empty `style` or a preset that only sets colors, does nothing in Aurora.
+The style fields set the optional properties that a preset leaves out to `initial`, so a nested block theme doesn't inherit the outer theme's.
+
+The values may point at the page's roles and brand, and at any other token.
+Point them at the roles, and a skin or a color mode recolors the blocks that use the theme:
+
+```ts
+{
+  name: 'primary',
+  label: 'Primary',
+  style: {
+    '--theme-color': 'var(--primary)',
+    '--theme-foreground-color': 'var(--primary-foreground)',
+  },
+},
+```
+
+The values must never point at `--background`, `--foreground`, `--card`, `--card-foreground`, `--border`, `--input`, `--muted`, or `--muted-foreground`.
+On the block they are the theme's own values, and the reference would be a cycle.
+The style fields warn in the browser console about such a theme.
+{ref}`theming-block-themes-label` explains how block themes work.
 
 ## Summary
 

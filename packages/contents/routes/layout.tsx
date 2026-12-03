@@ -35,7 +35,7 @@ import { PersonalTools } from '@plone/layout/components/Toolbar/PersonalTools/Pe
 import { canViewContents, shouldShowToolbar } from '@plone/layout/helpers';
 import { getMoreMenuData } from '@plone/layout/helpers/moreMenu';
 import config from '@plone/registry';
-import Back from '@plone/icons/svg/arrow-left.svg?react';
+import ToolbarBackButton from '@plone/layout/components/Toolbar/ToolbarBackButton/ToolbarBackButton';
 import Pencil from '@plone/icons/svg/pencil.svg?react';
 
 // eslint-disable-next-line import/no-unresolved
@@ -184,13 +184,10 @@ export default function Index() {
               // @ts-expect-error this is currently typed as never[]
               dependencies={[path]}
             >
-              <Link
-                className="secondary"
-                aria-label={t('layout.toolbar.back')}
+              <ToolbarBackButton
                 href={path}
-              >
-                <Back />
-              </Link>
+                aria-label={t('layout.toolbar.back')}
+              />
             </Plug>
             <Plug
               pluggable="toolbar-top"

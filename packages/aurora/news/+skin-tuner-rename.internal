@@ -1,0 +1,1 @@
+Renamed `@plone/theming-demo` to `@plone/skin-tuner`, and its build variable `PLONE_THEMING_DEMO` to `PLONE_SKIN_TUNER`. The how-to is now "Add the skin tuner to a demo site". @sneridagh

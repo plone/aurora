@@ -19,6 +19,7 @@ modular-arch-packages
 add-on-registry
 add-on-loader
 add-on-styles-loader
+theming
 configuration-registry
 form-fields-controls-and-widgets
 add-on-driven-configuration

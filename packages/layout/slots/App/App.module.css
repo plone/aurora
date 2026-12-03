@@ -1,5 +1,5 @@
-@layer custom {
-  .app {
+@layer plone-layout.modules {
+  :where(.app) {
     display: grid;
     height: 100dvh;
     margin: 0;

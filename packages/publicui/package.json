@@ -85,6 +85,7 @@
     "eslint-plugin-storybook": "^0.11.2",
     "jest-axe": "^8.0.0",
     "release-it": "catalog:",
+    "stylelint": "catalog:",
     "tsconfig": "workspace:*",
     "typescript": "catalog:",
     "vite": "catalog:",

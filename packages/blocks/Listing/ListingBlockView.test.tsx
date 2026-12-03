@@ -384,3 +384,27 @@ describe('ListingBlockView pagination', () => {
     expect(screen.queryByRole('link')).toBeNull();
   });
 });
+
+it('ListingBlockView summary without an image', () => {
+  const props = {
+    data: {
+      '@type': 'listing',
+      variation: 'summary',
+      items: [
+        {
+          '@id': '/test-page/no-image',
+          '@type': 'Document',
+          title: 'No image',
+          description: '',
+          image_field: '',
+          image_scales: {},
+        },
+      ],
+    } as BlocksFormData,
+  } as BlockViewProps;
+
+  const { container } = render(<ListingBlockView {...props} />);
+
+  expect(screen.getByRole('link', { name: 'No image' })).toBeTruthy();
+  expect(container.querySelector('img')).toBeNull();
+});

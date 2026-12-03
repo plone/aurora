@@ -89,6 +89,7 @@
     "jest-axe": "^8.0.0",
     "release-it": "catalog:",
     "storybook": "^10.4.0",
+    "stylelint": "catalog:",
     "tsconfig": "workspace:*",
     "typescript": "catalog:",
     "vite": "catalog:",

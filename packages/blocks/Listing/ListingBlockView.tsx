@@ -67,11 +67,16 @@ const ListingBlockView = (props: BlockViewProps) => {
 
   const getPreviewImageUrl = (item: Brain) => {
     const imageField = item.image_field;
-    const imageScales = item.image_scales?.[imageField][0];
-    if (!imageField || !imageScales) {
+    // Items without an image have an empty `image_field`, and may have
+    // `image_scales` all the same.
+    const imageScales = imageField
+      ? item.image_scales?.[imageField]?.[0]
+      : undefined;
+    const thumb = imageScales?.scales?.thumb?.download;
+    if (!imageScales || !thumb) {
       return;
     }
-    return `${imageScales.base_path || item['@id'] || ''}/${imageScales.scales.thumb?.download}`;
+    return `${imageScales.base_path || item['@id'] || ''}/${thumb}`;
   };
 
   // Without a headline, the first item is the top of the listing.

@@ -1,0 +1,1 @@
+Removed frame rules that matched nothing: the `.header-logo-nav-tools-wrapper` and `.breadcrumbs` rules nested in the header's own wrapper, the main footer's `.block-inner-container` rules, and a navigation panel rule written to outrank an Agave selector that no longer exists. @deodorhunter

@@ -1,0 +1,1 @@
+Production builds lowered `light-dark()` into variables defined only where `color-scheme` is declared, on `.app-slot`, so every colour token was invalid in the editor. `.content-area` now declares `color-scheme` too. @deodorhunter

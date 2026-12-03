@@ -41,6 +41,7 @@ export const querystringSearchDataSchema = z
       )
       .optional(),
     fullobjects: z.boolean().optional(),
+    metadata_fields: z.union([z.string(), z.array(z.string())]).optional(),
     query: z.array(query),
     post: z.boolean().optional(),
     // Search in this content object, which leaves it out of the results.

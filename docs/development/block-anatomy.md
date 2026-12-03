@@ -21,8 +21,8 @@ Instead of letting each block invent its own wrapper layout, the framework provi
 
 The important ideas are:
 
-- The outer container is responsible for full-width page placement, theme styling, and vertical spacing.
-- The inner container controls content width, centering, and block-to-block spacing.
+- The outer container is responsible for full-width page placement, theme styling, and the gap after the block.
+- The inner container controls content width and centering.
 - Block categories drive spacing behavior between adjacent blocks, so spacing decisions stay consistent across the site.
 - Blocks should stay simple and render their actual content directly, without adding extra layout wrappers unless they are genuinely needed.
 - The model is opt-in, which keeps existing blocks compatible while allowing v3-capable blocks to adopt the shared structure.
@@ -48,6 +48,31 @@ For example, a teaser block in the teaser category renders as:
   <div class="block-inner-container">...</div>
 </div>
 ```
+
+(block-anatomy-spacing-label)=
+
+## Spacing around blocks
+
+A block sets no outer margins or padding of its own.
+The content is a stack of blocks, each full width and flush at the top.
+The gap after a block is the block's own bottom padding, which `@plone/layout`'s {file}`styles/content.css` reads from the `--block-spacing-after` token.
+It falls back to `--block-spacing`, the default gap that a theme sets.
+Because the gap is part of the block, the block's background, `--block-background`, includes it.
+A block with a block theme is painted the same way, as a band, with the same room at the top as its gap, and the next block gets room at its top: see {ref}`theming-block-themes-label`.
+
+Block packages and themes set the values of these tokens, never margins or padding.
+A block sets its own gap with `--block-spacing-after`.
+To give a block more room before it, set `--block-spacing-after` on the block that precedes it.
+
+`@plone/plate` does this for headings and the title:
+
+- `--block-h1-spacing-before` to `--block-h6-spacing-before` set the room before a heading.
+  `h5` and `h6` follow `h4`.
+  The room is the gap after the block that precedes the heading.
+- `--block-title-spacing-after` sets the room after the title.
+
+{doc}`../reference/theme-tokens` lists the names of these tokens.
+{doc}`../how-to-guides/style-blocks-in-a-theme` shows their defaults.
 
 ## Where the contract is applied
 

@@ -1,0 +1,1 @@
+The acceptance workflow tests `@plone/xmas-theme`, a theme with three skins on top of Agave, from its own repository, plone/xmas-theme: it builds the theme with the packages of the Aurora checkout, and runs the theme's acceptance tests. The app no longer depends on the theme, and `PLONE_XMAS_THEME` is gone. @Humanaice @sneridagh

@@ -47,6 +47,19 @@ function findListingBlocks(
 }
 
 /**
+ * The query of a listing block. Listing blocks saved before Volto had block
+ * schemas keep it in the block itself instead of in `querystring`.
+ */
+function getQuerystring(
+  block: ListingBlockFormData,
+): QuerystringParameter | undefined {
+  if (block.querystring) return block.querystring;
+  if (!Array.isArray(block.query)) return undefined;
+  const { query, sort_on, sort_order, b_size, limit, depth } = block;
+  return { query, sort_on, sort_order, b_size, limit, depth };
+}
+
+/**
  * Fills in the results of the listing blocks of the content, for the page
  * in the URL, so the server renders them. Registered as a
  * `rootContentSubRequest` utility.
@@ -65,14 +78,19 @@ export async function loadListings(args: LoadListingsArgs) {
   search.delete('_routes');
   await Promise.all(
     listings
-      .filter(({ block }) => block.querystring?.query?.length)
-      .map(async ({ id, block }) => {
+      .map(({ id, block }) => ({
+        id,
+        block,
+        querystring: getQuerystring(block),
+      }))
+      .filter(({ querystring }) => querystring?.query?.length)
+      .map(async ({ id, block, querystring }) => {
         const pageKey = getPageKey(id, listings.length > 1);
-        const pageSize = getPageSize(block.querystring);
+        const pageSize = getPageSize(querystring);
         const page = getCurrentPage(search, pageKey);
         try {
           const results = await args.cli.querystringSearch({
-            ...block.querystring!,
+            ...querystring!,
             b_size: pageSize,
             b_start: (page - 1) * pageSize,
             // Searching in the page leaves the page out of its own listing.

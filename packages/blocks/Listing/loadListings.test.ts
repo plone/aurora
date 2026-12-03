@@ -67,6 +67,42 @@ describe('loadListings', () => {
     });
   });
 
+  it('reads the query of blocks saved before Volto had block schemas', async () => {
+    const listing = {
+      type: 'ploneBlock',
+      '@type': 'listing',
+      id: 'legacy',
+      headline: 'Legacy',
+      query,
+      sort_on: 'effective',
+      sort_order: true,
+    };
+    const content = {
+      '@id': 'http://localhost:8080/Plone/my-page',
+      blocks: { main: { '@type': 'plate', value: [listing] } },
+    };
+    const querystringSearch = vi.fn().mockResolvedValue({
+      data: {
+        items: [{ '@id': 'http://localhost:8080/Plone/news', title: 'News' }],
+        items_total: 1,
+      },
+    });
+
+    await load(content, querystringSearch);
+
+    expect(querystringSearch).toHaveBeenCalledWith(
+      expect.objectContaining({
+        query,
+        sort_on: 'effective',
+        sort_order: true,
+        b_size: 25,
+        b_start: 0,
+      }),
+    );
+    expect(querystringSearch.mock.calls[0][0]).not.toHaveProperty('headline');
+    expect((listing as any).items).toEqual([{ '@id': '/news', title: 'News' }]);
+  });
+
   it('fills in top-level listing blocks', async () => {
     const content = {
       '@id': 'http://localhost:8080/Plone/my-page',

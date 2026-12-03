@@ -1,0 +1,1 @@
+Added the `plone-layout` cascade layer to `config.settings.cssLayers`, between `plone-content` and `utilities`. It holds the framework's own page frame, so a theme's rules in `custom` win over it by layer, whatever their specificity or load order. @deodorhunter

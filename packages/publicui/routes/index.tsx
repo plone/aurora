@@ -17,6 +17,7 @@ import {
   type LoaderFunctionArgs,
   RouterContextProvider,
 } from 'react-router';
+import { useRef } from 'react';
 import { ScrollRestoration } from '@plone/layout/components/ScrollRestoration/ScrollRestoration';
 import { useTranslation } from 'react-i18next';
 import {
@@ -41,6 +42,7 @@ import Toolbar from '@plone/layout/components/Toolbar/Toolbar';
 import SkipLinks from '@plone/layout/slots/SkipLinks/SkipLinks';
 import { canViewContents, shouldShowToolbar } from '@plone/layout/helpers';
 import { Plug, PluggablesProvider } from '@plone/layout/components/Pluggable';
+import PortalScope from '@plone/layout/components/PortalScope/PortalScope';
 import clsx from 'clsx';
 import { getContentMetaTags } from '../helpers/contentMetaTags';
 import config from '@plone/registry';
@@ -121,6 +123,7 @@ export default function Index() {
     useLoaderData<typeof loader>();
   const moreFetcher = useFetcher();
   const { i18n } = useTranslation();
+  const appSlotRef = useRef<HTMLDivElement>(null);
   const navigate = useNavigate();
   const matches = useMatches() as UIMatch<unknown, { bodyClass: string }>[];
   const routesBodyClasses = matches
@@ -141,6 +144,7 @@ export default function Index() {
       lang={contentLanguage || locale || 'en'}
       data-locale={locale}
       dir={i18n.dir()}
+      data-mode
     >
       <head>
         <meta charSet="utf-8" />
@@ -196,7 +200,6 @@ export default function Index() {
                     dependencies={[location.pathname]}
                   >
                     <Link
-                      className="secondary"
                       aria-label="Contents"
                       href={`/@@contents${location.pathname.replace(/^\/$/, '')}`}
                     >
@@ -246,25 +249,31 @@ export default function Index() {
             )}
             {showToolbar && <Toolbar />}
             <div id="app-shell">
-              <div className={clsx(styles.app, 'app-slot')}>
-                <header id="header" className="header-slot">
-                  <SlotRenderer
-                    name="header"
-                    content={content}
-                    location={location}
-                  />
-                </header>
-                <main id="main" tabIndex={-1} className="main-slot">
-                  <Outlet />
-                </main>
-                <footer id="footer" tabIndex={-1}>
-                  <SlotRenderer
-                    name="footer"
-                    content={content}
-                    location={location}
-                  />
-                </footer>
-              </div>
+              <PortalScope containerRef={appSlotRef}>
+                <div ref={appSlotRef} className={clsx(styles.app, 'app-slot')}>
+                  <header
+                    id="header"
+                    className="header-slot"
+                    data-surface="header"
+                  >
+                    <SlotRenderer
+                      name="header"
+                      content={content}
+                      location={location}
+                    />
+                  </header>
+                  <main id="main" tabIndex={-1} className="main-slot">
+                    <Outlet />
+                  </main>
+                  <footer id="footer" data-surface="footer" tabIndex={-1}>
+                    <SlotRenderer
+                      name="footer"
+                      content={content}
+                      location={location}
+                    />
+                  </footer>
+                </div>
+              </PortalScope>
             </div>
           </PluggablesProvider>
         </RACRouterProvider>

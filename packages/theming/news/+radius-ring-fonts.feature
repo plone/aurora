@@ -1,0 +1,1 @@
+The token contract has new tokens, `--radius`, `--ring-width`, `--ring-offset`, `--font-body` and `--font-heading`: the Tailwind entry derives `rounded-sm` to `rounded-xl` from `--radius` and `font-sans` from `--font-body`, the Public UI base sets the headings' font from `--font-heading`, and `@plone/layout`'s focus ring reads `--ring-width` and `--ring-offset`. @deodorhunter

@@ -7,6 +7,10 @@ import type { RequestResponse } from '../types';
 
 export type QuerystringSearchArgs = z.input<typeof querystringSearchDataSchema>;
 
+/**
+ * Searches with a querystring query. `path` is the context of the search,
+ * the site root by default: relative path criteria resolve against it.
+ */
 export async function querystringSearch(
   this: PloneClient,
   args: QuerystringSearchArgs,
@@ -20,6 +24,7 @@ export async function querystringSearch(
     limit,
     b_start,
     fullobjects,
+    metadata_fields,
     path,
   } = querystringSearchDataSchema.parse(args);
   const querystringSearchPath = `${path === '/' ? '' : (path ?? '')}/@querystring-search`;
@@ -33,6 +38,7 @@ export async function querystringSearch(
     ...(limit && { limit }),
     ...(b_start && { b_start }),
     ...(fullobjects !== undefined && { fullobjects }),
+    ...(metadata_fields && { metadata_fields }),
   };
 
   if (post) {

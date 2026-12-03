@@ -76,3 +76,6 @@ docs/news
 
 tsconfig.tsbuildinfo
 /blob-report
+
+# Local Claude Code files (settings, previews, worktrees)
+.claude/

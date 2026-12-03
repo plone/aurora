@@ -22,6 +22,7 @@ export interface QuerystringParameter {
   fullobjects?: boolean;
   // How many levels below the path criteria to search, as Volto stores it.
   depth?: string | number;
+  metadata_fields?: string | string[];
   query: Query[];
   post?: boolean;
 }

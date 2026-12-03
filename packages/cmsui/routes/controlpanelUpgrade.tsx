@@ -12,7 +12,7 @@ import { requireAuthCookie } from '@plone/react-router';
 import { Button, Checkbox, Container, Link } from '@plone/quanta';
 import { Plug } from '@plone/layout/components/Pluggable';
 import type { RunUpgradeResponse } from '@plone/types';
-import Back from '@plone/icons/svg/arrow-left.svg?react';
+import ToolbarBackButton from '@plone/layout/components/Toolbar/ToolbarBackButton/ToolbarBackButton';
 
 export async function loader({
   request,
@@ -76,9 +76,7 @@ export default function UpgradeControlPanel() {
   return (
     <main className="route-upgrade">
       <Plug pluggable="toolbar-top" id="button-back">
-        <Link aria-label="back" href="/@@controlpanel">
-          <Back />
-        </Link>
+        <ToolbarBackButton href="/@@controlpanel" />
       </Plug>
       <Container
         width="default"
