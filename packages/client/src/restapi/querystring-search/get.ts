@@ -7,24 +7,26 @@ import type { RequestResponse } from '../types';
 
 export type QuerystringSearchArgs = z.infer<typeof querystringSearchDataSchema>;
 
+/**
+ * Searches with a querystring query. `path` is the context of the search,
+ * the site root by default: relative path criteria resolve against it.
+ */
 export async function querystringSearch(
   this: PloneClient,
-  { query, post }: QuerystringSearchArgs,
+  args: QuerystringSearchArgs,
 ): Promise<RequestResponse<QuerystringSearchResponse>> {
-  const validatedArgs = querystringSearchDataSchema.parse({
-    query,
-  });
+  const { path, post, ...data } = querystringSearchDataSchema.parse(args);
+  const endpoint = `${path && path !== '/' ? path : ''}/@querystring-search`;
+
   if (post) {
     const options: ApiRequestParams = {
-      data: { query: validatedArgs.query },
+      data,
       config: this.config,
     };
 
-    return apiRequest('post', '/@querystring-search', options);
+    return apiRequest('post', endpoint, options);
   } else {
-    const queryObject = { query: validatedArgs.query };
-    const querystring = JSON.stringify(queryObject);
-    const encodedQuery = encodeURIComponent(querystring);
+    const encodedQuery = encodeURIComponent(JSON.stringify(data));
 
     const options: ApiRequestParams = {
       config: this.config,
@@ -33,6 +35,6 @@ export async function querystringSearch(
       },
     };
 
-    return apiRequest('get', '/@querystring-search', options);
+    return apiRequest('get', endpoint, options);
   }
 }
