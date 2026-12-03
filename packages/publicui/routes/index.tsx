@@ -196,7 +196,6 @@ export default function Index() {
                     dependencies={[location.pathname]}
                   >
                     <Link
-                      className="secondary"
                       aria-label="Contents"
                       href={`/@@contents${location.pathname.replace(/^\/$/, '')}`}
                     >
