@@ -5,6 +5,39 @@ import { useTranslation } from 'react-i18next';
 import { getPageHref, getPageNumbers, getPageSize } from './pagination';
 
 /**
+ * The arrow of the previous or the next page: the chevrons of
+ * `@plone/icons`, inline, because the `Icon` component adds classes outside
+ * the content's classname contract.
+ */
+const Arrow = ({
+  direction,
+  label,
+}: {
+  direction: 'previous' | 'next';
+  label: string;
+}) => (
+  <svg
+    role="img"
+    aria-label={label}
+    xmlns="http://www.w3.org/2000/svg"
+    viewBox="0 0 24 24"
+    width="1.25em"
+    height="1.25em"
+    fill="currentColor"
+  >
+    <path
+      fillRule="evenodd"
+      clipRule="evenodd"
+      d={
+        direction === 'previous'
+          ? 'M14.293 18.7072L15.7073 17.293L10.4144 12.0001L15.7073 6.70718L14.293 5.29297L7.58594 12.0001L14.293 18.7072Z'
+          : 'M9.70718 18.7072L8.29297 17.293L13.5859 12.0001L8.29297 6.70718L9.70718 5.29297L16.4143 12.0001L9.70718 18.7072Z'
+      }
+    />
+  </svg>
+);
+
+/**
  * View listing block component.
  * @class View
  * @extends Component
@@ -119,7 +152,7 @@ const ListingBlockView = (props: BlockViewProps) => {
         {current > 1 &&
           renderPage(
             current - 1,
-            t('blocks.listing.previous'),
+            <Arrow direction="previous" label={t('blocks.listing.previous')} />,
             'block-listing__page-previous',
           )}
         {getPageNumbers(current, totalPages).map((page, index) =>
@@ -151,7 +184,7 @@ const ListingBlockView = (props: BlockViewProps) => {
         {current < totalPages &&
           renderPage(
             current + 1,
-            t('blocks.listing.next'),
+            <Arrow direction="next" label={t('blocks.listing.next')} />,
             'block-listing__page-next',
           )}
       </nav>
