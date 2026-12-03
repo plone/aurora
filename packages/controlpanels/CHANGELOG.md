@@ -8,6 +8,13 @@
 
 <!-- towncrier release notes start -->
 
+## 1.0.0-alpha.5 (2026-12-03)
+
+### Internal
+
+- Moved what every control panel needs from the content types control panel to `src/shared/`: `useDriverData`, `RestApiRequest`, `errorMessage`, and `detectRestApi`, the one backend detection that all control panels share, which now answers with a `RestApiBackend`. Added `useDebouncedValue`, `settleAll` and `withQuery` for the users and groups control panel. Every existing export is kept. @sabrina-bongiovanni [#479](https://github.com/plone/aurora/issues/479)
+- Stopped importing `@plone/icons/icons.css`: `Icon` needs no stylesheet anymore. @sneridagh 
+
 ## 1.0.0-alpha.4 (2026-12-01)
 
 ### Bugfix
