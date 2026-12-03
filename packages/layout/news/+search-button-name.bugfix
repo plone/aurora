@@ -1,0 +1,1 @@
+The submit button of the header search widget has an accessible name, so axe no longer reports `button-name` on every page with the header. @sneridagh
