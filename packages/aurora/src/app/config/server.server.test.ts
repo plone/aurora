@@ -28,6 +28,7 @@ describe('config/server', () => {
               'navigation',
               'actions',
               'translations',
+              'localroles',
             ],
           },
           { match: '', expand: ['types'], authenticated: true },

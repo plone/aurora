@@ -15,6 +15,7 @@ export interface Expanders {
   aliases: GetAliasesResponse;
   breadcrumbs: BreadcrumbsResponse;
   contextnavigation: ContextNavigationResponse;
+  localroles: string[];
   navigation: NavigationResponse;
   navroot: GetNavrootResponse;
   site?: GetSiteResponse;

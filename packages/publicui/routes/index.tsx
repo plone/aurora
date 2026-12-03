@@ -129,6 +129,13 @@ export default function Index() {
   const routesBodyClasses = matches
     .filter((match) => match.handle?.bodyClass)
     .map((match) => match.handle?.bodyClass);
+  const rolesBodyClasses =
+    (content['@components'].localroles?.length &&
+      content['@components'].localroles
+        .map((role) => `userrole-${role.replaceAll(' ', '-').toLowerCase()}`)
+        .join(' ')) ||
+    'userrole-anonymous';
+
   const contentLanguage = (content.language as { token?: string } | undefined)
     ?.token;
 
@@ -154,7 +161,7 @@ export default function Index() {
         <Links />
       </head>
       <body
-        className={clsx(routesBodyClasses, {
+        className={clsx(routesBodyClasses, rolesBodyClasses, {
           'with-toolbar': showToolbar,
         })}
       >

@@ -627,6 +627,7 @@ describe('middleware', () => {
         'navigation',
         'actions',
         'translations',
+        'localroles',
       ]);
       expect(getContentExpand('/', true)).toEqual([
         'navroot',
@@ -634,6 +635,7 @@ describe('middleware', () => {
         'navigation',
         'actions',
         'translations',
+        'localroles',
         'types',
       ]);
     });
@@ -651,6 +653,7 @@ describe('middleware', () => {
         'navigation',
         'actions',
         'translations',
+        'localroles',
         'workflow',
       ]);
     });
@@ -782,6 +785,7 @@ describe('middleware', () => {
           'navigation',
           'actions',
           'translations',
+          'localroles',
         ],
       });
       expect(getSiteMock).toHaveBeenCalled();
@@ -826,6 +830,7 @@ describe('middleware', () => {
           'navigation',
           'actions',
           'translations',
+          'localroles',
         ],
       });
     });
@@ -969,6 +974,7 @@ describe('middleware', () => {
           'navigation',
           'actions',
           'translations',
+          'localroles',
           'types',
         ],
       });
@@ -1015,6 +1021,7 @@ describe('middleware', () => {
           'navigation',
           'actions',
           'translations',
+          'localroles',
           'types',
         ],
       });
@@ -1062,6 +1069,7 @@ describe('middleware', () => {
           'navigation',
           'actions',
           'translations',
+          'localroles',
         ],
       });
     });
@@ -1169,6 +1177,7 @@ describe('middleware', () => {
           'navigation',
           'actions',
           'translations',
+          'localroles',
           'types',
           'my-profile',
         ],
@@ -1181,6 +1190,7 @@ describe('middleware', () => {
           'navigation',
           'actions',
           'translations',
+          'localroles',
         ],
       });
       expect(context.get(ploneContentContext)).toEqual({
