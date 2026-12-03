@@ -3,6 +3,7 @@ import {
   useLocale,
   type DateValue,
   type Selection,
+  VisuallyHidden,
 } from 'react-aria-components';
 import {
   Button,
@@ -18,6 +19,7 @@ import {
   Table,
   TableBody,
   TableHeader,
+  Badge,
 } from '@plone/quanta';
 import {
   useNotify,
@@ -35,16 +37,6 @@ export interface UndoControlPanelProps {
 
 // Who made the transactions without a user.
 const ZOPE = 'Zope';
-
-// The table looks like the contents view's: taller rows, small headers, and a
-// light selection that keeps the two lines of a transaction readable.
-const COLUMN = 'h-15 text-xs leading-[18px] font-medium';
-const ROW = `
-  text-quanta-space
-  selected:bg-quanta-arctic selected:text-quanta-space
-  selected:hover:bg-quanta-arctic
-`;
-const CELL = 'h-15 px-3 py-0 [--selected-border:var(--color-quanta-smoke)]';
 
 /** Asks before the selected transactions are undone. */
 function ConfirmUndoDialog({
@@ -218,9 +210,11 @@ export function UndoControlPanel({ pageSize = 20 }: UndoControlPanelProps) {
         />
       </div>
 
-      <p role="status" className="sr-only">
-        {data ? t(messages.found, { count: shown.length }) : ''}
-      </p>
+      <VisuallyHidden>
+        <p role="status">
+          {data ? t(messages.found, { count: shown.length }) : ''}
+        </p>
+      </VisuallyHidden>
 
       {error ? (
         <div role="alert" className="flex items-center gap-3 text-sm">
@@ -237,13 +231,13 @@ export function UndoControlPanel({ pageSize = 20 }: UndoControlPanelProps) {
           className="max-h-none"
         >
           <TableHeader>
-            <Column id="what" isRowHeader className={COLUMN}>
+            <Column id="what" resizable={false} isRowHeader>
               {t(messages.columnWhat)}
             </Column>
-            <Column id="who" width={140} className={COLUMN}>
+            <Column id="who" width={140}>
               {t(messages.columnWho)}
             </Column>
-            <Column id="when" width={200} className={COLUMN}>
+            <Column id="when" width={200}>
               {t(messages.columnWhen)}
             </Column>
           </TableHeader>
@@ -264,28 +258,21 @@ export function UndoControlPanel({ pageSize = 20 }: UndoControlPanelProps) {
               const title = row.note || row.path;
               const detail = row.note ? row.path : '';
               return (
-                <Row id={row.id} textValue={title || row.time} className={ROW}>
-                  <Cell className={CELL}>
+                <Row id={row.id} textValue={title || row.time}>
+                  <Cell>
                     <span className="flex min-w-0 flex-col">
                       <span className="flex min-w-0 items-center gap-2">
                         {row.isUndo && (
-                          <span
-                            className={`
-                              shrink-0 rounded-full bg-quanta-cream px-2 py-0.5 text-xs
-                              font-semibold text-quanta-bronze
-                            `}
-                          >
-                            {t(messages.undoBadge)}
-                          </span>
+                          <Badge color="warning">{t(messages.undoBadge)}</Badge>
                         )}
                         {title ? (
                           <span className="truncate">{title}</span>
                         ) : (
                           <>
                             <span aria-hidden="true">—</span>
-                            <span className="sr-only">
+                            <VisuallyHidden>
                               {t(messages.noDescription)}
-                            </span>
+                            </VisuallyHidden>
                           </>
                         )}
                       </span>
@@ -296,8 +283,8 @@ export function UndoControlPanel({ pageSize = 20 }: UndoControlPanelProps) {
                       )}
                     </span>
                   </Cell>
-                  <Cell className={CELL}>{row.user ?? ZOPE}</Cell>
-                  <Cell className={CELL}>
+                  <Cell>{row.user ?? ZOPE}</Cell>
+                  <Cell>
                     <span className="tabular-nums">{formatTime(row.time)}</span>
                   </Cell>
                 </Row>
