@@ -76,25 +76,27 @@
  * what a block draws.
  */
 
-/* Typography: the bundled font, the fallback of every skin */
+/* Typography: the bundled font, the fallback of every skin. Variable fonts:
+   the weight range, not one file per weight. The file names have no
+   [brackets], which tools read as globs; the format is plain woff2. */
 @font-face {
   font-display: swap;
   font-family: 'Funnel Display';
   font-weight: 300 800;
-  src: url('./fonts/FunnelDisplay[wght].woff2') format('woff2-variations');
+  src: url('./fonts/FunnelDisplay-Variable.woff2') format('woff2');
 }
 @font-face {
   font-display: swap;
   font-family: 'Funnel';
   font-weight: 300 800;
-  src: url('./fonts/FunnelSans[wght].woff2') format('woff2-variations');
+  src: url('./fonts/FunnelSans-Variable.woff2') format('woff2');
 }
 @font-face {
   font-display: swap;
   font-family: 'Funnel';
   font-style: italic;
   font-weight: 300 800;
-  src: url('./fonts/FunnelSans-Italic[wght].woff2') format('woff2-variations');
+  src: url('./fonts/FunnelSans-Italic-Variable.woff2') format('woff2');
 }
 
 /* ┌────────────────────────────────────────────────────────────────────┐

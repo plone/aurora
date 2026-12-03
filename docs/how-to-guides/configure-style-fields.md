@@ -1,10 +1,10 @@
 ---
 myst:
   html_meta:
-    'description': 'Configure schema-driven style fields in Plone Aurora'
-    'property=og:description': 'Configure schema-driven style fields in Plone Aurora'
-    'property=og:title': 'Configure style fields'
-    'keywords': 'Plone Aurora, style fields, theme, blocks, Plate'
+    "description": "Configure schema-driven style fields in Plone Aurora"
+    "property=og:description": "Configure schema-driven style fields in Plone Aurora"
+    "property=og:title": "Configure style fields"
+    "keywords": "Plone Aurora, style fields, theme, blocks, Plate"
 ---
 
 # Configure style fields
@@ -134,13 +134,13 @@ config.blocks.themes = [
 Each item has:
 
 `name`
-: the literal stored in the block data
+:   the literal stored in the block data
 
 `label`
-: the human-readable label
+:   the human-readable label
 
 `style`
-: the inline style object injected at runtime
+:   the inline style object injected at runtime
 
 ## Use the field in block data
 
@@ -328,12 +328,12 @@ In Aurora, a theme that sets both `--theme-color` and `--theme-foreground-color`
 - The block gets `data-surface="block"`, and is painted with the theme.
 - The blocks and components inside it follow the theme: lines, muted text, cards, links, buttons, and the focus ring.
 
-| Property                                                  | Required        | For                                                                        |
-| --------------------------------------------------------- | --------------- | -------------------------------------------------------------------------- |
-| `--theme-color`                                           | Yes             | The background.                                                            |
-| `--theme-foreground-color`                                | Yes             | The text.                                                                  |
-| `--theme-low-contrast-foreground-color`                   | No              | The muted text.                                                            |
-| `--theme-high-contrast-color`                             | No              | What sits on the theme, such as a teaser's card.                           |
+| Property | Required | For |
+| --- | --- | --- |
+| `--theme-color` | Yes | The background. |
+| `--theme-foreground-color` | Yes | The text. |
+| `--theme-low-contrast-foreground-color` | No | The muted text. |
+| `--theme-high-contrast-color` | No | What sits on the theme, such as a teaser's card. |
 | `--theme-accent-color`, `--theme-accent-foreground-color` | No, Aurora only | Links, buttons, and the focus ring. Without them, they use the text color. |
 
 A theme without both required properties, such as a `default` with an empty `style` or a preset that only sets colors, does nothing in Aurora.

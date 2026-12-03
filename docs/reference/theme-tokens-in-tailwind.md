@@ -1,10 +1,10 @@
 ---
 myst:
   html_meta:
-    'description': 'How the token contract of @plone/theming maps to Tailwind CSS utilities in Plone Aurora.'
-    'property=og:description': 'How the token contract of @plone/theming maps to Tailwind CSS utilities in Plone Aurora.'
-    'property=og:title': 'Theme tokens in Tailwind'
-    'keywords': 'Plone Aurora, Tailwind CSS, tokens, theme, shadcn, Volto Light Theme'
+    "description": "How the token contract of @plone/theming maps to Tailwind CSS utilities in Plone Aurora."
+    "property=og:description": "How the token contract of @plone/theming maps to Tailwind CSS utilities in Plone Aurora."
+    "property=og:title": "Theme tokens in Tailwind"
+    "keywords": "Plone Aurora, Tailwind CSS, tokens, theme, shadcn, Volto Light Theme"
 ---
 
 # Theme tokens in Tailwind
@@ -20,21 +20,21 @@ The mapping is in {file}`packages/theming/styles/tailwind.css`.
 Each token below is a Tailwind color.
 Every color utility accepts it, such as `bg-`, `text-`, `border-`, `ring-`, `outline-`, `fill-`, and `stroke-`, with opacity modifiers such as `bg-primary/90`.
 
-| Token                                       | Tailwind color                          | Example utilities                              |
-| ------------------------------------------- | --------------------------------------- | ---------------------------------------------- |
-| `--background`                              | `background`                            | `bg-background`                                |
-| `--foreground`                              | `foreground`                            | `text-foreground`                              |
-| `--card`, `--card-foreground`               | `card`, `card-foreground`               | `bg-card text-card-foreground`                 |
-| `--popover`, `--popover-foreground`         | `popover`, `popover-foreground`         | `bg-popover text-popover-foreground`           |
-| `--primary`, `--primary-foreground`         | `primary`, `primary-foreground`         | `bg-primary text-primary-foreground`           |
-| `--secondary`, `--secondary-foreground`     | `secondary`, `secondary-foreground`     | `bg-secondary text-secondary-foreground`       |
-| `--muted`, `--muted-foreground`             | `muted`, `muted-foreground`             | `bg-muted text-muted-foreground`               |
-| `--accent`, `--accent-foreground`           | `accent`, `accent-foreground`           | `hover:bg-accent hover:text-accent-foreground` |
-| `--destructive`, `--destructive-foreground` | `destructive`, `destructive-foreground` | `bg-destructive`                               |
-| `--border`                                  | `border`                                | `border-border`                                |
-| `--input`                                   | `input`                                 | `border-input`                                 |
-| `--ring`                                    | `ring`                                  | `ring-ring`, `outline-ring`                    |
-| `--brand`                                   | `brand`                                 | `text-brand`, `bg-brand`                       |
+| Token | Tailwind color | Example utilities |
+|---|---|---|
+| `--background` | `background` | `bg-background` |
+| `--foreground` | `foreground` | `text-foreground` |
+| `--card`, `--card-foreground` | `card`, `card-foreground` | `bg-card text-card-foreground` |
+| `--popover`, `--popover-foreground` | `popover`, `popover-foreground` | `bg-popover text-popover-foreground` |
+| `--primary`, `--primary-foreground` | `primary`, `primary-foreground` | `bg-primary text-primary-foreground` |
+| `--secondary`, `--secondary-foreground` | `secondary`, `secondary-foreground` | `bg-secondary text-secondary-foreground` |
+| `--muted`, `--muted-foreground` | `muted`, `muted-foreground` | `bg-muted text-muted-foreground` |
+| `--accent`, `--accent-foreground` | `accent`, `accent-foreground` | `hover:bg-accent hover:text-accent-foreground` |
+| `--destructive`, `--destructive-foreground` | `destructive`, `destructive-foreground` | `bg-destructive` |
+| `--border` | `border` | `border-border` |
+| `--input` | `input` | `border-input` |
+| `--ring` | `ring` | `ring-ring`, `outline-ring` |
+| `--brand` | `brand` | `text-brand`, `bg-brand` |
 
 Every element gets `border-border` and `outline-ring/50` in the `base` layer.
 The `body` gets `bg-background text-foreground`.
@@ -62,13 +62,13 @@ For example, `bg-primary` compiles to `background-color: var(--primary)`.
 
 The value depends on where the component is:
 
-| Where the component renders                                              | Value it reads                                               |
-| ------------------------------------------------------------------------ | ------------------------------------------------------------ |
-| The page and the content, in the Public UI and the editor                | the theme's value, set on `.app-slot, .content-area`         |
-| The header or the footer                                                 | the region's own value                                       |
-| A block with a block theme, and what is inside it                        | the theme's value                                            |
+| Where the component renders | Value it reads |
+| --- | --- |
+| The page and the content, in the Public UI and the editor | the theme's value, set on `.app-slot, .content-area` |
+| The header or the footer | the region's own value |
+| A block with a block theme, and what is inside it | the theme's value |
 | An overlay in the Public UI, such as a popover, dialog, menu, or tooltip | the page's value, because overlays render inside `.app-slot` |
-| The CMSUI's own interface                                                | the CMSUI's values                                           |
+| The CMSUI's own interface | the CMSUI's values |
 
 The derived tokens, `--border`, `--input`, `--muted`, and `--muted-foreground`, are recomputed on every surface from its `--background` and `--foreground`, a block theme's element included.
 The role tokens, such as `--primary`, `--accent`, and `--ring`, have the value the theme gives the header and the footer.
@@ -86,20 +86,20 @@ Tailwind reads custom properties in these namespaces to build its utilities.
 Do not declare custom properties with a name that one of these utilities reads outside a Tailwind `@theme` block, such as `--radius-lg`, `--tracking-tight`, or `--font-sans`.
 Other names in a namespace that no utility reads, such as `--radius` and `--font-body`, are safe.
 
-| Namespace                                                  | Utilities that read it                        |
-| ---------------------------------------------------------- | --------------------------------------------- |
-| `--color-*`                                                | every color utility                           |
-| `--font-*`                                                 | `font-*` family and weight utilities          |
-| `--text-*`                                                 | `text-*` size utilities                       |
-| `--tracking-*`                                             | `tracking-*`                                  |
-| `--leading-*`                                              | `leading-*`                                   |
-| `--radius-*`                                               | `rounded-*`                                   |
-| `--shadow-*`, `--inset-shadow-*`, `--drop-shadow-*`        | `shadow-*`, `inset-shadow-*`, `drop-shadow-*` |
-| `--blur-*`                                                 | `blur-*`, `backdrop-blur-*`                   |
-| `--spacing`                                                | spacing, sizing, and gap utilities            |
-| `--container-*`                                            | `max-w-*` container sizes, `@container` sizes |
-| `--breakpoint-*`                                           | responsive variants such as `md:`             |
-| `--ease-*`, `--animate-*`, `--perspective-*`, `--aspect-*` | the matching utilities                        |
+| Namespace | Utilities that read it |
+|---|---|
+| `--color-*` | every color utility |
+| `--font-*` | `font-*` family and weight utilities |
+| `--text-*` | `text-*` size utilities |
+| `--tracking-*` | `tracking-*` |
+| `--leading-*` | `leading-*` |
+| `--radius-*` | `rounded-*` |
+| `--shadow-*`, `--inset-shadow-*`, `--drop-shadow-*` | `shadow-*`, `inset-shadow-*`, `drop-shadow-*` |
+| `--blur-*` | `blur-*`, `backdrop-blur-*` |
+| `--spacing` | spacing, sizing, and gap utilities |
+| `--container-*` | `max-w-*` container sizes, `@container` sizes |
+| `--breakpoint-*` | responsive variants such as `md:` |
+| `--ease-*`, `--animate-*`, `--perspective-*`, `--aspect-*` | the matching utilities |
 
 A theme value with one of these names changes every utility that reads it inside the element.
 For example, `--radius-lg: 22px` on `.app-slot` makes every `rounded-lg` 22 pixels wide on the page.
@@ -113,11 +113,11 @@ The contract follows shadcn, which names colors by what they do.
 The same word can mean a different color.
 For example, Aurora's `--primary` is the fill of the main action, such as a button.
 
-| Volto Light Theme color | Aurora token                                                                                | Tailwind utility         |
-| ----------------------- | ------------------------------------------------------------------------------------------- | ------------------------ |
-| primary                 | `--brand`                                                                                   | `text-brand`, `bg-brand` |
-| secondary               | region tokens of the theme, such as Agave's `--header-background` and `--footer-background` | none                     |
-| accent                  | `--brand`, or a block token such as `--block-callout-background`                            | `text-brand`, `bg-brand` |
+| Volto Light Theme color | Aurora token | Tailwind utility |
+|---|---|---|
+| primary | `--brand` | `text-brand`, `bg-brand` |
+| secondary | region tokens of the theme, such as Agave's `--header-background` and `--footer-background` | none |
+| accent | `--brand`, or a block token such as `--block-callout-background` | `text-brand`, `bg-brand` |
 
 A theme may point `--primary` at `--brand`.
 Primary buttons then take the brand color.

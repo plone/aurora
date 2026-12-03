@@ -9,7 +9,7 @@ Add it only to a demo site, such as the Plone demo site.
 Do not add it to a production site:
 
 - it shows the panel to every visitor;
-- a font with a Google Fonts entry loads from Google when chosen, which sends the visitor's IP address to Google;
+- it adds about 540 kB of font files to the package, which load only when a visitor chooses a font;
 - it stores the visitor's choices in `localStorage` and writes them into an unlayered `<style>` tag.
 
 ## Add it to a demo site
@@ -30,6 +30,13 @@ In the Aurora repository, the development app loads it when `PLONE_THEMING_DEMO`
 ```sh
 PLONE_THEMING_DEMO=1 pnpm --filter @plone/aurora-dev start
 ```
+
+## Fonts
+
+The fonts that the panel offers are bundled in the add-on, in `fonts/`, and declared in `styles/publicui.css`, which the Public UI loads like any add-on's styles.
+No font loads from Google Fonts or any other third-party server.
+They are variable `woff2` files with the Latin subset, from the `@fontsource-variable` packages.
+Each family's SIL Open Font License is next to the files, in `fonts/OFL-<family>.txt`.
 
 ## Why it lives in the Aurora repository
 

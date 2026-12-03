@@ -1,10 +1,10 @@
 ---
 myst:
   html_meta:
-    'description': 'How theming works in Plone Aurora: the token contract, cascade layers, zero specificity, surfaces, overlays, and the toolbar.'
-    'property=og:description': 'How theming works in Plone Aurora: the token contract, cascade layers, zero specificity, surfaces, overlays, and the toolbar.'
-    'property=og:title': 'Theming in Plone Aurora'
-    'keywords': 'Plone Aurora, theming, theme, tokens, Agave, cascade layers, Tailwind CSS'
+    "description": "How theming works in Plone Aurora: the token contract, cascade layers, zero specificity, surfaces, overlays, and the toolbar."
+    "property=og:description": "How theming works in Plone Aurora: the token contract, cascade layers, zero specificity, surfaces, overlays, and the toolbar."
+    "property=og:title": "Theming in Plone Aurora"
+    "keywords": "Plone Aurora, theming, theme, tokens, Agave, cascade layers, Tailwind CSS"
 ---
 
 # Theming in Plone Aurora
@@ -20,13 +20,13 @@ This page explains who owns what, how a theme loads, and the rules that keep a t
 
 Five kinds of package take part.
 
-| Package                            | Owns                                                                                                                                                                             | Does not own                       |
-| ---------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------- |
-| `@plone/theming`                   | The token contract: names, neutral defaults, the cascade layer order, and the entry files. A minimal base: page colors and fonts.                                                | Skins, typography, or any look.    |
-| `@plone/layout`                    | The page frame: the header, the footer, the content area, and the focus ring. It reads the contract tokens, and keeps its own fallbacks. It sets `--block-width` for each block. | The values of the contract tokens. |
-| `@plone/plate` and `@plone/blocks` | The block styles, in the `plone-content` layer. They read the tokens, and own the block hooks, such as `--block-callout-background`.                                             | The values of the contract tokens. |
-| `@plone/agave`                     | The default theme. It sets values, and declares its own tokens: palettes, scales, and block tokens.                                                                              | The names of the contract tokens.  |
-| Your theme                         | An add-on registered after Agave, or instead of it.                                                                                                                              |                                    |
+| Package | Owns | Does not own |
+|---|---|---|
+| `@plone/theming` | The token contract: names, neutral defaults, the cascade layer order, and the entry files. A minimal base: page colors and fonts. | Skins, typography, or any look. |
+| `@plone/layout` | The page frame: the header, the footer, the content area, and the focus ring. It reads the contract tokens, and keeps its own fallbacks. It sets `--block-width` for each block. | The values of the contract tokens. |
+| `@plone/plate` and `@plone/blocks` | The block styles, in the `plone-content` layer. They read the tokens, and own the block hooks, such as `--block-callout-background`. | The values of the contract tokens. |
+| `@plone/agave` | The default theme. It sets values, and declares its own tokens: palettes, scales, and block tokens. | The names of the contract tokens. |
+| Your theme | An add-on registered after Agave, or instead of it. | |
 
 Without a theme, Aurora renders with the contract's defaults.
 It looks like plain HTML in a system font, with the correct layout and a focus ring.
@@ -45,11 +45,11 @@ Agave's `--header-background` and `--card-radius` are examples.
 The {doc}`styles loader <add-on-styles-loader>` reads three files from each add-on, in the add-on order.
 It writes them into the `.plone` folder of your project.
 
-| Add-on file                 | Loaded in                    | Output                      |
-| --------------------------- | ---------------------------- | --------------------------- |
-| {file}`styles/publicui.css` | The Public UI                | {file}`.plone/publicui.css` |
-| {file}`styles/cmsui.css`    | The CMSUI                    | {file}`.plone/cmsui.css`    |
-| {file}`styles/content.css`  | The Public UI and the editor | {file}`.plone/content.css`  |
+| Add-on file | Loaded in | Output |
+|---|---|---|
+| {file}`styles/publicui.css` | The Public UI | {file}`.plone/publicui.css` |
+| {file}`styles/cmsui.css` | The CMSUI | {file}`.plone/cmsui.css` |
+| {file}`styles/content.css` | The Public UI and the editor | {file}`.plone/content.css` |
 
 Both UI loaders import {file}`.plone/content.css` first, inside the `plone-content` cascade layer.
 The file must not declare a layer.
@@ -80,16 +80,16 @@ From the lowest to the highest priority:
 7. `utilities`
 8. `custom`
 
-| Layer              | Holds                                                                                                                                                   |
-| ------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `theme`            | The token contract, and the dark values of Tailwind's entry.                                                                                            |
-| `base`             | Resets, and the minimal base.                                                                                                                           |
-| `components`       | Component styles, such as the icons and toasts the CMSUI loads. Tailwind's own `components` layer is here too.                                          |
-| `plone-components` | The basic styles of `@plone/components`, in the nested `plone-components.base` layer.                                                                   |
-| `plone-content`    | The block styles of every add-on, from {file}`styles/content.css`.                                                                                      |
-| `plone-layout`     | The framework's own page frame. Its CSS Modules sit in the nested `plone-layout.modules` layer, which the frame styles directly in `plone-layout` beat. |
-| `utilities`        | Utility classes, such as Tailwind's.                                                                                                                    |
-| `custom`           | A theme's rules and a site's customizations.                                                                                                            |
+| Layer | Holds |
+|---|---|
+| `theme` | The token contract, and the dark values of Tailwind's entry. |
+| `base` | Resets, and the minimal base. |
+| `components` | Component styles, such as the icons and toasts the CMSUI loads. Tailwind's own `components` layer is here too. |
+| `plone-components` | The basic styles of `@plone/components`, in the nested `plone-components.base` layer. |
+| `plone-content` | The block styles of every add-on, from {file}`styles/content.css`. |
+| `plone-layout` | The framework's own page frame. Its CSS Modules sit in the nested `plone-layout.modules` layer, which the frame styles directly in `plone-layout` beat. |
+| `utilities` | Utility classes, such as Tailwind's. |
+| `custom` | A theme's rules and a site's customizations. |
 
 A rule in a higher layer beats a rule in a lower layer, whatever the specificity and the load order.
 
@@ -161,11 +161,11 @@ A surface is a region with its own `--background` and `--foreground`.
 So are the elements with a `data-surface` attribute.
 The attribute has three values:
 
-| Value    | Element                    | Set by                                                        | Its colors come from                                          |
-| -------- | -------------------------- | ------------------------------------------------------------- | ------------------------------------------------------------- |
-| `header` | `#header`                  | `@plone/layout` and the Public UI routes                      | the theme, which sets `--background` and `--foreground` on it |
-| `footer` | `#footer`                  | `@plone/layout` and the Public UI routes                      | the theme, which sets `--background` and `--foreground` on it |
-| `block`  | a block with a block theme | the style fields of `@plone/plate`, or the block's own markup | the block theme: see {ref}`theming-block-themes-label`        |
+| Value | Element | Set by | Its colors come from |
+| --- | --- | --- | --- |
+| `header` | `#header` | `@plone/layout` and the Public UI routes | the theme, which sets `--background` and `--foreground` on it |
+| `footer` | `#footer` | `@plone/layout` and the Public UI routes | the theme, which sets `--background` and `--foreground` on it |
+| `block` | a block with a block theme | the style fields of `@plone/plate`, or the block's own markup | the block theme: see {ref}`theming-block-themes-label` |
 
 Don't add other values.
 To give a block its own colors, make it a block theme.
@@ -220,12 +220,12 @@ An editor picks one in the block's settings, or a theme's own block always has o
 A block theme sets the custom properties of the block themes of volto-light-theme, on the block's element.
 Volto reads the same property names.
 
-| Property                                                  | Required        | On the element, in Aurora                                                                                                                            |
-| --------------------------------------------------------- | --------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `--theme-color`                                           | Yes             | `--background`                                                                                                                                       |
-| `--theme-foreground-color`                                | Yes             | `--foreground`                                                                                                                                       |
-| `--theme-low-contrast-foreground-color`                   | No              | `--muted-foreground`. Without it, derived.                                                                                                           |
-| `--theme-high-contrast-color`                             | No              | `--card`, for what sits on the theme, such as a teaser. Without it, `--background`.                                                                  |
+| Property | Required | On the element, in Aurora |
+| --- | --- | --- |
+| `--theme-color` | Yes | `--background` |
+| `--theme-foreground-color` | Yes | `--foreground` |
+| `--theme-low-contrast-foreground-color` | No | `--muted-foreground`. Without it, derived. |
+| `--theme-high-contrast-color` | No | `--card`, for what sits on the theme, such as a teaser. Without it, `--background`. |
 | `--theme-accent-color`, `--theme-accent-foreground-color` | No, Aurora only | `--brand`, `--primary`, and `--ring`, and their foregrounds, on the element's children. Without them, the theme's `--foreground` and `--background`. |
 
 Without both required properties, the block is not a block theme.

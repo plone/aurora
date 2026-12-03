@@ -12,12 +12,13 @@ This file applies only to `packages/theming-demo` and its subdirectories.
 
 - `index.ts` registers the skin tuner in the `belowContent` slot.
 - `SkinTuner.tsx` mirrors the values of Agave's skins (`DEFAULTS`, `TOKEN_DEFAULTS`, `SELECTOR`) and writes the overrides into an unlayered `<style>` tag. It imports nothing from Agave.
-- The panel starts closed. A font with a `google` entry loads from Google Fonts when chosen.
+- The panel starts closed.
+- The fonts of its list (`FONTS`) are bundled: variable Latin `woff2` files in `fonts/`, each family with its `OFL-<family>.txt` license, declared in `styles/publicui.css`. Never load a font from Google Fonts or any other third-party CDN. When you add a family, add its files, its license with the family's own copyright line, and its `@font-face`.
 
 ## Editing Rules
 
 - When Agave's skins or tokens change, update the mirrored values in `SkinTuner.tsx` in the same commit.
-- Keep it self-contained: no CSS files and no Tailwind classes, so it works on top of any Agave build.
+- Keep it self-contained: no Tailwind classes and no styles other than the `@font-face` rules in `styles/publicui.css`, so it works on top of any Agave build.
 
 ## Validation
 

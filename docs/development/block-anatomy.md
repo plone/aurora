@@ -1,10 +1,10 @@
 ---
 myst:
   html_meta:
-    'description': 'Block anatomy contract for Plone Aurora'
-    'property=og:description': 'Block anatomy contract for Plone Aurora'
-    'property=og:title': 'Block anatomy'
-    'keywords': 'Plone Aurora, blocks, Plate, block model, anatomy'
+    "description": "Block anatomy contract for Plone Aurora"
+    "property=og:description": "Block anatomy contract for Plone Aurora"
+    "property=og:title": "Block anatomy"
+    "keywords": "Plone Aurora, blocks, Plate, block model, anatomy"
 ---
 
 # Block anatomy
@@ -32,13 +32,9 @@ In practice, that means the block model defines the structure around a block, wh
 The outer block element receives:
 
 ```html
-class="block block-<type>
-  category-<category
-    >" data-block-type="<type
-      >" data-block-category="<category>"</category></type
-    ></category
-  ></type
->
+class="block block-<type> category-<category>"
+data-block-type="<type>"
+data-block-category="<category>"
 ```
 
 For example, a teaser block in the teaser category renders as:
@@ -148,12 +144,12 @@ Keep these responsibilities separate when adding new styling behavior.
 Block content is styled through plain CSS classnames, never through Tailwind utilities, so that any theme can style it, whether or not it uses Tailwind.
 Themes rely on the following hooks, in both the Public UI and the editor.
 
-| Hook       | Added by             | Example                                                                            | Use                                                                                    |
-| ---------- | -------------------- | ---------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------- |
-| Block root | `BlockAnatomyPlugin` | `block block-<type> category-<category>`, `data-block-type`, `data-block-category` | The main hook for styling a block.                                                     |
-| Plate node | Plate                | `slate-p`, `slate-tr`, `slate-td`, `slate-a`, `slate-ploneBlock`                   | Nested nodes and inline elements, and telling Plate.js blocks from Plone blocks apart. |
-| Inner part | Each block           | `block-<type>__<part>`                                                             | Elements inside a block that aren't Plate nodes.                                       |
-| Variant    | Data attributes      | `data-align`, `data-style-*`, `data-list-style-type`                               | States and options.                                                                    |
+| Hook | Added by | Example | Use |
+|---|---|---|---|
+| Block root | `BlockAnatomyPlugin` | `block block-<type> category-<category>`, `data-block-type`, `data-block-category` | The main hook for styling a block. |
+| Plate node | Plate | `slate-p`, `slate-tr`, `slate-td`, `slate-a`, `slate-ploneBlock` | Nested nodes and inline elements, and telling Plate.js blocks from Plone blocks apart. |
+| Inner part | Each block | `block-<type>__<part>` | Elements inside a block that aren't Plate nodes. |
+| Variant | Data attributes | `data-align`, `data-style-*`, `data-list-style-type` | States and options. |
 
 The following rules apply to these hooks.
 

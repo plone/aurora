@@ -17,7 +17,7 @@ It also tries other colors, fonts, font sizes, line heights, corner radii, and s
 ```{warning}
 Add `@plone/theming-demo` only to a demo site, such as the Plone demo site.
 Every visitor sees the panel.
-A font from Google Fonts loads from Google when a visitor chooses it, which sends the visitor's IP address to Google.
+The add-on bundles about 540 kB of font files, which a visitor's browser loads only when the visitor chooses a font.
 ```
 
 (theming-demo-install-label)=

@@ -8,8 +8,9 @@
  * radius and spacing unit. It also switches the
  * skin and the colour mode on <html>. It overrides only the tokens you change,
  * through an unlayered <style> tag, so Agave's content.css stays the source
- * of truth. The panel starts closed. A font with a `google` entry below
- * loads from Google Fonts when chosen.
+ * of truth. The panel starts closed. The fonts of its list are bundled in
+ * this add-on, in `fonts/`, and declared in `styles/publicui.css`: none
+ * loads from a third-party CDN.
  */
 import { useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
@@ -65,43 +66,37 @@ const TOKEN_DEFAULTS: Record<Skin, Record<TokenKey, string>> = {
   },
 };
 
-// `google` loads the face from Google Fonts so it shows even when not installed
-const FONTS: { name: string; stack: string; google?: string }[] = [
+// Every family but the system ones is bundled in `fonts/`, declared in
+// `styles/publicui.css`, so it shows even when not installed
+const FONTS: { name: string; stack: string }[] = [
   { name: 'Funnel', stack: "'Funnel', system-ui, sans-serif" },
   {
     name: 'Figtree',
     stack: "'Figtree', 'Funnel', system-ui, sans-serif",
-    google: 'Figtree:ital,wght@0,300..900;1,300..900',
   },
   {
     name: 'Geist',
     stack: "'Geist', 'Funnel', system-ui, sans-serif",
-    google: 'Geist:wght@100..900',
   },
   {
     name: 'Inter',
     stack: "'Inter', 'Funnel', system-ui, sans-serif",
-    google: 'Inter:ital,wght@0,100..900;1,100..900',
   },
   {
     name: 'Source Sans 3',
     stack: "'Source Sans 3', 'Funnel', system-ui, sans-serif",
-    google: 'Source+Sans+3:ital,wght@0,200..900;1,200..900',
   },
   {
     name: 'Playfair Display',
     stack: "'Playfair Display', Georgia, 'Times New Roman', serif",
-    google: 'Playfair+Display:ital,wght@0,400..900;1,400..900',
   },
   {
     name: 'Source Serif 4',
     stack: "'Source Serif 4', Georgia, serif",
-    google: 'Source+Serif+4:ital,wght@0,200..900;1,200..900',
   },
   {
     name: 'Fraunces',
     stack: "'Fraunces', Georgia, serif",
-    google: 'Fraunces:ital,wght@0,100..900;1,100..900',
   },
   {
     name: 'System UI',
@@ -232,19 +227,6 @@ function buildCss(o: Overrides, t: Tokens) {
   }).join('\n');
 }
 
-// The Google Fonts stylesheet for the active skin's web fonts, its own
-// included, so the preview shows the intended faces, not the Funnel fallback
-function fontsHref(t: Tokens, skin: Skin) {
-  const families = new Set<string>();
-  for (const k of ['fontBody', 'fontHeading'] as const) {
-    const g = FONTS.find((f) => f.name === token(t, skin, k))?.google;
-    if (g) families.add(g);
-  }
-  if (!families.size) return '';
-  const q = [...families].map((f) => `family=${f}`).join('&');
-  return `https://fonts.googleapis.com/css2?${q}&display=swap`;
-}
-
 const EMPTY: Overrides = { default: {}, nieve: {} };
 const EMPTY_TOKENS: Tokens = { default: {}, nieve: {} };
 
@@ -313,14 +295,6 @@ const SkinTuner = () => {
       overrides,
       tokens,
     );
-
-    const href = fontsHref(tokens, skin);
-    const link = document.getElementById(`${STORAGE_KEY}-fonts`);
-    if (href) {
-      const l = headElement<HTMLLinkElement>(`${STORAGE_KEY}-fonts`, 'link');
-      l.rel = 'stylesheet';
-      if (l.getAttribute('href') !== href) l.href = href;
-    } else link?.remove();
 
     try {
       localStorage.setItem(

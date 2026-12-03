@@ -1,10 +1,10 @@
 ---
 myst:
   html_meta:
-    'description': 'Create your own Plone Aurora theme in plain CSS that replaces Agave, with the token contract of @plone/theming.'
-    'property=og:description': 'Create your own Plone Aurora theme in plain CSS that replaces Agave, with the token contract of @plone/theming.'
-    'property=og:title': 'Create a theme that replaces Agave'
-    'keywords': 'Plone Aurora, theme, Agave, plain CSS, tokens, token contract, without Tailwind'
+    "description": "Create your own Plone Aurora theme in plain CSS that replaces Agave, with the token contract of @plone/theming."
+    "property=og:description": "Create your own Plone Aurora theme in plain CSS that replaces Agave, with the token contract of @plone/theming."
+    "property=og:title": "Create a theme that replaces Agave"
+    "keywords": "Plone Aurora, theme, Agave, plain CSS, tokens, token contract, without Tailwind"
 ---
 
 # Create a theme that replaces Agave

@@ -1,10 +1,10 @@
 ---
 myst:
   html_meta:
-    'description': 'Create your own Plone Aurora theme on top of Agave, with skins, Tailwind CSS utilities, and shadcn components.'
-    'property=og:description': 'Create your own Plone Aurora theme on top of Agave, with skins, Tailwind CSS utilities, and shadcn components.'
-    'property=og:title': 'Create a theme on top of Agave'
-    'keywords': 'Plone Aurora, theme, Agave, skins, tokens, Tailwind CSS, shadcn'
+    "description": "Create your own Plone Aurora theme on top of Agave, with skins, Tailwind CSS utilities, and shadcn components."
+    "property=og:description": "Create your own Plone Aurora theme on top of Agave, with skins, Tailwind CSS utilities, and shadcn components."
+    "property=og:title": "Create a theme on top of Agave"
+    "keywords": "Plone Aurora, theme, Agave, skins, tokens, Tailwind CSS, shadcn"
 ---
 
 # Create a theme on top of Agave
