@@ -1,0 +1,88 @@
+{
+  "@id": "http://localhost:8080/Plone/@controlpanels/security",
+  "data": {
+    "allow_anon_views_about": false,
+    "autologin_after_password_reset": true,
+    "enable_self_reg": false,
+    "enable_user_folders": false,
+    "enable_user_pwd_choice": false,
+    "use_email_as_login": false,
+    "use_uuid_as_userid": false
+  },
+  "description": "",
+  "group": "Security",
+  "group_id": "plone-security",
+  "icon": "shield-check",
+  "schema": {
+    "fieldsets": [
+      {
+        "behavior": "plone",
+        "fields": [
+          "enable_self_reg",
+          "enable_user_pwd_choice",
+          "enable_user_folders",
+          "allow_anon_views_about",
+          "use_email_as_login",
+          "use_uuid_as_userid",
+          "autologin_after_password_reset"
+        ],
+        "id": "default",
+        "title": "Default"
+      }
+    ],
+    "properties": {
+      "allow_anon_views_about": {
+        "default": false,
+        "description": "If not selected only logged-in users will be able to view information about who created an item and when it was modified.",
+        "factory": "Yes/No",
+        "title": "Allow anyone to view 'about' information",
+        "type": "boolean"
+      },
+      "autologin_after_password_reset": {
+        "default": true,
+        "description": "After successful password reset the user will be logged in automatically.",
+        "factory": "Yes/No",
+        "title": "Login user after password reset",
+        "type": "boolean"
+      },
+      "enable_self_reg": {
+        "default": false,
+        "description": "Allows users to register themselves on the site. If not selected, only site managers can add new users.",
+        "factory": "Yes/No",
+        "title": "Enable self-registration",
+        "type": "boolean"
+      },
+      "enable_user_folders": {
+        "default": false,
+        "description": "If selected, home folders where users can create content will be created when they log in.",
+        "factory": "Yes/No",
+        "title": "Enable User Folders",
+        "type": "boolean"
+      },
+      "enable_user_pwd_choice": {
+        "default": false,
+        "description": "If not selected, a URL will be generated and e-mailed. Users are instructed to follow the link to reach a page where they can change their password and complete the registration process; this also verifies that they have entered a valid email address.",
+        "factory": "Yes/No",
+        "title": "Let users select their own passwords",
+        "type": "boolean"
+      },
+      "use_email_as_login": {
+        "default": false,
+        "description": "Allows users to login with their email address instead of specifying a separate login name. This also updates the login name of existing users, which may take a while on large sites. The login name is saved as lower case, but to be userfriendly it does not matter which case you use to login. When duplicates are found, saving this form will fail. You can use the @@migrate-to-emaillogin page to show the duplicates.",
+        "factory": "Yes/No",
+        "title": "Use email address as login name",
+        "type": "boolean"
+      },
+      "use_uuid_as_userid": {
+        "default": false,
+        "description": "Use automatically generated UUIDs as user id for new users. When not turned on, the default is to use the same as the login name, or when using the email address as login name we generate a user id based on the fullname.",
+        "factory": "Yes/No",
+        "title": "Use UUID user ids",
+        "type": "boolean"
+      }
+    },
+    "required": [],
+    "type": "object"
+  },
+  "title": "Security"
+}
