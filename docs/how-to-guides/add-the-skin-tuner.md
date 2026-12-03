@@ -1,8 +1,8 @@
 ---
 myst:
   html_meta:
-    "description": "Add the skin tuner of @plone/skin-tuner to a Plone Aurora demo site, to show off Agave's skins."
-    "property=og:description": "Add the skin tuner of @plone/skin-tuner to a Plone Aurora demo site, to show off Agave's skins."
+    "description": "Add the skin tuner of @plone/skin-tuner to a Plone Aurora demo site, to show off the skins of the site's theme."
+    "property=og:description": "Add the skin tuner of @plone/skin-tuner to a Plone Aurora demo site, to show off the skins of the site's theme."
     "property=og:title": "Add the skin tuner to a demo site"
     "keywords": "Plone Aurora, demo site, Agave, skins, skin tuner, theming"
 ---
@@ -11,7 +11,7 @@ myst:
 
 This guide shows you how to add the skin tuner to a Plone Aurora demo site.
 The skin tuner is a floating panel from the `@plone/skin-tuner` add-on.
-It switches Agave's skins and the colour mode.
+It switches the skins of the site's theme and the color mode.
 It also tries other colors, fonts, font sizes, line heights, corner radii, and spacing on the live page.
 
 ```{warning}
@@ -34,9 +34,9 @@ pnpm add @plone/skin-tuner
 
 ## Register the add-on after Agave
 
-The skin tuner tunes Agave's skins.
+The skin tuner tunes Agave's tokens.
 The official add-ons of `@plone/aurora` include `@plone/agave`.
-Add `@plone/skin-tuner` after them in your project's {file}`registry.config.ts`.
+Add `@plone/skin-tuner` after them, and after your theme, in your project's {file}`registry.config.ts`.
 
 ```ts
 // registry.config.ts
@@ -51,11 +51,24 @@ The panel appears below the content of every page in the Public UI.
 It starts closed.
 Open it with its {guilabel}`+` button.
 
+(skin-tuner-skins-label)=
+
+## The skins it lists
+
+The panel lists the skins of `config.settings.skins`.
+Agave declares its own skins there.
+A theme on top of Agave replaces them with its skins, as {ref}`theme-on-agave-skins-label` shows.
+
+The panel starts each skin from the values on the page.
+It reads them from the theme's CSS, so it shows the theme's own colors, fonts, and sizes.
+When you change a color in one mode, the other mode keeps the theme's value.
+When something else switches the skin or the color mode, such as a theme's own skin picker, the panel follows.
+
 (skin-tuner-repository-label)=
 
 ## Why it is part of the Aurora repository
 
-The skin tuner reads Agave's tokens and skins.
+The skin tuner tunes Agave's tokens.
 They change from one Aurora release to the next.
 `@plone/skin-tuner` lives in the Aurora repository and is released with Aurora.
 It follows Agave's changes without a release of its own after each Aurora release.

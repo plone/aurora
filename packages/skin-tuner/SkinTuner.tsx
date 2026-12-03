@@ -1,21 +1,28 @@
 /*
- * The skin tuner, a demo tool for Agave's skins. Only demo sites load it,
- * through this add-on; production sites don't.
+ * The skin tuner, a demo tool for the skins of the site's theme: Agave's, or
+ * those of a theme on top of Agave. Only demo sites load it, through this
+ * add-on; production sites don't.
  *
  * A floating panel to try each skin's main tokens: the base colours
  * (background, foreground, brand, and atmosphere where the skin has one) in
  * light and dark mode, and the fonts, base font size, line height, corner
- * radius and spacing unit. It also switches the
- * skin and the colour mode on <html>. It overrides only the tokens you change,
- * through an unlayered <style> tag, so Agave's content.css stays the source
- * of truth. The panel starts closed. The fonts of its list are bundled in
- * this add-on, in `fonts/`, and declared in `styles/publicui.css`: none
- * loads from a third-party CDN.
+ * radius and spacing unit. It lists the skins that the theme declares in
+ * `config.settings.skins`, and starts each from the values the page has: it
+ * reads them from the theme's CSS, so it shows, and keeps, the theme's own
+ * values. It also switches the skin and the colour mode on <html>, and
+ * follows them when something else switches them, such as a theme's own skin
+ * picker. It overrides only the tokens you change, through an unlayered
+ * <style> tag, so the theme's CSS stays the source of truth. The panel
+ * starts closed. The fonts of its list are bundled in this add-on, in
+ * `fonts/`, and declared in `styles/publicui.css`: none loads from a
+ * third-party CDN.
  */
+import config from '@plone/registry';
 import { useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
 
-type Skin = 'default' | 'nieve';
+type Skin = string;
+type SkinOption = { name: Skin; title: string };
 type Mode = 'light' | 'dark';
 type Key = 'background' | 'foreground' | 'brand' | 'atmosphere';
 type Pair = [light: string, dark: string];
@@ -27,44 +34,38 @@ type Overrides = Record<
 type TokenKey =
   'fontBody' | 'fontHeading' | 'fontSize' | 'lineHeight' | 'radius' | 'space';
 type Tokens = Record<Skin, Partial<Record<TokenKey, string>>>;
+// A skin's own values, read from the page
+type SkinValues = { palette: Palette; tokens: Record<TokenKey, string> };
 
 const KEYS: Key[] = ['background', 'foreground', 'brand', 'atmosphere'];
+const MODES: Mode[] = ['light', 'dark'];
 
-// Mirrors the values in @plone/agave's styles/content.css
-const DEFAULTS: Record<Skin, Palette> = {
-  default: {
-    background: ['#ffffff', '#0b1314'],
-    foreground: ['#0f1a1c', '#e8f0ef'],
-    brand: ['#1f6763', '#8fd0c6'],
-    atmosphere: ['#99d0db', '#134a55'],
-  },
-  nieve: {
-    background: ['#f4f5f5', '#0e1011'],
-    foreground: ['#111416', '#eceeef'],
-    brand: ['#46605d', '#a3bab7'],
-    // no atmosphere: Nieve's background is plain
-  },
+// Agave's skins, for a site whose theme declares none
+const FALLBACK_SKINS: SkinOption[] = [
+  { name: 'default', title: 'Default' },
+  { name: 'nieve', title: 'Nieve' },
+];
+
+// The values to start from when the page has none of a token: Agave's
+// default skin. The panel reads the real values from the page.
+const FALLBACK_PALETTE: Record<Exclude<Key, 'atmosphere'>, Pair> = {
+  background: ['#ffffff', '#0b1314'],
+  foreground: ['#0f1a1c', '#e8f0ef'],
+  brand: ['#1f6763', '#8fd0c6'],
+};
+const FALLBACK_TOKENS: Record<TokenKey, string> = {
+  fontBody: 'Funnel',
+  fontHeading: 'body',
+  fontSize: '17.5',
+  lineHeight: '1.6',
+  radius: '14',
+  space: '16',
 };
 
-// Mirrors @plone/agave's styles/content.css: both skins use the bundled Funnel
-const TOKEN_DEFAULTS: Record<Skin, Record<TokenKey, string>> = {
-  default: {
-    fontBody: 'Funnel',
-    fontHeading: 'body',
-    fontSize: '17.5',
-    lineHeight: '1.6',
-    radius: '14',
-    space: '16',
-  },
-  nieve: {
-    fontBody: 'Funnel',
-    fontHeading: 'body',
-    fontSize: '17',
-    lineHeight: '1.6',
-    radius: '0',
-    space: '16',
-  },
-};
+// Agave's default skin builds its background from an atmosphere colour,
+// which no token holds: this mirrors the colour of @plone/agave's
+// styles/tokens.css
+const ATMOSPHERE_DEFAULT: Pair = ['#99d0db', '#134a55'];
 
 // Every family but the system ones is bundled in `fonts/`, declared in
 // `styles/publicui.css`, so it shows even when not installed
@@ -172,10 +173,9 @@ const ld = (light: string, dark: string) => `light-dark(${light}, ${dark})`;
 const ldA = ([l, d]: Pair, lp: number, dp: number) =>
   ld(rgba(l, lp), rgba(d, dp));
 
-// The tokens each skin builds from its atmosphere colour (kept in sync with
-// content.css by hand)
-const ATMOSPHERE: Partial<Record<Skin, (a: Pair) => string>> = {
-  default: (a) => `
+// The tokens Agave's default skin builds from its atmosphere colour (kept in
+// sync with @plone/agave's styles/tokens.css by hand)
+const atmosphereCss = (a: Pair) => `
     --background-image:
       radial-gradient(130% 1300px at 25% -560px, ${ld(a[0], a[1])} 0%,
         ${ldA(a, 62, 52)} 40%, ${ldA(a, 36, 30)} 55%, ${ldA(a, 14, 12)} 70%,
@@ -184,51 +184,172 @@ const ATMOSPHERE: Partial<Record<Skin, (a: Pair) => string>> = {
         ${ldA(a, 34, 30)} 45%, transparent 80%);
     --callout-background: color-mix(in oklab, ${ld(a[0], a[1])} 24%, var(--background));
     --quote-image: radial-gradient(200% 180% at -25% -35%, ${ldA(a, 34, 34)} 0%,
-      ${ldA(a, 21, 18)} 48%, transparent 86%);`,
+      ${ldA(a, 21, 18)} 48%, transparent 86%);`;
+
+// The skins the theme declares, or Agave's when it declares none
+function readSkins(): SkinOption[] {
+  const skins = config.settings?.skins?.filter(
+    (s) => typeof s?.name === 'string' && /^[\w-]+$/.test(s.name),
+  );
+  return skins?.length
+    ? skins.map((s) => ({ name: s.name, title: s.title || s.name }))
+    : FALLBACK_SKINS;
+}
+
+// The first skin applies without `data-skin`; the others with their name
+const selectorFor = (skin: Skin, skins: SkinOption[]) =>
+  skin === skins[0].name
+    ? `html:root:is(:not([data-skin]), [data-skin='${skin}']) :is(.app-slot, .content-area)`
+    : `html:root[data-skin='${skin}'] :is(.app-slot, .content-area)`;
+
+// The skin <html> shows: the first one without `data-skin`
+const skinOf = (html: HTMLElement, skins: SkinOption[]) =>
+  skins.find((s) => s.name === html.dataset.skin)?.name ?? skins[0].name;
+
+const modeOf = (html: HTMLElement): Mode =>
+  html.dataset.mode === 'dark' || html.classList.contains('dark')
+    ? 'dark'
+    : 'light';
+
+// Any CSS colour the browser resolved, as #rrggbb for the colour inputs
+let canvasContext: CanvasRenderingContext2D | null | undefined;
+function toHex(colour: string) {
+  if (/^#[0-9a-f]{6}$/i.test(colour)) return colour.toLowerCase();
+  canvasContext ??= document
+    .createElement('canvas')
+    .getContext('2d', { willReadFrequently: true });
+  if (!canvasContext || !colour) return undefined;
+  canvasContext.clearRect(0, 0, 1, 1);
+  canvasContext.fillStyle = '#000000';
+  canvasContext.fillStyle = colour;
+  canvasContext.fillRect(0, 0, 1, 1);
+  const [r, g, b] = canvasContext.getImageData(0, 0, 1, 1).data;
+  return `#${[r, g, b].map((n) => n.toString(16).padStart(2, '0')).join('')}`;
+}
+
+// The first family of a font stack, without quotes
+const firstFamily = (stack: string) =>
+  stack
+    .split(',')[0]
+    .trim()
+    .replace(/^['"]|['"]$/g, '');
+
+const fixed = (n: number) => String(round(n));
+
+// The values of the skin on the page now, as the theme's CSS sets them: the
+// tuner's own <style> is switched off while the browser resolves them
+function readValues(): SkinValues | undefined {
+  const slot = document.querySelector<HTMLElement>('.app-slot, .content-area');
+  if (!slot) return undefined;
+  const own = document.getElementById(STORAGE_KEY) as HTMLStyleElement | null;
+  if (own?.sheet) own.sheet.disabled = true;
+  const probe = document.createElement('div');
+  probe.setAttribute('aria-hidden', 'true');
+  probe.style.cssText =
+    'position:absolute;visibility:hidden;pointer-events:none;' +
+    'font-size:var(--font-size);border-top-left-radius:var(--radius);' +
+    'padding-top:var(--space)';
+  slot.appendChild(probe);
+  try {
+    const styles = getComputedStyle(probe);
+    const custom = (name: string) => styles.getPropertyValue(name).trim();
+    const colour = (name: string, mode: Mode) => {
+      probe.style.colorScheme = mode;
+      probe.style.color = `var(${name})`;
+      return toHex(getComputedStyle(probe).color);
+    };
+    const palette: Palette = {};
+    for (const key of KEYS) {
+      if (key === 'atmosphere') continue;
+      const light = colour(`--${key}`, 'light');
+      const dark = colour(`--${key}`, 'dark');
+      if (light && dark) palette[key] = [light, dark];
+    }
+    // Agave's default skin's page atmosphere, which the panel can change:
+    // where the skin keeps it, the background is built from its colour
+    if (custom('--background-image').includes(ATMOSPHERE_DEFAULT[0])) {
+      palette.atmosphere = ATMOSPHERE_DEFAULT;
+    }
+    const body = custom('--font-body');
+    const heading = custom('--font-heading');
+    const px = (value: string) => parseFloat(value);
+    const tokens = { ...FALLBACK_TOKENS };
+    if (body) tokens.fontBody = firstFamily(body);
+    if (heading) {
+      tokens.fontHeading = heading === body ? 'body' : firstFamily(heading);
+    }
+    const size = px(styles.fontSize);
+    if (custom('--font-size') && size) tokens.fontSize = fixed(size);
+    const lineHeight = parseFloat(custom('--line-height'));
+    if (lineHeight) tokens.lineHeight = fixed(lineHeight);
+    const radius = px(styles.borderTopLeftRadius);
+    if (custom('--radius') && !Number.isNaN(radius)) {
+      tokens.radius = fixed(radius);
+    }
+    const space = px(styles.paddingTop);
+    if (custom('--space') && space) tokens.space = fixed(space);
+    return { palette, tokens };
+  } finally {
+    probe.remove();
+    if (own?.sheet) own.sheet.disabled = false;
+  }
+}
+
+const FALLBACK_VALUES: SkinValues = {
+  palette: FALLBACK_PALETTE,
+  tokens: FALLBACK_TOKENS,
 };
 
 // The colours a skin uses: Atmosphere only where the skin has one
-const keysFor = (skin: Skin) =>
-  KEYS.filter((k) => k !== 'atmosphere' || ATMOSPHERE[skin]);
+const keysFor = (values: SkinValues) => KEYS.filter((k) => values.palette[k]);
 
-const SELECTOR: Record<Skin, string> = {
-  default: 'html:root:not([data-skin]) :is(.app-slot, .content-area)',
-  nieve: "html:root[data-skin='nieve'] :is(.app-slot, .content-area)",
-};
+const value = (
+  o: Overrides,
+  values: SkinValues,
+  skin: Skin,
+  key: Key,
+  mode: Mode,
+) =>
+  o[skin]?.[key]?.[mode] ??
+  values.palette[key]?.[mode === 'light' ? 0 : 1] ??
+  '#000000';
 
-const SKINS = Object.keys(SELECTOR) as Skin[];
-
-const value = (o: Overrides, skin: Skin, key: Key, mode: Mode) =>
-  o[skin][key]?.[mode] ?? DEFAULTS[skin][key]![mode === 'light' ? 0 : 1];
-
-const pair = (o: Overrides, skin: Skin, key: Key): Pair => [
-  value(o, skin, key, 'light'),
-  value(o, skin, key, 'dark'),
+const pair = (o: Overrides, values: SkinValues, skin: Skin, key: Key): Pair => [
+  value(o, values, skin, key, 'light'),
+  value(o, values, skin, key, 'dark'),
 ];
 
-const token = (t: Tokens, skin: Skin, key: TokenKey) =>
-  t[skin][key] ?? TOKEN_DEFAULTS[skin][key];
+const token = (t: Tokens, values: SkinValues, skin: Skin, key: TokenKey) =>
+  t[skin]?.[key] ?? values.tokens[key];
 
-function buildCss(o: Overrides, t: Tokens) {
-  return SKINS.map((skin) => {
-    const colours = keysFor(skin)
-      .filter((k) => o[skin][k])
-      .map((k) => {
-        const p = pair(o, skin, k);
+// The CSS of the changed tokens. A changed colour holds both of its modes,
+// so it needs no other value; an older saved change that holds one mode
+// takes the other from what the panel read, or from Agave's.
+function buildCss(
+  o: Overrides,
+  t: Tokens,
+  skins: SkinOption[],
+  read: Record<Skin, SkinValues>,
+) {
+  return skins
+    .map(({ name: skin }) => {
+      const values = read[skin] ?? FALLBACK_VALUES;
+      const colours = KEYS.filter((k) => o[skin]?.[k]).map((k) => {
+        const p = pair(o, values, skin, k);
         return k === 'atmosphere'
-          ? ATMOSPHERE[skin]!(p)
+          ? atmosphereCss(p)
           : `--${k}: ${ld(p[0], p[1])};`;
       });
-    const others = (Object.keys(t[skin]) as TokenKey[]).map((k) =>
-      TOKEN_CSS[k](token(t, skin, k)),
-    );
-    const decls = [...colours, ...others];
-    return decls.length ? `${SELECTOR[skin]} {${decls.join('\n')}}` : '';
-  }).join('\n');
+      const others = (Object.keys(t[skin] ?? {}) as TokenKey[]).map((k) =>
+        TOKEN_CSS[k](token(t, values, skin, k)),
+      );
+      const decls = [...colours, ...others];
+      return decls.length
+        ? `${selectorFor(skin, skins)} {${decls.join('\n')}}`
+        : '';
+    })
+    .join('\n');
 }
-
-const EMPTY: Overrides = { default: {}, nieve: {} };
-const EMPTY_TOKENS: Tokens = { default: {}, nieve: {} };
 
 function load(): {
   overrides?: Overrides;
@@ -254,46 +375,71 @@ function headElement<T extends HTMLElement>(id: string, tag: string) {
 }
 
 const SkinTuner = () => {
+  const [skins] = useState(readSkins);
   const [mounted, setMounted] = useState(false);
   const [open, setOpen] = useState(false);
-  const [skin, setSkin] = useState<Skin>('default');
+  const [skin, setSkin] = useState<Skin>(skins[0].name);
   const [mode, setMode] = useState<Mode>('light');
-  const [overrides, setOverrides] = useState<Overrides>(EMPTY);
-  const [tokens, setTokens] = useState<Tokens>(EMPTY_TOKENS);
+  const [overrides, setOverrides] = useState<Overrides>({});
+  const [tokens, setTokens] = useState<Tokens>({});
+  // Each skin's own values, read from the page the first time it shows
+  const [read, setRead] = useState<Record<Skin, SkinValues>>({});
   const [copied, setCopied] = useState(false);
 
   // Start from what <html> says, then from what was saved
   useEffect(() => {
     const html = document.documentElement;
     const saved = load();
+    const listed = (s?: Skin) => skins.some((o) => o.name === s);
     setSkin(
-      saved?.skin ??
-        (SKINS.includes(html.dataset.skin as Skin)
-          ? (html.dataset.skin as Skin)
-          : 'default'),
+      html.dataset.skin && listed(html.dataset.skin)
+        ? html.dataset.skin
+        : listed(saved?.skin)
+          ? saved!.skin!
+          : skinOf(html, skins),
     );
-    setMode(
-      saved?.mode ??
-        (html.dataset.mode === 'dark' || html.classList.contains('dark')
-          ? 'dark'
-          : 'light'),
-    );
-    if (saved?.overrides) setOverrides({ ...EMPTY, ...saved.overrides });
-    if (saved?.tokens) setTokens({ ...EMPTY_TOKENS, ...saved.tokens });
+    setMode(saved?.mode ?? modeOf(html));
+    if (saved?.overrides) setOverrides(saved.overrides);
+    if (saved?.tokens) setTokens(saved.tokens);
     setMounted(true);
-  }, []);
+  }, [skins]);
+
+  // Follow the skin and the mode when something else switches them, such as
+  // a theme's own skin picker
+  useEffect(() => {
+    if (!mounted) return;
+    const html = document.documentElement;
+    const observer = new MutationObserver(() => {
+      setSkin(skinOf(html, skins));
+      setMode(modeOf(html));
+    });
+    observer.observe(html, {
+      attributes: true,
+      attributeFilter: ['data-skin', 'data-mode', 'class'],
+    });
+    return () => observer.disconnect();
+  }, [mounted, skins]);
 
   useEffect(() => {
     if (!mounted) return;
     const html = document.documentElement;
-    if (skin === 'default') delete html.dataset.skin;
-    else html.dataset.skin = skin;
-    if (mode === 'dark') html.dataset.mode = 'dark';
-    else delete html.dataset.mode;
+    if (skin === skins[0].name) delete html.dataset.skin;
+    else if (html.dataset.skin !== skin) html.dataset.skin = skin;
+    if (mode === 'dark') {
+      if (html.dataset.mode !== 'dark') html.dataset.mode = 'dark';
+    } else delete html.dataset.mode;
+
+    const values = read[skin] ?? readValues();
+    if (values && !read[skin]) {
+      setRead((r) => ({ ...r, [skin]: values }));
+      return;
+    }
 
     headElement<HTMLStyleElement>(STORAGE_KEY, 'style').textContent = buildCss(
       overrides,
       tokens,
+      skins,
+      read,
     );
 
     try {
@@ -304,20 +450,28 @@ const SkinTuner = () => {
     } catch {
       // storage unavailable: the tool still works for this page view
     }
-  }, [mounted, skin, mode, overrides, tokens]);
+  }, [mounted, skins, skin, mode, overrides, tokens, read]);
 
   if (!mounted) return null;
 
+  const values = read[skin] ?? FALLBACK_VALUES;
+  const title = skins.find((s) => s.name === skin)?.title ?? skin;
+
+  // A changed colour keeps the value of the other mode, so its CSS holds the
+  // theme's value there, not a guess
   const set = (key: Key, hex: string) =>
-    setOverrides((o) => ({
-      ...o,
-      [skin]: { ...o[skin], [key]: { ...o[skin][key], [mode]: hex } },
-    }));
+    setOverrides((o) => {
+      const [light, dark] = pair(o, values, skin, key);
+      return {
+        ...o,
+        [skin]: { ...o[skin], [key]: { light, dark, [mode]: hex } },
+      };
+    });
 
   const setToken = (key: TokenKey, v: string) =>
     setTokens((t) => {
       const next = { ...t[skin] };
-      if (v === TOKEN_DEFAULTS[skin][key]) delete next[key];
+      if (v === values.tokens[key]) delete next[key];
       else next[key] = v;
       return { ...t, [skin]: next };
     });
@@ -328,18 +482,18 @@ const SkinTuner = () => {
   };
 
   const copy = async () => {
-    const colours = keysFor(skin).map((k) => {
-      const [l, d] = pair(overrides, skin, k);
+    const colours = keysFor(values).map((k) => {
+      const [l, d] = pair(overrides, values, skin, k);
       return k === 'atmosphere'
         ? `/* atmosphere: light-dark(${l}, ${d}) */`
         : `--${k}: light-dark(${l}, ${d});`;
     });
     const others = (Object.keys(TOKEN_CSS) as TokenKey[]).map((k) =>
-      TOKEN_CSS[k](token(tokens, skin, k)),
+      TOKEN_CSS[k](token(tokens, values, skin, k)),
     );
     try {
       await navigator.clipboard.writeText(
-        `/* ${skin} */\n${[...colours, ...others].join('\n')}`,
+        `/* ${title} */\n${[...colours, ...others].join('\n')}`,
       );
       setCopied(true);
       setTimeout(() => setCopied(false), 1200);
@@ -349,28 +503,41 @@ const SkinTuner = () => {
   };
 
   const changedCount =
-    keysFor(skin).filter((k) => overrides[skin][k]).length +
-    Object.keys(tokens[skin]).length;
+    keysFor(values).filter((k) => overrides[skin]?.[k]).length +
+    Object.keys(tokens[skin] ?? {}).length;
 
-  const fontSelect = (key: 'fontBody' | 'fontHeading', label: string) => (
-    <label className="ast-row ast-token">
-      <span className="ast-name">
-        {label}
-        {tokens[skin][key] !== undefined && ' •'}
-      </span>
-      <select
-        value={token(tokens, skin, key)}
-        onChange={(e) => setToken(key, e.target.value)}
-      >
-        {key === 'fontHeading' && <option value="body">Same as body</option>}
-        {FONTS.map((f) => (
-          <option key={f.name} value={f.name}>
-            {f.name}
-          </option>
-        ))}
-      </select>
-    </label>
-  );
+  const fontSelect = (key: 'fontBody' | 'fontHeading', label: string) => {
+    const current = token(tokens, values, skin, key);
+    // The theme's own font, when the list doesn't have it
+    const theme = values.tokens[key];
+    const extra = [theme, current].filter(
+      (name, i, all) =>
+        name !== 'body' &&
+        !FONTS.some((f) => f.name === name) &&
+        all.indexOf(name) === i,
+    );
+    return (
+      <label className="ast-row ast-token">
+        <span className="ast-name">
+          {label}
+          {tokens[skin]?.[key] !== undefined && ' •'}
+        </span>
+        <select value={current} onChange={(e) => setToken(key, e.target.value)}>
+          {key === 'fontHeading' && <option value="body">Same as body</option>}
+          {extra.map((name) => (
+            <option key={name} value={name}>
+              {name}
+            </option>
+          ))}
+          {FONTS.map((f) => (
+            <option key={f.name} value={f.name}>
+              {f.name}
+            </option>
+          ))}
+        </select>
+      </label>
+    );
+  };
 
   return createPortal(
     <div className="agave-skin-tuner" data-open={open}>
@@ -384,18 +551,18 @@ const SkinTuner = () => {
       {open && (
         <>
           <Segmented
-            options={SKINS}
+            options={skins.map((s) => ({ value: s.name, label: s.title }))}
             value={skin}
-            onChange={(v) => setSkin(v as Skin)}
+            onChange={setSkin}
           />
           <Segmented
-            options={['light', 'dark']}
+            options={MODES.map((m) => ({ value: m, label: m }))}
             value={mode}
             onChange={(v) => setMode(v as Mode)}
           />
-          {keysFor(skin).map((key) => {
-            const hex = value(overrides, skin, key, mode);
-            const changed = overrides[skin][key]?.[mode] !== undefined;
+          {keysFor(values).map((key) => {
+            const hex = value(overrides, values, skin, key, mode);
+            const changed = overrides[skin]?.[key] !== undefined;
             return (
               <label key={key} className="ast-row">
                 <input
@@ -429,12 +596,12 @@ const SkinTuner = () => {
           {fontSelect('fontHeading', 'Heading font')}
           {(Object.keys(RANGES) as (keyof typeof RANGES)[]).map((key) => {
             const r = RANGES[key];
-            const v = token(tokens, skin, key);
+            const v = token(tokens, values, skin, key);
             return (
               <label key={key} className="ast-row ast-range">
                 <span className="ast-name">
                   {r.label}
-                  {tokens[skin][key] !== undefined && ' •'}
+                  {tokens[skin]?.[key] !== undefined && ' •'}
                 </span>
                 <input
                   type="range"
@@ -456,7 +623,7 @@ const SkinTuner = () => {
               {copied ? 'Copied' : 'Copy values'}
             </button>
             <button type="button" onClick={resetSkin} disabled={!changedCount}>
-              Reset {skin}
+              Reset {title}
             </button>
           </div>
         </>
@@ -471,19 +638,19 @@ const Segmented = ({
   value,
   onChange,
 }: {
-  options: string[];
+  options: { value: string; label: string }[];
   value: string;
   onChange: (v: string) => void;
 }) => (
   <div className="ast-seg" role="group">
     {options.map((o) => (
       <button
-        key={o}
+        key={o.value}
         type="button"
-        aria-pressed={o === value}
-        onClick={() => onChange(o)}
+        aria-pressed={o.value === value}
+        onClick={() => onChange(o.value)}
       >
-        {o}
+        {o.label}
       </button>
     ))}
   </div>
