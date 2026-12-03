@@ -45,7 +45,7 @@
     "react-dom": "^19.1.0"
   },
   "dependencies": {
-    "@plone/registry": "workspace:*"
+    "@plone/registry": "workspace:^"
   },
   "devDependencies": {
     "@types/react": "catalog:",
