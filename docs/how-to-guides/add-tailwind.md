@@ -128,13 +128,18 @@ Tailwind's utilities read them, and your value would change every `rounded-lg` o
 Components that the [shadcn CLI](https://ui.shadcn.com/docs/cli) generates read the same role tokens, such as `--primary` and `--muted`.
 They follow the theme with no change.
 
-Create a {file}`components.json` file at the root of your add-on.
-Point `tailwind.css` at your {file}`styles/publicui.css`, and leave `tailwind.config` empty.
+Generate them on [React Aria Components](https://react-aria.adobe.com/), the library that Aurora's own components use.
+shadcn calls it the `aria` base.
+It's what `shadcn init --base aria` sets up, and it's recorded in the `style` of {file}`components.json`, such as `aria-nova`.
+The other bases, Radix and Base UI, work with the theme too, but they add a second component library to your app.
+
+Create a {file}`components.json` file at the root of your add-on, instead of running `shadcn init`.
+Set `style` to an `aria-` style, point `tailwind.css` at your {file}`styles/publicui.css`, and leave `tailwind.config` empty.
 
 ```json
 {
   "$schema": "https://ui.shadcn.com/schema.json",
-  "style": "new-york",
+  "style": "aria-nova",
   "rsc": false,
   "tsx": true,
   "tailwind": {
@@ -169,6 +174,7 @@ Add a matching path to it.
 ```
 
 Then add components from the add-on's folder.
+The CLI reads the base from the `style`, so it installs the React Aria version of each component.
 
 ```shell
 cd packages/<add-on-name>
@@ -179,8 +185,10 @@ Review what the CLI changed before you commit it.
 
 - Run `pnpm exec eslint --fix` and `pnpm prettier:fix` on the new files.
   The generated code doesn't follow the repository's lint rules.
-- The CLI may add the `radix-ui` package.
-  Import the `@radix-ui/react-*` packages that Aurora already uses instead, such as `@radix-ui/react-slot`, and remove `radix-ui` from your {file}`package.json`.
+- The CLI adds `react-aria-components` to your {file}`package.json`.
+  In the Aurora workspace, set its version to `catalog:`, so your add-on uses the same version as Aurora.
+- Aurora's Tailwind entry already loads the `tailwindcss-react-aria-components` plugin.
+  Your components can use its state variants, such as `pressed:` and `selected:`.
 - Remove any `:root` or `.dark` block the CLI writes into your CSS.
   Those blocks override the theme's values.
   Set the values in the theme instead, on `.app-slot, .content-area`.
