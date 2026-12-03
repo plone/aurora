@@ -7,6 +7,7 @@ import type { GetSiteResponse } from '../services/site';
 import type { GetAliasesResponse } from '../services/aliases';
 import type { ContextNavigationResponse } from '../services/contextnavigation';
 import type { WorkflowResponse } from '../services/workflow';
+import type { UserrolesResponse } from '../services/userroles';
 import type { GetTranslationResponse } from '../services/translations';
 
 export interface Expanders {
@@ -15,12 +16,12 @@ export interface Expanders {
   aliases: GetAliasesResponse;
   breadcrumbs: BreadcrumbsResponse;
   contextnavigation: ContextNavigationResponse;
-  localroles: string[];
   navigation: NavigationResponse;
   navroot: GetNavrootResponse;
   site?: GetSiteResponse;
   translations?: GetTranslationResponse;
   types: GetTypesResponse;
+  userroles: UserrolesResponse;
   workflow: WorkflowResponse;
 }
 

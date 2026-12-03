@@ -130,11 +130,10 @@ export default function Index() {
     .filter((match) => match.handle?.bodyClass)
     .map((match) => match.handle?.bodyClass);
   const rolesBodyClasses =
-    (content['@components'].localroles?.length &&
-      content['@components'].localroles
-        .map((role) => `userrole-${role.replaceAll(' ', '-').toLowerCase()}`)
-        .join(' ')) ||
-    'userrole-anonymous';
+    content['@components'].userroles?.items &&
+    content['@components'].userroles.items
+      .map((role) => `userrole-${role.replaceAll(' ', '-').toLowerCase()}`)
+      .join(' ');
 
   const contentLanguage = (content.language as { token?: string } | undefined)
     ?.token;

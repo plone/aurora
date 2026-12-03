@@ -627,7 +627,7 @@ describe('middleware', () => {
         'navigation',
         'actions',
         'translations',
-        'localroles',
+        'userroles',
       ]);
       expect(getContentExpand('/', true)).toEqual([
         'navroot',
@@ -635,7 +635,7 @@ describe('middleware', () => {
         'navigation',
         'actions',
         'translations',
-        'localroles',
+        'userroles',
         'types',
       ]);
     });
@@ -653,7 +653,7 @@ describe('middleware', () => {
         'navigation',
         'actions',
         'translations',
-        'localroles',
+        'userroles',
         'workflow',
       ]);
     });
@@ -785,7 +785,7 @@ describe('middleware', () => {
           'navigation',
           'actions',
           'translations',
-          'localroles',
+          'userroles',
         ],
       });
       expect(getSiteMock).toHaveBeenCalled();
@@ -830,7 +830,7 @@ describe('middleware', () => {
           'navigation',
           'actions',
           'translations',
-          'localroles',
+          'userroles',
         ],
       });
     });
@@ -974,7 +974,7 @@ describe('middleware', () => {
           'navigation',
           'actions',
           'translations',
-          'localroles',
+          'userroles',
           'types',
         ],
       });
@@ -1021,7 +1021,7 @@ describe('middleware', () => {
           'navigation',
           'actions',
           'translations',
-          'localroles',
+          'userroles',
           'types',
         ],
       });
@@ -1069,7 +1069,7 @@ describe('middleware', () => {
           'navigation',
           'actions',
           'translations',
-          'localroles',
+          'userroles',
         ],
       });
     });
@@ -1177,7 +1177,7 @@ describe('middleware', () => {
           'navigation',
           'actions',
           'translations',
-          'localroles',
+          'userroles',
           'types',
           'my-profile',
         ],
@@ -1190,7 +1190,7 @@ describe('middleware', () => {
           'navigation',
           'actions',
           'translations',
-          'localroles',
+          'userroles',
         ],
       });
       expect(context.get(ploneContentContext)).toEqual({

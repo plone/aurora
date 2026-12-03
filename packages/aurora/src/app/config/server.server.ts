@@ -25,7 +25,7 @@ export const defaultApiExpanders: ContentExpander[] = [
       'navigation',
       'actions',
       'translations',
-      'localroles',
+      'userroles',
     ],
   },
   { match: '', expand: ['types'], authenticated: true },
