@@ -279,7 +279,7 @@ A skin or a color mode then recolors every block that uses the theme.
 The style fields warn in the console when a value points at one of the listed tokens.
 
 A theme's own CSS that needs the colors around the block sets the values on a parent element, where they resolve against the page.
-The Xmas alert does it: the `.slate-alert` block sets a tint of `--background`, and its inner box, the element, is painted with it.
+The alert of [`@plone/xmas-theme`](https://github.com/plone/xmas-theme) does it: the `.slate-alert` block sets a tint of `--background`, and its inner box, the element, is painted with it.
 
 #### Nested block themes
 

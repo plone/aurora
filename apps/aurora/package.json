@@ -26,7 +26,6 @@
     "@plone/helpers": "workspace:*",
     "@plone/test-addon": "workspace:*",
     "@plone/theming-demo": "workspace:*",
-    "@plone/xmas-theme": "workspace:*",
     "@react-router/dev": "catalog:",
     "@types/node": "catalog:",
     "@types/react": "catalog:",
