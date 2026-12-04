@@ -161,9 +161,9 @@ describe('initial blocks', () => {
       const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
       config.blocks.initialBlocks = {
         Document: [{ '@type': 'title' }, { '@type': 'slate' }],
-        Event: ['title', 'slate'],
       };
       expect(getConfigBlocksValue('Document')).toBeUndefined();
+      config.blocks.initialBlocks = { Event: ['title', 'slate'] };
       expect(getConfigBlocksValue('Event')).toBeUndefined();
       expect(warn).toHaveBeenCalledTimes(2);
     });
