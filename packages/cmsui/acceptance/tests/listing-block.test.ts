@@ -439,6 +439,17 @@ test.describe('Listing block', () => {
     const html = await (await page.request.get('/paged-listing?page=3')).text();
     expect(html).toContain('Gamma');
     expect(html).not.toContain('>Alpha<');
+
+    // The editor's preview pages with the same pagination, with buttons.
+    await page.goto('/@@edit/paged-listing');
+    await waitForPlateEditorReady(page);
+    const editor = page.locator('[data-slate-editor]');
+    const preview = editor.getByRole('navigation', { name: 'Pagination' });
+    await expect(editor.locator('.block-listing__item')).toHaveText(['Alpha']);
+    await preview.getByRole('button', { name: 'Page 3' }).click();
+    await expect(editor.locator('.block-listing__item')).toHaveText(['Gamma']);
+    await expect(preview.locator('[aria-current="page"]')).toHaveText('3');
+    await expect(page).toHaveURL(/\/@@edit\/paged-listing$/);
   });
 
   test('shows the last page for a page past it', async ({ page }) => {

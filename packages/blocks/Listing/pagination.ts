@@ -63,20 +63,3 @@ export function getPageHref({
   const query = params.toString();
   return `${path}${query ? `?${query}` : ''}#${anchor}`;
 }
-
-/**
- * The pages to link to: the first and the last, and the ones around the
- * current page, with `null` for the gaps between them.
- */
-export function getPageNumbers(current: number, total: number) {
-  const pages: Array<number | null> = [];
-  for (let page = 1; page <= total; page++) {
-    const near = Math.abs(page - current) <= 1;
-    if (page === 1 || page === total || near) {
-      pages.push(page);
-    } else if (pages[pages.length - 1] !== null) {
-      pages.push(null);
-    }
-  }
-  return pages;
-}

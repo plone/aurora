@@ -4,7 +4,6 @@ import {
   getCurrentPage,
   getPageHref,
   getPageKey,
-  getPageNumbers,
   getPageSize,
 } from './pagination';
 
@@ -61,17 +60,5 @@ describe('getPageHref', () => {
   it('leaves the parameter out for the first page', () => {
     expect(href('page=2', 1)).toBe('/news#l1');
     expect(href('page=2&other=x', 1)).toBe('/news?other=x#l1');
-  });
-});
-
-describe('getPageNumbers', () => {
-  it('lists every page when there are few', () => {
-    expect(getPageNumbers(1, 3)).toEqual([1, 2, 3]);
-  });
-
-  it('keeps the first, the last and the neighbours of the current page', () => {
-    expect(getPageNumbers(5, 10)).toEqual([1, null, 4, 5, 6, null, 10]);
-    expect(getPageNumbers(1, 10)).toEqual([1, 2, null, 10]);
-    expect(getPageNumbers(10, 10)).toEqual([1, null, 9, 10]);
   });
 });

@@ -249,6 +249,8 @@ export const Pagination = ({
                 ? clsx('react-aria-Button', page.className)
                 : undefined,
               isDisabled: page.disabled,
+              'aria-current':
+                page.className === 'active' ? ('page' as const) : undefined,
               'aria-label':
                 page.ariaLabel ??
                 (page.type === 'page'

@@ -17,13 +17,15 @@ function buildQueryParams(
   path: string | undefined,
 ) {
   if (!querystring?.query?.length) return null;
-  const { query, sort_on, sort_order, b_size, limit, depth } = querystring;
+  const { query, sort_on, sort_order, b_size, b_start, limit, depth } =
+    querystring;
   return Object.fromEntries(
     Object.entries({
       query,
       sort_on,
       sort_order,
       b_size,
+      b_start,
       limit,
       depth,
       path,

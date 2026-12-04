@@ -4,7 +4,8 @@
       "pagination": "Seitennavigation",
       "previous": "Vorherige Seite",
       "next": "Nächste Seite",
-      "page": "Seite {{page}}"
+      "pageLabel": "Seite",
+      "current": "Aktuelle Seite"
     },
     "maps": {
       "maps-block-input-placeholder": "Karten-Einbettungscode eingeben",

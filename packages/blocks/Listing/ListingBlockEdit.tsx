@@ -3,6 +3,7 @@ import type {
   ListingBlockFormData,
   QuerystringResultsUtility,
 } from '@plone/types';
+import { useState } from 'react';
 import config from '@plone/registry';
 import { ListIcon } from '@plone/icons';
 import ListingBlockView from './ListingBlockView';
@@ -25,9 +26,17 @@ const ListingEdit = (props: BlockEditProps) => {
   const useQuerystringResults: QuerystringResultsUtility =
     config.getUtility({ name: 'default', type: 'querystringResults' }).method ??
     noPreview;
-  // The preview shows the first page, with the page size of the view.
+  // The preview pages like the view, by the page size of the view. A new
+  // query starts again from the first page.
+  const queryKey = JSON.stringify(querystring ?? null);
+  const [paged, setPaged] = useState({ queryKey, page: 1 });
+  const page = paged.queryKey === queryKey ? paged.page : 1;
   const { items, total, loaded } = useQuerystringResults(
-    querystring && { ...querystring, b_size: pageSize },
+    querystring && {
+      ...querystring,
+      b_size: pageSize,
+      b_start: page > 1 ? (page - 1) * pageSize : undefined,
+    },
   );
 
   if (!querystring?.query?.length) {
@@ -47,8 +56,9 @@ const ListingEdit = (props: BlockEditProps) => {
       data={{
         ...data,
         items: loaded ? items : (data.items ?? []),
-        pagination: loaded ? { page: 1, total, pageSize } : data.pagination,
+        pagination: loaded ? { page, total, pageSize } : data.pagination,
       }}
+      onPageChange={(next: number) => setPaged({ queryKey, page: next })}
       isEditMode
     />
   );

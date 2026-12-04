@@ -4,7 +4,8 @@
       "pagination": "Paginazione",
       "previous": "Pagina precedente",
       "next": "Pagina successiva",
-      "page": "Pagina {{page}}"
+      "pageLabel": "Pagina",
+      "current": "Pagina corrente"
     },
     "maps": {
       "maps-block-input-placeholder": "Inserisci il codice di incorporamento della mappa",

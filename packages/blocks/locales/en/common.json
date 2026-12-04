@@ -5,7 +5,8 @@
       "pagination": "Pagination",
       "previous": "Previous page",
       "next": "Next page",
-      "page": "Page {{page}}"
+      "pageLabel": "Page",
+      "current": "Current page"
     },
     "maps": {
       "maps-block-input-placeholder": "Enter map Embed Code",

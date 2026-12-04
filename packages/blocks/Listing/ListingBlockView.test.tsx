@@ -1,7 +1,7 @@
-import { render, screen, within } from '@testing-library/react';
+import { fireEvent, render, screen, within } from '@testing-library/react';
 import { axe, toHaveNoViolations } from 'jest-axe';
 import ListingBlockView from './ListingBlockView';
-import { beforeAll, describe, expect, it } from 'vitest';
+import { beforeAll, describe, expect, it, vi } from 'vitest';
 import config from '@plone/registry';
 import type { BlocksFormData, BlockViewProps } from '@plone/types';
 
@@ -400,15 +400,23 @@ describe('ListingBlockView pagination', () => {
       />,
     );
 
-    // Pages 1, 2, a gap, and the last one, 6, not 30 / 25 = 2 pages.
-    expect(screen.getByRole('navigation')).toHaveTextContent('12…6');
+    // Pages 1 to 3, a gap, and the last one, 6, not 30 / 25 = 2 pages.
+    expect(screen.getByRole('navigation')).toHaveTextContent('123…6');
+    expect(
+      screen.getByRole('link', { name: 'blocks.listing.pageLabel 6' }),
+    ).toHaveAttribute('href', '/news?page=6#listing-l1');
   });
 
-  it('shows the pages without links in the editor', () => {
-    render3Pages({ isEditMode: true });
+  it('pages the preview with buttons in the editor', () => {
+    const onPageChange = vi.fn();
+    render3Pages({ isEditMode: true, onPageChange });
 
     expect(screen.getByRole('navigation')).toHaveTextContent('123');
     expect(screen.queryByRole('link')).toBeNull();
+    fireEvent.click(
+      screen.getByRole('button', { name: 'blocks.listing.pageLabel 3' }),
+    );
+    expect(onPageChange).toHaveBeenCalledWith(3);
   });
 });
 

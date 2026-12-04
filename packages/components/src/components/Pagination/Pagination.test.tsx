@@ -24,6 +24,9 @@ describe('Pagination', () => {
     expect(screen.queryAllByRole('link')).toHaveLength(0);
     fireEvent.click(screen.getByRole('button', { name: 'Page 3' }));
     expect(onPageChange).toHaveBeenCalledWith(2);
+    expect(
+      screen.getByRole('button', { name: 'Current page' }),
+    ).toHaveAttribute('aria-current', 'page');
   });
 
   describe('with getPageHref', () => {

@@ -142,8 +142,9 @@
 }
 
 /*
- * Listing block. Its pages, under the items: the previous and next pages,
- * and the page numbers, with the current one marked by `aria-current`.
+ * Listing block. Its pages, under the items: the `Pagination` of
+ * `@plone/components`, with the previous and next pages, the page numbers
+ * and the gaps, and the current page marked by `aria-current`.
  */
 
 :where(.block-listing__pagination) {
@@ -160,7 +161,21 @@
   );
 }
 
-:where(.block-listing__page[aria-current='page']) {
+:where(.block-listing__pagination .pagination-item) {
+  display: inline-flex;
+  align-items: center;
+}
+
+:where(.block-listing__pagination svg) {
+  width: var(--block-listing-pagination-icon-size, 1.25em);
+  height: var(--block-listing-pagination-icon-size, 1.25em);
+}
+
+:where(.block-listing__pagination .disabled) {
+  opacity: 0.4;
+}
+
+:where(.block-listing__pagination [aria-current='page']) {
   font-weight: var(
     --block-listing-current-page-font-weight,
     var(--font-weight-bold, 700)
