@@ -13,6 +13,7 @@ import {
 } from '../components/PickerWidgets/PickerWidgets';
 import { DateTimeWidget } from '../components/DateTimeWidget/DateTimeWidget';
 import { QuerystringWidget } from '../components/QuerystringWidget/QuerystringWidget';
+import { useQuerystringResults } from '../components/QuerystringWidget/useQuerystringResults';
 import { SelectWidget } from '../components/SelectWidget/SelectWidget';
 import { ArrayWidget } from '../components/ArrayWidget/ArrayWidget';
 import { NumberWidget } from '../components/NumberWidget/NumberWidget';
@@ -102,6 +103,12 @@ export default function install(config: ConfigType) {
     definition: {
       querystring: QuerystringWidget,
     },
+  });
+  // The live preview of the listing blocks in the editor.
+  config.registerUtility({
+    name: 'default',
+    type: 'useQuerystringResults',
+    method: useQuerystringResults,
   });
   config.registerWidget({
     key: 'widget',

@@ -1,4 +1,5 @@
 import type { StyleDefinition } from '../blocks';
+import type { Brain, QuerystringParameter } from '../services';
 
 /**
  * Map utility "type" to its method signature.
@@ -11,6 +12,7 @@ export interface UtilityTypeMap {
   fieldFactoryInitialData: (intl: any) => Record<string, any>;
   fieldFactoryProperties: (intl: any) => Record<string, any>;
   styleFieldDefinition: StyleFieldDefinitionUtility;
+  useQuerystringResults: UseQuerystringResultsUtility;
 }
 
 export type ValidatorUtilityArgs = {
@@ -54,6 +56,20 @@ export type StyleFieldDefinitionUtilityArgs = {
 export type StyleFieldDefinitionUtility = (
   options: StyleFieldDefinitionUtilityArgs,
 ) => readonly StyleDefinition[];
+
+/**
+ * A React hook that searches with a block's query, for the editor's live
+ * preview of listing blocks. The CMS UI registers it as the `default`
+ * `useQuerystringResults` utility.
+ */
+export type UseQuerystringResultsUtility = (
+  querystring: QuerystringParameter | undefined,
+) => {
+  items: Brain[];
+  total: number;
+  loading: boolean;
+  loaded: boolean;
+};
 
 type UtilityMethodFor<Type extends string> = Type extends keyof UtilityTypeMap
   ? UtilityTypeMap[Type]

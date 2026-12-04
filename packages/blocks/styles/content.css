@@ -140,3 +140,112 @@
   border: 0;
   aspect-ratio: 16 / 9;
 }
+
+/*
+ * Listing block. Its pages, under the items: the `Pagination` of
+ * `@plone/components`, with the previous and next pages, the page numbers
+ * and the gaps, and the current page marked by `aria-current`. Links in the
+ * page and buttons in the editor, drawn alike after the Quanta design: square
+ * targets of plain text, a faint background on hover, and the current page
+ * muted. It resets what a theme or the browser gives links and buttons.
+ */
+
+:where(.block-listing__pagination) {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--block-listing-pagination-gap, calc(var(--spacing, 0.25rem) * 1));
+  margin-block-start: var(
+    --block-listing-pagination-spacing-before,
+    calc(var(--spacing, 0.25rem) * 6)
+  );
+}
+
+:where(.block-listing__pagination > *) {
+  display: inline-flex;
+  min-width: var(--block-listing-pagination-item-size, 2em);
+  height: var(--block-listing-pagination-item-size, 2em);
+  box-sizing: border-box;
+  align-items: center;
+  justify-content: center;
+  padding: 0 calc(var(--spacing, 0.25rem) * 1);
+  border: 0;
+  border-radius: var(
+    --block-listing-pagination-item-radius,
+    var(--radius, 0.25rem)
+  );
+  margin: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+  text-decoration: none;
+}
+
+:where(.block-listing__pagination > :is(a, button)) {
+  cursor: pointer;
+}
+
+:where(.block-listing__pagination > :is(a, button):hover) {
+  background: var(
+    --block-listing-pagination-hover-background,
+    color-mix(in srgb, currentColor 8%, transparent)
+  );
+}
+
+:where(.block-listing__pagination > :is(a, button):focus-visible) {
+  outline: 2px solid var(--ring, currentColor);
+  outline-offset: 1px;
+}
+
+:where(.block-listing__pagination svg) {
+  width: var(--block-listing-pagination-icon-size, 1.25em);
+  height: var(--block-listing-pagination-icon-size, 1.25em);
+}
+
+:where(.block-listing__pagination :is(.disabled, [disabled])) {
+  cursor: default;
+  opacity: 0.35;
+}
+
+:where(.block-listing__pagination [aria-current='page']) {
+  color: var(
+    --block-listing-current-page-color,
+    color-mix(in srgb, currentColor 45%, transparent)
+  );
+  cursor: default;
+}
+
+:where(.block-listing__pagination button[aria-current='page']:hover) {
+  background: transparent;
+}
+
+/*
+ * The listing without criteria, in the editor: a dashed box that says to add
+ * them, in the colors of the surface it's on.
+ */
+
+:where(.block-listing__placeholder) {
+  width: 100%;
+  box-sizing: border-box;
+  padding: calc(var(--spacing, 0.25rem) * 6);
+  border: 1px dashed
+    var(--block-listing-placeholder-border-color, var(--border));
+  border-radius: var(--radius-md, 0.375rem);
+  margin: 0;
+  background-color: var(--block-listing-placeholder-background, var(--muted));
+  color: var(--muted-foreground);
+  text-align: center;
+}
+
+:where(.block-listing__placeholder-icon) {
+  display: block;
+  width: calc(var(--spacing, 0.25rem) * 10);
+  height: calc(var(--spacing, 0.25rem) * 10);
+  margin: 0 auto calc(var(--spacing, 0.25rem) * 2);
+}
+
+:where(.block-listing__placeholder-text) {
+  margin: 0;
+}

@@ -8,7 +8,6 @@ import applyServerAddonConfiguration from '@plone/registry/addons-loader-server'
 
 import type { ContentExpander } from '@plone/types';
 import installMigrations from './server/migrations.server';
-import { loadListingBlocks } from './server/listing.server';
 
 /**
  * The components that the main content request expands by default. Add-ons
@@ -34,12 +33,6 @@ export default function install() {
     name: 'ploneClient',
     type: 'client',
     method: () => PloneClient,
-  });
-
-  config.registerUtility({
-    name: 'ListingBlocksContentLoading',
-    type: 'rootContentSubRequest',
-    method: loadListingBlocks,
   });
 
   installMigrations();

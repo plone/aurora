@@ -129,10 +129,13 @@ export default function install() {
   config.registerUtility({
     name: 'somersaultBlockMigrationUnknown',
     type: 'somersaultBlockMigration',
-    method: ({ block }: SomersaultBlockMigrationArgs) =>
+    method: ({ block, blockId }: SomersaultBlockMigrationArgs) =>
       isRegisteredNativeBlock(block) && !Array.isArray(block.value)
         ? [
             {
+              // The block keeps its id, which the listing's page parameter
+              // uses, as in Volto.
+              id: blockId,
               ...block,
               blockWidth: getMigratedPloneBlockWidth(block),
               type: PLONE_BLOCK_TYPE,

@@ -17,14 +17,11 @@ export interface QuerystringParameter {
   b_size?: string | number;
   limit?: string | number;
   sort_on?: string;
-  /**
-   * Volto stores `true` for descending and `false` for ascending in some
-   * versions.
-   */
+  // Volto stores `true` for a reversed sort order.
   sort_order?: string | boolean;
-  /** The depth of the `path` criteria, as Volto's listing block stores it. */
-  depth?: string | number;
   fullobjects?: boolean;
+  // How many levels below the path criteria to search, as Volto stores it.
+  depth?: string | number;
   metadata_fields?: string | string[];
   query: Query[];
   post?: boolean;

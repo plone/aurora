@@ -5,7 +5,7 @@ import type { QuerystringSearchResponse } from '@plone/types';
 import type PloneClient from '../../client';
 import type { RequestResponse } from '../types';
 
-export type QuerystringSearchArgs = z.infer<typeof querystringSearchDataSchema>;
+export type QuerystringSearchArgs = z.input<typeof querystringSearchDataSchema>;
 
 /**
  * Searches with a querystring query. `path` is the context of the search,
@@ -15,26 +15,50 @@ export async function querystringSearch(
   this: PloneClient,
   args: QuerystringSearchArgs,
 ): Promise<RequestResponse<QuerystringSearchResponse>> {
-  const { path, post, ...data } = querystringSearchDataSchema.parse(args);
-  const endpoint = `${path && path !== '/' ? path : ''}/@querystring-search`;
+  const {
+    query,
+    post,
+    sort_on,
+    sort_order,
+    b_size,
+    limit,
+    b_start,
+    fullobjects,
+    metadata_fields,
+    path,
+  } = querystringSearchDataSchema.parse(args);
+  const querystringSearchPath = `${path === '/' ? '' : (path ?? '')}/@querystring-search`;
+
+  // Build the complete query object with all parameters
+  const queryObject = {
+    query,
+    ...(sort_on && { sort_on }),
+    ...(sort_order && { sort_order }),
+    ...(b_size && { b_size }),
+    ...(limit && { limit }),
+    ...(b_start && { b_start }),
+    ...(fullobjects !== undefined && { fullobjects }),
+    ...(metadata_fields && { metadata_fields }),
+  };
 
   if (post) {
     const options: ApiRequestParams = {
-      data,
+      data: queryObject,
       config: this.config,
     };
 
-    return apiRequest('post', endpoint, options);
+    return apiRequest('post', querystringSearchPath, options);
   } else {
-    const encodedQuery = encodeURIComponent(JSON.stringify(data));
+    const querystring = JSON.stringify(queryObject);
+    const encodedQuery = encodeURIComponent(querystring);
 
     const options: ApiRequestParams = {
       config: this.config,
       params: {
-        ...(encodedQuery && { query: encodedQuery }),
+        query: encodedQuery,
       },
     };
 
-    return apiRequest('get', endpoint, options);
+    return apiRequest('get', querystringSearchPath, options);
   }
 }

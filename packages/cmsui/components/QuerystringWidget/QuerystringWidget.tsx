@@ -1,4 +1,4 @@
-import { useId, useCallback, useMemo, useEffect, useRef } from 'react';
+import { useId, useCallback, useMemo } from 'react';
 import { tv } from 'tailwind-variants';
 import type { TextFieldProps as QuantaTextFieldProps } from '@plone/quanta';
 import {
@@ -17,6 +17,7 @@ import {
   ComboBoxItem,
   Button,
   Switch,
+  MultiSelect,
 } from '@plone/quanta';
 import {
   QuerystringProvider,
@@ -46,7 +47,99 @@ interface QuerystringWidgetProps extends BaseFormFieldProps {
   value?: QuerystringValue;
   defaultValue?: QuerystringValue;
   onChange?: (value: QuerystringValue) => void;
-  onPatchFormData?: (partial: Record<string, unknown>) => void;
+}
+
+const asList = (value: unknown): string[] =>
+  Array.isArray(value)
+    ? value.map(String)
+    : value === undefined || value === null || value === ''
+      ? []
+      : [String(value)];
+
+/**
+ * The value of a criterion. Its operator's widget decides the control:
+ * Plone's `MultipleSelectionWidget` ("Matches any of") takes several values,
+ * which are stored as a list, as Volto does.
+ */
+export function CriterionValue({
+  criterion,
+  field,
+  label,
+  disabled,
+  onChange,
+}: {
+  criterion: QueryCriterion;
+  field: FieldMetadata | undefined;
+  label?: string;
+  disabled: boolean;
+  onChange: (value: QueryCriterion['v']) => void;
+}) {
+  const widget = field?.operators.find(
+    (operator) => operator.value === criterion.o,
+  )?.widget;
+  const options = field?.valueOptions ?? [];
+
+  if (field?.valueType === 'date') {
+    return (
+      <TextField
+        label={label}
+        type="date"
+        value={criterion.v}
+        onChange={(value: string) => onChange(value)}
+        isDisabled={disabled}
+      />
+    );
+  }
+
+  if (options.length && widget === 'MultipleSelectionWidget') {
+    const titles = new Map(
+      options.map((option) => [option.value, option.label]),
+    );
+    return (
+      <MultiSelect
+        label={label}
+        value={asList(criterion.v).map((id) => ({
+          id,
+          name: titles.get(id) ?? id,
+        }))}
+        items={options.map((option) => ({
+          id: option.value,
+          name: option.label,
+        }))}
+        onChange={(items) => onChange(items.map((item) => item.id))}
+        isDisabled={disabled}
+      />
+    );
+  }
+
+  if (options.length && field?.valueType === 'select') {
+    return (
+      <Select
+        label={label}
+        selectedKey={asList(criterion.v)[0] ?? null}
+        onSelectionChange={(key) =>
+          key !== undefined && key !== null && onChange(String(key))
+        }
+        isDisabled={disabled}
+      >
+        {options.map((option) => (
+          <SelectItem key={option.value} id={option.value}>
+            {option.label}
+          </SelectItem>
+        ))}
+      </Select>
+    );
+  }
+
+  return (
+    <TextField
+      label={label}
+      value={String(criterion.v ?? '')}
+      onChange={(value: string) => onChange(value)}
+      isDisabled={disabled}
+      placeholder="Enter value..."
+    />
+  );
 }
 
 /**
@@ -88,7 +181,7 @@ function QueryCriterionRow({
     });
   };
 
-  const handleValueChange = (newValue: string | number) => {
+  const handleValueChange = (newValue: QueryCriterion['v']) => {
     onChange({
       ...criterion,
       v: newValue,
@@ -136,23 +229,13 @@ function QueryCriterionRow({
       </div>
 
       <div className="flex-1">
-        {field?.valueType === 'date' ? (
-          <TextField
-            label={index === 0 ? 'Value' : undefined}
-            type="date"
-            value={criterion.v}
-            onChange={(value: string) => handleValueChange(value)}
-            isDisabled={disabled}
-          />
-        ) : (
-          <TextField
-            label={index === 0 ? 'Value' : undefined}
-            value={String(criterion.v)}
-            onChange={(value: string) => handleValueChange(value)}
-            isDisabled={disabled}
-            placeholder="Enter value..."
-          />
-        )}
+        <CriterionValue
+          criterion={criterion}
+          field={field}
+          label={index === 0 ? 'Value' : undefined}
+          disabled={disabled}
+          onChange={handleValueChange}
+        />
       </div>
 
       <Button
@@ -185,22 +268,7 @@ function QuerystringWidgetComponent(props: QuerystringWidgetProps) {
     addCriterion,
     removeCriterion,
     updateCriterion,
-    searchItems,
   } = useQuerystringContext();
-
-  // Feed query-string search results into the block's `items` so the
-  // Listing block preview renders them, mirroring Volto's withQuerystringResults.
-  const patchRef = useRef(props.onPatchFormData);
-  patchRef.current = props.onPatchFormData;
-  const lastItemsRef = useRef<string>('[]');
-
-  useEffect(() => {
-    const signature = JSON.stringify(searchItems.map((item) => item['@id']));
-    if (signature === lastItemsRef.current) return;
-    lastItemsRef.current = signature;
-    patchRef.current?.({ items: searchItems });
-  }, [searchItems]);
-
   // Sync context value with prop value
   const synced = useMemo(
     () => ({ ...value, ...contextValue }),

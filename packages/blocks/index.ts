@@ -6,6 +6,7 @@ import VideoBlockInfo from './Video';
 import TeaserBlockInfo from './Teaser';
 import ListingBlockInfo from './Listing';
 import MapsBlockInfo from './Maps';
+import { DEFAULT_PAGE_SIZE } from './Listing/pagination';
 import { defaultLayoutSettings } from './helpers/imageSizes';
 
 export default function install(config: ConfigType) {
@@ -17,6 +18,8 @@ export default function install(config: ConfigType) {
   // The pixel widths of the layout, for the `sizes` attribute of images.
   // Keep them in step with the theme's container width tokens.
   if (config.settings) {
+    // The page size of the listings without "Paginate every", as in Volto.
+    config.settings.defaultPageSize ??= DEFAULT_PAGE_SIZE;
     config.settings.layout = {
       ...defaultLayoutSettings,
       ...config.settings.layout,

@@ -335,6 +335,7 @@ describe('content migrations', () => {
           children: [{ text: 'Page title' }],
         },
         {
+          id: 'listing',
           '@type': 'listing',
           blockWidth: 'default',
           children: [{ text: '' }],
@@ -344,6 +345,7 @@ describe('content migrations', () => {
           type: PLONE_BLOCK_TYPE,
         },
         {
+          id: 'image',
           '@type': 'image',
           alt: 'Example image',
           blockWidth: 'default',
@@ -352,12 +354,14 @@ describe('content migrations', () => {
           url: '/image',
         },
         {
+          id: 'configuredWidth',
           '@type': 'configuredWidth',
           blockWidth: 'layout',
           children: [{ text: '' }],
           type: PLONE_BLOCK_TYPE,
         },
         {
+          id: 'schemaWidth',
           '@type': 'schemaWidth',
           blockWidth: 'full',
           children: [{ text: '' }],
