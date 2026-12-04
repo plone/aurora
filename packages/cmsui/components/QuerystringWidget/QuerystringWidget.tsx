@@ -75,9 +75,49 @@ const toNumber = (value: string) => {
 };
 
 /**
- * The value of a criterion. Its operator's widget decides the control:
- * Plone's `MultipleSelectionWidget` ("Matches any of") takes several values,
- * which are stored as a list, as Volto does.
+ * The kind of value an operator takes, from its widget in Plone's
+ * `@querystring`. An operator without a known widget takes the kind of its
+ * field.
+ */
+export type ValueKind =
+  'none' | 'date' | 'dateRange' | 'days' | 'list' | 'choice' | 'text';
+
+export function valueKind(
+  field: FieldMetadata | undefined,
+  operator: string,
+): ValueKind {
+  const widget = field?.operators.find((op) => op.value === operator)?.widget;
+  switch (widget) {
+    case null:
+      return 'none';
+    case 'DateWidget':
+      return 'date';
+    case 'DateRangeWidget':
+      return 'dateRange';
+    case 'RelativeDateWidget':
+      return 'days';
+    case 'MultipleSelectionWidget':
+      return 'list';
+    case 'SelectionWidget':
+      return field?.valueOptions?.length ? 'choice' : 'text';
+    case 'StringWidget':
+    case 'ReferenceWidget':
+    case 'RelativePathWidget':
+      return 'text';
+  }
+  if (field?.valueType === 'date') return 'date';
+  if (field?.valueType === 'select' && field.valueOptions?.length)
+    return 'choice';
+  return 'text';
+}
+
+/**
+ * The value of a criterion, in the control its operator takes:
+ * - several values, stored as a list as Volto does, for "Matches any of".
+ *   Without a vocabulary, such as the tags of a site, the editor types them;
+ * - two dates, `[from, to]`, for "Between dates";
+ * - a number of days, for "Within last" and the other relative dates;
+ * - a date, a choice or a text otherwise.
  */
 export function CriterionValue({
   criterion,
@@ -93,72 +133,126 @@ export function CriterionValue({
   onChange: (value: QueryCriterion['v']) => void;
 }) {
   const { t } = useTranslation();
-  const widget = field?.operators.find(
-    (operator) => operator.value === criterion.o,
-  )?.widget;
+  const labelId = useId();
   const options = field?.valueOptions ?? [];
 
-  if (field?.valueType === 'date') {
-    return (
-      <TextField
-        label={label}
-        type="date"
-        value={criterion.v}
-        onChange={(value: string) => onChange(value)}
-        isDisabled={disabled}
-      />
-    );
-  }
+  switch (valueKind(field, criterion.o)) {
+    case 'none':
+      return null;
 
-  if (options.length && widget === 'MultipleSelectionWidget') {
-    const titles = new Map(
-      options.map((option) => [option.value, option.label]),
-    );
-    return (
-      <MultiSelect
-        label={label}
-        value={asList(criterion.v).map((id) => ({
-          id,
-          name: titles.get(id) ?? id,
-        }))}
-        items={options.map((option) => ({
-          id: option.value,
-          name: option.label,
-        }))}
-        onChange={(items) => onChange(items.map((item) => item.id))}
-        isDisabled={disabled}
-      />
-    );
-  }
+    case 'date':
+      return (
+        <TextField
+          label={label}
+          type="date"
+          value={asList(criterion.v)[0] ?? ''}
+          onChange={(value: string) => onChange(value)}
+          isDisabled={disabled}
+        />
+      );
 
-  if (options.length && field?.valueType === 'select') {
-    return (
-      <Select
-        label={label}
-        selectedKey={asList(criterion.v)[0] ?? null}
-        onSelectionChange={(key) =>
-          key !== undefined && key !== null && onChange(String(key))
-        }
-        isDisabled={disabled}
-      >
-        {options.map((option) => (
-          <SelectItem key={option.value} id={option.value}>
-            {option.label}
-          </SelectItem>
-        ))}
-      </Select>
-    );
-  }
+    case 'dateRange': {
+      const [from = '', to = ''] = Array.isArray(criterion.v)
+        ? criterion.v.map(String)
+        : [];
+      return (
+        <div
+          role="group"
+          aria-labelledby={labelId}
+          className="flex flex-col gap-1"
+        >
+          <Label id={labelId} elementType="span">
+            {label}
+          </Label>
+          <div className="flex flex-col gap-2">
+            <TextField
+              label={t('cmsui.widgets.querystring.from')}
+              type="date"
+              value={from}
+              onChange={(value: string) => onChange([value, to])}
+              isDisabled={disabled}
+            />
+            <TextField
+              label={t('cmsui.widgets.querystring.to')}
+              type="date"
+              value={to}
+              onChange={(value: string) => onChange([from, value])}
+              isDisabled={disabled}
+            />
+          </div>
+        </div>
+      );
+    }
 
-  return (
-    <TextField
-      label={label}
-      value={String(criterion.v ?? '')}
-      onChange={(value: string) => onChange(value)}
-      isDisabled={disabled}
-      placeholder={t('cmsui.widgets.querystring.valuePlaceholder')}
-    />
-  );
+    case 'days':
+      return (
+        <TextField
+          label={label}
+          type="number"
+          inputMode="numeric"
+          value={asList(criterion.v)[0] ?? ''}
+          onChange={(value: string) => onChange(value)}
+          isDisabled={disabled}
+          description={t('cmsui.widgets.querystring.daysDescription')}
+        />
+      );
+
+    case 'list': {
+      const titles = new Map(
+        options.map((option) => [option.value, option.label]),
+      );
+      return (
+        <MultiSelect
+          label={label}
+          value={asList(criterion.v).map((id) => ({
+            id,
+            name: titles.get(id) ?? id,
+          }))}
+          items={options.map((option) => ({
+            id: option.value,
+            name: option.label,
+          }))}
+          allowsCustomValue={!options.length}
+          description={
+            options.length
+              ? undefined
+              : t('cmsui.widgets.querystring.listDescription')
+          }
+          onChange={(items) => onChange(items.map((item) => item.id))}
+          isDisabled={disabled}
+        />
+      );
+    }
+
+    case 'choice':
+      return (
+        <Select
+          label={label}
+          selectedKey={asList(criterion.v)[0] ?? null}
+          onSelectionChange={(key) =>
+            key !== undefined && key !== null && onChange(String(key))
+          }
+          isDisabled={disabled}
+        >
+          {options.map((option) => (
+            <SelectItem key={option.value} id={option.value}>
+              {option.label}
+            </SelectItem>
+          ))}
+        </Select>
+      );
+
+    default:
+      return (
+        <TextField
+          label={label}
+          value={String(criterion.v ?? '')}
+          onChange={(value: string) => onChange(value)}
+          isDisabled={disabled}
+          placeholder={t('cmsui.widgets.querystring.valuePlaceholder')}
+        />
+      );
+  }
 }
 
 /**
@@ -343,9 +437,20 @@ function CriterionEditor({
         <Select
           label={t('cmsui.widgets.querystring.operator')}
           selectedKey={criterion.o}
-          onSelectionChange={(key) =>
-            key && onChange({ ...criterion, o: key as string })
-          }
+          onSelectionChange={(key) => {
+            if (!key || key === criterion.o) return;
+            // A value of another kind would be read wrong: a date is no
+            // number of days, and a range is two dates.
+            onChange({
+              ...criterion,
+              o: key as string,
+              v:
+                valueKind(field, key as string) ===
+                valueKind(field, criterion.o)
+                  ? criterion.v
+                  : '',
+            });
+          }}
           isDisabled={disabled || !field}
         >
           {field?.operators?.map((op) => (
@@ -642,6 +747,8 @@ function QuerystringWidgetComponent(props: QuerystringWidgetProps) {
                             field,
                             formatDate,
                             t('cmsui.widgets.querystring.thisPage'),
+                            (count) =>
+                              t('cmsui.widgets.querystring.days', { count }),
                           )}
                           depth={isPath(criterion) ? synced.depth : undefined}
                           autoFocus={focusIndex === index}

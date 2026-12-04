@@ -1,0 +1,1 @@
+The Query field of the Listing block now takes the value each operator needs: two dates for "Between dates", a number of days for "Within last" and the other relative dates, and typed values for a list without a vocabulary. @sneridagh

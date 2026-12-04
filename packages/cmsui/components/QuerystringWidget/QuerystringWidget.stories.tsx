@@ -22,6 +22,8 @@ const RELATIVE_PATH = `${OPERATION}.string.relativePath`;
 const AFTER_TODAY = `${OPERATION}.date.afterToday`;
 const BEFORE_DATE = `${OPERATION}.date.lessThan`;
 const AFTER_DATE = `${OPERATION}.date.largerThan`;
+const BETWEEN_DATES = `${OPERATION}.date.between`;
+const WITHIN_LAST = `${OPERATION}.date.largerThanRelativeDate`;
 
 const matchesAnyOf = {
   title: 'Matches any of',
@@ -43,6 +45,16 @@ const dateOperators = {
     title: 'After date',
     description: null,
     widget: 'DateWidget',
+  },
+  [BETWEEN_DATES]: {
+    title: 'Between dates',
+    description: null,
+    widget: 'DateRangeWidget',
+  },
+  [WITHIN_LAST]: {
+    title: 'Within last',
+    description: null,
+    widget: 'RelativeDateWidget',
   },
 };
 
@@ -481,6 +493,24 @@ export const WithDateCriteria: Story = {
       sort_order: 'descending',
       limit: 50,
       b_size: 10,
+    } as QuerystringValue,
+  },
+};
+
+/**
+ * Each kind of value in the sidebar, chosen by the operator: a range of
+ * dates, a number of days, and several tags.
+ */
+export const EachKindOfValue: Story = {
+  render: (args) => <StoryRouter {...(args as any)} inSidebar />,
+  args: {
+    label: 'Query',
+    value: {
+      query: [
+        { i: 'created', o: BETWEEN_DATES, v: ['2026-01-01', '2026-03-31'] },
+        { i: 'modified', o: WITHIN_LAST, v: '7' },
+        { i: 'Subject', o: ANY, v: ['plone', 'news'] },
+      ],
     } as QuerystringValue,
   },
 };
