@@ -8,6 +8,7 @@ import applyServerAddonConfiguration from '@plone/registry/addons-loader-server'
 
 import type { ContentExpander } from '@plone/types';
 import installMigrations from './server/migrations.server';
+import { migrateContent } from './server/content-migrations.server';
 import { loadListingBlocks } from './server/listing.server';
 
 /**
@@ -43,6 +44,14 @@ export default function install() {
   });
 
   installMigrations();
+
+  // Lets the add-ons normalize content that does not come from the content
+  // request, such as the blocks a content type's schema gives a new item.
+  config.registerUtility({
+    name: 'default',
+    type: 'contentNormalizer',
+    method: migrateContent,
+  });
 
   config.settings.defaultLanguage = 'en';
   config.settings.supportedLanguages = ['en'];

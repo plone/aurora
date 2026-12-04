@@ -134,6 +134,39 @@ The individual conversions are pure helpers exported from `@plone/plate/migratio
 The one case the server cannot cover is content pasted directly out of a legacy `volto-slate` editor.
 That is handled on the client by a single paste plugin (`LegacyPastePlugin`), wired into the editor presets only, which runs the same static migrations on the incoming fragment.
 
+## The initial document
+
+A new item, or an existing item whose `main` region is empty, needs a document for the editor to start with.
+Plone Aurora takes the first of these that gives one:
+
+1.  The default of the `blocks` field in the content type's schema.
+2.  The content type's entry in `config.blocks.initialBlocks`.
+3.  A title and an empty paragraph.
+
+{doc}`/how-to-guides/set-initial-blocks` shows how to configure it.
+The design follows these decisions.
+
+The backend wins.
+:   A default in the content type's schema belongs to the site, and a site administrator can change it without a new release of the frontend.
+    The configuration is the fallback for a backend that gives no default.
+    Volto uses the same order.
+
+The configuration is a Plate document.
+:   `config.blocks.initialBlocks` holds the nodes that the `main` region stores, so what you configure is what the editor starts with, and what gets saved.
+    Plone blocks are `ploneBlock` nodes in it, as in any document.
+    Volto's shape, a list of blocks, would put a conversion between what you write and what the editor starts with.
+    Plone Aurora ignores a Volto-shaped entry, with a warning, rather than guess at it.
+
+Backend defaults are converted on the server.
+:   The default in the schema is in Volto's shape, because the backend stores blocks that way.
+    The loaders of the add and edit routes turn it into a document with the same conversion that runs on content, `migrateContent`.
+    `@plone/aurora` registers it as the `default` `contentNormalizer` utility, so `@plone/cmsui` reaches it through the registry, without importing the framework.
+    A default that already has a `main` region is used as it is.
+
+It applies to an empty edit too.
+:   An item without a document, such as one created through the REST API, starts like a new one, instead of with an empty title and paragraph.
+    An item that has a document always keeps it.
+
 ## Editor and renderer presets
 
 `@plone/plate` composes its behavior into _presets_ — named editor configurations for a given use case.

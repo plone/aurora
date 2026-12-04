@@ -44,6 +44,7 @@ icons
 configure-plate-code-block-languages
 add-plate-plugins
 bind-metadata-fields-to-plate-text-blocks
+set-initial-blocks
 customize-toolbar
 custom-content-types
 translate-content

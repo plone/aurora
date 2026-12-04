@@ -9,6 +9,14 @@ export interface BlocksConfig {
   plateBlocksConfig: PlateBlocksConfigData;
   groupBlocksOrder: Array<{ id: string; title: string }>;
   requiredBlocks: string[];
+  /**
+   * The blocks a new item starts with, by content type.
+   *
+   * - In Volto, a list of block types, or of block data with `@type`.
+   * - In Plone Aurora, a Plate document: the nodes of the `main` region, with
+   *   Plone blocks as `ploneBlock` nodes. A default for the blocks in the
+   *   content type's schema wins over it.
+   */
   initialBlocks: Record<string, string[]> | Record<string, object[]>;
   initialBlocksFocus: Record<string, string>;
   alignments?: StyleDefinition[];

@@ -1,4 +1,5 @@
 import type { StyleDefinition } from '../blocks';
+import type { Content } from '../content';
 
 /**
  * Map utility "type" to its method signature.
@@ -11,7 +12,16 @@ export interface UtilityTypeMap {
   fieldFactoryInitialData: (intl: any) => Record<string, any>;
   fieldFactoryProperties: (intl: any) => Record<string, any>;
   styleFieldDefinition: StyleFieldDefinitionUtility;
+  contentNormalizer: ContentNormalizerUtility;
 }
+
+/**
+ * Brings content to the shape that the Plone Aurora editor and renderer
+ * expect, in place, and returns it: it builds the `main` region from the
+ * blocks of the classic editor. Plone Aurora registers it, on the server, as
+ * the `default` `contentNormalizer` utility.
+ */
+export type ContentNormalizerUtility = (content: Content) => Content;
 
 export type ValidatorUtilityArgs = {
   /** The field's value. Validators only run on non-empty values. */

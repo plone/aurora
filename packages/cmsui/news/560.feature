@@ -1,0 +1,1 @@
+A new item, or an item without a document, starts with the blocks of its content type: the default of the `blocks` field in the type's schema, or else the type's Plate document in `config.blocks.initialBlocks`, before the title and empty paragraph. @ericof
