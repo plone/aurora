@@ -1,1 +1,0 @@
-Fixed the Image view loading a larger scale than it renders by setting the `sizes` attribute. @sneridagh

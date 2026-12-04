@@ -8,6 +8,16 @@
 
 <!-- towncrier release notes start -->
 
+## 1.0.0-alpha.24 (2026-12-04)
+
+### Feature
+
+- Added the `belowTitle` slot, rendered right after the page title of a Plate document, for example for a byline. Its components get the `content` and `location` props. @sneridagh 
+
+### Bugfix
+
+- Fixed the Image view loading a larger scale than it renders by setting the `sizes` attribute. @sneridagh 
+
 ## 1.0.0-alpha.23 (2026-12-03)
 
 ### Bugfix
