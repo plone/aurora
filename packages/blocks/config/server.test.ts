@@ -15,4 +15,28 @@ describe('blocks server configuration', () => {
       method: loadListings,
     });
   });
+
+  it('moves the query of old Volto listings into `querystring`', () => {
+    const registerUtility = vi.fn();
+
+    install({ registerUtility } as unknown as ConfigType);
+
+    const migration = registerUtility.mock.calls
+      .map(([utility]) => utility)
+      .find(({ type }) => type === 'somersaultMigration');
+    expect(migration.name).toBe('somersaultMigrationLegacyListingQuery');
+    expect(
+      migration.method({
+        value: [
+          { type: 'ploneBlock', '@type': 'listing', query: [], b_size: 5 },
+        ],
+      }),
+    ).toEqual([
+      {
+        type: 'ploneBlock',
+        '@type': 'listing',
+        querystring: { query: [], b_size: 5 },
+      },
+    ]);
+  });
 });

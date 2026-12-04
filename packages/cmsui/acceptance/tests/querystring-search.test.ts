@@ -81,3 +81,28 @@ test('The querystring search route applies the search options', async ({
     'Beta okapi',
   ]);
 });
+
+test('The querystring search route takes a list of criteria, as it did before it took options', async ({
+  page,
+}) => {
+  await login(page);
+  await createContent(page, {
+    contentType: 'Document',
+    contentId: 'querystring-list',
+    contentTitle: 'Querystring list quokka',
+  });
+
+  const response = await page.request.get(
+    querystringSearchURL([
+      {
+        i: 'SearchableText',
+        o: 'plone.app.querystring.operation.string.contains',
+        v: 'quokka',
+      },
+    ]),
+  );
+
+  const body = await response.json();
+  expect(body.items_total).toBe(1);
+  expect(body.items[0].title).toBe('Querystring list quokka');
+});

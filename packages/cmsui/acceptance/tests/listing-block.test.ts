@@ -513,6 +513,10 @@ test.describe('Listing block', () => {
     const editor = page.locator('[data-slate-editor]');
     await expect(editor.locator('.block-listing__item')).toHaveText(['Alpha']);
     await expect(editor.locator('.block-listing__placeholder')).toHaveCount(0);
+
+    // The query widget shows its criterion, so the editor changes it.
+    await editor.getByRole('heading', { name: 'Legacy', exact: true }).click();
+    await expect(page.getByLabel('Value')).toHaveValue('/legacy-folder');
   });
 
   test('pages each listing without an id on its own', async ({ page }) => {

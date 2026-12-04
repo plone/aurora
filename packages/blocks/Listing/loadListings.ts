@@ -114,7 +114,7 @@ export async function loadListings(args: LoadListingsArgs) {
             1,
             Math.ceil(results.data.items_total / pageSize),
           );
-          if (page > lastPage) {
+          if (page > lastPage && results.data.items_total > 0) {
             page = lastPage;
             results = await searchPage(page);
           }

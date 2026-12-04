@@ -28,7 +28,7 @@ const OPTIONS = [
 
 /**
  * Parses the `query` parameter: a querystring value, as the listing block
- * stores it, with its criteria and search options. Keeps the well-formed
+ * stores it, with its criteria and search options, or a list of criteria. Keeps the well-formed
  * criteria and the known options, so callers can't set others.
  */
 function parseQuery(
@@ -36,7 +36,9 @@ function parseQuery(
 ): { query: Query[]; options: SearchOptions } | null {
   if (!raw) return null;
   try {
-    const parsed = JSON.parse(raw);
+    const json = JSON.parse(raw);
+    // The criteria alone, as the route took them before it took options.
+    const parsed = Array.isArray(json) ? { query: json } : json;
     if (!parsed || !Array.isArray(parsed.query)) return null;
     const query = parsed.query
       .filter(

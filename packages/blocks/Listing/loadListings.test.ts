@@ -321,6 +321,22 @@ describe('loadListings', () => {
       expect((listing as any).pagination).toMatchObject({ page: 3, total: 5 });
     });
 
+    it('searches once for a page past the last one of an empty listing', async () => {
+      const listing = { '@type': 'listing', id: 'l1', querystring: { query } };
+      const content = {
+        '@id': '/my-page',
+        blocks: { main: { '@type': 'plate', value: [listing] } },
+      };
+      const querystringSearch = vi
+        .fn()
+        .mockResolvedValue({ data: { items: [], items_total: 0 } });
+
+      await load(content, querystringSearch, '/my-page?page=3');
+
+      expect(querystringSearch).toHaveBeenCalledOnce();
+      expect((listing as any).items).toEqual([]);
+    });
+
     it('loads the listings of every Plate region', async () => {
       const main = { '@type': 'listing', id: 'm', querystring: { query } };
       const aside = { '@type': 'listing', id: 'a', querystring: { query } };
