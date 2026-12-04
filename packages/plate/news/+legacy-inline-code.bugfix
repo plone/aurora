@@ -1,1 +1,0 @@
-Migrated Volto inline code (`type: "code"`) to text with the Plate `code` mark with the new `migrateLegacyCodeInValue`, also part of `normalizeLegacyValue`, so inline code no longer breaks onto its own line. @sneridagh

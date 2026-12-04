@@ -8,6 +8,19 @@
 
 <!-- towncrier release notes start -->
 
+## 1.0.0-alpha.34 (2026-12-04)
+
+### Feature
+
+- Added `migrateVoltoCodeBlock` to `@plone/plate/migrations`, which converts a `codeBlock` block of the Volto add-on `@plonegovbr/volto-code-block` to a Plate code block. @sneridagh 
+- Added the `belowTitle` slot to the title of the Plate renderer, and a `renderSlot` prop to `PlateRenderer` that renders it. @sneridagh 
+- Columns now provide their share of the content width to the blocks inside them through `ColumnWidthContext`, so their images load a fitting scale. @sneridagh 
+
+### Bugfix
+
+- Migrated Volto inline code (`type: "code"`) to text with the Plate `code` mark with the new `migrateLegacyCodeInValue`, also part of `normalizeLegacyValue`, so inline code no longer breaks onto its own line. @sneridagh 
+- The legacy bold, italic and strikethrough migrations now also convert the Volto elements `b`, `i` and `s`, which rendered as untyped blocks before. @sneridagh 
+
 ## 1.0.0-alpha.33 (2026-12-03)
 
 ### Bugfix
