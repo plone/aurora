@@ -58,6 +58,13 @@ In your add-ons:
 
 The `icon-*` Tailwind utilities of `@plone/theming` and `@plone/cmsui`, such as `className="icon-xl"` or `className="icon-[70px]"`, still work.
 
+```{versionchanged} 1.0.0-alpha.34
+`Icon` sets `display: var(--quanta-icon-display, inline-block)` as an inline style, so icons stay `inline-block` where a CSS reset such as Tailwind's preflight makes every `svg` a block.
+```
+
+A display rule or class on an icon, such as `.my-toolbar .icon { display: none }` or Tailwind's `hidden`, doesn't override the inline style.
+Set the `--quanta-icon-display` CSS custom property instead, such as `.my-toolbar .icon { --quanta-icon-display: none }` or `className="[--quanta-icon-display:none]"`, or use the important modifier, as in `hidden!`.
+
 (upgrade-guide-svg-react-icon-props)=
 
 ### `*.svg?react` components take the props of `Icon`

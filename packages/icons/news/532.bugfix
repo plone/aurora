@@ -1,0 +1,1 @@
+Fixed icons rendered as blocks where a CSS reset such as Tailwind's preflight styles every `svg`, which broke icons inline with text: `Icon` sets `display: var(--quanta-icon-display, inline-block)` as an inline style. @sneridagh

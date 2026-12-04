@@ -78,7 +78,17 @@ export function Icon(props: IconProps): JSX.Element {
 
   // The size, the default fill and the pointer events are presentation
   // attributes, not styles: they need no stylesheet, and any CSS rule
-  // overrides them. Only an explicit `color` is an inline style, so it wins.
+  // overrides them. An explicit `color` is an inline style, so it wins.
+  //
+  // `display` is an inline style too: CSS resets such as Tailwind's preflight
+  // make every `svg` a block, which would beat an attribute and break icons
+  // inline with text. `--quanta-icon-display` changes it from any CSS rule.
+  const style: React.CSSProperties = {
+    display: 'var(--quanta-icon-display, inline-block)',
+    ...(color && { fill: color }),
+    ...otherProps.style,
+  };
+
   return React.cloneElement(children, {
     ...filterDOMProps(otherProps),
     focusable: 'false',
@@ -95,6 +105,6 @@ export function Icon(props: IconProps): JSX.Element {
     ...(length && { width: length, height: length }),
     fill: 'currentColor',
     pointerEvents: 'none',
-    style: color ? { fill: color, ...otherProps.style } : otherProps.style,
+    style,
   });
 }
