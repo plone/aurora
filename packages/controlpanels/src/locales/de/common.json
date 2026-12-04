@@ -1,5 +1,6 @@
 {
   "controlpanels": {
+    "back": "Zurück",
     "contentTypes": {
       "actionsFor": "Aktionen für {{title}}",
       "add": "Hinzufügen",
@@ -264,6 +265,7 @@
       "workflowStates": "Status",
       "workflowsUnavailable": "Das Backend dieser Website gibt noch nicht an, welchen Arbeitsablauf ein Typ verwendet."
     },
+    "siteSetup": "Konfiguration",
     "undo": {
       "cancel": "Abbrechen",
       "columnWhat": "Was",

@@ -15,10 +15,18 @@ import { createAuroraDriver } from './auroraDriver';
 export default function ContentTypesProviders({
   capabilities,
   children,
+  title,
+  description,
+  tTitle,
+  tDescription,
 }: {
   /** From `contentTypesBackend`, in the route's loader. */
   capabilities?: ContentTypesCapabilities;
   children: ReactNode;
+  title?: string | ReactNode;
+  description?: string | ReactNode;
+  tTitle?: string;
+  tDescription?: string;
 }) {
   // Loaders return new objects, so compare what they say.
   const key = JSON.stringify(capabilities ?? null);
@@ -29,7 +37,12 @@ export default function ContentTypesProviders({
   );
 
   return (
-    <ControlPanelsWrapper>
+    <ControlPanelsWrapper
+      title={title}
+      description={description}
+      tTitle={tTitle}
+      tDescription={tDescription}
+    >
       <ContentTypesDriverProvider
         driver={driver}
         behaviorMetadata={config.settings.behaviorMetadata}

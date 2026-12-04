@@ -1,6 +1,5 @@
 import { useMemo, type ReactNode } from 'react';
 import { UndoDriverProvider } from '@plone/controlpanels';
-import ControlPanelsWrapper from '../ControlPanelsWrapper/ControlPanelsWrapper';
 import { createAuroraUndoDriver } from './auroraUndoDriver';
 
 /**
@@ -11,9 +10,5 @@ import { createAuroraUndoDriver } from './auroraUndoDriver';
 export default function UndoProviders({ children }: { children: ReactNode }) {
   const driver = useMemo(() => createAuroraUndoDriver(), []);
 
-  return (
-    <ControlPanelsWrapper>
-      <UndoDriverProvider driver={driver}>{children}</UndoDriverProvider>
-    </ControlPanelsWrapper>
-  );
+  return <UndoDriverProvider driver={driver}>{children}</UndoDriverProvider>;
 }

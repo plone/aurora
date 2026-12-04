@@ -1,5 +1,6 @@
 {
   "controlpanels": {
+    "back": "Indietro",
     "contentTypes": {
       "actionsFor": "Azioni per {{title}}",
       "add": "Aggiungi",
@@ -264,6 +265,7 @@
       "workflowStates": "Stati",
       "workflowsUnavailable": "Il backend di questo sito non indica ancora quale workflow usa un tipo."
     },
+    "siteSetup": "Configurazione del sito",
     "undo": {
       "cancel": "Indietro",
       "columnWhat": "Cosa",

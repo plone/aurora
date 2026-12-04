@@ -1,5 +1,6 @@
 {
   "controlpanels": {
+    "back": "Enrere",
     "contentTypes": {
       "actionsFor": "Accions per a {{title}}",
       "add": "Afegeix",
@@ -264,6 +265,7 @@
       "workflowStates": "Estats",
       "workflowsUnavailable": "El backend d'aquest lloc encara no indica quin flux de treball fa servir un tipus."
     },
+    "siteSetup": "Configuració del lloc",
     "undo": {
       "cancel": "Cancel·la",
       "columnWhat": "Què",

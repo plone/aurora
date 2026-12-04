@@ -21,6 +21,7 @@ import {
   TableHeader,
   Badge,
 } from '@plone/quanta';
+
 import {
   useNotify,
   useTranslate,
@@ -184,11 +185,6 @@ export function UndoControlPanel({ pageSize = 20 }: UndoControlPanelProps) {
 
   return (
     <div className="flex flex-col gap-6">
-      <div className="flex flex-col gap-1">
-        <h1 className="text-2xl font-semibold">{t(messages.title)}</h1>
-        <p className="text-sm text-quanta-pigeon">{t(messages.description)}</p>
-      </div>
-
       <div className="flex flex-wrap items-end gap-4">
         <SearchField
           aria-label={t(messages.filter)}
@@ -311,6 +307,23 @@ export function UndoControlPanel({ pageSize = 20 }: UndoControlPanelProps) {
               >
                 {t(messages.undo)}
               </Button>
+              {/* <Plug
+                pluggable="toolbar-top"
+                id="undo-button"
+                dependencies={[selectedRows.length, isUndoing, t]}
+              >      
+                <button
+                  type="button"
+                  aria-label={t(messages.undo)}
+                  title={t(messages.undo)}
+                  className="primary"
+                  key={selectedRows.length}
+                  disabled={isUndoing || selectedRows.length === 0 || isUndoing}
+                  onClick={() => setConfirming(true)}
+                >
+                  <UndoIcon />
+                </button>
+              </Plug> */}
               <span className="text-[13px] text-quanta-pigeon">
                 {t(messages.selected, { count: selectedRows.length })}
               </span>

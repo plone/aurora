@@ -1,5 +1,6 @@
 export {
   ControlPanelsProvider,
+  Plug,
   useNavigate,
   useNavigationBlocker,
   useNotify,
@@ -10,6 +11,8 @@ export type {
   NavigationBlocker,
   Notification,
   Notify,
+  PlugComponent,
+  PlugProps,
   UseBlocker,
 } from './provider/ControlPanelsProvider';
 export {
