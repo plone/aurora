@@ -44,6 +44,24 @@
       "done": "L'actualització ha acabat. El teu lloc està actualitzat.",
       "dryRunDone": "Simulació acabada. No s'ha desat cap canvi.",
       "error": "L'actualització ha fallat."
+    },
+    "widgets": {
+      "querystring": {
+        "criterion": "Criteri {{position}}",
+        "add": "Afegeix criteri",
+        "remove": "Elimina el criteri",
+        "empty": "Encara no s'ha afegit cap criteri",
+        "field": "Llista el contingut si",
+        "fieldPlaceholder": "Cerca un camp…",
+        "operator": "Operador",
+        "value": "Valor",
+        "valuePlaceholder": "Introduïu un valor…",
+        "depth": "Profunditat",
+        "sortOn": "Ordena per",
+        "reverse": "Ordre invertit",
+        "limit": "Nombre màxim de resultats",
+        "batchSize": "Elements per pàgina"
+      }
     }
   }
 }

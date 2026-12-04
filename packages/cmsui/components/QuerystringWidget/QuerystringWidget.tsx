@@ -1,4 +1,5 @@
 import { useId, useCallback, useMemo } from 'react';
+import { useTranslation } from 'react-i18next';
 import type { TextFieldProps as QuantaTextFieldProps } from '@plone/quanta';
 import { Description, Label } from '../Field/Field';
 import { Button } from 'react-aria-components';
@@ -26,8 +27,8 @@ type BaseFormFieldProps = Pick<
   'label' | 'description' | 'errorMessage' | 'placeholder'
 >;
 
-// The add button of the rule list, as the one of the object list widget.
-const addRuleButtonClass = `
+// The add button of the criteria list, as the one of the object list widget.
+const addCriterionButtonClass = `
   flex min-h-10 w-full cursor-pointer items-center justify-center gap-2 rounded-lg
   border-2 border-dashed border-quanta-azure bg-quanta-arctic/60 px-4 py-2 text-sm
   font-bold text-quanta-sapphire
@@ -68,6 +69,7 @@ export function CriterionValue({
   disabled: boolean;
   onChange: (value: QueryCriterion['v']) => void;
 }) {
+  const { t } = useTranslation();
   const widget = field?.operators.find(
     (operator) => operator.value === criterion.o,
   )?.widget;
@@ -131,7 +133,7 @@ export function CriterionValue({
       value={String(criterion.v ?? '')}
       onChange={(value: string) => onChange(value)}
       isDisabled={disabled}
-      placeholder="Enter value..."
+      placeholder={t('cmsui.widgets.querystring.valuePlaceholder')}
     />
   );
 }
@@ -182,6 +184,7 @@ function QueryCriterionRow({
     });
   };
 
+  const { t } = useTranslation();
   const titleId = useId();
 
   return (
@@ -192,7 +195,7 @@ function QueryCriterionRow({
     >
       <div className="flex items-center justify-between gap-2 py-1 pr-1 pl-3">
         <span id={titleId} className="text-quanta-iron text-xs font-semibold">
-          Rule {index + 1}
+          {t('cmsui.widgets.querystring.criterion', { position: index + 1 })}
         </span>
         <Button
           onPress={onRemove}
@@ -201,7 +204,7 @@ function QueryCriterionRow({
             ${iconButtonClass}
             hover:bg-quanta-ballet hover:text-quanta-candy
           `}
-          aria-label="Remove criterion"
+          aria-label={t('cmsui.widgets.querystring.remove')}
         >
           <BinIcon size="sm" />
         </Button>
@@ -214,11 +217,11 @@ function QueryCriterionRow({
         `}
       >
         <ComboBox
-          label="List content if"
+          label={t('cmsui.widgets.querystring.field')}
           selectedKey={criterion.i}
           onSelectionChange={(key) => key && handleFieldChange(key as string)}
           isDisabled={disabled}
-          placeholder="Search field…"
+          placeholder={t('cmsui.widgets.querystring.fieldPlaceholder')}
         >
           {availableFields.map((f) => (
             <ComboBoxItem key={f.name} id={f.name} textValue={f.title}>
@@ -228,7 +231,7 @@ function QueryCriterionRow({
         </ComboBox>
 
         <Select
-          label="Operator"
+          label={t('cmsui.widgets.querystring.operator')}
           selectedKey={criterion.o}
           onSelectionChange={(key) =>
             key && handleOperatorChange(key as string)
@@ -245,7 +248,7 @@ function QueryCriterionRow({
         <CriterionValue
           criterion={criterion}
           field={field}
-          label="Value"
+          label={t('cmsui.widgets.querystring.value')}
           disabled={disabled}
           onChange={handleValueChange}
         />
@@ -262,6 +265,7 @@ function QuerystringWidgetComponent(props: QuerystringWidgetProps) {
   // Outside a React Aria field there is no validation result to resolve a
   // function message with, so only a text message is shown.
   const error = typeof errorMessage === 'string' ? errorMessage : undefined;
+  const { t } = useTranslation();
   const id = useId();
   const descriptionId = useId();
   const {
@@ -345,7 +349,7 @@ function QuerystringWidgetComponent(props: QuerystringWidgetProps) {
   const sortOrderBoolean = synced.sort_order === 'descending';
 
   const addButton = (
-    <Button onPress={handleAddCriterion} className={addRuleButtonClass}>
+    <Button onPress={handleAddCriterion} className={addCriterionButtonClass}>
       <span
         aria-hidden
         className={`
@@ -355,7 +359,7 @@ function QuerystringWidgetComponent(props: QuerystringWidgetProps) {
       >
         <AddIcon />
       </span>
-      Add another rule
+      {t('cmsui.widgets.querystring.add')}
     </Button>
   );
 
@@ -409,7 +413,7 @@ function QuerystringWidgetComponent(props: QuerystringWidgetProps) {
                 border-[1.5px] border-dashed px-4 py-5 text-center text-sm
               `}
             >
-              No criteria added yet
+              {t('cmsui.widgets.querystring.empty')}
               {addButton}
             </div>
           )}
@@ -423,7 +427,7 @@ function QuerystringWidgetComponent(props: QuerystringWidgetProps) {
             {/* Depth Field - Conditional */}
             {hasPathCriterion && (
               <TextField
-                label="Depth"
+                label={t('cmsui.widgets.querystring.depth')}
                 type="number"
                 value={String(synced.depth || '')}
                 onChange={(value: string) =>
@@ -437,7 +441,7 @@ function QuerystringWidgetComponent(props: QuerystringWidgetProps) {
 
             {/* Sort By Field */}
             <Select
-              label="Sort by"
+              label={t('cmsui.widgets.querystring.sortOn')}
               selectedKey={synced.sort_on}
               onSelectionChange={(key) =>
                 key &&
@@ -464,7 +468,7 @@ function QuerystringWidgetComponent(props: QuerystringWidgetProps) {
                 })
               }
             >
-              Reverse order
+              {t('cmsui.widgets.querystring.reverse')}
             </Switch>
 
             {/* Results Options Row */}
@@ -475,7 +479,7 @@ function QuerystringWidgetComponent(props: QuerystringWidgetProps) {
               `}
             >
               <TextField
-                label="Maximum results"
+                label={t('cmsui.widgets.querystring.limit')}
                 type="number"
                 value={String(synced.limit || '')}
                 onChange={(value: string) =>
@@ -486,7 +490,7 @@ function QuerystringWidgetComponent(props: QuerystringWidgetProps) {
                 }
               />
               <TextField
-                label="Paginate every"
+                label={t('cmsui.widgets.querystring.batchSize')}
                 type="number"
                 value={String(synced.b_size || '')}
                 onChange={(value: string) =>

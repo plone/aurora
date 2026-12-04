@@ -289,6 +289,22 @@
         "removeTitle": "Rimuovere {{title}}?",
         "removeDescription": "L'elemento viene rimosso dall'elenco. La modifica viene mantenuta quando salvi il modulo.",
         "columnActions": "Azioni"
+      },
+      "querystring": {
+        "criterion": "Criterio {{position}}",
+        "add": "Aggiungi un criterio",
+        "remove": "Rimuovi criterio",
+        "empty": "Nessun criterio aggiunto",
+        "field": "Elenca i contenuti se",
+        "fieldPlaceholder": "Cerca un campo…",
+        "operator": "Operatore",
+        "value": "Valore",
+        "valuePlaceholder": "Inserisci un valore…",
+        "depth": "Profondità di ricerca",
+        "sortOn": "Ordina per",
+        "reverse": "Ordine inverso",
+        "limit": "Numero massimo di risultati",
+        "batchSize": "Risultati per pagina"
       }
     },
     "saveFailed": "Impossibile salvare",

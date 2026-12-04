@@ -44,6 +44,24 @@
       "done": "La actualización terminó. Tu sitio está actualizado.",
       "dryRunDone": "Simulación terminada. No se guardó ningún cambio.",
       "error": "La actualización falló."
+    },
+    "widgets": {
+      "querystring": {
+        "criterion": "Criterio {{position}}",
+        "add": "Añadir criterio",
+        "remove": "Eliminar criterio",
+        "empty": "Aún no se han añadido criterios",
+        "field": "Listar contenido si",
+        "fieldPlaceholder": "Buscar campo…",
+        "operator": "Operador",
+        "value": "Valor",
+        "valuePlaceholder": "Introduzca un valor…",
+        "depth": "Profundidad",
+        "sortOn": "Ordenar por",
+        "reverse": "Orden inverso",
+        "limit": "Número máximo de resultados",
+        "batchSize": "Elementos por página"
+      }
     }
   }
 }
