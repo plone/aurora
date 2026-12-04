@@ -69,10 +69,17 @@ export const useQuerystringResults: QuerystringResultsUtility = (
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [queryUrl]);
 
+  // A search is done once its fetcher is idle again: the same results can
+  // come back as the same data, so its data alone may not change.
   useEffect(() => {
-    if (!fetcher.data || !pendingParamsSignature.current) return;
+    if (
+      fetcher.state !== 'idle' ||
+      !fetcher.data ||
+      !pendingParamsSignature.current
+    )
+      return;
     setLoadedParamsSignature(pendingParamsSignature.current);
-  }, [fetcher.data]);
+  }, [fetcher.state, fetcher.data]);
 
   const loaded =
     !hasCriteria || loadedParamsSignature === debouncedParamsSignature;
