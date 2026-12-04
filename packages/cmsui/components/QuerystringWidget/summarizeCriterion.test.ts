@@ -150,3 +150,61 @@ describe('summarizeCriterion with a relative path', () => {
     ).toEqual(['this page']);
   });
 });
+
+describe('summarizeCriterion of dates', () => {
+  const created: FieldMetadata = {
+    name: 'created',
+    title: 'Creation date',
+    operators: [
+      {
+        value: `${OPERATION}.date.between`,
+        label: 'Between dates',
+        widget: 'DateRangeWidget',
+      },
+      {
+        value: `${OPERATION}.date.largerThanRelativeDate`,
+        label: 'Within last',
+        widget: 'RelativeDateWidget',
+      },
+    ],
+    valueType: 'date',
+  };
+  const formatDate = dateFormatter('en');
+  const formatDays = (count: number) => `${count} days`;
+
+  it('reads a range of dates as one value', () => {
+    expect(
+      summarizeCriterion(
+        {
+          i: 'created',
+          o: `${OPERATION}.date.between`,
+          v: ['2026-01-01', '2026-03-31'],
+        },
+        created,
+        formatDate,
+      ).values,
+    ).toEqual(['Jan 1, 2026 – Mar 31, 2026']);
+  });
+
+  it('has no value for a range without both of its dates', () => {
+    expect(
+      summarizeCriterion(
+        { i: 'created', o: `${OPERATION}.date.between`, v: ['2026-01-01', ''] },
+        created,
+        formatDate,
+      ).values,
+    ).toEqual([]);
+  });
+
+  it('reads a relative date as a number of days', () => {
+    expect(
+      summarizeCriterion(
+        { i: 'created', o: `${OPERATION}.date.largerThanRelativeDate`, v: '7' },
+        created,
+        formatDate,
+        '.',
+        formatDays,
+      ).values,
+    ).toEqual(['7 days']);
+  });
+});

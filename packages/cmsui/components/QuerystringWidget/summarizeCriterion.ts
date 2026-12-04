@@ -32,26 +32,41 @@ export function summarizeCriterion(
   formatDate: (value: string) => string = (value) => value,
   /** The name of the edited page, for a relative path of ".". */
   thisPage = '.',
+  /** A number of days, for the relative dates: "7 days". */
+  formatDays: (days: number) => string = String,
 ): CriterionSummary {
   const operator = field?.operators.find((op) => op.value === criterion.o);
   const takesValue = operator?.widget !== null;
   const titles = new Map(
     (field?.valueOptions ?? []).map((option) => [option.value, option.label]),
   );
+  const filled = asList(criterion.v).filter((value) => value.trim() !== '');
+  const asDate = (value: string) =>
+    ISO_DATE.test(value) ? formatDate(value) : value;
 
-  const values = takesValue
-    ? asList(criterion.v)
-        .filter((value) => value.trim() !== '')
-        .map((value) =>
-          criterion.o.endsWith('.string.relativePath') && value === '.'
-            ? thisPage
-            : titles.has(value)
-              ? titles.get(value)!
-              : field?.valueType === 'date' && ISO_DATE.test(value)
-                ? formatDate(value)
-                : value,
-        )
-    : [];
+  const summarizeValues = (): string[] => {
+    if (!takesValue) return [];
+    switch (operator?.widget) {
+      case 'DateRangeWidget':
+        // A range is one value, and only with both of its dates.
+        return filled.length === 2
+          ? [`${asDate(filled[0])} – ${asDate(filled[1])}`]
+          : [];
+      case 'RelativeDateWidget':
+        return filled
+          .filter((value) => !Number.isNaN(Number(value)))
+          .map((value) => formatDays(Number(value)));
+      case 'DateWidget':
+        return filled.map(asDate);
+    }
+    return filled.map((value) => {
+      if (criterion.o.endsWith('.string.relativePath') && value === '.')
+        return thisPage;
+      if (titles.has(value)) return titles.get(value)!;
+      return field?.valueType === 'date' ? asDate(value) : value;
+    });
+  };
+  const values = summarizeValues();
 
   return {
     field: field?.title ?? criterion.i,
