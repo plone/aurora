@@ -29,6 +29,11 @@ Each `size` is a multiple of the `--quanta-icon-size` CSS custom property, `0.25
 To change the sizes in your theme, set `--quanta-icon-size` to scale all of them, or `--quanta-icon-size-<size>`, such as `--quanta-icon-size-sm`, to change one.
 Any CSS rule or class, such as Tailwind's `size-5`, also overrides the size of an icon.
 
+Icons are `inline-block`, even where a CSS reset such as Tailwind's preflight makes every `svg` a block.
+`Icon` sets `display: var(--quanta-icon-display, inline-block)` as an inline style.
+To change the display of an icon, set `--quanta-icon-display` from any CSS rule.
+A Tailwind display utility such as `hidden` doesn't override the inline style: use `[--quanta-icon-display:none]` or `hidden!` instead.
+
 ## Add custom SVG icons
 
 Plone Aurora uses [{abbr}`SVGR (SVG to React)`](https://react-svgr.com/) through a custom Vite plugin to transform SVG files into React components at build time.
