@@ -1,0 +1,1 @@
+Noted that the main footer's grid-area assignments must stay in sync with its DOM order, set in `@plone/layout`'s `MainFooter.tsx`, to keep the visual and reading order aligned. @Wagner3UB
