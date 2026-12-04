@@ -1,7 +1,7 @@
 import type {
   BlockEditProps,
   ListingBlockFormData,
-  QuerystringResultsUtility,
+  UseQuerystringResultsUtility,
 } from '@plone/types';
 import { useState } from 'react';
 import config from '@plone/registry';
@@ -11,7 +11,7 @@ import { getPageSize } from './pagination';
 import { getQuerystring } from './querystring';
 
 // Without the CMS UI's preview, the editor shows the items from the server.
-const noPreview: QuerystringResultsUtility = () => ({
+const noPreview: UseQuerystringResultsUtility = () => ({
   items: [],
   total: 0,
   loading: false,
@@ -23,9 +23,9 @@ const ListingEdit = (props: BlockEditProps) => {
   // Blocks saved before Volto had block schemas keep the query in the block.
   const querystring = getQuerystring(data);
   const pageSize = getPageSize(querystring);
-  const useQuerystringResults: QuerystringResultsUtility =
-    config.getUtility({ name: 'default', type: 'querystringResults' }).method ??
-    noPreview;
+  const useQuerystringResults: UseQuerystringResultsUtility =
+    config.getUtility({ name: 'default', type: 'useQuerystringResults' })
+      .method ?? noPreview;
   // The preview pages like the view, by the page size of the view. A new
   // query starts again from the first page.
   const queryKey = JSON.stringify(querystring ?? null);

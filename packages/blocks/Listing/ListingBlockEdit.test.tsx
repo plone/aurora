@@ -22,14 +22,14 @@ const makeProps = (data: Record<string, unknown>) =>
 const registerPreview = (method: (...args: any[]) => any) =>
   config.registerUtility({
     name: 'default',
-    type: 'querystringResults',
+    type: 'useQuerystringResults',
     method,
   });
 
 describe('ListingBlockEdit', () => {
   afterEach(() => {
     const utilities = config.utilities as Partial<Record<string, unknown>>;
-    delete utilities.querystringResults;
+    delete utilities.useQuerystringResults;
   });
 
   it('asks for criteria when the block has no query', () => {

@@ -12,7 +12,7 @@ export interface UtilityTypeMap {
   fieldFactoryInitialData: (intl: any) => Record<string, any>;
   fieldFactoryProperties: (intl: any) => Record<string, any>;
   styleFieldDefinition: StyleFieldDefinitionUtility;
-  querystringResults: QuerystringResultsUtility;
+  useQuerystringResults: UseQuerystringResultsUtility;
 }
 
 export type ValidatorUtilityArgs = {
@@ -60,9 +60,9 @@ export type StyleFieldDefinitionUtility = (
 /**
  * A React hook that searches with a block's query, for the editor's live
  * preview of listing blocks. The CMS UI registers it as the `default`
- * `querystringResults` utility.
+ * `useQuerystringResults` utility.
  */
-export type QuerystringResultsUtility = (
+export type UseQuerystringResultsUtility = (
   querystring: QuerystringParameter | undefined,
 ) => {
   items: Brain[];

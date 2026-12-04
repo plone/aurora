@@ -3,7 +3,7 @@ import { useFetcher } from 'react-router';
 import { useDebounceValue } from 'usehooks-ts';
 import type {
   QuerystringParameter,
-  QuerystringResultsUtility,
+  UseQuerystringResultsUtility,
 } from '@plone/types';
 import type { QuerystringSearchResult } from '../../routes/querystringSearch';
 import { useWidgetContext } from '../Form/WidgetContext';
@@ -37,10 +37,10 @@ function buildQueryParams(
 
 /**
  * Searches with a block's query, for the editor's live preview of listing
- * blocks. Registered as the `default` `querystringResults` utility, so the
+ * blocks. Registered as the `default` `useQuerystringResults` utility, so the
  * blocks don't depend on the CMS UI routes.
  */
-export const useQuerystringResults: QuerystringResultsUtility = (
+export const useQuerystringResults: UseQuerystringResultsUtility = (
   querystring,
 ) => {
   const fetcher = useFetcher<QuerystringSearchResult>();

@@ -107,7 +107,7 @@ export default function install(config: ConfigType) {
   // The live preview of the listing blocks in the editor.
   config.registerUtility({
     name: 'default',
-    type: 'querystringResults',
+    type: 'useQuerystringResults',
     method: useQuerystringResults,
   });
   config.registerWidget({
