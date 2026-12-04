@@ -12,15 +12,15 @@
 
 ### Feature
 
-- Added a migration that converts the `codeBlock` blocks of the Volto add-on `@plonegovbr/volto-code-block` to Plate code blocks. @sneridagh
+- Added a migration that converts the `codeBlock` blocks of the Volto add-on `@plonegovbr/volto-code-block` to Plate code blocks. @sneridagh 
 
 ### Bugfix
 
-- Migrated Volto inline code to the Plate `code` mark when a page converts its Volto blocks, with the `somersaultMigrationLegacyCode` utility. @sneridagh
+- Migrated Volto inline code to the Plate `code` mark when a page converts its Volto blocks, with the `somersaultMigrationLegacyCode` utility. @sneridagh 
 
 ### Documentation
 
-- Documented the `belowTitle` slot in the slots guide. @sneridagh
+- Documented the `belowTitle` slot in the slots guide. @sneridagh 
 
 ## 1.0.0-alpha.32 (2026-12-03)
 
