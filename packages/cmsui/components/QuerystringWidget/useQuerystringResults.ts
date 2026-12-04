@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect } from 'react';
 import { useFetcher } from 'react-router';
 import { useDebounceValue } from 'usehooks-ts';
 import type {
@@ -33,15 +33,23 @@ function buildQueryParams(
   );
 }
 
+// The searches started, by fetcher key. The block's preview and the Query
+// field of its settings search with the same query: they share a fetcher, and
+// only the first of them sends the request.
+const started = new Set<string>();
+
 /**
  * Searches with a block's query, for the editor's live preview of listing
- * blocks. Registered as the `default` `querystringResults` utility, so the
- * blocks don't depend on the CMS UI routes.
+ * blocks and the count of the Query field. Registered as the `default`
+ * `querystringResults` utility, so the blocks don't depend on the CMS UI
+ * routes.
+ *
+ * The fetcher of a search is keyed by its query, so the components that show
+ * the same query share its results.
  */
 export const useQuerystringResults: QuerystringResultsUtility = (
   querystring,
 ) => {
-  const fetcher = useFetcher<QuerystringSearchResult>();
   // Search in the edited page, like its published view does, so the page
   // isn't in its own listing and relative paths start from it.
   const { mode, path } = useWidgetContext();
@@ -51,38 +59,26 @@ export const useQuerystringResults: QuerystringResultsUtility = (
     buildQueryParams(querystring, mode === 'settings' ? undefined : path),
   );
   const [debouncedParamsSignature] = useDebounceValue(paramsSignature, 400);
-  const pendingParamsSignature = useRef<string | undefined>(undefined);
-  const [loadedParamsSignature, setLoadedParamsSignature] = useState<
-    string | undefined
-  >(undefined);
-
-  const queryUrl = useMemo(() => {
-    if (JSON.parse(debouncedParamsSignature) === null) return null;
-    return `/@querystringSearch?query=${encodeURIComponent(debouncedParamsSignature)}`;
-  }, [debouncedParamsSignature]);
+  const key = `querystring-results:${debouncedParamsSignature}`;
+  const fetcher = useFetcher<QuerystringSearchResult>({ key });
 
   useEffect(() => {
-    if (!queryUrl) return;
-
-    pendingParamsSignature.current = debouncedParamsSignature;
-    fetcher.load(queryUrl);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [queryUrl]);
-
-  // A search is done once its fetcher is idle again: the same results can
-  // come back as the same data, so its data alone may not change.
-  useEffect(() => {
-    if (
-      fetcher.state !== 'idle' ||
-      !fetcher.data ||
-      !pendingParamsSignature.current
-    )
+    if (JSON.parse(debouncedParamsSignature) === null || started.has(key))
       return;
-    setLoadedParamsSignature(pendingParamsSignature.current);
-  }, [fetcher.state, fetcher.data]);
+    started.add(key);
+    fetcher.load(
+      `/@querystringSearch?query=${encodeURIComponent(debouncedParamsSignature)}`,
+    );
+    // Another component that shows the query searches again once this one
+    // is gone.
+    return () => {
+      started.delete(key);
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [key]);
 
   const loaded =
-    !hasCriteria || loadedParamsSignature === debouncedParamsSignature;
+    !hasCriteria || (fetcher.state === 'idle' && fetcher.data !== undefined);
   const items = hasCriteria && loaded ? (fetcher.data?.items ?? []) : [];
   const total = hasCriteria && loaded ? (fetcher.data?.items_total ?? 0) : 0;
   const loading = hasCriteria && fetcher.state !== 'idle';

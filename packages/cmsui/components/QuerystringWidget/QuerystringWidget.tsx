@@ -36,6 +36,7 @@ import {
   summarizeCriterion,
   type CriterionSummary,
 } from './summarizeCriterion';
+import { getPageSize } from '@plone/blocks/Listing/pagination';
 import { useQuerystringResults } from './useQuerystringResults';
 import { BinIcon, AddIcon, ChevronrightIcon } from '@plone/icons';
 
@@ -394,9 +395,11 @@ function CriterionEditor({
  */
 function MatchCount({ value }: { value: QuerystringValue }) {
   const { t } = useTranslation();
-  const { total, loading, loaded } = useQuerystringResults(
-    value as QuerystringParameter,
-  );
+  // The page size of the block's preview, so both share one search.
+  const { total, loading, loaded } = useQuerystringResults({
+    ...(value as QuerystringParameter),
+    b_size: getPageSize(value as QuerystringParameter),
+  });
   const shown = value.limit ? Math.min(total, value.limit) : total;
   const pages = value.b_size ? Math.ceil(shown / value.b_size) : 1;
 

@@ -414,6 +414,11 @@ test.describe('Listing block', () => {
       }),
     });
 
+    const searches: string[] = [];
+    page.on('request', (request) => {
+      if (request.url().includes('@querystringSearch'))
+        searches.push(decodeURIComponent(request.url()));
+    });
     await page.goto('/@@edit/summary-listing');
     await waitForPlateEditorReady(page);
     await page
@@ -445,6 +450,14 @@ test.describe('Listing block', () => {
     await expect(
       page.getByRole('button', { name: /^Edit criterion: Location/ }),
     ).toContainText('2 levels deep');
+    // The preview of the block and the count share one search.
+    const deeper = () =>
+      searches.filter((url) => url.includes('"depth":2')).length;
+    await expect.poll(deeper).toBe(1);
+    // Two levels deep, the folder is in its own listing.
+    await expect(page.getByText('4 items match')).toBeVisible();
+    await expect(page.locator('.block-listing__item')).toHaveCount(2);
+    expect(deeper()).toBe(1);
 
     // A criterion that finds nothing says so.
     await page
