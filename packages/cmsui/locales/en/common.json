@@ -317,6 +317,22 @@
         "removeTitle": "Remove {{title}}?",
         "removeDescription": "The item is removed from the list. The change is kept when you save the form.",
         "columnActions": "Actions"
+      },
+      "querystring": {
+        "criterion": "Criterion {{position}}",
+        "add": "Add criteria",
+        "remove": "Remove criterion",
+        "empty": "No criteria added yet",
+        "field": "List content if",
+        "fieldPlaceholder": "Search field…",
+        "operator": "Operator",
+        "value": "Value",
+        "valuePlaceholder": "Enter a value…",
+        "depth": "Depth",
+        "sortOn": "Sort by",
+        "reverse": "Reverse order",
+        "limit": "Maximum results",
+        "batchSize": "Paginate every"
       }
     },
     "saveFailed": "Could not save",

@@ -251,6 +251,22 @@
         "removeTitle": "{{title}} entfernen?",
         "removeDescription": "Der Eintrag wird aus der Liste entfernt. Die Änderung bleibt erhalten, wenn Sie das Formular speichern.",
         "columnActions": "Aktionen"
+      },
+      "querystring": {
+        "criterion": "Kriterium {{position}}",
+        "add": "Kriterien hinzufügen",
+        "remove": "Kriterium entfernen",
+        "empty": "Noch keine Kriterien hinzugefügt",
+        "field": "Inhalte auflisten, wenn",
+        "fieldPlaceholder": "Feld suchen…",
+        "operator": "Operator",
+        "value": "Wert",
+        "valuePlaceholder": "Wert eingeben…",
+        "depth": "Tiefe",
+        "sortOn": "Sortieren nach",
+        "reverse": "Sortierreihenfolge umkehren",
+        "limit": "Maximale Anzahl der Ergebnisse",
+        "batchSize": "Ergebnisse pro Seite"
       }
     },
     "saveFailed": "Speichern fehlgeschlagen",
