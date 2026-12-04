@@ -38,6 +38,7 @@ import {
 } from './summarizeCriterion';
 import { getPageSize } from '@plone/blocks/Listing/pagination';
 import { useQuerystringResults } from './useQuerystringResults';
+import { availableStarters, type Starter } from './starters';
 import { BinIcon, AddIcon, ChevronrightIcon } from '@plone/icons';
 
 type BaseFormFieldProps = Pick<
@@ -469,6 +470,7 @@ function QuerystringWidgetComponent(props: QuerystringWidgetProps) {
   const whatId = useId();
   const orderId = useId();
   const howManyId = useId();
+  const startersId = useId();
   const {
     availableFields,
     availableSortFields,
@@ -536,6 +538,18 @@ function QuerystringWidgetComponent(props: QuerystringWidgetProps) {
     handleValueChange({ ...synced, query });
     setOpenIndex(query.length - 1);
   }, [synced, addCriterion, availableFields, handleValueChange]);
+
+  const starters = useMemo(
+    () => availableStarters(availableFields, availableSortFields),
+    [availableFields, availableSortFields],
+  );
+
+  // A starter fills the empty query, and the focus goes to its first line.
+  const applyStarter = (starter: Starter) => {
+    handleValueChange({ ...synced, ...starter.value });
+    setOpenIndex(null);
+    setFocusIndex(0);
+  };
 
   const closeCriterion = (index: number) => {
     setOpenIndex(null);
@@ -627,6 +641,7 @@ function QuerystringWidgetComponent(props: QuerystringWidgetProps) {
                             criterion,
                             field,
                             formatDate,
+                            t('cmsui.widgets.querystring.thisPage'),
                           )}
                           depth={isPath(criterion) ? synced.depth : undefined}
                           autoFocus={focusIndex === index}
@@ -652,6 +667,37 @@ function QuerystringWidgetComponent(props: QuerystringWidgetProps) {
             >
               {t('cmsui.widgets.querystring.empty')}
               {addButton}
+            </div>
+          )}
+          {query.length === 0 && starters.length > 0 && (
+            <div
+              role="group"
+              aria-labelledby={startersId}
+              className="flex flex-col gap-2"
+            >
+              <span
+                id={startersId}
+                className="text-xs font-medium text-quanta-pigeon"
+              >
+                {t('cmsui.widgets.querystring.startFrom')}
+              </span>
+              <div className="flex flex-wrap gap-1.5">
+                {starters.map((starter) => (
+                  <Button
+                    key={starter.id}
+                    onPress={() => applyStarter(starter)}
+                    className={`
+                      min-h-8 cursor-pointer rounded-full border border-quanta-silver bg-quanta-air
+                      px-3 py-1 text-xs text-quanta-space
+                      hover:border-quanta-dolphin hover:bg-quanta-snow
+                      focus-visible:outline-2 focus-visible:outline-offset-2
+                      focus-visible:outline-quanta-cobalt
+                    `}
+                  >
+                    {t(`cmsui.widgets.querystring.starters.${starter.id}`)}
+                  </Button>
+                ))}
+              </div>
             </div>
           )}
         </div>

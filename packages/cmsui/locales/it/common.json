@@ -294,6 +294,12 @@
         "whatToList": "Cosa elencare",
         "empty": "L'elenco non mostra ancora nulla. Aggiungi un criterio per scegliere cosa elencare.",
         "add": "Aggiungi un criterio",
+        "startFrom": "Oppure inizia da",
+        "starters": {
+          "here": "Elementi in questa pagina",
+          "news": "Ultime notizie",
+          "events": "Prossimi eventi"
+        },
         "and": "e",
         "criterion": "Criterio {{position}}",
         "edit": "Modifica il criterio: {{criterion}}",
@@ -304,6 +310,7 @@
         "operator": "Operatore",
         "value": "Valore",
         "valuePlaceholder": "Inserisci un valore…",
+        "thisPage": "questa pagina",
         "depth": "Profondità di ricerca",
         "depthDescription": "1 elenca solo ciò che si trova direttamente all'interno. Lascia vuoto per elencare tutto ciò che sta sotto.",
         "levels_one": "{{count}} livello di profondità",

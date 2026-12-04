@@ -126,3 +126,27 @@ describe('transformSortableIndexes', () => {
     ]);
   });
 });
+
+describe('summarizeCriterion with a relative path', () => {
+  it('names the edited page for "."', () => {
+    const path: FieldMetadata = {
+      name: 'path',
+      title: 'Location',
+      operators: [
+        {
+          value: `${OPERATION}.string.relativePath`,
+          label: 'Relative path',
+          widget: 'RelativePathWidget',
+        },
+      ],
+    };
+    expect(
+      summarizeCriterion(
+        { i: 'path', o: `${OPERATION}.string.relativePath`, v: '.' },
+        path,
+        undefined,
+        'this page',
+      ).values,
+    ).toEqual(['this page']);
+  });
+});

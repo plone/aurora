@@ -18,6 +18,8 @@ const CURRENT_USER = `${OPERATION}.string.currentUser`;
 const CONTAINS = `${OPERATION}.string.contains`;
 const ABSOLUTE_PATH = `${OPERATION}.string.absolutePath`;
 const NAVIGATION_PATH = `${OPERATION}.string.path`;
+const RELATIVE_PATH = `${OPERATION}.string.relativePath`;
+const AFTER_TODAY = `${OPERATION}.date.afterToday`;
 const BEFORE_DATE = `${OPERATION}.date.lessThan`;
 const AFTER_DATE = `${OPERATION}.date.largerThan`;
 
@@ -161,6 +163,11 @@ const createQuerystringRouter = ({
                   description: null,
                   widget: 'ReferenceWidget',
                 },
+                [RELATIVE_PATH]: {
+                  title: 'Relative path',
+                  description: null,
+                  widget: 'RelativePathWidget',
+                },
               },
             },
             modified: {
@@ -207,6 +214,37 @@ const createQuerystringRouter = ({
                 Image: { title: 'Image' },
                 File: { title: 'File' },
               },
+            },
+            effective: {
+              title: 'Effective date',
+              description: 'The time and date an item was first published',
+              enabled: true,
+              sortable: true,
+              group: 'Dates',
+              operators: dateOperators,
+            },
+            start: {
+              title: 'Event start date',
+              description: 'The start date and time of an event',
+              enabled: true,
+              sortable: true,
+              group: 'Dates',
+              operators: {
+                [AFTER_TODAY]: {
+                  title: 'After today',
+                  description: null,
+                  widget: null,
+                },
+                ...dateOperators,
+              },
+            },
+            getObjPositionInParent: {
+              title: 'Order in folder',
+              description: 'The order of an item in its parent folder',
+              enabled: false,
+              sortable: true,
+              group: 'Metadata',
+              operators: {},
             },
             // Sortable, but not a criterion, like in Plone.
             sortable_title: {
@@ -501,5 +539,18 @@ export const InSidebar: Story = {
       sort_order: 'ascending',
       b_size: 2,
     } as QuerystringValue,
+  },
+};
+
+/**
+ * A new listing in the sidebar: no criteria yet, with the queries to start
+ * from that the site can run.
+ */
+export const EmptyInSidebar: Story = {
+  render: (args) => <StoryRouter {...(args as any)} inSidebar />,
+  args: {
+    label: 'Query',
+    description:
+      'Enter a querystring to filter the content items to be listed. For example: "Type: News Item" or "path: /news".',
   },
 };

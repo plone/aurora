@@ -50,6 +50,12 @@
         "whatToList": "Què es llista",
         "empty": "El llistat encara no mostra res. Afegiu un criteri per triar què llista.",
         "add": "Afegeix criteri",
+        "startFrom": "O comenceu amb",
+        "starters": {
+          "here": "Elements dins d'aquesta pàgina",
+          "news": "Últimes notícies",
+          "events": "Propers esdeveniments"
+        },
         "and": "i",
         "criterion": "Criteri {{position}}",
         "edit": "Edita el criteri: {{criterion}}",
@@ -60,6 +66,7 @@
         "operator": "Operador",
         "value": "Valor",
         "valuePlaceholder": "Introduïu un valor…",
+        "thisPage": "aquesta pàgina",
         "depth": "Profunditat",
         "depthDescription": "1 llista només el que hi ha directament a dins. Deixeu-ho buit per llistar tot el que hi ha a sota.",
         "levels_one": "{{count}} nivell de profunditat",

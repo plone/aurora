@@ -30,6 +30,8 @@ export function summarizeCriterion(
   criterion: QueryCriterion,
   field: FieldMetadata | undefined,
   formatDate: (value: string) => string = (value) => value,
+  /** The name of the edited page, for a relative path of ".". */
+  thisPage = '.',
 ): CriterionSummary {
   const operator = field?.operators.find((op) => op.value === criterion.o);
   const takesValue = operator?.widget !== null;
@@ -41,11 +43,13 @@ export function summarizeCriterion(
     ? asList(criterion.v)
         .filter((value) => value.trim() !== '')
         .map((value) =>
-          titles.has(value)
-            ? titles.get(value)!
-            : field?.valueType === 'date' && ISO_DATE.test(value)
-              ? formatDate(value)
-              : value,
+          criterion.o.endsWith('.string.relativePath') && value === '.'
+            ? thisPage
+            : titles.has(value)
+              ? titles.get(value)!
+              : field?.valueType === 'date' && ISO_DATE.test(value)
+                ? formatDate(value)
+                : value,
         )
     : [];
 

@@ -467,6 +467,209 @@ test.describe('Listing block', () => {
     await expect(page.getByText('No items match.')).toBeVisible();
   });
 
+  test('starts a new listing from the items inside its page', async ({
+    page,
+  }) => {
+    await login(page);
+    await createContent(page, {
+      contentType: 'Document',
+      contentId: 'starter-page',
+      contentTitle: 'Starter Page',
+      bodyModifier: (body) => ({
+        ...body,
+        blocks: {
+          title: { '@type': 'title' },
+          listing: {
+            '@type': 'listing',
+            headline: 'Started',
+            querystring: { query: [] },
+          },
+        },
+        blocks_layout: { items: ['title', 'listing'] },
+      }),
+    });
+    for (const title of ['Inside One', 'Inside Two']) {
+      await createContent(page, {
+        contentType: 'Document',
+        contentId: title.toLowerCase().replace(' ', '-'),
+        contentTitle: title,
+        path: '/starter-page',
+      });
+    }
+
+    await page.goto('/@@edit/starter-page');
+    await waitForPlateEditorReady(page);
+    await page.locator('.block-listing__placeholder').click();
+
+    const starters = page.getByRole('group', { name: 'Or start from' });
+    await expect(
+      starters.getByRole('button', { name: 'Latest news' }),
+    ).toBeVisible();
+    await starters
+      .getByRole('button', { name: 'Items inside this page' })
+      .click();
+
+    // The starter fills the query, and the focus goes to its first line.
+    const location = page.getByRole('button', {
+      name: /^Edit criterion: Location/,
+    });
+    await expect(location).toContainText('this page');
+    await expect(location).toContainText('1 level deep');
+    await expect(location).toBeFocused();
+    await expect(page.getByText('2 items match')).toBeVisible();
+    await expect(starters).toHaveCount(0);
+    const editor = page.locator('[data-slate-editor]');
+    await expect(editor.locator('.block-listing__item')).toHaveText([
+      'Inside One',
+      'Inside Two',
+    ]);
+  });
+
+  test('builds a query from scratch, and saves it', async ({
+    page,
+    request,
+  }) => {
+    test.setTimeout(60_000); // builds three criteria and saves the page
+    await login(page);
+    await createPagedFolder(page, 'built-folder');
+    await createContent(page, {
+      contentType: 'News Item',
+      contentId: 'delta',
+      contentTitle: 'Delta',
+      path: '/built-folder',
+    });
+    await createContent(page, {
+      contentType: 'Document',
+      contentId: 'built-listing',
+      contentTitle: 'Built Listing',
+      bodyModifier: (body) => ({
+        ...body,
+        blocks: {
+          title: { '@type': 'title' },
+          listing: {
+            '@type': 'listing',
+            headline: 'Built',
+            querystring: { query: [] },
+          },
+        },
+        blocks_layout: { items: ['title', 'listing'] },
+      }),
+    });
+
+    await page.goto('/@@edit/built-listing');
+    await waitForPlateEditorReady(page);
+    await page.locator('.block-listing__placeholder').click();
+    const addCriterion = page.getByRole('button', { name: 'Add criteria' });
+    const editor = page.locator('[data-slate-editor]');
+
+    // A criterion with several values, chosen from the vocabulary.
+    await addCriterion.click();
+    let card = page.getByRole('group', { name: 'Criterion 1' });
+    await card.getByRole('combobox', { name: 'List content if' }).fill('Type');
+    await page.getByRole('option', { name: 'Type', exact: true }).click();
+    await expect(page.getByRole('listbox')).toHaveCount(0);
+    await expect(card.getByRole('button', { name: /Operator/ })).toContainText(
+      'Matches any of',
+    );
+    const values = card.getByRole('combobox', { name: 'Value' });
+    for (const type of ['Page', 'News Item']) {
+      await values.fill(type);
+      await page.getByRole('option', { name: type, exact: true }).click();
+    }
+    await values.press('Escape');
+    await expect(page.getByRole('listbox')).toHaveCount(0);
+    await card.getByRole('button', { name: 'Done' }).click();
+    const type = page.getByRole('button', { name: /^Edit criterion: Type/ });
+    await expect(type).toContainText('Page');
+    await expect(type).toContainText('News Item');
+
+    // A criterion with a value to type, and the depth of a path.
+    await addCriterion.click();
+    card = page.getByRole('group', { name: 'Criterion 2' });
+    await card.getByRole('combobox', { name: 'List content if' }).fill('Loc');
+    await page.getByRole('option', { name: 'Location', exact: true }).click();
+    await expect(page.getByRole('listbox')).toHaveCount(0);
+    await card.getByLabel('Value').fill('/built-folder');
+    await card.getByLabel('Depth').fill('1');
+    await card.getByRole('button', { name: 'Done' }).click();
+    await expect(page.getByText('4 items match')).toBeVisible();
+
+    // A criterion whose operator takes no value.
+    await addCriterion.click();
+    card = page.getByRole('group', { name: 'Criterion 3' });
+    await card.getByRole('combobox', { name: 'List content if' }).fill('Creat');
+    await page
+      .getByRole('option', { name: 'Creation date', exact: true })
+      .click();
+    await expect(page.getByRole('listbox')).toHaveCount(0);
+    await card.getByRole('button', { name: /Operator/ }).click();
+    await page.getByRole('option', { name: 'Today', exact: true }).click();
+    await expect(card.getByLabel('Value')).toHaveCount(0);
+    await card.getByRole('button', { name: 'Done' }).click();
+    await expect(
+      page.getByRole('button', { name: /^Edit criterion: Creation date/ }),
+    ).toContainText('Today');
+    await expect(page.getByText('4 items match')).toBeVisible();
+
+    // Removing a value, then a criterion, changes what the query finds.
+    await type.click();
+    card = page.getByRole('group', { name: 'Criterion 1' });
+    await card.getByRole('button', { name: /Remove.*News Item/ }).click();
+    await card.getByRole('button', { name: 'Done' }).click();
+    await expect(page.getByText('3 items match')).toBeVisible();
+    await page.getByRole('button', { name: /^Edit criterion: Type/ }).click();
+    await page
+      .getByRole('group', { name: 'Criterion 1' })
+      .getByRole('button', { name: 'Remove criterion' })
+      .click();
+    await expect(
+      page.getByRole('button', { name: /^Edit criterion:/ }),
+    ).toHaveCount(2);
+    await expect(page.getByText('4 items match')).toBeVisible();
+
+    // The order and the size of the pages.
+    await page.getByRole('button', { name: /Sort by/ }).click();
+    await page
+      .getByRole('option', { name: 'Sortable Title', exact: true })
+      .click();
+    await page.getByRole('radio', { name: 'Descending' }).click();
+    await page.getByLabel('Per page').fill('2');
+    await expect(page.getByText('2 pages')).toBeVisible();
+    await expect(editor.locator('.block-listing__item')).toHaveText([
+      'Gamma',
+      'Delta',
+    ]);
+
+    // The query is saved as Plone stores it, and the page lists its items.
+    await page
+      .locator('#toolbar')
+      .getByRole('button', { name: /save/i })
+      .first()
+      .click();
+    await expect(page).toHaveURL(/^[^@]*\/built-listing$/);
+    // The editor saves the page as one document, in the "main" block.
+    const saved = await getJSON(request, '/built-listing');
+    const [listing] = findListingBlocks(saved.blocks.main);
+    expect(listing.querystring).toMatchObject({
+      query: [
+        {
+          i: 'path',
+          o: 'plone.app.querystring.operation.string.absolutePath',
+          v: '/built-folder',
+        },
+        { i: 'created', o: 'plone.app.querystring.operation.date.today' },
+      ],
+      depth: 1,
+      sort_on: 'sortable_title',
+      sort_order: 'descending',
+      b_size: 2,
+    });
+    await expect(page.locator('.block-listing__item')).toHaveText([
+      'Gamma',
+      'Delta',
+    ]);
+  });
+
   test('pages the results, with the page in the URL as Volto does', async ({
     page,
   }) => {

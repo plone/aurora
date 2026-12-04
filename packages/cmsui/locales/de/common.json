@@ -256,6 +256,12 @@
         "whatToList": "Was aufgelistet wird",
         "empty": "Die Auflistung zeigt noch nichts. Fügen Sie ein Kriterium hinzu, um festzulegen, was sie auflistet.",
         "add": "Kriterien hinzufügen",
+        "startFrom": "Oder beginnen Sie mit",
+        "starters": {
+          "here": "Inhalte dieser Seite",
+          "news": "Neueste Nachrichten",
+          "events": "Kommende Termine"
+        },
         "and": "und",
         "criterion": "Kriterium {{position}}",
         "edit": "Kriterium bearbeiten: {{criterion}}",
@@ -266,6 +272,7 @@
         "operator": "Operator",
         "value": "Wert",
         "valuePlaceholder": "Wert eingeben…",
+        "thisPage": "diese Seite",
         "depth": "Tiefe",
         "depthDescription": "1 listet nur, was direkt darin liegt. Leer lassen, um alles darunter aufzulisten.",
         "levels_one": "{{count}} Ebene tief",
