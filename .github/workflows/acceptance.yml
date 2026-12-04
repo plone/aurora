@@ -1,5 +1,12 @@
 name: Acceptance Tests
-on: [push, pull_request]
+on:
+  # Pull requests run on the pull_request event only, so each check reports once
+  # per pull request, from this repository or a fork, and can be required.
+  push:
+    branches:
+      - main
+  pull_request:
+  workflow_dispatch:
 # Cancel the runs of a branch or pull request that a newer push supersedes,
 # except on main, where every commit runs to completion.
 concurrency:
@@ -11,7 +18,6 @@ permissions:
 
 jobs:
   aurora:
-    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name != github.event.pull_request.base.repo.full_name
     runs-on: ubuntu-latest
     name: Aurora (shard ${{ matrix.shard }})
     timeout-minutes: 45
@@ -74,7 +80,6 @@ jobs:
   # the CSS of a plain theme). Each runs its own Playwright project, gated by
   # the same variable as the build.
   aurora-themes:
-    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name != github.event.pull_request.base.repo.full_name
     runs-on: ubuntu-latest
     name: Aurora (${{ matrix.project }})
     timeout-minutes: 30
@@ -139,7 +144,6 @@ jobs:
   # the packages of this commit, and the job runs the theme's own acceptance
   # tests. The app here doesn't depend on the theme.
   xmas-theme:
-    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name != github.event.pull_request.base.repo.full_name
     runs-on: ubuntu-latest
     name: Aurora (xmas-theme)
     timeout-minutes: 30
@@ -203,7 +207,7 @@ jobs:
           retention-days: 15
 
   aurora-report:
-    if: ${{ !cancelled() && (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name != github.event.pull_request.base.repo.full_name) }}
+    if: ${{ !cancelled() }}
     needs: [aurora, aurora-themes]
     runs-on: ubuntu-latest
     name: Aurora (merge reports)
@@ -241,7 +245,6 @@ jobs:
   # Builds the app for a runtime without Node.js, such as Cloudflare Workers or
   # Vercel's Edge runtime, and serves pages from it in workerd.
   edge:
-    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name != github.event.pull_request.base.repo.full_name
     runs-on: ubuntu-latest
     name: Aurora without Node.js
     timeout-minutes: 20
