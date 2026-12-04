@@ -44,6 +44,46 @@
       "done": "L'actualització ha acabat. El teu lloc està actualitzat.",
       "dryRunDone": "Simulació acabada. No s'ha desat cap canvi.",
       "error": "L'actualització ha fallat."
+    },
+    "widgets": {
+      "querystring": {
+        "whatToList": "Què es llista",
+        "empty": "El llistat encara no mostra res. Afegiu un criteri per triar què llista.",
+        "add": "Afegeix criteri",
+        "and": "i",
+        "criterion": "Criteri {{position}}",
+        "edit": "Edita el criteri: {{criterion}}",
+        "remove": "Elimina el criteri",
+        "missingValue": "Encara sense valor: obriu-lo per triar-ne un, o elimineu-lo.",
+        "field": "Llista el contingut si",
+        "fieldPlaceholder": "Cerca un camp…",
+        "operator": "Operador",
+        "value": "Valor",
+        "valuePlaceholder": "Introduïu un valor…",
+        "depth": "Profunditat",
+        "depthDescription": "1 llista només el que hi ha directament a dins. Deixeu-ho buit per llistar tot el que hi ha a sota.",
+        "levels_one": "{{count}} nivell de profunditat",
+        "levels_other": "{{count}} nivells de profunditat",
+        "done": "Fet",
+        "counting": "S'estan comptant els elements…",
+        "matches_one": "{{count}} element coincideix",
+        "matches_other": "{{count}} elements coincideixen",
+        "pages_one": "{{count}} pàgina",
+        "pages_other": "{{count}} pàgines",
+        "noMatches": "Cap element no coincideix.",
+        "noMatchesHint": "Relaxeu o elimineu un criteri.",
+        "order": "Ordre",
+        "sortOn": "Ordena per",
+        "direction": "Sentit",
+        "ascending": "Ascendent",
+        "descending": "Descendent",
+        "oldestFirst": "Més antics primer",
+        "newestFirst": "Més recents primer",
+        "howMany": "Quants",
+        "batchSize": "Per pàgina",
+        "limit": "Com a màxim",
+        "all": "Tots"
+      }
     }
   }
 }

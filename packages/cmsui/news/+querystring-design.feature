@@ -1,0 +1,1 @@
+Redesigned the Querystring widget for the narrow block settings sidebar: each criterion is a card with its own labels and remove button, the description sits under the label, and the fields line up with the rest of the form. Its texts are now translated. @sneridagh

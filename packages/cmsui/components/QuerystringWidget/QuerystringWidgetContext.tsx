@@ -48,12 +48,30 @@ export interface FieldMetadata {
   valueOptions?: Array<{ value: string; label: string }>;
 }
 
+/** An index the results can be sorted on. */
+export interface SortField {
+  value: string;
+  label: string;
+  /** Whether it sorts by date, so its order reads "Newest first". */
+  isDate?: boolean;
+}
+
+const isDateIndex = (index: BackendIndex) =>
+  Boolean(
+    Object.values(index.operators ?? {})[0]?.widget?.includes('Date') ||
+    index.title.toLowerCase().includes('date'),
+  );
+
 export function transformSortableIndexes(
   backendIndexes: Record<string, BackendIndex>,
-): Array<{ value: string; label: string }> {
+): SortField[] {
   return Object.entries(backendIndexes)
     .filter(([, index]) => index.sortable)
-    .map(([name, index]) => ({ value: name, label: index.title }))
+    .map(([name, index]) => ({
+      value: name,
+      label: index.title,
+      isDate: isDateIndex(index),
+    }))
     .sort((a, b) => a.label.localeCompare(b.label));
 }
 
@@ -106,7 +124,7 @@ export function transformBackendIndexes(
 
 interface QuerystringContextType {
   availableFields: FieldMetadata[];
-  availableSortFields: Array<{ value: string; label: string }>;
+  availableSortFields: SortField[];
   value: QuerystringValue;
   setValue: (value: QuerystringValue) => void;
   addCriterion: () => void;
@@ -121,7 +139,7 @@ const QuerystringContext = createContext<QuerystringContextType | undefined>(
 export interface QuerystringProviderProps {
   initialValue?: QuerystringValue;
   availableFields?: FieldMetadata[];
-  availableSortFields?: Array<{ value: string; label: string }>;
+  availableSortFields?: SortField[];
   backendIndexes?: Record<string, BackendIndex>;
   children: React.ReactNode;
 }

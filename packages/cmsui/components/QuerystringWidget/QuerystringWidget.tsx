@@ -1,23 +1,27 @@
-import { useId, useCallback, useMemo } from 'react';
-import { tv } from 'tailwind-variants';
+import {
+  useId,
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from 'react';
+import { useTranslation } from 'react-i18next';
 import type { TextFieldProps as QuantaTextFieldProps } from '@plone/quanta';
+import type { QuerystringParameter } from '@plone/types';
+import { Description, Label } from '../Field/Field';
+import { Button } from 'react-aria-components';
+import { iconButtonClass } from '../ObjectListWidget/ItemActions';
 import {
-  Description,
-  fieldBorderStyles,
-  FieldError,
-  Label,
-} from '../Field/Field';
-
-import { focusRing } from '../utils';
-import {
+  Button as QuantaButton,
   TextField,
   Select,
   SelectItem,
   ComboBox,
   ComboBoxItem,
-  Button,
-  Switch,
   MultiSelect,
+  ToggleButton,
+  ToggleButtonGroup,
 } from '@plone/quanta';
 import {
   QuerystringProvider,
@@ -26,22 +30,35 @@ import {
   type QueryCriterion,
   type FieldMetadata,
 } from './QuerystringWidgetContext';
-import { BinIcon, AddIcon } from '@plone/icons';
+import {
+  asList,
+  dateFormatter,
+  summarizeCriterion,
+  type CriterionSummary,
+} from './summarizeCriterion';
+import { getPageSize } from '@plone/blocks/Listing/pagination';
+import { useQuerystringResults } from './useQuerystringResults';
+import { BinIcon, AddIcon, ChevronrightIcon } from '@plone/icons';
 
 type BaseFormFieldProps = Pick<
   QuantaTextFieldProps,
   'label' | 'description' | 'errorMessage' | 'placeholder'
 >;
 
-const widgetStyles = tv({
-  extend: focusRing,
-  base: 'mx-1 flex flex-col gap-4 overflow-visible rounded-md p-4',
-  variants: {
-    isFocused: fieldBorderStyles.variants.isFocusWithin,
-    isInvalid: fieldBorderStyles.variants.isInvalid,
-    isDisabled: fieldBorderStyles.variants.isDisabled,
-  },
-});
+// The add button of the criteria list, as the one of the object list widget.
+const addCriterionButtonClass = `
+  flex min-h-10 w-full cursor-pointer items-center justify-center gap-2 rounded-lg
+  border-[1.5px] border-dashed border-quanta-azure bg-quanta-arctic/60 px-4 py-2 text-sm
+  font-bold text-quanta-sapphire
+  hover:border-solid hover:border-quanta-sapphire hover:bg-quanta-arctic
+  focus-visible:outline-2 focus-visible:outline-offset-2
+  focus-visible:outline-quanta-cobalt
+  disabled:cursor-not-allowed disabled:opacity-50
+`;
+
+// The title of a group of the widget: "What to list", "Order", "How many".
+const groupTitleClass =
+  'text-[11px] font-semibold tracking-wider text-quanta-iron uppercase';
 
 interface QuerystringWidgetProps extends BaseFormFieldProps {
   value?: QuerystringValue;
@@ -49,12 +66,12 @@ interface QuerystringWidgetProps extends BaseFormFieldProps {
   onChange?: (value: QuerystringValue) => void;
 }
 
-const asList = (value: unknown): string[] =>
-  Array.isArray(value)
-    ? value.map(String)
-    : value === undefined || value === null || value === ''
-      ? []
-      : [String(value)];
+const isPath = (criterion: QueryCriterion) => criterion.i === 'path';
+
+const toNumber = (value: string) => {
+  const number = parseInt(value, 10);
+  return Number.isNaN(number) ? undefined : number;
+};
 
 /**
  * The value of a criterion. Its operator's widget decides the control:
@@ -74,6 +91,7 @@ export function CriterionValue({
   disabled: boolean;
   onChange: (value: QueryCriterion['v']) => void;
 }) {
+  const { t } = useTranslation();
   const widget = field?.operators.find(
     (operator) => operator.value === criterion.o,
   )?.widget;
@@ -137,33 +155,133 @@ export function CriterionValue({
       value={String(criterion.v ?? '')}
       onChange={(value: string) => onChange(value)}
       isDisabled={disabled}
-      placeholder="Enter value..."
+      placeholder={t('cmsui.widgets.querystring.valuePlaceholder')}
     />
   );
 }
 
 /**
- * Query builder row component for individual criteria
+ * A closed criterion, as one line of the query: "Type · Matches any of ·
+ * Page, News Item". Pressing it opens the criterion to change it.
  */
-function QueryCriterionRow({
+function CriterionRow({
+  summary,
+  depth,
+  autoFocus,
+  onOpen,
+}: {
+  summary: CriterionSummary;
+  /** The depth of the query, shown with a path criterion. */
+  depth: number | undefined;
+  autoFocus: boolean;
+  onOpen: () => void;
+}) {
+  const { t } = useTranslation();
+  const missing = summary.takesValue && summary.values.length === 0;
+  const depthText =
+    depth !== undefined
+      ? t('cmsui.widgets.querystring.levels', { count: depth })
+      : undefined;
+  const text = [
+    summary.field,
+    summary.operator,
+    summary.values.join(', '),
+    depthText,
+  ]
+    .filter(Boolean)
+    .join(' ');
+
+  return (
+    <Button
+      onPress={onOpen}
+      autoFocus={autoFocus}
+      aria-expanded={false}
+      aria-label={t('cmsui.widgets.querystring.edit', {
+        criterion: text,
+        interpolation: { escapeValue: false },
+      })}
+      className={`
+        flex min-h-11 w-full cursor-pointer items-center gap-2 rounded-lg border bg-quanta-air py-2
+        pr-2 pl-3 text-left
+        hover:border-quanta-silver hover:bg-quanta-snow
+        focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-quanta-cobalt
+        ${missing ? 'border-quanta-candy' : 'border-quanta-smoke'}
+      `}
+    >
+      <span className="flex min-w-0 flex-1 flex-col gap-1.5">
+        <span className="text-sm text-quanta-space">
+          <span className="font-semibold">{summary.field}</span>{' '}
+          <span className="text-quanta-pigeon">{summary.operator}</span>
+        </span>
+        {(summary.values.length > 0 || depthText) && (
+          <span className="flex flex-wrap items-center gap-1">
+            {summary.values.map((value, index) => (
+              <span
+                key={index}
+                className={`
+                  max-w-full truncate rounded-full bg-quanta-arctic px-2 py-0.5 text-xs font-medium
+                  text-quanta-royal
+                `}
+              >
+                {value}
+              </span>
+            ))}
+            {depthText && (
+              <span className="text-xs text-quanta-pigeon">{depthText}</span>
+            )}
+          </span>
+        )}
+        {missing && (
+          <span className="text-xs text-quanta-candy">
+            {t('cmsui.widgets.querystring.missingValue')}
+          </span>
+        )}
+      </span>
+      <ChevronrightIcon size="sm" className="shrink-0 text-quanta-pigeon" />
+    </Button>
+  );
+}
+
+/**
+ * An open criterion: its index, operator and value, and the depth of a path
+ * criterion. Only one criterion is open at a time.
+ */
+function CriterionEditor({
   criterion,
   index,
   availableFields,
+  depth,
   disabled,
   onChange,
+  onDepthChange,
   onRemove,
+  onClose,
 }: {
   criterion: QueryCriterion;
   index: number;
   availableFields: FieldMetadata[];
+  depth: number | undefined;
   disabled: boolean;
   onChange: (criterion: QueryCriterion) => void;
+  onDepthChange: (depth: number | undefined) => void;
   onRemove: () => void;
+  onClose: () => void;
 }) {
+  const { t } = useTranslation();
+  const titleId = useId();
+  const ref = useRef<HTMLDivElement>(null);
   const field = useMemo(
     () => availableFields.find((f) => f.name === criterion.i),
     [criterion.i, availableFields],
   );
+  const takesValue =
+    field?.operators.find((op) => op.value === criterion.o)?.widget !== null;
+
+  // Opening a criterion moves the focus to it. Not to its first field: the
+  // combo box would open its list.
+  useEffect(() => {
+    ref.current?.focus();
+  }, []);
 
   const handleFieldChange = (fieldName: string) => {
     const newField = availableFields.find((f) => f.name === fieldName);
@@ -174,34 +292,45 @@ function QueryCriterionRow({
     });
   };
 
-  const handleOperatorChange = (operator: string) => {
-    onChange({
-      ...criterion,
-      o: operator,
-    });
-  };
-
-  const handleValueChange = (newValue: QueryCriterion['v']) => {
-    onChange({
-      ...criterion,
-      v: newValue,
-    });
-  };
-
   return (
     <div
+      ref={ref}
+      role="group"
+      aria-labelledby={titleId}
+      tabIndex={-1}
       className={`
-        flex flex-col gap-4 overflow-visible rounded-md bg-white p-4
-        @2xl:flex-row @2xl:items-end
+        rounded-lg border-[1.5px] border-quanta-cobalt bg-quanta-air
+        shadow-[0_4px_12px_rgb(11_120_208/0.12)] outline-none
       `}
     >
-      <div className="relative z-50 flex-1">
+      <div className="flex items-center justify-between gap-2 py-1 pr-1 pl-3">
+        <span id={titleId} className="text-xs font-semibold text-quanta-iron">
+          {t('cmsui.widgets.querystring.criterion', { position: index + 1 })}
+        </span>
+        <Button
+          onPress={onRemove}
+          isDisabled={disabled}
+          className={`
+            ${iconButtonClass}
+            hover:bg-quanta-ballet hover:text-quanta-candy
+          `}
+          aria-label={t('cmsui.widgets.querystring.remove')}
+        >
+          <BinIcon size="sm" />
+        </Button>
+      </div>
+      <div
+        className={`
+          flex flex-col gap-3 px-3 pb-3
+          *:min-w-0
+        `}
+      >
         <ComboBox
-          label={index === 0 ? 'List content if' : undefined}
+          label={t('cmsui.widgets.querystring.field')}
           selectedKey={criterion.i}
           onSelectionChange={(key) => key && handleFieldChange(key as string)}
           isDisabled={disabled}
-          placeholder="Search field…"
+          placeholder={t('cmsui.widgets.querystring.fieldPlaceholder')}
         >
           {availableFields.map((f) => (
             <ComboBoxItem key={f.name} id={f.name} textValue={f.title}>
@@ -209,14 +338,12 @@ function QueryCriterionRow({
             </ComboBoxItem>
           ))}
         </ComboBox>
-      </div>
 
-      <div className="relative z-50 flex-1">
         <Select
-          label={index === 0 ? 'Operator' : undefined}
+          label={t('cmsui.widgets.querystring.operator')}
           selectedKey={criterion.o}
           onSelectionChange={(key) =>
-            key && handleOperatorChange(key as string)
+            key && onChange({ ...criterion, o: key as string })
           }
           isDisabled={disabled || !field}
         >
@@ -226,30 +353,104 @@ function QueryCriterionRow({
             </SelectItem>
           ))}
         </Select>
-      </div>
 
-      <div className="flex-1">
-        <CriterionValue
-          criterion={criterion}
-          field={field}
-          label={index === 0 ? 'Value' : undefined}
-          disabled={disabled}
-          onChange={handleValueChange}
-        />
-      </div>
+        {takesValue && (
+          <CriterionValue
+            criterion={criterion}
+            field={field}
+            label={t('cmsui.widgets.querystring.value')}
+            disabled={disabled}
+            onChange={(v) => onChange({ ...criterion, v })}
+          />
+        )}
 
-      <Button
-        onPress={onRemove}
-        isDisabled={disabled}
-        className={`
-          h-fit rounded p-2
-          hover:bg-red-100
-          lg:h-fit
-        `}
-        aria-label="Remove criterion"
-      >
-        <BinIcon size="sm" />
-      </Button>
+        {isPath(criterion) && (
+          <TextField
+            label={t('cmsui.widgets.querystring.depth')}
+            description={t('cmsui.widgets.querystring.depthDescription')}
+            type="number"
+            value={depth === undefined ? '' : String(depth)}
+            onChange={(value: string) => onDepthChange(toNumber(value))}
+            isDisabled={disabled}
+          />
+        )}
+
+        <QuantaButton
+          variant="primary"
+          accent
+          size="S"
+          className="self-end"
+          onPress={onClose}
+        >
+          {t('cmsui.widgets.querystring.done')}
+        </QuantaButton>
+      </div>
+    </div>
+  );
+}
+
+/**
+ * How many items the query finds, live, so the editor knows the listing
+ * shows something.
+ */
+function MatchCount({ value }: { value: QuerystringValue }) {
+  const { t } = useTranslation();
+  // The page size of the block's preview, so both share one search.
+  const { total, loading, loaded } = useQuerystringResults({
+    ...(value as QuerystringParameter),
+    b_size: getPageSize(value as QuerystringParameter),
+  });
+  const shown = value.limit ? Math.min(total, value.limit) : total;
+  const pages = value.b_size ? Math.ceil(shown / value.b_size) : 1;
+
+  const tone = !loaded
+    ? 'bg-quanta-snow text-quanta-iron'
+    : total === 0
+      ? 'bg-quanta-cream text-quanta-bronze'
+      : 'bg-quanta-snow text-quanta-space';
+
+  return (
+    <div
+      role="status"
+      className={`
+        flex items-center gap-2 rounded-lg px-3 py-2 text-xs
+        ${tone}
+      `}
+    >
+      {!loaded || loading ? (
+        t('cmsui.widgets.querystring.counting')
+      ) : total === 0 ? (
+        <>
+          <span
+            aria-hidden
+            className="size-2 shrink-0 rounded-full bg-quanta-gold"
+          />
+          <span>
+            <strong className="font-semibold">
+              {t('cmsui.widgets.querystring.noMatches')}
+            </strong>{' '}
+            {t('cmsui.widgets.querystring.noMatchesHint')}
+          </span>
+        </>
+      ) : (
+        <>
+          <span
+            aria-hidden
+            className="size-2 shrink-0 rounded-full bg-quanta-neon"
+          />
+          <span>
+            <strong className="font-semibold">
+              {t('cmsui.widgets.querystring.matches', { count: total })}
+            </strong>
+            {pages > 1 && (
+              <span className="text-quanta-iron">
+                {' · '}
+                {t('cmsui.widgets.querystring.pages', { count: pages })}
+              </span>
+            )}
+          </span>
+        </>
+      )}
     </div>
   );
 }
@@ -259,7 +460,15 @@ function QueryCriterionRow({
  */
 function QuerystringWidgetComponent(props: QuerystringWidgetProps) {
   const { label, description, errorMessage, value = {}, onChange } = props;
+  // Outside a React Aria field there is no validation result to resolve a
+  // function message with, so only a text message is shown.
+  const error = typeof errorMessage === 'string' ? errorMessage : undefined;
+  const { t, i18n } = useTranslation();
   const id = useId();
+  const descriptionId = useId();
+  const whatId = useId();
+  const orderId = useId();
+  const howManyId = useId();
   const {
     availableFields,
     availableSortFields,
@@ -269,27 +478,24 @@ function QuerystringWidgetComponent(props: QuerystringWidgetProps) {
     removeCriterion,
     updateCriterion,
   } = useQuerystringContext();
+  // The open criterion, and the one whose row takes the focus once closed.
+  const [openIndex, setOpenIndex] = useState<number | null>(null);
+  const [focusIndex, setFocusIndex] = useState<number | null>(null);
+  const formatDate = useMemo(
+    () => dateFormatter(i18n.language),
+    [i18n.language],
+  );
+
   // Sync context value with prop value
   const synced = useMemo(
     () => ({ ...value, ...contextValue }),
     [value, contextValue],
   );
 
-  // Handle changes by transforming and calling onChange
   const handleValueChange = useCallback(
     (newValue: QuerystringValue) => {
-      // Transform sort_order_boolean to sort_order if needed
-      const transformedValue = newValue;
-      if ('sort_order_boolean' in newValue) {
-        const { sort_order_boolean } = newValue as any;
-        transformedValue.sort_order = sort_order_boolean
-          ? 'descending'
-          : 'ascending';
-        delete (transformedValue as any).sort_order_boolean;
-      }
-
-      setValue(transformedValue);
-      onChange?.(transformedValue);
+      setValue(newValue);
+      onChange?.(newValue);
     },
     [onChange, setValue],
   );
@@ -297,13 +503,9 @@ function QuerystringWidgetComponent(props: QuerystringWidgetProps) {
   const handleCriterionChange = useCallback(
     (index: number, criterion: QueryCriterion) => {
       updateCriterion(index, criterion);
-      const updated = {
-        ...synced,
-        query: synced.query ? [...synced.query] : [],
-      };
-      if (!updated.query) updated.query = [];
-      updated.query[index] = criterion;
-      handleValueChange(updated);
+      const query = [...(synced.query ?? [])];
+      query[index] = criterion;
+      handleValueChange({ ...synced, query });
     },
     [synced, updateCriterion, handleValueChange],
   );
@@ -311,122 +513,162 @@ function QuerystringWidgetComponent(props: QuerystringWidgetProps) {
   const handleRemove = useCallback(
     (index: number) => {
       removeCriterion(index);
-      const updated = {
-        ...synced,
-        query: synced.query?.filter((_, i) => i !== index),
-      };
-      handleValueChange(updated);
+      const query = synced.query?.filter((_, i) => i !== index) ?? [];
+      // The depth only applies to a path criterion.
+      const depth = query.some(isPath) ? synced.depth : undefined;
+      handleValueChange({ ...synced, query, depth });
+      setOpenIndex(null);
+      setFocusIndex(null);
     },
     [synced, removeCriterion, handleValueChange],
   );
 
   const handleAddCriterion = useCallback(() => {
     addCriterion();
-    const updated = {
-      ...synced,
-      query: [
-        ...(synced.query ?? []),
-        {
-          i: availableFields[0]?.name ?? '',
-          o: availableFields[0]?.operators?.[0]?.value ?? '',
-          v: '',
-        },
-      ],
-    };
-    handleValueChange(updated);
+    const query = [
+      ...(synced.query ?? []),
+      {
+        i: availableFields[0]?.name ?? '',
+        o: availableFields[0]?.operators?.[0]?.value ?? '',
+        v: '',
+      },
+    ];
+    handleValueChange({ ...synced, query });
+    setOpenIndex(query.length - 1);
   }, [synced, addCriterion, availableFields, handleValueChange]);
 
-  const hasNoQueryCriteria = !synced.query || synced.query.length === 0;
-  const hasPathCriterion = synced.query?.some((q) => q.i === 'path');
-  const sortOrderBoolean = synced.sort_order === 'descending';
+  const closeCriterion = (index: number) => {
+    setOpenIndex(null);
+    setFocusIndex(index);
+  };
+
+  const query = synced.query ?? [];
+  const sortField = availableSortFields.find(
+    (field) => field.value === synced.sort_on,
+  );
+
+  const addButton = (
+    <Button onPress={handleAddCriterion} className={addCriterionButtonClass}>
+      <span
+        aria-hidden
+        className={`
+          flex size-5 items-center justify-center rounded-full bg-quanta-sapphire text-quanta-air
+          [&_svg]:size-4
+        `}
+      >
+        <AddIcon />
+      </span>
+      {t('cmsui.widgets.querystring.add')}
+    </Button>
+  );
 
   return (
-    <div className="group mb-4 flex flex-col gap-1">
-      {label && (
-        <Label
-          id={id}
-          className={`
-            not-group-data-invalid:not-group-data-readonly:has-[+div:focus]:text-quanta-sapphire
-          `}
-        >
-          {label}
-        </Label>
+    <div className="mb-4 flex flex-col gap-3">
+      {(label || description) && (
+        <div className="flex flex-col gap-1">
+          {label && (
+            <Label id={id} className={error ? 'text-quanta-candy' : undefined}>
+              {label}
+            </Label>
+          )}
+          {description && (
+            <Description id={descriptionId}>{description}</Description>
+          )}
+        </div>
       )}
 
       <div
-        aria-labelledby={id}
-        className={widgetStyles({
-          isFocusVisible: false,
-          isInvalid: !!errorMessage,
-        })}
         role="group"
+        aria-labelledby={label ? id : undefined}
+        aria-describedby={description ? descriptionId : undefined}
+        className="flex flex-col gap-4"
       >
-        {/* Query Criteria Section */}
-        <div className="space-y-2 overflow-visible">
-          <h3 className="text-quanta-slate-900 text-sm font-semibold">
-            Criteria
-          </h3>
-
-          {synced.query && synced.query.length > 0 ? (
-            <div className="@container space-y-2 overflow-visible">
-              {synced.query.map((criterion, index) => (
-                <QueryCriterionRow
-                  key={index}
-                  criterion={criterion}
-                  index={index}
-                  availableFields={availableFields}
-                  disabled={false}
-                  onChange={(updated) => handleCriterionChange(index, updated)}
-                  onRemove={() => handleRemove(index)}
-                />
-              ))}
-            </div>
+        <div
+          role="group"
+          aria-labelledby={whatId}
+          className="flex flex-col gap-2"
+        >
+          <span id={whatId} className={groupTitleClass}>
+            {t('cmsui.widgets.querystring.whatToList')}
+          </span>
+          {query.length > 0 ? (
+            <>
+              <ol className="flex list-none flex-col gap-1 p-0">
+                {query.map((criterion, index) => {
+                  const field = availableFields.find(
+                    (f) => f.name === criterion.i,
+                  );
+                  return (
+                    <li key={index} className="flex flex-col gap-1">
+                      {index > 0 && (
+                        <span className="pl-3 text-[11px] text-quanta-pigeon">
+                          {t('cmsui.widgets.querystring.and')}
+                        </span>
+                      )}
+                      {openIndex === index ? (
+                        <CriterionEditor
+                          criterion={criterion}
+                          index={index}
+                          availableFields={availableFields}
+                          depth={synced.depth}
+                          disabled={false}
+                          onChange={(updated) =>
+                            handleCriterionChange(index, updated)
+                          }
+                          onDepthChange={(depth) =>
+                            handleValueChange({ ...synced, depth })
+                          }
+                          onRemove={() => handleRemove(index)}
+                          onClose={() => closeCriterion(index)}
+                        />
+                      ) : (
+                        <CriterionRow
+                          summary={summarizeCriterion(
+                            criterion,
+                            field,
+                            formatDate,
+                          )}
+                          depth={isPath(criterion) ? synced.depth : undefined}
+                          autoFocus={focusIndex === index}
+                          onOpen={() => {
+                            setFocusIndex(null);
+                            setOpenIndex(index);
+                          }}
+                        />
+                      )}
+                    </li>
+                  );
+                })}
+              </ol>
+              {addButton}
+              <MatchCount value={synced} />
+            </>
           ) : (
-            <p className="text-quanta-slate-500 text-sm italic">
-              No criteria added yet
-            </p>
+            <div
+              className={`
+                flex flex-col items-center gap-3 rounded-lg border-[1.5px] border-dashed
+                border-quanta-silver px-4 py-4 text-center text-sm text-quanta-iron
+              `}
+            >
+              {t('cmsui.widgets.querystring.empty')}
+              {addButton}
+            </div>
           )}
-
-          <Button
-            onPress={handleAddCriterion}
-            className={`
-              hover:bg-quanta-slate-100
-              mt-2 flex items-center gap-2 rounded px-3 py-2 text-sm
-            `}
-          >
-            <AddIcon size="sm" />
-            Add another rule
-          </Button>
         </div>
 
-        {/* Divider */}
-        {!hasNoQueryCriteria && <div className="bg-quanta-slate-200 h-px" />}
-
-        {/* Display Options Section */}
-        {!hasNoQueryCriteria && (
-          <div className="space-y-4">
-            {/* Depth Field - Conditional */}
-            {hasPathCriterion && (
-              <div className="max-w-xs">
-                <TextField
-                  label="Depth"
-                  type="number"
-                  value={String(synced.depth || '')}
-                  onChange={(value: string) =>
-                    handleValueChange({
-                      ...synced,
-                      depth: value ? parseInt(value, 10) : undefined,
-                    })
-                  }
-                />
-              </div>
-            )}
-
-            {/* Sort By Field */}
-            <div className="max-w-sm">
+        {query.length > 0 && (
+          <>
+            <div
+              role="group"
+              aria-labelledby={orderId}
+              className="flex flex-col gap-2 border-t border-quanta-smoke pt-4"
+            >
+              <span id={orderId} className={groupTitleClass}>
+                {t('cmsui.widgets.querystring.order')}
+              </span>
               <Select
-                label="Sort by"
-                selectedKey={synced.sort_on}
+                label={t('cmsui.widgets.querystring.sortOn')}
+                selectedKey={synced.sort_on ?? null}
                 onSelectionChange={(key) =>
                   key &&
                   handleValueChange({
@@ -441,58 +683,76 @@ function QuerystringWidgetComponent(props: QuerystringWidgetProps) {
                   </SelectItem>
                 ))}
               </Select>
-            </div>
-
-            {/* Sort Order Toggle */}
-            <div className="flex items-center gap-2">
-              <Switch
-                isSelected={sortOrderBoolean}
-                onChange={(selected: boolean) =>
-                  handleValueChange({
-                    ...synced,
-                    sort_order: selected ? 'descending' : 'ascending',
-                  })
-                }
-              >
-                Reverse order
-              </Switch>
-            </div>
-
-            {/* Results Options Row */}
-            <div className="grid grid-cols-2 gap-4">
-              <div>
-                <TextField
-                  label="Maximum results"
-                  type="number"
-                  value={String(synced.limit || '')}
-                  onChange={(value: string) =>
+              <ToggleButtonGroup
+                aria-label={t('cmsui.widgets.querystring.direction')}
+                selectionMode="single"
+                disallowEmptySelection
+                isDisabled={!synced.sort_on}
+                selectedKeys={[synced.sort_order ?? 'ascending']}
+                onSelectionChange={(keys) => {
+                  const [order] = [...keys];
+                  if (order)
                     handleValueChange({
                       ...synced,
-                      limit: value ? parseInt(value, 10) : undefined,
-                    })
-                  }
-                />
-              </div>
-              <div>
+                      sort_order: order as 'ascending' | 'descending',
+                    });
+                }}
+                className={`
+                  grid w-full grid-cols-2
+                  *:min-h-9
+                `}
+              >
+                <ToggleButton id="ascending">
+                  {sortField?.isDate
+                    ? t('cmsui.widgets.querystring.oldestFirst')
+                    : t('cmsui.widgets.querystring.ascending')}
+                </ToggleButton>
+                <ToggleButton id="descending">
+                  {sortField?.isDate
+                    ? t('cmsui.widgets.querystring.newestFirst')
+                    : t('cmsui.widgets.querystring.descending')}
+                </ToggleButton>
+              </ToggleButtonGroup>
+            </div>
+
+            <div
+              role="group"
+              aria-labelledby={howManyId}
+              className="flex flex-col gap-2 border-t border-quanta-smoke pt-4"
+            >
+              <span id={howManyId} className={groupTitleClass}>
+                {t('cmsui.widgets.querystring.howMany')}
+              </span>
+              <div
+                className={`
+                  grid grid-cols-2 items-start gap-3
+                  *:min-w-0
+                `}
+              >
                 <TextField
-                  label="Paginate every"
+                  label={t('cmsui.widgets.querystring.batchSize')}
                   type="number"
                   value={String(synced.b_size || '')}
                   onChange={(value: string) =>
-                    handleValueChange({
-                      ...synced,
-                      b_size: value ? parseInt(value, 10) : undefined,
-                    })
+                    handleValueChange({ ...synced, b_size: toNumber(value) })
+                  }
+                />
+                <TextField
+                  label={t('cmsui.widgets.querystring.limit')}
+                  type="number"
+                  placeholder={t('cmsui.widgets.querystring.all')}
+                  value={String(synced.limit || '')}
+                  onChange={(value: string) =>
+                    handleValueChange({ ...synced, limit: toNumber(value) })
                   }
                 />
               </div>
             </div>
-          </div>
+          </>
         )}
       </div>
 
-      {description && <Description>{description}</Description>}
-      <FieldError>{errorMessage}</FieldError>
+      {error && <span className="text-xs text-quanta-candy">{error}</span>}
     </div>
   );
 }

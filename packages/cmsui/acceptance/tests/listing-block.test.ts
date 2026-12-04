@@ -373,9 +373,98 @@ test.describe('Listing block', () => {
     await page.goto('/@@edit/volto-listing');
     await waitForPlateEditorReady(page);
     await page.locator('[data-slate-editor]').getByText('From Volto').click();
+    await page.getByRole('button', { name: /^Edit criterion: Type/ }).click();
     const values = page.getByRole('grid', { name: 'Value' });
     await expect(values).toContainText('Page');
     await expect(values).toContainText('News Item');
+  });
+
+  test('the query reads as a summary, and opens one criterion at a time', async ({
+    page,
+  }) => {
+    await login(page);
+    await createPagedFolder(page, 'summary-folder');
+    await createContent(page, {
+      contentType: 'Document',
+      contentId: 'summary-listing',
+      contentTitle: 'Summary Listing',
+      bodyModifier: (body) => ({
+        ...body,
+        blocks: {
+          title: { '@type': 'title' },
+          listing: {
+            '@type': 'listing',
+            headline: 'Summarized',
+            querystring: {
+              query: [
+                {
+                  i: 'portal_type',
+                  o: 'plone.app.querystring.operation.selection.any',
+                  v: ['Document'],
+                },
+                ...childrenOf('summary-folder'),
+              ],
+              depth: 1,
+              sort_on: 'sortable_title',
+              b_size: 2,
+            },
+          },
+        },
+        blocks_layout: { items: ['title', 'listing'] },
+      }),
+    });
+
+    const searches: string[] = [];
+    page.on('request', (request) => {
+      if (request.url().includes('@querystringSearch'))
+        searches.push(decodeURIComponent(request.url()));
+    });
+    await page.goto('/@@edit/summary-listing');
+    await waitForPlateEditorReady(page);
+    await page
+      .locator('[data-slate-editor]')
+      .getByRole('heading', { name: 'Summarized', exact: true })
+      .click();
+
+    // Each criterion is one line, with the titles of its values.
+    const type = page.getByRole('button', { name: /^Edit criterion: Type/ });
+    const location = page.getByRole('button', {
+      name: /^Edit criterion: Location/,
+    });
+    await expect(type).toContainText('Page');
+    await expect(location).toContainText('/summary-folder');
+    await expect(location).toContainText('1 level deep');
+    // The widget counts what the query finds, live.
+    await expect(page.getByText('3 items match')).toBeVisible();
+    await expect(page.getByText('2 pages')).toBeVisible();
+
+    // The depth is set in the path criterion.
+    await location.click();
+    const depth = page.getByLabel('Depth');
+    await expect(depth).toHaveValue('1');
+    await depth.fill('2');
+    await page.getByRole('button', { name: 'Done' }).click();
+    await expect(
+      page.getByRole('button', { name: /^Edit criterion: Location/ }),
+    ).toBeFocused();
+    await expect(
+      page.getByRole('button', { name: /^Edit criterion: Location/ }),
+    ).toContainText('2 levels deep');
+    // The preview of the block and the count share one search.
+    const deeper = () =>
+      searches.filter((url) => url.includes('"depth":2')).length;
+    await expect.poll(deeper).toBe(1);
+    // Two levels deep, the folder is in its own listing.
+    await expect(page.getByText('4 items match')).toBeVisible();
+    await expect(page.locator('.block-listing__item')).toHaveCount(2);
+    expect(deeper()).toBe(1);
+
+    // A criterion that finds nothing says so.
+    await page
+      .getByRole('button', { name: /^Edit criterion: Location/ })
+      .click();
+    await page.getByLabel('Value').fill('/nowhere');
+    await expect(page.getByText('No items match.')).toBeVisible();
   });
 
   test('pages the results, with the page in the URL as Volto does', async ({
@@ -527,6 +616,9 @@ test.describe('Listing block', () => {
 
     // The query widget shows its criterion, so the editor changes it.
     await editor.getByRole('heading', { name: 'Legacy', exact: true }).click();
+    await page
+      .getByRole('button', { name: /^Edit criterion: Location/ })
+      .click();
     await expect(page.getByLabel('Value')).toHaveValue('/legacy-folder');
   });
 
