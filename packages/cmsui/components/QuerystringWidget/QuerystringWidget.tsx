@@ -1,21 +1,14 @@
 import { useId, useCallback, useMemo } from 'react';
-import { tv } from 'tailwind-variants';
 import type { TextFieldProps as QuantaTextFieldProps } from '@plone/quanta';
-import {
-  Description,
-  fieldBorderStyles,
-  FieldError,
-  Label,
-} from '../Field/Field';
-
-import { focusRing } from '../utils';
+import { Description, Label } from '../Field/Field';
+import { Button } from 'react-aria-components';
+import { iconButtonClass } from '../ObjectListWidget/ItemActions';
 import {
   TextField,
   Select,
   SelectItem,
   ComboBox,
   ComboBoxItem,
-  Button,
   Switch,
   MultiSelect,
 } from '@plone/quanta';
@@ -33,15 +26,16 @@ type BaseFormFieldProps = Pick<
   'label' | 'description' | 'errorMessage' | 'placeholder'
 >;
 
-const widgetStyles = tv({
-  extend: focusRing,
-  base: 'mx-1 flex flex-col gap-4 overflow-visible rounded-md p-4',
-  variants: {
-    isFocused: fieldBorderStyles.variants.isFocusWithin,
-    isInvalid: fieldBorderStyles.variants.isInvalid,
-    isDisabled: fieldBorderStyles.variants.isDisabled,
-  },
-});
+// The add button of the rule list, as the one of the object list widget.
+const addRuleButtonClass = `
+  flex min-h-10 w-full cursor-pointer items-center justify-center gap-2 rounded-lg
+  border-2 border-dashed border-quanta-azure bg-quanta-arctic/60 px-4 py-2 text-sm
+  font-bold text-quanta-sapphire
+  hover:border-solid hover:border-quanta-sapphire hover:bg-quanta-arctic
+  focus-visible:outline-2 focus-visible:outline-offset-2
+  focus-visible:outline-quanta-cobalt
+  disabled:cursor-not-allowed disabled:opacity-50
+`;
 
 interface QuerystringWidgetProps extends BaseFormFieldProps {
   value?: QuerystringValue;
@@ -188,16 +182,39 @@ function QueryCriterionRow({
     });
   };
 
+  const titleId = useId();
+
   return (
     <div
-      className={`
-        flex flex-col gap-4 overflow-visible rounded-md bg-white p-4
-        @2xl:flex-row @2xl:items-end
-      `}
+      role="group"
+      aria-labelledby={titleId}
+      className="border-quanta-smoke bg-quanta-air @container rounded-lg border"
     >
-      <div className="relative z-50 flex-1">
+      <div className="flex items-center justify-between gap-2 py-1 pr-1 pl-3">
+        <span id={titleId} className="text-quanta-iron text-xs font-semibold">
+          Rule {index + 1}
+        </span>
+        <Button
+          onPress={onRemove}
+          isDisabled={disabled}
+          className={`
+            ${iconButtonClass}
+            hover:bg-quanta-ballet hover:text-quanta-candy
+          `}
+          aria-label="Remove criterion"
+        >
+          <BinIcon size="sm" />
+        </Button>
+      </div>
+      <div
+        className={`
+          grid grid-cols-1 gap-3 px-3 pb-3
+          *:min-w-0
+          @lg:grid-cols-3
+        `}
+      >
         <ComboBox
-          label={index === 0 ? 'List content if' : undefined}
+          label="List content if"
           selectedKey={criterion.i}
           onSelectionChange={(key) => key && handleFieldChange(key as string)}
           isDisabled={disabled}
@@ -209,11 +226,9 @@ function QueryCriterionRow({
             </ComboBoxItem>
           ))}
         </ComboBox>
-      </div>
 
-      <div className="relative z-50 flex-1">
         <Select
-          label={index === 0 ? 'Operator' : undefined}
+          label="Operator"
           selectedKey={criterion.o}
           onSelectionChange={(key) =>
             key && handleOperatorChange(key as string)
@@ -226,30 +241,15 @@ function QueryCriterionRow({
             </SelectItem>
           ))}
         </Select>
-      </div>
 
-      <div className="flex-1">
         <CriterionValue
           criterion={criterion}
           field={field}
-          label={index === 0 ? 'Value' : undefined}
+          label="Value"
           disabled={disabled}
           onChange={handleValueChange}
         />
       </div>
-
-      <Button
-        onPress={onRemove}
-        isDisabled={disabled}
-        className={`
-          h-fit rounded p-2
-          hover:bg-red-100
-          lg:h-fit
-        `}
-        aria-label="Remove criterion"
-      >
-        <BinIcon size="sm" />
-      </Button>
     </div>
   );
 }
@@ -259,7 +259,11 @@ function QueryCriterionRow({
  */
 function QuerystringWidgetComponent(props: QuerystringWidgetProps) {
   const { label, description, errorMessage, value = {}, onChange } = props;
+  // Outside a React Aria field there is no validation result to resolve a
+  // function message with, so only a text message is shown.
+  const error = typeof errorMessage === 'string' ? errorMessage : undefined;
   const id = useId();
+  const descriptionId = useId();
   const {
     availableFields,
     availableSortFields,
@@ -340,159 +344,164 @@ function QuerystringWidgetComponent(props: QuerystringWidgetProps) {
   const hasPathCriterion = synced.query?.some((q) => q.i === 'path');
   const sortOrderBoolean = synced.sort_order === 'descending';
 
+  const addButton = (
+    <Button onPress={handleAddCriterion} className={addRuleButtonClass}>
+      <span
+        aria-hidden
+        className={`
+          bg-quanta-sapphire text-quanta-air flex size-5 items-center justify-center rounded-full
+          [&_svg]:size-4
+        `}
+      >
+        <AddIcon />
+      </span>
+      Add another rule
+    </Button>
+  );
+
   return (
-    <div className="group mb-4 flex flex-col gap-1">
-      {label && (
-        <Label
-          id={id}
-          className={`
-            not-group-data-invalid:not-group-data-readonly:has-[+div:focus]:text-quanta-sapphire
-          `}
-        >
-          {label}
-        </Label>
+    <div className="mb-4 flex flex-col gap-3">
+      {(label || description) && (
+        <div className="flex flex-col gap-1">
+          {label && (
+            <Label id={id} className={error ? 'text-quanta-candy' : undefined}>
+              {label}
+            </Label>
+          )}
+          {description && (
+            <Description id={descriptionId}>{description}</Description>
+          )}
+        </div>
       )}
 
       <div
-        aria-labelledby={id}
-        className={widgetStyles({
-          isFocusVisible: false,
-          isInvalid: !!errorMessage,
-        })}
         role="group"
+        aria-labelledby={label ? id : undefined}
+        aria-describedby={description ? descriptionId : undefined}
+        className="flex flex-col gap-4"
       >
         {/* Query Criteria Section */}
-        <div className="space-y-2 overflow-visible">
-          <h3 className="text-quanta-slate-900 text-sm font-semibold">
-            Criteria
-          </h3>
-
+        <div className="flex flex-col gap-2">
           {synced.query && synced.query.length > 0 ? (
-            <div className="@container space-y-2 overflow-visible">
-              {synced.query.map((criterion, index) => (
-                <QueryCriterionRow
-                  key={index}
-                  criterion={criterion}
-                  index={index}
-                  availableFields={availableFields}
-                  disabled={false}
-                  onChange={(updated) => handleCriterionChange(index, updated)}
-                  onRemove={() => handleRemove(index)}
-                />
-              ))}
-            </div>
+            <>
+              <ol className="flex list-none flex-col gap-2 p-0">
+                {synced.query.map((criterion, index) => (
+                  <li key={index}>
+                    <QueryCriterionRow
+                      criterion={criterion}
+                      index={index}
+                      availableFields={availableFields}
+                      disabled={false}
+                      onChange={(updated) =>
+                        handleCriterionChange(index, updated)
+                      }
+                      onRemove={() => handleRemove(index)}
+                    />
+                  </li>
+                ))}
+              </ol>
+              {addButton}
+            </>
           ) : (
-            <p className="text-quanta-slate-500 text-sm italic">
+            <div
+              className={`
+                border-quanta-smoke text-quanta-pigeon flex flex-col items-center gap-3 rounded-lg
+                border-[1.5px] border-dashed px-4 py-5 text-center text-sm
+              `}
+            >
               No criteria added yet
-            </p>
+              {addButton}
+            </div>
           )}
-
-          <Button
-            onPress={handleAddCriterion}
-            className={`
-              hover:bg-quanta-slate-100
-              mt-2 flex items-center gap-2 rounded px-3 py-2 text-sm
-            `}
-          >
-            <AddIcon size="sm" />
-            Add another rule
-          </Button>
         </div>
-
-        {/* Divider */}
-        {!hasNoQueryCriteria && <div className="bg-quanta-slate-200 h-px" />}
 
         {/* Display Options Section */}
         {!hasNoQueryCriteria && (
-          <div className="space-y-4">
+          <div
+            className={`border-quanta-smoke @container flex flex-col gap-4 border-t pt-4`}
+          >
             {/* Depth Field - Conditional */}
             {hasPathCriterion && (
-              <div className="max-w-xs">
-                <TextField
-                  label="Depth"
-                  type="number"
-                  value={String(synced.depth || '')}
-                  onChange={(value: string) =>
-                    handleValueChange({
-                      ...synced,
-                      depth: value ? parseInt(value, 10) : undefined,
-                    })
-                  }
-                />
-              </div>
+              <TextField
+                label="Depth"
+                type="number"
+                value={String(synced.depth || '')}
+                onChange={(value: string) =>
+                  handleValueChange({
+                    ...synced,
+                    depth: value ? parseInt(value, 10) : undefined,
+                  })
+                }
+              />
             )}
 
             {/* Sort By Field */}
-            <div className="max-w-sm">
-              <Select
-                label="Sort by"
-                selectedKey={synced.sort_on}
-                onSelectionChange={(key) =>
-                  key &&
-                  handleValueChange({
-                    ...synced,
-                    sort_on: key as string,
-                  })
-                }
-              >
-                {availableSortFields.map((field) => (
-                  <SelectItem key={field.value} id={field.value}>
-                    {field.label}
-                  </SelectItem>
-                ))}
-              </Select>
-            </div>
+            <Select
+              label="Sort by"
+              selectedKey={synced.sort_on}
+              onSelectionChange={(key) =>
+                key &&
+                handleValueChange({
+                  ...synced,
+                  sort_on: key as string,
+                })
+              }
+            >
+              {availableSortFields.map((field) => (
+                <SelectItem key={field.value} id={field.value}>
+                  {field.label}
+                </SelectItem>
+              ))}
+            </Select>
 
             {/* Sort Order Toggle */}
-            <div className="flex items-center gap-2">
-              <Switch
-                isSelected={sortOrderBoolean}
-                onChange={(selected: boolean) =>
-                  handleValueChange({
-                    ...synced,
-                    sort_order: selected ? 'descending' : 'ascending',
-                  })
-                }
-              >
-                Reverse order
-              </Switch>
-            </div>
+            <Switch
+              isSelected={sortOrderBoolean}
+              onChange={(selected: boolean) =>
+                handleValueChange({
+                  ...synced,
+                  sort_order: selected ? 'descending' : 'ascending',
+                })
+              }
+            >
+              Reverse order
+            </Switch>
 
             {/* Results Options Row */}
-            <div className="grid grid-cols-2 gap-4">
-              <div>
-                <TextField
-                  label="Maximum results"
-                  type="number"
-                  value={String(synced.limit || '')}
-                  onChange={(value: string) =>
-                    handleValueChange({
-                      ...synced,
-                      limit: value ? parseInt(value, 10) : undefined,
-                    })
-                  }
-                />
-              </div>
-              <div>
-                <TextField
-                  label="Paginate every"
-                  type="number"
-                  value={String(synced.b_size || '')}
-                  onChange={(value: string) =>
-                    handleValueChange({
-                      ...synced,
-                      b_size: value ? parseInt(value, 10) : undefined,
-                    })
-                  }
-                />
-              </div>
+            <div
+              className={`
+                grid grid-cols-2 items-end gap-3
+                *:min-w-0
+              `}
+            >
+              <TextField
+                label="Maximum results"
+                type="number"
+                value={String(synced.limit || '')}
+                onChange={(value: string) =>
+                  handleValueChange({
+                    ...synced,
+                    limit: value ? parseInt(value, 10) : undefined,
+                  })
+                }
+              />
+              <TextField
+                label="Paginate every"
+                type="number"
+                value={String(synced.b_size || '')}
+                onChange={(value: string) =>
+                  handleValueChange({
+                    ...synced,
+                    b_size: value ? parseInt(value, 10) : undefined,
+                  })
+                }
+              />
             </div>
           </div>
         )}
       </div>
 
-      {description && <Description>{description}</Description>}
-      <FieldError>{errorMessage}</FieldError>
+      {error && <span className="text-quanta-candy text-xs">{error}</span>}
     </div>
   );
 }

@@ -51,6 +51,8 @@ interface QuerystringWidgetStoryProps {
   value?: QuerystringValue;
   defaultValue?: QuerystringValue;
   onChange?: (value: QuerystringValue) => void;
+  /** Render the widget at the width of the block settings sidebar. */
+  inSidebar?: boolean;
 }
 
 const createQuerystringLoader = () => {
@@ -63,7 +65,10 @@ const createQuerystringLoader = () => {
   };
 };
 
-const createQuerystringRouter = (props: QuerystringWidgetStoryProps) =>
+const createQuerystringRouter = ({
+  inSidebar,
+  ...props
+}: QuerystringWidgetStoryProps) =>
   createMemoryRouter(
     [
       {
@@ -72,7 +77,7 @@ const createQuerystringRouter = (props: QuerystringWidgetStoryProps) =>
         loader: createQuerystringLoader(),
         element: (
           <div className="min-h-screen bg-white p-8">
-            <div className="max-w-2xl">
+            <div className={inSidebar ? 'w-60' : 'max-w-2xl'}>
               <QuerystringWidget {...(props as any)} />
             </div>
           </div>
@@ -464,6 +469,37 @@ export const SavedByVolto: Story = {
       ],
       sort_on: 'modified',
       sort_order: 'descending',
+    } as QuerystringValue,
+  },
+};
+
+/**
+ * A Listing block's query at the width of the block settings sidebar, where
+ * the widget is used.
+ */
+export const InSidebar: Story = {
+  render: (args) => <StoryRouter {...(args as any)} inSidebar />,
+  args: {
+    label: 'Query',
+    description:
+      'Enter a querystring to filter the content items to be listed. For example: "Type: News Item" or "path: /news".',
+    value: {
+      query: [
+        {
+          i: 'path',
+          o: ABSOLUTE_PATH,
+          v: '/demo-folder',
+        },
+        {
+          i: 'portal_type',
+          o: ANY,
+          v: ['Document', 'News Item'],
+        },
+      ],
+      depth: 1,
+      sort_on: 'sortable_title',
+      sort_order: 'ascending',
+      b_size: 2,
     } as QuerystringValue,
   },
 };
