@@ -58,34 +58,17 @@ export const getDefaultBlocksValue = (title = ''): Value => [
  * The value from the default of the `blocks` field in the content type's
  * schema, the blocks that the backend gives a new item.
  *
- * The default may already have a `main` region. Otherwise it has the blocks
- * of the classic editor, which the `default` `contentNormalizer` utility turns
- * into a `main` region. It is registered on the server only, so call this
- * function from a loader.
+ * Only a default with a `main` region counts. A default with the blocks of
+ * the classic editor, such as Volto's content type layout editor saves, is
+ * ignored: Plone Aurora does not convert it.
  */
 export const getSchemaBlocksValue = ({
-  type,
   schema,
-  title = '',
-}: InitialBlocksArgs): Value | undefined => {
+}: Pick<InitialBlocksArgs, 'schema'>): Value | undefined => {
   const blocks = schema.properties?.blocks?.default;
-  if (!isRecord(blocks) || Object.keys(blocks).length === 0) return undefined;
-  const layout = schema.properties?.blocks_layout?.default;
-
-  // The normalizer changes the content in place: keep the schema untouched.
-  const content = structuredClone({
-    '@type': type,
-    title,
-    blocks,
-    blocks_layout: isRecord(layout) ? layout : { items: [] },
-  }) as unknown as Content;
-  const normalize = config.getUtility({
-    name: 'default',
-    type: 'contentNormalizer',
-  }).method;
-  normalize?.(content);
-
-  return getMainRegionValue(content);
+  if (!isRecord(blocks)) return undefined;
+  const value = getMainRegionValue({ blocks } as Partial<Content>);
+  return value && structuredClone(value);
 };
 
 /**
@@ -130,7 +113,6 @@ const withTitle = (value: Value, title: string): Value => {
  * entry in `config.blocks.initialBlocks`. Returns `undefined` when neither
  * gives one: the editor then starts with `getDefaultBlocksValue`.
  *
- * Call it from a loader: the schema default needs the server.
  */
 export const getInitialBlocksValue = (
   args: InitialBlocksArgs,

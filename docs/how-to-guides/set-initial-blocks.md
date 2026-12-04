@@ -18,8 +18,7 @@ You can give each content type its own starting document in `config.blocks.initi
 
 When the editor opens an item whose `main` region is empty, it starts with the first of these that gives a value:
 
-1.  The default of the `blocks` field in the content type's schema, which the backend sends.
-    The layout editor of Volto's content types control panel saves it, for example.
+1.  The `main` region of the default of the `blocks` field in the content type's schema, which the backend sends.
 2.  The content type's entry in `config.blocks.initialBlocks`.
 3.  A title and an empty paragraph.
 
@@ -82,8 +81,9 @@ Write each block as a node instead:
 
 Volto's `fixed` and `required` flags have no equivalent in Plone Aurora.
 
-The blocks that the backend gives, in the content type's schema, need no change.
-They are in Volto's shape, and Plone Aurora converts them on the server, as it converts the blocks of content made with Volto.
+The layout editor of Volto's content types control panel saves the blocks of a content type in its schema, in Volto's shape.
+Plone Aurora does not convert them, and ignores a default without a `main` region.
+To keep such a layout, write it in `config.blocks.initialBlocks`.
 
 ```{seealso}
 {doc}`/conceptual-guides/unified-editor` explains how the editor stores a page, and why the initial blocks work this way.

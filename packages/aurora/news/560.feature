@@ -1,1 +1,0 @@
-Registered `migrateContent` as the `default` `contentNormalizer` utility, so add-ons can turn blocks from the classic editor into a `main` region, such as the default blocks of a content type. @ericof

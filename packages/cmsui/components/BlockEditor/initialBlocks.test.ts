@@ -19,56 +19,42 @@ const configValue = [
   { type: 'p', children: [{ text: 'My default text' }] },
 ];
 
+const schemaWithPlateDefault = {
+  properties: {
+    blocks: {
+      default: {
+        main: {
+          '@type': 'plate',
+          value: [{ type: 'p', children: [{ text: 'From the backend' }] }],
+        },
+      },
+    },
+  },
+};
+
 const schemaWithVoltoDefault = {
   properties: {
     blocks: {
       default: {
         'title-1': { '@type': 'title' },
-        'text-1': {
-          '@type': 'slate',
-          value: [{ type: 'p', children: [{ text: 'From the backend' }] }],
-        },
+        'text-1': { '@type': 'slate', value: [] },
       },
     },
     blocks_layout: { default: { items: ['title-1', 'text-1'] } },
   },
 };
 
-// Stands in for Plone Aurora's `migrateContent`: one node per block.
-const fakeNormalizer = vi.fn((content: Content) => {
-  const blocks = content.blocks as Record<string, Record<string, any>>;
-  content.blocks.main = {
-    '@type': 'plate',
-    value: content.blocks_layout.items.flatMap((id) =>
-      blocks[id]['@type'] === 'title'
-        ? [{ type: 'title', children: [{ text: content.title }] }]
-        : blocks[id].value,
-    ),
-  } as any;
-  return content;
-});
-
 describe('initial blocks', () => {
   let blocks: typeof config.blocks;
-  let utilities: typeof config.utilities;
 
   beforeEach(() => {
     blocks = config.blocks;
-    utilities = config.utilities;
     config.blocks = { ...blocks, initialBlocks: {} } as typeof config.blocks;
-    config.utilities = { ...utilities };
-    config.registerUtility({
-      name: 'default',
-      type: 'contentNormalizer',
-      method: fakeNormalizer,
-    });
   });
 
   afterEach(() => {
     config.blocks = blocks;
-    config.utilities = utilities;
     vi.restoreAllMocks();
-    fakeNormalizer.mockClear();
   });
 
   describe('getMainRegionValue', () => {
@@ -92,55 +78,28 @@ describe('initial blocks', () => {
   });
 
   describe('getSchemaBlocksValue', () => {
-    it('converts a Volto-shaped default with the normalizer', () => {
-      expect(
-        getSchemaBlocksValue({
-          type: 'Document',
-          schema: schemaWithVoltoDefault,
-          title: 'A page',
-        }),
-      ).toEqual([
-        { type: 'title', children: [{ text: 'A page' }] },
-        { type: 'p', children: [{ text: 'From the backend' }] },
-      ]);
+    it('returns a copy of a default with a main region', () => {
+      const value = getSchemaBlocksValue({ schema: schemaWithPlateDefault });
+      const stored = schemaWithPlateDefault.properties.blocks.default.main;
+      expect(value).toEqual(stored.value);
+      expect(value).not.toBe(stored.value);
     });
 
-    it('leaves the schema untouched', () => {
-      const before = structuredClone(schemaWithVoltoDefault);
-      getSchemaBlocksValue({
-        type: 'Document',
-        schema: schemaWithVoltoDefault,
-      });
-      expect(schemaWithVoltoDefault).toEqual(before);
-    });
-
-    it('reads a default that already has a main region', () => {
-      config.utilities = { ...utilities };
+    it('ignores a default with the blocks of the classic editor', () => {
       expect(
-        getSchemaBlocksValue({
-          type: 'Document',
-          schema: {
-            properties: {
-              blocks: {
-                default: { main: { '@type': 'plate', value: configValue } },
-              },
-            },
-          },
-        }),
-      ).toEqual(configValue);
+        getSchemaBlocksValue({ schema: schemaWithVoltoDefault }),
+      ).toBeUndefined();
     });
 
     it('returns nothing without a default, or with an empty one', () => {
       expect(
-        getSchemaBlocksValue({ type: 'Document', schema: { properties: {} } }),
+        getSchemaBlocksValue({ schema: { properties: {} } }),
       ).toBeUndefined();
       expect(
         getSchemaBlocksValue({
-          type: 'Document',
           schema: { properties: { blocks: { default: {} } } },
         }),
       ).toBeUndefined();
-      expect(fakeNormalizer).not.toHaveBeenCalled();
     });
   });
 
@@ -175,9 +134,19 @@ describe('initial blocks', () => {
       expect(
         getInitialBlocksValue({
           type: 'Document',
+          schema: schemaWithPlateDefault,
+        }),
+      ).toEqual([{ type: 'p', children: [{ text: 'From the backend' }] }]);
+    });
+
+    it('uses the configuration when the schema default is in Volto shape', () => {
+      config.blocks.initialBlocks = { Document: configValue };
+      expect(
+        getInitialBlocksValue({
+          type: 'Document',
           schema: schemaWithVoltoDefault,
-        })?.[1],
-      ).toEqual({ type: 'p', children: [{ text: 'From the backend' }] });
+        }),
+      ).toEqual(configValue);
     });
 
     it('falls back to the configuration', () => {

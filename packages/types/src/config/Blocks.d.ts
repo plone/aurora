@@ -14,8 +14,8 @@ export interface BlocksConfig {
    *
    * - In Volto, a list of block types, or of block data with `@type`.
    * - In Plone Aurora, a Plate document: the nodes of the `main` region, with
-   *   Plone blocks as `ploneBlock` nodes. A default for the blocks in the
-   *   content type's schema wins over it.
+   *   Plone blocks as `ploneBlock` nodes. A default with a `main` region, in
+   *   the `blocks` field of the content type's schema, wins over it.
    */
   initialBlocks: Record<string, string[]> | Record<string, object[]>;
   initialBlocksFocus: Record<string, string>;

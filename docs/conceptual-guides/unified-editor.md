@@ -139,7 +139,7 @@ That is handled on the client by a single paste plugin (`LegacyPastePlugin`), wi
 A new item, or an existing item whose `main` region is empty, needs a document for the editor to start with.
 Plone Aurora takes the first of these that gives one:
 
-1.  The default of the `blocks` field in the content type's schema.
+1.  The `main` region of the default of the `blocks` field in the content type's schema.
 2.  The content type's entry in `config.blocks.initialBlocks`.
 3.  A title and an empty paragraph.
 
@@ -157,11 +157,11 @@ The configuration is a Plate document.
     Volto's shape, a list of blocks, would put a conversion between what you write and what the editor starts with.
     Plone Aurora ignores a Volto-shaped entry, with a warning, rather than guess at it.
 
-Backend defaults are converted on the server.
-:   The default in the schema is in Volto's shape, because the backend stores blocks that way.
-    The loaders of the add and edit routes turn it into a document with the same conversion that runs on content, `migrateContent`.
-    `@plone/aurora` registers it as the `default` `contentNormalizer` utility, so `@plone/cmsui` reaches it through the registry, without importing the framework.
-    A default that already has a `main` region is used as it is.
+Backend defaults are not converted.
+:   Plone Aurora reads a default in the schema only if it already has a `main` region, and ignores one in Volto's shape, such as the layout editor of Volto saves.
+    The request middleware normalizes the content it fetches, but not the schema, which the add and edit routes request themselves.
+    Converting the schema's default belongs with the rest of the data from the backend, so it is left for later, rather than done by the editor.
+    Until then, write a Volto layout again in `config.blocks.initialBlocks`.
 
 It applies to an empty edit too.
 :   An item without a document, such as one created through the REST API, starts like a new one, instead of with an empty title and paragraph.

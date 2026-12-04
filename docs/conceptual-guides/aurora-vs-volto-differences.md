@@ -57,7 +57,7 @@ Plone Volto supports TypeScript, but much of its core remains JavaScript.
 Both Plone Volto and Plone Aurora let you set the blocks that a new item of a content type starts with, in `config.blocks.initialBlocks`, and both prefer the default that the backend gives in the content type's schema.
 The shape differs.
 Plone Volto takes a list of block types or of block data, while Plone Aurora takes a Plate document, the nodes that its editor stores, with Plone blocks as `ploneBlock` nodes.
-Plone Aurora ignores an entry in Plone Volto's shape.
+Plone Aurora ignores an entry in Plone Volto's shape, and a schema default without a `main` region, such as the layout editor of Plone Volto saves.
 Plone Aurora also uses the initial blocks when you edit an item that has no document yet.
 {doc}`/how-to-guides/set-initial-blocks` shows how to move your configuration.
 
