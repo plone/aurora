@@ -1,0 +1,1 @@
+The Query field of the Listing block reads as a summary: each criterion is one line with the titles of its values, and opens to be changed, one at a time. The depth is set in the path criterion, the order and the number of items have their own groups, and the field counts the items the query finds, live. @sneridagh
