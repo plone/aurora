@@ -8,6 +8,12 @@
 
 <!-- towncrier release notes start -->
 
+## 3.0.0-alpha.14 (2026-12-04)
+
+### Feature
+
+- Added the `getSizes` block configuration option and the `layout` setting with the pixel widths used to build the `sizes` attribute of images. @sneridagh 
+
 ## 3.0.0-alpha.13 (2026-12-03)
 
 ### Bugfix
