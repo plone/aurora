@@ -50,6 +50,12 @@
         "whatToList": "Qué listar",
         "empty": "El listado aún no muestra nada. Añada un criterio para elegir qué lista.",
         "add": "Añadir criterio",
+        "startFrom": "O empiece con",
+        "starters": {
+          "here": "Elementos dentro de esta página",
+          "news": "Últimas noticias",
+          "events": "Próximos eventos"
+        },
         "and": "y",
         "criterion": "Criterio {{position}}",
         "edit": "Editar criterio: {{criterion}}",
@@ -60,6 +66,7 @@
         "operator": "Operador",
         "value": "Valor",
         "valuePlaceholder": "Introduzca un valor…",
+        "thisPage": "esta página",
         "depth": "Profundidad",
         "depthDescription": "1 lista solo lo que está directamente dentro. Déjelo vacío para listar todo lo que hay debajo.",
         "levels_one": "{{count}} nivel de profundidad",

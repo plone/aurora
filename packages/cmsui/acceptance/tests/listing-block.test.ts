@@ -467,6 +467,64 @@ test.describe('Listing block', () => {
     await expect(page.getByText('No items match.')).toBeVisible();
   });
 
+  test('starts a new listing from the items inside its page', async ({
+    page,
+  }) => {
+    await login(page);
+    await createContent(page, {
+      contentType: 'Document',
+      contentId: 'starter-page',
+      contentTitle: 'Starter Page',
+      bodyModifier: (body) => ({
+        ...body,
+        blocks: {
+          title: { '@type': 'title' },
+          listing: {
+            '@type': 'listing',
+            headline: 'Started',
+            querystring: { query: [] },
+          },
+        },
+        blocks_layout: { items: ['title', 'listing'] },
+      }),
+    });
+    for (const title of ['Inside One', 'Inside Two']) {
+      await createContent(page, {
+        contentType: 'Document',
+        contentId: title.toLowerCase().replace(' ', '-'),
+        contentTitle: title,
+        path: '/starter-page',
+      });
+    }
+
+    await page.goto('/@@edit/starter-page');
+    await waitForPlateEditorReady(page);
+    await page.locator('.block-listing__placeholder').click();
+
+    const starters = page.getByRole('group', { name: 'Or start from' });
+    await expect(
+      starters.getByRole('button', { name: 'Latest news' }),
+    ).toBeVisible();
+    await starters
+      .getByRole('button', { name: 'Items inside this page' })
+      .click();
+
+    // The starter fills the query, and the focus goes to its first line.
+    const location = page.getByRole('button', {
+      name: /^Edit criterion: Location/,
+    });
+    await expect(location).toContainText('this page');
+    await expect(location).toContainText('1 level deep');
+    await expect(location).toBeFocused();
+    await expect(page.getByText('2 items match')).toBeVisible();
+    await expect(starters).toHaveCount(0);
+    const editor = page.locator('[data-slate-editor]');
+    await expect(editor.locator('.block-listing__item')).toHaveText([
+      'Inside One',
+      'Inside Two',
+    ]);
+  });
+
   test('pages the results, with the page in the URL as Volto does', async ({
     page,
   }) => {

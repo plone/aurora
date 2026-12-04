@@ -322,6 +322,12 @@
         "whatToList": "What to list",
         "empty": "The listing shows nothing yet. Add a criterion to choose what it lists.",
         "add": "Add criteria",
+        "startFrom": "Or start from",
+        "starters": {
+          "here": "Items inside this page",
+          "news": "Latest news",
+          "events": "Upcoming events"
+        },
         "and": "and",
         "criterion": "Criterion {{position}}",
         "edit": "Edit criterion: {{criterion}}",
@@ -332,6 +338,7 @@
         "operator": "Operator",
         "value": "Value",
         "valuePlaceholder": "Enter a value…",
+        "thisPage": "this page",
         "depth": "Depth",
         "depthDescription": "1 lists only what is directly inside. Leave it empty to list everything below.",
         "levels_one": "{{count}} level deep",
