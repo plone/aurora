@@ -7,7 +7,10 @@ import type { APIRequestContext, Page } from '@playwright/test';
 
 const PAGE_ID = 'listing-block-page';
 
-const API = 'http://localhost:55001/plone';
+// The backend of the tests, as the content helpers find it.
+const API =
+  process.env.API_PATH ||
+  `http://${process.env.BACKEND_HOST || '127.0.0.1'}:55001/${process.env.SITE_ID || 'plone'}`;
 const AUTH = `Basic ${Buffer.from('admin:secret').toString('base64')}`;
 
 const getJSON = async (request: APIRequestContext, path: string) =>
@@ -90,6 +93,30 @@ async function setupListingBlockPage(page: Page) {
   await page.goto(`/@@edit/${PAGE_ID}`);
   await waitForPlateEditorReady(page);
 }
+
+async function createPagedFolder(page: Page, id: string) {
+  await createContent(page, {
+    contentType: 'Document',
+    contentId: id,
+    contentTitle: 'Paged Folder',
+  });
+  for (const title of ['Alpha', 'Beta', 'Gamma']) {
+    await createContent(page, {
+      contentType: 'Document',
+      contentId: title.toLowerCase(),
+      contentTitle: title,
+      path: `/${id}`,
+    });
+  }
+}
+
+const childrenOf = (folder: string) => [
+  {
+    i: 'path',
+    o: 'plone.app.querystring.operation.string.absolutePath',
+    v: `/${folder}`,
+  },
+];
 
 test.describe('Listing block', () => {
   test('displays listing block with headline and items in edit mode', async ({
@@ -412,5 +439,161 @@ test.describe('Listing block', () => {
     const html = await (await page.request.get('/paged-listing?page=3')).text();
     expect(html).toContain('Gamma');
     expect(html).not.toContain('>Alpha<');
+  });
+
+  test('shows the last page for a page past it', async ({ page }) => {
+    await login(page);
+    await createPagedFolder(page, 'past-folder');
+    await createContent(page, {
+      contentType: 'Document',
+      contentId: 'past-listing',
+      contentTitle: 'Past Listing',
+      bodyModifier: (body) => ({
+        ...body,
+        blocks: {
+          title: { '@type': 'title' },
+          listing: {
+            '@type': 'listing',
+            querystring: {
+              query: childrenOf('past-folder'),
+              depth: 1,
+              sort_on: 'sortable_title',
+              b_size: 1,
+            },
+          },
+        },
+        blocks_layout: { items: ['title', 'listing'] },
+      }),
+    });
+
+    await page.goto('/past-listing?page=9');
+
+    await expect(page.locator('.block-listing__item')).toHaveText(['Gamma']);
+    const pages = page.getByRole('navigation', { name: 'Pagination' });
+    await expect(pages.locator('[aria-current="page"]')).toHaveText('3');
+  });
+
+  test('pages a listing saved before Volto had block schemas', async ({
+    page,
+  }) => {
+    await login(page);
+    await createPagedFolder(page, 'legacy-folder');
+    // Old Volto versions keep the query and its options in the block.
+    await createContent(page, {
+      contentType: 'Document',
+      contentId: 'legacy-listing',
+      contentTitle: 'Legacy Listing',
+      bodyModifier: (body) => ({
+        ...body,
+        blocks: {
+          title: { '@type': 'title' },
+          listing: {
+            '@type': 'listing',
+            headline: 'Legacy',
+            query: childrenOf('legacy-folder'),
+            depth: 1,
+            sort_on: 'sortable_title',
+            b_size: 1,
+          },
+        },
+        blocks_layout: { items: ['title', 'listing'] },
+      }),
+    });
+
+    await page.goto('/legacy-listing');
+    const pages = page.getByRole('navigation', { name: 'Pagination' });
+    await expect(page.locator('.block-listing__item')).toHaveText(['Alpha']);
+    // Every page, with the page size of the block, not the default one.
+    await pages.getByRole('link', { name: 'Page 3' }).click();
+    await expect(page.locator('.block-listing__item')).toHaveText(['Gamma']);
+
+    // The editor previews it instead of asking for criteria.
+    await page.goto('/@@edit/legacy-listing');
+    await waitForPlateEditorReady(page);
+    const editor = page.locator('[data-slate-editor]');
+    await expect(editor.locator('.block-listing__item')).toHaveText(['Alpha']);
+    await expect(editor.locator('.block-listing__placeholder')).toHaveCount(0);
+  });
+
+  test('pages each listing without an id on its own', async ({ page }) => {
+    await login(page);
+    await createPagedFolder(page, 'idless-folder');
+    const listing = (headline: string) => ({
+      type: PLONE_BLOCK_TYPE,
+      '@type': 'listing',
+      headline,
+      querystring: {
+        query: childrenOf('idless-folder'),
+        depth: 1,
+        sort_on: 'sortable_title',
+        b_size: 1,
+      },
+      children: [{ text: '' }],
+    });
+    await createContent(page, {
+      contentType: 'Document',
+      contentId: 'idless-listings',
+      contentTitle: 'Listings Without Ids',
+      bodyModifier: (body) => ({
+        ...body,
+        blocks: {
+          main: {
+            '@type': 'plate',
+            value: [
+              { type: 'title', children: [{ text: 'Listings Without Ids' }] },
+              listing('First'),
+              listing('Second'),
+            ],
+          },
+        },
+        blocks_layout: { items: ['main'] },
+      }),
+    });
+
+    await page.goto('/idless-listings');
+    const navs = page.getByRole('navigation', { name: 'Pagination' });
+    await expect(navs).toHaveCount(2);
+    await navs.nth(1).getByRole('link', { name: 'Page 2' }).click();
+
+    // Only the second listing moves to its second page.
+    const items = page.locator('.block-listing__item');
+    await expect(items).toHaveText(['Alpha', 'Beta']);
+    await expect(page).not.toHaveURL(/[?&]page=/);
+    await expect(navs.nth(0).locator('[aria-current="page"]')).toHaveText('1');
+    await expect(navs.nth(1).locator('[aria-current="page"]')).toHaveText('2');
+  });
+
+  test('styles the placeholder with the content styles, not Tailwind', async ({
+    page,
+  }) => {
+    await login(page);
+    await createContent(page, {
+      contentType: 'Document',
+      contentId: 'placeholder-listing',
+      contentTitle: 'Placeholder Listing',
+      bodyModifier: (body) => ({
+        ...body,
+        blocks: {
+          title: { '@type': 'title' },
+          listing: { '@type': 'listing', querystring: { query: [] } },
+        },
+        blocks_layout: { items: ['title', 'listing'] },
+      }),
+    });
+
+    await page.goto('/@@edit/placeholder-listing');
+    await waitForPlateEditorReady(page);
+
+    const placeholder = page.locator('.block-listing__placeholder');
+    await expect(placeholder).toHaveCSS('border-top-style', 'dashed');
+    await expect(placeholder).toHaveCSS('text-align', 'center');
+    // A theme changes it with the block's tokens.
+    await placeholder.evaluate((element) =>
+      element.style.setProperty(
+        '--block-listing-placeholder-background',
+        'rgb(255, 0, 0)',
+      ),
+    );
+    await expect(placeholder).toHaveCSS('background-color', 'rgb(255, 0, 0)');
   });
 });
