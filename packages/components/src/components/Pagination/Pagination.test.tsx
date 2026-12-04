@@ -29,6 +29,16 @@ describe('Pagination', () => {
     ).toHaveAttribute('aria-current', 'page');
   });
 
+  it('renders the gaps as text, not buttons, in button mode', () => {
+    const { container } = render(
+      <Pagination totalPages={9} currentPage={4} onPageChange={() => {}} />,
+    );
+    const gaps = container.querySelectorAll('.ellipsis');
+    expect(gaps).toHaveLength(2);
+    gaps.forEach((gap) => expect(gap.tagName).toBe('SPAN'));
+    expect(screen.queryByRole('button', { name: '…' })).toBeNull();
+  });
+
   describe('with getPageHref', () => {
     it('renders the pages as links with their address', () => {
       render(

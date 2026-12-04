@@ -244,6 +244,18 @@ export const Pagination = ({
       {getPageHref
         ? pages.map(renderLink)
         : pages.map((page, i) => {
+            // The gaps aren't buttons, as they aren't links in the other mode.
+            if (page.type === 'other-items') {
+              return (
+                <span
+                  key={`${i}${page.value}`}
+                  className="pagination-item ellipsis"
+                  aria-hidden
+                >
+                  …
+                </span>
+              );
+            }
             const buttonAttributes = {
               className: page.className
                 ? clsx('react-aria-Button', page.className)

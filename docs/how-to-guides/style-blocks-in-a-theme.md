@@ -174,14 +174,17 @@ Their defaults are GitHub's light theme.
 
 ### Plone blocks
 
-| Token                                       | Default                                             | What it sets                                                        |
-| ------------------------------------------- | --------------------------------------------------- | ------------------------------------------------------------------- |
-| `--block-listing-pagination-gap`            | `calc(var(--spacing) * 2) calc(var(--spacing) * 4)` | The room between the listing's pages, across rows and between them. |
-| `--block-listing-pagination-spacing-before` | `calc(var(--spacing) * 6)`                          | The room between the listing's items and its pages.                 |
-| `--block-listing-pagination-icon-size`      | `1.25em`                                            | The size of the arrows of the previous and next pages.              |
-| `--block-listing-current-page-font-weight`  | `var(--font-weight-bold)`                           | The current page of a listing.                                      |
-| `--block-listing-placeholder-background`    | `var(--muted)`                                      | The editor's box for a listing without criteria.                    |
-| `--block-listing-placeholder-border-color`  | `var(--border)`                                     | The dashed border of that box.                                      |
+| Token                                         | Default                    | What it sets                                                               |
+| --------------------------------------------- | -------------------------- | -------------------------------------------------------------------------- |
+| `--block-listing-pagination-gap`              | `var(--spacing)`           | The room between the listing's pages.                                      |
+| `--block-listing-pagination-spacing-before`   | `calc(var(--spacing) * 6)` | The room between the listing's items and its pages.                        |
+| `--block-listing-pagination-item-size`        | `2em`                      | The width and height of each page of a listing, a page number or an arrow. |
+| `--block-listing-pagination-item-radius`      | `var(--radius)`            | The corners of a page's hover background.                                  |
+| `--block-listing-pagination-hover-background` | `currentColor` at 8%       | The background of a page under the pointer.                                |
+| `--block-listing-pagination-icon-size`        | `1.25em`                   | The size of the arrows of the previous and next pages.                     |
+| `--block-listing-current-page-color`          | `currentColor` at 45%      | The current page of a listing, muted as it is not a link.                  |
+| `--block-listing-placeholder-background`      | `var(--muted)`             | The editor's box for a listing without criteria.                           |
+| `--block-listing-placeholder-border-color`    | `var(--border)`            | The dashed border of that box.                                             |
 
 ### Theme values
 
