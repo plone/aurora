@@ -8,6 +8,7 @@ import {
   getImageBlockSizes,
   getImageBlockSrc,
 } from './utils';
+import ImageCaption from './ImageCaption';
 
 const ImageBlockView = (props: BlockViewProps) => {
   const { data } = props;
@@ -46,6 +47,7 @@ const ImageBlockView = (props: BlockViewProps) => {
       ) : (
         image
       )}
+      <ImageCaption title={data.title} description={data.description} />
     </figure>
   );
 };

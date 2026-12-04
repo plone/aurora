@@ -5,6 +5,7 @@ import {
   migrateLegacyBold,
   migrateLegacyBoldInValue,
 } from '../components/editor/plugins/legacy-bold-plugin';
+import { migrateLegacyCodeInValue } from '../components/editor/plugins/legacy-code-plugin';
 import {
   migrateLegacyItalic,
   migrateLegacyItalicInValue,
@@ -32,6 +33,7 @@ export {
   migrateLegacyBold,
   migrateLegacyBoldInValue,
   migrateLegacyBlockWidthsInValue,
+  migrateLegacyCodeInValue,
   migrateLegacyItalic,
   migrateLegacyItalicInValue,
   migrateLegacyLinksInValueStatic,
@@ -51,6 +53,7 @@ export const normalizeLegacyValue = (value?: Value, linkType = KEYS.link) => {
   mutableValue = migrateLegacyBoldInValue(mutableValue);
   mutableValue = migrateLegacyItalicInValue(mutableValue);
   mutableValue = migrateLegacyStrikethroughInValue(mutableValue);
+  mutableValue = migrateLegacyCodeInValue(mutableValue);
   mutableValue = migrateLegacyLinksInValueStatic(mutableValue, linkType);
   mutableValue = migrateLegacyListsInValue(mutableValue);
   mutableValue = migrateLegacyBlockquotesInValue(mutableValue);
@@ -63,6 +66,7 @@ export const legacyMigrations = {
   migrateLegacyBlockquotesInValue,
   migrateLegacyBold,
   migrateLegacyBoldInValue,
+  migrateLegacyCodeInValue,
   migrateLegacyItalic,
   migrateLegacyItalicInValue,
   migrateLegacyStrikethrough,

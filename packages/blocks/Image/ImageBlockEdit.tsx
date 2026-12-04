@@ -8,6 +8,7 @@ import {
   getImageBlockSizes,
   getImageBlockSrc,
 } from './utils';
+import ImageCaption from './ImageCaption';
 
 const ImageBlockEdit = (props: BlockEditProps) => {
   const { block, data, setBlock, selected } = props;
@@ -59,6 +60,13 @@ const ImageBlockEdit = (props: BlockEditProps) => {
           id={block}
           selected={selected}
           objectBrowserPickerType="image"
+        />
+      ) : null}
+      {data.url ? (
+        <ImageCaption
+          as="div"
+          title={data.title}
+          description={data.description}
         />
       ) : null}
     </div>

@@ -1,0 +1,1 @@
+Migrated Volto inline code to the Plate `code` mark when a page converts its Volto blocks, with the `somersaultMigrationLegacyCode` utility. @sneridagh

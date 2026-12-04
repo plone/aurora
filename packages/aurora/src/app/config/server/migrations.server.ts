@@ -8,6 +8,7 @@ import {
   migrateLegacyBlockquotesInValue,
   migrateLegacyBoldInValue,
   migrateLegacyBlockWidthsInValue,
+  migrateLegacyCodeInValue,
   migrateLegacyItalicInValue,
   migrateLegacyLinksInValueStatic,
   migrateLegacyListsInValue,
@@ -160,6 +161,13 @@ export default function install() {
     type: 'somersaultMigration',
     method: ({ value }: SomersaultMigrationArgs) =>
       migrateLegacyStrikethroughInValue(value),
+  });
+
+  config.registerUtility({
+    name: 'somersaultMigrationLegacyCode',
+    type: 'somersaultMigration',
+    method: ({ value }: SomersaultMigrationArgs) =>
+      migrateLegacyCodeInValue(value),
   });
 
   config.registerUtility({
