@@ -377,6 +377,33 @@ describe('ListingBlockView pagination', () => {
     expect(screen.queryByRole('navigation')).toBeNull();
   });
 
+  it('counts the pages with the page size the results were paged by', () => {
+    render(
+      <ListingBlockView
+        {...({
+          data: {
+            '@type': 'listing',
+            // A block saved before Volto had block schemas.
+            query: [],
+            b_size: 5,
+            items,
+            pagination: {
+              page: 1,
+              total: 30,
+              pageSize: 5,
+              pageKey: 'page',
+              path: '/news',
+              blockId: 'l1',
+            },
+          },
+        } as unknown as BlockViewProps)}
+      />,
+    );
+
+    // Pages 1, 2, a gap, and the last one, 6, not 30 / 25 = 2 pages.
+    expect(screen.getByRole('navigation')).toHaveTextContent('12…6');
+  });
+
   it('shows the pages without links in the editor', () => {
     render3Pages({ isEditMode: true });
 

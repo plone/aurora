@@ -30,6 +30,8 @@ export interface ListingPagination {
   page: number;
   /** The number of results of the query, in all pages. */
   total: number;
+  /** The number of items in a page, the one the results were paged by. */
+  pageSize?: number;
   /**
    * The URL parameter with the page, the path and query string of the page
    * the listing is in, and the id of the listing, to link to its pages.

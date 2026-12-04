@@ -15,11 +15,11 @@ export default function install(config: ConfigType) {
   // We of course are assuming that this package will be installed before any
   // other package that wants to add blocks.
   config.blocks.blocksConfig = {};
-  // The page size of the listings without "Paginate every", as in Volto.
-  config.settings.defaultPageSize ??= DEFAULT_PAGE_SIZE;
   // The pixel widths of the layout, for the `sizes` attribute of images.
   // Keep them in step with the theme's container width tokens.
   if (config.settings) {
+    // The page size of the listings without "Paginate every", as in Volto.
+    config.settings.defaultPageSize ??= DEFAULT_PAGE_SIZE;
     config.settings.layout = {
       ...defaultLayoutSettings,
       ...config.settings.layout,

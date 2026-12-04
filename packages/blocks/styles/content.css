@@ -150,10 +150,48 @@
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 0.5em 1em;
-  margin-block-start: 1.5em;
+  gap: var(
+    --block-listing-pagination-gap,
+    calc(var(--spacing, 0.25rem) * 2) calc(var(--spacing, 0.25rem) * 4)
+  );
+  margin-block-start: var(
+    --block-listing-pagination-spacing-before,
+    calc(var(--spacing, 0.25rem) * 6)
+  );
 }
 
 :where(.block-listing__page[aria-current='page']) {
-  font-weight: bold;
+  font-weight: var(
+    --block-listing-current-page-font-weight,
+    var(--font-weight-bold, 700)
+  );
+}
+
+/*
+ * The listing without criteria, in the editor: a dashed box that says to add
+ * them, in the colors of the surface it's on.
+ */
+
+:where(.block-listing__placeholder) {
+  width: 100%;
+  box-sizing: border-box;
+  padding: calc(var(--spacing, 0.25rem) * 6);
+  border: 1px dashed
+    var(--block-listing-placeholder-border-color, var(--border));
+  border-radius: var(--radius-md, 0.375rem);
+  margin: 0;
+  background-color: var(--block-listing-placeholder-background, var(--muted));
+  color: var(--muted-foreground);
+  text-align: center;
+}
+
+:where(.block-listing__placeholder-icon) {
+  display: block;
+  width: calc(var(--spacing, 0.25rem) * 10);
+  height: calc(var(--spacing, 0.25rem) * 10);
+  margin: 0 auto calc(var(--spacing, 0.25rem) * 2);
+}
+
+:where(.block-listing__placeholder-text) {
+  margin: 0;
 }

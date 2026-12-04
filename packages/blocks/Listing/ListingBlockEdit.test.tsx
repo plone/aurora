@@ -84,6 +84,36 @@ describe('ListingBlockEdit', () => {
     expect(screen.getByText('Events')).toBeInTheDocument();
   });
 
+  it('previews blocks saved before Volto had block schemas', () => {
+    const useQuerystringResults = vi.fn().mockReturnValue({
+      items: [{ '@id': '/news', title: 'News' }],
+      total: 1,
+      loading: false,
+      loaded: true,
+    });
+    registerPreview(useQuerystringResults);
+
+    render(
+      <ListingBlockEdit
+        {...(makeProps({
+          query,
+          sort_on: 'effective',
+          b_size: 5,
+        }) as BlockEditProps)}
+      />,
+    );
+
+    expect(useQuerystringResults).toHaveBeenCalledWith(
+      expect.objectContaining({ query, sort_on: 'effective', b_size: 5 }),
+    );
+    expect(screen.getByText('News')).toBeInTheDocument();
+    expect(
+      screen.queryByText(
+        'Add criteria in the sidebar to choose the content to list',
+      ),
+    ).toBeNull();
+  });
+
   it('works without the preview utility', () => {
     render(
       <ListingBlockEdit

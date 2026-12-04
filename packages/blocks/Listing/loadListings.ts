@@ -1,5 +1,5 @@
 import { flattenToAppURL } from '@plone/helpers';
-import { MAIN_REGION } from '@plone/plate/constants';
+import { PLATE_TYPE } from '@plone/plate/constants';
 import type {
   Content,
   ListingBlockFormData,
@@ -7,6 +7,7 @@ import type {
   QuerystringSearchResponse,
 } from '@plone/types';
 import { getCurrentPage, getPageKey, getPageSize } from './pagination';
+import { getQuerystring } from './querystring';
 
 /**
  * The arguments the root loader gives to its `rootContentSubRequest`
@@ -47,16 +48,26 @@ function findListingBlocks(
 }
 
 /**
- * The query of a listing block. Listing blocks saved before Volto had block
- * schemas keep it in the block itself instead of in `querystring`.
+ * The listing blocks that the page renders: the ones in its Plate regions,
+ * such as `main`, or in its blocks before it had any.
+ *
+ * A listing without an id, such as a node that the editor didn't give one,
+ * gets its position on the page instead, so its page parameter and its
+ * anchor are its own.
  */
-function getQuerystring(
-  block: ListingBlockFormData,
-): QuerystringParameter | undefined {
-  if (block.querystring) return block.querystring;
-  if (!Array.isArray(block.query)) return undefined;
-  const { query, sort_on, sort_order, b_size, limit, depth } = block;
-  return { query, sort_on, sort_order, b_size, limit, depth };
+function findRenderedListings(content: Content) {
+  const blocks = (content.blocks ?? {}) as Record<string, unknown>;
+  const regions = Object.values(blocks).filter(
+    (block) =>
+      !!block &&
+      typeof block === 'object' &&
+      (block as Record<string, unknown>)['@type'] === PLATE_TYPE,
+  );
+  const listings = findListingBlocks(regions.length ? regions : blocks);
+  return listings.map(({ id, block }, index) => ({
+    id: id || String(index + 1),
+    block,
+  }));
 }
 
 /**
@@ -71,9 +82,7 @@ export async function loadListings(args: LoadListingsArgs) {
   if (pathname.split('/').some((segment) => segment.startsWith('@@'))) {
     return;
   }
-  // The page renders its `main` region, or its blocks before it had one.
-  const blocks = args.content.blocks as Record<string, unknown> | undefined;
-  const listings = findListingBlocks(blocks?.[MAIN_REGION] ?? blocks);
+  const listings = findRenderedListings(args.content);
   const search = new URL(args.request.url).searchParams;
   search.delete('_routes');
   await Promise.all(
@@ -87,9 +96,9 @@ export async function loadListings(args: LoadListingsArgs) {
       .map(async ({ id, block, querystring }) => {
         const pageKey = getPageKey(id, listings.length > 1);
         const pageSize = getPageSize(querystring);
-        const page = getCurrentPage(search, pageKey);
-        try {
-          const results = await args.cli.querystringSearch({
+        const requestedPage = getCurrentPage(search, pageKey);
+        const searchPage = (page: number) =>
+          args.cli.querystringSearch({
             ...querystring!,
             b_size: pageSize,
             b_start: (page - 1) * pageSize,
@@ -97,10 +106,23 @@ export async function loadListings(args: LoadListingsArgs) {
             path: args.content['@id'],
             post: true,
           });
+        try {
+          let page = requestedPage;
+          let results = await searchPage(page);
+          // A page past the last one, from an old link, shows the last page.
+          const lastPage = Math.max(
+            1,
+            Math.ceil(results.data.items_total / pageSize),
+          );
+          if (page > lastPage) {
+            page = lastPage;
+            results = await searchPage(page);
+          }
           block.items = flattenToAppURL(results.data).items;
           block.pagination = {
             page,
             total: results.data.items_total,
+            pageSize,
             pageKey,
             // The page's path: the request's has a `.data` suffix when
             // the app navigates.

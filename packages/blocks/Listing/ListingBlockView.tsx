@@ -3,6 +3,7 @@ import type { BlockViewProps, Brain, ListingBlockFormData } from '@plone/types';
 import config from '@plone/registry';
 import { useTranslation } from 'react-i18next';
 import { getPageHref, getPageNumbers, getPageSize } from './pagination';
+import { getQuerystring } from './querystring';
 
 /**
  * The arrow of the previous or the next page: the chevrons of
@@ -49,9 +50,9 @@ const ListingBlockView = (props: BlockViewProps) => {
   const { t } = useTranslation();
   const Link = config.getComponent('Link').component!;
   const pagination = data.pagination;
-  const totalPages = pagination
-    ? Math.ceil(pagination.total / getPageSize(data.querystring))
-    : 0;
+  // The page size the results were paged by, which the loader gives.
+  const pageSize = pagination?.pageSize ?? getPageSize(getQuerystring(data));
+  const totalPages = pagination ? Math.ceil(pagination.total / pageSize) : 0;
   // The pages link to the listing, so the browser scrolls to it.
   const anchor = pagination?.blockId ? `listing-${pagination.blockId}` : '';
   const pagesAreLinks =

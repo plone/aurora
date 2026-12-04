@@ -43,4 +43,13 @@ describe('blocks configuration', () => {
       '--block-size': 'var(--block-size-large, 100%)',
     });
   });
+
+  it('installs without settings', () => {
+    const config = {
+      blocks: { blocksConfig: {} },
+      registerUtility: vi.fn(),
+    } as unknown as ConfigType;
+
+    expect(() => install(config)).not.toThrow();
+  });
 });

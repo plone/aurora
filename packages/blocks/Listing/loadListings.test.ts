@@ -60,6 +60,7 @@ describe('loadListings', () => {
     expect((listing as any).pagination).toEqual({
       page: 1,
       total: 1,
+      pageSize: 25,
       pageKey: 'page',
       path: '/my-page',
       search: '',
@@ -158,6 +159,10 @@ describe('loadListings', () => {
     const results = {
       data: { items: [{ '@id': '/b', title: 'B' }], items_total: 5 },
     };
+    // Enough results for a second page of 25 items.
+    const manyResults = {
+      data: { items: [{ '@id': '/b', title: 'B' }], items_total: 60 },
+    };
 
     it('asks for the page in the URL, with the "Paginate every" of the block', async () => {
       const listing = {
@@ -183,6 +188,7 @@ describe('loadListings', () => {
       expect((listing as any).pagination).toEqual({
         page: 3,
         total: 5,
+        pageSize: 2,
         pageKey: 'page',
         path: '/my-page',
         search: 'page=3&other=x',
@@ -197,7 +203,7 @@ describe('loadListings', () => {
         '@id': '/my-page',
         blocks: { main: { '@type': 'plate', value: [first, second] } },
       };
-      const querystringSearch = vi.fn().mockResolvedValue(results);
+      const querystringSearch = vi.fn().mockResolvedValue(manyResults);
 
       await load(content, querystringSearch, '/my-page?page_cd_2=2');
 
@@ -250,6 +256,87 @@ describe('loadListings', () => {
         path: '/my-page',
         search: 'page=2',
       });
+    });
+
+    it('gives the page size of blocks saved before Volto had block schemas', async () => {
+      const listing = { '@type': 'listing', id: 'l1', query, b_size: 2 };
+      const content = {
+        '@id': '/my-page',
+        blocks: { main: { '@type': 'plate', value: [listing] } },
+      };
+      const querystringSearch = vi.fn().mockResolvedValue(results);
+
+      await load(content, querystringSearch);
+
+      expect(querystringSearch).toHaveBeenCalledWith(
+        expect.objectContaining({ b_size: 2, b_start: 0 }),
+      );
+      expect((listing as any).pagination).toMatchObject({ pageSize: 2 });
+    });
+
+    it('gives listings without an id their own page parameter', async () => {
+      const first = { '@type': 'listing', querystring: { query } };
+      const second = { '@type': 'listing', querystring: { query } };
+      const content = {
+        '@id': '/my-page',
+        blocks: { main: { '@type': 'plate', value: [first, second] } },
+      };
+      const querystringSearch = vi.fn().mockResolvedValue(manyResults);
+
+      await load(content, querystringSearch, '/my-page?page_2=2');
+
+      expect((first as any).pagination).toMatchObject({
+        pageKey: 'page_1',
+        blockId: '1',
+        page: 1,
+      });
+      expect((second as any).pagination).toMatchObject({
+        pageKey: 'page_2',
+        blockId: '2',
+        page: 2,
+      });
+    });
+
+    it('shows the last page for a page past it', async () => {
+      const listing = {
+        '@type': 'listing',
+        id: 'l1',
+        querystring: { query, b_size: 2 },
+      };
+      const content = {
+        '@id': '/my-page',
+        blocks: { main: { '@type': 'plate', value: [listing] } },
+      };
+      const querystringSearch = vi
+        .fn()
+        .mockResolvedValueOnce({ data: { items: [], items_total: 5 } })
+        .mockResolvedValueOnce(results);
+
+      await load(content, querystringSearch, '/my-page?page=9');
+
+      expect(querystringSearch).toHaveBeenLastCalledWith(
+        expect.objectContaining({ b_size: 2, b_start: 4 }),
+      );
+      expect((listing as any).items).toEqual([{ '@id': '/b', title: 'B' }]);
+      expect((listing as any).pagination).toMatchObject({ page: 3, total: 5 });
+    });
+
+    it('loads the listings of every Plate region', async () => {
+      const main = { '@type': 'listing', id: 'm', querystring: { query } };
+      const aside = { '@type': 'listing', id: 'a', querystring: { query } };
+      const content = {
+        '@id': '/my-page',
+        blocks: {
+          main: { '@type': 'plate', value: [main] },
+          aside: { '@type': 'plate', value: [aside] },
+        },
+      };
+      const querystringSearch = vi.fn().mockResolvedValue(results);
+
+      await load(content, querystringSearch);
+
+      expect(querystringSearch).toHaveBeenCalledTimes(2);
+      expect(aside).toHaveProperty('items');
     });
   });
 });
