@@ -8,6 +8,12 @@
 
 <!-- towncrier release notes start -->
 
+## 2.0.0-alpha.13 (2026-12-04)
+
+### Feature
+
+- Added `ColumnWidthContext`, `useColumnWidth` and `parseColumnWidth`, which tell blocks the share of the content width of the column they render in. @sneridagh 
+
 ## 2.0.0-alpha.12 (2026-11-06)
 
 ### Feature
