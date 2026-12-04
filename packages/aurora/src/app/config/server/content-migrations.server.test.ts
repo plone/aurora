@@ -71,6 +71,55 @@ describe('content migrations', () => {
     });
   });
 
+  it('migrates legacy inline code and b elements into marks', () => {
+    config.blocks = {
+      blocksConfig: {},
+    } as typeof config.blocks;
+    installMigrations();
+
+    const content: TestContent = {
+      '@id': 'http://example.com/',
+      title: 'Page title',
+      blocks: {
+        text: {
+          '@type': 'slate',
+          value: [
+            {
+              type: 'p',
+              children: [
+                { text: 'Run ' },
+                { type: 'code', children: [{ text: 'make install' }] },
+                { text: ' with ' },
+                { type: 'b', children: [{ text: 'care' }] },
+              ],
+            },
+          ],
+        },
+      },
+      blocks_layout: {
+        items: ['text'],
+      },
+    };
+
+    const migrated = migrateContent(content as unknown as Content);
+
+    expect(migrated.blocks?.[MAIN_REGION]).toEqual({
+      '@type': PLATE_TYPE,
+      value: [
+        {
+          blockWidth: 'default',
+          type: 'p',
+          children: [
+            { text: 'Run ' },
+            { text: 'make install', code: true },
+            { text: ' with ' },
+            { text: 'care', bold: true },
+          ],
+        },
+      ],
+    });
+  });
+
   it('migrates legacy flat blockquotes into blockquote containers', () => {
     config.blocks = {
       blocksConfig: {},
@@ -125,6 +174,81 @@ describe('content migrations', () => {
       ],
     });
     expect(blockquote.children).toHaveLength(1);
+  });
+
+  it('migrates volto-code-block blocks into Plate code blocks', () => {
+    config.blocks = {
+      blocksConfig: {},
+    } as typeof config.blocks;
+    installMigrations();
+
+    const content: TestContent = {
+      '@id': 'http://example.com/',
+      title: 'Page title',
+      blocks: {
+        code: {
+          '@type': 'codeBlock',
+          code: 'const a = 1;\nconsole.log(a);',
+          language: 'jsx',
+          style: 'dark',
+          caption_title: 'Example',
+        },
+      },
+      blocks_layout: {
+        items: ['code'],
+      },
+    };
+
+    const migrated = migrateContent(content as unknown as Content);
+
+    expect(migrated.blocks?.[MAIN_REGION]).toEqual({
+      '@type': PLATE_TYPE,
+      value: [
+        {
+          blockWidth: 'default',
+          type: 'code_block',
+          lang: 'javascript',
+          children: [
+            { type: 'code_line', children: [{ text: 'const a = 1;' }] },
+            { type: 'code_line', children: [{ text: 'console.log(a);' }] },
+          ],
+        },
+        {
+          blockWidth: 'default',
+          type: 'p',
+          children: [{ text: 'Example', bold: true }],
+        },
+      ],
+    });
+  });
+
+  it('wraps a codeBlock as a ploneBlock when an add-on registers one', () => {
+    config.blocks = {
+      blocksConfig: { codeBlock: { id: 'codeBlock' } },
+    } as unknown as typeof config.blocks;
+    installMigrations();
+
+    const content: TestContent = {
+      '@id': 'http://example.com/',
+      title: 'Page title',
+      blocks: {
+        code: { '@type': 'codeBlock', code: 'x', language: 'python' },
+      },
+      blocks_layout: {
+        items: ['code'],
+      },
+    };
+
+    const migrated = migrateContent(content as unknown as Content);
+    const value = (
+      migrated.blocks?.[MAIN_REGION] as unknown as { value: unknown[] }
+    ).value;
+
+    expect(value).toHaveLength(1);
+    expect(value[0]).toMatchObject({
+      '@type': 'codeBlock',
+      type: PLONE_BLOCK_TYPE,
+    });
   });
 
   it('moves native blocks into the main region as ploneBlock nodes', () => {

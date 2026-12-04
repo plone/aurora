@@ -8,6 +8,16 @@
 
 <!-- towncrier release notes start -->
 
+## 1.0.0-alpha.24 (2026-12-04)
+
+### Feature
+
+- The image block shows its `title` and `description` as a caption below the image, with new Caption fields in its settings, as the Volto image block does. @sneridagh
+
+### Bugfix
+
+- Fixed the image and teaser blocks loading images far larger than they render: they now set the `sizes` attribute from their block width, size and column, through a new `getSizes` in their block configuration. @sneridagh
+
 ## 1.0.0-alpha.23 (2026-12-03)
 
 ### Bugfix

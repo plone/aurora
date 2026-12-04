@@ -34,6 +34,28 @@
 }
 
 /*
+ * The caption below the image: the block's title, and its description below
+ * it. The description keeps the line breaks typed in the textarea.
+ */
+:where(.block-image__caption) {
+  display: flex;
+  flex-direction: column;
+  padding: 0;
+  margin: 0.5em 0 0;
+  font-size: 0.875em;
+  gap: 0.25em;
+  line-height: 1.4;
+}
+
+:where(.block-image__caption-title) {
+  font-weight: 600;
+}
+
+:where(.block-image__caption-description) {
+  white-space: pre-line;
+}
+
+/*
  * When the image is floated its block wrapper collapses to zero height, so the
  * following block paints over the image and would steal the clicks needed to
  * select the block in the editor. Raising the floated image above the next

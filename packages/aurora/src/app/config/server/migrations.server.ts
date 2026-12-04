@@ -8,10 +8,12 @@ import {
   migrateLegacyBlockquotesInValue,
   migrateLegacyBoldInValue,
   migrateLegacyBlockWidthsInValue,
+  migrateLegacyCodeInValue,
   migrateLegacyItalicInValue,
   migrateLegacyLinksInValueStatic,
   migrateLegacyListsInValue,
   migrateLegacyStrikethroughInValue,
+  migrateVoltoCodeBlock,
 } from '@plone/plate/migrations';
 import {
   MAIN_REGION,
@@ -115,6 +117,15 @@ export default function install() {
       Array.isArray(block.value) ? block.value : [],
   });
 
+  // The `codeBlock` of `@plonegovbr/volto-code-block` becomes a Plate code
+  // block, unless an add-on registers a `codeBlock` block of its own.
+  config.registerUtility({
+    name: 'somersaultBlockMigrationVoltoCodeBlock',
+    type: 'somersaultBlockMigration',
+    method: ({ block }: SomersaultBlockMigrationArgs) =>
+      isRegisteredNativeBlock(block) ? [] : migrateVoltoCodeBlock(block),
+  });
+
   config.registerUtility({
     name: 'somersaultBlockMigrationUnknown',
     type: 'somersaultBlockMigration',
@@ -153,6 +164,13 @@ export default function install() {
     type: 'somersaultMigration',
     method: ({ value }: SomersaultMigrationArgs) =>
       migrateLegacyStrikethroughInValue(value),
+  });
+
+  config.registerUtility({
+    name: 'somersaultMigrationLegacyCode',
+    type: 'somersaultMigration',
+    method: ({ value }: SomersaultMigrationArgs) =>
+      migrateLegacyCodeInValue(value),
   });
 
   config.registerUtility({

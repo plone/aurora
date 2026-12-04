@@ -2,6 +2,7 @@ import React from 'react';
 import type { BlockConfigBase } from '@plone/types';
 import { LinkIcon } from '@plone/icons';
 import { TeaserSchema } from './schema';
+import { getTeaserBlockSizes } from './utils';
 
 const TeaserBlockInfo = {
   id: 'teaser',
@@ -16,6 +17,7 @@ const TeaserBlockInfo = {
   blockSchema: TeaserSchema,
   icon: LinkIcon,
   defaultBlockWidth: 'default',
+  getSizes: getTeaserBlockSizes,
 } satisfies Partial<BlockConfigBase>;
 
 export default TeaserBlockInfo;

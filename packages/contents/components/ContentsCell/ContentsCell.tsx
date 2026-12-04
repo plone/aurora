@@ -1,11 +1,11 @@
 import { type ComponentProps } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useDateFormatter, VisuallyHidden } from 'react-aria';
-import { getContentIcon } from '@plone/helpers';
 import type { Brain } from '@plone/types';
 import { Link, Button, MenuTrigger } from '@plone/quanta';
 import { MoreoptionsIcon } from '@plone/icons';
 import { ItemActionsPopover } from '../ItemActionsPopover/ItemActionsPopover';
+import { ItemTypeIcon } from './ItemTypeIcon';
 import ReviewState from '../ReviewState';
 import { isDateSet, isExpired, isScheduled } from '../../helpers/dates';
 
@@ -49,7 +49,6 @@ export function ContentsCell({
     dateStyle: 'short',
     timeStyle: 'short',
   });
-  const Icon = getContentIcon(item['@type'], item.is_folderish);
 
   if (column === 'title') {
     return (
@@ -61,8 +60,13 @@ export function ContentsCell({
         `}
         href={`${item.is_folderish ? '/@@contents' : ''}${item['@id']}`}
       >
-        <Icon className="size-6 shrink-0 text-quanta-iron" />
-        <span className="truncate">{item.title}</span>
+        <ItemTypeIcon item={item} />
+        <span className="truncate">
+          {item.title}
+          <VisuallyHidden>
+            - {t('contents.item.type', { type: item['@type'] })}
+          </VisuallyHidden>
+        </span>
         {isExpired(item.ExpirationDate) && (
           <span className="expired text-xs text-quanta-candy">
             {t('contents.item.expired')}
