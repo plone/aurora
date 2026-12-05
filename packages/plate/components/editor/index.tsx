@@ -156,6 +156,7 @@ export {
   type RenderSlot,
 } from './renderer-slots';
 export { getClosestPloneBlockEntry } from './plugins/plone-block-adapter';
+export { enhanceInnerBlockSchema } from './plugins/accordion/inner-block-schema';
 export { usePlateHost, type PlateHostContextValue } from './plate-host-context';
 
 export function PlateRenderer(
