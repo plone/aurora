@@ -153,6 +153,65 @@ describe('the keyboard in a grid', () => {
     // Then the document's own select all.
     expect(handleGridKeyDown(editor, key('a', { ctrlKey: true }))).toBe(false);
   });
+
+  it('keeps the block after a grid out of it on Backspace', () => {
+    const editor = createEditor([
+      grid(column('a', p('A')), column('b', p('B'))),
+      p('After'),
+    ]);
+    editor.tf.select(editor.api.start([1]));
+    const backspace = key('Backspace');
+
+    expect(handleGridKeyDown(editor, backspace)).toBe(true);
+    expect(backspace.defaultPrevented).toBe(true);
+    expect(editor.children[1]).toMatchObject(p('After'));
+    expect(editor.api.string([0, 1])).toBe('B');
+    // The caret goes to the end of the last column.
+    expect(editor.selection?.anchor).toEqual(editor.api.end([0, 1]));
+  });
+
+  it('removes an empty block after a grid on Backspace', () => {
+    const editor = createEditor([grid(column('a', p('A'))), p(''), p('Next')]);
+    editor.tf.select(editor.api.start([1]));
+
+    expect(handleGridKeyDown(editor, key('Backspace'))).toBe(true);
+    expect(editor.children).toHaveLength(2);
+    expect(editor.children[1]).toMatchObject(p('Next'));
+    expect(editor.selection?.anchor).toEqual(editor.api.end([0, 0]));
+  });
+
+  it('keeps the first column in its grid on Delete before it', () => {
+    const editor = createEditor([p('Before'), grid(column('a', p('A')))]);
+    editor.tf.select(editor.api.end([0]));
+    const del = key('Delete');
+
+    expect(handleGridKeyDown(editor, del)).toBe(true);
+    expect(del.defaultPrevented).toBe(true);
+    expect(editor.children[0]).toMatchObject(p('Before'));
+    expect(editor.api.string([1, 0])).toBe('A');
+  });
+
+  it('removes an empty block before a grid on Delete', () => {
+    const editor = createEditor([p(''), grid(column('a', p('A')))]);
+    editor.tf.select(editor.api.start([0]));
+
+    expect(handleGridKeyDown(editor, key('Delete'))).toBe(true);
+    expect(editor.children).toHaveLength(1);
+    expect(editor.selection?.anchor).toEqual(editor.api.start([0, 0]));
+  });
+
+  it('leaves the keys alone away from the edges of the blocks around it', () => {
+    const editor = createEditor([
+      p('Before'),
+      grid(column('a', p('A'))),
+      { ...p('After'), indent: 1, listStyleType: 'disc' },
+    ]);
+    editor.tf.select({ path: [0, 0], offset: 2 });
+    expect(handleGridKeyDown(editor, key('Delete'))).toBe(false);
+    // List items outdent first, as anywhere else.
+    editor.tf.select(editor.api.start([2]));
+    expect(handleGridKeyDown(editor, key('Backspace'))).toBe(false);
+  });
 });
 
 describe('the slash menu and grids', () => {
