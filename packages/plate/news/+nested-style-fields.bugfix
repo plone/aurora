@@ -1,0 +1,1 @@
+A Plone block inside a container, such as an accordion or a grid, only renders the style fields its container offers: a teaser's own background no longer paints over the container's block theme. The stored value is kept, and applies again when the block moves out. @Humanaice
