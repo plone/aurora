@@ -388,7 +388,11 @@ export function PanelSettings({
 
   // The anchor is typed freely and becomes a slug when the field loses focus.
   const [anchorDraft, setAnchorDraft] = React.useState(panel.anchor ?? '');
-  React.useEffect(() => setAnchorDraft(panel.anchor ?? ''), [panel.anchor]);
+  // Another panel's settings may show in the same form: its draft starts over.
+  React.useEffect(
+    () => setAnchorDraft(panel.anchor ?? ''),
+    [panel.id, panel.anchor],
+  );
   const anchorTaken = isAnchorTaken(editor, panel.id, panel.anchor ?? '');
   const anchorTakenMessage = t('plate.accordion.anchorTaken', {
     defaultValue: 'Another panel already uses this anchor. Choose another one.',
