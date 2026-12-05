@@ -72,7 +72,7 @@
  *                                 --block-mention-background,
  *                                 --block-highlight-color,
  *                                 --block-toc-highlight-color,
- *                                 --block-accordion-*
+ *                                 --block-accordion-*, --block-grid-*
  */
 :where(:root) {
   /* ── Colour roles ──────────────────────────────────────────────────
