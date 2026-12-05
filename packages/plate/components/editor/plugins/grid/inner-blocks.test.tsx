@@ -45,7 +45,6 @@ const image = {
 const grid = {
   type: 'grid',
   id: 'g',
-  theme: 'grey',
   gap: 'm',
   stack: true,
   children: [
@@ -81,14 +80,14 @@ describe('the settings of blocks inside a grid', () => {
     expect(schema.description).toContain("its column's width");
   });
 
-  it('leaves out the background of teasers', () => {
+  it('keeps the background of teasers', () => {
     const schema = enhanceInnerBlockSchema(
       createEditor(),
       [0, 0, 0],
       teaserSchema() as any,
       'teaser',
     );
-    expect(schema.fieldsets[0].fields).toEqual(['href']);
+    expect(schema.fieldsets[0].fields).toEqual(['href', 'theme']);
   });
 
   it('keeps the settings of an image outside a grid', () => {
@@ -110,15 +109,6 @@ describe('the settings of blocks inside a grid', () => {
       enhanceInnerBlockSchema(editor, [0, 0, 0], imageSchema() as any, 'image')
         .fieldsets[0].fields,
     ).toHaveLength(5);
-    // The other defaults stay.
-    expect(
-      enhanceInnerBlockSchema(
-        editor,
-        [0, 0, 0],
-        teaserSchema() as any,
-        'teaser',
-      ).fieldsets[0].fields,
-    ).toEqual(['href']);
   });
 });
 
@@ -127,7 +117,7 @@ function Probe() {
   return (
     <span>
       {container
-        ? `${container.type} ${container.index + 1}/${container.count} ${container.size}/${container.totalSize} ${String(container.data.theme)}`
+        ? `${container.type} ${container.index + 1}/${container.count} ${container.size}/${container.totalSize} ${String(container.data.gap)}`
         : 'none'}
     </span>
   );
@@ -142,7 +132,7 @@ describe('the container context of a column', () => {
         </GridColumnContext>
       </GridRenderProvider>,
     );
-    expect(screen.getByText('grid 1/2 2/3 grey')).toBeTruthy();
+    expect(screen.getByText('grid 1/2 2/3 m')).toBeTruthy();
   });
 
   it('is empty outside a grid', () => {

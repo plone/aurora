@@ -7,7 +7,7 @@ import { createContext, useContext } from 'react';
 export type BlockContainerInfo = {
   /** The container's type, such as `grid`. */
   type: string;
-  /** The container's data, such as the grid's `gap` or `theme`. */
+  /** The container's data, such as the grid's `gap`. */
   data: Record<string, unknown>;
   /** The position of the block's blocks parent in the container, from 0. */
   index: number;
