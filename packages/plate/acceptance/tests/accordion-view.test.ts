@@ -87,7 +87,6 @@ test('shows images in a panel at the panel width', async ({ page }) => {
         type: 'accordion',
         id: 'accordion-with-image',
         exclusive: true,
-        theme: 'white',
         children: [
           {
             type: 'accordion_panel',

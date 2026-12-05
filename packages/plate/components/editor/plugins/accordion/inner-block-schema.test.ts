@@ -37,7 +37,6 @@ const value = [
     type: 'accordion',
     id: 'acc',
     exclusive: true,
-    theme: 'white',
     children: [
       {
         type: 'accordion_panel',
@@ -79,14 +78,16 @@ describe('settings of the blocks inside an accordion', () => {
     expect(schema.description).toContain("the panel's full width");
   });
 
-  it('leaves out the background of teasers', () => {
-    const schema = enhanceInnerBlockSchema(
-      createEditor(),
-      inPanel,
-      teaserSchema() as any,
-      'teaser',
-    );
-    expect(schema.fieldsets[0].fields).toEqual(['href']);
+  it('keeps the background of teasers', () => {
+    const original = teaserSchema();
+    expect(
+      enhanceInnerBlockSchema(
+        createEditor(),
+        inPanel,
+        original as any,
+        'teaser',
+      ),
+    ).toBe(original);
   });
 
   it('keeps the schema of blocks outside an accordion', () => {
