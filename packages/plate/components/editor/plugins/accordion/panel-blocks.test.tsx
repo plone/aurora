@@ -24,11 +24,9 @@ import { handleAccordionKeyDown } from './accordion-editor-plugin';
 import { AccordionKit } from './accordion-kit';
 import {
   duplicateInnerBlock,
-  getTurnIntoOptions,
   insertInnerBlockAt,
   moveInnerBlock,
   removeInnerBlock,
-  turnIntoInnerBlock,
 } from './inner-block-transforms';
 
 vi.mock('sonner', () => ({
@@ -194,45 +192,6 @@ describe('blocks of a panel', () => {
     editor.undo();
     expect(blocksOf(editor)).toEqual([image]);
   });
-
-  it('turns text into a paragraph, keeping its text', () => {
-    const editor = createEditor([
-      accordion(
-        panel('a', 'A', p('Item', { indent: 1, listStyleType: 'disc' })),
-      ),
-    ]);
-
-    turnIntoInnerBlock(editor, [0, 0, 1, 0], 'p');
-
-    expect(blocksOf(editor)).toEqual([p('Item')]);
-  });
-
-  it('turns a block into another type, which starts empty', () => {
-    const editor = createEditor([accordion(panel('a', 'A', p('Some text')))]);
-
-    turnIntoInnerBlock(editor, [0, 0, 1, 0], 'image');
-    expect(blocksOf(editor)).toEqual([image]);
-
-    turnIntoInnerBlock(editor, [0, 0, 1, 0], 'hr');
-    expect(blocksOf(editor)).toEqual([
-      { type: 'hr', children: [{ text: '' }] },
-    ]);
-
-    turnIntoInnerBlock(editor, [0, 0, 1, 0], 'table');
-    expect(blocksOf(editor)[0].type).toBe('table');
-  });
-
-  it('offers the other available blocks to turn a block into', () => {
-    const editor = createEditor([accordion(panel('a', 'A', p('Text')))]);
-    const node = blocksOf(editor)[0];
-
-    expect(getTurnIntoOptions(editor, node)).toEqual([
-      'table',
-      'hr',
-      'image',
-      'teaser',
-    ]);
-  });
 });
 
 describe('Plone blocks in a panel', () => {
@@ -253,8 +212,8 @@ describe('Plone blocks in a panel', () => {
   });
 });
 
-describe('block toolbar', () => {
-  it('shows a toolbar and an insert point for each block of an active accordion', () => {
+describe('insert points', () => {
+  it('shows an insert point for each block of an active accordion, and no block toolbar', () => {
     const editor = createEditor([
       accordion(panel('a', 'Hours', p('One'), p('Two'))),
     ]);
@@ -265,12 +224,8 @@ describe('block toolbar', () => {
       </Plate>,
     );
 
-    expect(
-      screen.getAllByRole('button', { name: 'Block actions' }),
-    ).toHaveLength(2);
-    const up = screen.getAllByRole('button', { name: 'Move block up' });
-    expect(up[0]).toBeDisabled();
-    expect(up[1]).toBeEnabled();
+    expect(screen.queryByRole('button', { name: 'Block actions' })).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Move block up' })).toBeNull();
     expect(
       screen.getByRole('button', {
         name: 'Insert a block at the top of “Hours”',

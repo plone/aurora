@@ -56,7 +56,6 @@
         "blockMoved": "Block moved to position {{position}} of {{total}}",
         "blockDuplicated": "Block duplicated",
         "blockDeleted": "{{type}} block deleted",
-        "blockChanged": "Block changed to {{type}}",
         "allExpanded": "All panels expanded",
         "allCollapsed": "All panels collapsed"
       },
@@ -65,10 +64,7 @@
       "moveUp": "Move up",
       "moveDown": "Move down",
       "duplicate": "Duplicate",
-      "turnInto": "Turn into…",
       "delete": "Delete",
-      "moveBlockUp": "Move block up",
-      "moveBlockDown": "Move block down",
       "insertBlockAtTop": "Insert a block at the top of “{{title}}”",
       "insertBlockBetween": "Insert a block between block {{before}} and {{after}} of “{{title}}”",
       "addBlockToPanel": "Add a block to “{{title}}”",

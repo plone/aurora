@@ -6,7 +6,7 @@ import {
   AccordionPanelElement,
   AccordionPanelTitleElement,
 } from '../../../ui/accordion-node';
-import { AccordionInnerBlockWrapper } from '../../../ui/accordion-block-toolbar';
+import { AccordionInnerBlockWrapper } from '../../../ui/accordion-inner-block';
 import { AccordionSettingsHost } from '../../../ui/accordion-settings';
 import { AccordionEditorPlugin } from './accordion-editor-plugin';
 import {

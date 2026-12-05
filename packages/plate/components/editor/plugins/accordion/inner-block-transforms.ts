@@ -1,12 +1,9 @@
-import { PLONE_BLOCK_TYPE } from '@plone/helpers';
 import config from '@plone/registry';
-import { insertTable } from '@platejs/table';
 import {
   ElementApi,
   KEYS,
   nanoid,
   PathApi,
-  TextApi,
   type Location,
   type Path,
   type SlateEditor,
@@ -17,16 +14,12 @@ import { announce } from '../../../../lib/announce';
 import { showUndoToast } from '../../../../lib/undo-toast';
 import { getTranslation, type TranslateFunction } from '../i18n';
 import { setPanelOpen } from './editor-transforms';
-import {
-  createEmptyParagraph,
-  getAvailableInnerBlocks,
-  getInnerBlockId,
-} from './transforms';
+import { createEmptyParagraph, getInnerBlockId } from './transforms';
 import { ACCORDION_PANEL_CONTENT_KEY } from './types';
 
 /*
- * Operations on the blocks of an accordion panel: the block toolbar, the
- * insert points and "Turn into".
+ * Operations on the blocks of an accordion panel: the insert points, and the
+ * keyboard and settings actions.
  */
 
 const STATIC_LABELS: Record<string, [key: string, defaultValue: string]> = {
@@ -204,60 +197,5 @@ export const removeInnerBlock = (editor: SlateEditor, blockPath: Path) => {
   );
   announceBlock(editor, 'blockDeleted', '{{type}} block deleted', {
     type: label,
-  });
-};
-
-const isTextBlock = (editor: SlateEditor, node: TElement) =>
-  !editor.api.isVoid(node) &&
-  node.children.every(
-    (child) =>
-      TextApi.isText(child) ||
-      (ElementApi.isElement(child) && editor.api.isInline(child)),
-  );
-
-/** The block types a block of a panel can be turned into. */
-export const getTurnIntoOptions = (editor: SlateEditor, node: TElement) => {
-  const current = getInnerBlockId(node);
-  return getAvailableInnerBlocks(editor).filter(
-    (id) => id !== current || (id === KEYS.p && !!node.listStyleType),
-  );
-};
-
-/**
- * Turns a block of a panel into another type. Text keeps its text when it
- * becomes a paragraph; any other change starts the new block empty.
- */
-export const turnIntoInnerBlock = (
-  editor: SlateEditor,
-  blockPath: Path,
-  id: string,
-) => {
-  const node = editor.api.node(blockPath)?.[0] as TElement | undefined;
-  if (!node || !getContent(editor, blockPath)) return;
-
-  editor.tf.withoutNormalizing(() => {
-    if (id === KEYS.p && isTextBlock(editor, node)) {
-      editor.tf.unsetNodes([KEYS.listType, 'indent', 'checked'], {
-        at: blockPath,
-      });
-      editor.tf.setNodes({ type: KEYS.p }, { at: blockPath });
-      return;
-    }
-
-    editor.tf.removeNodes({ at: blockPath });
-    if (id === KEYS.table) {
-      insertTable(editor, {}, { at: blockPath, select: true });
-      return;
-    }
-    const block: TElement =
-      id === KEYS.p || id === KEYS.hr
-        ? { type: id, children: [{ text: '' }] }
-        : { type: PLONE_BLOCK_TYPE, '@type': id, children: [{ text: '' }] };
-    editor.tf.insertNodes(block, { at: blockPath });
-  });
-  editor.tf.select(editor.api.start(blockPath));
-
-  announceBlock(editor, 'blockChanged', 'Block changed to {{type}}', {
-    type: getInnerBlockLabel(id, getTranslation(editor).t),
   });
 };

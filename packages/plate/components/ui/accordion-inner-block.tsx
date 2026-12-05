@@ -2,12 +2,7 @@ import * as React from 'react';
 
 import type { RenderNodeWrapper, PlateElementProps } from 'platejs/react';
 
-import {
-  ArrowDownIcon,
-  ArrowUpIcon,
-  MoreHorizontalIcon,
-  PlusIcon,
-} from 'lucide-react';
+import { PlusIcon } from 'lucide-react';
 import {
   ElementApi,
   KEYS,
@@ -16,43 +11,20 @@ import {
   type Path,
   type TElement,
 } from 'platejs';
-import {
-  useEditorRef,
-  useEditorSelector,
-  usePluginOption,
-} from 'platejs/react';
+import { useEditorRef, useEditorSelector } from 'platejs/react';
 
 import { cn } from '../../lib/utils';
-import { AccordionEditorPlugin } from '../editor/plugins/accordion/accordion-editor-plugin';
 import { findAccordionNodePath } from '../editor/plugins/accordion/find-path';
-import {
-  duplicateInnerBlock,
-  getInnerBlockLabel,
-  getTurnIntoOptions,
-  insertInnerBlockAt,
-  moveInnerBlock,
-  removeInnerBlock,
-  turnIntoInnerBlock,
-} from '../editor/plugins/accordion/inner-block-transforms';
+import { insertInnerBlockAt } from '../editor/plugins/accordion/inner-block-transforms';
 import { ACCORDION_PANEL_CONTENT_KEY } from '../editor/plugins/accordion/types';
 import { useTranslation } from '../editor/plugins/i18n';
 import { Button } from './button';
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuSeparator,
-  DropdownMenuSub,
-  DropdownMenuSubContent,
-  DropdownMenuSubTrigger,
-  DropdownMenuTrigger,
-} from './dropdown-menu';
 
 /*
- * The blocks of an accordion panel get a toolbar (Move up, Move down and a
- * "Block actions" menu) and an insert point before them. The toolbars are
- * faded unless their block holds the selection, and hide while the user
- * types, until the mouse moves.
+ * The blocks of an accordion panel get an insert point before them, and an
+ * empty text block holding the caret says how to choose another block. They
+ * have no toolbar of their own: the keyboard (Alt+Shift+↑ and ↓, Esc, Delete)
+ * and the host's settings act on them, as in a word processor.
  */
 
 const keepSelection = (event: React.MouseEvent) => {
@@ -192,93 +164,11 @@ export function InsertBlockPoint({
   );
 }
 
-function BlockActionsMenu({
-  blockPath,
-  element,
-  index,
-  total,
-}: {
-  blockPath: Path;
-  element: TElement;
-  index: number;
-  total: number;
-}) {
-  const editor = useEditorRef();
-  const { t } = useTranslation();
-  const turnIntoOptions = getTurnIntoOptions(editor, element);
-
-  return (
-    <DropdownMenu modal={false}>
-      <DropdownMenuTrigger asChild>
-        <Button
-          type="button"
-          variant="ghost"
-          size="icon"
-          className="size-8"
-          aria-label={t('plate.accordion.blockActions', {
-            defaultValue: 'Block actions',
-          })}
-          title={t('plate.accordion.blockActions', {
-            defaultValue: 'Block actions',
-          })}
-          onMouseDown={keepSelection}
-        >
-          <MoreHorizontalIcon aria-hidden="true" className="size-4" />
-        </Button>
-      </DropdownMenuTrigger>
-      <DropdownMenuContent align="end" className="min-w-44">
-        <DropdownMenuItem
-          disabled={index === 0}
-          onSelect={() => moveInnerBlock(editor, blockPath, -1)}
-        >
-          {t('plate.accordion.moveUp', { defaultValue: 'Move up' })}
-        </DropdownMenuItem>
-        <DropdownMenuItem
-          disabled={index === total - 1}
-          onSelect={() => moveInnerBlock(editor, blockPath, 1)}
-        >
-          {t('plate.accordion.moveDown', { defaultValue: 'Move down' })}
-        </DropdownMenuItem>
-        <DropdownMenuItem
-          onSelect={() => duplicateInnerBlock(editor, blockPath)}
-        >
-          {t('plate.accordion.duplicate', { defaultValue: 'Duplicate' })}
-        </DropdownMenuItem>
-        {turnIntoOptions.length > 0 && (
-          <DropdownMenuSub>
-            <DropdownMenuSubTrigger>
-              {t('plate.accordion.turnInto', { defaultValue: 'Turn into…' })}
-            </DropdownMenuSubTrigger>
-            <DropdownMenuSubContent>
-              {turnIntoOptions.map((id) => (
-                <DropdownMenuItem
-                  key={id}
-                  onSelect={() => turnIntoInnerBlock(editor, blockPath, id)}
-                >
-                  {getInnerBlockLabel(id, t)}
-                </DropdownMenuItem>
-              ))}
-            </DropdownMenuSubContent>
-          </DropdownMenuSub>
-        )}
-        <DropdownMenuSeparator />
-        <DropdownMenuItem
-          variant="destructive"
-          onSelect={() => removeInnerBlock(editor, blockPath)}
-        >
-          {t('plate.accordion.delete', { defaultValue: 'Delete' })}
-        </DropdownMenuItem>
-      </DropdownMenuContent>
-    </DropdownMenu>
-  );
-}
-
 function InnerBlock(props: PlateElementProps) {
   const { children, element } = props;
   const editor = useEditorRef();
   const { t } = useTranslation();
-  const typing = usePluginOption(AccordionEditorPlugin, 'typing');
-  const { accordionActive, blockPath, contentPath, index, selected, total } =
+  const { accordionActive, blockPath, contentPath, index, selected } =
     useInnerBlockPosition(element);
 
   if (blockPath.length === 0) return <>{children}</>;
@@ -300,7 +190,7 @@ function InnerBlock(props: PlateElementProps) {
 
   return (
     <div
-      className="group/block relative"
+      className="relative"
       data-accordion-block=""
       {...(selected ? { 'data-selected': 'true' } : {})}
     >
@@ -324,66 +214,6 @@ function InnerBlock(props: PlateElementProps) {
         }
       />
       <div className="relative">
-        {accordionActive && (
-          <div
-            contentEditable={false}
-            className={cn(
-              `
-                absolute -top-4 right-2 z-20 flex items-center rounded-md border bg-background
-                text-muted-foreground shadow-xs transition-opacity select-none
-              `,
-              selected
-                ? 'border-border text-foreground opacity-100'
-                : `
-                  border-transparent opacity-40
-                  group-hover/block:opacity-100
-                  focus-within:opacity-100
-                `,
-              typing && 'invisible',
-            )}
-          >
-            <Button
-              type="button"
-              variant="ghost"
-              size="icon"
-              className="size-8"
-              aria-label={t('plate.accordion.moveBlockUp', {
-                defaultValue: 'Move block up',
-              })}
-              title={t('plate.accordion.moveBlockUp', {
-                defaultValue: 'Move block up',
-              })}
-              disabled={index === 0}
-              onMouseDown={keepSelection}
-              onClick={() => moveInnerBlock(editor, blockPath, -1)}
-            >
-              <ArrowUpIcon aria-hidden="true" className="size-4" />
-            </Button>
-            <Button
-              type="button"
-              variant="ghost"
-              size="icon"
-              className="size-8"
-              aria-label={t('plate.accordion.moveBlockDown', {
-                defaultValue: 'Move block down',
-              })}
-              title={t('plate.accordion.moveBlockDown', {
-                defaultValue: 'Move block down',
-              })}
-              disabled={index === total - 1}
-              onMouseDown={keepSelection}
-              onClick={() => moveInnerBlock(editor, blockPath, 1)}
-            >
-              <ArrowDownIcon aria-hidden="true" className="size-4" />
-            </Button>
-            <BlockActionsMenu
-              blockPath={blockPath}
-              element={element}
-              index={index}
-              total={total}
-            />
-          </div>
-        )}
         {children}
         {showPlaceholder && (
           <span
@@ -403,7 +233,7 @@ function InnerBlock(props: PlateElementProps) {
   );
 }
 
-/** Wraps the blocks of an accordion panel with their toolbar. */
+/** Wraps the blocks of an accordion panel with their insert point. */
 export const AccordionInnerBlockWrapper: RenderNodeWrapper = ({
   editor,
   path,
