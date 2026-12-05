@@ -305,26 +305,10 @@ export const AccordionEditorPlugin = createTPlatePlugin<
   key: ACCORDION_EDITOR_KEY,
   // Runs before the plugins that merge blocks on Backspace and Delete.
   priority: 200,
-  options: { closedPanels: {}, settingsTarget: null, typing: false },
+  options: { closedPanels: {}, settingsTarget: null },
   handlers: {
-    onKeyDown: ({ editor, event, getOption, setOption }) => {
-      const key = (event as unknown as KeyboardEvent).key;
-      const typed =
-        (key.length === 1 || key === 'Backspace') &&
-        !(event as unknown as KeyboardEvent).metaKey &&
-        !(event as unknown as KeyboardEvent).ctrlKey;
-      if (
-        typed &&
-        !getOption('typing') &&
-        editor.api.above({ match: { type: ACCORDION_PANEL_CONTENT_KEY } })
-      ) {
-        setOption('typing', true);
-      }
-      return handleAccordionKeyDown(editor, event as unknown as KeyboardEvent);
-    },
-    onMouseMove: ({ getOption, setOption }) => {
-      if (getOption('typing')) setOption('typing', false);
-    },
+    onKeyDown: ({ editor, event }) =>
+      handleAccordionKeyDown(editor, event as unknown as KeyboardEvent),
     // When the user moves the caret, such as with a click on a block, the
     // chosen settings close, so the host shows what holds the selection.
     onChange: ({ editor }) => {

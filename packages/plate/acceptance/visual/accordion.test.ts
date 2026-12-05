@@ -34,17 +34,6 @@ test('Accordion selected in the editor', async ({ page }) => {
   await expect(accordion).toHaveScreenshot('accordion-editor-selected.png');
 });
 
-test('Accordion block actions menu', async ({ page }) => {
-  await openAccordion(page);
-  await page.getByRole('button', { name: 'Block actions' }).first().click();
-  await page.getByRole('menuitem', { name: 'Turn into…' }).click();
-  const menu = page.getByRole('menu').last();
-  await expect(menu).toBeVisible();
-  await settle(page);
-
-  await expect(menu).toHaveScreenshot('accordion-block-actions-menu.png');
-});
-
 test('Accordion settings in the sidebar', async ({ page }) => {
   await openAccordion(page);
   await page.getByRole('button', { name: 'Accordion settings' }).click();

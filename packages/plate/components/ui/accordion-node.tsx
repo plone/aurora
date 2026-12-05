@@ -47,7 +47,7 @@ import {
   insertPointKey,
   NO_POINTER,
   type AccordionPointer,
-} from './accordion-block-toolbar';
+} from './accordion-inner-block';
 import { AccordionSettingsTrigger } from './accordion-settings';
 import { useTranslation } from '../editor/plugins/i18n';
 import { BlockInnerContainer } from './block-inner-container';

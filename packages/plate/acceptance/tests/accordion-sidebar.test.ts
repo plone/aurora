@@ -57,13 +57,13 @@ test('shows the panel and accordion settings in the sidebar', async ({
 
 test('adapts the settings of an image in a panel', async ({ page }) => {
   const editorHandle = await openAccordionPage(page);
+  // Turns the empty last block of the first panel into an image.
   await selectPlateEditorPoint(page, editorHandle, {
-    path: [1, 0, 1, 0, 0],
+    path: [1, 0, 1, 1, 0],
     offset: 0,
   });
-  await page.getByRole('button', { name: 'Block actions' }).first().click();
-  await page.getByRole('menuitem', { name: 'Turn into…' }).click();
-  await page.getByRole('menuitem', { name: 'Image' }).click();
+  await page.keyboard.type('/');
+  await page.getByRole('option', { name: 'Image', exact: true }).click();
 
   const sidebar = page.getByRole('complementary', { name: 'Sidebar' });
   // The image's settings, under the levels above it. The image has no file
@@ -80,7 +80,7 @@ test('adapts the settings of an image in a panel', async ({ page }) => {
     sidebar.getByText(/images always use the panel's full width/),
   ).toBeVisible();
   await expect(
-    sidebar.getByText('Block 1 of 2 in “Opening hours”'),
+    sidebar.getByText('Block 2 of 2 in “Opening hours”'),
   ).toBeVisible();
 
   // The breadcrumb selects the accordion, whose settings replace the image's.
@@ -92,7 +92,7 @@ test('adapts the settings of an image in a panel', async ({ page }) => {
     sidebar.getByRole('heading', { name: 'Accordion', exact: true }),
   ).toBeVisible();
   await expect(
-    sidebar.getByText('Block 1 of 2 in “Opening hours”'),
+    sidebar.getByText('Block 2 of 2 in “Opening hours”'),
   ).toHaveCount(0);
 });
 
