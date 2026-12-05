@@ -365,4 +365,60 @@ describe('Edit route', () => {
       expect(form.textContent).toContain('My Page');
     });
   });
+
+  describe('form per content type', () => {
+    // Testing Library is imported after `vi.resetModules()`, so its automatic
+    // cleanup misses these renders.
+    let unmount: (() => void) | undefined;
+    afterEach(() => {
+      unmount?.();
+      unmount = undefined;
+    });
+
+    async function renderEdit(type: string) {
+      vi.resetModules();
+      vi.doMock('@plone/react-router', () => ({
+        requireAuthCookie: vi.fn().mockResolvedValue('fake-token'),
+      }));
+      vi.doMock('react-router', async (importOriginal) => ({
+        ...((await importOriginal()) as any),
+        useLoaderData: () => ({
+          content: { ...mockContent, '@type': type },
+          schema: mockSchema,
+        }),
+      }));
+      vi.doMock('../components/EditForm/EditForm', () => ({
+        default: () => <div data-testid="default-form" />,
+      }));
+
+      const { default: registry } = await import('@plone/registry');
+      registry.registerComponent({
+        name: 'EditForm',
+        dependencies: ['Event'],
+        component: (props) => (
+          <div data-testid="event-form">{props.content.title}</div>
+        ),
+      });
+
+      const { render, screen } = await import('@testing-library/react');
+      const { default: EditMocked } = await import('./edit');
+      unmount = render(<EditMocked />).unmount;
+      delete registry.components['EditForm|Event'];
+      return screen;
+    }
+
+    it('renders the form registered for the type, with the loader data', async () => {
+      const screen = await renderEdit('Event');
+
+      expect(screen.getByTestId('event-form').textContent).toBe('My Page');
+      expect(screen.queryByTestId('default-form')).not.toBeInTheDocument();
+    });
+
+    it('renders the default form for a type without one', async () => {
+      const screen = await renderEdit('Document');
+
+      expect(screen.getByTestId('default-form')).toBeInTheDocument();
+      expect(screen.queryByTestId('event-form')).not.toBeInTheDocument();
+    });
+  });
 });

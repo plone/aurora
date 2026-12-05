@@ -1,0 +1,1 @@
+The add, edit and translate routes render the new `AddForm`, `EditForm` and `TranslateForm` components, and a project can replace each of them per content type by registering a component under the same name, with the type as its dependency. `AddForm` takes `initialValues`, the field values a new item starts with. The forms and `ContentForm` have Storybook stories. @ericof
