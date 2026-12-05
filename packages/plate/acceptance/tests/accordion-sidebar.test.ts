@@ -186,9 +186,8 @@ test('deletes a selected block with Delete, with Undo', async ({ page }) => {
           .length,
     )
     .toBe(1);
-  await expect(
-    page.locator('[data-sonner-toast]').getByText('Text block deleted'),
-  ).toBeVisible();
+  // Aurora shows the notification with its own toasts.
+  await expect(page.getByText('Text block deleted')).toBeVisible();
   await page.getByRole('button', { name: 'Undo' }).click();
   await expect
     .poll(async () =>
