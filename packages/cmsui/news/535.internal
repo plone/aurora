@@ -1,0 +1,1 @@
+Moved what connects the screens of `@plone/controlpanels` to Aurora (router, translations and toasts) to `ControlPanelsWrapper`, and the calls to resource routes to `helpers/resourceRequest.ts`, so the content types and Undo control panels share them. @giulio-red-turtle

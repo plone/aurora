@@ -1,7 +1,8 @@
 {
   "cmsui": {
     "controlpanelDescriptions": {
-      "addons": "Instal·la, actualitza i elimina complements"
+      "addons": "Instal·la, actualitza i elimina complements",
+      "undo": "Desfà els canvis recents del lloc"
     },
     "addons": {
       "title": "Complements",

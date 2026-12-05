@@ -16,7 +16,6 @@ import { requireAuthCookie } from '@plone/react-router';
 import { FormProvider, useFormStore } from '@plone/helpers';
 import type { Controlpanel } from '@plone/types';
 import { Plug } from '@plone/layout/components/Pluggable';
-import { Container, Link } from '@plone/quanta';
 import SchemaFieldsets, {
   type FieldsetsSchema,
 } from '../components/Form/SchemaFieldsets';
@@ -27,9 +26,9 @@ import {
   getServerValidationErrors,
 } from '../components/Form/validation';
 import { WidgetContextProvider } from '../components/Form/WidgetContext';
-import ToolbarBackButton from '@plone/layout/components/Toolbar/ToolbarBackButton/ToolbarBackButton';
 import Checkbox from '@plone/icons/svg/checkbox.svg?react';
 import config from '@plone/registry';
+import ControlPanelsWrapper from '../components/ControlPanelsWrapper/ControlPanelsWrapper';
 
 export async function loader({
   params,
@@ -143,39 +142,16 @@ function ControlPanelForm({
     <FormProvider form={form}>
       <WidgetContextProvider mode="settings" path="/">
         <main>
-          <Container
-            width="default"
-            className={`
-              route-controlpanel px-4 pt-6 pb-16
-              md:px-12 md:pt-12
-            `}
+          <ControlPanelsWrapper
+            title={controlpanel.title || 'a control panel'}
+            description={description}
           >
-            <header className="mb-8 flex flex-col gap-1">
-              <Link
-                href="/@@controlpanel"
-                className={`
-                  self-start text-[13px] font-medium text-quanta-sapphire no-underline
-                  hover:text-quanta-royal
-                `}
-              >
-                {t('cmsui.siteSetup')}
-              </Link>
-              <h1
-                className={`
-                  documentFirstHeading text-[28px] leading-[34px] font-bold text-quanta-denim
-                `}
-              >
-                {controlpanel.title || 'a control panel'}
-              </h1>
-              {description && (
-                <p className="text-sm text-quanta-iron">{description}</p>
-              )}
-            </header>
             <form>
               <SchemaFieldsets
                 schema={schema as FieldsetsSchema}
                 layout="sections"
               />
+
               <Plug pluggable="toolbar-top" id="edit-save-button">
                 {/* A native button: react-aria's onPress does not fire inside
                   the toolbar's shadow root. */}
@@ -192,13 +168,8 @@ function ControlPanelForm({
                 </button>
               </Plug>
             </form>
-          </Container>
+          </ControlPanelsWrapper>
         </main>
-        {/* The toolbar shows its plugs in render order: save first, as in
-          the edit form, then back. */}
-        <Plug pluggable="toolbar-top" id="button-back">
-          <ToolbarBackButton href="/@@controlpanel" />
-        </Plug>
       </WidgetContextProvider>
     </FormProvider>
   );
