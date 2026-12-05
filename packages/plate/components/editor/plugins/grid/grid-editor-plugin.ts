@@ -1,7 +1,8 @@
-import { PathApi, type SlateEditor, type TElement } from 'platejs';
+import { ElementApi, PathApi, type SlateEditor, type TElement } from 'platejs';
 import { createPlatePlugin } from 'platejs/react';
 
 import { getColumnEntry, getGridEntry } from './editor-transforms';
+import { GRID_KEY } from './types';
 
 export const GRID_EDITOR_KEY = 'gridEditor';
 
@@ -30,6 +31,54 @@ const isWhole = (editor: SlateEditor, path: number[]) => {
   );
 };
 
+const isGrid = (node: unknown) =>
+  ElementApi.isElement(node) && node.type === GRID_KEY;
+
+/**
+ * Backspace at the start of the block right after a grid, or Delete at the
+ * end of the block right before one: keeps the block out of the grid, and
+ * removes it when it's empty. Returns `true` when it handled the key.
+ */
+const handleGridNeighbor = (editor: SlateEditor, event: KeyEvent): boolean => {
+  if (event.key !== 'Backspace' && event.key !== 'Delete') return false;
+  if (event.altKey || event.metaKey || event.ctrlKey) return false;
+  const selection = editor.selection;
+  if (!selection || !editor.api.isCollapsed()) return false;
+  const block = editor.api.block();
+  if (!block) return false;
+  const [node, blockPath] = block;
+  if (editor.api.isVoid(node)) return false;
+  const isEmpty = editor.api.isEmpty(node);
+
+  if (event.key === 'Backspace') {
+    const gridPath = PathApi.previous(blockPath);
+    if (!gridPath || !isGrid(editor.api.node(gridPath)?.[0])) return false;
+    // List items outdent first, as anywhere else.
+    if ((node as { indent?: number }).indent) return false;
+    if (!editor.api.isStart(selection.anchor, blockPath)) return false;
+
+    event.preventDefault();
+    editor.tf.withoutNormalizing(() => {
+      if (isEmpty) editor.tf.removeNodes({ at: blockPath });
+      editor.tf.select(editor.api.end(gridPath)!);
+    });
+    return true;
+  }
+
+  const gridPath = PathApi.next(blockPath);
+  if (!isGrid(editor.api.node(gridPath)?.[0])) return false;
+  if (!editor.api.isEnd(selection.anchor, blockPath)) return false;
+
+  event.preventDefault();
+  if (isEmpty) {
+    editor.tf.withoutNormalizing(() => {
+      editor.tf.removeNodes({ at: blockPath });
+      editor.tf.select(editor.api.start(blockPath)!);
+    });
+  }
+  return true;
+};
+
 /**
  * Handles a key press in a grid. Returns `true` when it handled it.
  *
@@ -38,6 +87,10 @@ const isWhole = (editor: SlateEditor, path: number[]) => {
  * - ArrowDown at the end of a column goes to the start of the next column,
  *   and ArrowUp at the start of a column to the end of the one before.
  * - Mod+A selects the column, then the grid, then the document.
+ * - The blocks around a grid never merge into it either: Backspace at the
+ *   start of the block after it moves to the end of its last column, and
+ *   Delete at the end of the block before it does nothing. Either key
+ *   removes that block when it's empty.
  */
 export const handleGridKeyDown = (
   editor: SlateEditor,
@@ -45,7 +98,7 @@ export const handleGridKeyDown = (
 ): boolean => {
   if (event.defaultPrevented) return false;
   const column = getColumnEntry(editor);
-  if (!column) return false;
+  if (!column) return handleGridNeighbor(editor, event);
   const [columnNode, columnPath] = column;
 
   const isSelectAll =
