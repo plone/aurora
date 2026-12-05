@@ -1,8 +1,10 @@
-import type { MouseEvent } from 'react';
+import { type MouseEvent } from 'react';
+import { Button as AriaButton } from 'react-aria-components';
 import type { TElement } from 'platejs';
 
 import {
   ChevronLeftIcon,
+  GripVerticalIcon,
   ChevronRightIcon,
   CopyIcon,
   PlusIcon,
@@ -32,6 +34,7 @@ import {
 import { getFocusableControls } from '../../lib/focusable';
 import { GRID_COLUMN_KEY } from '../editor/plugins/grid/types';
 import { Button } from './button';
+import type { useGridColumnDrag } from './grid-column-drag';
 
 /*
  * The column handle, in the strip each column reserves at its top, and the
@@ -82,7 +85,14 @@ const useColumnState = (element: TElement): ColumnState | undefined => {
 const keepCaret = (event: MouseEvent) => event.preventDefault();
 
 /** Move left, Move right, Duplicate and Delete for a column. */
-export function GridColumnHandle({ element }: { element: TGridColumnElement }) {
+export function GridColumnHandle({
+  element,
+  drag,
+}: {
+  element: TGridColumnElement;
+  /** The column's drag source, from `useGridColumnDrag`, for its grip. */
+  drag?: ReturnType<typeof useGridColumnDrag>;
+}) {
   const editor = useEditorRef();
   const { t } = useTranslation();
   const { settingsContainer } = usePlateHost();
@@ -99,6 +109,10 @@ export function GridColumnHandle({ element }: { element: TGridColumnElement }) {
   if (!state || state.textSelected) return null;
 
   const { index, total, active } = state;
+  const gripLabel = t('plate.grid.dragColumn', {
+    defaultValue: 'Drag to reorder column {{position}}',
+    position: index + 1,
+  });
   const full = total >= getGridOptions(editor).maxColumns;
   const pathOf = () => findGridNodePath(editor as any, element);
 
@@ -199,6 +213,24 @@ export function GridColumnHandle({ element }: { element: TGridColumnElement }) {
         `,
       )}
     >
+      {drag && (
+        // The grip starts a drag with the pointer, and with Enter from the
+        // keyboard, as React Aria describes to screen readers.
+        <span {...drag.dragProps} className="inline-flex">
+          <AriaButton
+            {...drag.dragButtonProps}
+            aria-label={gripLabel}
+            className={`
+              inline-flex size-6 cursor-grab items-center justify-center rounded-full outline-none
+              hover:bg-accent
+              focus-visible:ring-2 focus-visible:ring-ring
+              [&_svg]:size-3.5
+            `}
+          >
+            <GripVerticalIcon aria-hidden="true" />
+          </AriaButton>
+        </span>
+      )}
       {!settingsContainer && gridId && (
         <BlockSettingsTrigger
           target={{ type: 'grid', id: gridId }}
