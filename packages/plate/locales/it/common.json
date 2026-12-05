@@ -91,11 +91,6 @@
       "behaviour": "Comportamento",
       "exclusive": "Un solo pannello aperto alla volta",
       "exclusiveHint": "Si applica alla pagina pubblicata. Durante la modifica, i pannelli si aprono e si chiudono in modo indipendente, così puoi lavorare su più pannelli insieme.",
-      "background": "Sfondo",
-      "themes": {
-        "white": "Bianco",
-        "grey": "Grigio"
-      },
       "title": "Titolo",
       "panelPosition": "Pannello {{position}} di {{total}} · {{blocks}}",
       "startOpen": "Aperto al caricamento della pagina",
