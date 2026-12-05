@@ -10,6 +10,7 @@ import {
 } from 'platejs/react';
 
 import { Editor, EditorContainer, EditorView } from '../ui/editor';
+import { EditorToaster } from '../ui/editor-toaster';
 import {
   I18nPlugin,
   defaultLanguage,
@@ -17,6 +18,7 @@ import {
   translationFromIntl,
   type TranslateFunction,
 } from './plugins/i18n';
+import { NotifyPlugin, type PlateNotify } from './plugins/notify';
 import { RendererSlotsContext, type RenderSlot } from './renderer-slots';
 
 export function PlateEditor(props: {
@@ -40,6 +42,19 @@ export function PlateEditor(props: {
   intl?: any;
   children?: ReactNode;
   className?: string;
+  /**
+   * Shows the editor's notifications, such as "Panel deleted" with an Undo
+   * action, with the host's own toasts. Returns a function that closes the
+   * notification, when the host can. Without it, the editor shows them with
+   * sonner, in a `Toaster` it renders.
+   */
+  notify?: PlateNotify;
+  /**
+   * Whether the editor renders a sonner `Toaster` for its notifications, when
+   * there is no `notify`. Pass `false` when the host already renders one.
+   * @default true
+   */
+  toaster?: boolean;
   onChange: (options: {
     editor: TPlateEditor<Value, AnyPluginConfig>;
     value: TElement[];
@@ -63,6 +78,7 @@ export function PlateEditor(props: {
     plugins: [
       ...(props.editorConfig?.plugins ?? []),
       I18nPlugin.configure({ options: { t, language } }),
+      NotifyPlugin.configure({ options: { notify: props.notify } }),
     ],
     value: props.value,
   });
@@ -72,6 +88,10 @@ export function PlateEditor(props: {
     editor?.setOption(I18nPlugin, 't', t);
     editor?.setOption(I18nPlugin, 'language', language);
   }, [editor, t, language]);
+
+  useEffect(() => {
+    editor?.setOption(NotifyPlugin, 'notify', props.notify);
+  }, [editor, props.notify]);
 
   // Normalizing the loaded value (block width defaults, trailing paragraph...)
   // happens before Plate mounts and does not trigger `onChange`. Report it, so
@@ -102,12 +122,14 @@ export function PlateEditor(props: {
         />
       </EditorContainer>
       {props.children}
+      {!props.notify && props.toaster !== false && <EditorToaster />}
     </Plate>
   );
 }
 
 export type { Value } from 'platejs';
 export { ElementApi, type Path } from 'platejs';
+export type { PlateNotification, PlateNotify } from './plugins/notify';
 export {
   PlateController,
   createPlatePlugin,

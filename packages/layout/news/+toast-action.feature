@@ -1,0 +1,1 @@
+Toasts can have an action button, such as Undo, and a timeout: the `show` toast utility takes `{ timeout }` and returns the toast's key, and the new `close` utility closes a toast by its key. @Humanaice
