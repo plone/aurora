@@ -665,8 +665,7 @@
  * children to the start, as `@plone/layout`'s `justify-items` does.
  */
 :where(.block-accordion__panel) {
-  border-bottom: 1px solid
-    var(--block-accordion-border-color, var(--border, #8a8a85));
+  border-bottom: 1px solid var(--block-accordion-border-color, var(--border));
   justify-self: stretch;
 }
 
@@ -692,11 +691,6 @@
   font: inherit;
   gap: calc(var(--spacing, 0.25rem) * 3);
   text-align: start;
-}
-
-:where(.block-accordion__trigger:focus-visible) {
-  outline: 2px solid var(--block-accordion-focus-color, var(--ring, #0b6bcb));
-  outline-offset: 2px;
 }
 
 /*
