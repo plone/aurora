@@ -2,16 +2,17 @@ import * as React from 'react';
 
 import type { Path, TElement } from 'platejs';
 
-import { GripVerticalIcon, PlusIcon } from 'lucide-react';
 import { createPortal } from 'react-dom';
+import { PLONE_BLOCK_TYPE } from '@plone/helpers';
 import {
-  Button as AriaButton,
-  DropIndicator,
-  GridList,
-  GridListItem,
-  useDragAndDrop,
-  type Key,
-} from 'react-aria-components';
+  AddIcon,
+  ArrowdownIcon,
+  ArrowupIcon,
+  BinIcon,
+  CopyIcon,
+} from '@plone/icons';
+import { GridList, GridListItem, Switch, TextField } from '@plone/quanta';
+import { DropIndicator, useDragAndDrop, type Key } from 'react-aria-components';
 import {
   useEditorRef,
   useEditorSelection,
@@ -19,6 +20,8 @@ import {
   usePluginOption,
 } from 'platejs/react';
 
+import { announce } from '../../lib/announce';
+import { getFocusableControls } from '../../lib/focusable';
 import { cn } from '../../lib/utils';
 import { usePlateHost } from '../editor/plate-host-context';
 import { AccordionEditorPlugin } from '../editor/plugins/accordion/accordion-editor-plugin';
@@ -30,15 +33,26 @@ import {
 import {
   duplicatePanel,
   findAccordionEntry,
+  getCurrentAccordionEntry,
   getSettingsEntry,
+  getSettingsTarget,
   insertAccordionPanel,
+  moveCaretOutOfAccordion,
   movePanel,
+  PAGE_SETTINGS_TARGET,
   removePanel,
   reorderPanel,
   setPanelOpen,
   setSettingsTarget,
-  type AccordionSettingsTarget,
+  type AccordionNodeSettingsTarget,
 } from '../editor/plugins/accordion/editor-transforms';
+import {
+  getBlockLabel,
+  getInnerBlockEntry,
+  isInnerBlockPath,
+  moveInnerBlock,
+  removeInnerBlock,
+} from '../editor/plugins/accordion/inner-block-transforms';
 import {
   ACCORDION_KEY,
   ACCORDION_PANEL_KEY,
@@ -47,8 +61,12 @@ import {
 } from '../editor/plugins/accordion/types';
 import { useTranslation } from '../editor/plugins/i18n';
 import { Button } from './button';
-import { Input } from './input';
 import { Popover, PopoverContent, PopoverTrigger } from './popover';
+import {
+  SettingsAction,
+  SettingsActions,
+  SettingsSection,
+} from './settings-controls';
 
 /*
  * The settings of an accordion and of its panels. They render in the host's
@@ -56,10 +74,7 @@ import { Popover, PopoverContent, PopoverTrigger } from './popover';
  * popover next to the accordion otherwise.
  */
 
-const fieldClass = 'flex flex-col gap-1.5';
-const labelClass = 'text-sm font-medium';
 const hintClass = 'text-xs text-muted-foreground';
-const groupClass = 'flex flex-col gap-3 border-t pt-4';
 
 const blocksLabel = (
   count: number,
@@ -69,7 +84,64 @@ const blocksLabel = (
     ? t('plate.accordion.oneBlock', { defaultValue: '1 block' })
     : t('plate.accordion.blocks', { defaultValue: '{{count}} blocks', count });
 
-/** Selection › Accordion › Panel “…”: the levels above what the settings show. */
+const crumbClass =
+  'rounded-sm px-1 py-0.5 text-primary underline-offset-2 hover:underline';
+
+/** The first level of the breadcrumbs: the page, which Esc also reaches. */
+function PageCrumb() {
+  const editor = useEditorRef();
+  const { t } = useTranslation();
+  return (
+    <>
+      <li>
+        <button
+          type="button"
+          className={crumbClass}
+          onClick={() =>
+            setSettingsTarget(editor, { type: PAGE_SETTINGS_TARGET })
+          }
+        >
+          {t('plate.accordion.pageCrumb', { defaultValue: 'Page' })}
+        </button>
+      </li>
+      <li aria-hidden="true" className="text-muted-foreground">
+        ›
+      </li>
+    </>
+  );
+}
+
+/** What the sidebar shows at the page level: how to choose a level. */
+export function PageSettingsHint() {
+  const { t } = useTranslation();
+  return (
+    <div className="flex flex-col gap-4">
+      <nav
+        aria-label={t('plate.accordion.selection', {
+          defaultValue: 'Selection',
+        })}
+      >
+        <ol className="flex flex-wrap items-center gap-1 text-sm">
+          <li>
+            <span aria-current="true" className="px-1 font-semibold">
+              {t('plate.accordion.pageCrumb', { defaultValue: 'Page' })}
+            </span>
+          </li>
+        </ol>
+      </nav>
+      <p className={hintClass}>
+        {t('plate.accordion.pageHint', {
+          defaultValue:
+            "Click the accordion's frame or its label, a panel header or a block to see its settings here.",
+        })}
+      </p>
+    </div>
+  );
+}
+
+/**
+ * Page › Accordion › Panel “…”: the levels above what the settings show.
+ */
 export function AccordionBreadcrumb({
   accordion,
   panel,
@@ -88,14 +160,12 @@ export function AccordionBreadcrumb({
       aria-label={t('plate.accordion.selection', { defaultValue: 'Selection' })}
     >
       <ol className="flex flex-wrap items-center gap-1 text-sm">
+        <PageCrumb />
         <li>
           {panel ? (
             <button
               type="button"
-              className={`
-                rounded-sm px-1 py-0.5 text-primary underline-offset-2
-                hover:underline
-              `}
+              className={crumbClass}
               onClick={() =>
                 setSettingsTarget(editor, {
                   type: ACCORDION_KEY,
@@ -161,7 +231,7 @@ function PanelOutline({
       <DropIndicator
         target={target}
         className={({ isDropTarget }) =>
-          cn('h-0.5 rounded-full', isDropTarget && 'bg-primary')
+          cn('h-0.5 rounded-full', isDropTarget && 'bg-quanta-sapphire')
         }
       />
     ),
@@ -170,7 +240,6 @@ function PanelOutline({
   return (
     <GridList
       aria-label={t('plate.accordion.panels', { defaultValue: 'Panels' })}
-      className="flex flex-col gap-1"
       dragAndDropHooks={dragAndDropHooks}
       onAction={(key) => {
         const index = indexOf(key);
@@ -205,39 +274,15 @@ function PanelOutline({
             key={panel.id}
             id={panel.id}
             textValue={`${index + 1}. ${title}`}
-            className={({ isFocusVisible, isDragging }) =>
-              cn(
-                `
-                  flex min-h-10 cursor-pointer items-center gap-2 rounded-md border bg-background
-                  pr-2 text-sm outline-none
-                  hover:border-primary
-                `,
-                isFocusVisible && 'ring-2 ring-ring',
-                isDragging && 'opacity-50',
-              )
-            }
+            className="cursor-pointer items-center"
           >
-            <AriaButton
-              slot="drag"
-              className={`
-                flex size-8 shrink-0 cursor-grab items-center justify-center rounded-md
-                text-muted-foreground outline-none
-                hover:bg-accent
-                focus-visible:ring-2 focus-visible:ring-ring
-              `}
-              aria-label={t('plate.accordion.dragToReorder', {
-                defaultValue: 'Drag to reorder',
-              })}
-            >
-              <GripVerticalIcon aria-hidden="true" className="size-4" />
-            </AriaButton>
             {/* The meta goes below the title: sidebars are narrow. */}
-            <span className="flex min-w-0 flex-1 flex-col py-1.5">
+            <span className="flex min-w-0 flex-1 flex-col">
               <span className="truncate">
                 {index + 1}. {title}
               </span>
               {meta && (
-                <small className="truncate text-xs text-muted-foreground">
+                <small className="truncate text-xs text-quanta-pigeon">
                   {meta}
                 </small>
               )}
@@ -258,8 +303,6 @@ export function AccordionSettings({
 }) {
   const editor = useEditorRef();
   const { t } = useTranslation();
-  const exclusiveId = React.useId();
-  const exclusiveHintId = React.useId();
   const panelCount = accordion.children.length;
 
   return (
@@ -279,61 +322,38 @@ export function AccordionSettings({
         </p>
       </div>
 
-      <div className={groupClass}>
-        <span className={labelClass}>
-          {t('plate.accordion.panels', { defaultValue: 'Panels' })}
-        </span>
+      <SettingsSection
+        title={t('plate.accordion.panels', { defaultValue: 'Panels' })}
+      >
         <PanelOutline accordion={accordion} accordionPath={path} />
-        <p className={hintClass}>
-          {t('plate.accordion.outlineHint', {
-            defaultValue:
-              'Drag to reorder. Select a panel to open it and see its settings.',
-          })}
-        </p>
         <div>
-          <Button
-            type="button"
-            variant="outline"
-            size="sm"
-            onClick={() => insertAccordionPanel(editor, path, panelCount)}
+          <SettingsAction
+            icon={<AddIcon />}
+            onPress={() => insertAccordionPanel(editor, path, panelCount)}
           >
-            <PlusIcon aria-hidden="true" />
             {t('plate.accordion.addPanel', { defaultValue: 'Add panel' })}
-          </Button>
+          </SettingsAction>
         </div>
-      </div>
+      </SettingsSection>
 
-      <div className={groupClass}>
-        <span className={labelClass}>
-          {t('plate.accordion.behaviour', { defaultValue: 'Behaviour' })}
-        </span>
-        <div className="flex items-start gap-2">
-          <input
-            id={exclusiveId}
-            type="checkbox"
-            className="mt-0.5 size-4"
-            checked={accordion.exclusive !== false}
-            aria-describedby={exclusiveHintId}
-            onChange={(event) =>
-              editor.tf.setNodes(
-                { exclusive: event.target.checked },
-                { at: path },
-              )
-            }
-          />
-          <label htmlFor={exclusiveId} className="text-sm">
-            {t('plate.accordion.exclusive', {
-              defaultValue: 'Only one panel open at a time',
-            })}
-          </label>
-        </div>
-        <p id={exclusiveHintId} className={hintClass}>
-          {t('plate.accordion.exclusiveHint', {
+      <SettingsSection
+        title={t('plate.accordion.behaviour', { defaultValue: 'Behaviour' })}
+      >
+        <Switch
+          isSelected={accordion.exclusive !== false}
+          description={t('plate.accordion.exclusiveHint', {
             defaultValue:
               'Applies to the published page. While editing, panels open and close independently so you can work on several at once.',
           })}
-        </p>
-      </div>
+          onChange={(exclusive) =>
+            editor.tf.setNodes({ exclusive }, { at: path })
+          }
+        >
+          {t('plate.accordion.exclusive', {
+            defaultValue: 'Only one panel open at a time',
+          })}
+        </Switch>
+      </SettingsSection>
     </div>
   );
 }
@@ -356,11 +376,6 @@ export function PanelSettings({
 }) {
   const editor = useEditorRef();
   const { t } = useTranslation();
-  const titleId = React.useId();
-  const startOpenId = React.useId();
-  const anchorId = React.useId();
-  const anchorHintId = React.useId();
-  const anchorErrorId = React.useId();
 
   const accordionPath = path.slice(0, -1);
   const accordion = editor.api.node(accordionPath)?.[0] as
@@ -373,8 +388,15 @@ export function PanelSettings({
 
   // The anchor is typed freely and becomes a slug when the field loses focus.
   const [anchorDraft, setAnchorDraft] = React.useState(panel.anchor ?? '');
-  React.useEffect(() => setAnchorDraft(panel.anchor ?? ''), [panel.anchor]);
+  // Another panel's settings may show in the same form: its draft starts over.
+  React.useEffect(
+    () => setAnchorDraft(panel.anchor ?? ''),
+    [panel.id, panel.anchor],
+  );
   const anchorTaken = isAnchorTaken(editor, panel.id, panel.anchor ?? '');
+  const anchorTakenMessage = t('plate.accordion.anchorTaken', {
+    defaultValue: 'Another panel already uses this anchor. Choose another one.',
+  });
 
   if (!accordion) return null;
 
@@ -398,132 +420,104 @@ export function PanelSettings({
         </p>
       </div>
 
-      <div className={fieldClass}>
-        <label htmlFor={titleId} className={labelClass}>
-          {t('plate.accordion.title', { defaultValue: 'Title' })}
-        </label>
-        <Input
-          id={titleId}
-          value={title}
-          placeholder={t('plate.accordion.untitledPanel', {
-            defaultValue: 'Untitled panel',
-          })}
-          onChange={(event) => setPanelTitle(editor, path, event.target.value)}
-        />
-      </div>
+      <TextField
+        label={t('plate.accordion.title', { defaultValue: 'Title' })}
+        value={title}
+        placeholder={t('plate.accordion.untitledPanel', {
+          defaultValue: 'Untitled panel',
+        })}
+        onChange={(value) => setPanelTitle(editor, path, value)}
+      />
 
-      <div className="flex items-start gap-2">
-        <input
-          id={startOpenId}
-          type="checkbox"
-          className="mt-0.5 size-4"
-          checked={!!panel.startOpen}
-          onChange={(event) =>
-            editor.tf.setNodes(
-              { startOpen: event.target.checked },
-              { at: path },
-            )
+      <Switch
+        isSelected={!!panel.startOpen}
+        onChange={(startOpen) =>
+          editor.tf.setNodes({ startOpen }, { at: path })
+        }
+      >
+        {t('plate.accordion.startOpen', {
+          defaultValue: 'Open when the page loads',
+        })}
+      </Switch>
+
+      <TextField
+        label={t('plate.accordion.anchor', { defaultValue: 'Link anchor' })}
+        value={anchorDraft}
+        placeholder={placeholder}
+        description={t('plate.accordion.anchorHint', {
+          defaultValue:
+            'Links to #{{anchor}} open this panel and scroll to it.',
+          anchor: panel.anchor || placeholder,
+        })}
+        isInvalid={anchorTaken}
+        errorMessage={anchorTakenMessage}
+        onChange={setAnchorDraft}
+        onBlur={() => {
+          const anchor = slugify(anchorDraft);
+          setAnchorDraft(anchor);
+          if (anchor !== panel.anchor) {
+            editor.tf.setNodes({ anchor }, { at: path });
           }
-        />
-        <label htmlFor={startOpenId} className="text-sm">
-          {t('plate.accordion.startOpen', {
-            defaultValue: 'Open when the page loads',
-          })}
-        </label>
-      </div>
+          // The error shows below the field, and screen readers hear it.
+          if (isAnchorTaken(editor, panel.id, anchor)) {
+            announce(anchorTakenMessage);
+          }
+        }}
+      />
 
-      <div className={fieldClass}>
-        <label htmlFor={anchorId} className={labelClass}>
-          {t('plate.accordion.anchor', { defaultValue: 'Link anchor' })}
-        </label>
-        <Input
-          id={anchorId}
-          value={anchorDraft}
-          placeholder={placeholder}
-          aria-invalid={anchorTaken || undefined}
-          aria-describedby={cn(anchorHintId, anchorTaken && anchorErrorId)}
-          onChange={(event) => setAnchorDraft(event.target.value)}
-          onBlur={() => {
-            const anchor = slugify(anchorDraft);
-            setAnchorDraft(anchor);
-            if (anchor !== panel.anchor) {
-              editor.tf.setNodes({ anchor }, { at: path });
-            }
-          }}
-        />
-        <p id={anchorHintId} className={hintClass}>
-          {t('plate.accordion.anchorHint', {
-            defaultValue:
-              'Links to #{{anchor}} open this panel and scroll to it.',
-            anchor: panel.anchor || placeholder,
+      <SettingsSection
+        title={t('plate.accordion.panelActions', {
+          defaultValue: 'Panel actions',
+        })}
+      >
+        <SettingsActions
+          label={t('plate.accordion.panelPositionActions', {
+            defaultValue: 'Position',
           })}
-        </p>
-        {anchorTaken && (
-          <p
-            id={anchorErrorId}
-            role="alert"
-            className="text-xs text-destructive"
+        >
+          <SettingsAction
+            icon={<ArrowupIcon />}
+            isDisabled={index === 0}
+            onPress={() => movePanel(editor, path, -1)}
           >
-            {t('plate.accordion.anchorTaken', {
-              defaultValue:
-                'Another panel already uses this anchor. Choose another one.',
+            {t('plate.accordion.moveUp', { defaultValue: 'Move up' })}
+          </SettingsAction>
+          <SettingsAction
+            icon={<ArrowdownIcon />}
+            isDisabled={index === total - 1}
+            onPress={() => movePanel(editor, path, 1)}
+          >
+            {t('plate.accordion.moveDown', { defaultValue: 'Move down' })}
+          </SettingsAction>
+        </SettingsActions>
+        <SettingsActions
+          label={t('plate.accordion.panelActions', {
+            defaultValue: 'Panel actions',
+          })}
+        >
+          <SettingsAction
+            icon={<CopyIcon />}
+            onPress={() => duplicatePanel(editor, path)}
+          >
+            {t('plate.accordion.duplicate', { defaultValue: 'Duplicate' })}
+          </SettingsAction>
+          <SettingsAction
+            icon={<BinIcon />}
+            destructive
+            isDisabled={total < 2}
+            onPress={() => removePanel(editor, path)}
+          >
+            {t('plate.accordion.delete', { defaultValue: 'Delete' })}
+          </SettingsAction>
+        </SettingsActions>
+        {total < 2 && (
+          <p className={hintClass}>
+            {t('plate.accordion.lastPanel', {
+              defaultValue: 'An accordion keeps at least one panel.',
             })}
           </p>
         )}
-      </div>
-
-      <div className={groupClass}>
-        <span className={labelClass}>
-          {t('plate.accordion.panelActions', {
-            defaultValue: 'Panel actions',
-          })}
-        </span>
-        <div className="flex flex-wrap gap-1.5">
-          <Button
-            type="button"
-            variant="outline"
-            size="sm"
-            disabled={index === 0}
-            onClick={() => movePanel(editor, path, -1)}
-          >
-            {t('plate.accordion.moveUp', { defaultValue: 'Move up' })}
-          </Button>
-          <Button
-            type="button"
-            variant="outline"
-            size="sm"
-            disabled={index === total - 1}
-            onClick={() => movePanel(editor, path, 1)}
-          >
-            {t('plate.accordion.moveDown', { defaultValue: 'Move down' })}
-          </Button>
-          <Button
-            type="button"
-            variant="outline"
-            size="sm"
-            onClick={() => duplicatePanel(editor, path)}
-          >
-            {t('plate.accordion.duplicate', { defaultValue: 'Duplicate' })}
-          </Button>
-          <Button
-            type="button"
-            variant="outline"
-            size="sm"
-            className="text-destructive"
-            disabled={total < 2}
-            onClick={() => {
-              if (removePanel(editor, path)) {
-                setSettingsTarget(editor, {
-                  type: ACCORDION_KEY,
-                  id: accordion.id,
-                });
-              }
-            }}
-          >
-            {t('plate.accordion.delete', { defaultValue: 'Delete' })}
-          </Button>
-        </div>
-      </div>
+      </SettingsSection>
     </div>
   );
 }
@@ -552,6 +546,7 @@ export function AccordionSettingsForm({
  * settings container. Without one, they open in popovers instead.
  */
 export function AccordionSettingsHost() {
+  const editor = useEditorRef();
   const { settingsContainer } = usePlateHost();
   // The chosen target lives in the plugin options, outside the editor value.
   const target = usePluginOption(AccordionEditorPlugin, 'settingsTarget');
@@ -562,13 +557,77 @@ export function AccordionSettingsHost() {
     [target, selection],
   );
 
-  if (!settingsContainer || !entry) return null;
+  // Tab reaches the settings from the accordion's last control. From the
+  // last control of the settings container, Tab goes back to the text after
+  // the accordion, and Shift+Tab from its first control goes back to the
+  // accordion's last control.
+  React.useEffect(() => {
+    const container = settingsContainer?.();
+    if (!container) return;
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key !== 'Tab' || event.defaultPrevented) return;
+      const controls = getFocusableControls(container);
+      const edge = event.shiftKey ? controls[0] : controls.at(-1);
+      if (event.target !== edge) return;
+      const accordion = getCurrentAccordionEntry(editor);
+      if (!accordion) return;
+      if (!event.shiftKey) {
+        event.preventDefault();
+        moveCaretOutOfAccordion(editor, accordion[1], 'after');
+        return;
+      }
+      const element = editor.api.toDOMNode(accordion[0]);
+      const last = element ? getFocusableControls(element).at(-1) : undefined;
+      if (last) {
+        event.preventDefault();
+        last.focus();
+      }
+    };
+    container.addEventListener('keydown', onKeyDown);
+    return () => container.removeEventListener('keydown', onKeyDown);
+  }, [editor, settingsContainer, entry]);
+
+  // A block of a panel without settings of its own, such as text, shows its
+  // place in the accordion and its actions. The host renders those of blocks
+  // with settings, such as Plone blocks, around their settings form.
+  const innerBlockKey = useEditorSelector(
+    (ed) => {
+      if (target) return '';
+      const block = getInnerBlockEntry(ed);
+      return block && block[0].type !== PLONE_BLOCK_TYPE
+        ? block[1].join('.')
+        : '';
+    },
+    [target, selection],
+  );
+
+  if (!settingsContainer) return null;
   const container = settingsContainer();
   if (!container) return null;
 
+  let content: React.ReactNode = null;
+  if (target?.type === PAGE_SETTINGS_TARGET) {
+    content = <PageSettingsHint />;
+  } else if (entry) {
+    content = <AccordionSettingsForm node={entry[0]} path={entry[1]} />;
+  } else if (innerBlockKey) {
+    const path = innerBlockKey.split('.').map(Number);
+    const block = editor.api.node(path)?.[0];
+    content = (
+      <>
+        <InnerBlockSettingsHeader
+          path={path}
+          blockLabel={getBlockLabel(editor, block)}
+        />
+        <InnerBlockSettingsActions path={path} />
+      </>
+    );
+  }
+  if (!content) return null;
+
   return createPortal(
     <div className="p-4" data-accordion-settings="">
-      <AccordionSettingsForm node={entry[0]} path={entry[1]} />
+      {content}
     </div>,
     container,
   );
@@ -586,7 +645,7 @@ export function AccordionSettingsTrigger({
   variant = 'ghost',
   size = 'icon',
 }: {
-  target: AccordionSettingsTarget;
+  target: AccordionNodeSettingsTarget;
   label: string;
   children: React.ReactNode;
   className?: string;
@@ -620,8 +679,21 @@ export function AccordionSettingsTrigger({
 
   if (settingsContainer) return button;
 
+  // While the popover is open, its accordion or panel is the chosen one, as
+  // in a host's sidebar.
+  const onOpenChange = (next: boolean) => {
+    setOpen(next);
+    if (next) setSettingsTarget(editor, target);
+    else {
+      const current = getSettingsTarget(editor);
+      if (current && 'id' in current && current.id === target.id) {
+        setSettingsTarget(editor, null);
+      }
+    }
+  };
+
   return (
-    <Popover open={open} onOpenChange={setOpen}>
+    <Popover open={open} onOpenChange={onOpenChange}>
       <PopoverTrigger asChild>{button}</PopoverTrigger>
       <PopoverContent
         align="end"
@@ -680,8 +752,6 @@ export function InnerBlockSettingsHeader({
     t('plate.accordion.untitledPanel', { defaultValue: 'Untitled panel' });
   const index = path.at(-1) ?? 0;
   const total = panel.children[1]?.children.length ?? 0;
-  const crumbClass =
-    'rounded-sm px-1 py-0.5 text-primary underline-offset-2 hover:underline';
 
   return (
     <div className="mb-4 flex flex-col gap-2" data-accordion-block-header="">
@@ -691,6 +761,7 @@ export function InnerBlockSettingsHeader({
         })}
       >
         <ol className="flex flex-wrap items-center gap-1 text-sm">
+          <PageCrumb />
           <li>
             <button
               type="button"
@@ -747,5 +818,65 @@ export function InnerBlockSettingsHeader({
       </p>
       {note && <p className="text-sm text-muted-foreground">{note}</p>}
     </div>
+  );
+}
+
+/**
+ * For a block inside an accordion panel: Move up, Move down and Delete. A
+ * host renders it below the block's settings. It renders nothing for blocks
+ * outside an accordion.
+ */
+export function InnerBlockSettingsActions({ path }: { path: Path }) {
+  const editor = useEditorRef();
+  const { t } = useTranslation();
+  // Read on every change, so the buttons follow the block's position.
+  const total = useEditorSelector(
+    (ed) =>
+      isInnerBlockPath(ed, path)
+        ? ((ed.api.parent(path)?.[0] as TElement | undefined)?.children
+            .length ?? 0)
+        : 0,
+    [path.join('.')],
+  );
+  if (!total) return null;
+  const index = path.at(-1) ?? 0;
+
+  return (
+    <SettingsSection
+      title={t('plate.accordion.blockActions', {
+        defaultValue: 'Block actions',
+      })}
+      className="mt-4"
+    >
+      <div className="contents" data-accordion-block-actions="">
+        <SettingsActions
+          label={t('plate.accordion.blockActions', {
+            defaultValue: 'Block actions',
+          })}
+        >
+          <SettingsAction
+            icon={<ArrowupIcon />}
+            isDisabled={index === 0}
+            onPress={() => moveInnerBlock(editor, path, -1)}
+          >
+            {t('plate.accordion.moveUp', { defaultValue: 'Move up' })}
+          </SettingsAction>
+          <SettingsAction
+            icon={<ArrowdownIcon />}
+            isDisabled={index === total - 1}
+            onPress={() => moveInnerBlock(editor, path, 1)}
+          >
+            {t('plate.accordion.moveDown', { defaultValue: 'Move down' })}
+          </SettingsAction>
+          <SettingsAction
+            icon={<BinIcon />}
+            destructive
+            onPress={() => removeInnerBlock(editor, path)}
+          >
+            {t('plate.accordion.delete', { defaultValue: 'Delete' })}
+          </SettingsAction>
+        </SettingsActions>
+      </div>
+    </SettingsSection>
   );
 }

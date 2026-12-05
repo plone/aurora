@@ -111,14 +111,36 @@ test('opens and closes panels while editing', async ({ page }) => {
   ).toBeVisible();
 });
 
-test('adds and inserts panels', async ({ page }) => {
+test('adds panels at the end', async ({ page }) => {
   const { editorHandle } = await openAccordionPage(page);
 
   await page.getByRole('button', { name: 'Add a panel at the end' }).click();
   await page.keyboard.type('Contact');
+
+  await expect
+    .poll(async () =>
+      ((await accordionOf(page, editorHandle))?.children ?? []).map((panel) =>
+        nodeText(panel.children?.[0]),
+      ),
+    )
+    .toEqual(['Opening hours', 'How to find us', 'Contact']);
+});
+
+test('adds a panel between two panels from its insert point', async ({
+  page,
+}) => {
+  const { editorHandle } = await openAccordionPage(page);
+
+  // Shown while the pointer is over the line between the panels.
+  const insert = page.getByRole('button', {
+    name: 'Insert a panel between panels 1 and 2',
+  });
+  await expect(insert).toHaveCSS('opacity', '0');
   await page
-    .getByRole('button', { name: 'Insert a panel between panel 1 and 2' })
-    .click();
+    .locator('[data-accordion-insert="panel:1"]')
+    .hover({ position: { x: 40, y: 6 } });
+  await expect(insert).toHaveCSS('opacity', '1');
+  await insert.click();
   await page.keyboard.type('Prices');
 
   await expect
@@ -127,7 +149,20 @@ test('adds and inserts panels', async ({ page }) => {
         nodeText(panel.children?.[0]),
       ),
     )
-    .toEqual(['Opening hours', 'Prices', 'How to find us', 'Contact']);
+    .toEqual(['Opening hours', 'Prices', 'How to find us']);
+});
+
+test('shows the panel controls when the accordion is chosen', async ({
+  page,
+}) => {
+  await login(page);
+  const pageId = await createNativeBlocksPage(page, ['accordion']);
+  await openInEditor(page, pageId);
+
+  const addAtEnd = page.getByRole('button', { name: 'Add a panel at the end' });
+  await expect(addAtEnd).toHaveCount(0);
+  await page.getByRole('button', { name: 'Accordion settings' }).click();
+  await expect(addAtEnd).toBeVisible();
 });
 
 test('does not offer an accordion inside an accordion', async ({ page }) => {

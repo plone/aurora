@@ -2,7 +2,8 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { render, screen } from '@testing-library/react';
 import { PLONE_BLOCK_TYPE } from '@plone/helpers';
 import config from '@plone/registry';
-import { createSlatePlugin, KEYS } from 'platejs';
+import { BaseSlashPlugin } from '@platejs/slash-command';
+import { createSlatePlugin, KEYS, NodeApi } from 'platejs';
 import {
   Plate,
   PlateContent,
@@ -23,10 +24,9 @@ import { handleAccordionKeyDown } from './accordion-editor-plugin';
 import { AccordionKit } from './accordion-kit';
 import {
   duplicateInnerBlock,
-  getTurnIntoOptions,
+  insertInnerBlockAt,
   moveInnerBlock,
   removeInnerBlock,
-  turnIntoInnerBlock,
 } from './inner-block-transforms';
 
 vi.mock('sonner', () => ({
@@ -192,45 +192,6 @@ describe('blocks of a panel', () => {
     editor.undo();
     expect(blocksOf(editor)).toEqual([image]);
   });
-
-  it('turns text into a paragraph, keeping its text', () => {
-    const editor = createEditor([
-      accordion(
-        panel('a', 'A', p('Item', { indent: 1, listStyleType: 'disc' })),
-      ),
-    ]);
-
-    turnIntoInnerBlock(editor, [0, 0, 1, 0], 'p');
-
-    expect(blocksOf(editor)).toEqual([p('Item')]);
-  });
-
-  it('turns a block into another type, which starts empty', () => {
-    const editor = createEditor([accordion(panel('a', 'A', p('Some text')))]);
-
-    turnIntoInnerBlock(editor, [0, 0, 1, 0], 'image');
-    expect(blocksOf(editor)).toEqual([image]);
-
-    turnIntoInnerBlock(editor, [0, 0, 1, 0], 'hr');
-    expect(blocksOf(editor)).toEqual([
-      { type: 'hr', children: [{ text: '' }] },
-    ]);
-
-    turnIntoInnerBlock(editor, [0, 0, 1, 0], 'table');
-    expect(blocksOf(editor)[0].type).toBe('table');
-  });
-
-  it('offers the other available blocks to turn a block into', () => {
-    const editor = createEditor([accordion(panel('a', 'A', p('Text')))]);
-    const node = blocksOf(editor)[0];
-
-    expect(getTurnIntoOptions(editor, node)).toEqual([
-      'table',
-      'hr',
-      'image',
-      'teaser',
-    ]);
-  });
 });
 
 describe('Plone blocks in a panel', () => {
@@ -251,8 +212,8 @@ describe('Plone blocks in a panel', () => {
   });
 });
 
-describe('block toolbar', () => {
-  it('shows a toolbar and an insert point for each block of an active accordion', () => {
+describe('insert points', () => {
+  it('shows an insert point for each block of an active accordion, and no block toolbar', () => {
     const editor = createEditor([
       accordion(panel('a', 'Hours', p('One'), p('Two'))),
     ]);
@@ -263,12 +224,8 @@ describe('block toolbar', () => {
       </Plate>,
     );
 
-    expect(
-      screen.getAllByRole('button', { name: 'Block actions' }),
-    ).toHaveLength(2);
-    const up = screen.getAllByRole('button', { name: 'Move block up' });
-    expect(up[0]).toBeDisabled();
-    expect(up[1]).toBeEnabled();
+    expect(screen.queryByRole('button', { name: 'Block actions' })).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Move block up' })).toBeNull();
     expect(
       screen.getByRole('button', {
         name: 'Insert a block at the top of “Hours”',
@@ -284,7 +241,7 @@ describe('block toolbar', () => {
     ).toBeInTheDocument();
   });
 
-  it('shows no block controls while the selection is outside the accordion', () => {
+  it('shows only the add control at the end of a panel while the selection is outside the accordion', () => {
     const editor = createEditor([
       accordion(panel('a', 'Hours', p('One'))),
       p(''),
@@ -298,7 +255,71 @@ describe('block toolbar', () => {
 
     expect(screen.queryByRole('button', { name: 'Block actions' })).toBeNull();
     expect(
-      screen.queryByRole('button', { name: 'Add a block to “Hours”' }),
+      screen.queryByRole('button', {
+        name: 'Insert a block at the top of “Hours”',
+      }),
     ).toBeNull();
+    // It's shown while the pointer is over the panel.
+    expect(
+      screen.getByRole('button', { name: 'Add a block to “Hours”' }),
+    ).toBeInTheDocument();
+  });
+});
+
+describe('text placeholder', () => {
+  it('says how to choose another block in an empty text block', () => {
+    const editor = createEditor([accordion(panel('a', 'Hours', p('')))]);
+    editor.tf.select(editor.api.start([0, 0, 1, 0]));
+    render(
+      <Plate editor={editor}>
+        <PlateContent />
+      </Plate>,
+    );
+
+    expect(
+      screen.getByText('Type text, or / for other blocks'),
+    ).toBeInTheDocument();
+  });
+
+  it('shows nothing in a text block with text', () => {
+    const editor = createEditor([accordion(panel('a', 'Hours', p('One')))]);
+    editor.tf.select(editor.api.start([0, 0, 1, 0]));
+    render(
+      <Plate editor={editor}>
+        <PlateContent />
+      </Plate>,
+    );
+
+    expect(screen.queryByText('Type text, or / for other blocks')).toBeNull();
+  });
+});
+
+describe('insert points', () => {
+  it('opens the slash menu in a new block without typing "/"', () => {
+    const editor = createPlateEditor({
+      plugins: [...BaseBasicBlocksKit, BaseSlashPlugin, ...AccordionKit],
+      value: structuredClone([accordion(panel('a', 'Hours', p('One')))]) as any,
+    });
+
+    insertInnerBlockAt(editor, [0, 0, 1], 1);
+
+    const block = blocksOf(editor)[1];
+    expect(block.type).toBe('p');
+    expect(NodeApi.string(block)).toBe('');
+    expect(block.children).toContainEqual(
+      expect.objectContaining({ type: KEYS.slashInput, withoutTrigger: true }),
+    );
+  });
+
+  it('adds an empty block in editors without the slash menu', () => {
+    const editor = createEditor([accordion(panel('a', 'Hours', p('One')))]);
+
+    insertInnerBlockAt(editor, [0, 0, 1], 0);
+
+    expect(blocksOf(editor)[0]).toMatchObject({
+      type: 'p',
+      children: [{ text: '' }],
+    });
+    expect(editor.selection?.anchor.path).toEqual([0, 0, 1, 0, 0]);
   });
 });

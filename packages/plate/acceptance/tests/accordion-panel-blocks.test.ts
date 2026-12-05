@@ -8,8 +8,8 @@ import { getEditorHandle } from '@platejs/playwright';
 import { getValue, nodeText, type EditorHandle } from '../fixtures/editor';
 import { createNativeBlocksPage, openInEditor } from '../fixtures/pages';
 
-// Editing the blocks of an accordion panel: inserting them, the block
-// toolbar, "Turn into", and the blocks a panel can hold.
+// Editing the blocks of an accordion panel: inserting them, moving and
+// deleting them without a block toolbar, and the blocks a panel can hold.
 
 const firstPanelBlocks = async (page: Page, editorHandle: EditorHandle) => {
   const accordion = (await getValue(page, editorHandle)).find(
@@ -51,6 +51,30 @@ test('inserts a block from an insert point', async ({ page }) => {
     .toEqual(['image', 'p', 'p']);
 });
 
+test('opens the block menu from an add control without typing "/"', async ({
+  page,
+}) => {
+  const editorHandle = await openAccordionPage(page);
+
+  await page
+    .getByRole('button', { name: 'Add a block to “Opening hours”' })
+    .click();
+  await expect(
+    page.getByRole('option', { name: 'Table', exact: true }),
+  ).toBeVisible();
+  await page.keyboard.press('Escape');
+
+  // Closing the menu leaves an empty block to type in.
+  await expect(page.getByRole('listbox')).toHaveCount(0);
+  await expect
+    .poll(async () =>
+      (await firstPanelBlocks(page, editorHandle)).map((block) =>
+        nodeText(block),
+      ),
+    )
+    .toEqual(['Monday to Friday, 9:00 to 17:00.', '', '']);
+});
+
 test('only offers the blocks a panel can hold', async ({ page }) => {
   const editorHandle = await openAccordionPage(page);
   // The empty paragraph at the end of the first panel.
@@ -79,42 +103,49 @@ test('only offers the blocks a panel can hold', async ({ page }) => {
   ).toBeVisible();
 });
 
-test('moves, turns into and deletes blocks from their toolbar', async ({
+test('moves and deletes blocks with the keyboard, without a block toolbar', async ({
   page,
 }) => {
   const editorHandle = await openAccordionPage(page);
+  await expect(page.getByRole('button', { name: 'Block actions' })).toHaveCount(
+    0,
+  );
 
-  await page.getByRole('button', { name: 'Move block down' }).first().click();
+  // Alt+Shift+↓ moves the block that holds the caret.
+  await page.keyboard.press('Alt+Shift+ArrowDown');
   await expect
     .poll(async () =>
       (await firstPanelBlocks(page, editorHandle)).map(nodeText),
     )
     .toEqual(['', 'Monday to Friday, 9:00 to 17:00.']);
 
-  await page.getByRole('button', { name: 'Block actions' }).first().click();
-  await page.getByRole('menuitem', { name: 'Turn into…' }).click();
-  await page.getByRole('menuitem', { name: 'Image' }).click();
+  // Esc selects the block, and Delete removes it, with an Undo notification.
+  await page.keyboard.press('Escape');
+  await page.keyboard.press('Delete');
   await expect
-    .poll(() => blockKinds(page, editorHandle))
-    .toEqual(['image', 'p']);
-
-  await page.getByRole('button', { name: 'Block actions' }).first().click();
-  await page.getByRole('menuitem', { name: 'Delete' }).click();
-  await expect.poll(() => blockKinds(page, editorHandle)).toEqual(['p']);
+    .poll(async () =>
+      (await firstPanelBlocks(page, editorHandle)).map(nodeText),
+    )
+    .toEqual(['']);
   await page.getByRole('button', { name: 'Undo' }).click();
   await expect
-    .poll(() => blockKinds(page, editorHandle))
-    .toEqual(['image', 'p']);
+    .poll(async () =>
+      (await firstPanelBlocks(page, editorHandle)).map(nodeText),
+    )
+    .toEqual(['', 'Monday to Friday, 9:00 to 17:00.']);
 });
 
 test('Enter on a Plone block in a panel adds a paragraph in the panel', async ({
   page,
 }) => {
   const editorHandle = await openAccordionPage(page);
-  // Turns the last block of the first panel into an image.
-  await page.getByRole('button', { name: 'Block actions' }).nth(1).click();
-  await page.getByRole('menuitem', { name: 'Turn into…' }).click();
-  await page.getByRole('menuitem', { name: 'Image' }).click();
+  // Turns the empty last block of the first panel into an image.
+  await selectPlateEditorPoint(page, editorHandle, {
+    path: [1, 0, 1, 1, 0],
+    offset: 0,
+  });
+  await page.keyboard.type('/');
+  await page.getByRole('option', { name: 'Image', exact: true }).click();
   await expect
     .poll(() => blockKinds(page, editorHandle))
     .toEqual(['p', 'image']);

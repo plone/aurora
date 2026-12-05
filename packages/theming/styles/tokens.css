@@ -71,7 +71,8 @@
  *                                 --block-kbd-background,
  *                                 --block-mention-background,
  *                                 --block-highlight-color,
- *                                 --block-toc-highlight-color
+ *                                 --block-toc-highlight-color,
+ *                                 --block-accordion-*
  */
 :where(:root) {
   /* ── Colour roles ──────────────────────────────────────────────────

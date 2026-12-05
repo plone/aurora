@@ -1,6 +1,6 @@
 import * as React from 'react';
 
-import { PathApi, type Path, type TElement } from 'platejs';
+import { NodeApi, PathApi, type Path, type TElement } from 'platejs';
 import type { PlateElementProps } from 'platejs/react';
 
 import {
@@ -20,15 +20,18 @@ import {
   useReadOnly,
 } from 'platejs/react';
 
+import { getFocusableControls } from '../../lib/focusable';
 import { cn } from '../../lib/utils';
 import { AccordionEditorPlugin } from '../editor/plugins/accordion/accordion-editor-plugin';
 import {
   duplicatePanel,
   insertAccordionPanel,
+  moveCaretOutOfAccordion,
   movePanel,
   removePanel,
   setAllPanelsOpen,
   setPanelOpen,
+  setSettingsTarget,
 } from '../editor/plugins/accordion/editor-transforms';
 import { getAccordionOptions } from '../editor/plugins/accordion/options';
 import type {
@@ -36,16 +39,25 @@ import type {
   TAccordionPanelElement,
 } from '../editor/plugins/accordion/types';
 import { findAccordionNodePath } from '../editor/plugins/accordion/find-path';
-import { InsertBlockPoint } from './accordion-block-toolbar';
+import { usePlateHost } from '../editor/plate-host-context';
+import {
+  AccordionPointerContext,
+  InsertBlockPoint,
+  INSERT_LINE_MASK,
+  insertPointKey,
+  NO_POINTER,
+  type AccordionPointer,
+} from './accordion-inner-block';
 import { AccordionSettingsTrigger } from './accordion-settings';
 import { useTranslation } from '../editor/plugins/i18n';
 import { BlockInnerContainer } from './block-inner-container';
+import { usePanelCollapse } from './use-panel-collapse';
 import { Button } from './button';
 
 /*
  * The accordion in the editor. While editing, every panel opens and closes on
  * its own, and the controls to add panels show while the selection is in the
- * accordion.
+ * accordion or the accordion is chosen, such as with a click on its label.
  */
 
 /** Whether the selection is inside the node at `path`. */
@@ -64,6 +76,47 @@ const useSelectionInside = (path: Path) => {
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [key],
   );
+};
+
+/**
+ * Whether the user chose the accordion or one of its panels, such as with a
+ * click on its label, so its settings show.
+ */
+const useAccordionChosen = (accordion: TAccordionElement) => {
+  const target = usePluginOption(AccordionEditorPlugin, 'settingsTarget');
+  const id = (target as { id?: string } | null)?.id;
+  if (!target || !id) return false;
+  if (target.type === 'accordion') return id === accordion.id;
+  if (target.type === 'accordion_panel') {
+    return accordion.children.some((panel) => panel.id === id);
+  }
+  return false;
+};
+
+/**
+ * Follows what the pointer is over in the accordion: a panel and an insert
+ * point. It's read from the DOM, with one listener for the whole accordion.
+ */
+const useAccordionPointer = () => {
+  const [pointer, setPointer] = React.useState<AccordionPointer>(NO_POINTER);
+  const onMouseOver = (event: React.MouseEvent<HTMLElement>) => {
+    const target = event.target as HTMLElement;
+    const next: AccordionPointer = {
+      panel:
+        target.closest<HTMLElement>('[data-accordion-panel-id]')?.dataset
+          .accordionPanelId ?? null,
+      insert:
+        target.closest<HTMLElement>('[data-accordion-insert]')?.dataset
+          .accordionInsert ?? null,
+    };
+    setPointer((current) =>
+      current.panel === next.panel && current.insert === next.insert
+        ? current
+        : next,
+    );
+  };
+  const onMouseLeave = () => setPointer(NO_POINTER);
+  return { pointer, onMouseOver, onMouseLeave };
 };
 
 /**
@@ -103,16 +156,58 @@ const keepSelection = (event: React.MouseEvent) => {
   event.preventDefault();
 };
 
+/*
+ * The text around an accordion is part of the editor, which Tab reaches only
+ * once. Tab from the accordion's last control goes on to the settings in the
+ * host's sidebar, if it shows any (Tab from the last of them comes back to
+ * the text after the accordion), and otherwise puts the caret in the block
+ * after the accordion. Shift+Tab from its first control puts the caret at the
+ * end of the block before it.
+ */
+const useTabOutOfAccordion = (path: Path) => {
+  const editor = useEditorRef();
+  const { settingsContainer } = usePlateHost();
+  return (event: React.KeyboardEvent<HTMLElement>) => {
+    if (event.key !== 'Tab' || event.defaultPrevented) return;
+    const target = event.target as HTMLElement;
+    if (target.isContentEditable) return;
+    const controls = getFocusableControls(event.currentTarget);
+    const edge = event.shiftKey ? controls[0] : controls.at(-1);
+    if (target !== edge) return;
+    if (!event.shiftKey) {
+      const settings = settingsContainer?.();
+      const first = settings ? getFocusableControls(settings)[0] : undefined;
+      if (first) {
+        event.preventDefault();
+        first.focus();
+        return;
+      }
+    }
+    if (
+      moveCaretOutOfAccordion(editor, path, event.shiftKey ? 'before' : 'after')
+    ) {
+      event.preventDefault();
+    }
+  };
+};
+
 function InsertPanelButton({
   accordionPath,
   index,
   label,
   className,
+  onHover,
 }: {
   accordionPath: Path;
   index: number;
   label: string;
   className?: string;
+  /**
+   * The button shows only while the pointer is over its insert point, such
+   * as between two panels. Pointer only: the last panel's insert point and
+   * the settings add panels from the keyboard.
+   */
+  onHover?: boolean;
 }) {
   const { t } = useTranslation();
   const editor = useEditorRef();
@@ -120,14 +215,19 @@ function InsertPanelButton({
   return (
     <div
       contentEditable={false}
+      data-accordion-insert={`panel:${index}`}
       className={cn(
         `
-          group/insert relative flex h-6 items-center justify-center select-none
+          group/insert relative flex h-6 items-center justify-center justify-self-stretch
+          select-none
           before:absolute before:inset-x-0 before:top-1/2 before:border-t-2 before:border-primary
-          before:opacity-0 before:transition-opacity
+          before:[mask-image:var(--insert-line-mask)] before:opacity-0 before:transition-opacity
           hover:before:opacity-40
           has-[button:focus-visible]:before:opacity-100 has-[button:hover]:before:opacity-100
         `,
+        // The line stops short of the button, so it never shows through it
+        // while the button fades out.
+        INSERT_LINE_MASK,
         className,
       )}
     >
@@ -135,8 +235,18 @@ function InsertPanelButton({
         type="button"
         variant="outline"
         size="sm"
-        className="relative z-10 h-6 rounded-full px-2.5 text-xs"
+        className={cn(
+          'relative z-10 h-6 rounded-full px-2.5 text-xs',
+          // It fades in, and goes at once when the pointer leaves, so
+          // nothing shows through it while it fades out.
+          onHover &&
+            `
+              opacity-0 transition-none
+              group-hover/insert:opacity-100 group-hover/insert:transition-opacity
+            `,
+        )}
         aria-label={label}
+        tabIndex={onHover ? -1 : undefined}
         onMouseDown={keepSelection}
         onClick={() => insertAccordionPanel(editor, accordionPath, index)}
       >
@@ -152,6 +262,25 @@ export function AccordionElement(props: PlateElementProps<TAccordionElement>) {
   const { t } = useTranslation();
   const readOnly = useReadOnly();
   const active = useSelectionInside(path);
+  const chosen = useAccordionChosen(element);
+  // Its controls show while it holds the selection, and while it's chosen.
+  const showControls = active || chosen;
+  const { pointer, onMouseOver, onMouseLeave } = useAccordionPointer();
+  const onKeyDown = useTabOutOfAccordion(path);
+  // A press on the accordion's frame, outside its panels, selects it. The
+  // caret stays where it is, as for the accordion's buttons.
+  const onMouseDown = (event: React.MouseEvent<HTMLElement>) => {
+    const target = event.target as HTMLElement;
+    const isFrame =
+      target === event.currentTarget ||
+      target.hasAttribute('data-accordion-frame') ||
+      (target.parentElement === event.currentTarget &&
+        target.classList.contains('block-inner-container'));
+    if (isFrame) {
+      event.preventDefault();
+      setSettingsTarget(editor, { type: 'accordion', id: element.id });
+    }
+  };
 
   return (
     <PlateElement
@@ -160,75 +289,83 @@ export function AccordionElement(props: PlateElementProps<TAccordionElement>) {
         ...props.attributes,
         'data-exclusive': element.exclusive === false ? 'false' : 'true',
         ...(active ? { 'data-active': 'true' } : {}),
+        ...(readOnly
+          ? {}
+          : { onKeyDown, onMouseDown, onMouseOver, onMouseLeave }),
       }}
     >
       <BlockInnerContainer
         className={cn(
           !readOnly &&
             `
-              outline-1 outline-transparent
+              outline-1 -outline-offset-1 outline-transparent
               hover:outline-primary/30
             `,
-          !readOnly && active && 'outline-primary/60 outline-dashed',
+          !readOnly && showControls && 'outline-primary/60 outline-dashed',
         )}
       >
-        {!readOnly && (
-          <div
-            contentEditable={false}
-            className="flex min-h-8 items-center justify-between gap-2 select-none"
-          >
-            <AccordionSettingsTrigger
-              target={{ type: 'accordion', id: element.id }}
-              label={t('plate.accordion.accordionSettings', {
-                defaultValue: 'Accordion settings',
-              })}
-              variant="outline"
-              size="sm"
-              className="h-7 rounded-full px-3 text-xs font-normal text-muted-foreground"
+        <AccordionPointerContext.Provider value={pointer}>
+          {!readOnly && (
+            <div
+              contentEditable={false}
+              data-accordion-frame=""
+              className={`
+                flex min-h-8 items-center justify-between gap-2 justify-self-stretch select-none
+              `}
             >
-              {t('plate.accordion.label', { defaultValue: 'Accordion' })}
-            </AccordionSettingsTrigger>
-            {active && (
-              <div className="flex gap-1.5">
-                <Button
-                  type="button"
-                  variant="outline"
-                  size="sm"
-                  className="h-7 rounded-full text-xs"
-                  onMouseDown={keepSelection}
-                  onClick={() => setAllPanelsOpen(editor, path, true)}
-                >
-                  {t('plate.accordion.expandAll', {
-                    defaultValue: 'Expand all',
-                  })}
-                </Button>
-                <Button
-                  type="button"
-                  variant="outline"
-                  size="sm"
-                  className="h-7 rounded-full text-xs"
-                  onMouseDown={keepSelection}
-                  onClick={() => setAllPanelsOpen(editor, path, false)}
-                >
-                  {t('plate.accordion.collapseAll', {
-                    defaultValue: 'Collapse all',
-                  })}
-                </Button>
-              </div>
-            )}
-          </div>
-        )}
-        {children}
-        {!readOnly && active && (
-          <InsertPanelButton
-            accordionPath={path}
-            index={element.children.length}
-            className="h-10"
-            label={t('plate.accordion.addPanelAtEnd', {
-              defaultValue: 'Add a panel at the end',
-            })}
-          />
-        )}
+              <AccordionSettingsTrigger
+                target={{ type: 'accordion', id: element.id }}
+                label={t('plate.accordion.accordionSettings', {
+                  defaultValue: 'Accordion settings',
+                })}
+                variant="outline"
+                size="sm"
+                className="h-7 rounded-full px-3 text-xs font-normal text-muted-foreground"
+              >
+                {t('plate.accordion.label', { defaultValue: 'Accordion' })}
+              </AccordionSettingsTrigger>
+              {showControls && (
+                <div className="flex gap-1.5">
+                  <Button
+                    type="button"
+                    variant="outline"
+                    size="sm"
+                    className="h-7 rounded-full text-xs"
+                    onMouseDown={keepSelection}
+                    onClick={() => setAllPanelsOpen(editor, path, true)}
+                  >
+                    {t('plate.accordion.expandAll', {
+                      defaultValue: 'Expand all',
+                    })}
+                  </Button>
+                  <Button
+                    type="button"
+                    variant="outline"
+                    size="sm"
+                    className="h-7 rounded-full text-xs"
+                    onMouseDown={keepSelection}
+                    onClick={() => setAllPanelsOpen(editor, path, false)}
+                  >
+                    {t('plate.accordion.collapseAll', {
+                      defaultValue: 'Collapse all',
+                    })}
+                  </Button>
+                </div>
+              )}
+            </div>
+          )}
+          {children}
+          {!readOnly && showControls && (
+            <InsertPanelButton
+              accordionPath={path}
+              index={element.children.length}
+              className="h-10"
+              label={t('plate.accordion.addPanelAtEnd', {
+                defaultValue: 'Add a panel at the end',
+              })}
+            />
+          )}
+        </AccordionPointerContext.Provider>
       </BlockInnerContainer>
     </PlateElement>
   );
@@ -241,37 +378,40 @@ export function AccordionPanelElement(
   const { t } = useTranslation();
   const readOnly = useReadOnly();
   const open = usePanelOpen(element.id);
-  const { accordionPath, index, panelPath, total } = usePanelPosition(
-    element,
-    0,
-  );
-  const accordionActive = useSelectionInside(accordionPath);
+  const { accordionPath, index, panelPath } = usePanelPosition(element, 0);
   const active = useSelectionInside(panelPath);
-  const isLast = index === total - 1;
 
   return (
     <PlateElement
       {...props}
-      className={cn(props.className, 'group/panel block-accordion__panel')}
+      className={cn(
+        props.className,
+        'group/panel block-accordion__panel',
+        !readOnly && 'relative',
+      )}
       attributes={{
         ...props.attributes,
         'data-open': open ? 'true' : 'false',
+        'data-accordion-panel-id': element.id,
         ...(active ? { 'data-active': 'true' } : {}),
       }}
     >
-      {children}
-      {!readOnly && accordionActive && !isLast && (
+      {/* Between two panels, the pointer finds an insert point. */}
+      {!readOnly && index > 0 && panelPath.length > 0 && (
         <InsertPanelButton
           accordionPath={accordionPath}
-          index={index + 1}
+          index={index}
+          onHover
+          className="absolute inset-x-0 -top-1.5 z-20 h-3"
           label={t('plate.accordion.insertPanelBetween', {
             defaultValue:
-              'Insert a panel between panel {{before}} and {{after}}',
-            before: index + 1,
-            after: index + 2,
+              'Insert a panel between panels {{before}} and {{after}}',
+            before: index,
+            after: index + 1,
           })}
         />
       )}
+      {children}
     </PlateElement>
   );
 }
@@ -377,7 +517,7 @@ function PanelActions({
 }
 
 export function AccordionPanelTitleElement(props: PlateElementProps) {
-  const { children, editor, element, path } = props;
+  const { children, editor, element } = props;
   const { t } = useTranslation();
   const readOnly = useReadOnly();
   const { index, panelPath, total } = usePanelPosition(element, 1);
@@ -388,7 +528,9 @@ export function AccordionPanelTitleElement(props: PlateElementProps) {
   const open = usePanelOpen(panelId);
   const { headingLevel } = getAccordionOptions(editor);
 
-  const text = editor.api.string(path);
+  // The element, not `path`: the path can be stale for a render after a
+  // panel before this one is removed.
+  const text = NodeApi.string(element);
   const blockCount = panel?.children[1]?.children.length ?? 0;
   const titleOrUntitled =
     text ||
@@ -486,15 +628,40 @@ export function AccordionPanelContentElement(props: PlateElementProps) {
   const { editor, element } = props;
   const { t } = useTranslation();
   const readOnly = useReadOnly();
-  const { panelPath, accordionPath } = usePanelPosition(element, 1);
+  const { panelPath } = usePanelPosition(element, 1);
   const panel = (
     panelPath.length > 0 ? editor.api.node(panelPath)?.[0] : undefined
   ) as TAccordionPanelElement | undefined;
   const panelId = panel?.id ?? '';
   const open = usePanelOpen(panelId);
-  const accordionActive = useSelectionInside(accordionPath);
   const title =
     panelPath.length > 0 ? editor.api.string([...panelPath, 0]) : '';
+  const panelActive = useSelectionInside(panelPath);
+  const pointer = React.useContext(AccordionPointerContext);
+  const endKey = insertPointKey([...panelPath, 1], element.children.length);
+
+  // One "+ Block" at a time, and the pointer wins: the one under the pointer,
+  // faint over a panel, or else the one of the panel with the selection.
+  const shown = pointer.insert
+    ? pointer.insert === endKey
+    : pointer.panel
+      ? pointer.panel === panelId
+      : panelActive;
+  const endPointClass = !shown
+    ? 'opacity-0'
+    : panelActive || pointer.insert === endKey
+      ? 'opacity-100'
+      : 'opacity-40';
+
+  // Closed panels animate closed and stay findable, as in the published view.
+  const panelKey = panelPath.join('.');
+  usePanelCollapse(
+    () => editor.api.toDOMNode(element),
+    open,
+    () => {
+      if (panelKey) setPanelOpen(editor, panelKey.split('.').map(Number), true);
+    },
+  );
 
   return (
     <PlateElement
@@ -503,19 +670,16 @@ export function AccordionPanelContentElement(props: PlateElementProps) {
       attributes={{
         ...props.attributes,
         id: `accordion-editor-${panelId}-content`,
-        ...(open ? {} : { hidden: true }),
       }}
     >
       {props.children}
-      {!readOnly && open && panelPath.length > 0 && (
+      {!readOnly && panelPath.length > 0 && (
         <InsertBlockPoint
           contentPath={[...panelPath, 1]}
           index={element.children.length}
-          visible={accordionActive}
-          className={`
-            h-9
-            [&>button]:opacity-100
-          `}
+          visible
+          className="h-9"
+          buttonClassName={cn(endPointClass, 'active:opacity-100')}
           label={t('plate.accordion.addBlockToPanel', {
             defaultValue: 'Add a block to “{{title}}”',
             title:

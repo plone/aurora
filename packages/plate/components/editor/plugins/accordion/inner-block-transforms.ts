@@ -1,12 +1,10 @@
-import { PLONE_BLOCK_TYPE } from '@plone/helpers';
 import config from '@plone/registry';
-import { insertTable } from '@platejs/table';
 import {
   ElementApi,
   KEYS,
   nanoid,
   PathApi,
-  TextApi,
+  type Location,
   type Path,
   type SlateEditor,
   type TElement,
@@ -16,16 +14,12 @@ import { announce } from '../../../../lib/announce';
 import { showUndoToast } from '../../../../lib/undo-toast';
 import { getTranslation, type TranslateFunction } from '../i18n';
 import { setPanelOpen } from './editor-transforms';
-import {
-  createEmptyParagraph,
-  getAvailableInnerBlocks,
-  getInnerBlockId,
-} from './transforms';
+import { createEmptyParagraph, getInnerBlockId } from './transforms';
 import { ACCORDION_PANEL_CONTENT_KEY } from './types';
 
 /*
- * Operations on the blocks of an accordion panel: the block toolbar, the
- * insert points and "Turn into".
+ * Operations on the blocks of an accordion panel: the insert points, and the
+ * keyboard and settings actions.
  */
 
 const STATIC_LABELS: Record<string, [key: string, defaultValue: string]> = {
@@ -47,11 +41,14 @@ export const getInnerBlockLabel = (id: string, t: TranslateFunction) => {
   return typeof title === 'string' ? title : id;
 };
 
-const blockLabel = (editor: SlateEditor, node: unknown) =>
+/** The name of a block of a panel, such as "Text" or "Image". */
+export const getBlockLabel = (editor: SlateEditor, node: unknown) =>
   getInnerBlockLabel(
     getInnerBlockId(node as TElement) ?? KEYS.p,
     getTranslation(editor).t,
   );
+
+const blockLabel = getBlockLabel;
 
 const getContent = (editor: SlateEditor, blockPath: Path) => {
   const parent = editor.api.parent(blockPath);
@@ -60,6 +57,28 @@ const getContent = (editor: SlateEditor, blockPath: Path) => {
     parent[0].type === ACCORDION_PANEL_CONTENT_KEY
     ? (parent as [TElement, Path])
     : undefined;
+};
+
+/** Whether the block at a path is a block of an accordion panel. */
+export const isInnerBlockPath = (editor: SlateEditor, path: Path) =>
+  path.length > 0 && !!getContent(editor, path);
+
+/**
+ * The block of a panel that holds a location, by default the selection, if
+ * any.
+ */
+export const getInnerBlockEntry = (
+  editor: SlateEditor,
+  at: Location | null = editor.selection,
+): [TElement, Path] | undefined => {
+  if (!at) return undefined;
+  const content = editor.api.above<TElement>({
+    at,
+    match: { type: ACCORDION_PANEL_CONTENT_KEY },
+  });
+  if (!content) return undefined;
+  const path = editor.api.start(at)!.path.slice(0, content[1].length + 1);
+  return editor.api.node<TElement>(path);
 };
 
 const announceBlock = (
@@ -86,8 +105,18 @@ export const insertInnerBlockAt = (
   editor.tf.insertNodes(createEmptyParagraph(), { at });
   editor.tf.select(editor.api.start(at));
   editor.tf.focus();
-  // Typing "/" at the start of an empty block opens the slash menu.
-  editor.tf.insertText('/');
+  // Opens the slash menu in the new block, as typing "/" there would, but
+  // without the "/": closing the menu leaves the block empty.
+  if (KEYS.slashInput in editor.plugins) {
+    editor.tf.insertNodes(
+      {
+        type: editor.getType(KEYS.slashInput),
+        withoutTrigger: true,
+        children: [{ text: '' }],
+      },
+      { select: true },
+    );
+  }
 };
 
 /** Moves a block of a panel up (`-1`) or down (`1`) within the panel. */
@@ -167,59 +196,4 @@ export const removeInnerBlock = (editor: SlateEditor, blockPath: Path) => {
     }),
   );
   // The notification is announced; announcing it here too would repeat it.
-};
-
-const isTextBlock = (editor: SlateEditor, node: TElement) =>
-  !editor.api.isVoid(node) &&
-  node.children.every(
-    (child) =>
-      TextApi.isText(child) ||
-      (ElementApi.isElement(child) && editor.api.isInline(child)),
-  );
-
-/** The block types a block of a panel can be turned into. */
-export const getTurnIntoOptions = (editor: SlateEditor, node: TElement) => {
-  const current = getInnerBlockId(node);
-  return getAvailableInnerBlocks(editor).filter(
-    (id) => id !== current || (id === KEYS.p && !!node.listStyleType),
-  );
-};
-
-/**
- * Turns a block of a panel into another type. Text keeps its text when it
- * becomes a paragraph; any other change starts the new block empty.
- */
-export const turnIntoInnerBlock = (
-  editor: SlateEditor,
-  blockPath: Path,
-  id: string,
-) => {
-  const node = editor.api.node(blockPath)?.[0] as TElement | undefined;
-  if (!node || !getContent(editor, blockPath)) return;
-
-  editor.tf.withoutNormalizing(() => {
-    if (id === KEYS.p && isTextBlock(editor, node)) {
-      editor.tf.unsetNodes([KEYS.listType, 'indent', 'checked'], {
-        at: blockPath,
-      });
-      editor.tf.setNodes({ type: KEYS.p }, { at: blockPath });
-      return;
-    }
-
-    editor.tf.removeNodes({ at: blockPath });
-    if (id === KEYS.table) {
-      insertTable(editor, {}, { at: blockPath, select: true });
-      return;
-    }
-    const block: TElement =
-      id === KEYS.p || id === KEYS.hr
-        ? { type: id, children: [{ text: '' }] }
-        : { type: PLONE_BLOCK_TYPE, '@type': id, children: [{ text: '' }] };
-    editor.tf.insertNodes(block, { at: blockPath });
-  });
-  editor.tf.select(editor.api.start(blockPath));
-
-  announceBlock(editor, 'blockChanged', 'Block changed to {{type}}', {
-    type: getInnerBlockLabel(id, getTranslation(editor).t),
-  });
 };
