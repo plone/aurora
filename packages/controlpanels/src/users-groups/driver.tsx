@@ -86,7 +86,15 @@ export interface UsersGroupsDriver {
     ids: string[],
     roles: Record<string, boolean>,
   ): Promise<BulkResult>;
-  /** `deleteLocalRoles` defaults to true, `deleteMemberAreas` to false; both are always sent. */
+  /**
+   * `deleteLocalRoles` defaults to true, `deleteMemberAreas` to false; both are
+   * always sent. Plone keeps a deleted user's direct global roles and group
+   * memberships, and a user created later with the same id gets them back
+   * (plone/plone.restapi#2108), so a driver first takes them off the user,
+   * and doesn't delete the user if that fails. If a later step fails after
+   * something was taken off, the item is `failed` with `kind:
+   * 'partiallyCleared'` and `cleared` says what.
+   */
   deleteUsers(
     ids: string[],
     options?: { deleteLocalRoles?: boolean; deleteMemberAreas?: boolean },
