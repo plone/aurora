@@ -8,7 +8,6 @@ import {
   setStyleFieldValue,
   type ResolveStyleDefinitions,
 } from '@plone/helpers';
-import config from '@plone/registry';
 import type {
   BlockConfigBase,
   BlocksFormData,
@@ -26,13 +25,22 @@ import {
 import { toPlatePlugin } from 'platejs/react';
 
 import {
+  emptySettingsSchema,
+  offersBlockTheme,
+  withBlockThemeDefinitions,
+  withThemeField,
+} from './block-themes';
+import {
   completeSurfaceStyle,
   toSurfaceAttribute,
   warnOfCyclicThemeReferences,
 } from './block-theme-surface';
 
 import { getBlockConfig } from './containers/block-config';
+import { enhanceInnerBlockSchema } from './containers/inner-block-schema';
 import { getBlockContainer } from './containers/registry';
+import type { BlockSettingsSchema } from './containers/types';
+import { getTranslation } from './i18n';
 
 export const STYLE_FIELDS_KEY = 'styleFields';
 const DEFAULT_BLOCK_WIDTH = 'default';
@@ -111,9 +119,11 @@ export const getStyleDefinitionResolver = (
     typeof options?.styleDefinitions === 'function'
       ? options.styleDefinitions(options as Record<string, unknown>)
       : options?.styleDefinitions;
-  if (!own) return getStyleFieldDefinitionsFromRegistry;
-  return (fieldName, args) =>
-    own[fieldName] ?? getStyleFieldDefinitionsFromRegistry(fieldName, args);
+  const fromRegistry = withBlockThemeDefinitions(
+    getStyleFieldDefinitionsFromRegistry,
+  );
+  if (!own) return fromRegistry;
+  return (fieldName, args) => own[fieldName] ?? fromRegistry(fieldName, args);
 };
 
 /** The data of the container a node is in, such as an accordion. */
@@ -130,6 +140,70 @@ const getContainerData = (
   }
 };
 
+/**
+ * Whether a Plate.js block is where a block theme applies: at the top level
+ * of the page, or directly in the slot of a container, such as a grid
+ * column, whose rules decide. Not a block nested in another one, such as a
+ * paragraph in a table cell.
+ */
+const isBlockThemePosition = (editor: SlateEditor, path: Path) => {
+  if (path.length === 1) return true;
+  try {
+    const entry = getBlockContainer(editor, path);
+    return !!entry && PathApi.equals(entry.slot[1], PathApi.parent(path));
+  } catch {
+    return false;
+  }
+};
+
+const resolveNativeSchema = (
+  schema: NativeStyleFieldOptions['schema'],
+  args: Record<string, unknown>,
+  options: NativeStyleFieldOptions | undefined,
+): BlockSettingsSchema =>
+  (typeof schema === 'function'
+    ? // A schema function also gets the plugin's options, so it can follow
+      // them.
+      (schema as (args: Record<string, unknown>) => unknown)({
+        ...args,
+        options,
+      })
+    : schema) as BlockSettingsSchema;
+
+/**
+ * The settings schema of a Plate.js block, as it applies at a path: its own
+ * `schema` option, with the Theme field if it offers one, and, inside a
+ * container, the container's rules. `undefined` for a block with neither.
+ */
+export const getNativeBlockSchema = (
+  editor: EditorWithPlugins | undefined,
+  element: TElement,
+  path?: Path,
+): BlockConfigBase['blockSchema'] | undefined => {
+  if (element.type === PLONE_BLOCK_TYPE) return undefined;
+  const native = getNativeStyleFieldOptions(editor, element);
+  const slateEditor = editor as SlateEditor | undefined;
+  const themed =
+    offersBlockTheme(element.type, 'plate') &&
+    (!path || !slateEditor || isBlockThemePosition(slateEditor, path));
+  if (!native?.schema && !themed) return undefined;
+
+  return ((args: Record<string, unknown>) => {
+    let schema = native?.schema
+      ? resolveNativeSchema(native.schema, args, native)
+      : emptySettingsSchema();
+    if (themed) {
+      schema = withThemeField(schema, {
+        t: slateEditor?.plugins ? getTranslation(slateEditor).t : undefined,
+      });
+    }
+    if (slateEditor?.api && path && path.length > 1) {
+      schema = enhanceInnerBlockSchema(slateEditor, path, schema, element.type);
+    }
+    return schema;
+  }) as BlockConfigBase['blockSchema'];
+};
+
 const getElementStyleFieldConfigs = (
   element?: TElement | null,
   editor?: EditorWithPlugins,
@@ -137,21 +211,10 @@ const getElementStyleFieldConfigs = (
 ): Record<string, StyleFieldConfig> => {
   if (!element) return {};
 
-  const native = getNativeStyleFieldOptions(editor, element);
-  if (native?.schema) {
-    const schema = native.schema;
-    // A schema function also gets the plugin's options, so it can follow
-    // them, such as a list of themes.
-    const blockSchema =
-      typeof schema === 'function'
-        ? (args: Record<string, unknown>) =>
-            (schema as (args: Record<string, unknown>) => unknown)({
-              ...args,
-              options: native,
-            })
-        : schema;
+  const nativeSchema = getNativeBlockSchema(editor, element, path);
+  if (nativeSchema) {
     return getStyleFieldsFromBlockSchema(
-      { blockSchema: blockSchema as BlockConfigBase['blockSchema'] },
+      { blockSchema: nativeSchema },
       element as unknown as BlocksFormData,
     );
   }
@@ -161,16 +224,15 @@ const getElementStyleFieldConfigs = (
 
     if (typeof blockType !== 'string') return {};
 
-    // Inside a container, the block's config has the container's overrides,
-    // so a style field the container doesn't offer, such as a teaser's
-    // background in a grid, isn't rendered. Its stored value is kept.
-    const currentBlockConfig =
-      editor && path
-        ? getBlockConfig(editor as SlateEditor, blockType, { at: path })
-        : (
-            (config.blocks as Record<string, unknown>).blocksConfig as
-              Record<string, BlockConfigBase> | undefined
-          )?.[blockType];
+    // The block's config has the Theme field and, inside a container, the
+    // container's overrides, so a style field the container doesn't offer,
+    // such as the Theme of a block in a grid, isn't rendered. Its stored
+    // value is kept.
+    const currentBlockConfig = getBlockConfig(
+      editor as SlateEditor | undefined,
+      blockType,
+      { at: path },
+    );
     const styleFields = getStyleFieldsFromBlockSchema(
       currentBlockConfig,
       element as unknown as BlocksFormData,
@@ -275,7 +337,9 @@ const applyStyleFieldDefaultsInValue = (value: unknown[]) => {
       data: element,
       fieldConfigs: getElementStyleFieldConfigs(element as TElement),
       container: undefined,
-      resolveDefinitions: getStyleFieldDefinitionsFromRegistry,
+      resolveDefinitions: withBlockThemeDefinitions(
+        getStyleFieldDefinitionsFromRegistry,
+      ),
     });
   };
 
@@ -334,7 +398,12 @@ export const setStyleFieldOnEditor = (
 
     if (!ElementApi.isElement(node) || !editor.api.isBlock(node)) return;
 
-    const fieldConfig = getElementStyleFieldConfigs(node, editor)[fieldName];
+    const fieldConfig = getElementStyleFieldConfigs(node, editor, path)[
+      fieldName
+    ];
+    // A field the block doesn't offer there, such as the Theme of a block
+    // inside a grid, can't be set.
+    if (!fieldConfig) return;
     const definitions = getStyleDefinitionResolver(editor, node)(fieldName, {
       data: node as Record<string, unknown>,
       blockType:

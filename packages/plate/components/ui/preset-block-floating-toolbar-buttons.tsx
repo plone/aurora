@@ -12,6 +12,7 @@ import { MarkToolbarButton } from './mark-toolbar-button';
 import { ToolbarGroup } from './toolbar';
 import { TurnIntoToolbarButton } from './turn-into-toolbar-button';
 import { ToggleToolbarButton } from './toggle-toolbar-button';
+import { BlockThemeToolbarButton } from './block-theme-toolbar-button';
 import { BlockWidthToolbarButton } from './block-width-toolbar-button';
 import {
   BulletedListToolbarButton,
@@ -63,6 +64,7 @@ export function BlockFloatingToolbarButtons() {
             <BulletedListToolbarButton />
             <TodoListToolbarButton />
             <BlockWidthToolbarButton />
+            <BlockThemeToolbarButton />
             <ToggleToolbarButton />
           </ToolbarGroup>
         </>

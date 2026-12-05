@@ -80,14 +80,15 @@ describe('the settings of blocks inside a grid', () => {
     expect(schema.description).toContain("its column's width");
   });
 
-  it('keeps the background of teasers', () => {
+  it("leaves out the theme of every block: it takes the grid's", () => {
     const schema = enhanceInnerBlockSchema(
       createEditor(),
       [0, 0, 0],
       teaserSchema() as any,
       'teaser',
     );
-    expect(schema.fieldsets[0].fields).toEqual(['href', 'theme']);
+    expect(schema.fieldsets[0].fields).toEqual(['href']);
+    expect(schema.description).toContain("the grid's theme");
   });
 
   it('keeps the settings of an image outside a grid', () => {
