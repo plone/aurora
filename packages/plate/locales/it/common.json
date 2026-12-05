@@ -109,7 +109,6 @@
       "announce": {
         "blockMoved": "Blocco spostato alla posizione {{position}} di {{total}}",
         "blockDuplicated": "Blocco duplicato",
-        "blockDeleted": "Blocco {{type}} eliminato",
         "levelSelected": "{{level}} selezionato"
       }
     }
