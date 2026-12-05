@@ -147,8 +147,7 @@ export function InsertBlockPoint({
         size="sm"
         className={cn(
           `
-            relative z-10 h-6 rounded-full bg-[var(--block-accordion-background,var(--background))]
-            px-2.5 text-xs transition-opacity
+            relative z-10 h-6 rounded-full bg-background px-2.5 text-xs transition-opacity
             focus-visible:opacity-100
           `,
           buttonClassName,
