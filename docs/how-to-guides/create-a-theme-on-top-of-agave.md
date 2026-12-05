@@ -150,6 +150,26 @@ A skin overrides only the values it sets.
 It inherits the others from your default values.
 When a skin's header is light while your default header is dark, set its `--header-*` role tokens back to the page's roles, such as `--header-ring: var(--ring)`.
 
+Declare your skins in your theme's `install` function, in `config.settings.skins`.
+List each skin's name, the value of `data-skin`, and the title that people read.
+Put your default skin first: it applies without a `data-skin` attribute.
+Your list replaces Agave's skins, so add your theme after Agave.
+
+```ts
+// packages/<theme-name>/index.ts
+import type { ConfigType } from '@plone/registry';
+
+export default function install(config: ConfigType) {
+  config.settings.skins = [
+    { name: 'default', title: 'Default' },
+    { name: 'snow', title: 'Snow' },
+  ];
+  return config;
+}
+```
+
+Tools that switch skins read this list, such as the skin tuner, which {doc}`add-the-skin-tuner` describes.
+
 (theme-on-agave-blocks-label)=
 
 ## Style blocks
