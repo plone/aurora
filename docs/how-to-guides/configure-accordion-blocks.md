@@ -97,6 +97,13 @@ export const innerBlockSchemaEnhancer = (schema, context) =>
     : defaultInnerBlockSchemaEnhancer(schema, context);
 ```
 
+## Adapt a block to its panel
+
+A block inside a panel can read where it sits with `useBlockContainer()`, from `@plone/helpers`, in the editor and in the published view.
+It returns the container's `type`, `accordion`, the accordion's data, such as `exclusive`, and the panel's `index`, from 0, and `count`.
+Outside a container, it returns `null`.
+See {doc}`/conceptual-guides/block-containers`.
+
 ## Style the accordion
 
 The accordion uses the content classnames and tokens of every block.
