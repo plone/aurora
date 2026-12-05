@@ -51,6 +51,10 @@ import {
 import { BlockSettingsTrigger, useSettingsTarget } from './block-settings';
 import { useTranslation } from '../editor/plugins/i18n';
 import { BlockInnerContainer } from './block-inner-container';
+import {
+  AccordionPanelContext,
+  AccordionRenderProvider,
+} from './accordion-node-static';
 import { usePanelCollapse } from './use-panel-collapse';
 import { Button } from './button';
 
@@ -354,7 +358,9 @@ export function AccordionElement(props: PlateElementProps<TAccordionElement>) {
               )}
             </div>
           )}
-          {children}
+          <AccordionRenderProvider value={element}>
+            {children}
+          </AccordionRenderProvider>
           {!readOnly && showControls && (
             <InsertPanelButton
               accordionPath={path}
@@ -411,7 +417,7 @@ export function AccordionPanelElement(
           })}
         />
       )}
-      {children}
+      <AccordionPanelContext panel={element}>{children}</AccordionPanelContext>
     </PlateElement>
   );
 }
