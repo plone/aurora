@@ -191,4 +191,19 @@ test('moves, duplicates and deletes panels, with undo', async ({ page }) => {
   await expect
     .poll(() => panelTitles(page, editorHandle))
     .toEqual(['Opening hours', 'Opening hours (copy)', 'How to find us']);
+
+  // Another change closes the notification, so its Undo can't undo that
+  // change instead of the deletion.
+  await page.getByRole('button', { name: 'Delete panel' }).nth(1).click();
+  const deleted = page.getByText('Panel “Opening hours (copy)” deleted');
+  await expect(deleted).toBeVisible();
+  await selectPlateEditorPoint(page, editorHandle, {
+    path: [1, 0, 0, 0],
+    offset: 0,
+  });
+  await page.keyboard.type('A');
+  await expect(deleted).toBeHidden();
+  await expect
+    .poll(() => panelTitles(page, editorHandle))
+    .toEqual(['AOpening hours', 'How to find us']);
 });

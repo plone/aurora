@@ -1,11 +1,38 @@
 import * as React from 'react';
 import { useLocation } from 'react-router';
 import { useTranslation } from 'react-i18next';
-import { PlateEditor, type Value } from '@plone/plate/components/editor';
+import {
+  PlateEditor,
+  type PlateNotify,
+  type Value,
+} from '@plone/plate/components/editor';
 import plateBlockSomersaultConfig from '@plone/plate/config/presets/somersault-editor';
 import { MAIN_REGION, PLATE_TYPE } from '@plone/plate/constants';
 import { useFormContext } from '@plone/helpers';
+import config from '@plone/registry';
 import { getDefaultBlocksValue } from './initialBlocks';
+
+/** The editor's notifications, such as "Panel deleted", as Aurora's toasts. */
+export const notifyWithToasts: PlateNotify = ({
+  title,
+  description,
+  variant,
+  action,
+  timeout,
+}) => {
+  const key = config.getUtility({ name: 'show', type: 'toast' }).method(
+    {
+      title,
+      description,
+      className: variant === 'error' ? 'error' : undefined,
+      action,
+    },
+    { timeout },
+  );
+  return () => {
+    config.getUtility({ name: 'close', type: 'toast' }).method(key);
+  };
+};
 
 interface BlocksEditorProps {
   /**
@@ -59,6 +86,7 @@ const BlocksEditor = ({ initialValue }: BlocksEditorProps) => {
       editorConfig={plateBlockSomersaultConfig}
       t={t}
       language={i18n.language}
+      notify={notifyWithToasts}
       value={stableInitialValueRef.current.value}
       onChange={(options) => {
         const previousBlock = form.getFieldValue(somersaultPath) as
