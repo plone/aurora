@@ -25,7 +25,6 @@ const column = (id: string, size: number, text: string) => ({
 const grid = (...columns: object[]) => ({
   type: 'grid',
   id: 'actions-grid',
-  theme: 'default',
   gap: 'm',
   stack: true,
   children: columns,
