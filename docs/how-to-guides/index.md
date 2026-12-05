@@ -46,6 +46,7 @@ add-plate-plugins
 configure-accordion-blocks
 bind-metadata-fields-to-plate-text-blocks
 set-initial-blocks
+replace-the-forms-of-a-content-type
 customize-toolbar
 custom-content-types
 translate-content
