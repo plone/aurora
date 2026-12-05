@@ -220,6 +220,79 @@ describe('accordion keyboard', () => {
     editor.tf.select(editor.api.end([0, 0, 1, 0]));
     expect(handleAccordionKeyDown(editor, key('Delete').event)).toBe(false);
   });
+
+  it('keeps the block after an accordion out of it on Backspace', () => {
+    const editor = createEditor([
+      accordion(panel('a', 'A', p('One')), panel('b', 'B', p('Two'))),
+      p('After'),
+    ]);
+    setPanelOpen(editor, [0, 1], false);
+    editor.tf.select(editor.api.start([1]));
+    const { event, prevented } = key('Backspace');
+
+    expect(handleAccordionKeyDown(editor, event)).toBe(true);
+    expect(prevented()).toBe(true);
+    expect(editor.children[1]).toMatchObject(p('After'));
+    expect((editor.children[0] as any).children[1].children[1]).toMatchObject({
+      children: [p('Two')],
+    });
+    // The caret goes to the end of the last panel, which opens.
+    expect(editor.selection?.anchor).toEqual(editor.api.end([0, 1, 1, 0]));
+    expect(isPanelOpen(editor, 'b')).toBe(true);
+  });
+
+  it('removes an empty block after an accordion on Backspace', () => {
+    const editor = createEditor([
+      accordion(panel('a', 'A', p('One'))),
+      p(''),
+      p('Next'),
+    ]);
+    editor.tf.select(editor.api.start([1]));
+
+    expect(handleAccordionKeyDown(editor, key('Backspace').event)).toBe(true);
+    expect(editor.children).toHaveLength(2);
+    expect(editor.children[1]).toMatchObject(p('Next'));
+    expect(editor.selection?.anchor).toEqual(editor.api.end([0, 0, 1, 0]));
+  });
+
+  it('keeps the first title in its accordion on Delete before it', () => {
+    const editor = createEditor([
+      p('Before'),
+      accordion(panel('a', 'Title', p('One'))),
+    ]);
+    editor.tf.select(editor.api.end([0]));
+    const { event, prevented } = key('Delete');
+
+    expect(handleAccordionKeyDown(editor, event)).toBe(true);
+    expect(prevented()).toBe(true);
+    expect(editor.children[0]).toMatchObject(p('Before'));
+    expect((editor.children[1] as any).children[0].children[0]).toMatchObject({
+      children: [{ text: 'Title' }],
+    });
+  });
+
+  it('removes an empty block before an accordion on Delete', () => {
+    const editor = createEditor([p(''), accordion(panel('a', 'Title'))]);
+    editor.tf.select(editor.api.start([0]));
+
+    expect(handleAccordionKeyDown(editor, key('Delete').event)).toBe(true);
+    expect(editor.children).toHaveLength(1);
+    expect(editor.selection?.anchor).toEqual(editor.api.start([0, 0, 0]));
+  });
+
+  it('leaves the keys alone away from the edges of the blocks around it', () => {
+    const editor = createEditor([
+      p('Before'),
+      accordion(panel('a', 'Title')),
+      p('After', { indent: 1, listStyleType: 'disc' }),
+    ]);
+
+    editor.tf.select({ path: [0, 0], offset: 2 });
+    expect(handleAccordionKeyDown(editor, key('Delete').event)).toBe(false);
+    // List items outdent first, as anywhere else.
+    editor.tf.select(editor.api.start([2]));
+    expect(handleAccordionKeyDown(editor, key('Backspace').event)).toBe(false);
+  });
 });
 
 describe('accordion slash menu item', () => {
