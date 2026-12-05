@@ -45,8 +45,7 @@ export const withoutFields = (
 
 /**
  * The accordion's rules: an Image uses the panel's full width, so its width,
- * size and alignment aren't offered; a Teaser takes the accordion's
- * background, so its own background isn't offered.
+ * size and alignment aren't offered.
  */
 export const defaultInnerBlockSchemaEnhancer: InnerBlockSchemaEnhancer = (
   schema,
@@ -59,16 +58,6 @@ export const defaultInnerBlockSchemaEnhancer: InnerBlockSchemaEnhancer = (
       t('plate.accordion.innerImageNote', {
         defaultValue:
           "Inside an accordion, images always use the panel's full width, so size and alignment aren't offered.",
-      }),
-    );
-  }
-  if (blockType === 'teaser') {
-    return withoutFields(
-      schema,
-      ['theme'],
-      t('plate.accordion.innerTeaserNote', {
-        defaultValue:
-          "Inside an accordion, a teaser takes the accordion's background, so its own background isn't offered.",
       }),
     );
   }
