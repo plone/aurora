@@ -16,6 +16,7 @@ import { useTranslation } from '../editor/plugins/i18n';
 import { BlockInnerContainer } from './block-inner-container';
 import { useSettingsTarget } from './block-settings';
 import { GridColumnHandle, GridInsertSeam } from './grid-column-controls';
+import { GridColumnDropTarget, useGridColumnDrag } from './grid-column-drag';
 import {
   getColumnProps,
   getGridAttributes,
@@ -102,6 +103,13 @@ export function GridColumnElement(
     [element],
   );
   const [position, total, holdsCaret] = (place || '1/1/0').split('/');
+  const columnLabel = t('plate.grid.columnOf', {
+    defaultValue: 'Column {{position}} of {{total}}',
+    position,
+    total,
+  });
+  const drag = useGridColumnDrag(element, columnLabel);
+  const { isDragging } = drag;
   // The column holding the caret, or whose settings show, stands out.
   const target = useSettingsTarget();
   const selected =
@@ -115,6 +123,7 @@ export function GridColumnElement(
       className={clsx(
         className,
         'block-grid__column',
+        isDragging && 'opacity-50',
         // Edit mode only: a visible frame, a strip at the top for the
         // handle, and room around the blocks.
         `
@@ -130,16 +139,13 @@ export function GridColumnElement(
         ...column.attributes,
         'data-active': active ? 'true' : 'false',
         role: 'group',
-        'aria-label': t('plate.grid.columnOf', {
-          defaultValue: 'Column {{position}} of {{total}}',
-          position,
-          total,
-        }),
+        'aria-label': columnLabel,
       }}
       style={{ ...props.style, ...column.style }}
     >
       <GridInsertSeam element={element} side="before" />
-      <GridColumnHandle element={element} />
+      <GridColumnHandle element={element} drag={drag} />
+      <GridColumnDropTarget element={element} label={columnLabel} />
       {isEmptyColumn(element) && (
         <span
           aria-hidden="true"
