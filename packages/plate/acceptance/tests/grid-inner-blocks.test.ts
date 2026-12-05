@@ -79,5 +79,10 @@ test('an image in a column asks for a file that fits the column', async ({
   await openInView(page, pageId);
 
   const img = page.locator('.slate-grid .block-grid__column img');
-  await expect(img).toHaveAttribute('sizes', '(max-width: 40rem) 100vw, 34vw');
+  // A third of the default container width (940px), and the image is size m,
+  // half of its column. Browsers with `auto` use the rendered width.
+  await expect(img).toHaveAttribute(
+    'sizes',
+    'auto, (max-width: 768px) 100vw, 157px',
+  );
 });
