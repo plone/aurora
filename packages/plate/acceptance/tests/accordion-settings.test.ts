@@ -43,8 +43,6 @@ test('edits the accordion settings', async ({ page }) => {
   await dialog
     .getByRole('checkbox', { name: 'Only one panel open at a time' })
     .uncheck();
-  // The fixture's accordion is grey.
-  await dialog.getByText('White', { exact: true }).click();
 
   // Reorders the panels from the outline with the keyboard.
   await dialog
