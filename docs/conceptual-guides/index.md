@@ -27,5 +27,6 @@ cookieplone-frontend-add-on
 routing
 slots
 unified-editor
+block-containers
 packages-for-volto-and-aurora
 ```

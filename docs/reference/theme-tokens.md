@@ -186,6 +186,7 @@ A theme sets one to change it.
 | `--block-float-max-size` | `@plone/blocks` |
 | `--block-code-*`, `--block-table-*` | `@plone/plate` |
 | `--block-accordion-radius`, `--block-accordion-border-color`, `--block-accordion-title-size`, `--block-accordion-title-weight` | `@plone/plate` |
+| `--block-grid-gap-s`, `--block-grid-gap-m`, `--block-grid-gap-l`, `--block-grid-headline-size`, `--block-grid-headline-weight` | `@plone/plate` |
 
 `--block-spacing-after`, `--block-background`, `--block-theme-paint`, and `--block-theme-spacing-before` are registered with `inherits: false`.
 A theme sets them on a block selector, such as `.block-callout`, not on `.content-area`.
