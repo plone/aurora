@@ -3,7 +3,12 @@ import { detectRestApi as contentTypesDetectRestApi } from '../../content-types/
 import { detectRestApi } from './detectRestApi';
 import type { RestApiRequest } from './request';
 
-const ALL = { contentTypes: true, behaviors: true, workflows: true };
+const ALL = {
+  contentTypes: true,
+  behaviors: true,
+  workflows: true,
+  directRoles: false,
+};
 
 /** A request that answers from `routes`, by method and path. */
 function fakeRequest(routes: Record<string, unknown>) {
@@ -31,6 +36,7 @@ describe('detectRestApi', () => {
         contentTypes: true,
         behaviors: false,
         workflows: true,
+        directRoles: false,
       },
       clear: true,
     });
