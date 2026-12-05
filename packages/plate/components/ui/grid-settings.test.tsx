@@ -35,7 +35,6 @@ const column = (id: string, size: number, ...texts: string[]) => ({
 const grid = (...columns: object[]) => ({
   type: 'grid',
   id: 'g',
-  theme: 'default',
   gap: 'm',
   stack: true,
   children: columns,

@@ -143,7 +143,6 @@ test('shows an image in a column under the levels above it', async ({
       {
         type: 'grid',
         id: 'image-grid',
-        theme: 'default',
         gap: 'm',
         stack: true,
         children: [
