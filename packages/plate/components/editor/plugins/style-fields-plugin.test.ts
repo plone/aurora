@@ -184,3 +184,79 @@ describe('style fields of native blocks', () => {
     });
   });
 });
+
+describe('style fields of Plone blocks in a container', () => {
+  const blocks = config.blocks as Record<string, unknown>;
+  const teaserSchema = () => ({
+    title: 'Teaser',
+    fieldsets: [{ id: 'default', title: 'Default', fields: ['theme'] }],
+    properties: {
+      theme: { title: 'Background', default: 'default', styleField: true },
+    },
+    required: [],
+  });
+  const teaser = {
+    type: 'ploneBlock',
+    '@type': 'teaser',
+    theme: 'sand',
+    children: [{ text: '' }],
+  };
+  // A container that doesn't offer a teaser its own background.
+  const withoutTeaserTheme = {
+    container: {
+      type: 'card',
+      blocksParent: 'card_body',
+      allowedBlocks: ['p', 'teaser'],
+      label: () => 'Card',
+      blocksConfig: {
+        teaser: {
+          schemaEnhancer: (schema: any) => ({
+            ...schema,
+            properties: {},
+            fieldsets: [],
+          }),
+        },
+      },
+    },
+  };
+  let blocksConfig: unknown;
+
+  beforeAll(() => {
+    blocksConfig = blocks.blocksConfig;
+    blocks.blocksConfig = {
+      ...(blocksConfig as object),
+      teaser: { id: 'teaser', blockSchema: teaserSchema },
+    };
+    return () => {
+      blocks.blocksConfig = blocksConfig;
+    };
+  });
+
+  const editorWith = (value: object[]) =>
+    createSlateEditor({
+      plugins: [
+        ...BaseBasicBlocksKit,
+        BaseStyleFieldsPlugin,
+        ...cardPlugins(withoutTeaserTheme),
+      ],
+      value: structuredClone(value) as Value,
+    });
+
+  it('renders the style fields of a Plone block outside a container', () => {
+    const editor = editorWith([teaser]);
+    expect(
+      getElementStyleFields(editor, editor.children[0] as any).values,
+    ).toEqual({ theme: 'sand' });
+  });
+
+  it("doesn't render a style field that the container doesn't offer", () => {
+    const editor = editorWith([card({}, teaser)]);
+    const inner = (editor.children[0] as any).children[0].children[0];
+    expect(getElementStyleFields(editor, inner)).toEqual({
+      style: {},
+      values: {},
+    });
+    // The stored value is kept.
+    expect(inner.theme).toBe('sand');
+  });
+});

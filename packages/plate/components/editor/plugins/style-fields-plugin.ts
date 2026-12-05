@@ -31,6 +31,7 @@ import {
   warnOfCyclicThemeReferences,
 } from './block-theme-surface';
 
+import { getBlockConfig } from './containers/block-config';
 import { getBlockContainer } from './containers/registry';
 
 export const STYLE_FIELDS_KEY = 'styleFields';
@@ -132,6 +133,7 @@ const getContainerData = (
 const getElementStyleFieldConfigs = (
   element?: TElement | null,
   editor?: EditorWithPlugins,
+  path?: Path,
 ): Record<string, StyleFieldConfig> => {
   if (!element) return {};
 
@@ -159,10 +161,16 @@ const getElementStyleFieldConfigs = (
 
     if (typeof blockType !== 'string') return {};
 
-    const blockConfig = (config.blocks as Record<string, unknown>)
-      .blocksConfig as Record<string, BlockConfigBase> | undefined;
-
-    const currentBlockConfig = blockConfig?.[blockType];
+    // Inside a container, the block's config has the container's overrides,
+    // so a style field the container doesn't offer, such as a teaser's
+    // background in a grid, isn't rendered. Its stored value is kept.
+    const currentBlockConfig =
+      editor && path
+        ? getBlockConfig(editor as SlateEditor, blockType, { at: path })
+        : (
+            (config.blocks as Record<string, unknown>).blocksConfig as
+              Record<string, BlockConfigBase> | undefined
+          )?.[blockType];
     const styleFields = getStyleFieldsFromBlockSchema(
       currentBlockConfig,
       element as unknown as BlocksFormData,
@@ -185,7 +193,7 @@ const applyStyleFieldDefaultsToElement = <T extends TElement>(
   editor?: SlateEditor,
   path?: Path,
 ): T => {
-  const fieldConfigs = getElementStyleFieldConfigs(element, editor);
+  const fieldConfigs = getElementStyleFieldConfigs(element, editor, path);
   const nextElement = { ...element } as Record<string, unknown>;
   const nextStyles = nextElement['styles'];
 
@@ -381,15 +389,15 @@ export const getElementStyleFields = (
   editor: SlateEditor | undefined,
   element: TElement,
 ) => {
-  const fieldConfigs = getElementStyleFieldConfigs(element, editor);
-  if (!Object.keys(fieldConfigs).length) return { style: {}, values: {} };
-
   let path: Path | undefined;
   try {
     path = editor?.api.findPath(element);
   } catch {
     path = undefined;
   }
+  const fieldConfigs = getElementStyleFieldConfigs(element, editor, path);
+  if (!Object.keys(fieldConfigs).length) return { style: {}, values: {} };
+
   return resolveStyleFields({
     data: element as Record<string, unknown>,
     fieldConfigs,
