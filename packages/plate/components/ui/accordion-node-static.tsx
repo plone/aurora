@@ -5,6 +5,10 @@ import type { SlateElementProps } from 'platejs/static';
 import clsx from 'clsx';
 import { ChevronDown } from 'lucide-react';
 import { SlateElement } from 'platejs/static';
+import {
+  BlockContainerProvider,
+  type BlockContainerInfo,
+} from '@plone/helpers';
 
 import { getAccordionOptions } from '../editor/plugins/accordion/options';
 import { isAccordionPanel } from '../editor/plugins/accordion/transforms';
@@ -60,6 +64,50 @@ export const getInitiallyOpenPanels = (
   const open = panels.filter((panel) => panel.startOpen).map(keyOf);
   return exclusive ? open.slice(0, 1) : open;
 };
+
+/** The accordion a panel is rendered in, for its container context. */
+const AccordionRenderContext = React.createContext<TAccordionElement | null>(
+  null,
+);
+
+export const AccordionRenderProvider = AccordionRenderContext.Provider;
+
+/**
+ * The container context of a panel: the accordion's data, and the panel's
+ * position among its panels, so the blocks inside can adapt.
+ */
+export const getPanelContainer = (
+  accordion: TAccordionElement | null,
+  panel: TAccordionPanelElement,
+): BlockContainerInfo | null => {
+  if (!accordion) return null;
+  const { children, ...data } = accordion;
+  const panels = children.filter(isAccordionPanel);
+  return {
+    type: accordion.type,
+    data,
+    index: Math.max(0, panels.indexOf(panel)),
+    count: panels.length,
+  };
+};
+
+/** Gives the blocks of a panel their container context. */
+export function AccordionPanelContext({
+  panel,
+  children,
+}: {
+  panel: TAccordionPanelElement;
+  children: React.ReactNode;
+}) {
+  const accordion = React.useContext(AccordionRenderContext);
+  const value = React.useMemo(
+    () => getPanelContainer(accordion, panel),
+    [accordion, panel],
+  );
+  return (
+    <BlockContainerProvider value={value}>{children}</BlockContainerProvider>
+  );
+}
 
 const readHash = () => {
   try {
@@ -137,7 +185,9 @@ export function AccordionElementStatic(
     >
       <BlockInnerContainer>
         <AccordionViewContext.Provider value={context}>
-          {children}
+          <AccordionRenderProvider value={element}>
+            {children}
+          </AccordionRenderProvider>
         </AccordionViewContext.Provider>
       </BlockInnerContainer>
     </SlateElement>
@@ -174,7 +224,9 @@ export function AccordionPanelElementStatic(
       }}
     >
       <PanelViewContext.Provider value={panel}>
-        {children}
+        <AccordionPanelContext panel={element}>
+          {children}
+        </AccordionPanelContext>
       </PanelViewContext.Provider>
     </SlateElement>
   );

@@ -896,6 +896,18 @@
   flex: var(--block-grid-column-size, 1) 1 0;
 }
 
+/*
+ * Blocks inside a grid column follow their column: images use the column's
+ * width, whatever their own size and alignment. The block's own values are set
+ * inline on the block, so the column resets them on the block's inner parts.
+ */
+:where(.block-grid__column .block-image__frame) {
+  --block-size: 100%;
+  --block-float: none;
+  --block-margin: 0 auto;
+  --block-float-max-size: 100%;
+}
+
 @container block-grid (width < 40rem) {
   :where(.slate-grid[data-stack='true'] .block-grid__columns) {
     flex-direction: column;

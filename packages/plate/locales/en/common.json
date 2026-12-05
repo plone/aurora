@@ -165,7 +165,8 @@
       "after": "After",
       "fullHint": "A grid has at most {{max}} columns.",
       "column": "Column",
-      "columnsMerged": "The content of columns {{from}} to {{last}} moved to column {{to}}"
+      "columnsMerged": "The content of columns {{from}} to {{last}} moved to column {{to}}",
+      "innerImageNote": "Inside a grid, an image uses its column's width, so size and alignment aren't offered."
     }
   }
 }
