@@ -1,0 +1,15 @@
+export * from './types';
+export { DEFAULT_ACCORDION_OPTIONS, getAccordionOptions } from './options';
+export {
+  createAccordion,
+  createAccordionPanel,
+  getAvailableInnerBlocks,
+  getInnerBlockId,
+} from './transforms';
+export {
+  BaseAccordionPanelContentPlugin,
+  BaseAccordionPanelPlugin,
+  BaseAccordionPanelTitlePlugin,
+  BaseAccordionPlugin,
+  type AccordionConfig,
+} from './accordion-plugin';
