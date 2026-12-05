@@ -18,7 +18,6 @@ const column = (id: string, size: number, ...blocks: object[]) => ({
 const grid = (extra: Record<string, unknown>, ...columns: object[]) => ({
   type: 'grid',
   id: 'g',
-  theme: 'default',
   gap: 'm',
   stack: true,
   ...extra,
@@ -81,18 +80,6 @@ describe('grid published view', () => {
     expect(screen.queryByRole('heading')).toBeNull();
   });
 
-  it('sets the theme custom properties on the grid', () => {
-    const { container } = renderGrid([
-      grid({ theme: 'grey' }, column('a', 1, p('Grey'))),
-    ]);
-    const root = container.querySelector('.slate-grid') as HTMLElement;
-    expect(root.getAttribute('data-style-theme')).toBe('grey');
-    expect(root.style.getPropertyValue('--theme-color')).toBe('#ecebeb');
-    expect(root.style.getPropertyValue('--theme-foreground-color')).toBe(
-      '#000000',
-    );
-  });
-
   it('keeps the columns in the order of the content', () => {
     const { container } = renderGrid([
       grid(
@@ -112,7 +99,7 @@ describe('grid published view', () => {
   it('has no accessibility violations', async () => {
     const { container } = renderGrid([
       grid(
-        { headline: 'Opening hours', theme: 'grey' },
+        { headline: 'Opening hours' },
         column('a', 2, p('Monday to Friday')),
         column('b', 1, p('Weekends')),
       ),

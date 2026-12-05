@@ -30,15 +30,12 @@ const normalizeGrid = (
   node: TElement,
   path: Path,
 ): boolean => {
-  const { maxColumns, themes } = getGridOptions(editor);
+  const { maxColumns } = getGridOptions(editor);
 
   const defaults: Record<string, unknown> = {};
   if (typeof node.id !== 'string' || !node.id) defaults.id = nanoid();
   if (!GRID_GAPS.includes(node.gap as never)) defaults.gap = 'm';
   if (typeof node.stack !== 'boolean') defaults.stack = true;
-  if (!themes.some((theme) => theme.name === node.theme)) {
-    defaults.theme = themes[0]?.name ?? 'default';
-  }
   if (Object.keys(defaults).length > 0) {
     editor.tf.setNodes(defaults, { at: path });
     return true;

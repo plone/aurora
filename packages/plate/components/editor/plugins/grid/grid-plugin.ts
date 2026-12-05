@@ -6,11 +6,7 @@ import {
 
 import { getGridContainerSpec } from './container';
 import { normalizeGridNode } from './normalize';
-import {
-  DEFAULT_GRID_OPTIONS,
-  gridSchema,
-  gridStyleDefinitions,
-} from './options';
+import { DEFAULT_GRID_OPTIONS, gridSchema } from './options';
 import { gridColumnSettingsLevel, gridSettingsLevel } from './settings-levels';
 import { GRID_COLUMN_KEY, GRID_KEY, type GridPluginOptions } from './types';
 import { withSlotFragment } from '../containers/fragment';
@@ -23,9 +19,8 @@ export type GridConfig = PluginConfig<typeof GRID_KEY, GridPluginOptions>;
  *
  * Configure it with `GridPlugin.configure({ options })`: the most columns a
  * grid can have (`maxColumns`), the layouts for each column count
- * (`layouts`), the blocks a column can hold (`allowedBlocks`), the
- * backgrounds (`themes`) and overrides for the blocks inside it
- * (`blocksConfig`).
+ * (`layouts`), the blocks a column can hold (`allowedBlocks`) and overrides
+ * for the blocks inside it (`blocksConfig`).
  */
 export const BaseGridPlugin = createTSlatePlugin<GridConfig>({
   key: GRID_KEY,
@@ -35,7 +30,6 @@ export const BaseGridPlugin = createTSlatePlugin<GridConfig>({
     container: getGridContainerSpec,
     settings: gridSettingsLevel,
     schema: gridSchema,
-    styleDefinitions: gridStyleDefinitions,
   },
 })
   .overrideEditor(({ editor, tf: { normalizeNode } }) => ({

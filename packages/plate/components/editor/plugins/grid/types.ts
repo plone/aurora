@@ -1,4 +1,3 @@
-import type { StyleDefinition } from '@plone/types';
 import type { TElement } from 'platejs';
 
 import type { NodeSettingsDeclaration } from '../block-settings/types';
@@ -25,8 +24,6 @@ export type TGridElement = TElement & {
   id: string;
   /** An optional heading above the columns. */
   headline?: string;
-  /** The name of one of the `themes` of the plugin options. */
-  theme?: string;
   /** The space between columns. */
   gap: GridGap;
   /** Whether the columns stack when the grid is narrow. */
@@ -49,17 +46,10 @@ export type GridPluginOptions = {
    * registered.
    */
   allowedBlocks: string[];
-  /**
-   * The backgrounds editors can choose from, in the shape of
-   * `config.blocks.themes`. The first one is the default.
-   */
-  themes: StyleDefinition[];
   /** Overrides of the blocks inside a grid, by block type (see containers). */
   blocksConfig?: Record<string, InnerBlockConfig>;
   container?: BlockContainerOption;
   settings?: NodeSettingsDeclaration;
-  /** The settings schema; its `theme` field is a style field. */
+  /** The settings schema. */
   schema?: unknown;
-  /** The definitions of the style fields, from `themes`. */
-  styleDefinitions?: unknown;
 };

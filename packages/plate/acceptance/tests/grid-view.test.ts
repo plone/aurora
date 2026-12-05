@@ -5,7 +5,7 @@ import { login } from '../../../tooling/playwright/login';
 import { createNativeBlocksPage, openInView } from '../fixtures/pages';
 
 // The published view of the grid block: columns side by side with their
-// width weights, a headline, a background, and stacking on the grid's own
+// width weights, a headline, and stacking on the grid's own
 // width.
 
 const columnBoxes = (page: Page) =>
@@ -38,20 +38,6 @@ test('shows the columns side by side, sized by their weights', async ({
   expect(tours.x).toBeGreaterThan(visit.x + visit.width);
   expect(Math.round(visit.height)).toBe(Math.round(tours.height));
   expect(visit.width / tours.width).toBeCloseTo(2, 0);
-});
-
-test('colors the whole grid with its background theme', async ({ page }) => {
-  const pageId = await createNativeBlocksPage(page, ['grid']);
-  await openInView(page, pageId);
-
-  const grid = page.locator('.slate-grid');
-  await expect(grid).toHaveAttribute('data-style-theme', 'grey');
-  const inner = grid.locator('> .block-inner-container');
-  await expect(inner).toHaveCSS('background-color', 'rgb(236, 235, 235)');
-  // The headline is inside the colored area.
-  const headline = await grid.locator('.block-grid__headline').boundingBox();
-  const area = await inner.boundingBox();
-  expect(headline!.y).toBeGreaterThan(area!.y);
 });
 
 test('stacks the columns when the grid is narrow', async ({ page }) => {
@@ -100,7 +86,6 @@ test('keeps the columns in a row when stacking is off', async ({ page }) => {
       {
         type: 'grid',
         id: 'row-grid',
-        theme: 'default',
         gap: 's',
         stack: false,
         children: [

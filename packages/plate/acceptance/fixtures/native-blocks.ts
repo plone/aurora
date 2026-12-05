@@ -192,7 +192,6 @@ export const nativeBlockSections = {
       type: 'grid',
       id: 'grid-fixture',
       headline: 'Plan your visit',
-      theme: 'grey',
       gap: 'm',
       stack: true,
       children: [
