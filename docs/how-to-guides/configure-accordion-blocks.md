@@ -26,20 +26,15 @@ The accordion plugin takes these options.
     A Plone block is only offered when the editor has the Plone block adapter and the block is registered.
     Accordions are never allowed inside an accordion.
 
-`themes`
-:   The backgrounds editors can choose from, as `{ id, label, color }` objects.
-    The first one is the default.
-    The defaults are White, `#ffffff`, and Grey, `#ecebeb`.
-
 `headingLevel`
 :   The heading level of the panel titles in the published view, from `2` to `6`.
     The default is `3`.
 
 `innerBlockSchemaEnhancer`
 :   A function that adapts the settings schema of the blocks inside an accordion, `(schema, { blockType, t }) => schema`.
-    It replaces the default rules, `defaultInnerBlockSchemaEnhancer`: images don't offer width, size, or alignment, and teasers don't offer a background.
+    It replaces the default rules, `defaultInnerBlockSchemaEnhancer`: images don't offer width, size, or alignment.
 
-Set them from an add-on in both {file}`config/plate-editor.ts` and {file}`config/plate-renderer.ts`, since the published view uses the backgrounds and the heading level too.
+Set them from an add-on in both {file}`config/plate-editor.ts` and {file}`config/plate-renderer.ts`, since the published view uses the heading level too.
 See {doc}`add-plate-plugins` for how these modules are loaded.
 Reconfigure the plugin that's already in the list, so it keeps its component.
 
@@ -49,10 +44,6 @@ import type { PlateEditorExtension } from '@plone/plate/extensions';
 
 export const accordionOptions = {
   allowedBlocks: ['p', 'table', 'hr', 'image'],
-  themes: [
-    { id: 'white', label: 'White', color: '#ffffff' },
-    { id: 'sand', label: 'Sand', color: '#f3ead8' },
-  ],
   headingLevel: 2 as const,
 };
 
