@@ -1,8 +1,10 @@
 /*
  * Tailwind for the Plate Storybook. Tailwind finds the classes of this package
- * by itself, but not the ones of the icons it renders. Only the Storybook needs
- * this path into `node_modules`: in an app, `@plone/registry` adds this source.
+ * by itself, but not the ones of the icons and Quanta components it renders.
+ * Only the Storybook needs these paths into `node_modules`: in an app,
+ * `@plone/registry` adds these sources.
  */
 @import '../../theming/styles/tailwind.css';
 
 @source '../node_modules/@plone/icons/dist';
+@source '../node_modules/@plone/quanta/dist';
