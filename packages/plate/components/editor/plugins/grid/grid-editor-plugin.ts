@@ -1,6 +1,7 @@
 import { ElementApi, PathApi, type SlateEditor, type TElement } from 'platejs';
 import { createPlatePlugin } from 'platejs/react';
 
+import { moveColumnBy } from './column-actions';
 import { getColumnEntry, getGridEntry } from './editor-transforms';
 import { GRID_KEY } from './types';
 
@@ -87,6 +88,7 @@ const handleGridNeighbor = (editor: SlateEditor, event: KeyEvent): boolean => {
  * - ArrowDown at the end of a column goes to the start of the next column,
  *   and ArrowUp at the start of a column to the end of the one before.
  * - Mod+A selects the column, then the grid, then the document.
+ * - Alt+Shift+← and → move the column that holds the caret.
  * - The blocks around a grid never merge into it either: Backspace at the
  *   start of the block after it moves to the end of its last column, and
  *   Delete at the end of the block before it does nothing. Either key
@@ -118,6 +120,18 @@ export const handleGridKeyDown = (
       return true;
     }
     return false;
+  }
+
+  const isMove =
+    event.altKey &&
+    event.shiftKey &&
+    !event.metaKey &&
+    !event.ctrlKey &&
+    (event.key === 'ArrowLeft' || event.key === 'ArrowRight');
+  if (isMove) {
+    event.preventDefault();
+    moveColumnBy(editor, columnPath, event.key === 'ArrowLeft' ? -1 : 1);
+    return true;
   }
 
   if (event.altKey || event.metaKey || event.ctrlKey) return false;
