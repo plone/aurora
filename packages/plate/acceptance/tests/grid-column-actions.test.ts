@@ -158,10 +158,8 @@ test('deletes a column with Undo, and never the only one', async ({ page }) => {
     }),
   ).toBeDisabled();
 
-  await page
-    .locator('[data-sonner-toast]')
-    .getByRole('button', { name: 'Undo' })
-    .click();
+  // Aurora shows the notification with its own toasts.
+  await page.getByRole('button', { name: 'Undo' }).click();
   await expect.poll(() => columnTexts(page, editorHandle)).toEqual(['A', 'B']);
 });
 
