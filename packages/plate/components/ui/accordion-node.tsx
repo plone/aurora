@@ -1,14 +1,8 @@
-import * as React from 'react';
-
 import type { PlateElementProps } from 'platejs/react';
 
 import clsx from 'clsx';
 import { PlateElement } from 'platejs/react';
 
-import {
-  getAccordionOptions,
-  resolveAccordionTheme,
-} from '../editor/plugins/accordion/options';
 import type {
   TAccordionElement,
   TAccordionPanelElement,
@@ -16,9 +10,7 @@ import type {
 import { BlockInnerContainer } from './block-inner-container';
 
 export function AccordionElement(props: PlateElementProps<TAccordionElement>) {
-  const { children, editor, element } = props;
-  const { themes } = getAccordionOptions(editor);
-  const theme = resolveAccordionTheme(themes, element.theme);
+  const { children, element } = props;
 
   return (
     <PlateElement
@@ -26,15 +18,7 @@ export function AccordionElement(props: PlateElementProps<TAccordionElement>) {
       attributes={{
         ...props.attributes,
         'data-exclusive': element.exclusive === false ? 'false' : 'true',
-        'data-theme': theme.id,
       }}
-      style={
-        {
-          ...props.style,
-          '--block-accordion-background': theme.color,
-          '--theme-color': theme.color,
-        } as React.CSSProperties
-      }
     >
       <BlockInnerContainer>{children}</BlockInnerContainer>
     </PlateElement>

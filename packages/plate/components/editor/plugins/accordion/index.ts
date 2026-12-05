@@ -1,9 +1,5 @@
 export * from './types';
-export {
-  DEFAULT_ACCORDION_OPTIONS,
-  getAccordionOptions,
-  resolveAccordionTheme,
-} from './options';
+export { DEFAULT_ACCORDION_OPTIONS, getAccordionOptions } from './options';
 export {
   createAccordion,
   createAccordionPanel,

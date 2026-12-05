@@ -30,16 +30,7 @@ export type TAccordionElement = TElement & {
   id: string;
   /** Only one panel open at a time, in the published view. */
   exclusive: boolean;
-  /** The ID of one of the `themes` of the plugin options. */
-  theme: string;
   children: TAccordionPanelElement[];
-};
-
-export type AccordionTheme = {
-  id: string;
-  label: string;
-  /** A CSS color, set as the accordion's background. */
-  color: string;
 };
 
 export type AccordionHeadingLevel = 2 | 3 | 4 | 5 | 6;
@@ -51,8 +42,6 @@ export type AccordionPluginOptions = {
    * when the editor has the Plone block adapter and the block is registered.
    */
   allowedBlocks: string[];
-  /** The backgrounds editors can choose from. The first one is the default. */
-  themes: AccordionTheme[];
   /** The heading level of the panel titles in the published view. */
   headingLevel: AccordionHeadingLevel;
 };

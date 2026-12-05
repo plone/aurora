@@ -26,13 +26,12 @@ const panel = (
   ],
 });
 
-const accordion = ({ exclusive = true, theme = 'white' } = {}): Value => [
+const accordion = ({ exclusive = true } = {}): Value => [
   p('Everything you need before your visit, in one place.'),
   {
     type: 'accordion',
     id: 'visiting-us',
     exclusive,
-    theme,
     children: [
       panel(
         'opening-hours',
@@ -80,12 +79,5 @@ export const SeveralPanelsOpen: Story = {
   args: {
     editorConfig: plateBlockRendererConfig,
     value: accordion({ exclusive: false }),
-  },
-};
-
-export const GreyBackground: Story = {
-  args: {
-    editorConfig: plateBlockRendererConfig,
-    value: accordion({ theme: 'grey' }),
   },
 };

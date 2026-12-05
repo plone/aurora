@@ -68,12 +68,3 @@ test('does not show empty text blocks', async ({ page }) => {
   await expect(region.locator('.slate-p')).toHaveCount(2);
   await expect(region.locator('.slate-p').nth(1)).toBeHidden();
 });
-
-test('sets the background of its theme', async ({ page }) => {
-  const pageId = await createNativeBlocksPage(page, ['accordion']);
-  await openPublishedView(page, `/${pageId}`);
-
-  await expect(
-    page.locator('.slate-accordion > .block-inner-container'),
-  ).toHaveCSS('background-color', 'rgb(236, 235, 235)');
-});

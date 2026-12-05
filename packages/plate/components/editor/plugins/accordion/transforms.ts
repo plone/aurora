@@ -67,19 +67,16 @@ export const createAccordionPanel = ({
 export type CreateAccordionOptions = {
   panels?: TAccordionPanelElement[];
   exclusive?: boolean;
-  theme?: string;
 };
 
 /** A new accordion with, unless given, one empty panel. */
 export const createAccordion = ({
   panels = [],
   exclusive = true,
-  theme = 'white',
 }: CreateAccordionOptions = {}): TAccordionElement => ({
   type: ACCORDION_KEY,
   id: nanoid(),
   exclusive,
-  theme,
   children: panels.length > 0 ? panels : [createAccordionPanel()],
 });
 

@@ -26,7 +26,7 @@ export type AccordionConfig = PluginConfig<
  * The accordion: a list of panels, each with a title and its own blocks.
  *
  * Configure it with `AccordionPlugin.configure({ options })`: the blocks a
- * panel can hold (`allowedBlocks`), the backgrounds (`themes`) and the
+ * panel can hold (`allowedBlocks`) and the
  * heading level of the titles (`headingLevel`).
  */
 export const BaseAccordionPlugin = createTSlatePlugin<AccordionConfig>({

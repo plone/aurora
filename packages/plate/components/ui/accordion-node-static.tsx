@@ -6,10 +6,7 @@ import clsx from 'clsx';
 import { ChevronDown } from 'lucide-react';
 import { SlateElement } from 'platejs/static';
 
-import {
-  getAccordionOptions,
-  resolveAccordionTheme,
-} from '../editor/plugins/accordion/options';
+import { getAccordionOptions } from '../editor/plugins/accordion/options';
 import { isAccordionPanel } from '../editor/plugins/accordion/transforms';
 import type {
   AccordionHeadingLevel,
@@ -75,8 +72,7 @@ export function AccordionElementStatic(
   props: SlateElementProps<TAccordionElement>,
 ) {
   const { children, editor, element } = props;
-  const { headingLevel, themes } = getAccordionOptions(editor);
-  const theme = resolveAccordionTheme(themes, element.theme);
+  const { headingLevel } = getAccordionOptions(editor);
   const exclusive = element.exclusive !== false;
   const fallbackId = React.useId();
   const accordionKey = element.id || fallbackId;
@@ -136,15 +132,7 @@ export function AccordionElementStatic(
       attributes={{
         ...props.attributes,
         'data-exclusive': exclusive ? 'true' : 'false',
-        'data-theme': theme.id,
       }}
-      style={
-        {
-          ...props.style,
-          '--block-accordion-background': theme.color,
-          '--theme-color': theme.color,
-        } as React.CSSProperties
-      }
     >
       <BlockInnerContainer>
         <AccordionViewContext.Provider value={context}>

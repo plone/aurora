@@ -10,7 +10,6 @@ import {
   type TElement,
 } from 'platejs';
 
-import { getAccordionOptions } from './options';
 import {
   createAccordionPanel,
   createAccordionPanelContent,
@@ -59,13 +58,9 @@ const normalizeAccordion = (
   node: TElement,
   path: Path,
 ): boolean => {
-  const { themes } = getAccordionOptions(editor);
   const defaults: Record<string, unknown> = {};
   if (typeof node.id !== 'string' || !node.id) defaults.id = nanoid();
   if (typeof node.exclusive !== 'boolean') defaults.exclusive = true;
-  if (!themes.some((theme) => theme.id === node.theme)) {
-    defaults.theme = themes[0]?.id ?? 'white';
-  }
   if (Object.keys(defaults).length > 0) {
     editor.tf.setNodes(defaults, { at: path });
     return true;
@@ -103,13 +98,11 @@ const normalizePanel = (
 ): boolean => {
   const parent = editor.api.parent(path);
   if (!parent || !isElementOfType(parent[0], ACCORDION_KEY)) {
-    const { themes } = getAccordionOptions(editor);
     editor.tf.wrapNodes(
       {
         type: ACCORDION_KEY,
         id: nanoid(),
         exclusive: true,
-        theme: themes[0]?.id ?? 'white',
         children: [],
       },
       { at: path },

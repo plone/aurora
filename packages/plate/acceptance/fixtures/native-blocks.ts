@@ -145,7 +145,6 @@ export const nativeBlockSections = {
       type: 'accordion',
       id: 'accordion-fixture',
       exclusive: true,
-      theme: 'grey',
       children: [
         {
           type: 'accordion_panel',

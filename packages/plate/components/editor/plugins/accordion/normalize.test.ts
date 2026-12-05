@@ -35,7 +35,6 @@ const accordion = (...panels: object[]) => ({
   type: 'accordion',
   id: 'acc',
   exclusive: true,
-  theme: 'white',
   children: panels,
 });
 
@@ -88,31 +87,11 @@ describe('accordion normalization', () => {
     const [node] = editor.children as any[];
     expect(node.id).toEqual(expect.any(String));
     expect(node.exclusive).toBe(true);
-    expect(node.theme).toBe('white');
     expect(node.children[0]).toMatchObject({
       id: expect.any(String),
       startOpen: false,
       anchor: '',
     });
-  });
-
-  it('replaces an unknown theme with the first one', () => {
-    const editor = normalize([{ ...accordion(panel('a', 'A')), theme: 'red' }]);
-    expect((editor.children[0] as any).theme).toBe('white');
-  });
-
-  it('keeps a theme set in the plugin options', () => {
-    const editor = normalize(
-      [{ ...accordion(panel('a', 'A')), theme: 'sand' }],
-      [
-        BaseAccordionPlugin.configure({
-          options: {
-            themes: [{ id: 'sand', label: 'Sand', color: 'wheat' }],
-          },
-        }),
-      ],
-    );
-    expect((editor.children[0] as any).theme).toBe('sand');
   });
 
   it('gives an empty accordion one empty panel', () => {
@@ -295,7 +274,6 @@ describe('accordion normalization', () => {
     expect(node).toMatchObject({
       type: 'accordion',
       exclusive: true,
-      theme: 'white',
       children: [{ type: 'accordion_panel', id: 'a' }],
     });
   });

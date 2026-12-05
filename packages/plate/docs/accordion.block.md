@@ -10,7 +10,6 @@ A list of panels that open and close. Each panel has a title and its own blocks.
 
 - `id`: on the accordion and on each panel, a unique ID.
 - `exclusive`: on the accordion, `true` to keep only one panel open at a time in the published view. While editing, panels open and close independently.
-- `theme`: on the accordion, its background: `white` or `grey`.
 - `startOpen`: on each panel, `true` to show it open when the page loads. With `exclusive`, only the first such panel is open.
 - `anchor`: on each panel, a slug, such as `opening-hours`. Links to `#opening-hours` open the panel and scroll to it. Use `""` for none.
 
@@ -23,7 +22,6 @@ A panel holds paragraphs, tables, separators, and the Image, Teaser and Listing 
   "type": "accordion",
   "id": "visiting-us",
   "exclusive": true,
-  "theme": "white",
   "children": [
     {
       "type": "accordion_panel",

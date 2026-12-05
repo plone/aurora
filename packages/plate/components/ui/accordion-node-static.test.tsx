@@ -23,10 +23,12 @@ const panel = (
     { type: 'accordion_panel_content', children: [p(`${title} body`)] },
   ],
 });
-const accordion = (
-  panels: object[],
-  { exclusive = true, theme = 'white' } = {},
-) => ({ type: 'accordion', id: 'acc', exclusive, theme, children: panels });
+const accordion = (panels: object[], { exclusive = true } = {}) => ({
+  type: 'accordion',
+  id: 'acc',
+  exclusive,
+  children: panels,
+});
 
 // The published view renders through `PlateRenderer`, as the public UI does.
 const renderAccordion = (value: object[], plugins: any[] = []) =>
@@ -147,18 +149,13 @@ describe('accordion published view', () => {
     expect(trigger('Contact')).toHaveAttribute('aria-expanded', 'true');
   });
 
-  it('sets the background of its theme', () => {
+  it('marks whether only one panel opens at a time', () => {
     const { container } = renderAccordion([
-      accordion([panel('a', 'First')], { theme: 'grey' }),
+      accordion([panel('a', 'First')], { exclusive: false }),
     ]);
 
     const root = container.querySelector('.slate-accordion') as HTMLElement;
-    expect(root).toHaveAttribute('data-theme', 'grey');
-    expect(root).toHaveAttribute('data-exclusive', 'true');
-    expect(root.style.getPropertyValue('--block-accordion-background')).toBe(
-      '#ecebeb',
-    );
-    expect(root.style.getPropertyValue('--theme-color')).toBe('#ecebeb');
+    expect(root).toHaveAttribute('data-exclusive', 'false');
   });
 
   it('uses the heading level of the plugin options', () => {

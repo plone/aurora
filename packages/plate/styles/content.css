@@ -652,15 +652,12 @@
 
 /*
  * Accordion. Each panel title is a heading holding a button that opens and
- * closes the panel; the open state is in the panel's `data-open`. The
- * background comes from the accordion's theme, in
- * `--block-accordion-background`, set inline.
+ * closes the panel; the open state is in the panel's `data-open`.
  */
 
 :where(.slate-accordion > .block-inner-container) {
   padding: calc(var(--spacing, 0.25rem) * 2) calc(var(--spacing, 0.25rem) * 4);
   border-radius: var(--block-accordion-radius, var(--radius-md, 0.375rem));
-  background-color: var(--block-accordion-background, transparent);
 }
 
 :where(.block-accordion__panel) {
