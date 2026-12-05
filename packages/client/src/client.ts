@@ -113,6 +113,7 @@ class PloneClient {
   createAlias = restapi.createAlias;
   createAliases = restapi.createAliases;
   deleteAliases = restapi.deleteAliases;
+  uploadAliases = restapi.uploadAliases;
 
   getBreadcrumbs = restapi.getBreadcrumbs;
 
