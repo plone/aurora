@@ -52,7 +52,7 @@ describe('Add route', () => {
       expect(getTypeMock).toHaveBeenCalledWith({ type: 'Document' });
     });
 
-    it('should return schema and type from loader data', async () => {
+    it('should return schema, type and path from loader data', async () => {
       const getTypeMock = vi.fn().mockResolvedValue({ data: mockSchema });
       config.settings.apiPath = 'http://example.com';
       const context = new RouterContextProvider();
@@ -74,6 +74,7 @@ describe('Add route', () => {
       expect((result as any).data).toEqual({
         schema: mockSchema,
         type: 'Document',
+        path: '/my-folder',
       });
     });
 
@@ -296,6 +297,63 @@ describe('Add route', () => {
       expect(form).toHaveAttribute('data-content-title', '');
       // The trail ends with the new item.
       expect(form.textContent).toContain('cmsui.editor.newItem');
+    });
+  });
+
+  describe('form per content type', () => {
+    // Testing Library is imported after `vi.resetModules()`, so its automatic
+    // cleanup misses these renders.
+    let unmount: (() => void) | undefined;
+    afterEach(() => {
+      unmount?.();
+      unmount = undefined;
+    });
+
+    async function renderAdd(type: string) {
+      vi.resetModules();
+      vi.doMock('@plone/react-router', () => ({
+        requireAuthCookie: vi.fn().mockResolvedValue('fake-token'),
+      }));
+      vi.doMock('react-router', async (importOriginal) => ({
+        ...((await importOriginal()) as any),
+        useLoaderData: () => ({ schema: mockSchema, type, path: '/folder' }),
+      }));
+      vi.doMock('../components/AddForm/AddForm', () => ({
+        default: () => <div data-testid="default-form" />,
+      }));
+
+      const { default: registry } = await import('@plone/registry');
+      registry.registerComponent({
+        name: 'AddForm',
+        dependencies: ['Event'],
+        component: (props) => (
+          <div data-testid="event-form">
+            {props.type} {props.path}
+          </div>
+        ),
+      });
+
+      const { render, screen } = await import('@testing-library/react');
+      const { default: AddMocked } = await import('./add');
+      unmount = render(<AddMocked />).unmount;
+      delete registry.components['AddForm|Event'];
+      return screen;
+    }
+
+    it('renders the form registered for the type, with the loader data', async () => {
+      const screen = await renderAdd('Event');
+
+      expect(screen.getByTestId('event-form').textContent).toBe(
+        'Event /folder',
+      );
+      expect(screen.queryByTestId('default-form')).not.toBeInTheDocument();
+    });
+
+    it('renders the default form for a type without one', async () => {
+      const screen = await renderAdd('Document');
+
+      expect(screen.getByTestId('default-form')).toBeInTheDocument();
+      expect(screen.queryByTestId('event-form')).not.toBeInTheDocument();
     });
   });
 });

@@ -27,11 +27,11 @@ import Sidebar, { sidebarAtom, useToggleSidebar } from '../Sidebar/Sidebar';
 import BlocksEditor from '../BlockEditor/BlocksEditor';
 import EditorBreadcrumbs, { type EditorBreadcrumb } from './EditorBreadcrumbs';
 
-interface Schema extends FieldsetsSchema {
+export interface Schema extends FieldsetsSchema {
   title: string;
 }
 
-interface ContentFormProps {
+export interface ContentFormProps {
   content: Content;
   /**
    * The path the form is about: the edited object, or the container a new
