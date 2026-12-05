@@ -44,6 +44,8 @@ icons
 configure-plate-code-block-languages
 add-plate-plugins
 configure-accordion-blocks
+configure-grid-blocks
+create-a-container-block
 bind-metadata-fields-to-plate-text-blocks
 set-initial-blocks
 customize-toolbar

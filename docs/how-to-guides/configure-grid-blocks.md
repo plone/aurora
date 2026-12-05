@@ -1,0 +1,156 @@
+---
+myst:
+  html_meta:
+    "description": "Configure the grid block of Plone Aurora, and use it in editors outside Aurora"
+    "property=og:description": "Configure the grid block of Plone Aurora, and use it in editors outside Aurora"
+    "property=og:title": "Configure grid blocks"
+    "keywords": "Plone Aurora, Plate, grid, columns, block, layout, add-on, Volto"
+---
+
+# Configure grid blocks
+
+This guide shows how to configure the grid block, columns side by side, each with its own blocks and a width weight.
+It also shows how a block adapts to the column it sits in, and what an editor outside Aurora, such as one in Volto, needs to use the grid.
+
+The grid is a Plate.js block of `@plone/plate`, in the editor and renderer kits that every Plate preset uses.
+Its data is described in the grid's block documentation, {file}`packages/plate/docs/grid.block.md`.
+
+## Editing
+
+Editors insert a grid from the slash menu, under "Advanced blocks", or turn selected blocks into one.
+A new grid has two equal columns, with the caret in the first one, and its settings open.
+
+- Each column holds blocks, as a small document: {kbd}`Enter` adds a block, and {kbd}`/` offers the blocks a column can hold.
+- A handle at the top of a column moves, duplicates, and deletes it, and its grip drags it onto another column of the grid, whose place it takes.
+  The grip works with the mouse, touch, and the keyboard: {kbd}`Enter` starts the drag, {kbd}`Tab` goes to a column, and {kbd}`Enter` drops.
+  {kbd}`Alt+Shift+←` and {kbd}`Alt+Shift+→` move the column that holds the caret.
+- A {guilabel}`+` in the gaps between columns, and at the outer edges, inserts a column there.
+- {kbd}`Esc` selects the level above: a block, its column, the grid, then the page.
+- The grid's settings set the column count, the layout, the headline, the gap, and whether the columns stack on narrow widths.
+- A column's settings show a map of the grid, to go to another column, and group its actions: its position, adding a column before or after it, and duplicating or deleting it.
+- The settings are built with Quanta, so they look like the host's other settings.
+- Copying or cutting blocks inside a column copies the blocks only, without the grid around them.
+
+## Options
+
+The grid plugin takes these options.
+
+`maxColumns`
+:   The most columns a grid can have.
+    The default is `4`.
+
+`layouts`
+:   The layouts offered for each column count, as lists of column weights.
+    A column with weight `2` is twice as wide as one with weight `1`.
+    The defaults are `1:1`, `2:1`, and `1:2` for 2 columns, `1:1:1`, `2:1:1`, `1:2:1`, and `1:1:2` for 3 columns, and equal columns for 4.
+
+`allowedBlocks`
+:   The blocks a column can hold: Plate.js element types, such as `p` or `h2`, and the `@type` of Plone blocks, such as `image`.
+    The default is text, headings, lists, quotes, and the Image, Teaser, Video, and Listing blocks.
+    Lists are paragraphs, so `p` allows them too.
+    A Plone block is only offered when the editor has the Plone block adapter and the block is registered.
+    Grids are never allowed inside a grid.
+
+`blocksConfig`
+:   Rules for the blocks inside a grid, by block type.
+    Each entry has a `schemaEnhancer`, `(schema, { blockType, container, t }) => schema`, that adapts the block's settings inside a grid.
+    An entry replaces the default rule of its block type, and the other defaults stay.
+    By default, images don't offer size or alignment, since the column sets their width.
+
+Set them from an add-on in both {file}`config/plate-editor.ts` and {file}`config/plate-renderer.ts`, so the editor and the published view agree.
+See {doc}`add-plate-plugins` for how these modules are loaded.
+Reconfigure the plugin that's already in the list, so it keeps its component.
+
+```ts
+// my-addon/config/grid-options.ts
+export const gridOptions = {
+  maxColumns: 3,
+  layouts: {
+    2: [
+      [1, 1],
+      [3, 1],
+      [1, 3],
+    ],
+  },
+};
+```
+
+```ts
+// my-addon/config/plate-editor.ts
+import type { PlateEditorExtension } from '@plone/plate/extensions';
+import { gridOptions } from './grid-options';
+
+const extension: PlateEditorExtension = {
+  plugins: (plugins) =>
+    plugins.map((plugin) =>
+      plugin.key === 'grid' ? plugin.configure({ options: gridOptions }) : plugin,
+    ),
+};
+
+export default extension;
+```
+
+Do the same in {file}`config/plate-renderer.ts`.
+
+To change the rules for an add-on block, add an entry for it:
+
+```ts
+import { withoutFields } from '@plone/plate/components/editor/plugins/containers';
+
+export const gridOptions = {
+  blocksConfig: {
+    mainslider: {
+      schemaEnhancer: (schema) =>
+        withoutFields(schema, ['autoplay'], "Sliders inside a grid don't play on their own."),
+    },
+  },
+};
+```
+
+## Adapt a block to its column
+
+A block inside a grid can read where it sits with `useBlockContainer()`, from `@plone/helpers`, in the editor and in the published view.
+It returns `null` outside a container.
+In a grid column, it returns the grid's data, the column's position and count, its weight, and the grid's total weight.
+
+```tsx
+import { getBlockContainerShare, useBlockContainer } from '@plone/helpers';
+
+const MyBlockView = (props) => {
+  const container = useBlockContainer();
+  // For example 0.5 in the first column of a 1:1 grid.
+  const share = getBlockContainerShare(container);
+  // …
+};
+```
+
+Grid columns also give the blocks inside them their share of the content width through `ColumnWidthContext`, which `useColumnWidth()` reads.
+The Image and Teaser blocks use it to set the image's `sizes`, so browsers load a file that fits the column.
+
+## Style the grid
+
+See the grid in {doc}`style-blocks-in-a-theme`.
+
+## Use the grid outside Aurora
+
+The grid depends only on Plate.js and `@plone/plate`.
+An editor outside Aurora, such as one in Volto, gets it from the `block-editor` and `block-renderer` presets of `@plone/plate`.
+
+Translations
+:   Pass `PlateEditor` a `t` function and the `language`, or the legacy `intl` object.
+    Untranslated strings fall back to English.
+
+Styles
+:   Load {file}`@plone/plate/styles/content.css` for the published view and the blocks in the editor.
+
+Settings
+:   The settings of the grid open in a popover from the column handle.
+    A host with a settings sidebar passes `settingsContainer`, a function that returns the sidebar's element, to `PlateEditor`, and the settings render there instead.
+
+Drag and drop
+:   The column grips use React Aria's drag and drop, which needs no provider.
+    An editor that also has `@plone/plate`'s `DndKit`, for its block handles, gives grid columns no block handle of their own.
+
+Plone blocks
+:   Image, Teaser, Video, and Listing blocks in columns need the Plone block adapter, which Aurora's `somersault` presets include.
+    Without it, columns hold text blocks only.
