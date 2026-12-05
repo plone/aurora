@@ -44,7 +44,6 @@ const accordion = (...panels: object[]) => ({
   type: 'accordion',
   id: 'acc',
   exclusive: true,
-  theme: 'white',
   children: panels,
 });
 
@@ -153,9 +152,6 @@ describe('settings in a popover', () => {
       }),
     );
     expect((editor.children[0] as any).exclusive).toBe(false);
-
-    fireEvent.click(within(dialog).getByRole('radio', { name: 'Grey' }));
-    expect((editor.children[0] as any).theme).toBe('grey');
 
     fireEvent.click(within(dialog).getByRole('button', { name: 'Add panel' }));
     expect(titles(editor)).toEqual(['Hours', 'Prices', '']);

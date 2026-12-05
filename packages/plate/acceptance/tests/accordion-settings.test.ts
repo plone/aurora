@@ -69,7 +69,7 @@ test('edits the accordion settings', async ({ page }) => {
   const stored = (await getStoredValue(page, pageId)).find(
     (node) => node.type === 'accordion',
   );
-  expect(stored).toMatchObject({ exclusive: false, theme: 'white' });
+  expect(stored).toMatchObject({ exclusive: false });
 });
 
 test('edits the panel settings', async ({ page }) => {

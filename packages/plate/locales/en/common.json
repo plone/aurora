@@ -89,11 +89,6 @@
       "behaviour": "Behaviour",
       "exclusive": "Only one panel open at a time",
       "exclusiveHint": "Applies to the published page. While editing, panels open and close independently so you can work on several at once.",
-      "background": "Background",
-      "themes": {
-        "white": "White",
-        "grey": "Grey"
-      },
       "title": "Title",
       "panelPosition": "Panel {{position}} of {{total}} · {{blocks}}",
       "startOpen": "Open when the page loads",

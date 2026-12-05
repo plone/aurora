@@ -39,7 +39,6 @@ import {
   setSettingsTarget,
   type AccordionSettingsTarget,
 } from '../editor/plugins/accordion/editor-transforms';
-import { getAccordionOptions } from '../editor/plugins/accordion/options';
 import {
   ACCORDION_KEY,
   ACCORDION_PANEL_KEY,
@@ -254,7 +253,6 @@ export function AccordionSettings({
 }) {
   const editor = useEditorRef();
   const { t } = useTranslation();
-  const { themes } = getAccordionOptions(editor);
   const exclusiveId = React.useId();
   const exclusiveHintId = React.useId();
   const panelCount = accordion.children.length;
@@ -331,49 +329,6 @@ export function AccordionSettings({
           })}
         </p>
       </div>
-
-      <fieldset className={groupClass}>
-        <legend className={cn(labelClass, 'float-left mb-3 w-full')}>
-          {t('plate.accordion.background', { defaultValue: 'Background' })}
-        </legend>
-        <div className="flex flex-wrap gap-2">
-          {themes.map((theme) => {
-            const checked = accordion.theme === theme.id;
-            return (
-              <label
-                key={theme.id}
-                className={cn(
-                  `
-                    flex min-h-10 cursor-pointer items-center gap-2 rounded-md border bg-background
-                    py-1.5 pr-3 pl-1.5 text-sm
-                    has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-ring
-                  `,
-                  checked && 'border-primary ring-1 ring-primary',
-                )}
-              >
-                <input
-                  type="radio"
-                  name={`accordion-${accordion.id}-background`}
-                  value={theme.id}
-                  checked={checked}
-                  className="sr-only"
-                  onChange={() =>
-                    editor.tf.setNodes({ theme: theme.id }, { at: path })
-                  }
-                />
-                <span
-                  aria-hidden="true"
-                  className="block size-6 rounded-full border"
-                  style={{ background: theme.color }}
-                />
-                {t(`plate.accordion.themes.${theme.id}`, {
-                  defaultValue: theme.label,
-                })}
-              </label>
-            );
-          })}
-        </div>
-      </fieldset>
     </div>
   );
 }
