@@ -120,7 +120,6 @@ test('unwraps a grid pasted into a column', async ({ page }) => {
     {
       type: 'grid',
       id: 'pasted',
-      theme: 'default',
       gap: 'm',
       stack: true,
       children: [
