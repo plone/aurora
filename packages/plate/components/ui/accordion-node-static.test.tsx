@@ -2,7 +2,14 @@ import { afterEach, describe, expect, it } from 'vitest';
 import { act, fireEvent, render, screen } from '@testing-library/react';
 import { axe } from 'jest-axe';
 
+import { useBlockContainer } from '@plone/helpers';
+import { createSlatePlugin } from 'platejs';
+
 import { PlateRenderer } from '../editor';
+import {
+  AccordionPanelContext,
+  AccordionRenderProvider,
+} from './accordion-node-static';
 
 import { BaseBasicBlocksKit } from '../editor/plugins/basic-blocks-base-kit';
 import { BaseAccordionKit } from '../editor/plugins/accordion/accordion-base-kit';
@@ -201,5 +208,61 @@ describe('accordion published view', () => {
     ]);
 
     expect(await axe(container)).toHaveNoViolations();
+  });
+});
+
+function Probe() {
+  const container = useBlockContainer();
+  return (
+    <span>
+      {container
+        ? `${container.type} ${container.index + 1}/${container.count} ${String(container.data.exclusive)} ${String(container.size)}`
+        : 'none'}
+    </span>
+  );
+}
+
+describe('the container context of a panel', () => {
+  it("tells a block its panel's position and the accordion's data", () => {
+    const value = accordion([panel('a', 'One'), panel('b', 'Two')], {
+      exclusive: false,
+    });
+    render(
+      <AccordionRenderProvider value={value as any}>
+        <AccordionPanelContext panel={value.children[1] as any}>
+          <Probe />
+        </AccordionPanelContext>
+      </AccordionRenderProvider>,
+    );
+    expect(screen.getByText('accordion 2/2 false undefined')).toBeTruthy();
+  });
+
+  it('reaches the blocks of a panel in the published view', () => {
+    const ProbePlugin = createSlatePlugin({
+      key: 'probe',
+      node: { isElement: true, isVoid: true, component: () => <Probe /> },
+    });
+    const probe = { type: 'probe', children: [{ text: '' }] };
+    const value = accordion([
+      panel('a', 'One'),
+      {
+        ...panel('b', 'Two', { startOpen: true }),
+        children: [
+          { type: 'accordion_panel_title', children: [{ text: 'Two' }] },
+          { type: 'accordion_panel_content', children: [probe] },
+        ],
+      },
+    ]);
+    renderAccordion([value], [ProbePlugin]);
+    expect(screen.getByText('accordion 2/2 true undefined')).toBeTruthy();
+  });
+
+  it('is empty outside an accordion', () => {
+    render(
+      <AccordionPanelContext panel={panel('a', 'One') as any}>
+        <Probe />
+      </AccordionPanelContext>,
+    );
+    expect(screen.getByText('none')).toBeTruthy();
   });
 });
