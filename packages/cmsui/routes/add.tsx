@@ -19,6 +19,7 @@ import {
 import ContentForm from '../components/ContentForm/ContentForm';
 import { breadcrumbTrail } from '../components/ContentForm/EditorBreadcrumbs';
 import { getServerValidationErrors } from '../components/Form/validation';
+import { getInitialBlocksValue } from '../components/BlockEditor/initialBlocks';
 
 export async function loader({
   params,
@@ -40,8 +41,11 @@ export async function loader({
   // The container's trail: the new item goes at its end.
   const container = context.get(ploneContentContext);
   const breadcrumbs = container?.['@components']?.breadcrumbs;
+  const initialBlocks = getInitialBlocksValue({ type: query.type, schema });
 
-  return data(flattenToAppURL({ schema, type: query.type, breadcrumbs }));
+  return data(
+    flattenToAppURL({ schema, type: query.type, breadcrumbs, initialBlocks }),
+  );
 }
 
 export async function action({
@@ -75,7 +79,8 @@ export async function action({
 }
 
 export default function Add() {
-  const { schema, type, breadcrumbs } = useLoaderData<typeof loader>();
+  const { schema, type, breadcrumbs, initialBlocks } =
+    useLoaderData<typeof loader>();
   const { t } = useTranslation();
   const location = useLocation();
   const params = useParams();
@@ -100,6 +105,7 @@ export default function Add() {
         { '@id': '', title: t('cmsui.editor.newItem', { type: schema.title }) },
       ]}
       submitMethod="post"
+      initialBlocks={initialBlocks}
     />
   );
 }

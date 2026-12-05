@@ -3,22 +3,19 @@ import { useLocation } from 'react-router';
 import { useTranslation } from 'react-i18next';
 import { PlateEditor, type Value } from '@plone/plate/components/editor';
 import plateBlockSomersaultConfig from '@plone/plate/config/presets/somersault-editor';
-import { TITLE_BLOCK_TYPE } from '@plone/plate/components/editor/plugins/title';
 import { MAIN_REGION, PLATE_TYPE } from '@plone/plate/constants';
 import { useFormContext } from '@plone/helpers';
+import { getDefaultBlocksValue } from './initialBlocks';
 
-const getDefaultSomersaultValue = (title = ''): Value => [
-  {
-    type: TITLE_BLOCK_TYPE,
-    children: [{ text: title }],
-  },
-  {
-    type: 'p',
-    children: [{ text: '' }],
-  },
-];
+interface BlocksEditorProps {
+  /**
+   * The value to start with when the `main` region is empty, from
+   * `getInitialBlocksValue`. Without it, a title and an empty paragraph.
+   */
+  initialValue?: Value;
+}
 
-const BlocksEditor = () => {
+const BlocksEditor = ({ initialValue }: BlocksEditorProps) => {
   // The editor only writes the blocks. It reads the form once, below, to build
   // Plate's initial value, so it does not subscribe to the form: every
   // keystroke in Plate changes the blocks, and a subscription would re-render
@@ -48,7 +45,7 @@ const BlocksEditor = () => {
         (((somersaultBlock as any)?.value as Value | undefined) ?? []).length >
         0
           ? ((somersaultBlock as any).value as Value)
-          : getDefaultSomersaultValue(metadataTitle),
+          : (initialValue ?? getDefaultBlocksValue(metadataTitle)),
     };
   }
 
