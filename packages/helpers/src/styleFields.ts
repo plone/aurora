@@ -12,6 +12,11 @@ type StyleFieldConfig = {
   defaultValue?: string;
   values?: readonly string[];
   path?: string;
+  /**
+   * Whether the default is stored in the data when the block has no value.
+   * Default: `true`. The default applies either way.
+   */
+  storeDefault?: boolean;
 };
 type StyleFieldsConfig = Record<string, StyleFieldConfig>;
 
@@ -52,7 +57,8 @@ const isRecord = (value: unknown): value is DataRecord =>
 
 const isStyleFieldMarker = (
   value: unknown,
-): value is true | { path?: string } => value === true || isRecord(value);
+): value is true | { path?: string; storeDefault?: boolean } =>
+  value === true || isRecord(value);
 
 const splitPath = (path?: string) =>
   path?.split('.').filter((segment) => !!segment) ?? [];
@@ -218,6 +224,10 @@ export const getStyleFieldsFromSchema = (
             : typeof property.styleField.path === 'string'
               ? property.styleField.path
               : undefined,
+        ...(property.styleField !== true &&
+        property.styleField.storeDefault === false
+          ? { storeDefault: false }
+          : {}),
       };
 
       return acc;
@@ -305,6 +315,7 @@ export const applyStyleFieldDefaultsInData = ({
     if (!definitions.length) return;
 
     const fieldConfig = fieldConfigs?.[fieldName];
+    if (fieldConfig?.storeDefault === false) return;
     const currentValue = getStyleFieldValue(data, fieldName, fieldConfig);
     const defaultValue = fieldConfig?.defaultValue;
 

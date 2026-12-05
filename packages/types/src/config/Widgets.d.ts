@@ -143,6 +143,7 @@ export type WidgetByWidgetTypes =
   | 'select_querystring_field'
   | 'autocomplete'
   | 'color_picker'
+  | 'themeColorSwatch'
   | 'select'
   | 'schema'
   | 'static_text'

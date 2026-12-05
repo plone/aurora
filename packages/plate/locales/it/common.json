@@ -91,7 +91,8 @@
       "panelPlace": "“{{title}}”",
       "panelPositionActions": "Posizione",
       "lastPanel": "Una fisarmonica mantiene almeno un pannello.",
-      "insertPanelBetween": "Inserisci un pannello tra i pannelli {{before}} e {{after}}"
+      "insertPanelBetween": "Inserisci un pannello tra i pannelli {{before}} e {{after}}",
+      "innerThemeNote": "In una fisarmonica, i blocchi prendono il tema della fisarmonica, quindi il loro non è disponibile."
     },
     "undo": "Annulla",
     "undone": "Annullato",
@@ -169,7 +170,12 @@
       "column": "Colonna",
       "columnsMerged": "Il contenuto delle colonne da {{from}} a {{last}} è stato spostato nella colonna {{to}}",
       "innerImageNote": "In una griglia, un'immagine usa la larghezza della sua colonna, quindi dimensione e allineamento non sono disponibili.",
-      "dragColumn": "Trascina per riordinare la colonna {{position}}"
+      "dragColumn": "Trascina per riordinare la colonna {{position}}",
+      "innerThemeNote": "In una griglia, i blocchi prendono il tema della griglia, quindi il loro non è disponibile."
+    },
+    "blockThemes": {
+      "theme": "Tema",
+      "styling": "Stile"
     }
   }
 }

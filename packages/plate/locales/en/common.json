@@ -91,7 +91,8 @@
       "panelPlace": "“{{title}}”",
       "panelPositionActions": "Position",
       "lastPanel": "An accordion keeps at least one panel.",
-      "insertPanelBetween": "Insert a panel between panels {{before}} and {{after}}"
+      "insertPanelBetween": "Insert a panel between panels {{before}} and {{after}}",
+      "innerThemeNote": "Inside an accordion, blocks take the accordion's theme, so their own isn't offered."
     },
     "undo": "Undo",
     "undone": "Undone",
@@ -169,7 +170,12 @@
       "column": "Column",
       "columnsMerged": "The content of columns {{from}} to {{last}} moved to column {{to}}",
       "innerImageNote": "Inside a grid, an image uses its column's width, so size and alignment aren't offered.",
-      "dragColumn": "Drag to reorder column {{position}}"
+      "dragColumn": "Drag to reorder column {{position}}",
+      "innerThemeNote": "Inside a grid, blocks take the grid's theme, so their own isn't offered."
+    },
+    "blockThemes": {
+      "theme": "Theme",
+      "styling": "Styling"
     }
   }
 }

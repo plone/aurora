@@ -62,12 +62,12 @@ The brand color is `--brand`.
 | `--foreground` | `hsl(222.2 84% 4.9%)` | The text on the page. | The base, the header, the language switcher, search results | Set |
 | `--card` | `hsl(0 0% 100%)` | A raised surface, such as a card. | The Tailwind utilities | Can set |
 | `--card-foreground` | `hsl(222.2 84% 4.9%)` | The text on a card. | The Tailwind utilities | Can set |
-| `--popover` | `hsl(0 0% 100%)` | A floating surface, such as a menu or a popover. | The language switcher's menu, the Tailwind utilities | Can set |
+| `--popover` | `hsl(0 0% 100%)` | A floating surface, such as a menu or a popover. | The language switcher's menu, the `grey` block theme, the Tailwind utilities | Can set |
 | `--popover-foreground` | `hsl(222.2 84% 4.9%)` | The text on a popover. | The Tailwind utilities | Can set |
 | `--primary` | `hsl(222.2 47.4% 11.2%)` | The fill of the main action, such as a primary button. | The plate styles, the search submit button, the Tailwind utilities | Set |
 | `--primary-foreground` | `hsl(210 40% 98%)` | The text on the main action. | The plate styles, the search submit button, the Tailwind utilities | Set |
-| `--secondary` | `hsl(210 40% 96.1%)` | The fill of a secondary action. | The Tailwind utilities | Can set |
-| `--secondary-foreground` | `hsl(222.2 47.4% 11.2%)` | The text on a secondary action. | The Tailwind utilities | Can set |
+| `--secondary` | `hsl(210 40% 96.1%)` | The fill of a secondary action. | The `grey` block theme, the Tailwind utilities | Can set |
+| `--secondary-foreground` | `hsl(222.2 47.4% 11.2%)` | The text on a secondary action. | The `grey` block theme, the Tailwind utilities | Can set |
 | `--accent` | `hsl(210 40% 96.1%)` | A subtle fill for an item under the pointer or highlighted, such as a menu entry. | The plate styles, the language switcher's menu, the Tailwind utilities | Can set |
 | `--accent-foreground` | `hsl(222.2 47.4% 11.2%)` | The text on an accent fill. | The language switcher's menu, the Tailwind utilities | Can set |
 | `--destructive` | `hsl(0 84.2% 60.2%)` | A destructive action, or an error. | The Tailwind utilities | Can set |
@@ -76,6 +76,7 @@ The brand color is `--brand`.
 
 `--card` and `--popover` keep the page's values on the header and the footer.
 On a block theme's element, `--card` is `--theme-high-contrast-color`, or the theme's background.
+The `grey` block theme of `@plone/blocks` is `--secondary` and `--secondary-foreground`, with `--popover` for what sits on it, so a theme that sets them recolors it: see {ref}`configure-style-fields-block-themes-label`.
 Agave sets them to the page's `--background` and `--foreground`.
 
 "The Tailwind utilities" means a utility that reads the token, such as `bg-card`.

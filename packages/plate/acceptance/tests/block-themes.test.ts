@@ -1,0 +1,200 @@
+import type { Locator, Page } from '@playwright/test';
+
+import { expect, test } from '../../../tooling/playwright/test';
+import { login } from '../../../tooling/playwright/login';
+import {
+  selectPlateEditorPoint,
+  selectPlateEditorText,
+} from '../../../tooling/playwright/plate';
+import { getEditorHandle } from '@platejs/playwright';
+
+import { getBlock } from '../fixtures/editor';
+import {
+  createNativeBlocksPage,
+  getStoredValue,
+  openInEditor,
+  openInView,
+  savePage,
+} from '../fixtures/pages';
+
+// Block themes: every block offers a Theme from `config.blocks.themes`, in
+// the shape of volto-light-theme's, and is painted with it. The blocks
+// inside a container take the container's theme.
+
+const DATA_URI =
+  'data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///ywAAAAAAQABAAACAUwAOw==';
+
+const p = (text: string, extra: Record<string, unknown> = {}) => ({
+  type: 'p',
+  ...extra,
+  children: [{ text }],
+});
+const image = (id: string, extra: Record<string, unknown> = {}) => ({
+  type: 'ploneBlock',
+  '@type': 'image',
+  id,
+  url: DATA_URI,
+  alt: 'A gallery',
+  ...extra,
+  children: [{ text: '' }],
+});
+const grid = (extra: Record<string, unknown>, ...blocks: object[]) => ({
+  type: 'grid',
+  id: 'themed-grid',
+  gap: 'm',
+  stack: true,
+  ...extra,
+  children: [
+    { type: 'grid_column', id: 'a', size: 1, children: blocks },
+    { type: 'grid_column', id: 'b', size: 1, children: [p('Second')] },
+  ],
+});
+
+const backgroundOf = (locator: Locator) =>
+  locator.evaluate((element) => getComputedStyle(element).backgroundColor);
+
+const TRANSPARENT = 'rgba(0, 0, 0, 0)';
+
+const sidebarOf = (page: Page) =>
+  page.getByRole('complementary', { name: 'Sidebar' });
+
+test.beforeEach(async ({ page }) => {
+  await login(page);
+});
+
+test('paints the blocks with their theme in the published view', async ({
+  page,
+}) => {
+  const pageId = await createNativeBlocksPage(page, [], {
+    extra: [
+      p('Plain'),
+      p('Grey text', { theme: 'grey' }),
+      grid({ theme: 'grey' }, p('Inside', { theme: 'grey' })),
+      image('themed-image', { theme: 'grey' }),
+    ],
+  });
+  await openInView(page, pageId);
+
+  const plain = page.locator('.slate-p', { hasText: 'Plain' });
+  const greyText = page.locator('.slate-p', { hasText: 'Grey text' });
+  const themedGrid = page.locator('.slate-grid');
+  const inside = themedGrid.locator('.slate-p', { hasText: 'Inside' });
+  const themedImage = page.locator('[data-style-theme="grey"].block-image');
+
+  // A block without a theme follows the page.
+  await expect(plain).not.toHaveAttribute('data-surface');
+  await expect(plain).toHaveAttribute('data-style-theme', 'default');
+
+  // A block with one is a block theme, painted with it.
+  for (const block of [greyText, themedGrid, themedImage]) {
+    await expect(block).toHaveAttribute('data-surface', 'block');
+  }
+  const grey = await backgroundOf(greyText);
+  expect(grey).not.toBe(TRANSPARENT);
+  expect(await backgroundOf(themedGrid)).toBe(grey);
+  expect(await backgroundOf(themedImage)).toBe(grey);
+
+  // A block inside the grid takes the grid's theme: it isn't painted on its
+  // own, even with a stored theme.
+  await expect(inside).not.toHaveAttribute('data-surface');
+  await expect(inside).not.toHaveAttribute('data-style-theme');
+  expect(await backgroundOf(inside)).toBe(TRANSPARENT);
+});
+
+test("sets the grid's theme in its settings", async ({ page }) => {
+  const pageId = await createNativeBlocksPage(page, [], {
+    extra: [grid({}, p('Inside')), p('After')],
+  });
+  await openInEditor(page, pageId);
+  const editorHandle = await getEditorHandle(page);
+  const sidebar = sidebarOf(page);
+
+  await selectPlateEditorPoint(page, editorHandle, {
+    path: [1, 0, 0, 0],
+    offset: 0,
+  });
+  await sidebar
+    .getByRole('navigation', { name: 'Selection' })
+    .getByRole('button', { name: 'Grid' })
+    .click();
+  const theme = sidebar.getByRole('radiogroup', { name: 'Theme' });
+  await theme.getByRole('radio', { name: 'Grey' }).click({ force: true });
+  await expect
+    .poll(async () => (await getBlock(page, editorHandle, 1))?.theme)
+    .toBe('grey');
+  await expect(page.locator('.slate-editor .slate-grid')).toHaveAttribute(
+    'data-surface',
+    'block',
+  );
+
+  await savePage(page);
+  const stored = await getStoredValue(page, pageId);
+  expect(stored.find((node: any) => node.type === 'grid')).toMatchObject({
+    theme: 'grey',
+  });
+  // Only a theme an editor chose is saved.
+  expect(stored.find((node: any) => node.type === 'p')).not.toHaveProperty(
+    'theme',
+  );
+});
+
+test('offers a Plone block a Theme, but not inside a grid', async ({
+  page,
+}) => {
+  const pageId = await createNativeBlocksPage(page, [], {
+    extra: [image('top-image'), grid({}, image('inner-image'))],
+  });
+  await openInEditor(page, pageId);
+  const editorHandle = await getEditorHandle(page);
+  const sidebar = sidebarOf(page);
+
+  await selectPlateEditorPoint(page, editorHandle, {
+    path: [1, 0],
+    offset: 0,
+  });
+  await sidebar.getByRole('button', { name: 'Styling' }).click();
+  const theme = sidebar.getByRole('radiogroup', { name: 'Theme' });
+  await theme.getByRole('radio', { name: 'Grey' }).click({ force: true });
+  await expect
+    .poll(async () => (await getBlock(page, editorHandle, 1))?.theme)
+    .toBe('grey');
+
+  // Inside the grid, the image takes the grid's theme.
+  await selectPlateEditorPoint(page, editorHandle, {
+    path: [2, 0, 0, 0],
+    offset: 0,
+  });
+  await expect(sidebar.getByLabel('Alt text')).toBeVisible();
+  await expect(sidebar.getByRole('radiogroup', { name: 'Theme' })).toHaveCount(
+    0,
+  );
+});
+
+test('sets the theme of a paragraph from the toolbar', async ({ page }) => {
+  const text = 'A paragraph to color';
+  const pageId = await createNativeBlocksPage(page, [], {
+    extra: [p(text)],
+  });
+  await openInEditor(page, pageId);
+  const editorHandle = await getEditorHandle(page);
+
+  await selectPlateEditorText(
+    page,
+    editorHandle,
+    {
+      anchor: { path: [1, 0], offset: 0 },
+      focus: { path: [1, 0], offset: text.length },
+    },
+    text,
+  );
+  const toolbar = page.getByLabel('Editor toolbar');
+  await expect(toolbar).toBeVisible();
+  await toolbar.getByLabel('Theme', { exact: true }).click();
+  await page.getByRole('menuitemradio', { name: 'Grey' }).click();
+  await expect
+    .poll(async () => (await getBlock(page, editorHandle, 1))?.theme)
+    .toBe('grey');
+  await expect(
+    page.locator('.slate-editor .slate-p', { hasText: text }),
+  ).toHaveAttribute('data-surface', 'block');
+});
