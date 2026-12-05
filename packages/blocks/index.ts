@@ -107,6 +107,24 @@ export default function install(config: ConfigType) {
     },
   ];
 
+  // The block themes, in the shape of volto-light-theme's: the first one is
+  // the default. `default` has no style, so a block without a theme follows
+  // the page, its skin and its color mode. `grey` points at the roles, so a
+  // skin recolors it; `--theme-high-contrast-color` is for what sits on it,
+  // such as the cards of a teaser.
+  config.blocks.themes = [
+    { name: 'default', label: 'Default', style: {} },
+    {
+      name: 'grey',
+      label: 'Grey',
+      style: {
+        '--theme-color': 'var(--secondary)',
+        '--theme-foreground-color': 'var(--secondary-foreground)',
+        '--theme-high-contrast-color': 'var(--popover)',
+      },
+    },
+  ];
+
   config.blocks.blocksConfig.image =
     ImageBlockInfo as unknown as BlockConfigBase;
   config.blocks.blocksConfig.teaser =
@@ -172,6 +190,8 @@ export default function install(config: ConfigType) {
     },
     hr: {
       category: 'separator',
+      // A separator has nothing to color.
+      blockThemes: false,
     },
     code_block: {
       category: 'text',
@@ -181,6 +201,8 @@ export default function install(config: ConfigType) {
     },
     title: {
       category: 'text',
+      // The title belongs to the page, not to a band of its own.
+      blockThemes: false,
       blockWidth: {
         defaultWidth: 'default',
         widths: ['default'],
@@ -204,6 +226,8 @@ export default function install(config: ConfigType) {
     },
     column: {
       category: 'layout',
+      // A column is a part of its column group, which has the theme.
+      blockThemes: false,
     },
     accordion: {
       category: 'layout',
@@ -223,6 +247,11 @@ export default function install(config: ConfigType) {
     type: 'styleFieldDefinition',
     name: 'align',
     method: () => config.blocks.alignments ?? [],
+  });
+  config.registerUtility({
+    type: 'styleFieldDefinition',
+    name: 'theme',
+    method: () => config.blocks.themes ?? [],
   });
   config.registerUtility({
     type: 'styleFieldDefinition',

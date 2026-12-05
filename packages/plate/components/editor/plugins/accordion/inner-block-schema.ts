@@ -1,3 +1,4 @@
+import { withoutThemeField } from '../block-themes';
 import {
   withoutFields,
   type BlockSettingsSchema,
@@ -18,13 +19,21 @@ export {
  */
 
 /**
- * The accordion's rules: an Image uses the panel's full width, so its width,
+ * The accordion's rules: every block takes the accordion's theme, so its own
+ * Theme isn't offered; an Image uses the panel's full width, so its width,
  * size and alignment aren't offered.
  */
 export const defaultInnerBlockSchemaEnhancer: InnerBlockSchemaEnhancer = (
-  schema: BlockSettingsSchema,
+  initialSchema: BlockSettingsSchema,
   { blockType, t },
 ) => {
+  const schema = withoutThemeField(
+    initialSchema,
+    t('plate.accordion.innerThemeNote', {
+      defaultValue:
+        "Inside an accordion, blocks take the accordion's theme, so their own isn't offered.",
+    }),
+  );
   if (blockType === 'image') {
     return withoutFields(
       schema,

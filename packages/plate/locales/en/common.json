@@ -90,7 +90,8 @@
       "panelPlace": "“{{title}}”",
       "panelPositionActions": "Position",
       "lastPanel": "An accordion keeps at least one panel.",
-      "insertPanelBetween": "Insert a panel between panels {{before}} and {{after}}"
+      "insertPanelBetween": "Insert a panel between panels {{before}} and {{after}}",
+      "innerThemeNote": "Inside an accordion, blocks take the accordion's theme, so their own isn't offered."
     },
     "undo": "Undo",
     "undone": "Undone",
@@ -168,7 +169,8 @@
       "columnsMerged": "The content of columns {{from}} to {{last}} moved to column {{to}}",
       "innerImageNote": "Inside a grid, an image uses its column's width, so size and alignment aren't offered.",
       "innerTeaserNote": "Inside a grid, a teaser shows its image above its text, so alignment isn't offered.",
-      "dragColumn": "Drag to reorder column {{position}}"
+      "dragColumn": "Drag to reorder column {{position}}",
+      "innerThemeNote": "Inside a grid, blocks take the grid's theme, so their own isn't offered."
     },
     "richtextEditor": {
       "undo": "Undo",
@@ -183,6 +185,10 @@
       "numberedList": "Numbered list",
       "outdent": "Outdent",
       "indent": "Indent"
+    },
+    "blockThemes": {
+      "theme": "Theme",
+      "styling": "Styling"
     }
   }
 }

@@ -38,6 +38,10 @@ import { useTranslation } from '../editor/plugins/i18n';
 import type { NodeSettingsProps } from '../editor/plugins/block-settings';
 import { SettingsBreadcrumb } from './block-settings';
 import {
+  BlockThemeSetting,
+  offersNativeBlockTheme,
+} from './block-theme-picker';
+import {
   SettingsAction,
   SettingsActions,
   SettingsHeader,
@@ -207,6 +211,14 @@ export function AccordionSettings({
           })}
         </Switch>
       </SettingsSection>
+
+      {offersNativeBlockTheme(editor as any, accordion, path) && (
+        <SettingsSection
+          title={t('plate.blockThemes.styling', { defaultValue: 'Styling' })}
+        >
+          <BlockThemeSetting node={accordion} path={path} />
+        </SettingsSection>
+      )}
     </div>
   );
 }

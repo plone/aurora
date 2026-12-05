@@ -26,7 +26,7 @@ A new grid has two equal columns, with the caret in the first one, and its setti
   {kbd}`Alt+Shift+←` and {kbd}`Alt+Shift+→` move the column that holds the caret.
 - A {guilabel}`+` in the gaps between columns, and at the outer edges, inserts a column there.
 - {kbd}`Esc` selects the level above: a block, its column, the grid, then the page.
-- The grid's settings set the column count, the layout, the headline, the gap, and whether the columns stack on narrow widths.
+- The grid's settings set the column count, the layout, the headline, the Theme, the gap, and whether the columns stack on narrow widths.
 - A column's settings show a map of the grid, to go to another column, and group its actions: its position, adding a column before or after it, and duplicating or deleting it.
 - The settings are built with Quanta, so they look like the host's other settings.
 - Copying or cutting blocks inside a column copies the blocks only, without the grid around them.
@@ -55,7 +55,8 @@ The grid plugin takes these options.
 :   Rules for the blocks inside a grid, by block type.
     Each entry has a `schemaEnhancer`, `(schema, { blockType, container, t }) => schema`, that adapts the block's settings inside a grid.
     An entry replaces the default rule of its block type, and the other defaults stay.
-    By default, images don't offer size or alignment, since the column sets their width.
+    The `*` entry applies to every block, before the block type's own.
+    By default, no block offers a Theme (`*`), since the blocks take the grid's, and images don't offer size or alignment, since the column sets their width.
 
 Set them from an add-on in both {file}`config/plate-editor.ts` and {file}`config/plate-renderer.ts`, so the editor and the published view agree.
 See {doc}`add-plate-plugins` for how these modules are loaded.
@@ -127,8 +128,15 @@ const MyBlockView = (props) => {
 Grid columns also give the blocks inside them their share of the content width through `ColumnWidthContext`, which `useColumnWidth()` reads.
 The Image and Teaser blocks use it to set the image's `sizes`, so browsers load a file that fits the column.
 
+## Theme
+
+The grid offers a Theme in its settings, one of `config.blocks.themes`, like every block, and stores it in its `theme` field.
+The blocks inside its columns take the grid's theme, and don't offer a Theme of their own: their stored theme applies again when they move out of the grid.
+See {ref}`configure-style-fields-block-themes-label`.
+
 ## Style the grid
 
+With a theme, the grid is painted as a band, headline and columns included: see {ref}`style-blocks-in-a-theme-block-themes-label`.
 See the grid in {doc}`style-blocks-in-a-theme`.
 
 ## Use the grid outside Aurora
