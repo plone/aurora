@@ -166,9 +166,7 @@ export const removeInnerBlock = (editor: SlateEditor, blockPath: Path) => {
       type: label,
     }),
   );
-  announceBlock(editor, 'blockDeleted', '{{type}} block deleted', {
-    type: label,
-  });
+  // The notification is announced; announcing it here too would repeat it.
 };
 
 const isTextBlock = (editor: SlateEditor, node: TElement) =>

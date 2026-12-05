@@ -55,7 +55,6 @@
         "panelDuplicated": "Pannello duplicato",
         "blockMoved": "Blocco spostato alla posizione {{position}} di {{total}}",
         "blockDuplicated": "Blocco duplicato",
-        "blockDeleted": "Blocco {{type}} eliminato",
         "blockChanged": "Blocco trasformato in {{type}}"
       },
       "block": "Blocco",
