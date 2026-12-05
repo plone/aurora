@@ -15,7 +15,6 @@ const column = (id: string, size: number, ...blocks: object[]) => ({
 const grid = (...columns: object[]) => ({
   type: 'grid',
   id: 'g',
-  theme: 'default',
   gap: 'm',
   stack: true,
   children: columns,
@@ -51,30 +50,15 @@ describe('grid normalization', () => {
     ]);
     expect(result).toMatchObject({
       type: 'grid',
-      theme: 'default',
       gap: 'm',
       stack: true,
     });
     expect(typeof result.id).toBe('string');
   });
 
-  it('replaces a gap or a theme it does not know', () => {
-    const [result] = normalize([
-      { ...grid(column('a', 1, p(''))), gap: 'xl', theme: 'neon' },
-    ]);
+  it('replaces a gap it does not know', () => {
+    const [result] = normalize([{ ...grid(column('a', 1, p(''))), gap: 'xl' }]);
     expect(result.gap).toBe('m');
-    expect(result.theme).toBe('default');
-  });
-
-  it('keeps a theme of the configured themes', () => {
-    const themes = [
-      { name: 'sand', label: 'Sand', style: { '--theme-color': 'wheat' } },
-    ];
-    const [result] = normalize(
-      [{ ...grid(column('a', 1, p(''))), theme: 'grey' }],
-      { themes },
-    );
-    expect(result.theme).toBe('sand');
   });
 
   it('gives a grid without columns one with an empty paragraph', () => {

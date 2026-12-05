@@ -43,7 +43,6 @@ const grid = (
     {
       type: 'grid',
       id: 'plan-your-visit',
-      theme: 'default',
       gap: 'm',
       stack: true,
       ...extra,
@@ -95,10 +94,10 @@ export const FourColumns: Story = {
   },
 };
 
-export const HeadlineAndGreyBackground: Story = {
+export const Headline: Story = {
   args: {
     editorConfig: plateBlockRendererConfig,
-    value: grid(sized([2, 1]), { headline: 'Plan your visit', theme: 'grey' }),
+    value: grid(sized([2, 1]), { headline: 'Plan your visit' }),
   },
 };
 

@@ -48,7 +48,6 @@ export const createGrid = ({
 }: CreateGridOptions = {}): TGridElement => ({
   type: GRID_KEY,
   id: nanoid(),
-  theme: 'default',
   gap: 'm',
   stack: true,
   children: layout.map((size, index) =>

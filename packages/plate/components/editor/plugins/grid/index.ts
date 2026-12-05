@@ -2,7 +2,6 @@ export * from './types';
 export {
   DEFAULT_GRID_LAYOUTS,
   DEFAULT_GRID_OPTIONS,
-  DEFAULT_GRID_THEMES,
   equalLayout,
   findMatchingLayout,
   getGridLayouts,
