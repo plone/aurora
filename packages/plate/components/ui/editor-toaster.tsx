@@ -4,22 +4,40 @@ import { Toaster } from 'sonner';
 
 /*
  * The editor shows its notifications, such as an Undo after deleting
- * something, with sonner. Only the first editor on the page renders the
- * toaster, so several editors don't stack several of them.
+ * something, with sonner when the host has no \`notify\`. Only one editor on
+ * the page renders the toaster, so several editors don't stack several of
+ * them: the one mounted first, and the next one when it unmounts.
  */
 
-let owners = 0;
+const mounted: symbol[] = [];
+const listeners = new Set<() => void>();
+
+const subscribe = (listener: () => void) => {
+  listeners.add(listener);
+  return () => {
+    listeners.delete(listener);
+  };
+};
+
+const emit = () => listeners.forEach((listener) => listener());
 
 export function EditorToaster() {
-  const [isOwner, setIsOwner] = React.useState(false);
+  const [id] = React.useState(() => Symbol('editor-toaster'));
 
   React.useEffect(() => {
-    owners += 1;
-    if (owners === 1) setIsOwner(true);
+    mounted.push(id);
+    emit();
     return () => {
-      owners -= 1;
+      mounted.splice(mounted.indexOf(id), 1);
+      emit();
     };
-  }, []);
+  }, [id]);
+
+  const isOwner = React.useSyncExternalStore(
+    subscribe,
+    () => mounted[0] === id,
+    () => false,
+  );
 
   return isOwner ? <Toaster position="bottom-center" /> : null;
 }

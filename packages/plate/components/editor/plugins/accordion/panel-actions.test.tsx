@@ -1,16 +1,30 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { fireEvent, render, screen, waitFor } from '@testing-library/react';
+import {
+  act,
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+} from '@testing-library/react';
 import { Plate, PlateContent, createPlateEditor } from 'platejs/react';
 import { toast } from 'sonner';
 
 import { PlateEditor } from '../..';
 import { BaseBasicBlocksKit } from '../basic-blocks-base-kit';
+import { NotifyPlugin, type PlateNotification } from '../notify';
 import { handleAccordionKeyDown } from './accordion-editor-plugin';
 import { AccordionKit } from './accordion-kit';
 import { duplicatePanel, movePanel, removePanel } from './editor-transforms';
 
 vi.mock('sonner', () => ({
-  toast: vi.fn(),
+  toast: Object.assign(
+    vi.fn(() => 'toast-id'),
+    {
+      dismiss: vi.fn(),
+      error: vi.fn(),
+      success: vi.fn(),
+    },
+  ),
   Toaster: () => <div data-testid="toaster" />,
 }));
 
@@ -42,6 +56,28 @@ const createEditor = (value: object[]) =>
     value: structuredClone(value) as any,
   });
 
+/** An editor whose notifications go to a host `notify`, as in Aurora. */
+const createHostEditor = (value: object[]) => {
+  const notifications: PlateNotification[] = [];
+  const close = vi.fn();
+  const editor = createPlateEditor({
+    plugins: [
+      ...BaseBasicBlocksKit,
+      ...AccordionKit,
+      NotifyPlugin.configure({
+        options: {
+          notify: (notification: PlateNotification) => {
+            notifications.push(notification);
+            return close;
+          },
+        },
+      }),
+    ],
+    value: structuredClone(value) as any,
+  });
+  return { editor, notifications, close };
+};
+
 const titles = (editor: any) =>
   editor.children[0].children.map(
     (item: any) => item.children[0].children[0].text,
@@ -51,6 +87,7 @@ const announcer = () => document.querySelector('[data-plate-announcer]');
 
 beforeEach(() => {
   vi.mocked(toast).mockClear();
+  vi.mocked(toast.dismiss).mockClear();
 });
 
 afterEach(() => {
@@ -149,7 +186,6 @@ describe('deleting panels', () => {
     expect(titles(editor)).toEqual(['A', 'C']);
     // The caret goes to the panel before.
     expect(editor.selection?.anchor).toEqual(editor.api.end([0, 0, 0]));
-    await waitFor(() => expect(announcer()).toHaveTextContent('Panel deleted'));
 
     expect(toast).toHaveBeenCalledWith('Panel “B” deleted', {
       duration: 8000,
@@ -160,6 +196,81 @@ describe('deleting panels', () => {
 
     expect(titles(editor)).toEqual(['A', 'B', 'C']);
     await waitFor(() => expect(announcer()).toHaveTextContent('Undone'));
+  });
+
+  it('shows the notification with the host notify when it has one', () => {
+    const { editor, notifications } = createHostEditor([
+      accordion(panel('a', 'A'), panel('b', 'B')),
+    ]);
+
+    removePanel(editor, [0, 1]);
+
+    expect(toast).not.toHaveBeenCalled();
+    expect(notifications).toEqual([
+      {
+        title: 'Panel “B” deleted',
+        timeout: 8000,
+        action: { label: 'Undo', onAction: expect.any(Function) },
+      },
+    ]);
+    notifications[0].action!.onAction();
+    expect(titles(editor)).toEqual(['A', 'B']);
+  });
+
+  it('undoes only the deletion, never a later change', async () => {
+    const { editor, notifications } = createHostEditor([
+      accordion(panel('a', 'A'), panel('b', 'B')),
+    ]);
+
+    removePanel(editor, [0, 1]);
+    // Typing comes later, in its own history batch.
+    await Promise.resolve();
+    editor.tf.insertText(' today', { at: editor.api.end([0, 0, 0]) });
+    notifications[0].action!.onAction();
+    expect(titles(editor)).toEqual(['A today']);
+  });
+
+  it('does not undo a change made in the same moment either', async () => {
+    const { editor, notifications } = createHostEditor([
+      accordion(panel('a', 'A'), panel('b', 'B')),
+    ]);
+
+    removePanel(editor, [0, 1]);
+    await Promise.resolve();
+    // Slate would put both in one history batch when no tick passed.
+    editor.history.undos.at(-1)!.operations.push({
+      type: 'insert_text',
+      path: [0, 0, 0, 0],
+      offset: 1,
+      text: '!',
+    } as any);
+    notifications[0].action!.onAction();
+    expect(titles(editor)).toEqual(['A']);
+  });
+
+  it('closes the notification when another change is made', async () => {
+    const { editor, close } = createHostEditor([
+      accordion(panel('a', 'A'), panel('b', 'B')),
+    ]);
+    render(
+      <Plate editor={editor}>
+        <PlateContent />
+      </Plate>,
+    );
+
+    await act(async () => {
+      removePanel(editor, [0, 1]);
+    });
+    await act(async () => {
+      editor.tf.select(editor.api.start([0, 0, 0]));
+    });
+    // Moving the caret is no change.
+    expect(close).not.toHaveBeenCalled();
+
+    await act(async () => {
+      editor.tf.insertText('x', { at: editor.api.end([0, 0, 0]) });
+    });
+    expect(close).toHaveBeenCalledTimes(1);
   });
 });
 
@@ -228,6 +339,46 @@ describe('editor toaster', () => {
     );
 
     expect(screen.getAllByTestId('toaster')).toHaveLength(1);
+  });
+
+  it('gives the toaster to the next editor when its editor goes away', () => {
+    const { rerender } = render(
+      <>
+        <PlateEditor
+          key="first"
+          editorConfig={editorConfig}
+          onChange={() => {}}
+        />
+        <PlateEditor
+          key="second"
+          editorConfig={editorConfig}
+          onChange={() => {}}
+        />
+      </>,
+    );
+    rerender(
+      <>
+        <PlateEditor
+          key="second"
+          editorConfig={editorConfig}
+          onChange={() => {}}
+        />
+      </>,
+    );
+
+    expect(screen.getAllByTestId('toaster')).toHaveLength(1);
+  });
+
+  it('renders no toaster when the host shows the notifications', () => {
+    render(
+      <PlateEditor
+        editorConfig={editorConfig}
+        onChange={() => {}}
+        notify={() => {}}
+      />,
+    );
+
+    expect(screen.queryByTestId('toaster')).toBeNull();
   });
 
   it('renders no toaster when the host has its own', () => {

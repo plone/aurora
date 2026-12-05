@@ -263,6 +263,6 @@ export const removePanel = (editor: SlateEditor, panelPath: Path): boolean => {
         t('plate.accordion.untitledPanel', { defaultValue: 'Untitled panel' }),
     }),
   );
-  announcePanel(editor, 'panelDeleted', 'Panel deleted');
+  // The notification is announced; announcing it here too would repeat it.
   return true;
 };

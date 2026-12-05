@@ -52,8 +52,7 @@
       "announce": {
         "panelAdded": "Pannello aggiunto alla posizione {{position}} di {{total}}",
         "panelMoved": "Pannello spostato alla posizione {{position}} di {{total}}",
-        "panelDuplicated": "Pannello duplicato",
-        "panelDeleted": "Pannello eliminato"
+        "panelDuplicated": "Pannello duplicato"
       }
     },
     "undo": "Annulla",
