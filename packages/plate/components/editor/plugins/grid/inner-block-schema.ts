@@ -19,16 +19,4 @@ export const DEFAULT_GRID_BLOCKS_CONFIG: Record<string, InnerBlockConfig> = {
         }),
       ),
   },
-  // A teaser takes the grid's background.
-  teaser: {
-    schemaEnhancer: (schema, { t }) =>
-      withoutFields(
-        schema,
-        ['theme'],
-        t('plate.grid.innerTeaserNote', {
-          defaultValue:
-            "Inside a grid, a teaser takes the grid's background, so its own background isn't offered.",
-        }),
-      ),
-  },
 };

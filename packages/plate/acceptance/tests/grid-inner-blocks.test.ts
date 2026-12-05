@@ -28,7 +28,6 @@ const imageBlock = {
 const gridWithImage = {
   type: 'grid',
   id: 'inner-grid',
-  theme: 'default',
   gap: 'm',
   stack: true,
   children: [
