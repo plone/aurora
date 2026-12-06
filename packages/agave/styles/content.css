@@ -325,44 +325,34 @@
 
 /* The teaser's alignment (`data-style-align`) puts its image left or right of
    its text; `center` keeps it above. Only a teaser wide enough for both side
-   by side gets them: a narrow one, in a column or on a phone, keeps its image
-   above, and so does a teaser in a grid, a card in its column. */
+   by side gets them: a narrow one, on a phone, keeps its image above. A
+   teaser in a grid has no alignment, so its image is always above. */
 :where(.content-area .block-teaser) {
   container: block-teaser / inline-size;
 }
 @container block-teaser (min-width: 32rem) {
   :where(
     .content-area
-      .block-teaser:is(
-        [data-style-align='left'],
-        [data-style-align='right']
-      ):not(.block-grid__column *)
+      .block-teaser:is([data-style-align='left'], [data-style-align='right'])
       .block-teaser__item
   ) {
     flex-direction: row;
   }
   :where(
-    .content-area
-      .block-teaser[data-style-align='right']:not(.block-grid__column *)
-      .block-teaser__item
+    .content-area .block-teaser[data-style-align='right'] .block-teaser__item
   ) {
     flex-direction: row-reverse;
   }
   :where(
     .content-area
-      .block-teaser:is(
-        [data-style-align='left'],
-        [data-style-align='right']
-      ):not(.block-grid__column *)
+      .block-teaser:is([data-style-align='left'], [data-style-align='right'])
       .block-teaser__image
   ) {
     flex: 0 0 40%;
     border-bottom: 0;
   }
   :where(
-    .content-area
-      .block-teaser[data-style-align='left']:not(.block-grid__column *)
-      .block-teaser__image
+    .content-area .block-teaser[data-style-align='left'] .block-teaser__image
   ) {
     border-right: var(
       --card-image-rule,
@@ -370,9 +360,7 @@
     );
   }
   :where(
-    .content-area
-      .block-teaser[data-style-align='right']:not(.block-grid__column *)
-      .block-teaser__image
+    .content-area .block-teaser[data-style-align='right'] .block-teaser__image
   ) {
     border-left: var(
       --card-image-rule,

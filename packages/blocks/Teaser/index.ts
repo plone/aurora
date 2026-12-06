@@ -22,6 +22,15 @@ const TeaserBlockInfo = {
   icon: LinkIcon,
   defaultBlockWidth: 'default',
   getSizes: getTeaserBlockSizes,
+  // The teaser's own `align`: it only says where the image goes, so it
+  // takes none of the float and margin of the shared `align` of images.
+  styleDefinitions: {
+    align: [
+      { name: 'left', label: 'Left', style: undefined },
+      { name: 'right', label: 'Right', style: undefined },
+      { name: 'center', label: 'Center', style: undefined },
+    ],
+  },
 } satisfies Partial<BlockConfigBase>;
 
 export default TeaserBlockInfo;

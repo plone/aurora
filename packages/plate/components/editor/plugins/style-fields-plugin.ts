@@ -98,15 +98,21 @@ const getNativeStyleFieldOptions = (
         NativeStyleFieldOptions | undefined);
 
 /**
- * Resolves the definitions of a style field: a native block's own
- * `styleDefinitions` first, then the registry's `styleFieldDefinition`
+ * Resolves the definitions of a style field: the block's own
+ * `styleDefinitions` first (a native block's plugin options, or a Plone
+ * block's config), then the registry's `styleFieldDefinition`
  * utility of the same name.
  */
 export const getStyleDefinitionResolver = (
   editor: EditorWithPlugins | undefined,
   element: TElement,
 ): ResolveStyleDefinitions => {
-  const options = getNativeStyleFieldOptions(editor, element);
+  // A Plone block declares its own definitions in its block config.
+  const options =
+    element.type === PLONE_BLOCK_TYPE
+      ? (config.blocks?.blocksConfig?.[element['@type'] as string] as
+          Pick<NativeStyleFieldOptions, 'styleDefinitions'> | undefined)
+      : getNativeStyleFieldOptions(editor, element);
   const own =
     typeof options?.styleDefinitions === 'function'
       ? options.styleDefinitions(options as Record<string, unknown>)
@@ -275,7 +281,10 @@ const applyStyleFieldDefaultsInValue = (value: unknown[]) => {
       data: element,
       fieldConfigs: getElementStyleFieldConfigs(element as TElement),
       container: undefined,
-      resolveDefinitions: getStyleFieldDefinitionsFromRegistry,
+      resolveDefinitions: getStyleDefinitionResolver(
+        undefined,
+        element as TElement,
+      ),
     });
   };
 

@@ -128,6 +128,13 @@ export interface BlockConfigBase {
    */
   settingsActions?: React.ComponentType<BlockSettingsActionsProps>;
   /**
+   * The block's own definitions of its style fields, by field name. They
+   * win over the registry's `styleFieldDefinition` utility of the same
+   * name, so a block can give a shared field name, such as `align`, its own
+   * values: the teaser's `align` places its image, with no float.
+   */
+  styleDefinitions?: Record<string, readonly StyleDefinition[]>;
+  /**
    * If the block is restricted, it won't show in the chooser.
    * The function signature is `({properties, block, navRoot, contentType})` where
    * `properties` is the current object data and `block` is the block being evaluated

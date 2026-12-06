@@ -249,6 +249,26 @@ describe('style fields of Plone blocks in a container', () => {
     ).toEqual({ theme: 'sand' });
   });
 
+  it('prefers the definitions in the block config to the registry', () => {
+    const own = [{ name: 'plain', label: 'Plain', style: undefined }];
+    const teaserConfig = (blocks.blocksConfig as any).teaser;
+    (blocks.blocksConfig as any).teaser = {
+      ...teaserConfig,
+      styleDefinitions: { theme: own },
+    };
+    try {
+      const editor = editorWith([{ ...teaser, theme: 'plain' }]);
+      registryThemes.mockClear();
+      expect(getElementStyleFields(editor, editor.children[0] as any)).toEqual({
+        style: {},
+        values: { theme: 'plain' },
+      });
+      expect(registryThemes).not.toHaveBeenCalled();
+    } finally {
+      (blocks.blocksConfig as any).teaser = teaserConfig;
+    }
+  });
+
   it("doesn't render a style field that the container doesn't offer", () => {
     const editor = editorWith([card({}, teaser)]);
     const inner = (editor.children[0] as any).children[0].children[0];
