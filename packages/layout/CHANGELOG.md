@@ -8,6 +8,16 @@
 
 <!-- towncrier release notes start -->
 
+## 1.0.0-alpha.25 (2026-12-06)
+
+### Feature
+
+- Toasts can have an action button, such as Undo, and a timeout: the `show` toast utility takes `{ timeout }` and returns the toast's key, and the new `close` utility closes a toast by its key. @Humanaice 
+
+### Bugfix
+
+- Fixed images without a width and a height, such as an image just uploaded in the editor, that were squashed to 150 pixels high: `Image` drops `auto` from their `sizes`. @sneridagh 
+
 ## 1.0.0-alpha.24 (2026-12-04)
 
 ### Feature

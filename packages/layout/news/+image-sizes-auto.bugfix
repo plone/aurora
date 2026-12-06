@@ -1,1 +1,0 @@
-Fixed images without a width and a height, such as an image just uploaded in the editor, that were squashed to 150 pixels high: `Image` drops `auto` from their `sizes`. @sneridagh
