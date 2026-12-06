@@ -1,0 +1,1 @@
+Show the image of a teaser aligned left or right beside its text, when the teaser is wide enough. A narrow teaser, a teaser aligned center and a teaser inside a grid keep the image above the text. @sneridagh
