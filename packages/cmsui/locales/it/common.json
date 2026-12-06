@@ -136,7 +136,13 @@
       "viewModes": {
         "list": "elenco",
         "grid": "griglia"
-      }
+      },
+      "linkLabel": "URL del link",
+      "linkPlaceholder": "Digita un URL…",
+      "linkSubmit": "Usa questo link",
+      "linkInvalid": "Inserisci un URL o il percorso di un contenuto di questo sito",
+      "linkNotResolved": "Impossibile verificare il link. Riprova.",
+      "linkResolving": "Verifica del link…"
     },
     "translate": {
       "source": "Origine",

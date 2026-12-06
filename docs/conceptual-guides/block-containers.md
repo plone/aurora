@@ -173,6 +173,12 @@ These come from `InnerBlockSettingsHeader` and `InnerBlockSettingsActions`, for 
 
 The actions are also functions, for the container's own controls and keys: `moveInnerBlock()`, `duplicateInnerBlock()`, and `removeInnerBlock()`, which offers to undo the deletion.
 
+Any block, in a container or not, can add actions of its own below its settings form with the `settingsActions` component of its `blocksConfig` entry.
+The sidebar renders it with the block's `data` and `onChangeBlock`, which replaces the block's data.
+Build it with `SettingsSection`, `SettingsActions`, and `SettingsAction` from `@plone/plate/components/ui/settings-controls`, so it looks like the actions above.
+The teaser block's "Reset to target" is one: it reads its target again with the `fetchContentItem` utility of the CMS UI.
+Load it with `React.lazy`, so the public UI doesn't bundle it.
+
 ## Selection levels
 
 A container usually has settings of its own, such as the grid's gap, and parts with settings, such as each column's width.

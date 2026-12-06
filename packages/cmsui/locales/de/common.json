@@ -98,7 +98,13 @@
       "viewModes": {
         "list": "Listenansicht",
         "grid": "Kachelansicht"
-      }
+      },
+      "linkLabel": "Link-URL",
+      "linkPlaceholder": "URL eingeben…",
+      "linkSubmit": "Diesen Link verwenden",
+      "linkInvalid": "Geben Sie eine URL oder den Pfad eines Inhalts dieser Website ein",
+      "linkNotResolved": "Der Link konnte nicht nachgeschlagen werden. Bitte erneut versuchen.",
+      "linkResolving": "Link wird nachgeschlagen…"
     },
     "translate": {
       "source": "Quelle",

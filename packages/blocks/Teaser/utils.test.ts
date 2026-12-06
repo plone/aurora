@@ -1,6 +1,12 @@
 import { describe, expect, it } from 'vitest';
 import type { BlocksFormData } from '@plone/types';
-import { getTeaserBlockSizes, getTeaserImageField } from './utils';
+import {
+  getTeaserBlockSizes,
+  getTeaserContentTarget,
+  getTeaserImageField,
+  getTeaserTextsForTarget,
+  pickTeaserTarget,
+} from './utils';
 
 const data = (values: Record<string, unknown> = {}) =>
   ({ '@type': 'teaser', ...values }) as BlocksFormData;
@@ -55,5 +61,90 @@ describe('getTeaserImageField', () => {
       undefined,
     );
     expect(getTeaserImageField(undefined)).toBe(undefined);
+  });
+});
+
+describe('getTeaserTextsForTarget', () => {
+  const target = {
+    '@id': '/news/new',
+    title: 'New target',
+    description: 'Its description',
+    head_title: 'Kicker',
+  };
+
+  it('takes the texts of the new target', () => {
+    expect(
+      getTeaserTextsForTarget(
+        { title: 'Old target', description: 'Old description' },
+        target,
+      ),
+    ).toEqual({
+      title: 'New target',
+      description: 'Its description',
+      head_title: 'Kicker',
+    });
+  });
+
+  it('reads the catalog spelling of the texts', () => {
+    expect(
+      getTeaserTextsForTarget({}, { Title: 'A title', Description: 'A text' }),
+    ).toEqual({ title: 'A title', description: 'A text', head_title: '' });
+  });
+
+  it('empties the texts without a target', () => {
+    expect(getTeaserTextsForTarget({ title: 'Old target' }, undefined)).toEqual(
+      { title: '', description: '', head_title: '' },
+    );
+  });
+
+  it('keeps the texts of a customized teaser, and fills in the empty ones', () => {
+    expect(
+      getTeaserTextsForTarget(
+        { overwrite: true, title: 'My title', description: '' },
+        target,
+      ),
+    ).toEqual({
+      title: 'My title',
+      description: 'Its description',
+      head_title: 'Kicker',
+    });
+  });
+});
+
+describe('getTeaserContentTarget', () => {
+  it('is the target item of the site', () => {
+    const target = { '@id': '/news/item', '@type': 'Document' };
+    expect(getTeaserContentTarget([target])).toBe(target);
+  });
+
+  it('is nothing for an external link or a path with no item', () => {
+    expect(
+      getTeaserContentTarget([
+        { '@id': 'https://plone.org/', title: 'plone.org' },
+      ]),
+    ).toBeUndefined();
+    expect(
+      getTeaserContentTarget([{ '@id': '/news/@@search', title: '/news' }]),
+    ).toBeUndefined();
+    expect(getTeaserContentTarget(undefined)).toBeUndefined();
+  });
+});
+
+describe('pickTeaserTarget', () => {
+  it('keeps the attributes a teaser uses of its target', () => {
+    expect(
+      pickTeaserTarget({
+        '@id': '/news/item',
+        '@type': 'Document',
+        title: 'An item',
+        review_state: 'published',
+        image_field: 'image',
+      }),
+    ).toEqual({
+      '@id': '/news/item',
+      '@type': 'Document',
+      title: 'An item',
+      image_field: 'image',
+    });
   });
 });

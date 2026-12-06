@@ -23,6 +23,7 @@ type SelectedNativeBlock = {
   path: number[];
   data: Record<string, unknown> & { '@type': string };
   schema: BlockConfigBase['blockSchema'];
+  settingsActions?: BlockConfigBase['settingsActions'];
   title: string;
 };
 
@@ -104,6 +105,7 @@ const getSelectedNativeBlock = (editor: any): SelectedNativeBlock | null => {
       '@type': blockType,
     },
     schema: blockConfig.blockSchema,
+    settingsActions: blockConfig.settingsActions,
     title:
       typeof blockConfig.title === 'string' ? blockConfig.title : blockType,
   };
@@ -145,6 +147,7 @@ export function SidebarAfterEditable() {
   if (!selectedNativeBlock || !schema) return null;
   if (settingsTarget) return null;
 
+  const SettingsActions = selectedNativeBlock.settingsActions;
   const note = (
     schema({ formData: selectedNativeBlock.data }) as { description?: string }
   )?.description;
@@ -162,6 +165,15 @@ export function SidebarAfterEditable() {
         formData={selectedNativeBlock.data}
         onFormDataChange={onFormDataChange}
       />
+      {SettingsActions ? (
+        <React.Suspense fallback={null}>
+          <SettingsActions
+            key={`actions-${selectedNativeBlock.key}`}
+            data={selectedNativeBlock.data as any}
+            onChangeBlock={onFormDataChange}
+          />
+        </React.Suspense>
+      ) : null}
       <InnerBlockSettingsActions path={selectedNativeBlock.path} />
     </>,
     sidebar,

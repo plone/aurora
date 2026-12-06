@@ -146,7 +146,13 @@
       "viewModes": {
         "list": "list",
         "grid": "grid"
-      }
+      },
+      "linkLabel": "Link URL",
+      "linkPlaceholder": "Type a URL…",
+      "linkSubmit": "Use this link",
+      "linkInvalid": "Enter a URL, or the path of an item of this site",
+      "linkNotResolved": "The link could not be looked up. Try again.",
+      "linkResolving": "Looking up the link…"
     },
     "translate": {
       "source": "Source",

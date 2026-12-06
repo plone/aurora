@@ -57,6 +57,14 @@ export type BlockSchemaArgs = {
   data?: BlocksFormData;
 };
 
+/** The props of a block's `settingsActions`. */
+export interface BlockSettingsActionsProps {
+  /** The data of the selected block. */
+  data: BlocksFormData;
+  /** Replaces the data of the selected block. */
+  onChangeBlock: (data: BlocksFormData) => void;
+}
+
 export interface BlockConfigBase {
   /**
    * The programmatic id of the block
@@ -111,6 +119,14 @@ export interface BlockConfigBase {
     onChangeBlock: (id: string, newData: any) => void;
     value: any;
   }) => void;
+  /**
+   * Actions of the block that its settings show below the form, such as the
+   * teaser's refresh from its target. The CMS UI renders this component in
+   * the sidebar while the block is selected. Render them with the
+   * `SettingsActions` and `SettingsAction` of `@plone/plate`, as the
+   * container blocks' actions are.
+   */
+  settingsActions?: React.ComponentType<BlockSettingsActionsProps>;
   /**
    * If the block is restricted, it won't show in the chooser.
    * The function signature is `({properties, block, navRoot, contentType})` where
