@@ -1,1 +1,1 @@
-Fixed the image widget, such as the preview image field, cropping the image to fill its box: it shows the whole image in its proportions. @sneridagh
+Fixed the image widget, such as the preview image field, cropping or stretching the image: it shows the whole image in its proportions, at most 320 pixels high, and its box fits around it. @sneridagh

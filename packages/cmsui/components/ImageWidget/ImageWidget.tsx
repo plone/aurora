@@ -338,7 +338,8 @@ function ImageInputBase({
     return (
       <div
         className={`
-          relative overflow-hidden rounded-md border border-quanta-azure bg-quanta-snow
+          relative w-fit max-w-full overflow-hidden rounded-md border border-quanta-azure
+          bg-quanta-snow
           ${className || ''}
         `}
       >
@@ -355,9 +356,13 @@ function ImageInputBase({
             </Button>
           </div>
         )}
-        {/* The whole image, in its proportions: the box only limits it. */}
+        {/*
+          The whole image, in its proportions and never larger than the
+          scale: the box fits around it, at most 320px high and as wide as
+          the form.
+        */}
         <img
-          className="block h-auto max-h-80 w-full object-contain"
+          className="block h-auto max-h-80 w-auto max-w-full"
           src={getPreviewSrc(imageValue, imageSize)}
           alt=""
         />
