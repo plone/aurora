@@ -1,5 +1,6 @@
 import { expect, test } from '../../../tooling/playwright/test';
 import { login } from '../../../tooling/playwright/login';
+import { createContent } from '../../../tooling/playwright/content';
 import { selectPlateEditorPoint } from '../../../tooling/playwright/plate';
 import { getEditorHandle } from '@platejs/playwright';
 import { insertWithSlashMenu } from '../fixtures/editor';
@@ -154,4 +155,62 @@ test('an image added to a column uploads with its upload button', async ({
       return grid?.children[1].children[1].url;
     })
     .toMatch(/^\/.+/);
+});
+
+test('an image added to a column takes an image picked in the object browser', async ({
+  page,
+}) => {
+  await login(page);
+  await createContent(page, {
+    contentType: 'Image',
+    contentId: 'grid-picked-image',
+    contentTitle: 'Grid picked image',
+    image: {
+      sourceFilename: 'halfdome2022.jpg',
+      filename: 'halfdome2022.jpg',
+      'content-type': 'image/jpeg',
+    },
+  });
+  const pageId = await createNativeBlocksPage(page, [], {
+    extra: [p('')],
+  });
+  await openInEditor(page, pageId);
+  const editorHandle = await getEditorHandle(page);
+
+  await insertWithSlashMenu(page, editorHandle, 1, 'Grid');
+  await page.keyboard.type('Left');
+  await page.keyboard.press('ArrowDown');
+  await page.keyboard.type('/');
+  await page.getByRole('option', { name: 'Image', exact: true }).click();
+
+  // A paragraph goes in above the grid: the image isn't drawn again, but it
+  // is no longer where it was.
+  await page.evaluate((editor: any) => {
+    editor.tf.insertNodes(
+      { type: 'p', children: [{ text: 'Above the grid' }] },
+      { at: [1] },
+    );
+  }, editorHandle);
+
+  const column = page.getByRole('group', { name: 'Column 2 of 2' });
+  await column.getByRole('button', { name: 'Pick an existing image' }).click();
+  // The browser starts in the page: the image is at the site root.
+  const dialog = page.getByRole('dialog');
+  await dialog.getByRole('link', { name: 'Home' }).click();
+  await dialog.getByRole('row', { name: /^Grid picked image/ }).click();
+
+  // The image replaces the placeholder, and the block stores it.
+  await expect(
+    column.locator('img[src*="/grid-picked-image/@@images/image"]'),
+  ).toBeVisible();
+  await expect
+    .poll(async () => {
+      const value = await page.evaluate(
+        (editor: any) => editor.children,
+        editorHandle,
+      );
+      const grid = value.find((node: any) => node.type === 'grid');
+      return grid?.children[1].children[0].url;
+    })
+    .toMatch(/\/grid-picked-image$/);
 });

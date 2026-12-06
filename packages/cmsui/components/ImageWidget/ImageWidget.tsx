@@ -567,3 +567,14 @@ export default function ImageWidget(props: ImageWidgetProps) {
 }
 
 ImageWidget.displayName = 'ImageWidget';
+
+/**
+ * Picks the image of a relation field, such as the preview image of a page:
+ * an image of the site, picked with the object browser or uploaded. It takes
+ * no URL, since a relation can't point outside the site.
+ */
+export function ImageRelationWidget(props: ImageWidgetProps) {
+  return <ImageWidget {...props} hideLinkPicker />;
+}
+
+ImageRelationWidget.displayName = 'ImageRelationWidget';

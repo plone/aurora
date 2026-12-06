@@ -332,3 +332,12 @@ export const UrlOnly: Story = {
     restrictFileUpload: true,
   },
 };
+
+/** The widget of a relation field, such as a page's preview image. */
+export const Relation: Story = {
+  render: (args) => <StoryRouter {...args} />,
+  args: {
+    label: 'Preview image',
+    hideLinkPicker: true,
+  },
+};
