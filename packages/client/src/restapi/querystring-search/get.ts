@@ -49,13 +49,11 @@ export async function querystringSearch(
 
     return apiRequest('post', querystringSearchPath, options);
   } else {
-    const querystring = JSON.stringify(queryObject);
-    const encodedQuery = encodeURIComponent(querystring);
-
+    // The plain JSON: `apiRequest` URL-encodes the params once.
     const options: ApiRequestParams = {
       config: this.config,
       params: {
-        query: encodedQuery,
+        query: JSON.stringify(queryObject),
       },
     };
 
