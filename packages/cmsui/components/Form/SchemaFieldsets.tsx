@@ -31,8 +31,8 @@ type SchemaFieldsetsProps = {
     fieldName: string,
   ) => Partial<Pick<FieldProps, 'onChange' | 'setValue' | 'onBlur'>>;
   /**
-   * `accordion` (the default) folds each fieldset, for narrow places like the
-   * sidebar. `sections` lays them out one after the other, for a full page.
+   * `accordion` (the default) shows the first fieldset without a title and
+   * folds the others, for narrow places like the sidebar. `sections` lays them out one after the other, for a full page.
    * `tabs` shows one fieldset at a time, with a tab for each: on narrow touch
    * screens the fieldsets can be swiped.
    */
@@ -184,21 +184,39 @@ const SchemaFieldsets = ({
     );
   }
 
+  // The first fieldset, often "Default", holds the main fields: they show
+  // without a title. The others fold, each below a rule.
+  const [main, ...others] = schema.fieldsets.filter(
+    (fieldset) => fieldset.fields.length > 0,
+  );
   return (
-    <>
-      {schema.fieldsets.map((fieldset) => (
-        <Accordion defaultExpandedKeys={['default']} key={fieldset.id}>
-          <AccordionItem id={fieldset.id}>
-            <AccordionItemTrigger>{fieldset.title}</AccordionItemTrigger>
-            <AccordionPanel>
-              {fieldset.fields.map((fieldName) =>
-                renderField(fieldName, 'mb-4'),
-              )}
-            </AccordionPanel>
-          </AccordionItem>
+    <div className="flex flex-col gap-6">
+      {main && (
+        <div className="flex flex-col gap-4">
+          {main.fields.map((fieldName) => renderField(fieldName))}
+        </div>
+      )}
+      {others.length > 0 && (
+        <Accordion allowsMultipleExpanded>
+          {others.map((fieldset) => (
+            <AccordionItem
+              key={fieldset.id}
+              id={fieldset.id}
+              className="min-w-0 border-t border-b-0 border-quanta-silver"
+            >
+              <AccordionItemTrigger className="py-3.5 font-medium">
+                {fieldset.title}
+              </AccordionItemTrigger>
+              <AccordionPanel>
+                <div className="flex flex-col gap-4 pb-3">
+                  {fieldset.fields.map((fieldName) => renderField(fieldName))}
+                </div>
+              </AccordionPanel>
+            </AccordionItem>
+          ))}
         </Accordion>
-      ))}
-    </>
+      )}
+    </div>
   );
 };
 

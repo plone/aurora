@@ -42,6 +42,7 @@ import { Button } from './button';
 import {
   SettingsAction,
   SettingsActions,
+  SettingsHeader,
   SettingsSection,
 } from './settings-controls';
 import { Popover, PopoverContent, PopoverTrigger } from './popover';
@@ -52,9 +53,11 @@ import { Popover, PopoverContent, PopoverTrigger } from './popover';
  * `PlateEditor` gets one, and in a popover next to the node otherwise.
  */
 
-const hintClass = 'text-xs text-muted-foreground';
-const crumbClass =
-  'rounded-sm px-1 py-0.5 text-primary underline-offset-2 hover:underline';
+const crumbClass = `
+  rounded-sm text-quanta-sapphire underline-offset-2
+  hover:underline
+  focus-visible:outline-2 focus-visible:outline-quanta-cobalt
+`;
 
 /** The node or the page whose settings the user chose to see, if any. */
 export const useSettingsTarget = () =>
@@ -62,7 +65,7 @@ export const useSettingsTarget = () =>
 
 function Separator() {
   return (
-    <li aria-hidden="true" className="text-muted-foreground">
+    <li aria-hidden="true" className="text-quanta-pigeon">
       ›
     </li>
   );
@@ -71,7 +74,7 @@ function Separator() {
 function CurrentCrumb({ children }: { children: React.ReactNode }) {
   return (
     <li>
-      <span aria-current="location" className="px-1 font-semibold">
+      <span aria-current="location" className="text-quanta-iron">
         {children}
       </span>
     </li>
@@ -107,7 +110,7 @@ export function SettingsBreadcrumb({
         defaultValue: 'Selection',
       })}
     >
-      <ol className="flex flex-wrap items-center gap-1 text-sm">
+      <ol className="flex flex-wrap items-center gap-x-1.5 text-sm leading-5">
         {!path ? (
           <CurrentCrumb>{pageLabel}</CurrentCrumb>
         ) : (
@@ -159,24 +162,22 @@ export function SettingsBreadcrumb({
 export function PageSettingsHint() {
   const { t } = useTranslation();
   return (
-    <div className="flex flex-col gap-4">
-      <SettingsBreadcrumb />
-      <p className={hintClass}>
-        {t('plate.blockSettings.pageHint', {
-          defaultValue:
-            'Click a block, or the frame or label of a block that holds other blocks, such as an accordion, to see its settings here.',
-        })}
-      </p>
-    </div>
+    <SettingsHeader
+      title={t('plate.blockSettings.page', { defaultValue: 'Page' })}
+      hint={t('plate.blockSettings.pageHint', {
+        defaultValue:
+          'Click a block, or the frame or label of a block that holds other blocks, such as an accordion, to see its settings here.',
+      })}
+    />
   );
 }
 
 /**
- * For a block inside a container: the levels above it, its position in its
- * blocks parent, and an optional note. A host renders it above the block's
- * settings. It renders nothing for blocks outside a container.
+ * The header of a block's settings: its name and an optional note. Inside a
+ * container, the levels above it and its position in its blocks parent too.
+ * A host renders it above the block's settings.
  */
-export function InnerBlockSettingsHeader({
+export function BlockSettingsHeader({
   path,
   blockLabel,
   note,
@@ -188,30 +189,46 @@ export function InnerBlockSettingsHeader({
   const editor = useEditorRef();
   const { t } = useTranslation();
   const blocksParent = getBlocksParentOfBlock(editor, path);
-  if (!blocksParent) return null;
 
-  const level = getSettingsLevels(editor, path).at(-1);
-  const declaration = level && getNodeSettings(editor, level.type);
-  const place = level
-    ? (declaration?.placeLabel?.(t, level.node, editor) ?? level.label)
-    : '';
-  const index = path.at(-1) ?? 0;
-  const total = blocksParent[0].children.length;
+  let position: string | undefined;
+  if (blocksParent) {
+    const level = getSettingsLevels(editor, path).at(-1);
+    const declaration = level && getNodeSettings(editor, level.type);
+    const place = level
+      ? (declaration?.placeLabel?.(t, level.node, editor) ?? level.label)
+      : '';
+    position = t('plate.blockSettings.blockPosition', {
+      defaultValue: 'Block {{position}} of {{total}} in {{place}}',
+      position: (path.at(-1) ?? 0) + 1,
+      total: blocksParent[0].children.length,
+      place,
+    });
+  }
 
   return (
-    <div className="mb-4 flex flex-col gap-2" data-block-settings-header="">
-      <SettingsBreadcrumb path={path} current={blockLabel} />
-      <p className={hintClass}>
-        {t('plate.blockSettings.blockPosition', {
-          defaultValue: 'Block {{position}} of {{total}} in {{place}}',
-          position: index + 1,
-          total,
-          place,
-        })}
-      </p>
-      {note && <p className="text-sm text-muted-foreground">{note}</p>}
-    </div>
+    <SettingsHeader
+      className="mb-6"
+      data-block-settings-header=""
+      title={blockLabel}
+      breadcrumb={
+        blocksParent && <SettingsBreadcrumb path={path} current={blockLabel} />
+      }
+      hint={position}
+      note={note}
+    />
   );
+}
+
+/**
+ * Like `BlockSettingsHeader`, for a block inside a container only: it
+ * renders nothing for blocks outside a container.
+ */
+export function InnerBlockSettingsHeader(
+  props: React.ComponentProps<typeof BlockSettingsHeader>,
+) {
+  const editor = useEditorRef();
+  if (!getBlocksParentOfBlock(editor, props.path)) return null;
+  return <BlockSettingsHeader {...props} />;
 }
 
 /**
@@ -239,7 +256,7 @@ export function InnerBlockSettingsActions({ path }: { path: Path }) {
       title={t('plate.blockSettings.blockActions', {
         defaultValue: 'Block actions',
       })}
-      className="mt-4"
+      className="mt-6"
     >
       <div className="contents" data-block-settings-actions="">
         <SettingsActions
@@ -387,12 +404,7 @@ export function BlockSettingsHost() {
   }
   if (!content) return null;
 
-  return createPortal(
-    <div className="p-4" data-block-settings="">
-      {content}
-    </div>,
-    container,
-  );
+  return createPortal(<div data-block-settings="">{content}</div>, container);
 }
 
 /**

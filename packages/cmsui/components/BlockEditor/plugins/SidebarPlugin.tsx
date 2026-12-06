@@ -10,8 +10,8 @@ import {
   useEditorSelector,
 } from '@plone/plate/components/editor';
 import {
+  BlockSettingsHeader,
   InnerBlockSettingsActions,
-  InnerBlockSettingsHeader,
   useSettingsTarget,
 } from '@plone/plate/components/ui/block-settings';
 import { PLONE_BLOCK_TYPE } from '@plone/helpers';
@@ -151,7 +151,7 @@ export function SidebarAfterEditable() {
 
   return createPortal(
     <>
-      <InnerBlockSettingsHeader
+      <BlockSettingsHeader
         path={selectedNativeBlock.path}
         blockLabel={selectedNativeBlock.title}
         note={note}

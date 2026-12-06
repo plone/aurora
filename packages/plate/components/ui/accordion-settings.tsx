@@ -40,6 +40,7 @@ import { SettingsBreadcrumb } from './block-settings';
 import {
   SettingsAction,
   SettingsActions,
+  SettingsHeader,
   SettingsSection,
 } from './settings-controls';
 
@@ -49,7 +50,7 @@ import {
  * popover next to the accordion otherwise.
  */
 
-const hintClass = 'text-xs text-muted-foreground';
+const hintClass = 'text-xs text-quanta-pigeon';
 
 const blocksLabel = (
   count: number,
@@ -160,21 +161,19 @@ export function AccordionSettings({
   const panelCount = accordion.children.length;
 
   return (
-    <div className="flex flex-col gap-4">
-      <SettingsBreadcrumb path={path} />
-      <div>
-        <h2 className="text-lg font-semibold">
-          {t('plate.accordion.label', { defaultValue: 'Accordion' })}
-        </h2>
-        <p className={hintClass}>
-          {panelCount === 1
+    <div className="flex flex-col gap-6">
+      <SettingsHeader
+        title={t('plate.accordion.label', { defaultValue: 'Accordion' })}
+        breadcrumb={<SettingsBreadcrumb path={path} />}
+        hint={
+          panelCount === 1
             ? t('plate.accordion.onePanel', { defaultValue: '1 panel' })
             : t('plate.accordion.panelCount', {
                 defaultValue: '{{count}} panels',
                 count: panelCount,
-              })}
-        </p>
-      </div>
+              })
+        }
+      />
 
       <SettingsSection
         title={t('plate.accordion.panels', { defaultValue: 'Panels' })}
@@ -255,21 +254,17 @@ export function PanelSettings({
   if (!accordion) return null;
 
   return (
-    <div className="flex flex-col gap-4">
-      <SettingsBreadcrumb path={path} />
-      <div>
-        <h2 className="text-lg font-semibold">
-          {t('plate.accordion.panel', { defaultValue: 'Panel' })}
-        </h2>
-        <p className={hintClass}>
-          {t('plate.accordion.panelPosition', {
-            defaultValue: 'Panel {{position}} of {{total}} · {{blocks}}',
-            position: index + 1,
-            total,
-            blocks: blocksLabel(blockCount, t),
-          })}
-        </p>
-      </div>
+    <div className="flex flex-col gap-6">
+      <SettingsHeader
+        title={t('plate.accordion.panel', { defaultValue: 'Panel' })}
+        breadcrumb={<SettingsBreadcrumb path={path} />}
+        hint={t('plate.accordion.panelPosition', {
+          defaultValue: 'Panel {{position}} of {{total}} · {{blocks}}',
+          position: index + 1,
+          total,
+          blocks: blocksLabel(blockCount, t),
+        })}
+      />
 
       <TextField
         label={t('plate.accordion.title', { defaultValue: 'Title' })}

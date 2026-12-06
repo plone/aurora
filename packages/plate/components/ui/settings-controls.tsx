@@ -10,6 +10,34 @@ import { cn } from '../../lib/utils';
  * runs in Plone Aurora and in Volto.
  */
 
+/**
+ * The top of a settings view: its title, then where it is (a breadcrumb), a
+ * hint and a note. Every settings view starts with it, so they look alike.
+ */
+export function SettingsHeader({
+  title,
+  breadcrumb,
+  hint,
+  note,
+  className,
+  ...props
+}: {
+  title: React.ReactNode;
+  breadcrumb?: React.ReactNode;
+  hint?: React.ReactNode;
+  note?: React.ReactNode;
+  className?: string;
+} & Omit<React.HTMLAttributes<HTMLElement>, 'title'>) {
+  return (
+    <header {...props} className={cn('flex flex-col gap-1', className)}>
+      <h2 className="text-xl leading-9 font-bold text-quanta-denim">{title}</h2>
+      {breadcrumb}
+      {hint && <p className="text-xs text-quanta-pigeon">{hint}</p>}
+      {note && <p className="mt-1 text-sm text-quanta-iron">{note}</p>}
+    </header>
+  );
+}
+
 /** A titled group of settings, below a rule. */
 export function SettingsSection({
   title,
@@ -25,13 +53,14 @@ export function SettingsSection({
     <section
       aria-labelledby={headingId}
       className={cn(
-        'flex flex-col gap-3 border-t border-quanta-silver pt-4',
+        'flex flex-col gap-4 border-t border-quanta-silver pt-3.5',
         className,
       )}
     >
+      {/* Like the title of a folding fieldset of a block's settings. */}
       <h3
         id={headingId}
-        className="text-xs font-semibold tracking-wide text-quanta-pigeon uppercase"
+        className="text-base leading-6 font-medium text-quanta-denim"
       >
         {title}
       </h3>

@@ -60,6 +60,7 @@ import { SettingsBreadcrumb } from './block-settings';
 import {
   SettingsAction,
   SettingsActions,
+  SettingsHeader,
   SettingsSection,
 } from './settings-controls';
 
@@ -198,14 +199,12 @@ export function GridSettings({
   };
 
   return (
-    <div className="flex flex-col gap-4" data-grid-settings="">
-      <SettingsBreadcrumb path={path} />
-      <div>
-        <h2 className="text-lg font-semibold">
-          {t('plate.grid.label', { defaultValue: 'Grid' })}
-        </h2>
-        <p className={hintClass}>{columnsLabel(count)}</p>
-      </div>
+    <div className="flex flex-col gap-6" data-grid-settings="">
+      <SettingsHeader
+        title={t('plate.grid.label', { defaultValue: 'Grid' })}
+        breadcrumb={<SettingsBreadcrumb path={path} />}
+        hint={columnsLabel(count)}
+      />
 
       <SettingsSection
         title={t('plate.grid.columns', { defaultValue: 'Columns' })}
@@ -400,25 +399,21 @@ export function GridColumnSettings({
     });
 
   return (
-    <div className="flex flex-col gap-4" data-grid-column-settings="">
-      <SettingsBreadcrumb path={path} />
-      <div>
-        <h2 className="text-lg font-semibold">
-          {t('plate.grid.columnOf', {
-            defaultValue: 'Column {{position}} of {{total}}',
-            position: index + 1,
-            total,
-          })}
-        </h2>
-        <p className={hintClass}>
-          {t('plate.grid.columnWidth', {
-            defaultValue:
-              'Width: {{size}} of {{parts}} parts, set by the grid layout.',
-            size: column.size ?? 1,
-            parts,
-          })}
-        </p>
-      </div>
+    <div className="flex flex-col gap-6" data-grid-column-settings="">
+      <SettingsHeader
+        title={t('plate.grid.columnOf', {
+          defaultValue: 'Column {{position}} of {{total}}',
+          position: index + 1,
+          total,
+        })}
+        breadcrumb={<SettingsBreadcrumb path={path} />}
+        hint={t('plate.grid.columnWidth', {
+          defaultValue:
+            'Width: {{size}} of {{parts}} parts, set by the grid layout.',
+          size: column.size ?? 1,
+          parts,
+        })}
+      />
 
       {/* A map of the grid: the columns in proportion, this one
           highlighted. Choosing another one shows its settings. */}
