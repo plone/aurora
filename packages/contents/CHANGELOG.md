@@ -8,6 +8,13 @@
 
 <!-- towncrier release notes start -->
 
+## 1.0.0-alpha.11 (2026-12-06)
+
+### Bugfix
+
+- Described the cells of the contents table by their column header, for screen readers. @giuliaghisini 
+- Showed the type of an item in a tooltip on hover of its icon, which stays out of the tab order. @giuliaghisini 
+
 ## 1.0.0-alpha.10 (2026-12-03)
 
 ### Bugfix
