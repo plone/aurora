@@ -8,6 +8,12 @@
 
 <!-- towncrier release notes start -->
 
+## 2.0.0-alpha.14 (2026-12-06)
+
+### Feature
+
+- Added `useBlockContainer()`, which tells a block the container it is rendered in, such as a grid column: the container's type and data, and the column's position, width weight and the grid's total. @Humanaice 
+
 ## 2.0.0-alpha.13 (2026-12-04)
 
 ### Feature
