@@ -8,6 +8,16 @@
 
 <!-- towncrier release notes start -->
 
+## 1.0.0-alpha.35 (2026-12-06)
+
+### Feature
+
+- The pnpm hook of `@plone/aurora` now overrides the `@plone/*` packages of its catalog, within their major version, so a project gets one copy of each, even with an add-on that was published with exact versions of them. It needs pnpm 12, and an `overrides` entry of the project for one of these packages wins. @sneridagh 
+
+### Internal
+
+- Split the README link check: pull requests now only check links inside the repository, and external URLs are checked weekly and reported in an issue instead of failing unrelated builds. @sneridagh 
+
 ## 1.0.0-alpha.34 (2026-12-06)
 
 ### Feature

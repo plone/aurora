@@ -1,7 +1,7 @@
 {
   "name": "@plone/aurora",
   "description": "Plone Aurora is the next-generation frontend for Plone CMS: the framework that Plone Aurora apps are built on",
-  "version": "1.0.0-alpha.34",
+  "version": "1.0.0-alpha.35",
   "maintainers": [
     {
       "name": "Plone Foundation",

@@ -1,1 +1,0 @@
-The pnpm hook of `@plone/aurora` now overrides the `@plone/*` packages of its catalog, within their major version, so a project gets one copy of each, even with an add-on that was published with exact versions of them. It needs pnpm 12, and an `overrides` entry of the project for one of these packages wins. @sneridagh
