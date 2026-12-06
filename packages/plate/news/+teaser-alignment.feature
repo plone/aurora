@@ -1,1 +1,0 @@
-Leave out the alignment of a teaser inside a grid, with a note: there it always shows its image above its text, like in Volto. A Plone block can declare its own `styleDefinitions` in its block config, which win over the registry's `styleFieldDefinition` of the same name. @sneridagh

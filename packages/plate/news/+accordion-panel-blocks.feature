@@ -1,1 +1,0 @@
-The blocks of an accordion panel have insert points between them and an "Add a block" control at the end of the panel. They have no toolbar of their own: Alt+Shift+↑ and ↓ move the block that holds the caret. Inside a panel, the slash menu only offers the blocks a panel can hold, and notes that accordions can't be nested. @Humanaice

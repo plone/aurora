@@ -1,1 +1,0 @@
-Fixed the icons of Plone blocks in the slash menu: it renders `React.memo` and `React.forwardRef` icon components and the SVG objects of Volto block configs, and only falls back to a square when a block has no usable icon. @sneridagh

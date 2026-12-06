@@ -1,1 +1,0 @@
-Gave every block settings view the same header, with the title first, then the breadcrumb and the hint, and restyled the settings sections like the folding fieldsets of the sidebar. Added `SettingsHeader` and `BlockSettingsHeader`. @sneridagh
