@@ -8,6 +8,12 @@
 
 <!-- towncrier release notes start -->
 
+## 2.0.0-alpha.15 (2026-12-06)
+
+### Feature
+
+- Sent the search options (`sort_on`, `sort_order`, `b_size`, `limit`, `b_start`, `fullobjects`) with `querystringSearch`, accepted the numbers and the boolean sort order that blocks store, added a `path` argument to search in a content object, and applied the `depth` of path criteria as Volto does. @nileshgulia1 
+
 ## 2.0.0-alpha.14 (2026-12-03)
 
 ### Bugfix
