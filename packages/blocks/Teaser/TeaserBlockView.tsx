@@ -2,7 +2,7 @@ import type { BlockViewProps } from '@plone/types';
 import config from '@plone/registry';
 import Image from '@plone/layout/components/Image/Image';
 import { useColumnWidth } from '@plone/helpers';
-import { getTeaserBlockSizes } from './utils';
+import { getTeaserBlockSizes, getTeaserImageField } from './utils';
 
 type TeaserViewProps = BlockViewProps & {
   isEditMode?: boolean;
@@ -36,7 +36,7 @@ const TeaserBlockView = (props: TeaserViewProps) => {
           item={image || href}
           alt={title}
           imageField={
-            image ? (image as any).image_field : (href as any)?.image_field
+            image ? (image as any).image_field : getTeaserImageField(href)
           }
           loading="lazy"
           responsive={true}
