@@ -16,7 +16,7 @@ export function TeaserSchema({
           ...(formData?.overwrite
             ? ['title', 'head_title', 'description', 'preview_image']
             : []),
-          ...(formData?.href ? ['openLinkInNewTab'] : []),
+          ...(formData?.href ? ['align', 'openLinkInNewTab'] : []),
         ],
       },
     ],
@@ -61,6 +61,16 @@ export function TeaserSchema({
         mode: 'image',
         allowExternals: true,
         selectedItemAttrs: ['@id', 'image_field', 'image_scales'],
+      },
+      // Where the image goes: left or right of the text, or above it
+      // (`center`). Volto's teasers store it in `styles.align`, which this
+      // field reads too.
+      align: {
+        title: 'Alignment',
+        widget: 'align',
+        default: 'left',
+        actions: ['left', 'right', 'center'],
+        styleField: true,
       },
       openLinkInNewTab: {
         title: 'Open in a new tab',

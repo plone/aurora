@@ -19,4 +19,16 @@ export const DEFAULT_GRID_BLOCKS_CONFIG: Record<string, InnerBlockConfig> = {
         }),
       ),
   },
+  // A teaser is a card in its column, with its image above its text.
+  teaser: {
+    schemaEnhancer: (schema, { t }) =>
+      withoutFields(
+        schema,
+        ['align'],
+        t('plate.grid.innerTeaserNote', {
+          defaultValue:
+            "Inside a grid, a teaser shows its image above its text, so alignment isn't offered.",
+        }),
+      ),
+  },
 };

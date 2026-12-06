@@ -1,0 +1,1 @@
+Added the alignment of the teaser block: its image goes left or right of its text, or above it, with left as the default, like in Volto. It has its own style definitions, without the float of the image block's alignment, and it reads the `styles.align` of teasers made in Volto. Inside a grid, a teaser always shows its image above its text. @sneridagh

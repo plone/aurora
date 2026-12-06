@@ -32,8 +32,10 @@ const imageSchema = () => ({
 
 const teaserSchema = () => ({
   title: 'Teaser',
-  fieldsets: [{ id: 'default', title: 'Default', fields: ['href', 'theme'] }],
-  properties: { href: {}, theme: {} },
+  fieldsets: [
+    { id: 'default', title: 'Default', fields: ['href', 'align', 'theme'] },
+  ],
+  properties: { href: {}, align: {}, theme: {} },
   required: [],
 });
 
@@ -80,7 +82,7 @@ describe('the settings of blocks inside a grid', () => {
     expect(schema.description).toContain("its column's width");
   });
 
-  it('keeps the background of teasers', () => {
+  it('leaves out the alignment of teasers, with a note, and keeps their background', () => {
     const schema = enhanceInnerBlockSchema(
       createEditor(),
       [0, 0, 0],
@@ -88,6 +90,7 @@ describe('the settings of blocks inside a grid', () => {
       'teaser',
     );
     expect(schema.fieldsets[0].fields).toEqual(['href', 'theme']);
+    expect(schema.description).toContain('its image above its text');
   });
 
   it('keeps the settings of an image outside a grid', () => {
