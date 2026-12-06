@@ -16,3 +16,26 @@ export function getTeaserBlockSizes({
 
   return getContainerImageSizes({ blockWidth, share: columnWidth });
 }
+
+// The image fields of a teaser's target, in the order Plone picks them.
+const TARGET_IMAGE_FIELDS = ['preview_image_link', 'image'];
+
+/**
+ * The image field of a teaser's target. The target keeps the `image_field`
+ * it had when it was picked, but the backend refreshes its `image_scales`:
+ * a preview image set later is in the scales only. The field it names wins
+ * if it has scales, else the first image field that has.
+ */
+export function getTeaserImageField(target: unknown): string | undefined {
+  if (!target || typeof target !== 'object') return undefined;
+  const { image_field: field, image_scales: scales } = target as {
+    image_field?: string | null;
+    image_scales?: Record<string, unknown[] | undefined> | null;
+  };
+  if (!scales || typeof scales !== 'object') return field || undefined;
+  if (field && scales[field]?.length) return field;
+  return (
+    TARGET_IMAGE_FIELDS.find((name) => scales[name]?.length) ??
+    (field || undefined)
+  );
+}

@@ -355,8 +355,9 @@ function ImageInputBase({
             </Button>
           </div>
         )}
+        {/* The whole image, in its proportions: the box only limits it. */}
         <img
-          className="max-h-[320px] w-full object-cover"
+          className="block h-auto max-h-80 w-full object-contain"
           src={getPreviewSrc(imageValue, imageSize)}
           alt=""
         />
