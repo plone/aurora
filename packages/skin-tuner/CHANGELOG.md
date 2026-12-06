@@ -8,6 +8,12 @@
 
 <!-- towncrier release notes start -->
 
+## 1.0.0-alpha.3 (2026-12-06)
+
+### Bugfix
+
+- Fixed the skin tuner on a theme on top of Agave, such as `@plone/xmas-theme`: it lists the skins of `config.settings.skins`, reads each skin's values from the theme's CSS instead of mirroring Agave's, keeps the theme's value in the mode you didn't change, and follows a skin or a colour mode that something else switches on `<html>`. @Humanaice 
+
 ## 1.0.0-alpha.2 (2026-12-03)
 
 ### Bugfix
