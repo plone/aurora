@@ -1,1 +1,0 @@
-Loaded the results of the listing blocks on the server, from `@plone/blocks/config/server`: inside the block editor too, without the page itself, with the URLs of the items flattened, and without failing the page when a query fails. @nileshgulia1

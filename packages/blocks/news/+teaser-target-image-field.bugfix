@@ -1,1 +1,0 @@
-Fixed a teaser that showed no image when its target got a preview image after it was picked: it takes the image field that the target has scales for. @sneridagh

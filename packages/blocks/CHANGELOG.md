@@ -8,6 +8,32 @@
 
 <!-- towncrier release notes start -->
 
+## 1.0.0-alpha.25 (2026-12-06)
+
+### Feature
+
+- Added the edit component and the schema of the Listing block, with a live preview of its query. Its items link with the app's `Link`, and aren't links in the editor. @nileshgulia1 [#40](https://github.com/plone/aurora/pull/40)
+- Added "Reset to target" to the teaser's settings, as in Volto: it reads the target again and takes its current title, description, kicker and image. @sneridagh 
+- Added the alignment of the teaser block: its image goes left or right of its text, or above it, with left as the default, like in Volto. It has its own style definitions, without the float of the image block's alignment, and it reads the `styles.align` of teasers made in Volto. Inside a grid, a teaser always shows its image above its text. @sneridagh 
+- Loaded the results of the listing blocks on the server, from `@plone/blocks/config/server`: inside the block editor too, without the page itself, with the URLs of the items flattened, and without failing the page when a query fails. @nileshgulia1 
+- Paged the results of the Listing block, with the page in the URL as Volto does (`page`, or `page_<block id>` with several listings), and set the `defaultPageSize` setting to 25 for listings without "Paginate every". @nileshgulia1 
+- Registered the accordion block in the layout category. @Humanaice 
+- Registered the grid block in the layout category. @Humanaice 
+- Show a teal placeholder with the link icon in the teaser block while it has no target, like the placeholders of the image, video and maps blocks. Its URL box takes a URL of the site or an external one. @sneridagh 
+- Styled the pages of the Listing block and its placeholder in the editor with plain CSS and `--block-listing-*` tokens, without Tailwind, and documented them in "Style blocks in a theme". @sneridagh 
+- The pages of the Listing block are the `Pagination` of `@plone/components`, the same in the published page, as links, and in the editor, where they page the preview, drawn after the pagination of Quanta. @sneridagh 
+
+### Bugfix
+
+- Added the video icon to the Video block, so the slash menu shows it instead of the fallback square. @sneridagh 
+- Fixed a teaser keeping the title and description of its previous target when it gets a new one. A customized teaser keeps its own texts. @sneridagh 
+- Fixed a teaser that showed no image when its target got a preview image after it was picked: it takes the image field that the target has scales for. @sneridagh 
+- Fixed the titles of the listing items in the public view, which took the font size of the `Link` component instead of the title's. @sneridagh 
+
+### Internal
+
+- Made the "Plone blocks in the editor" visual test show the same teaser image scale in every run. @sneridagh 
+
 ## 1.0.0-alpha.24 (2026-12-04)
 
 ### Feature
