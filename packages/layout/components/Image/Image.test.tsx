@@ -1,5 +1,8 @@
-import { describe, expect, it } from 'vitest';
-import { flattenScales } from './Image';
+import { describe, expect, it, vi } from 'vitest';
+import { render, screen } from '@testing-library/react';
+import Image, { flattenScales } from './Image';
+
+vi.mock('react-router', () => ({ useRouteLoaderData: () => undefined }));
 
 describe('flattenScales', () => {
   it('makes the image and scale downloads relative to the object', () => {
@@ -36,5 +39,72 @@ describe('flattenScales', () => {
         filename: 'photo.png',
       }),
     ).toBeUndefined();
+  });
+});
+
+describe('Image sizes', () => {
+  const sizes = 'auto, (max-width: 940px) 100vw, 940px';
+
+  it('keeps `auto` for an image with a width and a height', () => {
+    render(
+      <Image
+        alt="Photo"
+        item={
+          {
+            '@id': '/photo',
+            image_field: 'image',
+            image_scales: {
+              image: [
+                {
+                  download: '@@images/image.jpeg',
+                  width: 1200,
+                  height: 800,
+                  scales: {
+                    preview: {
+                      download: '@@images/image-400.jpeg',
+                      width: 400,
+                      height: 266,
+                    },
+                  },
+                },
+              ],
+            },
+          } as any
+        }
+        sizes={sizes}
+      />,
+    );
+
+    expect(screen.getByAltText('Photo')).toHaveAttribute('sizes', sizes);
+  });
+
+  it('drops `auto` for an image without a width and a height', () => {
+    // The browser would lay it out 150 pixels high.
+    render(<Image alt="Photo" src="/photo/@@images/image" sizes={sizes} />);
+
+    expect(screen.getByAltText('Photo')).toHaveAttribute(
+      'sizes',
+      '(max-width: 940px) 100vw, 940px',
+    );
+  });
+
+  it('keeps `auto` when the width and the height are given', () => {
+    render(
+      <Image
+        alt="Photo"
+        src="/photo/@@images/image"
+        width={1200}
+        height={800}
+        sizes={sizes}
+      />,
+    );
+
+    expect(screen.getByAltText('Photo')).toHaveAttribute('sizes', sizes);
+  });
+
+  it('leaves out a `sizes` that is only `auto`', () => {
+    render(<Image alt="Photo" src="/photo/@@images/image" sizes="auto" />);
+
+    expect(screen.getByAltText('Photo')).not.toHaveAttribute('sizes');
   });
 });

@@ -209,3 +209,36 @@ test('Image block can upload an image using the upload button', async ({
   ).toBeVisible();
   await expect(page.getByText('Image upload failed')).toHaveCount(0);
 });
+
+test('An image uploaded with the upload button keeps its proportions', async ({
+  page,
+}) => {
+  await login(page);
+  await setupImageBlockPage(
+    page,
+    'image-block-upload-ratio-page',
+    'halfdome-upload-ratio-image',
+  );
+
+  // The button opens the file chooser, as a click of the user does.
+  const fileChooserPromise = page.waitForEvent('filechooser');
+  await page.getByRole('button', { name: 'Upload an image' }).click();
+  const fileChooser = await fileChooserPromise;
+  await fileChooser.setFiles(UPLOAD_FIXTURE_PATH);
+
+  // The image doesn't keep the height of the placeholder it replaces.
+  const image = page
+    .locator('.block-image__frame img[src*="/@@images/image"]')
+    .first();
+  await expect(image).toBeVisible();
+  await expect
+    .poll(() =>
+      image.evaluate((img: HTMLImageElement) => {
+        if (!img.complete || !img.naturalWidth || !img.clientHeight) return 0;
+        const natural = img.naturalWidth / img.naturalHeight;
+        const rendered = img.clientWidth / img.clientHeight;
+        return Math.round((rendered / natural) * 100) / 100;
+      }),
+    )
+    .toBe(1);
+});

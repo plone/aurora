@@ -142,6 +142,16 @@
 }
 
 /*
+ * Listing block. An item's title links to the item with the app's `Link`,
+ * which may bring a font size of its own: the link takes the title's font.
+ */
+
+:where(.block-listing__title > a) {
+  font: inherit;
+  letter-spacing: inherit;
+}
+
+/*
  * Listing block. Its pages, under the items: the `Pagination` of
  * `@plone/components`, with the previous and next pages, the page numbers
  * and the gaps, and the current page marked by `aria-current`. Links in the

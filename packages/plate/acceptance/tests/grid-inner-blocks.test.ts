@@ -2,6 +2,8 @@ import { expect, test } from '../../../tooling/playwright/test';
 import { login } from '../../../tooling/playwright/login';
 import { selectPlateEditorPoint } from '../../../tooling/playwright/plate';
 import { getEditorHandle } from '@platejs/playwright';
+import { insertWithSlashMenu } from '../fixtures/editor';
+import path from 'node:path';
 
 import {
   createNativeBlocksPage,
@@ -13,6 +15,11 @@ import {
 
 const DATA_URI =
   'data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///ywAAAAAAQABAAACAUwAOw==';
+
+const UPLOAD_FIXTURE_PATH = path.resolve(
+  process.cwd(),
+  'packages/tooling/playwright/fixtures/halfdome2022.jpg',
+);
 
 const p = (text: string) => ({ type: 'p', children: [{ text }] });
 const imageBlock = {
@@ -80,9 +87,71 @@ test('an image in a column asks for a file that fits the column', async ({
 
   const img = page.locator('.slate-grid .block-grid__column img');
   // A third of the default container width (940px), and the image is size m,
-  // half of its column. Browsers with `auto` use the rendered width.
-  await expect(img).toHaveAttribute(
-    'sizes',
-    'auto, (max-width: 768px) 100vw, 157px',
-  );
+  // half of its column. The image has no width and height, so `sizes` has no
+  // `auto`: the browser would lay it out 150 pixels high.
+  await expect(img).toHaveAttribute('sizes', '(max-width: 768px) 100vw, 157px');
+});
+
+test('an image added to a column uploads with its upload button', async ({
+  page,
+}) => {
+  await login(page);
+  const pageId = await createNativeBlocksPage(page, [], {
+    extra: [p('')],
+  });
+  await openInEditor(page, pageId);
+  const editorHandle = await getEditorHandle(page);
+
+  // A new grid with text in its first column, and an image in its second
+  // one, from the slash menu.
+  await insertWithSlashMenu(page, editorHandle, 1, 'Grid');
+  await page.keyboard.type('Left');
+  await page.keyboard.press('ArrowDown');
+  await page.keyboard.type('/');
+  await page.getByRole('option', { name: 'Image', exact: true }).click();
+
+  // The upload takes a while, and meanwhile a block goes in above the image,
+  // so the image is no longer where it was when the upload started.
+  let releaseUpload = () => {};
+  const uploadHeld = new Promise<void>((resolve) => {
+    releaseUpload = resolve;
+  });
+  await page.route('**/@createContent**', async (route) => {
+    await uploadHeld;
+    await route.continue();
+  });
+
+  const column = page.getByRole('group', { name: 'Column 2 of 2' });
+  const fileChooserPromise = page.waitForEvent('filechooser');
+  await column.getByRole('button', { name: 'Upload an image' }).click();
+  const fileChooser = await fileChooserPromise;
+  await fileChooser.setFiles(UPLOAD_FIXTURE_PATH);
+  await expect(column.getByText('Uploading image...')).toBeVisible();
+
+  await page.evaluate((editor: any) => {
+    const gridIndex = editor.children.findIndex(
+      (node: any) => node.type === 'grid',
+    );
+    editor.tf.insertNodes(
+      { type: 'p', children: [{ text: 'Above' }] },
+      { at: [gridIndex, 1, 0] },
+    );
+  }, editorHandle);
+  releaseUpload();
+
+  // The image replaces the placeholder, and the block stores it.
+  await expect(column.locator('img[src*="/@@images/image"]')).toBeVisible();
+  await expect(
+    column.getByRole('button', { name: 'Upload an image' }),
+  ).toHaveCount(0);
+  await expect
+    .poll(async () => {
+      const value = await page.evaluate(
+        (editor: any) => editor.children,
+        editorHandle,
+      );
+      const grid = value.find((node: any) => node.type === 'grid');
+      return grid?.children[1].children[1].url;
+    })
+    .toMatch(/^\/.+/);
 });

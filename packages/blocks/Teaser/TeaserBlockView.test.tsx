@@ -25,7 +25,9 @@ const teaserData = {
       '@id': '/news/item',
       title: 'A news item',
       image_field: 'image',
-      image_scales: { image: [{ download: '@@images/image.jpeg' }] },
+      image_scales: {
+        image: [{ download: '@@images/image.jpeg', width: 1200, height: 800 }],
+      },
     },
   ],
 };
