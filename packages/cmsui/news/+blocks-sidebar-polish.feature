@@ -1,0 +1,1 @@
+Polished the block settings sidebar to match the Quanta mocks: it is 360px wide with 30px padding, the block name shows as its title, the first fieldset shows its fields without a title or panel, and the other fieldsets fold below a rule. @sneridagh

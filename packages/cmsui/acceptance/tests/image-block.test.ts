@@ -191,11 +191,9 @@ test('Image block can upload an image using the upload button', async ({
     'image-block-upload-page',
     'halfdome-upload-image',
   );
-  await page
-    .locator('#toolbar')
-    .getByRole('button', { name: 'Settings' })
-    .click();
 
+  // The sidebar starts open: the Settings button of the toolbar would close
+  // it, and hide the preview of the uploaded image.
   await page.getByText('Add your image').click();
   await expect(page.locator('#sidebar form')).toHaveCount(1);
 

@@ -108,9 +108,7 @@ test('shows the column, and Esc goes up to the grid and the page', async ({
   ).toBeVisible();
   await page.keyboard.press('Escape');
   await expect(
-    sidebar
-      .getByRole('navigation', { name: 'Selection' })
-      .getByText('Page', { exact: true }),
+    sidebar.getByRole('heading', { name: 'Page', exact: true }),
   ).toBeVisible();
 });
 

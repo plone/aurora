@@ -217,7 +217,8 @@ export default function ContentForm({
               max-md:grid-cols-[minmax(0,1fr)]
             `,
             {
-              'grid-cols-[minmax(0,1fr)_300px]': !collapsed,
+              // The sidebar's width (Sidebar).
+              'grid-cols-[minmax(0,1fr)_360px]': !collapsed,
               'grid-cols-[minmax(0,1fr)_0px]': collapsed,
             },
           )}
