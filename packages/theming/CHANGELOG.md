@@ -8,6 +8,13 @@
 
 <!-- towncrier release notes start -->
 
+## 1.0.0-alpha.14 (2026-12-06)
+
+### Internal
+
+- Listed the accordion block tokens, `--block-accordion-*`, among the block hooks of the theming contract. @sneridagh 
+- Listed the grid block tokens, `--block-grid-*`, among the block hooks of the theming contract. @sneridagh 
+
 ## 1.0.0-alpha.13 (2026-12-03)
 
 ### Bugfix
