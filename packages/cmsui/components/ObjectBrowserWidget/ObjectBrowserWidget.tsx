@@ -72,13 +72,28 @@ export function ObjectBrowserWidgetComponent(props: ObjectBrowserWidgetProps) {
   );
 }
 
-type ObjectBrowserFormWidgetProps = FormWidgetProps<Partial<Brain>[] | null> &
-  Pick<UseObjectBrowserConfig, 'mode' | 'selectedItemAttrs'>;
+type ObjectBrowserFormWidgetProps = FormWidgetProps<
+  Partial<Brain>[] | Partial<Brain> | null
+> &
+  Pick<UseObjectBrowserConfig, 'selectedItemAttrs'> & {
+    /**
+     * `multiple` or `single`, or the modes of Volto's widget that the
+     * backend sets in `widgetProps`: `image` picks one image, and `link` one
+     * item.
+     */
+    mode?: UseObjectBrowserConfig['mode'] | 'image' | 'link';
+    /**
+     * `single` for a field that stores one item, such as a Relation Choice:
+     * the value is the item itself instead of a list.
+     */
+    return?: 'single' | 'multiple';
+  };
 
 /**
  * Picks content with the object browser. Its value is a list of the
  * selected items, each with the attributes in `selectedItemAttrs` (by
- * default `@id`, `title`, `description`, `@type` and `UID`).
+ * default `@id`, `title`, `description`, `@type` and `UID`), or the one
+ * selected item with `return: 'single'`.
  */
 export function ObjectBrowserWidget(props: ObjectBrowserFormWidgetProps) {
   // The browser starts from the object the form is about (or the container
@@ -95,15 +110,41 @@ export function ObjectBrowserWidget(props: ObjectBrowserFormWidgetProps) {
     selectedItemAttrs,
     widgetOptions,
   } = props;
+  const returnsOne = props.return === 'single';
+  const selectionMode =
+    returnsOne || mode === 'image' || mode === 'link' ? 'single' : mode;
+  const options = (widgetOptions ?? {}) as NonNullable<
+    UseObjectBrowserConfig['widgetOptions']
+  >;
+  const current = value ?? defaultValue;
   return (
     <ObjectBrowserProvider
       config={{
-        mode,
+        mode: selectionMode,
         selectedItemAttrs,
-        widgetOptions: widgetOptions as UseObjectBrowserConfig['widgetOptions'],
-        onChange,
-        // The selection follows the field value.
-        value: (value ?? defaultValue ?? []) as Brain[],
+        // The `image` mode picks images only, unless the field says otherwise.
+        widgetOptions:
+          mode === 'image' && !options.pattern_options?.selectableTypes?.length
+            ? {
+                ...options,
+                pattern_options: {
+                  ...options.pattern_options,
+                  selectableTypes: ['Image'],
+                },
+              }
+            : options,
+        onChange: returnsOne
+          ? (selected) =>
+              (
+                onChange as ((value: Partial<Brain> | null) => void) | undefined
+              )?.(selected[0] ?? null)
+          : onChange,
+        // The selection follows the field value, a list or one item.
+        value: (Array.isArray(current)
+          ? current
+          : current
+            ? [current]
+            : []) as Brain[],
         title: label,
         initialPath: path,
       }}

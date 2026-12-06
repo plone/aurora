@@ -372,3 +372,39 @@ describe('ObjectBrowserWidget Component Tests', () => {
     });
   });
 });
+
+describe('ObjectBrowserWidget with one item', () => {
+  it('shows the one item that a `return: single` field stores', () => {
+    render(
+      <ObjectBrowserWidget
+        {...({
+          id: 'preview_image_link',
+          label: 'Preview image',
+          onChange: vi.fn(),
+          mode: 'image',
+          return: 'single',
+          value: { '@id': '/an-image', title: 'An image', '@type': 'Image' },
+        } as any)}
+      />,
+    );
+
+    expect(screen.getByText('An image')).toBeInTheDocument();
+  });
+
+  it('shows nothing for an empty `return: single` field', () => {
+    render(
+      <ObjectBrowserWidget
+        {...({
+          id: 'preview_image_link',
+          label: 'Preview image',
+          onChange: vi.fn(),
+          mode: 'image',
+          return: 'single',
+          value: null,
+        } as any)}
+      />,
+    );
+
+    expect(screen.queryByRole('row')).not.toBeInTheDocument();
+  });
+});
