@@ -1,1 +1,0 @@
-Fixed the double URL-encoding of the `query` parameter of `querystringSearch` on GET, which made backends that decode it once, such as Nick, reject the request. @sneridagh

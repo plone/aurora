@@ -8,6 +8,12 @@
 
 <!-- towncrier release notes start -->
 
+## 2.0.0-alpha.16 (2026-12-06)
+
+### Bugfix
+
+- Fixed the double URL-encoding of the `query` parameter of `querystringSearch` on GET, which made backends that decode it once, such as Nick, reject the request. @sneridagh [#584](https://github.com/plone/aurora/pull/584)
+
 ## 2.0.0-alpha.15 (2026-12-06)
 
 ### Feature
