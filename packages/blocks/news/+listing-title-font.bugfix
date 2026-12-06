@@ -1,0 +1,1 @@
+Fixed the titles of the listing items in the public view, which took the font size of the `Link` component instead of the title's. @sneridagh

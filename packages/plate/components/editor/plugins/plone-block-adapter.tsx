@@ -81,8 +81,8 @@ function PloneBlockAdapterContent(
 ) {
   const { children: _children, element, ...restProps } = props;
   const { baseAttributes, editor, path, selected } = props;
-  const pathRef = React.useRef(path);
-  pathRef.current = path;
+  const elementRef = React.useRef(element);
+  elementRef.current = element;
 
   const blockData = React.useMemo(() => toBlockData(element), [element]);
   const blockType = blockData?.['@type'];
@@ -96,15 +96,20 @@ function PloneBlockAdapterContent(
 
   const handleSetBlock = React.useCallback(
     (data: NativeBlockData) => {
+      // A block may call this later, when an upload ends for example. Other
+      // blocks may have been added or removed above it since its last render,
+      // which doesn't render it again: find where it is now. A block that is
+      // gone changes nothing.
+      const at = editor.api.findPath(elementRef.current);
+      if (!at) return;
       const mapped = fromBlockData(data);
-      const current = editor.api.node(pathRef.current)?.[0] as
+      const current = editor.api.node(at)?.[0] as
         NativeBlockElement | undefined;
-      const next = current
-        ? ({ ...current, ...mapped } as NativeBlockElement)
-        : mapped;
+      if (current?.type !== PLONE_BLOCK_TYPE) return;
+      const next = { ...current, ...mapped } as NativeBlockElement;
 
       if (!isDeepEqual(current, next)) {
-        editor.tf.setNodes(mapped as any, { at: pathRef.current });
+        editor.tf.setNodes(mapped as any, { at });
       }
     },
     [editor],
