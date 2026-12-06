@@ -1,0 +1,1 @@
+The block settings in the sidebar render the `settingsActions` of the selected block, and the CMS UI registers the `fetchContentItem` utility, which looks up an item of the site with its metadata. @sneridagh

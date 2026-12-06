@@ -13,6 +13,7 @@ export interface UtilityTypeMap {
   fieldFactoryProperties: (intl: any) => Record<string, any>;
   styleFieldDefinition: StyleFieldDefinitionUtility;
   useQuerystringResults: UseQuerystringResultsUtility;
+  fetchContentItem: FetchContentItemUtility;
 }
 
 export type ValidatorUtilityArgs = {
@@ -70,6 +71,17 @@ export type UseQuerystringResultsUtility = (
   loading: boolean;
   loaded: boolean;
 };
+
+/**
+ * Looks up the item at a path of the site, with all its catalog metadata,
+ * such as a teaser's target to refresh it. It resolves to `undefined` when
+ * there's no item there. The CMS UI registers it as the `default`
+ * `fetchContentItem` utility.
+ */
+export type FetchContentItemUtility = (
+  path: string,
+  signal?: AbortSignal,
+) => Promise<Brain | undefined>;
 
 type UtilityMethodFor<Type extends string> = Type extends keyof UtilityTypeMap
   ? UtilityTypeMap[Type]

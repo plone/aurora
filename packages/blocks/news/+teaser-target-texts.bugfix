@@ -1,0 +1,1 @@
+Fixed a teaser keeping the title and description of its previous target when it gets a new one. A customized teaser keeps its own texts. @sneridagh

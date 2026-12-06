@@ -1,0 +1,1 @@
+Show a teal placeholder with the link icon in the teaser block while it has no target, like the placeholders of the image, video and maps blocks. Its URL box takes a URL of the site or an external one. @sneridagh

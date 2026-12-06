@@ -13,6 +13,10 @@ const TeaserBlockInfo = {
   edit: React.lazy(
     () => import(/* webpackChunkName: "plone-blocks" */ './TeaserBlockEdit'),
   ),
+  settingsActions: React.lazy(
+    () =>
+      import(/* webpackChunkName: "plone-blocks" */ './TeaserSettingsActions'),
+  ),
   category: 'teaser',
   blockSchema: TeaserSchema,
   icon: LinkIcon,

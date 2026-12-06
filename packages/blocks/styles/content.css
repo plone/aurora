@@ -259,3 +259,73 @@
 :where(.block-listing__placeholder-text) {
   margin: 0;
 }
+
+/*
+ * The teaser without a source, in the editor: a teal box with the link icon
+ * in a badge, like the placeholders of the image, video and maps blocks, each
+ * in its own Quanta color family.
+ */
+
+:where(.block-teaser__placeholder) {
+  display: flex;
+  width: 100%;
+  box-sizing: border-box;
+  flex-direction: column;
+  align-items: center;
+  padding: calc(var(--spacing, 0.25rem) * 6) calc(var(--spacing, 0.25rem) * 4);
+  border-radius: var(--radius-md, 0.375rem);
+  margin: 0;
+  background-color: var(
+    --block-teaser-placeholder-background,
+    var(--quanta-aqua, #d6f5f2)
+  );
+  color: var(--block-teaser-placeholder-color, var(--quanta-iron, #4a5b68));
+  gap: calc(var(--spacing, 0.25rem) * 2);
+  text-align: center;
+}
+
+:where(.block-teaser__placeholder-badge) {
+  display: flex;
+  width: 7.5rem;
+  height: 7.5rem;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  border-radius: 9999px;
+  background-color: var(
+    --block-teaser-placeholder-badge-background,
+    var(--quanta-tiffany, #74dcd4)
+  );
+  color: var(
+    --block-teaser-placeholder-badge-color,
+    var(--quanta-puya, #175e58)
+  );
+}
+
+:where(.block-teaser__placeholder-icon) {
+  display: block;
+  width: 3rem;
+  height: 3rem;
+}
+
+:where(.block-teaser__placeholder-title) {
+  margin: 0;
+  font-size: 1.25rem;
+  font-weight: 700;
+  line-height: 1.5625rem;
+}
+
+:where(.block-teaser__placeholder-text) {
+  margin: 0;
+  color: var(
+    --block-teaser-placeholder-hint-color,
+    var(--quanta-pigeon, #617789)
+  );
+  font-size: 0.75rem;
+}
+
+:where(.block-teaser__placeholder-actions) {
+  display: flex;
+  width: 100%;
+  justify-content: center;
+}

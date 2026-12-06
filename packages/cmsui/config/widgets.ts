@@ -16,6 +16,7 @@ import {
 import { DateTimeWidget } from '../components/DateTimeWidget/DateTimeWidget';
 import { QuerystringWidget } from '../components/QuerystringWidget/QuerystringWidget';
 import { useQuerystringResults } from '../components/QuerystringWidget/useQuerystringResults';
+import { fetchItemAtPath } from '../components/ObjectBrowserWidget/manualLink';
 import { SelectWidget } from '../components/SelectWidget/SelectWidget';
 import { ArrayWidget } from '../components/ArrayWidget/ArrayWidget';
 import { NumberWidget } from '../components/NumberWidget/NumberWidget';
@@ -117,6 +118,12 @@ export default function install(config: ConfigType) {
     name: 'default',
     type: 'useQuerystringResults',
     method: useQuerystringResults,
+  });
+  // Looks up an item of the site, such as a teaser's target to refresh it.
+  config.registerUtility({
+    name: 'default',
+    type: 'fetchContentItem',
+    method: fetchItemAtPath,
   });
   config.registerWidget({
     key: 'widget',

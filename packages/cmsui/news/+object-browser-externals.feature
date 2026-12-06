@@ -1,0 +1,1 @@
+Added `allowExternals` to the object browser widget, as in Volto: with a single selection, a URL can be typed instead of browsing. A URL of the site selects that item with its metadata, and any other URL an external link. The `placeholder` variant shows the picker of an empty block placeholder, like the image block's. @sneridagh
