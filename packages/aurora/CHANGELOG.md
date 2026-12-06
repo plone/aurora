@@ -8,6 +8,23 @@
 
 <!-- towncrier release notes start -->
 
+## 1.0.0-alpha.34 (2026-12-06)
+
+### Feature
+
+- Moved the server-side loading of the listing blocks' results from the app configuration to `@plone/blocks`, which registers it in its server configuration, and kept the id of the blocks migrated from Volto. @nileshgulia1 
+
+### Documentation
+
+- Documented `--quanta-icon-display`, which changes the display of the icons of `@plone/icons`. @sneridagh [#532](https://github.com/plone/aurora/issues/532)
+- Added the how-to guide "Set the initial blocks of a content type", and documented how Plone Aurora chooses the initial document, and how it differs from Volto. @ericof [#560](https://github.com/plone/aurora/issues/560)
+- Added "Configure accordion blocks", on the accordion's options, styling, and use in editors outside Aurora, and the accordion's parts and tokens to "Style blocks in a theme". @Humanaice 
+- Added "Configure grid blocks", on the grid's options, layouts, the context of inner blocks, and use outside Aurora; the grid's parts and tokens in "Style blocks in a theme"; and containers in "Editor slash menus". @Humanaice 
+- Documented block containers: how the container model works, and how to create a container block from an add-on. @sneridagh 
+- Documented how a theme on top of Agave declares its skins in `config.settings.skins`, and how the skin tuner lists them. @Humanaice 
+- Documented style fields on native Plate blocks in "Configure style fields". @Humanaice 
+- Updated "Configure accordion blocks" for the shared block settings of `@plone/plate`. @Humanaice 
+
 ## 1.0.0-alpha.33 (2026-12-04)
 
 ### Feature
