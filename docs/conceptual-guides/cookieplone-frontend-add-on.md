@@ -51,6 +51,8 @@ The generated project contains the following files and folders:
 
 {file}`.pnpmfile.cjs`
 : This file loads the catalog of `@plone/aurora`.
+  It also overrides the `@plone/*` packages of the catalog with their catalog version, within their major version, so the app gets one copy of each, even when an add-on depends on another version of one of them.
+  An `overrides` entry in {file}`pnpm-workspace.yaml` for one of these packages wins over it.
   It also links the `@plone/*` packages to a Plone Aurora checkout in {file}`core`, as described in {ref}`develop-against-unreleased-aurora`.
 
 {file}`app`, {file}`react-router.config.ts`, {file}`vite.config.ts`, and {file}`server.js`
