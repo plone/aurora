@@ -302,6 +302,47 @@ const createStaticGroups = (t: TranslateFunction): SlashMenuGroup[] => [
   },
 ];
 
+type SvgObject = {
+  attributes?: Record<string, string>;
+  content: string;
+};
+
+const isSvgObject = (icon: unknown): icon is SvgObject =>
+  typeof icon === 'object' &&
+  icon !== null &&
+  typeof (icon as SvgObject).content === 'string';
+
+const isComponent = (icon: unknown): icon is React.ElementType =>
+  typeof icon === 'function' ||
+  // `React.memo` and `React.forwardRef` components are objects.
+  (typeof icon === 'object' && icon !== null && '$$typeof' in icon);
+
+/**
+ * The icon of a block in the slash menu. A block config's `icon` is a React
+ * component in Aurora, and an SVG object (`{ attributes, content }`) in
+ * Volto. Anything else falls back to a square.
+ */
+export const renderBlockIcon = (icon: unknown): React.ReactNode => {
+  if (isComponent(icon)) {
+    const Icon = icon;
+    return <Icon />;
+  }
+  if (isSvgObject(icon)) {
+    return (
+      <svg
+        xmlns="http://www.w3.org/2000/svg"
+        {...icon.attributes}
+        width="1em"
+        height="1em"
+        fill="currentColor"
+        aria-hidden="true"
+        dangerouslySetInnerHTML={{ __html: icon.content }}
+      />
+    );
+  }
+  return <Square />;
+};
+
 const createRegistryBlockItems = (t: TranslateFunction): SlashMenuItem[] => {
   const blocksConfig = config?.blocks?.blocksConfig;
   if (!blocksConfig) return [];
@@ -315,10 +356,8 @@ const createRegistryBlockItems = (t: TranslateFunction): SlashMenuItem[] => {
               defaultValue: block.title.defaultMessage ?? block.title.id,
             })
           : String(block.title);
-    const Icon = block.icon ? block.icon : Square;
-
     return {
-      icon: <Icon />,
+      icon: renderBlockIcon(block.icon),
       keywords: [id, label?.toString()?.toLowerCase?.()].filter(Boolean),
       label,
       value: `block_${id}`,
