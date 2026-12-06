@@ -1,1 +1,0 @@
-Fixed the object browser's resource route dropping a `path.depth` of `0`. @sneridagh

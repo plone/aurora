@@ -1,1 +1,0 @@
-Fixed the object browser widget keeping an item's old title when only its title changed outside the widget. @sneridagh
