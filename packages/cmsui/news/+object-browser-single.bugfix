@@ -1,0 +1,1 @@
+Fixed relation fields that pick one item with the object browser, such as the `image` and `link` modes of Volto's widget: they select one item, show the item they store, and save it as one item instead of a list, which the backend refused. @sneridagh

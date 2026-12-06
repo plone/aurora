@@ -1,1 +1,1 @@
-Fixed an image uploaded in a grid column, or in any block that moved during the upload, that did not replace the placeholder: a Plone block now saves its data where it is when it saves, not where it was when it last rendered. @sneridagh
+Fixed an image uploaded or picked in a grid column, or in any block that moved since it was last drawn, that did not replace the placeholder: a Plone block now saves its data where it is when it saves, not where it was when it last rendered. @sneridagh
