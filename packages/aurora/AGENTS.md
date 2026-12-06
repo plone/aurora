@@ -36,7 +36,7 @@ This file applies only to `packages/aurora` and its subdirectories.
 - The runtime runs inside the app: reach the app's files through Vite, with paths from the app's folder (as `locales.server.ts` does with `import.meta.glob('/public/locales/*/*.json')`), not paths relative to this package.
 - The server build must run where there's no file system and no Node.js, such as serverless functions and Cloudflare Workers: no `node:fs` reads at runtime, web streams (`renderToReadableStream`) in the server entry, and nothing from Node.js but `process.env`. `pnpm check:edge` runs it in workerd, with a Plone backend.
 - A browser-only dependency that needs Node.js modules or globals goes in `SERVER_STUBS` in `src/vite.ts`, which replaces it with a stub in the server build, such as `juice` for the Plate editor's Word paste, or `raf` for its drag and drop.
-- `pnpmfile.cjs` runs inside pnpm, as a config dependency, before anything is installed: it can't import anything but Node.js modules and `dist/catalog.json`. A project's own `catalog` entries win over the ones it adds.
+- `pnpmfile.cjs` runs inside pnpm, as a config dependency, before anything is installed: it can't import anything but Node.js modules and `dist/catalog.json`. A project's own `catalog` entries win over the ones it adds. It also adds an `overrides` entry `<name>@^<major>.0.0-0: catalog:` for each `@plone/*` package of the catalog, unless the project overrides that package in any form; range selectors on prerelease pins need pnpm 12.
 - Keep `optimizeDeps.include` in `src/vite.ts` in sync with the packages: `pnpm check:vite-optimize-deps` audits it.
 
 ## Validation
