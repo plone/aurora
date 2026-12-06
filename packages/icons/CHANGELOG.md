@@ -8,6 +8,12 @@
 
 <!-- towncrier release notes start -->
 
+## 1.0.0-alpha.7 (2026-12-06)
+
+### Bugfix
+
+- Fixed icons rendered as blocks where a CSS reset such as Tailwind's preflight styles every `svg`, which broke icons inline with text: `Icon` sets `display: var(--quanta-icon-display, inline-block)` as an inline style. @sneridagh [#532](https://github.com/plone/aurora/issues/532)
+
 ## 1.0.0-alpha.6 (2026-12-03)
 
 ### Bugfix
