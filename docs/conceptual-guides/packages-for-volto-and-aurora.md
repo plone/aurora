@@ -54,7 +54,10 @@ It declares an interface, a driver, and each app passes one.
 - Volto's driver calls plone.restapi in the browser, through Volto's `Api`.
 - Storybook and the unit tests use a mock driver, with fixtures from a real site, so the screens can be built before the backend has what they need.
 
-The plone.restapi part is shared: `createRestApiDriver(request, backend)` takes the app's way to call plone.restapi.
+The plone.restapi part is shared: `createRestApiDriver(request, backend, client)` takes the app's way to call plone.restapi.
+`client` makes the requests to the newer services with typed methods, which have the names and arguments of those of `@plone/client`, so Aurora passes its client.
+The package doesn't depend on `@plone/client`: it declares the methods it needs in `ContentTypesClient`.
+Without `client`, as in Volto, `restApiContentTypesClient(request)` makes them with `request`.
 
 A driver also says what its backend can do, with `capabilities`.
 The screens hide or disable what the backend can't do yet, so they work with the released plone.restapi and gain features as new services land.

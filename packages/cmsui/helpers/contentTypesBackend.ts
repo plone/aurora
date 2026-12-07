@@ -41,12 +41,16 @@ export async function contentTypesBackend(
   return backend;
 }
 
-/** The content types driver for the backend, on the server. */
+/**
+ * The content types driver for the backend, on the server. The client makes
+ * the requests to the services of plone/plone.restapi#2061.
+ */
 export async function contentTypesDriver(
   cli: PloneClient,
 ): Promise<ContentTypesDriver> {
   return createRestApiDriver(
     restApiRequest(cli),
     await contentTypesBackend(cli),
+    cli,
   );
 }
