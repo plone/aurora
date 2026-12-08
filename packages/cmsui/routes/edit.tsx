@@ -15,7 +15,10 @@ import {
 } from '@plone/react-router/context';
 import config from '@plone/registry';
 import EditForm from '../components/EditForm/EditForm';
-import { getServerValidationErrors } from '../components/Form/validation';
+import {
+  getServerConflictError,
+  getServerValidationErrors,
+} from '../components/Form/validation';
 import {
   getInitialBlocksValue,
   getMainRegionValue,
@@ -69,6 +72,9 @@ export async function action({
     // Validation errors go back to the form, on their fields.
     const errors = getServerValidationErrors(error);
     if (errors) return data({ errors }, { status: 400 });
+    // A refused write goes back to the form too, as a message.
+    const conflict = getServerConflictError(error);
+    if (conflict) return data({ error: conflict }, { status: 409 });
     throw error;
   }
 

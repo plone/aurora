@@ -16,7 +16,10 @@ import {
 import { PLATE_TYPE } from '@plone/plate/constants';
 import config from '@plone/registry';
 import TranslateForm from '../components/TranslateForm/TranslateForm';
-import { getServerValidationErrors } from '../components/Form/validation';
+import {
+  getServerConflictError,
+  getServerValidationErrors,
+} from '../components/Form/validation';
 import { contentLanguage, type PlateNode } from '../helpers/translations';
 import { getTranslationsOrThrow } from '../helpers/translations.server';
 
@@ -233,6 +236,8 @@ export async function action({
     const errors = getServerValidationErrors(error);
     if (errors) return data({ errors }, { status: 400 });
     if (isTranslationExistsError(error)) return conflict();
+    const refused = getServerConflictError(error);
+    if (refused) return data({ error: refused }, { status: 409 });
     throw error;
   }
 

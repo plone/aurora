@@ -245,6 +245,46 @@ describe('Add route', () => {
       expect((result as Response).status).toBe(302);
       expect((result as Response).headers.get('Location')).toBe('/new-page');
     });
+
+    function postAdd(createContent: ReturnType<typeof vi.fn>) {
+      config.settings.apiPath = 'http://example.com';
+      const context = new RouterContextProvider();
+      context.set(ploneClientContext, { createContent } as any);
+
+      const request = new Request('http://example.com/my-folder/add', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ '@type': 'Document', title: 'New Page' }),
+      });
+
+      return action({
+        request,
+        params: { '*': 'my-folder' },
+        context,
+        pattern: '/my-folder/add',
+        url: new URL(request.url),
+      });
+    }
+
+    it('returns a refused write to the form, as a message', async () => {
+      const result: any = await postAdd(
+        vi.fn().mockRejectedValue({
+          status: 409,
+          data: { type: 'Conflict', message: 'No pages here' },
+        }),
+      );
+
+      expect(result.init.status).toBe(409);
+      expect(result.data).toEqual({ error: 'No pages here' });
+    });
+
+    it('rethrows other errors', async () => {
+      const failure = { status: 500, data: { message: 'Boom' } };
+
+      await expect(postAdd(vi.fn().mockRejectedValue(failure))).rejects.toBe(
+        failure,
+      );
+    });
   });
 
   describe('Add component', () => {

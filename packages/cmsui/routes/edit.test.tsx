@@ -241,6 +241,34 @@ describe('Edit route', () => {
       });
     });
 
+    it('returns a refused write to the form, as a message', async () => {
+      config.settings.apiPath = 'http://example.com';
+      const context = new RouterContextProvider();
+      context.set(ploneClientContext, {
+        updateContent: vi.fn().mockRejectedValue({
+          status: 409,
+          data: { type: 'Conflict', message: 'The page was changed meanwhile' },
+        }),
+      } as any);
+
+      const request = new Request('http://example.com/my-page/edit', {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ title: 'New title' }),
+      });
+
+      const result: any = await action({
+        request,
+        params: { '*': 'my-page' },
+        context,
+        pattern: '/my-page/edit',
+        url: new URL(request.url),
+      });
+
+      expect(result.init.status).toBe(409);
+      expect(result.data).toEqual({ error: 'The page was changed meanwhile' });
+    });
+
     it('rethrows other errors', async () => {
       const failure = { status: 500, data: { message: 'Boom' } };
       config.settings.apiPath = 'http://example.com';

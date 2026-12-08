@@ -341,6 +341,24 @@ describe('Translate route', () => {
       expect(result.init?.status).toBe(409);
     });
 
+    it('returns another refused write to the form, as a message', async () => {
+      config.settings.apiPath = 'http://example.com';
+      const context = makeContext({
+        getTranslation: vi.fn().mockResolvedValue({ data: mockTranslations }),
+        createContent: vi.fn().mockRejectedValue({
+          status: 409,
+          data: { type: 'Conflict', message: 'No pages here' },
+        }),
+      });
+
+      const result = (await action(
+        actionArgs(context, { title: 'Titel' }) as any,
+      )) as any;
+
+      expect(result.init?.status).toBe(409);
+      expect(result.data).toEqual({ error: 'No pages here' });
+    });
+
     it('returns the server validation errors to the form', async () => {
       config.settings.apiPath = 'http://example.com';
       const context = makeContext({
