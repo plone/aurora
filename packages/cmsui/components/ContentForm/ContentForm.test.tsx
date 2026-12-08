@@ -49,8 +49,17 @@ vi.mock('../Sidebar/Sidebar', () => ({
 
 // Renders the schema it receives, to check what reaches the fields.
 vi.mock('../Form/SchemaFieldsets', () => ({
-  default: ({ schema }: { schema: { properties: object } }) => (
-    <pre data-testid="fields">{JSON.stringify(schema.properties)}</pre>
+  default: ({
+    schema,
+  }: {
+    schema: { fieldsets: Array<{ id: string }>; properties: object };
+  }) => (
+    <>
+      <pre data-testid="fieldsets">
+        {JSON.stringify(schema.fieldsets.map((fieldset) => fieldset.id))}
+      </pre>
+      <pre data-testid="fields">{JSON.stringify(schema.properties)}</pre>
+    </>
   ),
 }));
 
@@ -126,6 +135,35 @@ describe('ContentForm', () => {
     const properties = JSON.parse(screen.getByTestId('fields').textContent!);
     expect(properties.title.placeholder).toBe('My Page');
     expect(properties.description.placeholder).toBeUndefined();
+  });
+
+  it('leaves out the blocks fields and their Layout fieldset', () => {
+    renderForm({
+      schema: {
+        ...schema,
+        fieldsets: [
+          ...schema.fieldsets,
+          {
+            id: 'layout',
+            title: 'Layout',
+            fields: ['blocks', 'blocks_layout'],
+          },
+        ],
+        properties: {
+          ...schema.properties,
+          blocks: { title: 'Blocks', widget: 'json' },
+          blocks_layout: { title: 'Blocks Layout', widget: 'json' },
+        },
+      },
+    });
+    showContentTab();
+
+    expect(JSON.parse(screen.getByTestId('fieldsets').textContent!)).toEqual([
+      'default',
+    ]);
+    const properties = JSON.parse(screen.getByTestId('fields').textContent!);
+    expect(properties).not.toHaveProperty('blocks');
+    expect(properties).not.toHaveProperty('blocks_layout');
   });
 
   it('cancels to the content, or to cancelHref when given', () => {

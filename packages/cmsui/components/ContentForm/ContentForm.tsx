@@ -25,6 +25,7 @@ import {
 import { WidgetContextProvider } from '../Form/WidgetContext';
 import Sidebar, { sidebarAtom, useToggleSidebar } from '../Sidebar/Sidebar';
 import BlocksEditor from '../BlockEditor/BlocksEditor';
+import { removeBlocksFields } from '../../helpers/contentSchema';
 import EditorBreadcrumbs, { type EditorBreadcrumb } from './EditorBreadcrumbs';
 
 interface Schema extends FieldsetsSchema {
@@ -63,7 +64,7 @@ interface ContentFormProps {
 export default function ContentForm({
   content,
   path,
-  schema,
+  schema: typeSchema,
   breadcrumbs,
   badge,
   submitMethod,
@@ -73,6 +74,8 @@ export default function ContentForm({
   initialBlocks,
 }: ContentFormProps) {
   const { t } = useTranslation();
+  // The blocks are edited in the Blocks tab, not as raw JSON fields.
+  const schema = useMemo(() => removeBlocksFields(typeSchema), [typeSchema]);
   const fetcher = useFetcher();
   const collapsed = useAtomValue(sidebarAtom);
   const toggleSidebar = useToggleSidebar();
