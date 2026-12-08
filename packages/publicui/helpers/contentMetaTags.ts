@@ -91,10 +91,11 @@ function openGraphScale(
 /**
  * The image of a `preview_image_link` relation (`plone.volto`, Plone 6.1 and
  * Nick): a summary of the linked Image, whose `image_scales` have URLs
- * relative to it.
+ * relative to it. Plone serializes the relation as one summary, Nick as a
+ * list with one summary: the first item of a list counts.
  */
 function linkedImage(link: unknown) {
-  const target = link as
+  const target = (Array.isArray(link) ? link[0] : link) as
     | {
         '@id'?: string;
         image_field?: string;
