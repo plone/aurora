@@ -47,9 +47,8 @@ const projectDir = projectArg
   : path.join(workDir, 'app');
 const port = process.env.PORT || '3100';
 
-// Packages of this repository that are never published, or not part of
-// Plone Aurora.
-const SKIP = new Set(['@plone/volto', '@plone/volto-slate', '@plone/scripts']);
+// Packages of this repository that are never published.
+const SKIP = new Set(['@plone/scripts']);
 
 function run(command, args, cwd) {
   console.log(`\n$ ${command} ${args.join(' ')}   (in ${cwd})`);

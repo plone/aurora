@@ -6,7 +6,8 @@ import { buildSchemaValidators } from '../components/Form/validation';
    validator types use `Function`, and are copied here as they are. */
 // Validators written for Volto must keep type-checking against the shared
 // `validator` utility type. These types are copied as they are from Volto
-// (packages/volto/src/helpers/FormValidation/validators.ts). If this file
+// (`packages/volto/src/helpers/FormValidation/validators.ts` in the
+// plone/volto repository). If this file
 // stops compiling, the change to `ValidatorUtilityArgs` breaks Volto.
 type Validator = {
   value: string;

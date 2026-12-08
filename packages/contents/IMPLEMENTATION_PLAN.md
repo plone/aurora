@@ -101,7 +101,7 @@ Tasks:
 Reference files:
 - `packages/contents/routes/contents.tsx`
 - `packages/contents/components/ContentsTable/ContentsTable.tsx`
-- `packages/volto/src/components/manage/Contents/Contents.jsx`
+- `packages/volto/src/components/manage/Contents/Contents.jsx` in the plone/volto repository
 
 ## Phase 2: Behavioral Parity
 

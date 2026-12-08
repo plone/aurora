@@ -22,8 +22,6 @@ const SECTIONS = ['dependencies', 'peerDependencies', 'optionalDependencies'];
 
 const problems = [];
 for (const dir of fs.readdirSync(packagesDir)) {
-  // Volto's packages are kept for reference only.
-  if (dir.startsWith('volto')) continue;
   const file = path.join(packagesDir, dir, 'package.json');
   if (!fs.existsSync(file)) continue;
   const pkg = JSON.parse(fs.readFileSync(file, 'utf-8'));
