@@ -8,9 +8,7 @@ retry_wait_time = 10
 # Treat rate limiting as "the link exists".
 accept = ["200..=299", "429"]
 
-# Volto and volto-slate are reference code only, and get their links checked
-# in the Volto repository.
-exclude_path = ["node_modules", "packages/volto", "packages/volto-slate"]
+exclude_path = ["node_modules"]
 
 # Placeholders, local URLs, and sites that block automated requests.
 exclude = [
