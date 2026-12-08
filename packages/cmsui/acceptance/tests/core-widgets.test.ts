@@ -5,6 +5,7 @@ import { createContent } from '../../../tooling/playwright/content';
 import {
   acceptanceApiURL,
   acceptanceAuthorization,
+  acceptanceBackend,
 } from '../../../tooling/playwright/backend';
 
 const API = acceptanceApiURL();
@@ -155,7 +156,10 @@ test('A control panel saves its numbers as numbers, and hides passwords', async 
 
   const settings = await getJSON(request, '/@controlpanels/mail');
   expect(settings.data.smtp_port).toBe(2525);
-  expect(settings.data.smtp_pass).toBe('s3cret');
+  // Nick never sends a stored password back.
+  expect(settings.data.smtp_pass).toBe(
+    acceptanceBackend() === 'nick' ? null : 's3cret',
+  );
 
   // Leave the mail settings as they were.
   await request.patch(`${API}/@controlpanels/mail`, {
