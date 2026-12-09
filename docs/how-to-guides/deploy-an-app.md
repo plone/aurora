@@ -83,20 +83,29 @@ Set these environment variables where the server runs.
 
 ### `robots.txt` and the sitemaps
 
-The app serves {file}`/robots.txt` and the XML sitemaps for search engines, from the Plone site.
-It replaces the URLs of the Plone site in them with the public URL of the request.
+The app serves {file}`/robots.txt` and the XML sitemaps for search engines.
+It builds them from the REST API of the Plone site, as Volto does, so they work with any backend that has the `@site` and `@search` endpoints, Plone and Nick alike.
+It asks the backend as the anonymous user, so they never list what only a logged-in user can see, and it replaces the backend URLs with the public URL of the request.
 
 {file}`/robots.txt`
-:   The {guilabel}`robots.txt` setting of the {guilabel}`Site` control panel.
-    Its `{portal_url}` placeholder becomes the public URL of the site, and Plone's default points to {file}`/sitemap-index.xml`.
+:   The {guilabel}`robots.txt` setting of the {guilabel}`Site` control panel, from `@site`.
+    Its `{portal_url}` placeholder becomes the public URL of the site, and a `Sitemap:` line that ends in {file}`/sitemap.xml.gz` points to {file}`/sitemap-index.xml` instead.
+    When the setting is empty, the app serves Plone's default.
     When `PLONE_ROBOTSTXT` is set, the app serves its value instead, such as `User-agent: *` and `Disallow: /` for a staging site.
 
-{file}`/sitemap-index.xml` and {file}`/sitemap.xml.gz`
-:   The index of the sitemaps, uncompressed or gzipped.
-    It lists the sitemaps {file}`/sitemap.xml.gz?page=1`, {file}`?page=2`, and so on, each with up to 5000 items that anonymous visitors can view, and their last modification date.
+{file}`/sitemap-index.xml` and {file}`/sitemap.xml`
+:   The index of the sitemaps.
+    It lists {file}`/sitemap1.xml.gz`, {file}`/sitemap2.xml.gz`, and so on, one for each batch of 5000 items that `@search` finds with the search settings of the site.
 
-The sitemaps exist only when {guilabel}`Expose sitemap.xml.gz` is enabled in the {guilabel}`Site` control panel.
-Otherwise, they answer 404.
+{file}`/sitemap.xml.gz`
+:   The same index, gzipped, for the sites that already point search engines to it.
+
+{file}`/sitemap1.xml.gz`, {file}`/sitemap2.xml.gz`…
+:   A batch of the sitemap, gzipped: the URL of each item, sorted by path, and its last modification date.
+    The first one also has the root of the site.
+
+{file}`/robots.txt` and the sitemaps answer with a cache lifetime of one hour.
+To keep search engines from a site's sitemaps, remove the `Sitemap:` line from its {guilabel}`robots.txt` setting.
 
 ## Run it in a container
 
