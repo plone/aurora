@@ -9,6 +9,7 @@ import {
   BookA,
   ChevronRightIcon,
   Code2,
+  Columns2Icon,
   Columns3Icon,
   Heading2Icon,
   Heading3Icon,
@@ -16,6 +17,7 @@ import {
   Heading5Icon,
   Heading6Icon,
   LightbulbIcon,
+  ListCollapseIcon,
   ListIcon,
   ListOrdered,
   PilcrowIcon,
@@ -28,6 +30,9 @@ import {
 import { KEYS, PathApi } from 'platejs';
 
 import { insertBlock } from '../transforms';
+import { ACCORDION_KEY } from './accordion/types';
+import { GRID_KEY } from './grid/types';
+import { getContainerSpecs } from './containers/registry';
 import { fallbackTranslate, type TranslateFunction } from './i18n';
 import { SuggestionPlugin } from './suggestion-kit';
 import { TITLE_BLOCK_TYPE } from './title';
@@ -51,8 +56,17 @@ export type SlashMenuGroup = {
   items: SlashMenuItem[];
 };
 
+export type SlashMenuContainer = {
+  /** The type of the container block, such as `accordion`. */
+  type: string;
+  /** The blocks the container can hold, when it limits them. */
+  availableBlocks?: string[];
+};
+
 export type SlashMenuContext = {
   hasTitleBlock: boolean;
+  /** The container block the slash menu opens in, if any. */
+  container?: SlashMenuContainer;
   t?: TranslateFunction;
 };
 
@@ -288,6 +302,47 @@ const createStaticGroups = (t: TranslateFunction): SlashMenuGroup[] => [
   },
 ];
 
+type SvgObject = {
+  attributes?: Record<string, string>;
+  content: string;
+};
+
+const isSvgObject = (icon: unknown): icon is SvgObject =>
+  typeof icon === 'object' &&
+  icon !== null &&
+  typeof (icon as SvgObject).content === 'string';
+
+const isComponent = (icon: unknown): icon is React.ElementType =>
+  typeof icon === 'function' ||
+  // `React.memo` and `React.forwardRef` components are objects.
+  (typeof icon === 'object' && icon !== null && '$$typeof' in icon);
+
+/**
+ * The icon of a block in the slash menu. A block config's `icon` is a React
+ * component in Aurora, and an SVG object (`{ attributes, content }`) in
+ * Volto. Anything else falls back to a square.
+ */
+export const renderBlockIcon = (icon: unknown): React.ReactNode => {
+  if (isComponent(icon)) {
+    const Icon = icon;
+    return <Icon />;
+  }
+  if (isSvgObject(icon)) {
+    return (
+      <svg
+        xmlns="http://www.w3.org/2000/svg"
+        {...icon.attributes}
+        width="1em"
+        height="1em"
+        fill="currentColor"
+        aria-hidden="true"
+        dangerouslySetInnerHTML={{ __html: icon.content }}
+      />
+    );
+  }
+  return <Square />;
+};
+
 const createRegistryBlockItems = (t: TranslateFunction): SlashMenuItem[] => {
   const blocksConfig = config?.blocks?.blocksConfig;
   if (!blocksConfig) return [];
@@ -301,10 +356,8 @@ const createRegistryBlockItems = (t: TranslateFunction): SlashMenuItem[] => {
               defaultValue: block.title.defaultMessage ?? block.title.id,
             })
           : String(block.title);
-    const Icon = block.icon ? block.icon : Square;
-
     return {
-      icon: <Icon />,
+      icon: renderBlockIcon(block.icon),
       keywords: [id, label?.toString()?.toLowerCase?.()].filter(Boolean),
       label,
       value: `block_${id}`,
@@ -324,6 +377,40 @@ export const getDefaultSlashMenuGroups = (
 
   if (editor.plugins[AIChatPlugin.key]) {
     groups = [createAiActionsGroup(t), ...groups];
+  }
+
+  // Accordions can't be placed inside an accordion.
+  if (
+    editor.plugins[ACCORDION_KEY] &&
+    canInsertIn(editor, ACCORDION_KEY, context.container)
+  ) {
+    groups = addGroupItem(groups, 'Advanced blocks', {
+      icon: <ListCollapseIcon />,
+      keywords: ['accordion', 'collapsible', 'faq', 'panels'],
+      label: t('plate.slashMenu.items.accordion', {
+        defaultValue: 'Accordion',
+      }),
+      value: ACCORDION_KEY,
+      onSelect: (nextEditor: PlateEditor, value: string) => {
+        insertBlock(nextEditor, value);
+      },
+    });
+  }
+
+  // Grids can't be placed inside a grid.
+  if (
+    editor.plugins[GRID_KEY] &&
+    canInsertIn(editor, GRID_KEY, context.container)
+  ) {
+    groups = addGroupItem(groups, 'Advanced blocks', {
+      icon: <Columns2Icon />,
+      keywords: ['grid', 'columns', 'layout', 'row'],
+      label: t('plate.slashMenu.items.grid', { defaultValue: 'Grid' }),
+      value: GRID_KEY,
+      onSelect: (nextEditor: PlateEditor, value: string) => {
+        insertBlock(nextEditor, value);
+      },
+    });
   }
 
   if (!context.hasTitleBlock) {
@@ -353,6 +440,60 @@ export const getDefaultSlashMenuGroups = (
   return groups;
 };
 
+const LIST_ITEMS = new Set<string>([KEYS.ul, KEYS.ol, KEYS.listTodo]);
+
+/**
+ * The block an item inserts, as containers list the blocks they can hold:
+ * the `@type` of a Plone block, `p` for lists (paragraphs with a list style),
+ * or the Plate.js element type.
+ */
+export const getSlashItemBlockId = (value: string) => {
+  if (value.startsWith('block_')) return value.slice('block_'.length);
+  if (LIST_ITEMS.has(value)) return KEYS.p;
+  if (value === 'action_three_columns') return KEYS.columnGroup;
+  return value;
+};
+
+/**
+ * Whether a block can be inserted in the container the menu opens in: a
+ * container that can't be nested isn't offered inside itself.
+ */
+export const canInsertIn = (
+  editor: Pick<PlateEditor, 'plugins'>,
+  blockId: string,
+  container: SlashMenuContainer | undefined,
+) =>
+  !container ||
+  blockId !== container.type ||
+  !!getContainerSpecs(editor).find((spec) => spec.type === container.type)
+    ?.nestable;
+
+/**
+ * Keeps the items that insert a block the container can hold. A container
+ * that can't be nested is never offered inside itself, even when the
+ * context doesn't list the blocks it holds.
+ */
+const filterForContainer = (
+  editor: PlateEditor,
+  groups: SlashMenuGroup[],
+  container: SlashMenuContainer | undefined,
+) => {
+  if (!container) return groups;
+  const available = container.availableBlocks;
+  const keep = (blockId: string) =>
+    (!available || available.includes(blockId)) &&
+    canInsertIn(editor, blockId, container);
+
+  return groups
+    .map((group) => ({
+      ...group,
+      items: group.items.filter((item) =>
+        keep(getSlashItemBlockId(item.value)),
+      ),
+    }))
+    .filter((group) => group.items.length > 0);
+};
+
 export const resolveSlashMenuGroups = (
   editor: PlateEditor,
   config: SlashMenuConfig | undefined,
@@ -363,5 +504,9 @@ export const resolveSlashMenuGroups = (
     config?.groups ??
     getDefaultSlashMenuGroups(editor, context);
 
-  return config?.extendGroups?.(groups, editor, context) ?? groups;
+  return filterForContainer(
+    editor,
+    config?.extendGroups?.(groups, editor, context) ?? groups,
+    context.container,
+  );
 };

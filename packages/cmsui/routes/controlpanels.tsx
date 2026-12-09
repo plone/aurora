@@ -4,13 +4,13 @@ import {
   type LoaderFunctionArgs,
 } from 'react-router';
 import { useTranslation } from 'react-i18next';
-import { ploneClientContext } from '@plone/aurora/app/middleware.server';
+import { ploneClientContext } from '@plone/react-router/context';
 import { requireAuthCookie } from '@plone/react-router';
-import { Container, Link } from '@plone/quanta';
+import { Container } from '@plone/quanta';
 import { Plug } from '@plone/layout/components/Pluggable';
 import ControlPanelsList from '../components/ControlPanel/ControlPanelsList';
 import SiteOverview from '../components/SiteOverview/SiteOverview';
-import Back from '@plone/icons/svg/arrow-left.svg?react';
+import ToolbarBackButton from '@plone/layout/components/Toolbar/ToolbarBackButton/ToolbarBackButton';
 
 export async function loader({
   request,
@@ -40,9 +40,7 @@ export default function ControlPanels() {
   return (
     <main>
       <Plug pluggable="toolbar-top" id="button-back">
-        <Link aria-label="back" href="/">
-          <Back />
-        </Link>
+        <ToolbarBackButton href="/" />
       </Plug>
       <Container
         width="layout"

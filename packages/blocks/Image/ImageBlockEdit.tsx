@@ -1,14 +1,22 @@
 import { useCallback } from 'react';
 import type { BlockEditProps } from '@plone/types';
 import Image from '@plone/layout/components/Image/Image';
-import { flattenToAppURL } from '@plone/helpers';
+import { flattenToAppURL, useColumnWidth } from '@plone/helpers';
 import config from '@plone/registry';
-import { getImageBlockItem, getImageBlockSrc } from './utils';
+import {
+  getImageBlockItem,
+  getImageBlockSizes,
+  getImageBlockSrc,
+} from './utils';
+import ImageCaption from './ImageCaption';
 
 const ImageBlockEdit = (props: BlockEditProps) => {
   const { block, data, setBlock, selected } = props;
   const ImageWidget = config.getWidget('image') as
     React.ComponentType<any> | undefined;
+  const columnWidth = useColumnWidth();
+  const getSizes =
+    config.blocks.blocksConfig.image?.getSizes ?? getImageBlockSizes;
 
   const handleChange = useCallback(
     (
@@ -42,6 +50,7 @@ const ImageBlockEdit = (props: BlockEditProps) => {
           alt={data.alt || ''}
           loading="lazy"
           responsive={true}
+          sizes={getSizes({ data, columnWidth })}
         />
       ) : ImageWidget ? (
         <ImageWidget
@@ -51,6 +60,13 @@ const ImageBlockEdit = (props: BlockEditProps) => {
           id={block}
           selected={selected}
           objectBrowserPickerType="image"
+        />
+      ) : null}
+      {data.url ? (
+        <ImageCaption
+          as="div"
+          title={data.title}
+          description={data.description}
         />
       ) : null}
     </div>

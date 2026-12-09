@@ -1,16 +1,5 @@
-import {
-  describe,
-  vi,
-  type Mock,
-  beforeEach,
-  afterEach,
-  it,
-  expect,
-} from 'vitest';
-import axios from 'axios';
+import { describe, vi, beforeEach, afterEach, it, expect } from 'vitest';
 import PloneClient, { apiRequest, type RequestResponse } from './index';
-
-vi.mock('axios');
 
 const config = { apiPath: 'http://localhost:8080/Plone', token: 'secret' };
 
@@ -43,18 +32,20 @@ const detach = <F extends (...args: any[]) => any>(fn: F) =>
   fn as OmitThisParameter<F>;
 
 describe('PloneClient method binding', () => {
-  let mockAxios: any;
+  let fetchMock: ReturnType<typeof vi.fn>;
 
   beforeEach(() => {
-    mockAxios = {
-      interceptors: { response: { use: vi.fn() } },
-      request: vi.fn().mockResolvedValue({ status: 200, data: {} }),
-    };
-    (axios.create as Mock).mockImplementation(() => mockAxios);
+    fetchMock = vi.fn().mockImplementation(
+      async () =>
+        new Response('{}', {
+          headers: { 'Content-Type': 'application/json' },
+        }),
+    );
+    vi.stubGlobal('fetch', fetchMock);
   });
 
   afterEach(() => {
-    vi.clearAllMocks();
+    vi.unstubAllGlobals();
   });
 
   it('binds core methods to the instance', async () => {
@@ -64,10 +55,8 @@ describe('PloneClient method binding', () => {
 
     await getBreadcrumbs({ path: '/news' });
 
-    expect(mockAxios.request).toHaveBeenCalledWith(
-      expect.objectContaining({
-        url: 'http://localhost:8080/Plone/++api++/news/@breadcrumbs',
-      }),
+    expect(fetchMock.mock.calls[0][0]).toBe(
+      'http://localhost:8080/Plone/++api++/news/@breadcrumbs',
     );
   });
 
@@ -79,10 +68,8 @@ describe('PloneClient method binding', () => {
 
     await getProviders();
 
-    expect(mockAxios.request).toHaveBeenCalledWith(
-      expect.objectContaining({
-        url: 'http://localhost:8080/Plone/++api++/@login',
-      }),
+    expect(fetchMock.mock.calls[0][0]).toBe(
+      'http://localhost:8080/Plone/++api++/@login',
     );
   });
 
@@ -103,18 +90,20 @@ describe('PloneClient method binding', () => {
 });
 
 describe('PloneClient.extend', () => {
-  let mockAxios: any;
+  let fetchMock: ReturnType<typeof vi.fn>;
 
   beforeEach(() => {
-    mockAxios = {
-      interceptors: { response: { use: vi.fn() } },
-      request: vi.fn().mockResolvedValue({ status: 200, data: {} }),
-    };
-    (axios.create as Mock).mockImplementation(() => mockAxios);
+    fetchMock = vi.fn().mockImplementation(
+      async () =>
+        new Response('{}', {
+          headers: { 'Content-Type': 'application/json' },
+        }),
+    );
+    vi.stubGlobal('fetch', fetchMock);
   });
 
   afterEach(() => {
-    vi.clearAllMocks();
+    vi.unstubAllGlobals();
   });
 
   it('adds the given methods to the instances', async () => {
@@ -123,13 +112,10 @@ describe('PloneClient.extend', () => {
 
     await cli.getIdentityProviders();
 
-    expect(mockAxios.request).toHaveBeenCalledWith(
-      expect.objectContaining({
-        method: 'get',
-        url: 'http://localhost:8080/Plone/++api++/@login',
-        headers: expect.objectContaining({ Authorization: 'Bearer secret' }),
-      }),
-    );
+    const [url, init] = fetchMock.mock.calls[0];
+    expect(url).toBe('http://localhost:8080/Plone/++api++/@login');
+    expect(init.method).toBe('GET');
+    expect(init.headers.get('Authorization')).toBe('Bearer secret');
   });
 
   it('keeps the core methods and the config', () => {
@@ -178,7 +164,7 @@ describe('PloneClient.extend', () => {
     await cli.getContent({ path: '/' });
 
     expect(getContent).toHaveBeenCalledWith({ path: '/' });
-    expect(mockAxios.request).not.toHaveBeenCalled();
+    expect(fetchMock).not.toHaveBeenCalled();
   });
 
   it('does not modify the class it is called on', () => {

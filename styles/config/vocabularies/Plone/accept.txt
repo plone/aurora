@@ -24,6 +24,7 @@ Razzle
 RichText
 [Rr]ulesets?
 Sass
+shadcn
 SVGs?
 transpile[dr]{0,1}
 unregister

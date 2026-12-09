@@ -30,4 +30,20 @@ describe('ImageSchema', () => {
     expect(floated.properties.align.onChangeSideEffects).toBeUndefined();
     expect(floated.properties.size.actions).toBeUndefined();
   });
+
+  it('adds caption fields once an image is set', () => {
+    expect(ImageSchema().fieldsets[0].fields).toEqual([]);
+
+    const schema = ImageSchema({
+      formData: { '@type': 'image', url: '/image' },
+    });
+
+    expect(schema.fieldsets[0].fields).toEqual(
+      expect.arrayContaining(['title', 'description']),
+    );
+    expect(schema.properties.title).toMatchObject({ title: 'Caption' });
+    expect(schema.properties.description).toMatchObject({
+      widget: 'textarea',
+    });
+  });
 });

@@ -1,6 +1,8 @@
 import type { BlockViewProps } from '@plone/types';
 import config from '@plone/registry';
 import Image from '@plone/layout/components/Image/Image';
+import { useColumnWidth } from '@plone/helpers';
+import { getTeaserBlockSizes, getTeaserImageField } from './utils';
 
 type TeaserViewProps = BlockViewProps & {
   isEditMode?: boolean;
@@ -12,6 +14,10 @@ const asFirstItem = <T,>(value: T | T[] | undefined): T | undefined =>
 const TeaserBlockView = (props: TeaserViewProps) => {
   const { data } = props;
   const Link = config.getComponent('Link').component!;
+  const columnWidth = useColumnWidth();
+  const getSizes =
+    config.blocks.blocksConfig.teaser?.getSizes ?? getTeaserBlockSizes;
+  const sizes = getSizes({ data, columnWidth });
   const href = asFirstItem(data.href as any);
   const image = asFirstItem(data.preview_image as any);
   const link =
@@ -30,10 +36,11 @@ const TeaserBlockView = (props: TeaserViewProps) => {
           item={image || href}
           alt={title}
           imageField={
-            image ? (image as any).image_field : (href as any)?.image_field
+            image ? (image as any).image_field : getTeaserImageField(href)
           }
           loading="lazy"
           responsive={true}
+          sizes={sizes}
         />
       </div>
       <div className="block-teaser__content">

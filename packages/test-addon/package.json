@@ -17,6 +17,7 @@
     "react": "^19.1.0"
   },
   "dependencies": {
+    "@plone/plate": "workspace:*",
     "@plone/registry": "workspace:*"
   },
   "devDependencies": {

@@ -24,6 +24,19 @@ describe('Pagination', () => {
     expect(screen.queryAllByRole('link')).toHaveLength(0);
     fireEvent.click(screen.getByRole('button', { name: 'Page 3' }));
     expect(onPageChange).toHaveBeenCalledWith(2);
+    expect(
+      screen.getByRole('button', { name: 'Current page' }),
+    ).toHaveAttribute('aria-current', 'page');
+  });
+
+  it('renders the gaps as text, not buttons, in button mode', () => {
+    const { container } = render(
+      <Pagination totalPages={9} currentPage={4} onPageChange={() => {}} />,
+    );
+    const gaps = container.querySelectorAll('.ellipsis');
+    expect(gaps).toHaveLength(2);
+    gaps.forEach((gap) => expect(gap.tagName).toBe('SPAN'));
+    expect(screen.queryByRole('button', { name: '…' })).toBeNull();
   });
 
   describe('with getPageHref', () => {

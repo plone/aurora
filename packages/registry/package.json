@@ -9,7 +9,7 @@
   ],
   "funding": "https://github.com/sponsors/plone",
   "license": "MIT",
-  "version": "4.0.0-alpha.8",
+  "version": "4.0.0-alpha.11",
   "repository": {
     "type": "git",
     "url": "https://github.com/plone/aurora.git"
@@ -38,6 +38,7 @@
     "bin",
     "README.md",
     "vite-plugin.*",
+    "init-loaders.*",
     "virtual"
   ],
   "bin": {
@@ -83,11 +84,20 @@
       "default": "./dist/addon-registry/create-app-info-loader.cjs"
     },
     "./vite-plugin": {
-      "import": "./vite-plugin.js",
-      "types": "./vite-plugin.d.ts"
+      "types": "./vite-plugin.d.ts",
+      "import": "./vite-plugin.js"
+    },
+    "./init-loaders": {
+      "types": "./init-loaders.d.ts",
+      "import": "./init-loaders.js"
     },
     "./addons-loader": {
-      "types": "./vite-plugin.d.ts"
+      "types": "./virtual/addons-loader.d.ts",
+      "default": "./virtual/addons-loader.js"
+    },
+    "./addons-loader-server": {
+      "types": "./virtual/addons-loader-server.d.ts",
+      "default": "./virtual/addons-loader-server.js"
     },
     "./app-info": {
       "types": "./virtual/app-info.d.ts",
@@ -105,6 +115,8 @@
       "types": "./virtual/plate-plugins.d.ts",
       "default": "./virtual/plate-plugins.js"
     },
+    "./styles/cmsui.css": "./virtual/styles/cmsui.css",
+    "./styles/publicui.css": "./virtual/styles/publicui.css",
     ".": {
       "import": "./dist/index.js",
       "default": "./dist/index.cjs"
@@ -128,10 +140,14 @@
   },
   "peerDependencies": {
     "react": "^16.8.0 || ^17.0.0 || ^18.0.0 || ^19.0.0",
-    "react-dom": "^16.8.0 || ^17.0.0 || ^18.0.0 || ^19.0.0"
+    "react-dom": "^16.8.0 || ^17.0.0 || ^18.0.0 || ^19.0.0",
+    "vite": "^8.0.0"
   },
   "peerDependenciesMeta": {
     "react-dom": {
+      "optional": true
+    },
+    "vite": {
       "optional": true
     }
   },

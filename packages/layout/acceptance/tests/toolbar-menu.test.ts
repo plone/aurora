@@ -51,13 +51,16 @@ test.describe('ToolbarMenu', () => {
     await expect(page.getByRole('menu')).not.toBeVisible();
   });
 
-  test('traps Tab while the menu is open', async ({ page }) => {
+  test('closes on Tab and moves the focus past the trigger button', async ({
+    page,
+  }) => {
     await addTrigger(page).click();
     await expect(page.getByRole('menu')).toBeVisible();
 
     await page.keyboard.press('Tab');
 
-    await expect(page.getByRole('menu')).toBeVisible();
+    await expect(page.getByRole('menu')).not.toBeVisible();
+    await expect(addTrigger(page)).not.toBeFocused();
   });
 
   test('moves focus into the menu after opening', async ({ page }) => {

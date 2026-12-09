@@ -1,6 +1,5 @@
 import PloneClient from '../client';
 import { v4 as uuid } from 'uuid';
-import axios from 'axios';
 
 export const loginWithCreate = async (
   cli: PloneClient,
@@ -48,18 +47,19 @@ export async function setup() {
   const data =
     '<?xml version="1.0"?><methodCall><methodName>run_keyword</methodName><params><param><value><string>remote_zodb_setup</string></value></param><param><value><array><data><value><string>plone.app.robotframework.testing.PLONE_ROBOT_TESTING</string></value></data></array></value></param></params></methodCall>';
 
-  try {
-    const response = await axios.post(`${APIPATH}/RobotRemote`, data, {
-      headers: {
-        Accept: 'text/xml',
-        'Content-Type': 'text/xml',
-      },
-    });
-
-    return response;
-  } catch (error) {
-    throw error as Error;
+  const response = await fetch(`${APIPATH}/RobotRemote`, {
+    method: 'POST',
+    body: data,
+    headers: {
+      Accept: 'text/xml',
+      'Content-Type': 'text/xml',
+    },
+  });
+  if (!response.ok) {
+    throw new Error(`RobotRemote failed: ${response.status}`);
   }
+
+  return response;
 }
 
 export async function teardown() {
@@ -67,16 +67,17 @@ export async function teardown() {
   const data =
     '<?xml version="1.0"?><methodCall><methodName>run_keyword</methodName><params><param><value><string>remote_zodb_teardown</string></value></param><param><value><array><data><value><string>plone.app.robotframework.testing.PLONE_ROBOT_TESTING</string></value></data></array></value></param></params></methodCall>';
 
-  try {
-    const response = await axios.post(`${APIPATH}/RobotRemote`, data, {
-      headers: {
-        Accept: 'text/xml',
-        'Content-Type': 'text/xml',
-      },
-    });
-
-    return response;
-  } catch (error) {
-    throw error as Error;
+  const response = await fetch(`${APIPATH}/RobotRemote`, {
+    method: 'POST',
+    body: data,
+    headers: {
+      Accept: 'text/xml',
+      'Content-Type': 'text/xml',
+    },
+  });
+  if (!response.ok) {
+    throw new Error(`RobotRemote failed: ${response.status}`);
   }
+
+  return response;
 }

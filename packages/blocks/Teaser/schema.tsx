@@ -1,4 +1,5 @@
 import type { BlocksFormData, JSONSchema } from '@plone/types';
+import { getTeaserTextsForTarget, TEASER_TARGET_ATTRS } from './utils';
 
 export function TeaserSchema({
   formData = {} as BlocksFormData,
@@ -15,7 +16,7 @@ export function TeaserSchema({
           ...(formData?.overwrite
             ? ['title', 'head_title', 'description', 'preview_image']
             : []),
-          ...(formData?.href ? ['openLinkInNewTab'] : []),
+          ...(formData?.href ? ['align', 'openLinkInNewTab'] : []),
         ],
       },
     ],
@@ -24,19 +25,18 @@ export function TeaserSchema({
         title: 'Target',
         widget: 'object_browser',
         mode: 'single',
-        selectedItemAttrs: [
-          '@id',
-          'Title',
-          'title',
-          'Description',
-          'description',
-          'head_title',
-          'hasPreviewImage',
-          'image_field',
-          'image_scales',
-          '@type',
-        ],
+        selectedItemAttrs: [...TEASER_TARGET_ATTRS],
         allowExternals: true,
+        // The texts follow a new target, unless the teaser is customized.
+        onChangeSideEffects: (
+          value: unknown,
+          nextData: Record<string, unknown>,
+        ) =>
+          getTeaserTextsForTarget(
+            nextData,
+            (Array.isArray(value) ? value[0] : value) as
+              Record<string, unknown> | undefined,
+          ),
       },
       overwrite: {
         title: 'Customize teaser content',
@@ -61,6 +61,16 @@ export function TeaserSchema({
         mode: 'image',
         allowExternals: true,
         selectedItemAttrs: ['@id', 'image_field', 'image_scales'],
+      },
+      // Where the image goes: left or right of the text, or above it
+      // (`center`). Volto's teasers store it in `styles.align`, which this
+      // field reads too.
+      align: {
+        title: 'Alignment',
+        widget: 'align',
+        default: 'left',
+        actions: ['left', 'right', 'center'],
+        styleField: true,
       },
       openLinkInNewTab: {
         title: 'Open in a new tab',

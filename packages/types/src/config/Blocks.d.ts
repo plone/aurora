@@ -9,6 +9,14 @@ export interface BlocksConfig {
   plateBlocksConfig: PlateBlocksConfigData;
   groupBlocksOrder: Array<{ id: string; title: string }>;
   requiredBlocks: string[];
+  /**
+   * The blocks a new item starts with, by content type.
+   *
+   * - In Volto, a list of block types, or of block data with `@type`.
+   * - In Plone Aurora, a Plate document: the nodes of the `main` region, with
+   *   Plone blocks as `ploneBlock` nodes. A default with a `main` region, in
+   *   the `blocks` field of the content type's schema, wins over it.
+   */
   initialBlocks: Record<string, string[]> | Record<string, object[]>;
   initialBlocksFocus: Record<string, string>;
   alignments?: StyleDefinition[];
@@ -48,6 +56,14 @@ export type BlockSchemaArgs = {
   props?: BlockEditProps;
   data?: BlocksFormData;
 };
+
+/** The props of a block's `settingsActions`. */
+export interface BlockSettingsActionsProps {
+  /** The data of the selected block. */
+  data: BlocksFormData;
+  /** Replaces the data of the selected block. */
+  onChangeBlock: (data: BlocksFormData) => void;
+}
 
 export interface BlockConfigBase {
   /**
@@ -104,6 +120,21 @@ export interface BlockConfigBase {
     value: any;
   }) => void;
   /**
+   * Actions of the block that its settings show below the form, such as the
+   * teaser's refresh from its target. The CMS UI renders this component in
+   * the sidebar while the block is selected. Render them with the
+   * `SettingsActions` and `SettingsAction` of `@plone/plate`, as the
+   * container blocks' actions are.
+   */
+  settingsActions?: React.ComponentType<BlockSettingsActionsProps>;
+  /**
+   * The block's own definitions of its style fields, by field name. They
+   * win over the registry's `styleFieldDefinition` utility of the same
+   * name, so a block can give a shared field name, such as `align`, its own
+   * values: the teaser's `align` places its image, with no float.
+   */
+  styleDefinitions?: Record<string, readonly StyleDefinition[]>;
+  /**
    * If the block is restricted, it won't show in the chooser.
    * The function signature is `({properties, block, navRoot, contentType})` where
    * `properties` is the current object data and `block` is the block being evaluated
@@ -156,7 +187,23 @@ export interface BlockConfigBase {
    * Only needed for special cases.
    */
   docs?: (args: BlockDocsArgs) => string;
+  /**
+   * Returns the `sizes` attribute for the images the block renders, so the
+   * browser can pick a scale from the `srcset` that fits the image's real
+   * rendered width. Blocks with images call it from their view.
+   */
+  getSizes?: (args: BlockGetSizesArgs) => string | undefined;
 }
+
+export type BlockGetSizesArgs = {
+  /** The block's data. */
+  data: BlocksFormData;
+  /**
+   * The share of the content area's width that the column the block renders
+   * in takes, between 0 and 1. It is 1 outside any column.
+   */
+  columnWidth?: number;
+};
 
 export type BlockDocsArgs = {
   blockConfig: BlockConfigBase;

@@ -1,4 +1,4 @@
-import type { Page } from '@playwright/test';
+import type { Locator, Page } from '@playwright/test';
 
 /**
  * Waits until the page is visually stable: no pending network requests, web
@@ -22,5 +22,28 @@ export async function settle(page: Page) {
     await new Promise((resolve) =>
       requestAnimationFrame(() => requestAnimationFrame(resolve)),
     );
+  });
+}
+
+/**
+ * Shows the images that `locator` matches from their `src` only, and loads
+ * them now. Call it once the page has settled, so that the images aren't
+ * replaced afterwards, and settle again.
+ *
+ * With a `srcset`, the candidate Chromium shows can differ between runs, which
+ * changes the pixels of the downscaled image. A lazy image with
+ * `sizes="auto"` that is discarded before layout, such as a server rendered
+ * copy that hydration replaces, has no width, so it falls back to the other
+ * `sizes` and fetches a larger candidate. If that candidate is in the memory
+ * cache when the image that stays picks its source, Chromium shows it instead
+ * of the one that fits, so the result depends on timing.
+ */
+export async function pinImageSource(locator: Locator) {
+  await locator.evaluateAll((images) => {
+    for (const image of images as HTMLImageElement[]) {
+      image.removeAttribute('srcset');
+      image.removeAttribute('sizes');
+      image.loading = 'eager';
+    }
   });
 }

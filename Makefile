@@ -93,37 +93,31 @@ docs-clean:  ## Clean docs build directory
 	cd $(DOCS_DIR) && rm -rf $(BUILDDIR)/
 	@echo "Cleaned docs build directory."
 
-.PHONY: docs-news
-docs-news:  ## Create or update the symlink from docs to volto package
-	if [ -f /tmp/foo.txt ]; then rm docs/news; fi
-	ln -snf ../packages/volto/news docs/news
-	@echo "Symlink to Plone Aurora news created or updated.";
-
 .PHONY: docs-html
-docs-html: bin/python docs-news  ## Build html
+docs-html: bin/python  ## Build html
 	cd $(DOCS_DIR) && $(SPHINXBUILD) -b html $(ALLSPHINXOPTS) $(BUILDDIR)/html
 	@echo
 	@echo "Build finished. The HTML pages are in $(BUILDDIR)/html."
 
 .PHONY: docs-livehtml
-docs-livehtml: bin/python docs-news  ## Rebuild Sphinx documentation on changes, with live-reload in the browser
+docs-livehtml: bin/python  ## Rebuild Sphinx documentation on changes, with live-reload in the browser
 	cd "$(DOCS_DIR)" && ${SPHINXAUTOBUILD} \
 		--ignore "*.swp" \
 		-b html . "$(BUILDDIR)/html" $(SPHINXOPTS)
 
 .PHONY: docs-linkcheck
-docs-linkcheck: bin/python docs-news  ## Run linkcheck
+docs-linkcheck: bin/python  ## Run linkcheck
 	cd $(DOCS_DIR) && $(SPHINXBUILD) -b linkcheck $(ALLSPHINXOPTS) $(BUILDDIR)/linkcheck
 	@echo
 	@echo "Link check complete; look for any errors in the above output " \
 		"or in $(BUILDDIR)/linkcheck/ ."
 
 .PHONY: docs-linkcheckbroken
-docs-linkcheckbroken: bin/python docs-news  ## Run linkcheck and show only broken links
+docs-linkcheckbroken: bin/python  ## Run linkcheck and show only broken links
 	cd $(DOCS_DIR) && $(SPHINXBUILD) -b linkcheck $(ALLSPHINXOPTS) $(BUILDDIR)/linkcheck | GREP_COLORS='0;31' grep -wi "broken\|redirect" --color=always | GREP_COLORS='0;31' grep -vi "https://github.com/plone/aurora/issues/" --color=always && if test $$? -eq 0; then exit 1; fi || test $$? -ne 0
 
 .PHONY: docs-vale
-docs-vale: bin/python docs-news  ## Install (once) and run Vale style, grammar, and spell checks
+docs-vale: bin/python  ## Install (once) and run Vale style, grammar, and spell checks
 	bin/vale sync
 	bin/vale --no-wrap $(VALEOPTS) $(VALEFILES)
 	@echo
@@ -160,8 +154,19 @@ packages/helpers/dist: $(shell find packages/helpers/src -type f)
 packages/react-router/dist: $(shell find packages/react-router/src -type f)
 	pnpm build:react-router
 
+packages/devtools/dist: $(shell find packages/devtools/src -type f)
+	pnpm build:devtools
+
+# The compiled CSS for apps without Tailwind, such as Volto. It compiles the
+# classes of the control panels and of the Quanta components they render.
+packages/controlpanels/dist/controlpanels.css: packages/controlpanels/build-css.mjs $(shell find packages/controlpanels/src packages/quanta/src packages/icons/src packages/theming/styles -type f)
+	pnpm build:controlpanels
+
+packages/aurora/dist: packages/aurora/build-catalog.mjs catalog.json $(shell find packages/aurora/src -type f)
+	pnpm build:aurora
+
 .PHONY: build-deps
-build-deps: packages/registry/dist packages/icons/dist packages/quanta/dist packages/components/dist packages/client/dist packages/react-router/dist packages/helpers/dist  ## Build dependencies
+build-deps: packages/registry/dist packages/icons/dist packages/quanta/dist packages/components/dist packages/client/dist packages/react-router/dist packages/helpers/dist packages/devtools/dist packages/controlpanels/dist/controlpanels.css packages/aurora/dist  ## Build dependencies
 
 ##### Release
 
@@ -189,7 +194,7 @@ frontend-docker-start: ## Starts a Docker-based frontend for development
 
 .PHONY: acceptance-frontend-dev-start
 acceptance-frontend-dev-start: ## Start acceptance frontend in development mode, with the test add-on
-	PLONE_TEST_ADDON=1 PLONE_API_PATH=http://localhost:55001/plone pnpm --filter @plone/aurora start
+	PLONE_DEVTOOLS=false PLONE_TEST_ADDON=1 PLONE_API_PATH=http://localhost:55001/plone pnpm --filter @plone/aurora-dev start
 
 ######### Plone Aurora Acceptance tests
 
@@ -207,7 +212,7 @@ ci-acceptance-backend-start: ## Start backend acceptance server in headless mode
 
 .PHONY: acceptance-frontend-prod-start
 acceptance-frontend-prod-start: ## Start acceptance frontend in production mode, with the test add-on
-	PLONE_TEST_ADDON=1 pnpm --filter @plone/aurora build && PLONE_API_PATH=http://localhost:55001/plone pnpm --filter @plone/aurora start:prod
+	PLONE_TEST_ADDON=1 pnpm --filter @plone/aurora-dev build && PLONE_API_PATH=http://localhost:55001/plone pnpm --filter @plone/aurora-dev start:prod
 
 .PHONY: acceptance-test
 acceptance-test: ## Start Cypress in interactive mode

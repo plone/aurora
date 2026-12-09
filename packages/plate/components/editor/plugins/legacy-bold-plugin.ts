@@ -2,6 +2,11 @@ import { ElementApi, TextApi, createSlatePlugin } from 'platejs';
 import type { NodeEntry, Path, SlateEditor, Value } from 'platejs';
 import { applyNormalizedValue, cloneValueToWritable } from './legacy-utils';
 
+/**
+ * Slate element types that Volto stores for legacy bold text.
+ */
+export const LEGACY_BOLD_TYPES: ReadonlySet<string> = new Set(['strong', 'b']);
+
 export type LegacyBoldNode = {
   type?: string;
   text?: string;
@@ -23,7 +28,8 @@ export const migrateLegacyBold = (editor: SlateEditor, path: Path) => {
 
   editor.tf.unwrapNodes({
     at: path,
-    match: (n) => ElementApi.isElement(n) && n.type === 'strong',
+    match: (n) =>
+      ElementApi.isElement(n) && LEGACY_BOLD_TYPES.has(n.type as string),
   });
 };
 
@@ -31,7 +37,7 @@ export const migrateLegacyBoldInValue = (nodes: Value) => {
   const mutableNodes = cloneValueToWritable(nodes) as any[];
 
   const visit = (node: LegacyBoldNode, isBold = false): any[] => {
-    const nextIsBold = isBold || node?.type === 'strong';
+    const nextIsBold = isBold || LEGACY_BOLD_TYPES.has(node?.type as string);
 
     if (typeof node?.text === 'string') {
       if (nextIsBold) {
@@ -48,7 +54,7 @@ export const migrateLegacyBoldInValue = (nodes: Value) => {
       visit(child as LegacyBoldNode, nextIsBold),
     );
 
-    if (node.type === 'strong') {
+    if (LEGACY_BOLD_TYPES.has(node.type as string)) {
       return normalizedChildren;
     }
 
@@ -63,7 +69,7 @@ export const migrateLegacyBoldInValue = (nodes: Value) => {
 };
 
 /**
- * Converts legacy Slate bold nodes (`type: "strong"`) into Plate bold marks.
+ * Converts legacy Slate bold nodes (`type: "strong"` or `type: "b"`) into Plate bold marks.
  */
 export const LegacyBoldPlugin = [
   createSlatePlugin({
@@ -83,7 +89,10 @@ export const LegacyBoldPlugin = [
       editor.normalizeNode = (entry: NodeEntry) => {
         const [node, path] = entry;
 
-        if (ElementApi.isElement(node) && node.type === 'strong') {
+        if (
+          ElementApi.isElement(node) &&
+          LEGACY_BOLD_TYPES.has(node.type as string)
+        ) {
           migrateLegacyBold(editor, path);
           return;
         }

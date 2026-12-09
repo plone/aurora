@@ -9,6 +9,55 @@ import { fn } from 'storybook/test';
 import type { QuerystringValue } from './QuerystringWidgetContext';
 import { QuerystringWidget } from './QuerystringWidget';
 
+// Plone's operations, as stored in the criteria.
+const OPERATION = 'plone.app.querystring.operation';
+const ANY = `${OPERATION}.selection.any`;
+const ALL = `${OPERATION}.selection.all`;
+const NONE = `${OPERATION}.selection.none`;
+const CURRENT_USER = `${OPERATION}.string.currentUser`;
+const CONTAINS = `${OPERATION}.string.contains`;
+const ABSOLUTE_PATH = `${OPERATION}.string.absolutePath`;
+const NAVIGATION_PATH = `${OPERATION}.string.path`;
+const RELATIVE_PATH = `${OPERATION}.string.relativePath`;
+const AFTER_TODAY = `${OPERATION}.date.afterToday`;
+const BEFORE_DATE = `${OPERATION}.date.lessThan`;
+const AFTER_DATE = `${OPERATION}.date.largerThan`;
+const BETWEEN_DATES = `${OPERATION}.date.between`;
+const WITHIN_LAST = `${OPERATION}.date.largerThanRelativeDate`;
+
+const matchesAnyOf = {
+  title: 'Matches any of',
+  description: null,
+  widget: 'MultipleSelectionWidget',
+};
+const matchesNoneOf = {
+  title: 'Matches none of',
+  description: null,
+  widget: 'MultipleSelectionWidget',
+};
+const dateOperators = {
+  [BEFORE_DATE]: {
+    title: 'Before date',
+    description: null,
+    widget: 'DateWidget',
+  },
+  [AFTER_DATE]: {
+    title: 'After date',
+    description: null,
+    widget: 'DateWidget',
+  },
+  [BETWEEN_DATES]: {
+    title: 'Between dates',
+    description: null,
+    widget: 'DateRangeWidget',
+  },
+  [WITHIN_LAST]: {
+    title: 'Within last',
+    description: null,
+    widget: 'RelativeDateWidget',
+  },
+};
+
 interface QuerystringWidgetStoryProps {
   label?: string;
   description?: string;
@@ -16,7 +65,8 @@ interface QuerystringWidgetStoryProps {
   value?: QuerystringValue;
   defaultValue?: QuerystringValue;
   onChange?: (value: QuerystringValue) => void;
-  onPatchFormData?: (partial: Record<string, unknown>) => void;
+  /** Render the widget at the width of the block settings sidebar. */
+  inSidebar?: boolean;
 }
 
 const createQuerystringLoader = () => {
@@ -29,7 +79,10 @@ const createQuerystringLoader = () => {
   };
 };
 
-const createQuerystringRouter = (props: QuerystringWidgetStoryProps) =>
+const createQuerystringRouter = ({
+  inSidebar,
+  ...props
+}: QuerystringWidgetStoryProps) =>
   createMemoryRouter(
     [
       {
@@ -38,7 +91,7 @@ const createQuerystringRouter = (props: QuerystringWidgetStoryProps) =>
         loader: createQuerystringLoader(),
         element: (
           <div className="min-h-screen bg-white p-8">
-            <div className="max-w-2xl">
+            <div className={inSidebar ? 'w-60' : 'max-w-2xl'}>
               <QuerystringWidget {...(props as any)} />
             </div>
           </div>
@@ -46,6 +99,8 @@ const createQuerystringRouter = (props: QuerystringWidgetStoryProps) =>
       },
       {
         path: '/@queryStringOptions',
+        // The indexes as Plone's `@querystring` endpoint gives them, with the
+        // operators and widgets of a Plone 6 site.
         loader: () => ({
           indexes: {
             Creator: {
@@ -55,7 +110,17 @@ const createQuerystringRouter = (props: QuerystringWidgetStoryProps) =>
               sortable: true,
               group: 'Metadata',
               operators: {
-                is: { title: 'Is', description: null, widget: null },
+                [CURRENT_USER]: {
+                  title: 'Current logged in user',
+                  description: null,
+                  widget: null,
+                },
+                [ANY]: matchesAnyOf,
+                [NONE]: matchesNoneOf,
+              },
+              values: {
+                admin: { title: 'admin' },
+                site_owner: { title: 'site_owner' },
               },
             },
             Title: {
@@ -65,7 +130,11 @@ const createQuerystringRouter = (props: QuerystringWidgetStoryProps) =>
               sortable: false,
               group: 'Text',
               operators: {
-                has: { title: 'Contains', description: null, widget: null },
+                [CONTAINS]: {
+                  title: 'Contains',
+                  description: null,
+                  widget: 'StringWidget',
+                },
               },
             },
             Subject: {
@@ -75,7 +144,18 @@ const createQuerystringRouter = (props: QuerystringWidgetStoryProps) =>
               sortable: false,
               group: 'Text',
               operators: {
-                is: { title: 'Is', description: null, widget: null },
+                [ANY]: matchesAnyOf,
+                [ALL]: {
+                  title: 'Matches all of',
+                  description: null,
+                  widget: 'MultipleSelectionWidget',
+                },
+                [NONE]: matchesNoneOf,
+              },
+              values: {
+                aurora: { title: 'aurora' },
+                plone: { title: 'plone' },
+                news: { title: 'news' },
               },
             },
             path: {
@@ -85,10 +165,20 @@ const createQuerystringRouter = (props: QuerystringWidgetStoryProps) =>
               sortable: false,
               group: 'Metadata',
               operators: {
-                is: {
+                [ABSOLUTE_PATH]: {
+                  title: 'Absolute path',
+                  description: null,
+                  widget: 'ReferenceWidget',
+                },
+                [NAVIGATION_PATH]: {
                   title: 'Navigation path',
                   description: null,
-                  widget: null,
+                  widget: 'ReferenceWidget',
+                },
+                [RELATIVE_PATH]: {
+                  title: 'Relative path',
+                  description: null,
+                  widget: 'RelativePathWidget',
                 },
               },
             },
@@ -98,14 +188,7 @@ const createQuerystringRouter = (props: QuerystringWidgetStoryProps) =>
               enabled: true,
               sortable: true,
               group: 'Dates',
-              operators: {
-                before: {
-                  title: 'Before date',
-                  description: null,
-                  widget: null,
-                },
-                after: { title: 'After date', description: null, widget: null },
-              },
+              operators: dateOperators,
             },
             created: {
               title: 'Creation date',
@@ -113,14 +196,7 @@ const createQuerystringRouter = (props: QuerystringWidgetStoryProps) =>
               enabled: true,
               sortable: true,
               group: 'Dates',
-              operators: {
-                before: {
-                  title: 'Before date',
-                  description: null,
-                  widget: null,
-                },
-                after: { title: 'After date', description: null, widget: null },
-              },
+              operators: dateOperators,
             },
             review_state: {
               title: 'Review state',
@@ -128,9 +204,7 @@ const createQuerystringRouter = (props: QuerystringWidgetStoryProps) =>
               enabled: true,
               sortable: true,
               group: 'Metadata',
-              operators: {
-                is: { title: 'Is', description: null, widget: null },
-              },
+              operators: { [ANY]: matchesAnyOf, [NONE]: matchesNoneOf },
               values: {
                 published: { title: 'Published' },
                 pending: { title: 'Pending review' },
@@ -143,16 +217,55 @@ const createQuerystringRouter = (props: QuerystringWidgetStoryProps) =>
               enabled: true,
               sortable: false,
               group: 'Metadata',
-              operators: {
-                is: { title: 'Is', description: null, widget: null },
-              },
+              operators: { [ANY]: matchesAnyOf, [NONE]: matchesNoneOf },
               values: {
                 Document: { title: 'Page' },
+                'News Item': { title: 'News Item' },
+                Event: { title: 'Event' },
                 Folder: { title: 'Folder' },
                 Image: { title: 'Image' },
                 File: { title: 'File' },
-                Event: { title: 'Event' },
               },
+            },
+            effective: {
+              title: 'Effective date',
+              description: 'The time and date an item was first published',
+              enabled: true,
+              sortable: true,
+              group: 'Dates',
+              operators: dateOperators,
+            },
+            start: {
+              title: 'Event start date',
+              description: 'The start date and time of an event',
+              enabled: true,
+              sortable: true,
+              group: 'Dates',
+              operators: {
+                [AFTER_TODAY]: {
+                  title: 'After today',
+                  description: null,
+                  widget: null,
+                },
+                ...dateOperators,
+              },
+            },
+            getObjPositionInParent: {
+              title: 'Order in folder',
+              description: 'The order of an item in its parent folder',
+              enabled: false,
+              sortable: true,
+              group: 'Metadata',
+              operators: {},
+            },
+            // Sortable, but not a criterion, like in Plone.
+            sortable_title: {
+              title: 'Sortable Title',
+              description: "The sortable version of an item's title",
+              enabled: false,
+              sortable: true,
+              group: 'Text',
+              operators: {},
             },
           },
         }),
@@ -199,7 +312,6 @@ const meta = {
     label: 'Search Criteria',
     description: 'Define search criteria to filter content',
     onChange: fn(),
-    onPatchFormData: fn(),
   },
 } satisfies Meta<QuerystringWidgetStoryProps>;
 
@@ -222,12 +334,12 @@ export const WithSingleCriterion: Story = {
     value: {
       query: [
         {
-          i: 'Creator',
-          o: 'is',
-          v: 'admin',
+          i: 'portal_type',
+          o: ANY,
+          v: ['Document'],
         },
       ],
-      sort_on: 'Title',
+      sort_on: 'sortable_title',
       sort_order: 'ascending',
       limit: 100,
       b_size: 50,
@@ -245,17 +357,17 @@ export const WithMultipleCriteria: Story = {
       query: [
         {
           i: 'Creator',
-          o: 'is',
-          v: 'admin',
+          o: ANY,
+          v: ['admin'],
         },
         {
           i: 'Title',
-          o: 'has',
+          o: CONTAINS,
           v: 'Document',
         },
         {
           i: 'modified',
-          o: 'before',
+          o: BEFORE_DATE,
           v: '2024-12-31',
         },
       ],
@@ -277,17 +389,17 @@ export const WithPathCriterionAndDepth: Story = {
       query: [
         {
           i: 'path',
-          o: 'is',
+          o: ABSOLUTE_PATH,
           v: '/Test/Folder',
         },
         {
           i: 'review_state',
-          o: 'is',
-          v: 'published',
+          o: ANY,
+          v: ['published'],
         },
       ],
       depth: 2,
-      sort_on: 'Title',
+      sort_on: 'sortable_title',
       sort_order: 'ascending',
       limit: 100,
       b_size: 50,
@@ -308,8 +420,8 @@ export const WithError: Story = {
       query: [
         {
           i: 'Creator',
-          o: 'is',
-          v: '',
+          o: ANY,
+          v: [],
         },
       ],
     } as QuerystringValue,
@@ -329,23 +441,23 @@ export const FullyConfigured: Story = {
       query: [
         {
           i: 'Title',
-          o: 'has',
+          o: CONTAINS,
           v: 'news',
         },
         {
           i: 'Creator',
-          o: 'is',
-          v: 'site_owner',
+          o: ANY,
+          v: ['site_owner'],
         },
         {
           i: 'modified',
-          o: 'after',
+          o: AFTER_DATE,
           v: '2024-01-01',
         },
         {
           i: 'review_state',
-          o: 'is',
-          v: 'published',
+          o: ANY,
+          v: ['published', 'pending'],
         },
       ],
       sort_on: 'modified',
@@ -368,12 +480,12 @@ export const WithDateCriteria: Story = {
       query: [
         {
           i: 'created',
-          o: 'after',
+          o: AFTER_DATE,
           v: '2024-01-01',
         },
         {
           i: 'modified',
-          o: 'before',
+          o: BEFORE_DATE,
           v: '2024-12-31',
         },
       ],
@@ -382,5 +494,93 @@ export const WithDateCriteria: Story = {
       limit: 50,
       b_size: 10,
     } as QuerystringValue,
+  },
+};
+
+/**
+ * Each kind of value in the sidebar, chosen by the operator: a range of
+ * dates, a number of days, and several tags.
+ */
+export const EachKindOfValue: Story = {
+  render: (args) => <StoryRouter {...(args as any)} inSidebar />,
+  args: {
+    label: 'Query',
+    value: {
+      query: [
+        { i: 'created', o: BETWEEN_DATES, v: ['2026-01-01', '2026-03-31'] },
+        { i: 'modified', o: WITHIN_LAST, v: '7' },
+        { i: 'Subject', o: ANY, v: ['plone', 'news'] },
+      ],
+    } as QuerystringValue,
+  },
+};
+
+/**
+ * A query saved by Volto: "Matches any of" and "Matches all of" keep their
+ * values in a list, and the widget shows every one of them.
+ */
+export const SavedByVolto: Story = {
+  render: (args) => <StoryRouter {...(args as any)} />,
+  args: {
+    value: {
+      query: [
+        {
+          i: 'portal_type',
+          o: ANY,
+          v: ['Document', 'News Item'],
+        },
+        {
+          i: 'Subject',
+          o: ALL,
+          v: ['plone', 'aurora'],
+        },
+      ],
+      sort_on: 'modified',
+      sort_order: 'descending',
+    } as QuerystringValue,
+  },
+};
+
+/**
+ * A Listing block's query at the width of the block settings sidebar, where
+ * the widget is used.
+ */
+export const InSidebar: Story = {
+  render: (args) => <StoryRouter {...(args as any)} inSidebar />,
+  args: {
+    label: 'Query',
+    description:
+      'Enter a querystring to filter the content items to be listed. For example: "Type: News Item" or "path: /news".',
+    value: {
+      query: [
+        {
+          i: 'path',
+          o: ABSOLUTE_PATH,
+          v: '/demo-folder',
+        },
+        {
+          i: 'portal_type',
+          o: ANY,
+          v: ['Document', 'News Item'],
+        },
+      ],
+      depth: 1,
+      sort_on: 'sortable_title',
+      sort_order: 'ascending',
+      b_size: 2,
+    } as QuerystringValue,
+  },
+};
+
+/**
+ * A new listing in the sidebar: no criteria yet, with the queries to start
+ * from that the site can run.
+ */
+export const EmptyInSidebar: Story = {
+  render: (args) => <StoryRouter {...(args as any)} inSidebar />,
+  args: {
+    label: 'Query',
+    description:
+      'Enter a querystring to filter the content items to be listed. For example: "Type: News Item" or "path: /news".',
   },
 };

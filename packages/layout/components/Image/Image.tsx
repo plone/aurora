@@ -6,9 +6,9 @@ import type {
   Content,
   RelatedItem,
   Brain,
+  RootLoaderData,
 } from '@plone/types';
 import { useRouteLoaderData } from 'react-router';
-import type { RootLoader } from '@plone/aurora/app/root';
 
 function removeObjectIdFromURL(basePath: string, scale: string) {
   return scale.replace(`${basePath}/`, '');
@@ -60,10 +60,11 @@ export default function Image(props: ImageProps) {
     loading = 'eager',
     responsive = false,
     className,
+    sizes,
     ...imageProps
   } = props;
 
-  const siteData = useRouteLoaderData<RootLoader>('root')?.site;
+  const siteData = useRouteLoaderData<RootLoaderData>('root')?.site;
   const siteImageScales = siteData?.['plone.allowed_sizes'] || [];
 
   if (!item && !src) return null;
@@ -132,6 +133,18 @@ export default function Image(props: ImageProps) {
           .join(', ');
       }
     }
+  }
+
+  // With `auto` in `sizes`, the browser lays the image out as if it were 300
+  // by 150 pixels until it knows its width and height, so an image without
+  // them is squashed to 150 pixels high. Such an image gets `sizes` without
+  // `auto`: an image picked by URL or uploaded in the editor, for example.
+  if (sizes) {
+    const hasDimensions =
+      (imageProps.width ?? attrs.width) && (imageProps.height ?? attrs.height);
+    attrs.sizes = hasDimensions
+      ? sizes
+      : sizes.replace(/^\s*auto\s*(,\s*|$)/i, '') || undefined;
   }
 
   if (loading === 'lazy') {

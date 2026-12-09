@@ -1,16 +1,17 @@
+import { addons as auroraAddons, theme } from '@plone/aurora/registry.config';
+
 const addons = [
-  '@plone/theming',
-  '@plone/plate',
-  '@plone/blocks',
-  '@plone/layout',
-  '@plone/cmsui',
-  '@plone/publicui',
-  '@plone/contents',
-  '@plone/controlpanels',
-  '@plone/agave',
+  // The acceptance tests also build the app without Agave (`PLONE_NO_AGAVE`),
+  // to check the token contract of @plone/theming. They inject the CSS of a
+  // plain theme there instead of building one.
+  ...auroraAddons.filter(
+    (addon) => !(process.env.PLONE_NO_AGAVE && addon === '@plone/agave'),
+  ),
+  // The skin tuner of `@plone/skin-tuner`, for demo sites only
+  // (`PLONE_SKIN_TUNER`). The acceptance builds never load it.
+  ...(process.env.PLONE_SKIN_TUNER ? ['@plone/skin-tuner'] : []),
   // Blocks and fields for the acceptance and visual regression tests only.
   ...(process.env.PLONE_TEST_ADDON ? ['@plone/test-addon'] : []),
 ];
-const theme = '';
 
 export { addons, theme };

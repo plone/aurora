@@ -1,5 +1,6 @@
 {
   "cmsui": {
+    "back": "Back",
     "add": "Add",
     "edit": "Edit",
     "manage_translations": {
@@ -145,7 +146,13 @@
       "viewModes": {
         "list": "list",
         "grid": "grid"
-      }
+      },
+      "linkLabel": "Link URL",
+      "linkPlaceholder": "Type a URL…",
+      "linkSubmit": "Use this link",
+      "linkInvalid": "Enter a URL, or the path of an item of this site",
+      "linkNotResolved": "The link could not be looked up. Try again.",
+      "linkResolving": "Looking up the link…"
     },
     "translate": {
       "source": "Source",
@@ -316,6 +323,57 @@
         "removeTitle": "Remove {{title}}?",
         "removeDescription": "The item is removed from the list. The change is kept when you save the form.",
         "columnActions": "Actions"
+      },
+      "querystring": {
+        "whatToList": "What to list",
+        "empty": "The listing shows nothing yet. Add a criterion to choose what it lists.",
+        "add": "Add criteria",
+        "startFrom": "Or start from",
+        "starters": {
+          "here": "Items inside this page",
+          "news": "Latest news",
+          "events": "Upcoming events"
+        },
+        "and": "and",
+        "criterion": "Criterion {{position}}",
+        "edit": "Edit criterion: {{criterion}}",
+        "remove": "Remove criterion",
+        "missingValue": "No value yet: open it to choose one, or remove it.",
+        "field": "List content if",
+        "fieldPlaceholder": "Search field…",
+        "operator": "Operator",
+        "value": "Value",
+        "valuePlaceholder": "Enter a value…",
+        "thisPage": "this page",
+        "from": "From",
+        "to": "To",
+        "daysDescription": "A number of days from today.",
+        "days_one": "{{count}} day",
+        "days_other": "{{count}} days",
+        "listDescription": "Type a value, and press Enter.",
+        "depth": "Depth",
+        "depthDescription": "1 lists only what is directly inside. Leave it empty to list everything below.",
+        "levels_one": "{{count}} level deep",
+        "levels_other": "{{count}} levels deep",
+        "done": "Done",
+        "counting": "Counting items…",
+        "matches_one": "{{count}} item matches",
+        "matches_other": "{{count}} items match",
+        "pages_one": "{{count}} page",
+        "pages_other": "{{count}} pages",
+        "noMatches": "No items match.",
+        "noMatchesHint": "Loosen or remove a criterion.",
+        "order": "Order",
+        "sortOn": "Sort by",
+        "direction": "Direction",
+        "ascending": "Ascending",
+        "descending": "Descending",
+        "oldestFirst": "Oldest first",
+        "newestFirst": "Newest first",
+        "howMany": "How many",
+        "batchSize": "Per page",
+        "limit": "At most",
+        "all": "All"
       }
     },
     "saveFailed": "Could not save",

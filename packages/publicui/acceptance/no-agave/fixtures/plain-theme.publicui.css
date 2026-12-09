@@ -1,0 +1,13 @@
+/*
+ * A plain CSS theme's page frame, as the Public UI loads a theme's
+ * `styles/publicui.css`. The tests inject it into the page. The reset of
+ * @plone/theming is not here: the spec adds it, in the `base` layer. The
+ * frame rule sits in `custom` and wins over the framework's in
+ * `plone-layout` by layer, with zero specificity.
+ */
+@layer custom {
+  /* Beats `#footer .section` in @plone/layout's footer.css by layer */
+  :where(#footer .section) {
+    padding-block: 3rem;
+  }
+}

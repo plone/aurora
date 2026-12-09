@@ -1,0 +1,10 @@
+/*
+ * An opt-in reset for themes without Tailwind, in the `base` cascade layer,
+ * below the block content CSS. Import it from a theme's `styles/publicui.css`:
+ *
+ *   @import '@plone/theming/styles/reset.css';
+ *
+ * Don't use it with Tailwind: its preflight is already in `base`, and two
+ * resets in one layer fight.
+ */
+@import './simple/reset.css' layer(base);

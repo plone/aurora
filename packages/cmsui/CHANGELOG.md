@@ -8,6 +8,88 @@
 
 <!-- towncrier release notes start -->
 
+## 1.0.0-alpha.24 (2026-12-06)
+
+### Feature
+
+- A new item, or an item without a document, starts with the blocks of its content type: the `main` region of the `blocks` default in the type's schema, or else the type's Plate document in `config.blocks.initialBlocks`, before the title and empty paragraph. @ericof [#560](https://github.com/plone/aurora/issues/560)
+- A new Listing block can start from a ready query: the items inside its page, the latest news, or the upcoming events. Only the ones the site can run are offered. @sneridagh 
+- Added `allowExternals` to the object browser widget, as in Volto: with a single selection, a URL can be typed instead of browsing. A URL of the site selects that item with its metadata, and any other URL an external link. The `placeholder` variant shows the picker of an empty block placeholder, like the image block's. @sneridagh 
+- Moved the query search out of the Querystring widget into the `useQuerystringResults` hook, registered as the `default` `useQuerystringResults` utility for the live preview of listing blocks, and chose the control of a criterion value by its operator: several values for "Matches any of", stored as a list as Volto does, or one value. @nileshgulia1 
+- Polished the block settings sidebar to match the Quanta mocks: it is 360px wide with 30px padding, the block name shows as its title, the first fieldset shows its fields without a title or panel, and the other fieldsets fold below a rule. @sneridagh 
+- Redesigned the Querystring widget for the narrow block settings sidebar: each criterion is a card with its own labels and remove button, the description sits under the label, and the fields line up with the rest of the form. Its texts are now translated. @sneridagh 
+- The Query field of the Listing block reads as a summary: each criterion is one line with the titles of its values, and opens to be changed, one at a time. The depth is set in the path criterion, the order and the number of items have their own groups, and the field counts the items the query finds, live. @sneridagh 
+- The block editor shows its notifications, such as "Panel deleted" with an Undo action, with the CMS UI's toasts. @Humanaice 
+- The block settings in the sidebar render the `settingsActions` of the selected block, and the CMS UI registers the `fetchContentItem` utility, which looks up an item of the site with its metadata. @sneridagh 
+- The preview image of a page is picked, uploaded and shown with the image widget of the image block. @sneridagh 
+- The settings of the accordion, its panels and the blocks inside them show in the sidebar. A block inside an accordion shows the levels above it, its position in the panel, and only the settings that apply there; for example, an image doesn't offer size or alignment. The sidebar now finds the Plone block that holds the selection when it's nested, instead of the top-level block. @Humanaice 
+- The sidebar shows Move up, Move down and Delete below the settings of a block inside an accordion panel. @Humanaice 
+
+### Bugfix
+
+- Fixed relation fields that pick one item with the object browser, such as the `image` and `link` modes of Volto's widget: they select one item, show the item they store, and save it as one item instead of a list, which the backend refused. @sneridagh 
+- Fixed the image widget, such as the preview image field, cropping or stretching the image: it shows the whole image in its proportions, at most 320 pixels high, and its box fits around it. @sneridagh 
+- Fixed the object browser widget keeping an item's old title when only its title changed outside the widget. @sneridagh 
+- Fixed the object browser's resource route dropping a `path.depth` of `0`. @sneridagh 
+- The Query field of the Listing block now takes the value each operator needs: two dates for "Between dates", a number of days for "Within last" and the other relative dates, and typed values for a list without a vocabulary. @sneridagh 
+
+### Internal
+
+- Updated the `CopyButton` snapshots for the inline `display` style of `Icon`. @sneridagh [#532](https://github.com/plone/aurora/issues/532)
+- Added an acceptance test for the proportions of an image uploaded with the image block's upload button. @sneridagh 
+- The block sidebar resolves the settings of blocks inside a container with `getBlockConfig` from `@plone/plate`. @Humanaice 
+- The sidebar uses the shared block settings header, actions and settings target of `@plone/plate`. @Humanaice 
+
+## 1.0.0-alpha.23 (2026-12-03)
+
+### Bugfix
+
+- Declare the dependencies on the other `@plone/*` packages as caret ranges (`workspace:^`), not exact versions: a project that installs a newer release of one of them no longer gets two copies of it, such as two configuration registries of `@plone/registry`. @sneridagh 
+
+## 1.0.0-alpha.22 (2026-12-03)
+
+### Feature
+
+- Linked the site icons, the `apple-touch-icon` and the web app manifest with `iconLinks` from `@plone/layout`, so that add-ons can override the icons with their `public` folder. @sneridagh 
+
+### Bugfix
+
+- Used `ToolbarBackButton` from `@plone/layout` for the back button in the toolbar of the control panel and content type routes. @giuliaghisini [#533](https://github.com/plone/aurora/issues/533)
+
+### Internal
+
+- Set `--quanta-icon-size` as a runtime CSS custom property, and stopped importing `@plone/icons/icons.css`: `Icon` needs no stylesheet anymore. @sneridagh 
+- The CMSUI's `cmsui.css` no longer re-declares the token contract's colour roles and container widths on `:root`, so the contract's defaults apply. Its own slate lines, fills and muted text, the chart colours and the dark values stay, with zero specificity. @Humanaice 
+- The block width acceptance test reads the container widths from `.content-area`, where a theme can set them, instead of `:root`. @sneridagh 
+
+## 1.0.0-alpha.21 (2026-12-01)
+
+### Feature
+
+- Protected the `@@edit` view with the `edit` action, like Volto: users who cannot modify the item get an Unauthorized page. @sneridagh 
+
+### Internal
+
+- Fixed the Storybook: it generates the classes of the Quanta components and icons again. @sneridagh 
+
+## 1.0.0-alpha.20 (2026-12-01)
+
+### Feature
+
+- Changed the site overview to show the version of the `@plone/aurora` framework as Plone Aurora, and a project's own app on its own line. @sneridagh 
+
+### Bugfix
+
+- Fixed the React warning "Encountered a script tag while rendering React component" when navigating between the public UI, the CMS UI and the contents view. @sneridagh 
+
+### Internal
+
+- Mask the version numbers in the control panels overview visual test, so a release doesn't break its baseline. @sneridagh 
+- Removed `../icons/src/svg.d.ts` from the TypeScript configuration: the `*.svg?react` declaration comes from `@plone/types`. @sneridagh 
+- Removed the `@source` entries with paths into `node_modules`, which only worked in the workspace: the registry adds them now. @sneridagh 
+- Replaced the imports from the app with `@plone/react-router/context`, `@plone/react-router`, `@plone/types` and `@plone/registry/styles/*`, so the package no longer depends on being inside the Plone Aurora monorepo. @sneridagh 
+- Typed the control panel icon maps with `SVGReactComponent` from `@plone/types`. @sneridagh 
+
 ## 1.0.0-alpha.19 (2026-11-22)
 
 ### Feature
