@@ -8,6 +8,12 @@
 
 <!-- towncrier release notes start -->
 
+## 1.0.0-alpha.26 (2026-12-09)
+
+### Internal
+
+- Added an acceptance test for the custom site logo, shown through the Aurora proxy. @sneridagh 
+
 ## 1.0.0-alpha.25 (2026-12-06)
 
 ### Feature
