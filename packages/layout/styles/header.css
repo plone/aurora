@@ -1,16 +1,27 @@
-#header {
+/* Every selector is wrapped in `:where()`: zero specificity. Precedence
+   comes from the layer and, within this file, from source order: base
+   rules before their state rules and container queries. These rules win
+   over the slots' own CSS Modules whatever order the sheets load in,
+   because the modules sit in the nested `plone-layout.modules` layer, which
+   the rules directly in `plone-layout` beat. */
+:where(#header) {
+  /* The header is a surface (`data-surface="header"`): a theme gives it its
+     own colours by setting --background and --foreground on it, and the
+     frame paints it with them. Without a theme it inherits the page's. */
+  background-color: var(--background);
+  color: var(--foreground);
   container-name: header;
   container-type: inline-size;
 
   /* Above 48rem the navigation panel's wrapper and the header tools'
      collapsible group stay out of the layout, so the list and the tools sit
      in the row as before, and the panel's own copy of the tools is hidden. */
-  .navigation-panel,
-  .header-tools-collapsible {
+  :where(.navigation-panel),
+  :where(.header-tools-collapsible) {
     display: contents;
   }
 
-  .navigation-panel-tools {
+  :where(.navigation-panel-tools) {
     display: none;
   }
 
@@ -20,33 +31,31 @@
      container (above); this is the rule that uses it. The nav slot keeps
      only its toggle in the row, hugging the tools column; the item list
      becomes a full-width panel dropped from the header row while the toggle
-     holds it open. `#header` in the selectors outranks the slots' own module
-     rules (Header.module.css, Navigation.module.css) whatever order the
-     sheets load in. */
+     holds it open. */
   @container header (max-width: 48rem) {
     /* Scoped to the logo-nav-tools row: the breadcrumbs section is a
        `section-header` too, and its list is that container's second child,
        so an unscoped `> :nth-child(2)` rule would push the breadcrumbs to
        the right edge on phones. */
-    .header-logo-nav-tools-wrapper .section-inner-container {
+    :where(.header-logo-nav-tools-wrapper .section-inner-container) {
       position: relative;
       /* The middle track's floor is its content (the menu toggle). With
          `minmax(0, 1fr)` a logo wider than the leftover collapses it to 0px
          and the toggle overflows onto the logo. */
       grid-template-columns: minmax(0, auto) minmax(min-content, 1fr) auto;
 
-      > :nth-child(2) {
+      > :where(:nth-child(2)) {
         /* navigation slot */
         justify-self: end;
       }
     }
 
-    .navigation {
-      .navigation-toggle {
+    :where(.navigation) {
+      :where(.navigation-toggle) {
         display: inline-flex;
       }
 
-      .navigation-panel {
+      :where(.navigation-panel) {
         position: absolute;
         z-index: 10;
         top: 100%;
@@ -55,21 +64,26 @@
         display: none;
         flex-direction: column;
         padding: 0.5rem 0;
-        border-bottom: 1px solid
-          color-mix(in oklab, var(--foreground) 15%, var(--background, #fff));
-        background: var(--background, #fff);
+        border-bottom: 1px solid var(--border);
+        /* The header's colour over the page's (`--popover` keeps the page's
+           value on the header): a translucent header, glass, stays tinted,
+           while the page under the panel doesn't show through. The panel
+           drops out of the header's box, so the header's backdrop filter
+           doesn't reach it. */
+        background:
+          linear-gradient(var(--background), var(--background)), var(--popover);
         box-shadow: 0 8px 24px -8px
           color-mix(in oklab, var(--foreground) 40%, transparent);
 
-        &[data-open] {
+        &:where([data-open]) {
           display: flex;
         }
       }
 
-      ul {
+      :where(ul) {
         flex-direction: column;
 
-        li a {
+        :where(li a) {
           /* Same inline inset the theme gives the inner container, so the
              items line up with the logo above them. */
           display: block;
@@ -80,44 +94,34 @@
 
       /* The account tools and the language switcher, moved here from the
          header row. */
-      .navigation-panel-tools {
+      :where(.navigation-panel-tools) {
         display: flex;
         flex-wrap: wrap;
         align-items: center;
         justify-content: space-between;
         padding: 0.75rem calc(var(--spacing, 0.25rem) * 6) 0.25rem;
-        border-top: 1px solid
-          color-mix(in oklab, var(--foreground) 15%, var(--background, #fff));
+        border-top: 1px solid var(--border);
         margin-top: 0.5rem;
         gap: 0.75rem;
 
         /* Drop the spacing the tools carry for the header row. */
-        > * {
+        > :where(*) {
           margin: 0;
         }
       }
     }
 
-    /* A theme styles the navigation's links for the header row, and the
-       panel's tools are inside the navigation now: Agave gives them the
-       bottom padding of its underline bar, with
-       `#header .section-header.header-logo-nav-tools-wrapper .navigation a.react-aria-Link`.
-       This selector outranks it, so the tools line up in the panel. */
-    .header-logo-nav-tools-wrapper
-      .navigation
-      .navigation-panel
-      .navigation-panel-tools
-      > *
-      > a[href] {
-      padding-block: 0;
-    }
-
     /* The header row keeps only the search icon of the tools: the account
        tools and the language switcher are in the navigation panel, and the
        search field gives way to the search page's own. */
-    .header-tools-collapsible,
-    .searchwidget .react-aria-TextField {
+    :where(.header-tools-collapsible),
+    :where(.searchwidget .react-aria-TextField) {
       display: none;
     }
   }
+}
+
+/* The room on both sides of the page, set by the theme with `--gutter` */
+:where(#header .section) {
+  padding-inline: var(--gutter);
 }

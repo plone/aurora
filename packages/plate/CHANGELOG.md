@@ -8,6 +8,85 @@
 
 <!-- towncrier release notes start -->
 
+## 1.0.0-alpha.35 (2026-12-06)
+
+### Feature
+
+- Accordion panels animate open and closed, in the published view and in the editor, unless the user prefers reduced motion. Closed panels are `hidden="until-found"` in the editor too, so find-in-page opens them. @Humanaice 
+- Accordion panels can be moved, duplicated and deleted from their header, and moved with Alt+Shift+↑ or ↓ in their title. Deleting a panel shows a notification with an Undo action, which only undoes the deletion and closes when another change is made, and changes to the panels are announced to screen readers. `PlateEditor` takes a `notify` prop to show its notifications with the host app's toasts; without it, it renders a sonner toaster, and `toaster={false}` leaves it out when the host renders one. @Humanaice 
+- Accordion panels now give the blocks inside them their container context, read with `useBlockContainer()`: the accordion's data, and the panel's position among its panels. @sneridagh 
+- Added `InnerBlockSettingsHeader`, which shows a block's place in an accordion above its settings, and `useAccordionSettingsTarget`, for hosts that render block settings in their own sidebar. @Humanaice 
+- Added the accordion and panel settings: a panels outline that reorders by drag and drop with the mouse or the keyboard, "Only one panel open at a time", and each panel's title, "Open when the page loads", link anchor (with a warning when another panel uses it) and actions. They open in a popover, or in the host's sidebar when `PlateEditor` gets a `settingsContainer`. Esc selects the level above: panel, accordion, nothing. @Humanaice 
+- Added the accordion block: panels with a title that open and close, an option to keep only one panel open at a time, panels that open when the page loads and link anchors that open a panel. It works in any editor that uses the Plate presets, and its published view follows the WAI-ARIA accordion pattern. @Humanaice 
+- Added the grid and column settings: the column count, layout presets, background, headline, gap, stacking and delete for the grid; the position, width and actions of a column. They show in the host's sidebar, or in a popover from the column handle. A new grid opens its settings, a press on a gap selects the grid, and Esc goes up from a column to the grid and the page. In the editor, the column with the caret or whose settings show stands out, and Tab from a column handle goes into its settings. @Humanaice 
+- Added the grid block's data model and published view: a grid holds 1 to 4 columns of blocks, each with a width weight, and has an optional headline, a gap, and stacking on narrow widths. Plugin options set the most columns, the layouts, the allowed blocks and the overrides for the blocks inside. @Humanaice 
+- Added the grid to the editor: "Grid" in the slash menu, the insert menu and Turn into, columns that hold the blocks a grid allows, an empty column hint, and keyboard rules that keep columns apart: Backspace and Delete never merge columns, the arrow keys move between them, and Mod+A selects the column, then the grid. @Humanaice 
+- Any Plate node can declare a selection level in its `settings` plugin option: its label, its settings form, and where the caret goes when it is selected. Nodes that do get the shared selection levels: Esc selects the level above, a breadcrumb leads from the page to the selected block, and the settings show in the host's `settingsContainer` or in a popover. Blocks inside any container get their position and Move up, Move down and Delete. The accordion uses them. @Humanaice 
+- Blocks inside a grid follow their column: images do not offer size or alignment and use the column's width. Stored values are kept and apply again when the block moves out of the grid. The grid's `blocksConfig` option replaces these rules per block type. Grid columns also give the blocks inside them their share of the width through `ColumnWidthContext`, so their images load a scale that fits the column. @Humanaice 
+- Blocks inside an accordion follow its layout: images use the panel's full width. `enhanceInnerBlockSchema` removes the settings that don't apply there from a block's schema, so a block settings form can apply it; the rules are the accordion plugin's `innerBlockSchemaEnhancer` option. @Humanaice 
+- Editors can insert an accordion from the slash menu, write its panel titles, add or insert panels, and open, close, expand or collapse panels while editing. Panels open and close independently while editing, and the title and content of a panel never merge on Backspace or Delete. @Humanaice 
+- Gave every block settings view the same header, with the title first, then the breadcrumb and the hint, and restyled the settings sections like the folding fieldsets of the sidebar. Added `SettingsHeader` and `BlockSettingsHeader`. @sneridagh 
+- Grid columns can be added from a + in the gaps and at the edges, and moved, duplicated and deleted from a handle at the top of each column, or moved with Alt+Shift+← and →. Deleting a column shows an Undo notification, and every change is announced to screen readers. @Humanaice 
+- Grid columns can be reordered by dragging the grip in their handle, within their grid. Only columns are draggable: other blocks still move by cut and paste. Editors that already have `DndKit` keep their own drag handles. @Humanaice 
+- In a host's settings sidebar, blocks of an accordion panel without settings of their own, such as text, show their place in the accordion and Move up, Move down and Delete. `InnerBlockSettingsActions` renders these actions below the settings of other blocks. An empty text block in a panel reads "Type text, or / for other blocks", and Expand all and Collapse all are announced to screen readers. @Humanaice 
+- In an accordion, Esc selects the level above, one at a time: a block of a panel, its panel, the accordion, then the page, where the settings say how to choose a level. The breadcrumbs start at the page too. A click on the accordion's frame selects it, and deleting a panel selects its accordion. A block of a panel selected with Esc is deleted with Delete or Backspace, with an Undo notification, and Esc from the text of a block no longer selects the whole accordion. @Humanaice 
+- Leave out the alignment of a teaser inside a grid, with a note: there it always shows its image above its text, like in Volto. A Plone block can declare its own `styleDefinitions` in its block config, which win over the registry's `styleFieldDefinition` of the same name. @sneridagh 
+- Native Plate blocks can have style fields: fields marked `styleField: true` in the `schema` plugin option become CSS custom properties and `data-style-*` attributes, as for Plone blocks, at any depth. A block can bring its own definitions in the `styleDefinitions` option, and the registry's definitions are the fallback. The style field resolver now gets the data of the container a block is in. @Humanaice 
+- Plate blocks can hold other blocks by declaring a `container` in their plugin options: the blocks it allows, whether it can be nested, what happens to it where it is not allowed, and schema enhancers for the blocks inside it. `getBlockConfig(editor, type, { at })` resolves the config of a Plone block with those overrides, and the slash menu only offers the blocks the container holds. The accordion uses it. @Humanaice 
+- Tab from an accordion's last control goes on to its settings in the host's sidebar, and from the last of them to the text after the accordion; without a sidebar, it goes straight to that text. Shift+Tab from the accordion's first control goes to the text before it. @Humanaice 
+- The accordion's controls to add content are quieter: panels are added at the end, the "Add a block" control at the end of a panel is faint while the pointer is over the panel and fully shown while the panel holds the selection, insert points between blocks stay faint until pressed, and the add controls open the slash menu without typing "/". @Humanaice 
+- The blocks of an accordion panel have insert points between them and an "Add a block" control at the end of the panel. They have no toolbar of their own: Alt+Shift+↑ and ↓ move the block that holds the caret. Inside a panel, the slash menu only offers the blocks a panel can hold, and notes that accordions can't be nested. @Humanaice 
+
+### Bugfix
+
+- A Plone block inside a container, such as an accordion or a grid, only renders the style fields its container offers: a teaser's own background no longer paints over the container's block theme. The stored value is kept, and applies again when the block moves out. @Humanaice 
+- Blocks inside a container, such as an accordion panel, no longer offer a block width in the toolbar, since the container sets their width. @Humanaice 
+- Enter and the arrow keys on a Plone block nested in a container, such as an accordion panel, now act on that block instead of the top-level block that contains it. @Humanaice 
+- Fixed an image uploaded or picked in a grid column, or in any block that moved since it was last drawn, that did not replace the placeholder: a Plone block now saves its data where it is when it saves, not where it was when it last rendered. @sneridagh 
+- Fixed the "Untitled panel" placeholder showing over a panel's title after the panel before it was deleted. @Humanaice 
+- Fixed the accordion's published view: panels fill the accordion even where the block container aligns its children to the start, and panel titles are bold whatever the theme's heading styles. The new `--block-accordion-title-weight` token sets their weight. @Humanaice 
+- Fixed the icons of Plone blocks in the slash menu: it renders `React.memo` and `React.forwardRef` icon components and the SVG objects of Volto block configs, and only falls back to a square when a block has no usable icon. @sneridagh 
+
+### Internal
+
+- Added visual regression tests for the accordion in the editor: the selected accordion and its settings in the sidebar. @Humanaice 
+- Added visual regression tests for the grid block in the editor and the published view. @Humanaice 
+
+## 1.0.0-alpha.34 (2026-12-04)
+
+### Feature
+
+- Added `migrateVoltoCodeBlock` to `@plone/plate/migrations`, which converts a `codeBlock` block of the Volto add-on `@plonegovbr/volto-code-block` to a Plate code block. @sneridagh 
+- Added the `belowTitle` slot to the title of the Plate renderer, and a `renderSlot` prop to `PlateRenderer` that renders it. @sneridagh 
+- Columns now provide their share of the content width to the blocks inside them through `ColumnWidthContext`, so their images load a fitting scale. @sneridagh 
+
+### Bugfix
+
+- Migrated Volto inline code (`type: "code"`) to text with the Plate `code` mark with the new `migrateLegacyCodeInValue`, also part of `normalizeLegacyValue`, so inline code no longer breaks onto its own line. @sneridagh 
+- The legacy bold, italic and strikethrough migrations now also convert the Volto elements `b`, `i` and `s`, which rendered as untyped blocks before. @sneridagh 
+
+## 1.0.0-alpha.33 (2026-12-03)
+
+### Bugfix
+
+- Declare the dependencies on the other `@plone/*` packages as caret ranges (`workspace:^`), not exact versions: a project that installs a newer release of one of them no longer gets two copies of it, such as two configuration registries of `@plone/registry`. @sneridagh 
+
+## 1.0.0-alpha.32 (2026-12-03)
+
+### Breaking
+
+- The blocks no longer set outer margins or padding; `@plone/layout` spaces them. An app that loads `@plone/plate`'s `content.css` without `@plone/layout`, such as Volto with volto-plate, must space the blocks and set their width in its own theme. The room around headings and the title is set with `--block-title-spacing-after` and `--block-h1-spacing-before` to `--block-h6-spacing-before`. Renamed `--code-token-*` to `--block-code-token-*` and the inline `--cellBackground` to `--block-table-cell-background`. The table of contents' highlight and empty message use theme tokens instead of palette colors. @danalvrz 
+
+### Feature
+
+- The shadcn overlays (popover, dialog, alert dialog, dropdown and context menus, tooltip) render into the container that react-aria's portal provider names, when the host sets one, such as the Aurora Public UI's theme scope, so they take the theme's values. Without a provider they render into `document.body`, as before. @Humanaice 
+- The style fields mark a block with `data-surface="block"` when its block theme sets both `--theme-color` and `--theme-foreground-color`, so Aurora paints the block with its theme. They set every optional block theme property that the theme leaves out to `initial`, so a nested block theme doesn't inherit the outer theme's, and warn in the console when a value points at a token that follows the theme on the block (`--background`, `--foreground`, `--card`, `--border`, `--muted`…), a cycle. `BlockInnerContainer` passes other attributes to its element. @deodorhunter 
+
+### Internal
+
+- Add an acceptance test that the shadcn components follow each of Agave's skins, with the problems that wait for a decision marked as expected failures. @Humanaice 
+- Fix `components.json`, so the shadcn CLI runs in the package again: it points at `@plone/theming/styles/tailwind.css` and uses the CLI 4 registry format. @Humanaice 
+
 ## 1.0.0-alpha.31 (2026-12-01)
 
 ### Internal

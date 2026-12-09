@@ -46,21 +46,20 @@ The pickers `SizePicker`, `AlignPicker` and `WidthPicker` are exported from the 
 
 The Quanta components are styled with Tailwind utility classes, so the consuming app must build Tailwind CSS and scan this package for the classes it uses.
 
-In Plone Aurora, `@plone/registry` adds this package and `@plone/icons` to the Tailwind sources of every add-on that depends on them, so there's nothing to add.
+In Plone Aurora, `@plone/registry` adds this package to the Tailwind sources of every add-on that depends on it, so there's nothing to add.
 
-In another app, add the packages as Tailwind sources, and enable the `tailwindcss-react-aria-components` and `tailwindcss-animate` plugins:
+In another app, add the package as a Tailwind source, and enable the `tailwindcss-react-aria-components` and `tailwindcss-animate` plugins:
 
 ```css
 @plugin 'tailwindcss-react-aria-components';
 @plugin 'tailwindcss-animate';
 
 @source '../node_modules/@plone/quanta/dist';
-@source '../node_modules/@plone/icons/dist';
 ```
 
-Adjust the `@source` paths so they're relative to your CSS file, and point to where your package manager installs the packages.
+Adjust the `@source` path so it's relative to your CSS file, and points to where your package manager installs the package.
 
-Consumers must also import `@plone/icons/icons.css` for the base `Icon` styles (see below), so that icon sizes from the `@source '@plone/icons'` scan and the base rules both apply.
+`@plone/icons` needs neither a Tailwind source nor a stylesheet: `Icon` sizes itself with SVG attributes.
 
 ## Styles
 

@@ -53,7 +53,6 @@ function ploneAuroraConfig(): Plugin {
           '@plone/icons > @react-aria/utils',
           '@plone/icons > @react-spectrum/utils',
           '@plone/icons > clsx',
-          '@plone/icons > tailwind-variants',
           '@plone/quanta > @internationalized/date',
           '@plone/quanta > clsx',
           '@plone/quanta > react-aria-components',

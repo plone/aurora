@@ -35,11 +35,12 @@ import { PersonalTools } from '@plone/layout/components/Toolbar/PersonalTools/Pe
 import { canViewContents, shouldShowToolbar } from '@plone/layout/helpers';
 import { getMoreMenuData } from '@plone/layout/helpers/moreMenu';
 import config from '@plone/registry';
-import Back from '@plone/icons/svg/arrow-left.svg?react';
+import ToolbarBackButton from '@plone/layout/components/Toolbar/ToolbarBackButton/ToolbarBackButton';
 import Pencil from '@plone/icons/svg/pencil.svg?react';
 
 // eslint-disable-next-line import/no-unresolved
 import stylesheet from '@plone/registry/styles/cmsui.css?url';
+import { iconLinks } from '@plone/layout/helpers/iconLinks';
 
 export const meta: MetaFunction<unknown, { root: RootLoader }> = ({
   matches,
@@ -59,17 +60,7 @@ export const meta: MetaFunction<unknown, { root: RootLoader }> = ({
 
 export const links: LinksFunction = () => [
   { rel: 'stylesheet', href: stylesheet },
-  {
-    rel: 'icon',
-    href: '/favicon.ico',
-    type: 'image/x-icon',
-    sizes: 'any',
-  },
-  {
-    rel: 'icon',
-    href: '/icon.svg',
-    type: 'image/svg+xml',
-  },
+  ...iconLinks,
   { rel: 'preconnect', href: 'https://fonts.googleapis.com' },
   {
     rel: 'preconnect',
@@ -193,13 +184,10 @@ export default function Index() {
               // @ts-expect-error this is currently typed as never[]
               dependencies={[path]}
             >
-              <Link
-                className="secondary"
-                aria-label={t('layout.toolbar.back')}
+              <ToolbarBackButton
                 href={path}
-              >
-                <Back />
-              </Link>
+                aria-label={t('layout.toolbar.back')}
+              />
             </Plug>
             <Plug
               pluggable="toolbar-top"

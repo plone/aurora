@@ -1,5 +1,6 @@
 {
   "cmsui": {
+    "back": "Zurück",
     "add": "Hinzufügen",
     "edit": "Bearbeiten",
     "manage_translations": {
@@ -97,7 +98,13 @@
       "viewModes": {
         "list": "Listenansicht",
         "grid": "Kachelansicht"
-      }
+      },
+      "linkLabel": "Link-URL",
+      "linkPlaceholder": "URL eingeben…",
+      "linkSubmit": "Diesen Link verwenden",
+      "linkInvalid": "Geben Sie eine URL oder den Pfad eines Inhalts dieser Website ein",
+      "linkNotResolved": "Der Link konnte nicht nachgeschlagen werden. Bitte erneut versuchen.",
+      "linkResolving": "Link wird nachgeschlagen…"
     },
     "translate": {
       "source": "Quelle",
@@ -250,6 +257,57 @@
         "removeTitle": "{{title}} entfernen?",
         "removeDescription": "Der Eintrag wird aus der Liste entfernt. Die Änderung bleibt erhalten, wenn Sie das Formular speichern.",
         "columnActions": "Aktionen"
+      },
+      "querystring": {
+        "whatToList": "Was aufgelistet wird",
+        "empty": "Die Auflistung zeigt noch nichts. Fügen Sie ein Kriterium hinzu, um festzulegen, was sie auflistet.",
+        "add": "Kriterien hinzufügen",
+        "startFrom": "Oder beginnen Sie mit",
+        "starters": {
+          "here": "Inhalte dieser Seite",
+          "news": "Neueste Nachrichten",
+          "events": "Kommende Termine"
+        },
+        "and": "und",
+        "criterion": "Kriterium {{position}}",
+        "edit": "Kriterium bearbeiten: {{criterion}}",
+        "remove": "Kriterium entfernen",
+        "missingValue": "Noch kein Wert: Öffnen Sie es, um einen zu wählen, oder entfernen Sie es.",
+        "field": "Inhalte auflisten, wenn",
+        "fieldPlaceholder": "Feld suchen…",
+        "operator": "Operator",
+        "value": "Wert",
+        "valuePlaceholder": "Wert eingeben…",
+        "thisPage": "diese Seite",
+        "from": "Von",
+        "to": "Bis",
+        "daysDescription": "Eine Anzahl von Tagen ab heute.",
+        "days_one": "{{count}} Tag",
+        "days_other": "{{count}} Tage",
+        "listDescription": "Geben Sie einen Wert ein und drücken Sie die Eingabetaste.",
+        "depth": "Tiefe",
+        "depthDescription": "1 listet nur, was direkt darin liegt. Leer lassen, um alles darunter aufzulisten.",
+        "levels_one": "{{count}} Ebene tief",
+        "levels_other": "{{count}} Ebenen tief",
+        "done": "Fertig",
+        "counting": "Inhalte werden gezählt…",
+        "matches_one": "{{count}} Inhalt passt",
+        "matches_other": "{{count}} Inhalte passen",
+        "pages_one": "{{count}} Seite",
+        "pages_other": "{{count}} Seiten",
+        "noMatches": "Keine Inhalte passen.",
+        "noMatchesHint": "Lockern oder entfernen Sie ein Kriterium.",
+        "order": "Reihenfolge",
+        "sortOn": "Sortieren nach",
+        "direction": "Richtung",
+        "ascending": "Aufsteigend",
+        "descending": "Absteigend",
+        "oldestFirst": "Älteste zuerst",
+        "newestFirst": "Neueste zuerst",
+        "howMany": "Wie viele",
+        "batchSize": "Pro Seite",
+        "limit": "Höchstens",
+        "all": "Alle"
       }
     },
     "saveFailed": "Speichern fehlgeschlagen",

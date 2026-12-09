@@ -15,6 +15,7 @@ The same screens run in Plone Aurora and in Volto.
   Aurora, Volto and the stories each provide their own.
 - A driver says what its backend supports through `capabilities`.
   The screens hide or disable, with an explanation, whatever it can't do yet.
+- `detectRestApi` asks a plone.restapi backend once which services it has; every control panel derives its `capabilities` from that answer (`RestApiBackend`).
 
 ## The mock driver
 

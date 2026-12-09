@@ -4,7 +4,6 @@
 **/dist
 styles/rules/*
 node_modules
-packages/volto
 packages/registry/docs/*
 packages/registry/lib
 storybook-static

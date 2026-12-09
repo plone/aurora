@@ -338,7 +338,8 @@ function ImageInputBase({
     return (
       <div
         className={`
-          relative overflow-hidden rounded-md border border-quanta-azure bg-quanta-snow
+          relative w-fit max-w-full overflow-hidden rounded-md border border-quanta-azure
+          bg-quanta-snow
           ${className || ''}
         `}
       >
@@ -355,8 +356,13 @@ function ImageInputBase({
             </Button>
           </div>
         )}
+        {/*
+          The whole image, in its proportions and never larger than the
+          scale: the box fits around it, at most 320px high and as wide as
+          the form.
+        */}
         <img
-          className="max-h-[320px] w-full object-cover"
+          className="block h-auto max-h-80 w-auto max-w-full"
           src={getPreviewSrc(imageValue, imageSize)}
           alt=""
         />
@@ -567,3 +573,14 @@ export default function ImageWidget(props: ImageWidgetProps) {
 }
 
 ImageWidget.displayName = 'ImageWidget';
+
+/**
+ * Picks the image of a relation field, such as the preview image of a page:
+ * an image of the site, picked with the object browser or uploaded. It takes
+ * no URL, since a relation can't point outside the site.
+ */
+export function ImageRelationWidget(props: ImageWidgetProps) {
+  return <ImageWidget {...props} hideLinkPicker />;
+}
+
+ImageRelationWidget.displayName = 'ImageRelationWidget';

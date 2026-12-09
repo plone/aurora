@@ -7,6 +7,7 @@ describe('blocks configuration', () => {
   it('registers configurable alignment and size definitions', () => {
     const utilities = new Map<string, StyleFieldDefinitionUtility>();
     const config = {
+      settings: {},
       blocks: {
         blocksConfig: {},
       },
@@ -25,6 +26,9 @@ describe('blocks configuration', () => {
 
     install(config);
 
+    // Listings without "Paginate every" have Volto's page size.
+    expect(config.settings.defaultPageSize).toBe(25);
+
     const utilityArgs = {
       data: { '@type': 'image' },
       blockType: 'image',
@@ -38,5 +42,14 @@ describe('blocks configuration', () => {
     expect(config.blocks.sizes?.[2].style).toEqual({
       '--block-size': 'var(--block-size-large, 100%)',
     });
+  });
+
+  it('installs without settings', () => {
+    const config = {
+      blocks: { blocksConfig: {} },
+      registerUtility: vi.fn(),
+    } as unknown as ConfigType;
+
+    expect(() => install(config)).not.toThrow();
   });
 });

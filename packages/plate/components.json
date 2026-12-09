@@ -5,8 +5,8 @@
   "tsx": true,
   "tailwind": {
     "baseColor": "neutral",
-    "config": "../theming/styles/main.css",
-    "css": "../theming/styles/main.css",
+    "config": "",
+    "css": "../theming/styles/tailwind.css",
     "cssVariables": true,
     "prefix": ""
   },
@@ -19,11 +19,6 @@
   },
   "iconLibrary": "lucide",
   "registries": {
-    "plate": {
-      "aliases": {
-        "ui": "@plone/plate/components/plate-ui"
-      },
-      "url": "https://platejs.org/r"
-    }
+    "@plate": "https://platejs.org/r/{name}.json"
   }
 }

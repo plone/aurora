@@ -8,6 +8,22 @@
 
 <!-- towncrier release notes start -->
 
+## 1.0.0-alpha.10 (2026-12-03)
+
+### Bugfix
+
+- Declare the dependencies on the other `@plone/*` packages as caret ranges (`workspace:^`), not exact versions: a project that installs a newer release of one of them no longer gets two copies of it, such as two configuration registries of `@plone/registry`. @sneridagh 
+
+## 1.0.0-alpha.9 (2026-12-03)
+
+### Feature
+
+- Gave the Quanta `Table` the look of the contents table: no border and no rounded corners, white header with the column labels in sapphire, 60 px rows with `px-3` cells, light blue selected rows, and a dimmed row while dragging. It no longer has a maximum height: add one with `className`, such as `max-h-80`, to scroll the rows under the sticky header. @giuliaghisini 
+
+### Internal
+
+- Stopped importing `@plone/icons/icons.css` and scanning `@plone/icons` in the Storybook: `Icon` needs neither anymore. @sneridagh 
+
 ## 1.0.0-alpha.8 (2026-12-01)
 
 ### Feature

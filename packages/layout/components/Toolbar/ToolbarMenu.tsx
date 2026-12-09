@@ -8,7 +8,8 @@
  *
  * ToolbarMenu works around this by:
  *  - Setting `isNonModal` on the Popover to disable FocusScope containment
- *  - Blocking Tab while the menu is open, to trap the focus
+ *  - Closing the menu on Tab and moving the focus to the element after
+ *    (or, with Shift+Tab, before) the trigger button
  *  - Restoring focus to the trigger button when the menu closes
  *  - Managing open state and dismiss-on-outside-click manually via native
  *    event listeners on both the shadow root and document
@@ -35,13 +36,13 @@ import { type ComponentProps } from 'react';
 import { Button, DialogContext } from 'react-aria-components';
 import { Sheet } from '@plone/quanta';
 import sheetStyles from './ToolbarSheet.css?inline';
-import { createPortal } from 'react-dom';
+import { createPortal, flushSync } from 'react-dom';
 import { UNSAFE_PortalProvider } from 'react-aria';
 import { ArrowleftIcon } from '@plone/icons';
 import { useTranslation } from 'react-i18next';
 import config from '@plone/registry';
 import type { RegisteredComponent } from '@plone/types';
-
+import toolbarMenuStyles from './ToolbarMenu.css?inline';
 export interface ToolbarMenuProps extends ComponentProps<
   RegisteredComponent<'MenuTrigger'>
 > {
@@ -156,9 +157,12 @@ export function ToolbarMenu({
 
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Tab') {
-        e.preventDefault();
-      }
+      if (e.key !== 'Tab') return;
+      // Close the menu and move the focus back to the trigger synchronously,
+      // without preventing the default: the browser then moves the focus from
+      // the trigger to the next (or, with Shift, the previous) focusable element.
+      flushSync(() => setIsOpen(false));
+      triggerRef.current?.focus();
     };
 
     if (isOpen && !isMobile) document.addEventListener('keydown', onKeyDown);
@@ -186,6 +190,7 @@ export function ToolbarMenu({
   if (isMobile) {
     return (
       <>
+        <style>{toolbarMenuStyles}</style>
         {styles && <style>{styles}</style>}
         <button
           type="button"
@@ -200,6 +205,7 @@ export function ToolbarMenu({
         {createPortal(
           <UNSAFE_PortalProvider getContainer={() => document.body}>
             <style>{sheetStyles}</style>
+            <style>{toolbarMenuStyles}</style>
             {styles && <style>{styles}</style>}
             <DialogContext.Provider value={{ 'aria-label': triggerLabel }}>
               <Sheet
@@ -243,6 +249,7 @@ export function ToolbarMenu({
 
   return (
     <>
+      <style>{toolbarMenuStyles}</style>
       {styles && <style>{styles}</style>}
       <MenuTrigger
         isOpen={isOpen}

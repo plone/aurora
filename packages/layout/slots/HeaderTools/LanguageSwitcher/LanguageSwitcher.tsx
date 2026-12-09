@@ -128,7 +128,7 @@ const LanguageSwitcher = (props: LanguageSelectorProps) => {
           <ChevrondownIcon
             aria-hidden="true"
             className={styles.chevron}
-            size="sm"
+            size="xs"
           />
         </Button>
         {/* The trigger names the current language. No selection mode on

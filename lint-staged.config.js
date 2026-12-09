@@ -9,7 +9,7 @@ const removeIgnoredFiles = async (files) => {
   return filteredFiles.join(' ');
 };
 module.exports = {
-  'packages/!(volto)/**/*.{js,jsx,ts,tsx}': async (files) => {
+  'packages/**/*.{js,jsx,ts,tsx}': async (files) => {
     const filesToLint = await removeIgnoredFiles(files);
     if (!filesToLint) {
       return ['pnpm prettier --single-quote --write'];

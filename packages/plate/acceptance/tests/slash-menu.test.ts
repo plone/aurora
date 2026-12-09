@@ -54,6 +54,22 @@ const cases: SlashCase[] = [
   { label: 'Callout', expect: (b) => expect(b.type).toBe('callout') },
   { label: 'Table of contents', expect: (b) => expect(b.type).toBe('toc') },
   {
+    label: 'Accordion',
+    expect: (b) => {
+      expect(b.type).toBe('accordion');
+      expect(b.children).toHaveLength(1);
+      expect(b.children?.[0]?.type).toBe('accordion_panel');
+    },
+  },
+  {
+    label: 'Grid',
+    expect: (b) => {
+      expect(b.type).toBe('grid');
+      expect(b.children).toHaveLength(2);
+      expect(b.children?.[0]?.type).toBe('grid_column');
+    },
+  },
+  {
     label: '3 columns',
     expect: (b) => {
       expect(b.type).toBe('column_group');

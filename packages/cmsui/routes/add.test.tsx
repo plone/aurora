@@ -123,6 +123,36 @@ describe('Add route', () => {
 
       expect((result as any).data.type).toBe('Document');
     });
+
+    it('returns the configured initial blocks of the type', async () => {
+      const initialBlocks = [
+        { type: 'title', children: [{ text: '' }] },
+        { type: 'p', children: [{ text: 'My default text' }] },
+      ];
+      config.blocks.initialBlocks = { Document: initialBlocks };
+      config.settings.apiPath = 'http://example.com';
+      const context = new RouterContextProvider();
+      context.set(ploneClientContext, {
+        getType: vi.fn().mockResolvedValue({ data: mockSchema }),
+      } as any);
+      context.set(ploneContentContext, {} as any);
+
+      const request = new Request('http://example.com/@@add?type=Document');
+
+      try {
+        const result = await loader({
+          request,
+          params: {},
+          context,
+          pattern: '/add',
+          url: new URL(request.url),
+        });
+
+        expect((result as any).data.initialBlocks).toEqual(initialBlocks);
+      } finally {
+        config.blocks.initialBlocks = {};
+      }
+    });
   });
 
   describe('action', () => {

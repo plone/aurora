@@ -13,6 +13,13 @@ export type ToastItem = {
   description?: string;
   icon?: ReactNode;
   className?: string;
+  /** A button in the toast, such as Undo. Pressing it closes the toast. */
+  action?: { label: string; onAction: () => void };
+};
+
+export type ShowToastOptions = {
+  /** How long the toast stays, in milliseconds. */
+  timeout?: number;
 };
 export type ToastQueue = RACToastQueue<ToastItem>;
 
@@ -36,11 +43,18 @@ export default function install(config: ConfigType) {
     type: 'toast',
     method: () => toastQueue,
   });
+  // Returns the toast's key, for `close`.
   config.registerUtility({
     name: 'show',
     type: 'toast',
-    method: (queueElement: ToastItem) => {
-      toastQueue.add(queueElement, { timeout: 25000 });
+    method: (queueElement: ToastItem, options: ShowToastOptions = {}) =>
+      toastQueue.add(queueElement, { timeout: options.timeout ?? 25000 }),
+  });
+  config.registerUtility({
+    name: 'close',
+    type: 'toast',
+    method: (key: string) => {
+      toastQueue.close(key);
     },
   });
 }

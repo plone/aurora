@@ -59,8 +59,33 @@ interface PlateSettings {
   block: PlateConfig;
 }
 
+/**
+ * Pixel widths of the layout, for the `sizes` attribute of images. A `sizes`
+ * value cannot read CSS custom properties, so keep these in step with the
+ * theme's container width tokens.
+ */
+export interface LayoutSettings {
+  /** Below this viewport width, in pixels, blocks take the full viewport. */
+  tabletBreakpoint: number;
+  /**
+   * The largest width, in pixels, of each block width in
+   * `config.blocks.widths`, by name. A block width not listed here, such as
+   * `full`, takes the whole viewport.
+   */
+  containerWidths: Record<string, number>;
+}
+
+/** A skin of the site's theme: another set of values for its tokens. */
+export interface SkinSetting {
+  /** The skin's name: the value of `data-skin` on the `html` element. */
+  name: string;
+  /** The name people read, such as "Nieve". */
+  title: string;
+}
+
 export interface SettingsConfig {
   [key: string]: unknown;
+  layout?: LayoutSettings;
   host: string;
   port: string;
   publicURL: string;
@@ -165,6 +190,14 @@ export interface SettingsConfig {
     titleAndSiteTitleSeparator: string;
   };
   cssLayers: string[];
+  /**
+   * The skins of the site's theme. The first is the default: it applies
+   * without a `data-skin` attribute, and each other skin applies with its
+   * name in `data-skin` on the `html` element. The theme sets the whole
+   * list: Agave sets its own, and a theme on top of Agave replaces it with
+   * its skins. Tools that switch skins, such as the skin tuner, read it.
+   */
+  skins?: SkinSetting[];
   hideBreadcrumbs: string[]; // Content types for which to hide breadcrumbs
   plate: PlateSettings | Record<string, never>;
   mostUsedTypes: string[];

@@ -13,6 +13,10 @@ vi.mock('react-i18next', () => ({
         'cmsui.objectbrowserwidget.closeDialog': 'Close selection',
         'cmsui.objectbrowserwidget.loading': 'Loading...',
         'cmsui.objectbrowserwidget.noResults': 'No content found',
+        'cmsui.objectbrowserwidget.linkLabel': 'Link URL',
+        'cmsui.objectbrowserwidget.linkSubmit': 'Use this link',
+        'cmsui.objectbrowserwidget.linkInvalid':
+          'Enter a URL, or the path of an item of this site',
       };
       let result = translations[key] || key;
       if (params && typeof params === 'object') {
@@ -370,5 +374,146 @@ describe('ObjectBrowserWidget Component Tests', () => {
     await waitFor(() => {
       expect(mockLoad).toHaveBeenCalled();
     });
+  });
+});
+
+describe('ObjectBrowserWidget with one item', () => {
+  it('shows the one item that a `return: single` field stores', () => {
+    render(
+      <ObjectBrowserWidget
+        {...({
+          id: 'preview_image_link',
+          label: 'Preview image',
+          onChange: vi.fn(),
+          mode: 'image',
+          return: 'single',
+          value: { '@id': '/an-image', title: 'An image', '@type': 'Image' },
+        } as any)}
+      />,
+    );
+
+    expect(screen.getByText('An image')).toBeInTheDocument();
+  });
+
+  it('shows nothing for an empty `return: single` field', () => {
+    render(
+      <ObjectBrowserWidget
+        {...({
+          id: 'preview_image_link',
+          label: 'Preview image',
+          onChange: vi.fn(),
+          mode: 'image',
+          return: 'single',
+          value: null,
+        } as any)}
+      />,
+    );
+
+    expect(screen.queryByRole('row')).not.toBeInTheDocument();
+  });
+});
+
+describe('ObjectBrowserWidget with allowExternals', () => {
+  it('has no URL box without allowExternals', () => {
+    render(
+      <ObjectBrowserWidget
+        {...({ id: 'href', mode: 'single', onChange: vi.fn() } as any)}
+      />,
+    );
+
+    expect(
+      screen.queryByRole('textbox', { name: 'Link URL' }),
+    ).not.toBeInTheDocument();
+  });
+
+  it('has no URL box for a multiple selection', () => {
+    render(
+      <ObjectBrowserWidget
+        {...({ id: 'items', allowExternals: true, onChange: vi.fn() } as any)}
+      />,
+    );
+
+    expect(
+      screen.queryByRole('textbox', { name: 'Link URL' }),
+    ).not.toBeInTheDocument();
+  });
+
+  it('selects an external link typed in the URL box', async () => {
+    const onChange = vi.fn();
+    render(
+      <ObjectBrowserWidget
+        {...({
+          id: 'href',
+          mode: 'single',
+          allowExternals: true,
+          selectedItemAttrs: ['@id', 'title', 'description'],
+          onChange,
+        } as any)}
+      />,
+    );
+
+    const input = screen.getByRole('textbox', { name: 'Link URL' });
+    fireEvent.change(input, { target: { value: 'plone.org/news' } });
+    fireEvent.keyDown(input, { key: 'Enter' });
+
+    await waitFor(() => {
+      expect(onChange).toHaveBeenCalledWith([
+        { '@id': 'https://plone.org/news', title: 'plone.org/news' },
+      ]);
+    });
+    expect(screen.getByText('plone.org/news')).toBeInTheDocument();
+    expect(
+      screen.queryByRole('textbox', { name: 'Link URL' }),
+    ).not.toBeInTheDocument();
+  });
+
+  it('says so when the text is no link', () => {
+    const onChange = vi.fn();
+    render(
+      <ObjectBrowserWidget
+        {...({
+          id: 'href',
+          mode: 'single',
+          allowExternals: true,
+          onChange,
+        } as any)}
+      />,
+    );
+
+    const input = screen.getByRole('textbox', { name: 'Link URL' });
+    fireEvent.change(input, { target: { value: 'not a link' } });
+    fireEvent.keyDown(input, { key: 'Enter' });
+
+    expect(screen.getByRole('alert')).toHaveTextContent(
+      'Enter a URL, or the path of an item of this site',
+    );
+    expect(onChange).not.toHaveBeenCalled();
+  });
+
+  it('shows the folder button, the URL box and its submit button as a placeholder', () => {
+    render(
+      <ObjectBrowserWidget
+        {...({
+          id: 'href',
+          mode: 'single',
+          allowExternals: true,
+          variant: 'placeholder',
+          label: 'Target',
+          onChange: vi.fn(),
+        } as any)}
+      />,
+    );
+
+    expect(
+      screen.getByRole('button', { name: 'Select content' }),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole('textbox', { name: 'Link URL' }),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole('button', { name: 'Use this link' }),
+    ).toBeInTheDocument();
+    // The placeholder is no form field: it has no label.
+    expect(screen.queryByText('Target')).not.toBeInTheDocument();
   });
 });

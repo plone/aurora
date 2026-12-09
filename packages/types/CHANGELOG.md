@@ -8,6 +8,32 @@
 
 <!-- towncrier release notes start -->
 
+## 3.0.0-alpha.15 (2026-12-06)
+
+### Feature
+
+- Added `ListingPagination`, the page of the results of a listing block. @nileshgulia1 
+- Added `styleDefinitions` to the block config: the block's own definitions of its style fields. @sneridagh 
+- Added the `settingsActions` option of a block's configuration, for actions of its own below its settings, and the `fetchContentItem` utility type. @sneridagh 
+- Added the `skins` setting, the list of the skins of the site's theme, with its `SkinSetting` type. @Humanaice 
+- Typed the numbers and the boolean sort order that blocks store in `QuerystringParameter`, and added the `useQuerystringResults` utility type. @nileshgulia1 
+
+### Documentation
+
+- Documented what `initialBlocks` holds in Volto and in Plone Aurora. @ericof [#560](https://github.com/plone/aurora/issues/560)
+
+## 3.0.0-alpha.14 (2026-12-04)
+
+### Feature
+
+- Added the `getSizes` block configuration option and the `layout` setting with the pixel widths used to build the `sizes` attribute of images. @sneridagh 
+
+## 3.0.0-alpha.13 (2026-12-03)
+
+### Bugfix
+
+- Typed the `depth` and `metadata_fields` of `QuerystringParameter`, numbers for its batch and limit fields, and a boolean `sort_order`, as Volto stores them. @sneridagh 
+
 ## 3.0.0-alpha.12 (2026-12-01)
 
 ### Feature
