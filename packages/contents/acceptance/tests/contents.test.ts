@@ -44,7 +44,10 @@ test.describe('Contents view', () => {
     await login(page);
     await page.goto('/@@contents', { waitUntil: 'networkidle' });
 
-    await page.getByRole('link', { name: /^News$/i }).click();
+    // The name of the item link also includes its type, for screen readers.
+    await page
+      .getByRole('link', { name: 'News - Content type: Folder', exact: true })
+      .click();
 
     await expect(page).toHaveURL(/\/@@contents\/news$/);
     await expect(page.getByRole('heading', { name: 'News' })).toBeVisible();

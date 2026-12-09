@@ -29,6 +29,7 @@ import config from '@plone/registry';
 
 import stylesheet from '@plone/registry/styles/cmsui.css?url';
 import { PersonalTools } from '@plone/layout/components/Toolbar/PersonalTools/PersonalTools';
+import { iconLinks } from '@plone/layout/helpers/iconLinks';
 
 export const meta: MetaFunction<unknown, { root: RootLoader }> = ({
   matches,
@@ -48,17 +49,7 @@ export const meta: MetaFunction<unknown, { root: RootLoader }> = ({
 
 export const links: LinksFunction = () => [
   { rel: 'stylesheet', href: stylesheet },
-  {
-    rel: 'icon',
-    href: '/favicon.ico',
-    type: 'image/x-icon',
-    sizes: 'any',
-  },
-  {
-    rel: 'icon',
-    href: '/icon.svg',
-    type: 'image/svg+xml',
-  },
+  ...iconLinks,
   { rel: 'preconnect', href: 'https://fonts.googleapis.com' },
   {
     rel: 'preconnect',

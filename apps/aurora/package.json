@@ -25,6 +25,7 @@
   "devDependencies": {
     "@plone/helpers": "workspace:*",
     "@plone/test-addon": "workspace:*",
+    "@plone/skin-tuner": "workspace:*",
     "@react-router/dev": "catalog:",
     "@types/node": "catalog:",
     "@types/react": "catalog:",

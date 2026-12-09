@@ -8,6 +8,67 @@
 
 <!-- towncrier release notes start -->
 
+## 1.0.0-alpha.25 (2026-12-06)
+
+### Feature
+
+- Toasts can have an action button, such as Undo, and a timeout: the `show` toast utility takes `{ timeout }` and returns the toast's key, and the new `close` utility closes a toast by its key. @Humanaice 
+
+### Bugfix
+
+- Fixed images without a width and a height, such as an image just uploaded in the editor, that were squashed to 150 pixels high: `Image` drops `auto` from their `sizes`. @sneridagh 
+
+## 1.0.0-alpha.24 (2026-12-04)
+
+### Feature
+
+- Added the `belowTitle` slot, rendered right after the page title of a Plate document, for example for a byline. Its components get the `content` and `location` props. @sneridagh 
+
+### Bugfix
+
+- Fixed the Image view loading a larger scale than it renders by setting the `sizes` attribute. @sneridagh 
+
+## 1.0.0-alpha.23 (2026-12-03)
+
+### Bugfix
+
+- Declare the dependencies on the other `@plone/*` packages as caret ranges (`workspace:^`), not exact versions: a project that installs a newer release of one of them no longer gets two copies of it, such as two configuration registries of `@plone/registry`. @sneridagh 
+
+## 1.0.0-alpha.22 (2026-12-03)
+
+### Breaking
+
+- Every selector in the frame styles (`header.css`, `content-area.css`, `footer.css`, `publicui.css`) and in the slot, view and `EventDetails` CSS Modules is wrapped in `:where()`, so it has zero specificity: a rule later in the `plone-layout` layer now wins over them, whatever its own specificity. The CSS Modules moved to the nested `plone-layout.modules` layer, so the frame styles still win over them whatever order the sheets load in. The event view switches to one column at a `content` container width of 48rem, instead of a 768px viewport, so it follows the room the toolbar leaves. Borders read `--border`, the search widget's focus outline `--ring` and the language menu's background `--popover`, instead of literal or Quanta colours. @deodorhunter 
+- The content styles lay out the stack of blocks: each block is full width and flush at the top, and the gap after it is its own bottom padding, `--block-spacing-after`, so a block's background (the new `--block-background`) includes it, which defaults to the new `--block-spacing`. `--block-bottom-spacing` is renamed `--block-spacing-after`, and a block no longer passes it, nor its `--block-background`, on to the blocks nested in it: both are registered as non-inherited custom properties. `--justify-items` falls back to `stretch` instead of `start`. Removed rules that matched nothing: the `.block.narrow`, `.block.default` and `.block.layout` widths, `.content-area > .block`, the invalid `@property --block-width` and `main { grid-area }`. @danalvrz 
+- The frame CSS (`header.css`, `content-area.css`, `footer.css`) and the slot and view CSS Modules moved from the `custom` layer to the new `plone-layout` layer, so a theme's rules in `custom` now win over them. Fixed `header.css`, `content-area.css` and `footer.css` being imported inside a `@layer` block, which browsers ignore. @deodorhunter 
+
+### Feature
+
+- Add `PortalScope`, which renders the react-aria overlays below it (menus, popovers) inside a given element. The Toolbar's pieces carry `part` attributes (`toolbar`, `toolbar-buttons`, `toolbar-region`, `toolbar-button`, `popover`) for themes to style with `#toolbar::part(...)`, and the `--plone-toolbar-*` variables are documented. @deodorhunter 
+- Added the `--gutter` and `--content-spacing` tokens: the room on both sides of the page, and between the content and the header and footer. Added the `DocumentTitle` component, the page title of views without blocks, which renders the title block's markup. A full width block has no gutter, so it uses the whole width. The event view and its details panel have the stable `event-view` and `event-details` classes, for themes to target. @danalvrz 
+- Added the default Plone icons in a `public` folder (`favicon.ico`, `icon.svg`, `apple-touch-icon.png`, `android-chrome-192x192.png` and `android-chrome-512x512.png`), and `iconLinks` in `@plone/layout/helpers/iconLinks`, the links to the icons and the web app manifest for the layout routes. @sneridagh 
+- Block themes color the whole block. On an element with `data-surface="block"`, `content.css` maps volto-light-theme's block theme properties onto the element (`--theme-color` and `--theme-foreground-color`, both required, set `--background` and `--foreground`; the optional ones set `--muted-foreground` and `--card`) and paints it, as a band with room at the top and room before the next block when it is a piece of the stack. The roles and the brand are re-pointed on its children, and `--theme-accent-color` (Aurora only) sets them. The theme's values must not point at `--background`, `--foreground`, `--card`, `--card-foreground`, `--border`, `--input`, `--muted` or `--muted-foreground`, which follow the theme on the element; they may point at the roles, the brand and any other token. A block that paints its theme on a part of its own sets `--block-theme-paint: transparent` and `--block-theme-spacing-before: 0`. Aurora only: Volto doesn't load this file. @deodorhunter 
+- The frame draws the focus ring of the header, the footer and the content area with the contract's `--ring`, `--ring-width` and `--ring-offset`, in the `plone-layout` layer: above the basic link styles of `@plone/components`, which remove the outline, and below `utilities`, so Tailwind and shadcn components keep a single focus indicator. @deodorhunter 
+- The header and footer of the `App` slot carry `data-surface="header"` and `data-surface="footer"`, so the theme's derived tokens follow their own colours, and the frame paints them with their own `--background` and `--foreground`: a theme gives them their own colours by setting the two tokens. @deodorhunter 
+
+### Bugfix
+
+- Fixed the styles of the toolbar menus, with styles shared in `ToolbarMenu.css`, and their keyboard navigation: Tab closes the menu and moves the focus to the element after the trigger. Improved the accessibility of the add content and personal tools menus, with the log out link next to the user name. Added the `ToolbarBackButton` component for the back button of the toolbar, and the missing German translations. @giuliaghisini [#533](https://github.com/plone/aurora/issues/533)
+- On phones, the navigation panel is opaque: it lays the header's colour over the page's (`--popover`), so a translucent header no longer lets the page show through the open menu. @deodorhunter 
+- The page description no longer reads the undefined `--text-color-base`, so a theme's description colour applies in the Public UI. @deodorhunter 
+- The phone menu toggle and the language switcher no longer read the undefined `--accent-color`: the trigger and toggle take `--brand` when hovered or expanded, and a hovered or focused menu item takes the `--accent` fill with `--accent-foreground` text. @deodorhunter 
+- The submit button of the header search widget has an accessible name, so axe no longer reports `button-name` on every page with the header. @sneridagh 
+
+### Internal
+
+- Removed frame rules that matched nothing: the `.header-logo-nav-tools-wrapper` and `.breadcrumbs` rules nested in the header's own wrapper, the main footer's `.block-inner-container` rules, and a navigation panel rule written to outrank an Agave selector that no longer exists. @deodorhunter 
+- The `selector-max-specificity` gate now covers `styles/content.css`, so the content styles stay at zero specificity. @deodorhunter 
+- The skip links' CSS Module is in the nested `plone-layout.modules` layer with zero specificity, like layout's other CSS Modules, instead of `custom`, so themes override it. @deodorhunter 
+
+### Documentation
+
+- Document the spacing around blocks in the block anatomy page, and add the theming changes of this release to the upgrade guide: the `plone-layout` layer, zero specificity, `data-surface`, the search page hook classes, the overlays inside `.app-slot` and the toolbar parts. @deodorhunter 
+
 ## 1.0.0-alpha.21 (2026-12-01)
 
 ### Feature

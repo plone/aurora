@@ -60,6 +60,7 @@ export default function Image(props: ImageProps) {
     loading = 'eager',
     responsive = false,
     className,
+    sizes,
     ...imageProps
   } = props;
 
@@ -132,6 +133,18 @@ export default function Image(props: ImageProps) {
           .join(', ');
       }
     }
+  }
+
+  // With `auto` in `sizes`, the browser lays the image out as if it were 300
+  // by 150 pixels until it knows its width and height, so an image without
+  // them is squashed to 150 pixels high. Such an image gets `sizes` without
+  // `auto`: an image picked by URL or uploaded in the editor, for example.
+  if (sizes) {
+    const hasDimensions =
+      (imageProps.width ?? attrs.width) && (imageProps.height ?? attrs.height);
+    attrs.sizes = hasDimensions
+      ? sizes
+      : sizes.replace(/^\s*auto\s*(,\s*|$)/i, '') || undefined;
   }
 
   if (loading === 'lazy') {

@@ -8,6 +8,24 @@
 
 <!-- towncrier release notes start -->
 
+## 1.0.0-alpha.7 (2026-12-06)
+
+### Bugfix
+
+- Fixed icons rendered as blocks where a CSS reset such as Tailwind's preflight styles every `svg`, which broke icons inline with text: `Icon` sets `display: var(--quanta-icon-display, inline-block)` as an inline style. @sneridagh [#532](https://github.com/plone/aurora/issues/532)
+
+## 1.0.0-alpha.6 (2026-12-03)
+
+### Bugfix
+
+- Declare the dependencies on the other `@plone/*` packages as caret ranges (`workspace:^`), not exact versions: a project that installs a newer release of one of them no longer gets two copies of it, such as two configuration registries of `@plone/registry`. @sneridagh 
+
+## 1.0.0-alpha.5 (2026-12-03)
+
+### Feature
+
+- `Icon` no longer needs Tailwind or a stylesheet: it sets its size, its default fill and `pointer-events` as SVG attributes, which any CSS overrides. Sizes scale with `--quanta-icon-size`, and `--quanta-icon-size-<size>` overrides one size. `@plone/icons/icons.css` is deprecated and empty. Removed the `tailwind-variants` dependency and the `tailwindcss` peer dependency. @sneridagh 
+
 ## 1.0.0-alpha.4 (2026-12-01)
 
 ### Bugfix

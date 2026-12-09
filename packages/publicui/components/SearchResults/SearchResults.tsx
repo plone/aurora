@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react';
+import clsx from 'clsx';
 import { useTranslation } from 'react-i18next';
 import config from '@plone/registry';
 import type { Brain } from '@plone/types';
@@ -119,7 +120,7 @@ export function SearchResults({
                     )}
                   </div>
                 )}
-                <h2 className={styles.headline}>
+                <h2 className={clsx(styles.headline, 'search-result-title')}>
                   <Link className={styles.headlineLink} href={item['@id']}>
                     {highlight(item.title, terms)}
                   </Link>

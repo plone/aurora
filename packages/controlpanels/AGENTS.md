@@ -14,6 +14,7 @@ This file applies only to `packages/controlpanels` and its subdirectories.
 ## Package Model
 
 - `src/provider/`: `ControlPanelsProvider` connects the screens to the app: its router (`navigate`, `useHref`, through the react-aria-components `RouterProvider`), its translations (`t`, react-i18next's shape, as in `@plone/plate`) and its notifications (`notify`).
+- `src/shared/`: what every control panel uses. `useDriverData` (loads from a driver and drops answers that arrive out of order), `useDebouncedValue` (searches), `settleAll` (limited concurrency, one at a time per key, failures collected, no retries), and in `restapi/` the plone.restapi helpers: `RestApiRequest`, `errorMessage`, `wrapRequest`, `withQuery`, and `detectRestApi`, the one backend detection whose `RestApiBackend` each panel's capabilities derive from.
 - `src/content-types/`: the content types control panel.
   - `types.ts`: the data model the screens show and edit. It is not a backend payload.
   - `driver.tsx`: the `ContentTypesDriver` interface, its `capabilities`, and `ContentTypesDriverProvider`.
@@ -33,6 +34,7 @@ This file applies only to `packages/controlpanels` and its subdirectories.
 ## Editing Rules
 
 - Components get their data from a driver and their app services from the provider. They never fetch, route or translate by themselves.
+- Code that more than one control panel needs goes in `src/shared/`. `src/shared/` never imports from a control panel's folder, and control panels don't import from each other (`src/dependencies.test.ts` checks the first).
 - Text goes through `useTranslate()` with messages declared by `defineMessages`, with ids under `controlpanels.`. Placeholders use i18next's double braces: `{{count}}`.
 - After adding or changing messages, run `pnpm i18n` to update `src/locales/en/common.json`, and add the other languages' translations when you can.
 - Anything a backend may not support sits behind a capability. Hide it or disable it with an explanation when the capability is off, and cover both cases in stories.

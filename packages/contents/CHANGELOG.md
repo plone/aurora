@@ -8,6 +8,33 @@
 
 <!-- towncrier release notes start -->
 
+## 1.0.0-alpha.11 (2026-12-06)
+
+### Bugfix
+
+- Described the cells of the contents table by their column header, for screen readers. @giuliaghisini 
+- Showed the type of an item in a tooltip on hover of its icon, which stays out of the tab order. @giuliaghisini 
+
+## 1.0.0-alpha.10 (2026-12-03)
+
+### Bugfix
+
+- Declare the dependencies on the other `@plone/*` packages as caret ranges (`workspace:^`), not exact versions: a project that installs a newer release of one of them no longer gets two copies of it, such as two configuration registries of `@plone/registry`. @sneridagh 
+
+## 1.0.0-alpha.9 (2026-12-03)
+
+### Feature
+
+- Linked the site icons, the `apple-touch-icon` and the web app manifest with `iconLinks` from `@plone/layout`, so that add-ons can override the icons with their `public` folder. @sneridagh 
+
+### Bugfix
+
+- Used `ToolbarBackButton` from `@plone/layout` for the back button in the toolbar of the contents route. @giuliaghisini [#533](https://github.com/plone/aurora/issues/533)
+
+### Internal
+
+- Removed the styles and attributes of the contents table that the Quanta `Table` now applies by default. @giuliaghisini 
+
 ## 1.0.0-alpha.8 (2026-12-01)
 
 ### Breaking

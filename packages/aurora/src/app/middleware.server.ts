@@ -90,19 +90,21 @@ export function isResourcePattern(pattern: string) {
 }
 
 // Resource routes on well-known paths, which keep their conventional names
-// instead of `@`-prefixed ones: the health check, `robots.txt` and the
-// sitemaps.
+// instead of `@`-prefixed ones: the health check, `robots.txt`, the
+// sitemaps and the web app manifest.
 const WELL_KNOWN_PATTERNS = [
   'ok',
   'robots.txt',
   'sitemap.xml.gz',
   'sitemap-index.xml',
+  'site.webmanifest',
 ];
 
 /**
  * Whether the route matched by a request doesn't need the Plone content,
  * site and user: resource routes (see `isResourcePattern`) and the routes on
- * well-known paths (the health check, `robots.txt` and the sitemaps) don't,
+ * well-known paths (the health check, `robots.txt`, the sitemaps and the web
+ * app manifest) don't,
  * any other route does.
  */
 export function routeSkipsContent(pattern: string) {

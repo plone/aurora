@@ -17,6 +17,10 @@ import {
 import ContentForm from '../components/ContentForm/ContentForm';
 import { breadcrumbTrail } from '../components/ContentForm/EditorBreadcrumbs';
 import { getServerValidationErrors } from '../components/Form/validation';
+import {
+  getInitialBlocksValue,
+  getMainRegionValue,
+} from '../components/BlockEditor/initialBlocks';
 
 export async function loader({
   request,
@@ -33,8 +37,16 @@ export async function loader({
   }
 
   const { data: schema } = await cli.getType({ type: content['@type'] });
+  // An item without a document starts like a new one.
+  const initialBlocks = getMainRegionValue(content)
+    ? undefined
+    : getInitialBlocksValue({
+        type: content['@type'],
+        schema,
+        title: content.title,
+      });
 
-  return data(flattenToAppURL({ content, schema }));
+  return data(flattenToAppURL({ content, schema, initialBlocks }));
 }
 
 export async function action({
@@ -65,7 +77,7 @@ export async function action({
 }
 
 export default function Edit() {
-  const { content, schema } = useLoaderData<typeof loader>();
+  const { content, schema, initialBlocks } = useLoaderData<typeof loader>();
   const { t } = useTranslation();
 
   return (
@@ -80,6 +92,7 @@ export default function Edit() {
         t('cmsui.editor.home'),
       )}
       submitMethod="patch"
+      initialBlocks={initialBlocks}
     />
   );
 }

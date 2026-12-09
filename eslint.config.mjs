@@ -99,6 +99,45 @@ export default tseslint.config(
     },
   },
   {
+    // The accordion and grid blocks, the container model and the block
+    // settings work in any editor that installs @plone/plate, such as Volto,
+    // so they don't depend on the Aurora app packages. They may use
+    // @plone/quanta, which works in both.
+    name: 'Plate container blocks - host-neutral imports',
+    files: [
+      'packages/plate/components/editor/plugins/accordion/**/*.{ts,tsx}',
+      'packages/plate/components/editor/plugins/containers/**/*.{ts,tsx}',
+      'packages/plate/components/editor/plugins/block-settings/**/*.{ts,tsx}',
+      'packages/plate/components/editor/plugins/grid/**/*.{ts,tsx}',
+      'packages/plate/components/ui/accordion-*.{ts,tsx}',
+      'packages/plate/components/ui/block-settings.tsx',
+      'packages/plate/components/ui/grid-*.{ts,tsx}',
+    ],
+    rules: {
+      'no-restricted-imports': [
+        'error',
+        {
+          patterns: [
+            {
+              group: [
+                '@plone/cmsui',
+                '@plone/cmsui/*',
+                '@plone/layout',
+                '@plone/layout/*',
+                '@plone/blocks',
+                '@plone/blocks/*',
+                'react-router',
+                'react-router/*',
+              ],
+              message:
+                'This code must work in any editor that installs @plone/plate: use plugin options or @plone/plate itself instead.',
+            },
+          ],
+        },
+      ],
+    },
+  },
+  {
     name: 'JS React - Rules',
     files: ['**/*.js', '**/*.jsx'],
     rules: {
@@ -291,8 +330,6 @@ export default tseslint.config(
       '**/build',
       '**/storybook-static/*',
       '**/.storybook/*',
-      'packages/volto/*',
-      'packages/volto-slate',
       '!**/.*',
       '**/dist',
       '**/*.config.ts',

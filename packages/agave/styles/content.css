@@ -1,11 +1,434 @@
 /*
- * Agave's block content tokens and overrides. They're loaded in both the
- * Public UI and the CMSUI editor, inside the `plone-content` cascade layer, so
- * blocks look the same in both. Declare tokens on `.content-area`, and don't
- * wrap these rules in a `@layer`.
+ * Agave's block styles. The app loads this file in both the Public UI and the
+ * CMSUI editor, inside the `plone-content` cascade layer, so the content looks
+ * the same in both. Don't wrap these rules in a `@layer`.
+ *
+ * The token values and the skins are in `tokens.css`; the rules here only read
+ * tokens and never mention a skin or a mode, except the few that must set a
+ * token on a block (the re-scopes of the teaser, the callout and the block
+ * themes) or override a framework rule on the same element.
+ *
+ * Every selector is wrapped in `:where()`, so every rule has zero specificity
+ * (a trailing pseudo-element such as `::marker` stays outside the wrapper).
+ * A theme or add-on rule in a later layer, or later in this layer, wins
+ * without fighting specificity. Within this file, source order decides: base
+ * rules come before their state rules (hover, current, reduced motion).
+ *
+ * Block themes (`data-surface="block"`) are @plone/layout's: it paints the
+ * element, sets its colours from the theme and re-points the roles on its
+ * children. Agave only re-resolves, on the element, the aliases it declares
+ * on the slot (section C of `tokens.css`) that point at those colours, so
+ * they follow the theme instead of keeping the page's value.
+ *
+ * `@plone/layout` lays the blocks out as a stack: each block full width and
+ * flush at the top, its content at most `--block-width` wide, then the gap
+ * after it. Agave only sets the values, in `tokens.css`: 1.3em between
+ * blocks, and 1.5 times a heading's own size above it. The per-block rules
+ * below only style what a block draws.
  */
 
-.content-area {
-  /* Floated images keep room for the wrapping content (framework default). */
-  --block-float-max-size: 66%;
+/* Typography: the bundled font, the fallback of every skin. Variable fonts:
+   the weight range, not one file per weight. The file names have no
+   [brackets], which tools read as globs; the format is plain woff2. */
+@font-face {
+  font-display: swap;
+  font-family: 'Funnel Display';
+  font-weight: 300 800;
+  src: url('./fonts/FunnelDisplay-Variable.woff2') format('woff2');
+}
+@font-face {
+  font-display: swap;
+  font-family: 'Funnel';
+  font-weight: 300 800;
+  src: url('./fonts/FunnelSans-Variable.woff2') format('woff2');
+}
+@font-face {
+  font-display: swap;
+  font-family: 'Funnel';
+  font-style: italic;
+  font-weight: 300 800;
+  src: url('./fonts/FunnelSans-Italic-Variable.woff2') format('woff2');
+}
+
+/* @plone/layout drops the gutter of full width blocks; skins that keep it
+   (--full-width-gutter: keep) give them the gutter of their container */
+@container style(--full-width-gutter: keep) {
+  :where(
+    .content-area
+      .slate-editor
+      > :is(.slate-blockWidth-full, [data-style-block-width='full'])
+  ) {
+    --gutter: inherit;
+  }
+}
+
+/* Coloured blocks: Agave's teaser card and callout */
+:where(.block-teaser__content:not([data-surface])) {
+  --background: var(--card-background);
+}
+:where(.slate-callout > .block-inner-container:not([data-surface])) {
+  --background: var(--callout-background);
+  --foreground: var(--callout-foreground);
+  --block-callout-background: var(--callout-background);
+}
+
+/* On a block theme (`data-surface="block"`), @plone/layout sets the
+   element's colours from the theme. The aliases Agave resolved on the slot
+   follow them instead, here on the element: a card takes the theme's high
+   contrast colour (`--card`), a quote and a callout its muted fill, and
+   the lines and rules its lines and text. Skin palette values stay out: a
+   skin's literals are the page's. Agave's own re-scopes (the callout's box,
+   the teaser's content) skip an element that is a block theme itself, so
+   the theme's colours stay. */
+:where(.content-area [data-surface='block']) {
+  --card-background: var(--card);
+  --quote-background: var(--muted);
+  --callout-background: var(--muted);
+  --callout-foreground: var(--foreground);
+  --block-separator-color: var(--border);
+}
+/* Nieve's rules, which point at the foreground and the brand. The brand is
+   the theme's on the children. */
+:where([data-skin='nieve'] .content-area [data-surface='block']) {
+  --section-rule: var(--border-width) solid var(--foreground);
+  --callout-rule: var(--ring-width) solid var(--brand);
+}
+:where([data-skin='nieve'] .content-area [data-surface='block'] > *) {
+  --callout-rule: var(--ring-width) solid var(--brand);
+}
+
+/* The content's text follows the skin in both interfaces */
+:where(.content-area) {
+  color: var(--foreground);
+  font-family: var(--font-body);
+  font-size: var(--font-size);
+  line-height: var(--line-height);
+}
+
+/* ── Headings: flush like any block; the stack spaces them ──
+   A heading that is a block theme keeps the theme's text colour. */
+:where(
+  .content-area
+    :is(h1, h2, h3, h4, h5, h6, .documentFirstHeading):not([data-surface])
+) {
+  color: inherit;
+}
+:where(.content-area :is(h1, h2, h3, h4, h5, h6, .documentFirstHeading)) {
+  font-family: var(--font-heading);
+  font-weight: var(--heading-weight);
+  letter-spacing: var(--heading-tracking);
+  line-height: var(--line-height-tight);
+  margin-block: 0;
+}
+:where(.content-area :is(h1, .documentFirstHeading)) {
+  font-size: clamp(var(--font-size-3xl), 5vw, var(--font-size-display));
+  line-height: var(--line-height-tight);
+  text-align: var(--align);
+}
+/* Each level is one step of the ramp below the previous one; h6 is the body
+   size, set apart by the heading weight */
+:where(.content-area h2) {
+  font-size: var(--font-size-2xl);
+}
+:where(.content-area h3) {
+  font-size: var(--font-size-xl);
+}
+:where(.content-area h4) {
+  font-size: var(--font-size-lg);
+}
+:where(.content-area h5) {
+  font-size: var(--font-size-md);
+}
+:where(.content-area h6) {
+  font-size: var(--font-size);
+}
+:where(.content-area .block-listing__headline) {
+  padding-bottom: var(--space-m);
+  border-bottom: var(--section-rule, 0 solid transparent);
+  margin: 0 0 var(--space-xl);
+  font-size: var(--font-size-2xl); /* an h2 */
+}
+:where(.content-area .block-listing__title) {
+  margin: 0;
+  font-size: var(--font-size-lg);
+  line-height: var(--line-height-snug);
+}
+:where(.content-area .block-teaser__title) {
+  margin: 0;
+  font-size: var(--font-size-lg);
+  letter-spacing: var(--title-tracking);
+  line-height: var(--line-height-snug);
+}
+
+/* ── Text: links, list markers, the description ── */
+:where(.content-area .documentDescription) {
+  margin: var(--space-l) 0 0;
+  color: var(--muted-foreground);
+  font-size: var(--font-size-lg);
+  line-height: var(--line-height);
+  text-align: var(--align);
+}
+:where(.content-area .slate-a) {
+  color: var(--brand);
+  text-decoration: underline;
+  text-decoration-color: currentColor;
+  text-decoration-thickness: var(--underline-thickness);
+  text-underline-offset: var(--underline-offset);
+}
+/* a link in text takes the text's size and the link colour above
+   (@plone/components sets its own) */
+:where(.content-area .slate-a .react-aria-Link) {
+  color: inherit;
+  font-size: inherit;
+}
+:where(.content-area .slate-callout .slate-a) {
+  color: inherit;
+}
+:where(.content-area .block-p__item)::marker {
+  color: var(--brand);
+}
+
+/* ── Text ── */
+:where(.content-area .slate-p) {
+  line-height: var(--line-height-prose);
+}
+
+/* ── Quote: a box ── */
+:where(.content-area .slate-blockquote > .block-inner-container) {
+  padding: var(--space-xl) var(--space-xl);
+  border: var(--border-width) solid var(--border);
+  border-radius: var(--card-radius);
+  background: var(--quote-image, none), var(--quote-background, var(--muted));
+  font-size: var(--font-size-lg);
+  font-style: normal;
+  font-weight: 600;
+  letter-spacing: var(--title-tracking);
+  line-height: var(--line-height-snug);
+
+  :where(.slate-p) {
+    line-height: inherit;
+  }
+}
+
+/* ── Callout: a box in colour theme 1 ── */
+:where(.content-area .slate-callout > .block-inner-container) {
+  padding: var(--space-m) var(--space-l);
+  border: var(--border-width) solid var(--border);
+  border-radius: var(--radius);
+  border-left: var(--callout-rule, var(--border-width) solid var(--border));
+  color: var(--foreground);
+  font-size: var(--font-size-sm);
+}
+
+/* ── Table: centred when narrower than its block ── */
+:where(.content-area .slate-table > .block-inner-container) {
+  display: grid;
+  justify-items: center;
+}
+:where(.content-area .block-table__table) {
+  font-size: var(--font-size-sm);
+}
+:where(.content-area .slate-th) {
+  color: var(--muted-foreground);
+  font-family: var(--font-meta, inherit);
+  font-size: var(--font-size-xs);
+  font-weight: 600;
+  letter-spacing: var(--tracking-label);
+  text-transform: uppercase;
+}
+:where(.content-area .block-table__cell-content) {
+  padding: var(--space-xs) var(--space-s);
+}
+
+/* ── Table of contents ── */
+:where(.content-area .block-toc__item) {
+  padding: var(--space-2xs) var(--space-xs);
+  border-radius: var(--radius);
+  border-left: var(--ring-width) solid transparent;
+  color: var(--muted-foreground);
+  font-size: var(--font-size-sm);
+  text-decoration: none;
+}
+:where(.content-area .block-toc__item[data-depth='2']) {
+  padding-left: var(--space-l);
+}
+:where(.content-area .block-toc__item[data-depth='3']) {
+  padding-left: var(--space-3xl);
+}
+@media (hover: hover) {
+  :where(.content-area .block-toc__item:hover),
+  :where(.content-area .block-toggle__icon:hover) {
+    color: var(--foreground);
+  }
+}
+
+/* ── Image ── */
+:where(.content-area .block-image__frame img) {
+  border-radius: var(--card-radius);
+}
+:where(.content-area .block-image figcaption) {
+  margin-top: var(--space-xs);
+  color: var(--muted-foreground);
+  font-size: var(--font-size-xs);
+  line-height: var(--line-height);
+}
+
+/* ── Teaser: a card ── */
+:where(.content-area .block-teaser__item) {
+  display: flex;
+  overflow: hidden;
+  height: 100%;
+  flex-direction: column;
+  border: var(--border-width) solid var(--border);
+  border-radius: var(--card-radius);
+  background: var(--card-background);
+  box-shadow: var(--card-shadow, none);
+  transition:
+    transform 0.2s var(--ease),
+    box-shadow 0.2s var(--ease),
+    border-color 0.2s var(--ease);
+}
+:where(.content-area .block-teaser__image) {
+  border-bottom: var(
+    --card-image-rule,
+    var(--border-width) solid var(--border)
+  );
+
+  &:where(:empty) {
+    display: none;
+  }
+}
+:where(.content-area .block-teaser__image img) {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 16 / 10;
+  object-fit: cover;
+}
+:where(.content-area .block-teaser__content) {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  padding: var(--space-m) var(--space-l) var(--space-l);
+  color: var(--foreground);
+  gap: var(--space-xs);
+}
+:where(.content-area .block-teaser__description:empty) {
+  display: none;
+}
+:where(.content-area .block-teaser__description) {
+  margin: 0;
+  color: var(--muted-foreground);
+  font-size: var(--font-size-sm);
+  line-height: var(--line-height);
+}
+
+/* The teaser's alignment (`data-style-align`) puts its image left or right of
+   its text; `center` keeps it above. Only a teaser wide enough for both side
+   by side gets them: a narrow one, on a phone, keeps its image above. A
+   teaser in a grid has no alignment, so its image is always above. */
+:where(.content-area .block-teaser) {
+  container: block-teaser / inline-size;
+}
+@container block-teaser (min-width: 32rem) {
+  :where(
+    .content-area
+      .block-teaser:is([data-style-align='left'], [data-style-align='right'])
+      .block-teaser__item
+  ) {
+    flex-direction: row;
+  }
+  :where(
+    .content-area .block-teaser[data-style-align='right'] .block-teaser__item
+  ) {
+    flex-direction: row-reverse;
+  }
+  :where(
+    .content-area
+      .block-teaser:is([data-style-align='left'], [data-style-align='right'])
+      .block-teaser__image
+  ) {
+    flex: 0 0 40%;
+    border-bottom: 0;
+  }
+  :where(
+    .content-area .block-teaser[data-style-align='left'] .block-teaser__image
+  ) {
+    border-right: var(
+      --card-image-rule,
+      var(--border-width) solid var(--border)
+    );
+  }
+  :where(
+    .content-area .block-teaser[data-style-align='right'] .block-teaser__image
+  ) {
+    border-left: var(
+      --card-image-rule,
+      var(--border-width) solid var(--border)
+    );
+  }
+}
+
+/* ── Listing: rows, like search results ── */
+:where(.content-area .block-listing__item) {
+  padding: var(--space-l) 0;
+  border-bottom: var(--border-width) solid var(--border);
+}
+:where(.content-area .block-listing__item[data-variation='summary']) {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-m);
+}
+:where(.content-area .block-listing__image) {
+  width: calc(var(--space) * 10);
+  height: auto;
+  flex: none;
+  border: var(--border-width) solid var(--border);
+  border-radius: var(--card-radius);
+  aspect-ratio: 16 / 10;
+  object-fit: cover;
+}
+:where(.content-area .block-listing__body) {
+  min-width: 0;
+}
+:where(.content-area .block-listing__title a) {
+  color: var(--foreground);
+  text-decoration: none;
+}
+:where(.content-area .block-listing__title a:hover) {
+  color: var(--brand);
+}
+:where(.content-area .block-listing__description) {
+  max-width: 68ch;
+  margin: var(--space-2xs) 0 0;
+  color: var(--muted-foreground);
+  font-size: var(--font-size-sm);
+  line-height: var(--line-height);
+}
+:where(.content-area .block-listing__empty) {
+  padding: var(--space-4xl) 0;
+  color: var(--muted-foreground);
+  text-align: center;
+}
+
+/* ── Teaser: the card lifts on hover ── */
+:where(.content-area .block-teaser .react-aria-Link) {
+  display: block;
+  height: 100%;
+  color: inherit;
+  font-size: inherit;
+  text-decoration: none;
+
+  &:where(:hover) :where(.block-teaser__item) {
+    border-color: color-mix(in oklab, var(--foreground) 22%, transparent);
+    box-shadow: var(--shadow);
+    transform: translateY(calc(var(--card-lift, var(--space-3xs)) * -1));
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  :where(
+    .content-area .block-teaser .react-aria-Link:hover .block-teaser__item
+  ) {
+    transform: none;
+  }
 }

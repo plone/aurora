@@ -8,6 +8,22 @@
 
 <!-- towncrier release notes start -->
 
+## 5.0.0-alpha.10 (2026-12-06)
+
+### Feature
+
+- The basic `Toast` styles include the `toast-action` button of a toast with an action, such as Undo. @Humanaice 
+
+### Bugfix
+
+- Marked the current page of `Pagination` with `aria-current="page"` in its button mode too, and rendered its gaps as text instead of disabled buttons, as in its link mode. @sneridagh 
+
+## 5.0.0-alpha.9 (2026-12-03)
+
+### Bugfix
+
+- Declare the dependencies on the other `@plone/*` packages as caret ranges (`workspace:^`), not exact versions: a project that installs a newer release of one of them no longer gets two copies of it, such as two configuration registries of `@plone/registry`. @sneridagh 
+
 ## 5.0.0-alpha.8 (2026-12-01)
 
 ### Internal

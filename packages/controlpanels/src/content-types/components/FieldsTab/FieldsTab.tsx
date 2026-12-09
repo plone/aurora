@@ -24,7 +24,7 @@ import type {
   SchemaField,
   TypeSchema,
 } from '../../types';
-import { useDriverData } from '../../useDriverData';
+import { useDriverData } from '../../../shared/useDriverData';
 import {
   DragHandle,
   listStyles,

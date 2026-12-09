@@ -26,16 +26,42 @@ import { useTranslation } from 'react-i18next';
 import { UNSAFE_PortalProvider } from 'react-aria';
 import { Pluggable } from '../Pluggable';
 
+const PARTS: [selector: string, part: string][] = [
+  [
+    '.toolbar-region > button, .toolbar-region > a, .toolbar-button',
+    'toolbar-button',
+  ],
+  ['.react-aria-Popover', 'popover'],
+];
+
+/**
+ * Names the pieces the toolbar's plugs and react-aria render (the buttons, the
+ * popovers) with a `part` attribute, as a theme can style them with
+ * `#toolbar::part(toolbar-button)`. There are no nested shadow roots, so no
+ * `exportparts` is needed.
+ */
+const applyParts = (root: ShadowRoot) => {
+  for (const [selector, part] of PARTS) {
+    root.querySelectorAll(selector).forEach((element) => {
+      if (!element.part.contains(part)) element.part.add(part);
+    });
+  }
+};
+
 function ToolbarInner() {
   const { t } = useTranslation();
 
   return (
-    <nav aria-label={t('layout.toolbar.label')} className="toolbar">
-      <div className="toolbar-buttons">
-        <div className="toolbar-region toolbar-top">
+    <nav
+      aria-label={t('layout.toolbar.label')}
+      className="toolbar"
+      part="toolbar"
+    >
+      <div className="toolbar-buttons" part="toolbar-buttons">
+        <div className="toolbar-region toolbar-top" part="toolbar-region">
           <Pluggable name="toolbar-top" />
         </div>
-        <div className="toolbar-region toolbar-bottom">
+        <div className="toolbar-region toolbar-bottom" part="toolbar-region">
           <Pluggable name="toolbar-bottom" />
         </div>
       </div>
@@ -65,6 +91,16 @@ const Toolbar = () => {
     const root = hostRef.current.attachShadow({ mode: 'open' });
     setShadowRoot(root);
   }, []);
+
+  // The plugs and the popovers render after this does, so the parts follow
+  // the shadow root's content.
+  useEffect(() => {
+    if (!shadowRoot) return;
+    applyParts(shadowRoot);
+    const observer = new MutationObserver(() => applyParts(shadowRoot));
+    observer.observe(shadowRoot, { childList: true, subtree: true });
+    return () => observer.disconnect();
+  }, [shadowRoot]);
 
   // The host element is always rendered, so the ref is stable. No content is
   // placed in the shadow root until we know the user can edit.

@@ -8,6 +8,69 @@
 
 <!-- towncrier release notes start -->
 
+## 1.0.0-alpha.35 (2026-12-06)
+
+### Feature
+
+- The pnpm hook of `@plone/aurora` now overrides the `@plone/*` packages of its catalog, within their major version, so a project gets one copy of each, even with an add-on that was published with exact versions of them. It needs pnpm 12, and an `overrides` entry of the project for one of these packages wins. @sneridagh 
+
+### Internal
+
+- Split the README link check: pull requests now only check links inside the repository, and external URLs are checked weekly and reported in an issue instead of failing unrelated builds. @sneridagh 
+
+## 1.0.0-alpha.34 (2026-12-06)
+
+### Feature
+
+- Moved the server-side loading of the listing blocks' results from the app configuration to `@plone/blocks`, which registers it in its server configuration, and kept the id of the blocks migrated from Volto. @nileshgulia1 
+
+### Documentation
+
+- Documented `--quanta-icon-display`, which changes the display of the icons of `@plone/icons`. @sneridagh [#532](https://github.com/plone/aurora/issues/532)
+- Added the how-to guide "Set the initial blocks of a content type", and documented how Plone Aurora chooses the initial document, and how it differs from Volto. @ericof [#560](https://github.com/plone/aurora/issues/560)
+- Added "Configure accordion blocks", on the accordion's options, styling, and use in editors outside Aurora, and the accordion's parts and tokens to "Style blocks in a theme". @Humanaice 
+- Added "Configure grid blocks", on the grid's options, layouts, the context of inner blocks, and use outside Aurora; the grid's parts and tokens in "Style blocks in a theme"; and containers in "Editor slash menus". @Humanaice 
+- Documented block containers: how the container model works, and how to create a container block from an add-on. @sneridagh 
+- Documented how a theme on top of Agave declares its skins in `config.settings.skins`, and how the skin tuner lists them. @Humanaice 
+- Documented style fields on native Plate blocks in "Configure style fields". @Humanaice 
+- Updated "Configure accordion blocks" for the shared block settings of `@plone/plate`. @Humanaice 
+
+## 1.0.0-alpha.33 (2026-12-04)
+
+### Feature
+
+- Added a migration that converts the `codeBlock` blocks of the Volto add-on `@plonegovbr/volto-code-block` to Plate code blocks. @sneridagh 
+
+### Bugfix
+
+- Migrated Volto inline code to the Plate `code` mark when a page converts its Volto blocks, with the `somersaultMigrationLegacyCode` utility. @sneridagh 
+
+### Documentation
+
+- Documented the `belowTitle` slot in the slots guide. @sneridagh 
+
+## 1.0.0-alpha.32 (2026-12-03)
+
+### Bugfix
+
+- Declare the dependencies on the other `@plone/*` packages as caret ranges (`workspace:^`), not exact versions: a project that installs a newer release of one of them no longer gets two copies of it, such as two configuration registries of `@plone/registry`. @sneridagh 
+
+## 1.0.0-alpha.31 (2026-12-03)
+
+### Feature
+
+- Added the `/site.webmanifest` route, the web app manifest, with the site title as its name and the site's default language. A `site.webmanifest` file in the `public` folder of an add-on or of the app replaces it. @sneridagh 
+
+### Bugfix
+
+- Fixed listing blocks saved by Volto: the root loader now fills the listings that the page renders, in the Plate `main` region, searches in the context of the page with the sort order, batch size, limit and depth of the block, and a failed search no longer breaks the page. @sneridagh 
+
+### Internal
+
+- Removed `tailwind-variants` of `@plone/icons` from the pre-bundled dependencies, and documented that `@plone/icons` needs no Tailwind and no stylesheet. @sneridagh 
+- Renamed `@plone/theming-demo` to `@plone/skin-tuner`, and its build variable `PLONE_THEMING_DEMO` to `PLONE_SKIN_TUNER`. The how-to is now "Add the skin tuner to a demo site". @sneridagh 
+- The acceptance workflow tests `@plone/xmas-theme`, a theme with three skins on top of Agave, from its own repository, plone/xmas-theme: it builds the theme with the packages of the Aurora checkout, and runs the theme's acceptance tests. The app no longer depends on the theme, and `PLONE_XMAS_THEME` is gone. @Humanaice @sneridagh 
+
 ## 1.0.0-alpha.30 (2026-12-01)
 
 ### Feature

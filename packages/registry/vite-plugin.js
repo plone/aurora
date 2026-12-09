@@ -145,6 +145,124 @@ export function stylesAliases(ploneDir) {
   ];
 }
 
+const PUBLIC_FILE_TYPES = {
+  '.avif': 'image/avif',
+  '.css': 'text/css; charset=utf-8',
+  '.gif': 'image/gif',
+  '.html': 'text/html; charset=utf-8',
+  '.ico': 'image/x-icon',
+  '.jpeg': 'image/jpeg',
+  '.jpg': 'image/jpeg',
+  '.js': 'text/javascript; charset=utf-8',
+  '.json': 'application/json; charset=utf-8',
+  '.pdf': 'application/pdf',
+  '.png': 'image/png',
+  '.svg': 'image/svg+xml',
+  '.txt': 'text/plain; charset=utf-8',
+  '.webmanifest': 'application/manifest+json; charset=utf-8',
+  '.webp': 'image/webp',
+  '.woff': 'font/woff',
+  '.woff2': 'font/woff2',
+  '.xml': 'application/xml; charset=utf-8',
+};
+
+/** The files below `dir`, as paths relative to it with `/` separators. */
+function listFiles(dir, prefix = '') {
+  if (!dir || !fs.existsSync(dir)) return [];
+  return fs.readdirSync(dir, { withFileTypes: true }).flatMap((entry) => {
+    const relative = prefix ? `${prefix}/${entry.name}` : entry.name;
+    const absolute = path.join(dir, entry.name);
+    if (entry.isDirectory()) return listFiles(absolute, relative);
+    return entry.isFile() ? [relative] : [];
+  });
+}
+
+/**
+ * The files of the add-ons' `public` folders, as a map from their URL path
+ * (`favicon.ico`) to the file to serve. The add-ons come in load order, so a
+ * later add-on overrides the file of an earlier one, as in Volto. The files of
+ * the app's own public folder, which Vite serves, override them all, so they
+ * are left out.
+ *
+ * @param {string[]} addonPublicDirs - The add-ons' `public` folders, in order.
+ * @param {string | false | undefined} appPublicDir - The app's public folder.
+ * @returns {Map<string, string>}
+ */
+export function getAddonPublicFiles(addonPublicDirs, appPublicDir) {
+  const appFiles = new Set(appPublicDir ? listFiles(appPublicDir) : []);
+  const files = new Map();
+  for (const dir of addonPublicDirs) {
+    for (const file of listFiles(dir)) {
+      if (!appFiles.has(file)) files.set(file, path.join(dir, file));
+    }
+  }
+  return files;
+}
+
+/**
+ * Serves the files of the add-ons' `public` folders in development, and adds
+ * them to the client build, next to the files of the app's public folder.
+ *
+ * @param {string[]} addonPublicDirs - The add-ons' `public` folders, in order.
+ */
+export function addonPublicFilesPlugin(addonPublicDirs) {
+  let appPublicDir;
+  return [
+    {
+      name: 'plone-registry:addon-public-files',
+      configResolved(config) {
+        appPublicDir = config.publicDir;
+      },
+      configureServer(server) {
+        server.middlewares.use((req, res, next) => {
+          if (req.method !== 'GET' && req.method !== 'HEAD') return next();
+          let pathname;
+          try {
+            pathname = decodeURIComponent(
+              new URL(req.url ?? '/', 'http://localhost').pathname,
+            ).replace(/^\/+/, '');
+          } catch {
+            return next();
+          }
+          // Looked up on each request, so that new files are served without a
+          // restart.
+          const file = getAddonPublicFiles(addonPublicDirs, appPublicDir).get(
+            pathname,
+          );
+          if (!file) return next();
+          res.setHeader(
+            'Content-Type',
+            PUBLIC_FILE_TYPES[path.extname(file).toLowerCase()] ??
+              'application/octet-stream',
+          );
+          res.setHeader('Cache-Control', 'no-cache');
+          if (req.method === 'HEAD') return res.end();
+          fs.createReadStream(file).pipe(res);
+        });
+      },
+    },
+    {
+      name: 'plone-registry:addon-public-files-build',
+      apply: 'build',
+      applyToEnvironment(environment) {
+        return environment.config.consumer === 'client';
+      },
+      generateBundle() {
+        for (const [fileName, file] of getAddonPublicFiles(
+          addonPublicDirs,
+          appPublicDir,
+        )) {
+          this.emitFile({
+            type: 'asset',
+            fileName,
+            source: fs.readFileSync(file),
+          });
+        }
+      },
+    },
+  ];
+}
+
 export const PloneRegistryVitePlugin = () => {
   const projectRootPath = path.resolve('.');
   const { registry, shadowAliases } = AddonRegistry.init(projectRootPath);
@@ -187,6 +305,12 @@ export const PloneRegistryVitePlugin = () => {
     createThemeAddonsLoader(registry.getCustomThemeAddons());
 
   const addOns = Object.keys(registry.packages);
+
+  // The `public` folders of the add-ons, in load order. A folder that doesn't
+  // exist (yet) is skipped when the files are listed.
+  const addonPublicDirs = registry
+    .getAddons()
+    .map((addon) => path.join(path.dirname(addon.packageJson), 'public'));
 
   const addonAliases = Object.values(registry.packages).map((pkg) => ({
     find: pkg.name,
@@ -266,5 +390,6 @@ export const PloneRegistryVitePlugin = () => {
         return getPluginConfig();
       },
     },
+    ...addonPublicFilesPlugin(addonPublicDirs),
   ];
 };
