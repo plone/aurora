@@ -8,6 +8,12 @@
 
 <!-- towncrier release notes start -->
 
+## 1.0.0-alpha.18 (2026-12-09)
+
+### Bugfix
+
+- Read the Open Graph image of `preview_image_link` when the backend returns the relation as a list, as Nick does. @sneridagh 
+
 ## 1.0.0-alpha.17 (2026-12-03)
 
 ### Bugfix
