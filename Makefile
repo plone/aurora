@@ -228,7 +228,7 @@ nick-shared-test-start: ## Build and start the isolated Nick acceptance backend
 
 .PHONY: nick-shared-test-frontend
 nick-shared-test-frontend: ## Start the frontend against the isolated Nick test backend, with the test add-on
-	PLONE_TEST_ADDON=1 pnpm --filter @plone/aurora build && PLONE_API_PATH=http://localhost:$${NICK_ACCEPTANCE_PORT:-55002} pnpm --filter @plone/aurora start:prod
+	PLONE_TEST_ADDON=1 pnpm --filter @plone/aurora-dev build && PLONE_API_PATH=http://localhost:$${NICK_ACCEPTANCE_PORT:-55002} pnpm --filter @plone/aurora-dev start:prod
 
 .PHONY: nick-shared-test-stop
 nick-shared-test-stop: ## Remove the isolated Nick test backend and its disposable data
