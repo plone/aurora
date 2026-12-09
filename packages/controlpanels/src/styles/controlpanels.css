@@ -17,7 +17,6 @@
 @import '@plone/quanta/src/styles/Sheet.css';
 @import '@plone/quanta/src/styles/Table.css';
 @import '@plone/quanta/src/styles/Tooltip.css';
-@import '@plone/icons/icons.css';
 
 @plugin 'tailwindcss-react-aria-components';
 @plugin 'tailwindcss-animate';

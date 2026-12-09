@@ -34,12 +34,20 @@ import {
   TooltipTrigger,
 } from './tooltip';
 import { BlockInnerContainer } from './block-inner-container';
+import {
+  ColumnWidthContext,
+  parseColumnWidth,
+  useColumnWidth,
+} from '@plone/helpers';
 import { cn } from '../../lib/utils';
 
 export const ColumnElement = withHOC(
   ResizableProvider,
   function ColumnElement(props: PlateElementProps<TColumnElement>) {
     const { width } = props.element;
+    // Blocks inside read their share of the content width from here, to size
+    // their images. Nested columns multiply their shares.
+    const columnWidth = useColumnWidth() * parseColumnWidth(width);
     const readOnly = useReadOnly();
     const isSelectionAreaVisible = usePluginOption(
       BlockSelectionPlugin,
@@ -87,7 +95,9 @@ export const ColumnElement = withHOC(
               isDragging && 'opacity-50',
             )}
           >
-            {props.children}
+            <ColumnWidthContext.Provider value={columnWidth}>
+              {props.children}
+            </ColumnWidthContext.Provider>
 
             {!readOnly && !isSelectionAreaVisible && <DropLine />}
           </div>

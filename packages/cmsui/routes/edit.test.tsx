@@ -5,7 +5,7 @@ import { RouterContextProvider } from 'react-router';
 import {
   ploneClientContext,
   ploneContentContext,
-} from '@plone/aurora/app/middleware.server';
+} from '@plone/react-router/context';
 
 vi.mock('@plone/react-router', () => ({
   requireAuthCookie: vi.fn().mockResolvedValue('fake-token'),
@@ -33,6 +33,7 @@ const mockContent = {
       root: '',
       items: [{ '@id': '/my-page', title: 'My Page' }],
     },
+    actions: { object: [{ id: 'edit' }] },
   },
   blocks: {},
   blocks_layout: { items: [] },
@@ -87,6 +88,91 @@ describe('Edit route', () => {
       // flattenToAppURL strips the API path prefix from @id
       expect(resultData.content['@id']).toBe('/++api++/my-page');
       expect(resultData.content.title).toBe('My Page');
+    });
+
+    describe('initial blocks', () => {
+      const initialBlocks = [
+        { type: 'title', children: [{ text: '' }] },
+        { type: 'p', children: [{ text: 'My default text' }] },
+      ];
+
+      const loadWith = async (content: Record<string, unknown>) => {
+        const context = new RouterContextProvider();
+        context.set(ploneClientContext, {
+          getType: vi.fn().mockResolvedValue({ data: mockSchema }),
+        } as any);
+        context.set(ploneContentContext, content as any);
+        const request = new Request('http://example.com/my-page/edit');
+        const result = await loader({
+          request,
+          params: { '*': 'my-page' },
+          context,
+          pattern: '/my-page/edit',
+          url: new URL(request.url),
+        });
+        return (result as any).data;
+      };
+
+      afterEach(() => {
+        config.blocks.initialBlocks = {};
+      });
+
+      it('gives an item without a document the configured blocks', async () => {
+        config.settings.apiPath = 'http://example.com';
+        config.blocks.initialBlocks = { Document: initialBlocks };
+
+        const resultData = await loadWith(mockContent);
+
+        expect(resultData.initialBlocks).toEqual([
+          { type: 'title', children: [{ text: 'My Page' }] },
+          { type: 'p', children: [{ text: 'My default text' }] },
+        ]);
+      });
+
+      it('gives none to an item that has a document', async () => {
+        config.settings.apiPath = 'http://example.com';
+        config.blocks.initialBlocks = { Document: initialBlocks };
+
+        const resultData = await loadWith({
+          ...mockContent,
+          blocks: {
+            main: {
+              '@type': 'plate',
+              value: [{ type: 'p', children: [{ text: 'Saved' }] }],
+            },
+          },
+        });
+
+        expect(resultData.initialBlocks).toBeUndefined();
+      });
+    });
+  });
+
+  describe('loader permissions', () => {
+    it('refuses the view without the edit action', async () => {
+      const getTypeMock = vi.fn().mockResolvedValue({ data: mockSchema });
+      const context = new RouterContextProvider();
+      context.set(ploneClientContext, { getType: getTypeMock } as any);
+      context.set(ploneContentContext, {
+        ...mockContent,
+        '@components': {
+          ...mockContent['@components'],
+          actions: { object: [{ id: 'view' }] },
+        },
+      } as any);
+
+      const request = new Request('http://example.com/@@edit/my-page');
+
+      await expect(
+        loader({
+          request,
+          params: { '*': 'my-page' },
+          context,
+          pattern: '/@@edit/*',
+          url: new URL(request.url),
+        }),
+      ).rejects.toMatchObject({ init: { status: 401 } });
+      expect(getTypeMock).not.toHaveBeenCalled();
     });
   });
 

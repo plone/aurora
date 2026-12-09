@@ -1,0 +1,38 @@
+/*
+ * The Public UI entry of @plone/theming, loaded first among the add-ons by
+ * the styles loader, unlayered, so each rule declares its own layer.
+ *
+ * With the token contract, which the loader imports from `tokens.css` in
+ * both user interfaces, it's the thin set that makes Aurora work without a
+ * theme: a minimal base (page colours, fonts). No reset: a theme without
+ * Tailwind can opt into `@plone/theming/styles/reset.css`.
+ */
+
+/*
+ * The minimal base, with zero specificity in `base`. Tailwind's preflight
+ * sets the same properties in `base` on `html` and `body`, so with Tailwind
+ * these rules change nothing; without it, the page takes the contract's
+ * colours and fonts instead of the browser's defaults.
+ */
+@layer base {
+  :where(html) {
+    font-family: var(--font-body);
+  }
+
+  :where(h1, h2, h3, h4, h5, h6) {
+    font-family: var(--font-heading);
+  }
+
+  :where(body) {
+    background-color: var(--background);
+    color: var(--foreground);
+  }
+
+  /* A theme sets its values on .app-slot, which wraps the page, so the
+     page is painted there too: otherwise a theme's --background would
+     never reach the screen. */
+  :where(.app-slot) {
+    background-color: var(--background);
+    color: var(--foreground);
+  }
+}

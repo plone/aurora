@@ -52,7 +52,7 @@ test('As a site administrator, I can go back to the control panels overview', as
   await login(page);
   await page.goto('/@@controlpanel/socialmedia');
 
-  await page.getByLabel('back').click();
+  await page.getByLabel('Back').click();
   await expect(page).toHaveURL(/\/@@controlpanel$/);
 });
 
@@ -66,7 +66,7 @@ test('As a site administrator, I can edit a second control panel after opening a
   // Navigate client-side, so the app and its form state are not reloaded.
   // The marker on `window` would not survive a full page load.
   await page.evaluate(() => ((window as any).__sameDocument = true));
-  await page.getByLabel('back').click();
+  await page.getByLabel('Back').click();
   await expect(page).toHaveURL(/\/@@controlpanel$/);
   await page.getByRole('link', { name: 'Site', exact: true }).click();
   await expect(page).toHaveURL(/\/@@controlpanel\/site$/);

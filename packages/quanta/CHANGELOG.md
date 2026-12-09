@@ -8,6 +8,42 @@
 
 <!-- towncrier release notes start -->
 
+## 1.0.0-alpha.10 (2026-12-03)
+
+### Bugfix
+
+- Declare the dependencies on the other `@plone/*` packages as caret ranges (`workspace:^`), not exact versions: a project that installs a newer release of one of them no longer gets two copies of it, such as two configuration registries of `@plone/registry`. @sneridagh 
+
+## 1.0.0-alpha.9 (2026-12-03)
+
+### Feature
+
+- Gave the Quanta `Table` the look of the contents table: no border and no rounded corners, white header with the column labels in sapphire, 60 px rows with `px-3` cells, light blue selected rows, and a dimmed row while dragging. It no longer has a maximum height: add one with `className`, such as `max-h-80`, to scroll the rows under the sticky header. @giuliaghisini 
+
+### Internal
+
+- Stopped importing `@plone/icons/icons.css` and scanning `@plone/icons` in the Storybook: `Icon` needs neither anymore. @sneridagh 
+
+## 1.0.0-alpha.8 (2026-12-01)
+
+### Feature
+
+- Made the `Table` `Row` and `Cell` components accept a `className`. @sneridagh 
+
+### Bugfix
+
+- Fixed the `Table` header controls and the `MenuItem` focus ring. A `Column` that holds a control, like a menu button, no longer clips it to a 20px label, so the control keeps its hover background and focus ring and takes the keyboard focus itself. The drag column header doesn't clip its control either. `MenuItem` draws its focus ring inside, like the other collection items, so a sticky `MenuSection` title can't cover it. @sneridagh 
+
+### Internal
+
+- Fixed the Storybook: it generates the size classes of the icons again, such as `icon-2xs`. @sneridagh 
+
+## 1.0.0-alpha.7 (2026-12-01)
+
+### Documentation
+
+- Documented that Plone Aurora adds Quanta to the Tailwind sources itself, and that other apps point their `@source` entries to where they install the package. @sneridagh 
+
 ## 1.0.0-alpha.6 (2026-11-22)
 
 ### Feature

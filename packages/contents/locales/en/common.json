@@ -2,12 +2,14 @@
   "contents": {
     "loading": "Loading...",
     "results": {
-      "number": "{{count}} items",
+      "number_one": "{{count}} item found",
+      "number_other": "{{count}} items found",
       "contents_of": "Contents of {{title}}",
       "no_results": "No items found"
     },
     "actions": {
       "actions": "Actions",
+      "toolbar": "Contents actions",
       "upload": "Upload",
       "rename": "Rename",
       "state": "Change state",
@@ -31,6 +33,8 @@
       "add": "Add content",
       "move_to_top_folder": "Move to top folder",
       "move_to_bottom_folder": "Move to bottom folder",
+      "moved_to_top": "Item '{{title}}' moved to top of folder",
+      "moved_to_bottom": "Item '{{title}}' moved to bottom of folder",
       "uploaded_one": "Item '{{title}}' successfully uploaded",
       "uploaded_other": "{{count}} items successfully uploaded",
       "renamed_one": "Item '{{title}}' successfully renamed",
@@ -45,7 +49,8 @@
     "item": {
       "expired": "Expired",
       "scheduled": "Scheduled",
-      "more_options": "More options"
+      "more_options": "More options for {{title}}",
+      "type": "Content type: {{type}}"
     },
     "indexes": {
       "title": "Title",
@@ -61,7 +66,8 @@
         "intranet": "Intranet",
         "draft": "Draft",
         "none": "None",
-        "no_workflow_state": "—"
+        "no_workflow_state": "—",
+        "no_workflow_state_label": "No workflow state"
       },
       "date": {
         "none": ""
@@ -72,9 +78,9 @@
     "rearrange": {
       "error": "Error reordering items",
       "by": "Rearrange items by…",
-      "asc": "Ascending",
-      "desc": "Descending",
-      "pickOrder": "Pick order for {{index}}"
+      "asc": "Arrange A–Z",
+      "desc": "Arrange Z–A",
+      "permanently_by": "Arrange permanently by"
     },
     "modal": {
       "close": "Close"
@@ -136,6 +142,8 @@
       "transition": "Transition",
       "select_transition": "Select new state…",
       "no_common_transitions": "The selected items share no common transition.",
+      "skipped_no_workflow_one": "{{count}} selected item has no workflow: its state will not change.",
+      "skipped_no_workflow_other": "{{count}} selected items have no workflow: their state will not change.",
       "comment": "Comment",
       "include_children": "Apply to contained items"
     }

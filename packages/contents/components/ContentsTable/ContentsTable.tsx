@@ -1,10 +1,10 @@
-import { useEffect, useState } from 'react';
+import { type ReactNode, useEffect, useRef, useState } from 'react';
 import { VisuallyHidden } from 'react-aria';
 import {
+  DropIndicator,
   TooltipTrigger,
   useDragAndDrop,
   DialogTrigger,
-  MenuTrigger,
 } from 'react-aria-components';
 import { useFetcher, useLoaderData, useNavigate } from 'react-router';
 import { useDebounceCallback, useMediaQuery } from 'usehooks-ts';
@@ -14,7 +14,8 @@ import {
   Container,
   Breadcrumbs,
   Breadcrumb,
-  Input,
+  MenuTrigger,
+  SearchField,
   Table,
   Tooltip,
   TableHeader,
@@ -24,14 +25,14 @@ import {
   Cell,
 } from '@plone/quanta';
 import {
-  // AddIcon,
-  HomeIcon,
-  CollectionIcon,
+  EditIcon,
   MoreoptionsIcon,
   PasteIcon,
   CopyIcon,
   CutIcon,
   BinIcon,
+  RowafterIcon,
+  RowbeforeIcon,
 } from '@plone/icons';
 import type { ArrayElement, Brain } from '@plone/types';
 
@@ -49,7 +50,42 @@ import { type TableIndexes } from '../../types';
 
 import { type ToastItem } from '@plone/layout/config/toast';
 
-import './ContentsTable.css';
+type ContentsColumn = {
+  id: keyof Brain | '_actions';
+  name: ReactNode;
+  isRowHeader: boolean;
+  width: number | '1fr';
+};
+
+/**
+ * Screen readers don't hear the column header when the focus is on a cell,
+ * because the whole row is interactive for drag and drop: describe each cell
+ * by its header. React Aria doesn't pass `aria-describedby` on to the cells,
+ * so it's set on the elements, with the id that React Aria gives the headers.
+ * A header that holds a control, like the drag, selection and actions ones,
+ * is not a label: its cells are left alone.
+ */
+function describeCellsByColumnHeaders(table: HTMLTableElement | null) {
+  const headers = table?.tHead?.rows[0]?.cells;
+  if (!table || !headers) return;
+  for (const body of table.tBodies) {
+    for (const row of body.rows) {
+      for (const cell of row.cells) {
+        const header = headers[cell.cellIndex];
+        if (header?.id && !header.querySelector('button, input')) {
+          cell.setAttribute('aria-describedby', header.id);
+        } else {
+          cell.removeAttribute('aria-describedby');
+        }
+      }
+    }
+  }
+}
+
+type ContentsRow = {
+  id: string;
+  textValue: string;
+} & Partial<Record<ContentsColumn['id'], ReactNode>>;
 
 interface ContentsTableProps {
   pathname: string;
@@ -91,7 +127,9 @@ export function ContentsTable({
   // moveToBottom,
   // addableTypes,
 }: ContentsTableProps) {
-  const isMobileScreenSize = useMediaQuery('(max-width: 992px)');
+  const isMobileScreenSize = useMediaQuery('(max-width: 992px)', {
+    initializeWithValue: false,
+  });
   const { t } = useTranslation();
   const navigate = useNavigate();
   const {
@@ -128,7 +166,6 @@ export function ContentsTable({
   const breadcrumbsRootItem = {
     '@id': `/@@contents${breadcrumbsRoot}`,
     title: 'Home',
-    icon: <HomeIcon size="sm" />,
   };
 
   const breadcrumbs = [breadcrumbsRootItem, ...breadcrumbsItems];
@@ -182,8 +219,27 @@ export function ContentsTable({
     );
   };
 
-  const moveToBottom = (item: Item) => orderItem(item.id, 'bottom');
-  const moveToTop = (item: Item) => orderItem(item.id, 'top');
+  // The item moved to the top or bottom, until the listing reloads: then a
+  // toast tells sighted and screen reader users where it went, and the row
+  // is highlighted for a while.
+  const pendingMove = useRef<{
+    item: Item;
+    position: 'top' | 'bottom';
+  } | null>(null);
+  const [movedItemId, setMovedItemId] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (!movedItemId) return;
+    const timeout = setTimeout(() => setMovedItemId(null), 3000);
+    return () => clearTimeout(timeout);
+  }, [movedItemId]);
+
+  const moveTo = (item: Item, position: 'top' | 'bottom') => {
+    pendingMove.current = { item, position };
+    return orderItem(item.id, position);
+  };
+  const moveToBottom = (item: Item) => moveTo(item, 'bottom');
+  const moveToTop = (item: Item) => moveTo(item, 'top');
 
   /********* CLIPBOARD ************* */
   type ClipboardType = {
@@ -322,6 +378,18 @@ export function ContentsTable({
       // La richiesta è terminata.
       const data = fetcher.data;
 
+      if (pendingMove.current) {
+        const { item, position } = pendingMove.current;
+        pendingMove.current = null;
+        showToast({
+          title: t(`contents.actions.moved_to_${position}`, {
+            title: item.title,
+          }),
+          icon: position === 'top' ? <RowbeforeIcon /> : <RowafterIcon />,
+        });
+        setMovedItemId(item['@id']);
+      }
+
       // Show toast for copy+paste and cut+paste
       showClipboardActionToast(data, {
         copy: {
@@ -342,35 +410,42 @@ export function ContentsTable({
   }, [fetcher.state]);
 
   /******************* TABLE ITEMS ************** */
-  const columns = [
+  const columns: ContentsColumn[] = [
     {
       id: 'title',
       name: t('contents.indexes.title'),
       isRowHeader: true,
-      width: undefined,
+      width: '1fr' as const,
     },
     ...(!isMobileScreenSize
       ? indexes.order
           .filter((index) => indexes.values[index].selected)
           .map((index) => ({
-            id: index,
+            // Catalog index names are metadata columns of the brain
+            id: index as keyof Brain,
             // TODO: use translation
             name: indexes.values[index].label,
             isRowHeader: false,
-            width: undefined,
+            width: '1fr' as const,
           }))
       : []),
     {
       id: '_actions',
       isRowHeader: false,
-      width: 50,
+      width: 54,
       name: !isMobileScreenSize ? (
         <DialogTrigger>
           <TooltipTrigger>
-            <Button variant="icon" className="actions-cell-header">
+            <Button
+              variant="icon"
+              className="actions-cell-header"
+              aria-label={t('contents.indexes.select_columns')}
+            >
               <MoreoptionsIcon />
             </Button>
-            <Tooltip placement="bottom">{t('Select columns to show')}</Tooltip>
+            <Tooltip placement="bottom">
+              {t('contents.indexes.select_columns')}
+            </Tooltip>
           </TooltipTrigger>
           <TableIndexesPopover
             indexes={indexes}
@@ -380,10 +455,10 @@ export function ContentsTable({
       ) : canPaste ? (
         <TooltipTrigger>
           <Button
-            className="react-aria-Button contents-action-trigger paste"
+            variant="icon"
+            className="contents-action-trigger paste"
             onPress={paste}
             aria-label={t('contents.actions.paste')}
-            // isDisabled={!canPaste}
           >
             <PasteIcon />
           </Button>
@@ -391,10 +466,10 @@ export function ContentsTable({
         </TooltipTrigger>
       ) : null,
     },
-  ] as const;
+  ];
 
   const rows = items.map((item, itemIndex) =>
-    columns.reduce(
+    columns.reduce<ContentsRow>(
       (cells, column) => ({
         ...cells,
         [column.id]: (
@@ -420,11 +495,27 @@ export function ContentsTable({
   );
 
   const { dragAndDropHooks } = useDragAndDrop({
-    isDisabled: isMobileScreenSize || selected.size > 1,
+    // With a single row there is nowhere to move it.
+    isDisabled: isMobileScreenSize || selected.size > 1 || rows.length <= 1,
     getItems: (keys) =>
       [...keys].map((key) => ({
         'text/plain': key.toString(),
       })),
+    // A line between the rows shows where the dragged row will land, for
+    // mouse and keyboard drags alike.
+    renderDropIndicator: (target) => (
+      <DropIndicator
+        target={target}
+        className={({ isDropTarget }) =>
+          isDropTarget
+            ? `
+              outline-1 outline-quanta-sapphire outline-solid
+              forced-colors:outline-[Highlight]
+            `
+            : ''
+        }
+      />
+    ),
     onReorder(e) {
       if (e.keys.size !== 1) {
         showToast({
@@ -492,6 +583,20 @@ export function ContentsTable({
     navigate(`${path}${querystring}`);
   };
 
+  const tableSectionRef = useRef<HTMLElement>(null);
+  // React Aria renders the rows after this component, and the rows and the
+  // columns change: describe the cells whenever the table changes.
+  useEffect(() => {
+    const section = tableSectionRef.current;
+    if (!section) return;
+    const describe = () =>
+      describeCellsByColumnHeaders(section.querySelector('table'));
+    describe();
+    const observer = new MutationObserver(describe);
+    observer.observe(section, { childList: true, subtree: true });
+    return () => observer.disconnect();
+  }, []);
+
   return (
     <ContentsDropZone>
       <Container
@@ -502,35 +607,40 @@ export function ContentsTable({
         <article
           id="content"
           className={`
-            mx-auto px-4 py-2
-            lg:px-8
+            mx-auto px-4 pt-6 pb-8
+            lg:px-8 lg:pt-10
           `}
         >
           <Topbar>
-            <div className="title-block">
-              <Breadcrumbs
-                items={breadcrumbs}
-                className="contents-breadcrumbs text-quanta-sapphire"
-              >
+            <div className="title-block flex min-w-0 flex-col">
+              <Breadcrumbs items={breadcrumbs} className="contents-breadcrumbs">
                 {(item) => (
                   <Breadcrumb
                     id={item['@id']}
                     href={item['@id']}
+                    separator={
+                      <span aria-hidden className="text-quanta-pigeon">
+                        /
+                      </span>
+                    }
                     className={`
-                      text-quanta-sapphire decoration-quanta-sapphire/50
-                      hover:decoration-quanta-sapphire
+                      text-xs leading-[18px] font-medium
+                      [&_a]:text-quanta-sapphire [&_a]:no-underline
+                      [&_a:hover]:underline
                     `}
                   >
                     {item.title}
                   </Breadcrumb>
                 )}
               </Breadcrumbs>
-              <h1 className="text-2xl font-bold">{title}</h1>
+              <h1 className="truncate text-2xl leading-[30px] font-bold">
+                {title}
+              </h1>
             </div>
             <div
               className={`
-                group ms-auto flex shrink-0 grow basis-0 flex-wrap-reverse items-center justify-end
-                gap-4 self-end
+                ms-auto flex shrink-0 grow basis-0 flex-wrap-reverse items-center justify-end gap-4
+                self-end
                 lg:flex-nowrap
               `}
             >
@@ -546,51 +656,52 @@ export function ContentsTable({
                   paste={paste}
                   deleteItem={deleteItem}
                   canPaste={canPaste}
-                  // selected={selected}
                 />
               )}
-              <Input
-                name="sortable_title"
+              <SearchField
+                name="SearchableText"
                 placeholder={t('contents.actions.filter')}
                 value={searchInput ?? ''}
-                onChange={(e) => {
-                  setSearchInput(e.target.value);
-                }}
+                onChange={setSearchInput}
                 aria-label={t('contents.actions.filter')}
-                className="flex-0 basis-60"
+                className={`
+                  w-full
+                  sm:w-60 sm:shrink-0
+                `}
               />
             </div>
           </Topbar>
-          <section className="contents-table">
+          <section className="contents-table" ref={tableSectionRef}>
+            {/* Screen readers hear how many items match, also when the filter
+                changes. It counts every match, not only this page's. */}
             <VisuallyHidden>
-              <span aria-live="polite">
-                {t('contents.results', { count: items.length })}
+              <span role="status" aria-live="polite">
+                {t('contents.results.number', { count: search.items_total })}
               </span>
             </VisuallyHidden>
             {rows?.length > 0 ? (
               <>
                 <Table
-                  className="max-h-none border-0"
                   aria-label={t('contents.results.contents_of', { title })}
                   selectionMode={!isMobileScreenSize ? 'multiple' : undefined}
                   selectedKeys={[...selected].map((s) => s['@id'])}
                   onSelectionChange={setSelected}
                   dragAndDropHooks={dragAndDropHooks}
-                  // onRowSelection={onRowSelection}
                 >
                   <TableHeader
                     columns={[...columns]}
-                    dragColumnWidth={50}
+                    dragColumnWidth={42}
                     dragColumnHeader={
-                      <MenuTrigger>
+                      <MenuTrigger placement="bottom start">
                         <TooltipTrigger>
-                          <Button variant="icon" className="drag-cell-header">
-                            <CollectionIcon />
-                          </Button>
-                          <Tooltip
-                            className="react-aria-Tooltip tooltip"
-                            placement="bottom"
+                          <Button
+                            variant="icon"
+                            className="drag-cell-header"
+                            aria-label={t('contents.rearrange.by')}
                           >
+                            <EditIcon size="sm" />
+                          </Button>
+                          <Tooltip placement="bottom">
                             {t('contents.rearrange.by')}
                           </Tooltip>
                         </TooltipTrigger>
@@ -605,7 +716,7 @@ export function ContentsTable({
                       <Column
                         isRowHeader={column.isRowHeader}
                         width={column.width}
-                        minWidth={column.width}
+                        minWidth={column.id === '_actions' ? 54 : 120}
                       >
                         {column.name}
                       </Column>
@@ -613,7 +724,19 @@ export function ContentsTable({
                   </TableHeader>
                   <TableBody items={rows}>
                     {(row) => (
-                      <Row columns={[...columns]} textValue={row.textValue}>
+                      <Row
+                        columns={[...columns]}
+                        textValue={row.textValue}
+                        className={
+                          row.id === movedItemId
+                            ? `
+                              bg-quanta-banana
+                              forced-colors:outline-2 forced-colors:-outline-offset-2
+                              forced-colors:outline-[Highlight] forced-colors:outline-solid
+                            `
+                            : undefined
+                        }
+                      >
                         {(column) => <Cell>{row[column.id]}</Cell>}
                       </Row>
                     )}
@@ -624,12 +747,12 @@ export function ContentsTable({
                   totalPages={Math.ceil(search.items_total / b_size)}
                   currentPage={currentPage}
                   onPageChange={(page) => onPageChange(page)}
-                  className="mt-8 justify-end"
+                  className="mt-6 justify-end"
                 />
               </>
             ) : (
-              <div className="empty-state">
-                <div className="text-center text-xl">
+              <div className="empty-state py-16">
+                <div className="text-center text-xl text-quanta-pigeon">
                   {t('contents.results.no_results')}
                 </div>
               </div>

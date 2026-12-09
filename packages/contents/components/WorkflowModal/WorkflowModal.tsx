@@ -14,6 +14,7 @@ import { ArrowrightIcon, CloseIcon, StateIcon } from '@plone/icons';
 import { type ToastItem } from '@plone/layout/config/toast';
 import { useContentsContext } from '../../providers/contents';
 import type { TransitionOption } from '../../helpers/workflow';
+import { fieldStyles, selectFocusStyles } from '../fieldStyles';
 
 interface WorkflowData {
   transitions: TransitionOption[];
@@ -27,7 +28,13 @@ export default function WorkflowModal() {
   const { showWorkflow, setShowWorkflow, selected, setSelected, showToast } =
     useContentsContext();
 
-  const items = useMemo(() => [...selected], [selected]);
+  // Items without a workflow, like files and images, have no review state:
+  // the state changes only for the others.
+  const items = useMemo(
+    () => [...selected].filter((item) => !!item.review_state),
+    [selected],
+  );
+  const skipped = selected.size - items.length;
   const [transition, setTransition] = useState('');
   const [comment, setComment] = useState('');
   const [includeChildren, setIncludeChildren] = useState(false);
@@ -77,9 +84,13 @@ export default function WorkflowModal() {
   const states = dataFetcher.data?.states ?? [];
   const stateSummary = summarizeStates(states);
   const loadingTransitions = dataFetcher.state !== 'idle';
+  // The state can change only through a transition that all the selected
+  // items share.
+  const noTransitions = !loadingTransitions && transitions.length === 0;
 
+  // Closing without saving keeps the selection, so the user can pick
+  // another action for the same items.
   const close = () => {
-    setSelected('none');
     setShowWorkflow(false);
   };
 
@@ -98,6 +109,7 @@ export default function WorkflowModal() {
         action: '/@@contents/@workflow',
       },
     );
+    setSelected('none');
     close();
   };
 
@@ -125,6 +137,13 @@ export default function WorkflowModal() {
             {t('contents.modal_workflow.current_state')}: {stateSummary}
           </p>
         )}
+        {skipped > 0 && (
+          <p className="text-quanta-graphite text-sm">
+            {t('contents.modal_workflow.skipped_no_workflow', {
+              count: skipped,
+            })}
+          </p>
+        )}
 
         <div className="grid gap-1 text-sm">
           <Select
@@ -136,9 +155,10 @@ export default function WorkflowModal() {
             selectedKey={transition || null}
             onSelectionChange={(key) => setTransition(String(key))}
             placeholder={t('contents.modal_workflow.select_transition')}
-            isDisabled={loadingTransitions}
+            isDisabled={loadingTransitions || noTransitions}
+            className={selectFocusStyles}
           />
-          {!loadingTransitions && transitions.length === 0 && (
+          {noTransitions && (
             <span className="text-quanta-candy">
               {t('contents.modal_workflow.no_common_transitions')}
             </span>
@@ -154,7 +174,7 @@ export default function WorkflowModal() {
             value={comment}
             onChange={(e) => setComment(e.target.value)}
             aria-label={t('contents.modal_workflow.comment')}
-            className="h-11 w-full rounded-lg px-3"
+            className={fieldStyles('h-11 w-full rounded-lg px-3')}
           />
         </label>
 
@@ -175,7 +195,10 @@ export default function WorkflowModal() {
             variant="primary"
             accent={true}
             size="L"
-            isDisabled={!transition || fetcher.state !== 'idle'}
+            isDisabled={
+              !transitions.some((tr) => tr.id === transition) ||
+              fetcher.state !== 'idle'
+            }
           >
             <ArrowrightIcon />
           </Button>

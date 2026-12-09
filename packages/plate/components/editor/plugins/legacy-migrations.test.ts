@@ -14,6 +14,7 @@ import {
   migrateLegacyStrikethrough,
   migrateLegacyStrikethroughInValue,
 } from './legacy-strikethrough-plugin';
+import { migrateLegacyCodeInValue } from './legacy-code-plugin';
 import { migrateLegacyListsInValue } from './legacy-list-plugin';
 import { migrateLegacyBlockquotesInValue } from './legacy-blockquote-plugin';
 import {
@@ -283,6 +284,99 @@ describe('legacy strikethrough migration helpers', () => {
         ],
       },
     ]);
+  });
+});
+
+describe('legacy inline element aliases', () => {
+  it.each([
+    ['b', migrateLegacyBoldInValue, 'bold'],
+    ['i', migrateLegacyItalicInValue, 'italic'],
+    ['s', migrateLegacyStrikethroughInValue, 'strikethrough'],
+  ] as const)(
+    'normalizes inline %s wrappers into the %s mark',
+    (type, migrate, mark) => {
+      const value: Value = [
+        {
+          type: 'p',
+          children: [
+            { text: 'before ' },
+            { type, children: [{ text: 'marked' }] },
+            { text: ' after' },
+          ],
+        } as any,
+      ];
+
+      migrate(value);
+
+      expect(value).toEqual([
+        {
+          type: 'p',
+          children: [
+            { text: 'before ' },
+            { text: 'marked', [mark]: true },
+            { text: ' after' },
+          ],
+        },
+      ]);
+    },
+  );
+});
+
+describe('legacy inline code migration helpers', () => {
+  it('normalizes inline code elements into code text, idempotently', () => {
+    const value: Value = [
+      {
+        type: 'p',
+        children: [
+          { text: 'Run ' },
+          { type: 'code', children: [{ text: 'pnpm install' }] },
+          { text: ' first, then ' },
+          {
+            type: 'code',
+            children: [{ type: 'strong', children: [{ text: 'make' }] }],
+          },
+        ],
+      } as any,
+    ];
+
+    const expected = [
+      {
+        type: 'p',
+        children: [
+          { text: 'Run ' },
+          { text: 'pnpm install', code: true },
+          { text: ' first, then ' },
+          {
+            type: 'strong',
+            children: [{ text: 'make', code: true }],
+          },
+        ],
+      },
+    ];
+
+    migrateLegacyCodeInValue(value);
+    expect(value).toEqual(expected);
+
+    migrateLegacyCodeInValue(value);
+    expect(value).toEqual(expected);
+  });
+
+  it('leaves code text leaves and code blocks alone', () => {
+    const value: Value = [
+      {
+        type: 'p',
+        children: [{ text: 'x', code: true }],
+      },
+      {
+        type: 'code_block',
+        children: [{ type: 'code_line', children: [{ text: 'const a;' }] }],
+      },
+    ] as any;
+    const snapshot = structuredClone(value);
+
+    migrateLegacyCodeInValue(value);
+
+    expect(value).toEqual(snapshot);
   });
 });
 

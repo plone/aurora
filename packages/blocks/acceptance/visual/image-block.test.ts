@@ -1,3 +1,4 @@
+import path from 'node:path';
 import type { Page } from '@playwright/test';
 import { PLONE_BLOCK_TYPE } from '@plone/helpers';
 import { expect, test } from '../../../tooling/playwright/test';
@@ -12,6 +13,11 @@ import { settle } from '../../../tooling/playwright/visual';
 
 const PAGE_ID = 'image-block-page';
 const IMAGE_ID = 'image-block-image';
+const UPLOAD_PAGE_ID = 'image-block-upload-page';
+const UPLOAD_FIXTURE_PATH = path.resolve(
+  process.cwd(),
+  'packages/tooling/playwright/fixtures/halfdome2022.jpg',
+);
 const TEXT =
   'Half Dome is a granite dome at the eastern end of Yosemite Valley. ' +
   'It is a well-known rock formation in the park, named for its distinct ' +
@@ -113,5 +119,52 @@ test('Image block alignments in the editor, floated image selected', async ({
 
   await expect(page.locator('[data-slate-editor]')).toHaveScreenshot(
     'image-block-edit.png',
+  );
+});
+
+test('Image block uploaded in the editor', async ({ page }) => {
+  // An uploaded image has no stored scales, so no width and height: it keeps
+  // its proportions anyway, and doesn't take the placeholder's height.
+  await login(page);
+  await createContent(page, {
+    contentType: 'Document',
+    contentId: UPLOAD_PAGE_ID,
+    contentTitle: 'Image upload',
+    bodyModifier: (body) => ({
+      ...body,
+      blocks: {
+        main: {
+          '@type': 'plate',
+          value: [
+            { type: 'title', children: [{ text: 'Image upload' }] },
+            p('Text before the image.'),
+            {
+              type: PLONE_BLOCK_TYPE,
+              '@type': 'image',
+              children: [{ text: '' }],
+            },
+            p('Text after the image.'),
+          ],
+        },
+      },
+    }),
+  });
+  await page.goto(`/@@edit/${UPLOAD_PAGE_ID}`);
+  await waitForPlateEditorReady(page);
+
+  const fileChooserPromise = page.waitForEvent('filechooser');
+  await page.getByRole('button', { name: 'Upload an image' }).click();
+  await (await fileChooserPromise).setFiles(UPLOAD_FIXTURE_PATH);
+
+  const image = page.locator('.block-image__frame img');
+  await expect(image).toBeVisible();
+  await expect
+    .poll(() => image.evaluate((img: HTMLImageElement) => img.complete))
+    .toBe(true);
+  await page.mouse.move(0, 0);
+  await settle(page);
+
+  await expect(page.locator('[data-slate-editor]')).toHaveScreenshot(
+    'image-block-upload-edit.png',
   );
 });

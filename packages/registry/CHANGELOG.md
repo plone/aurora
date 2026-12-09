@@ -8,6 +8,47 @@
 
 <!-- towncrier release notes start -->
 
+## 4.0.0-alpha.11 (2026-12-03)
+
+### Feature
+
+- Added the `public` folders of the add-ons to the Vite plugin, as in Volto: their files are served at the root of the site in development, and copied to the client build. An add-on that loads later overrides the file of an earlier one, and the app's own `public` folder overrides them all. @sneridagh 
+- The add-on styles loader aggregates each add-on's `styles/tokens.css` into `.plone/tokens.css`, which the Public UI and CMSUI loaders import first, in the `theme` cascade layer, before the content styles. Themes set their token values there instead of in `styles/content.css`. @sneridagh 
+
+### Bugfix
+
+- The add-on styles loader emits Tailwind `@source` lines only when the stylesheet chain of that UI imports Tailwind, so a Public UI build without a Tailwind theme no longer ships build-machine paths in its CSS. It also detects add-ons that list `tailwindcss` in `peerDependencies`, and follows the `style` condition of a package's `exports` map when it walks the chain. The sources are scoped to code files and skip tests and stories, so editing a README, a news fragment or a test no longer changes the utilities in the production CSS. @deodorhunter 
+- The add-on styles loader writes every `@import` before the first `@source`, so add-on stylesheets after a Tailwind add-on are no longer dropped in an app without a Tailwind theme. @deodorhunter 
+
+## 4.0.0-alpha.10 (2026-12-01)
+
+### Breaking
+
+- Changed the Vite plugin to apply the add-ons' `vite.extend` files itself, so `.plone/vite.loader.js` is no longer generated: remove its import from the app's `vite.config.ts`. A `vite.extend` file can no longer add plugins. @sneridagh 
+
+### Feature
+
+- Added `@plone/registry/init-loaders`, with `initPloneRegistryLoaders()`, which the `init-loaders` command runs. It no longer opens an HMR WebSocket, and evaluating the add-ons twice in one process doesn't repeat their routes. @sneridagh 
+- Added runtime fallbacks and typings for `@plone/registry/addons-loader`, and the new `@plone/registry/addons-loader-server` import, which the Vite plugin resolves to the generated server loader, so an app can apply the add-on configuration without importing its `.plone` folder. @sneridagh 
+- Added the `@plone/registry/styles/cmsui.css` and `@plone/registry/styles/publicui.css` imports, which resolve to the stylesheets generated in the app's `.plone` folder, so add-ons can link them without knowing the app. @sneridagh 
+- Added the version of the `@plone/aurora` framework that the app installs to `@plone/registry/app-info`, as `aurora`. @sneridagh 
+- Made the generated stylesheets add a Tailwind `@source` for the dependencies of an add-on that use Tailwind too, such as `@plone/quanta`, by their real path, so their classes are generated in an app that installs the packages from npm. A package with `tailwindcss` as a peer dependency now counts as using Tailwind. @sneridagh 
+- Made the registry resolve an add-on that the app doesn't depend on through the app's dependencies, so a framework package can bring its add-ons, and made the generated stylesheets import the add-ons' stylesheets by the path the registry resolved. @sneridagh 
+
+### Bugfix
+
+- Declared `vite` as an optional peer dependency of the Vite plugin and `init-loaders`, listed the `types` condition of the Vite plugin export first, so TypeScript resolves it, and added a shebang to `init-loaders`, so it runs with any package manager. @sneridagh 
+
+## 4.0.0-alpha.9 (2026-11-25)
+
+### Feature
+
+- Added `config.overrideRoute` and `config.removeRoute`, to change or remove a registered route by its id, and `routeId`, which gives a route without an explicit id its file as registered, without its extension, as its id. @sneridagh [#386](https://github.com/plone/aurora/issues/386)
+
+### Documentation
+
+- Documented route ids, and how to override and remove routes. @sneridagh [#386](https://github.com/plone/aurora/issues/386)
+
 ## 4.0.0-alpha.8 (2026-11-18)
 
 ### Feature

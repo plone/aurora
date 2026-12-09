@@ -27,8 +27,15 @@ packages/icons/
     ├── icons/index.ts     exports every icon component
     ├── svg/<name>.svg     raw SVG files
     ├── svg.d.ts           types for `*.svg?react` imports
-    └── styles/icons.css   base `.q.icon` rules (plain CSS, no Tailwind)
+    └── styles/icons.css   deprecated and empty, kept for existing imports
 ```
+
+## Styles
+
+- No Tailwind and no stylesheet. `Icon` sets its size, its default `fill` and `pointer-events` as SVG presentation attributes, so it works in any theme and any CSS overrides them.
+- Only two inline styles: an explicit `color`, and `display: var(--quanta-icon-display, inline-block)`. `display` must be inline: CSS resets such as Tailwind's preflight (`svg { display: block }`) beat presentation attributes, and would break icons inline with text.
+- Sizes are `var(--quanta-icon-size-<size>, calc(var(--quanta-icon-size, 0.25rem) * <n>))`. Keep the `q`, `icon` and `icon-<size>` classes: themes and apps style them.
+- Don't add `tailwindcss` or `tailwind-variants` back, and don't make `Icon` depend on a CSS import.
 
 ## Icons
 
@@ -42,7 +49,6 @@ packages/icons/
 
 - The Storybook is deployed to https://plone-icons.readthedocs.io/ from `.readthedocs.yaml`.
 - Stories import from the package's own source, never from `@plone/*`. The Storybook config aliases the bare `@plone/icons` specifier to `src/index.ts`, because the SVGR template imports `Icon` from it.
-- The `icon-*` sizes aren't part of this package, so `.storybook/storybook-base.css` defines them for the stories.
 - The Gallery lists every export of `src/icons`, so a new icon shows up there without editing the story.
 
 ## Validation

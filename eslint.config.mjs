@@ -86,9 +86,6 @@ export default tseslint.config(
           alwaysTryTypes: true,
           noWarnOnMultipleProjects: true,
         },
-        alias: {
-          map: [['@plone/aurora', './apps/aurora']],
-        },
         node: true,
       },
     },
@@ -99,6 +96,45 @@ export default tseslint.config(
     rules: {
       '@typescript-eslint/no-explicit-any': 'off',
       '@typescript-eslint/ban-ts-comment': 0,
+    },
+  },
+  {
+    // The accordion and grid blocks, the container model and the block
+    // settings work in any editor that installs @plone/plate, such as Volto,
+    // so they don't depend on the Aurora app packages. They may use
+    // @plone/quanta, which works in both.
+    name: 'Plate container blocks - host-neutral imports',
+    files: [
+      'packages/plate/components/editor/plugins/accordion/**/*.{ts,tsx}',
+      'packages/plate/components/editor/plugins/containers/**/*.{ts,tsx}',
+      'packages/plate/components/editor/plugins/block-settings/**/*.{ts,tsx}',
+      'packages/plate/components/editor/plugins/grid/**/*.{ts,tsx}',
+      'packages/plate/components/ui/accordion-*.{ts,tsx}',
+      'packages/plate/components/ui/block-settings.tsx',
+      'packages/plate/components/ui/grid-*.{ts,tsx}',
+    ],
+    rules: {
+      'no-restricted-imports': [
+        'error',
+        {
+          patterns: [
+            {
+              group: [
+                '@plone/cmsui',
+                '@plone/cmsui/*',
+                '@plone/layout',
+                '@plone/layout/*',
+                '@plone/blocks',
+                '@plone/blocks/*',
+                'react-router',
+                'react-router/*',
+              ],
+              message:
+                'This code must work in any editor that installs @plone/plate: use plugin options or @plone/plate itself instead.',
+            },
+          ],
+        },
+      ],
     },
   },
   {
@@ -169,6 +205,79 @@ export default tseslint.config(
     },
   },
   {
+    // Every import must be declared in the `package.json` of its package. In
+    // the monorepo, an undeclared import often resolves anyway, because pnpm
+    // links the workspace packages and hoists some dependencies, but it fails
+    // in an app that installs the package from npm. Test, story and build
+    // files may use dev dependencies. The acceptance tests use the tools of
+    // the repository root, and are never published.
+    name: 'Packages - declared dependencies',
+    files: ['{apps,packages}/**/*.{js,jsx,mjs,ts,tsx}'],
+    ignores: ['**/acceptance/**'],
+    rules: {
+      'import/no-extraneous-dependencies': [
+        'error',
+        {
+          devDependencies: [
+            '**/*.test.{js,jsx,ts,tsx}',
+            '**/*.stories.{js,jsx,ts,tsx}',
+            '**/stories/**',
+            '**/*.config.{js,mjs,cjs,ts}',
+            '**/setupTesting.ts',
+            '**/tests/**',
+            '**/testing/**',
+            '**/__tests__/**',
+            '**/.storybook/**',
+            'packages/client/src/utils/test.ts',
+            'packages/controlpanels/build-css.mjs',
+            // The release and audit scripts of this repository.
+            'packages/scripts/prepublish.js',
+            'packages/scripts/check-vite-optimize-deps.js',
+            'packages/scripts/check-edge.js',
+            // A private package: the Playwright helpers of this repository.
+            'packages/tooling/**',
+            // Evaluated by React Router at build time only.
+            'apps/aurora/app/routes.ts',
+          ],
+          peerDependencies: true,
+          optionalDependencies: true,
+        },
+      ],
+    },
+  },
+  {
+    // A package can't know which app it runs in, so it must not import from the
+    // app. The request contexts and `getPloneClientClass` are in
+    // `@plone/react-router`, the root loader data type in `@plone/types`, and
+    // the app's stylesheets in `@plone/registry/styles/*`.
+    // The control panels rule below repeats these patterns: in a flat config,
+    // a later `no-restricted-imports` replaces this one for its files.
+    // `@plone/aurora` is the framework now: it builds on the packages, so they
+    // must not import it either.
+    name: 'Packages - no imports from the app',
+    files: ['packages/**/*.{js,jsx,ts,tsx}'],
+    ignores: ['packages/aurora/**'],
+    rules: {
+      'no-restricted-imports': [
+        'error',
+        {
+          patterns: [
+            {
+              group: [
+                '@plone/aurora',
+                '@plone/aurora/*',
+                '@plone/aurora-dev',
+                '@plone/aurora-dev/*',
+              ],
+              message:
+                'Packages must not import from the app or from the @plone/aurora framework: see the "Packages - no imports from the app" rule in eslint.config.mjs for where each export lives.',
+            },
+          ],
+        },
+      ],
+    },
+  },
+  {
     // The screens run in Aurora and in Volto: framework specifics come in
     // through the provider and the drivers (see packages/controlpanels/AGENTS.md).
     name: 'Control panels - framework-agnostic imports',
@@ -199,6 +308,16 @@ export default tseslint.config(
               message:
                 '@plone/controlpanels must run in Aurora and Volto: get this through the provider or a driver.',
             },
+            {
+              group: [
+                '@plone/aurora',
+                '@plone/aurora/*',
+                '@plone/aurora-dev',
+                '@plone/aurora-dev/*',
+              ],
+              message:
+                'Packages must not import from the app or from the @plone/aurora framework: see the "Packages - no imports from the app" rule in eslint.config.mjs for where each export lives.',
+            },
           ],
         },
       ],
@@ -211,8 +330,6 @@ export default tseslint.config(
       '**/build',
       '**/storybook-static/*',
       '**/.storybook/*',
-      'packages/volto/*',
-      'packages/volto-slate',
       '!**/.*',
       '**/dist',
       '**/*.config.ts',

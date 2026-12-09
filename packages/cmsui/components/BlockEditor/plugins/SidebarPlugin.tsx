@@ -4,12 +4,18 @@ import {
   BlockSelectionPlugin,
   createPlatePlugin,
   ElementApi,
+  getBlockConfig,
+  getClosestPloneBlockEntry,
   useEditorRef,
   useEditorSelector,
 } from '@plone/plate/components/editor';
+import {
+  BlockSettingsHeader,
+  InnerBlockSettingsActions,
+  useSettingsTarget,
+} from '@plone/plate/components/ui/block-settings';
 import { PLONE_BLOCK_TYPE } from '@plone/helpers';
 import type { BlockConfigBase } from '@plone/types';
-import config from '@plone/registry';
 import BlockSettingsForm from '../BlockSettingsForm';
 
 type SelectedNativeBlock = {
@@ -17,6 +23,8 @@ type SelectedNativeBlock = {
   path: number[];
   data: Record<string, unknown> & { '@type': string };
   schema: BlockConfigBase['blockSchema'];
+  settingsActions?: BlockConfigBase['settingsActions'];
+  title: string;
 };
 
 const isPloneBlockElement = (node: unknown) =>
@@ -58,24 +66,19 @@ const getPloneBlockFromActiveElement = (
   }
 };
 
+// The Plone block that holds the selection, which may be nested, in an
+// accordion panel for example.
 const getPloneBlockFromSelection = (editor: any): [any, number[]] | null => {
-  const path = editor.selection?.anchor?.path;
-  const rootIndex = Array.isArray(path) ? path[0] : undefined;
-  if (typeof rootIndex !== 'number') return null;
-
-  const entry = editor.api.node([rootIndex]);
-  if (!entry) return null;
-
-  const [node, nodePath] = entry;
-  return isPloneBlockElement(node) ? [node, nodePath] : null;
+  if (!editor.selection) return null;
+  const entry = getClosestPloneBlockEntry(editor);
+  return entry && isPloneBlockElement(entry[0]) ? entry : null;
 };
 
 const getSelectedNativeBlock = (editor: any): SelectedNativeBlock | null => {
   const entry =
     getPloneBlockFromBlockSelection(editor) ??
     getPloneBlockFromActiveElement(editor) ??
-    getPloneBlockFromSelection(editor) ??
-    editor.api.block({ highest: true });
+    getPloneBlockFromSelection(editor);
   if (!entry) return null;
 
   const [node, path] = entry;
@@ -84,9 +87,9 @@ const getSelectedNativeBlock = (editor: any): SelectedNativeBlock | null => {
   const blockType = node['@type'];
   if (typeof blockType !== 'string') return null;
 
-  const blockConfig = (
-    config.blocks.blocksConfig as unknown as Record<string, BlockConfigBase>
-  )?.[blockType];
+  // Inside a container, such as an accordion, the container's overrides
+  // apply: some settings may not be offered there.
+  const blockConfig = getBlockConfig(editor, blockType, { at: path });
   if (!blockConfig?.blockSchema) return null;
 
   const data = { ...node } as Record<string, unknown>;
@@ -102,12 +105,22 @@ const getSelectedNativeBlock = (editor: any): SelectedNativeBlock | null => {
       '@type': blockType,
     },
     schema: blockConfig.blockSchema,
+    settingsActions: blockConfig.settingsActions,
+    title:
+      typeof blockConfig.title === 'string' ? blockConfig.title : blockType,
   };
 };
+
+const resolveSchema = (
+  schema: BlockConfigBase['blockSchema'],
+  args: Record<string, unknown>,
+) => (typeof schema === 'function' ? (schema as any)(args) : schema);
 
 export function SidebarAfterEditable() {
   const editor = useEditorRef();
   const selectedNativeBlock = useEditorSelector(getSelectedNativeBlock, []);
+  // A chosen level's settings, such as an accordion's, take the sidebar.
+  const settingsTarget = useSettingsTarget();
 
   const onFormDataChange = React.useCallback(
     (next: Record<string, unknown>) => {
@@ -121,19 +134,48 @@ export function SidebarAfterEditable() {
     [editor, selectedNativeBlock],
   );
 
+  const schema = React.useMemo(() => {
+    if (!selectedNativeBlock) return undefined;
+    const { schema: blockSchema } = selectedNativeBlock;
+    return (args: Record<string, unknown>) => resolveSchema(blockSchema, args);
+  }, [selectedNativeBlock]);
+
   const sidebar =
     typeof document === 'undefined' ? null : document.getElementById('sidebar');
 
   if (!sidebar) return null;
-  if (!selectedNativeBlock) return null;
+  if (!selectedNativeBlock || !schema) return null;
+  if (settingsTarget) return null;
+
+  const SettingsActions = selectedNativeBlock.settingsActions;
+  const note = (
+    schema({ formData: selectedNativeBlock.data }) as { description?: string }
+  )?.description;
 
   return createPortal(
-    <BlockSettingsForm
-      key={selectedNativeBlock.key}
-      schema={selectedNativeBlock.schema}
-      formData={selectedNativeBlock.data}
-      onFormDataChange={onFormDataChange}
-    />,
+    <>
+      <BlockSettingsHeader
+        path={selectedNativeBlock.path}
+        blockLabel={selectedNativeBlock.title}
+        note={note}
+      />
+      <BlockSettingsForm
+        key={selectedNativeBlock.key}
+        schema={schema as unknown as BlockConfigBase['blockSchema']}
+        formData={selectedNativeBlock.data}
+        onFormDataChange={onFormDataChange}
+      />
+      {SettingsActions ? (
+        <React.Suspense fallback={null}>
+          <SettingsActions
+            key={`actions-${selectedNativeBlock.key}`}
+            data={selectedNativeBlock.data as any}
+            onChangeBlock={onFormDataChange}
+          />
+        </React.Suspense>
+      ) : null}
+      <InnerBlockSettingsActions path={selectedNativeBlock.path} />
+    </>,
     sidebar,
   );
 }

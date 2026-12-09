@@ -121,7 +121,7 @@ The original PLIP proposal used a placeholder `type` of `"unknown"`; the impleme
 Plone content authored with the classic editor does not yet contain a `main` region, so Plone Aurora builds it.
 Normalization is a **server-side concern**: the app assembles and normalizes the unified value once, on the server, and hands the editor and renderer already-migrated data.
 
-This runs in the request middleware ([`app/middleware.server.ts`](https://github.com/plone/aurora/blob/main/apps/aurora/app/middleware.server.ts)), which calls `migrateContent` on every fetched content object.
+This runs in the request middleware of `@plone/aurora` ([`src/app/middleware.server.ts`](https://github.com/plone/aurora/blob/main/packages/aurora/src/app/middleware.server.ts)), which calls `migrateContent` on every fetched content object.
 The process is:
 
 1. **Upgrade older shapes.** The registered `contentMigration` utilities run over the whole content. The built-in `contentMigrationSomersaultRegion` renames the `__somersault__` block, the shape stored by earlier versions of Plone Aurora, to the `main` region with the `plate` type. The editor saves the whole `blocks` field, so a page keeps the new shape once it is edited.
@@ -133,6 +133,39 @@ The individual conversions are pure helpers exported from `@plone/plate/migratio
 
 The one case the server cannot cover is content pasted directly out of a legacy `volto-slate` editor.
 That is handled on the client by a single paste plugin (`LegacyPastePlugin`), wired into the editor presets only, which runs the same static migrations on the incoming fragment.
+
+## The initial document
+
+A new item, or an existing item whose `main` region is empty, needs a document for the editor to start with.
+Plone Aurora takes the first of these that gives one:
+
+1.  The `main` region of the default of the `blocks` field in the content type's schema.
+2.  The content type's entry in `config.blocks.initialBlocks`.
+3.  A title and an empty paragraph.
+
+{doc}`/how-to-guides/set-initial-blocks` shows how to configure it.
+The design follows these decisions.
+
+The backend wins.
+:   A default in the content type's schema belongs to the site, and a site administrator can change it without a new release of the frontend.
+    The configuration is the fallback for a backend that gives no default.
+    Volto uses the same order.
+
+The configuration is a Plate document.
+:   `config.blocks.initialBlocks` holds the nodes that the `main` region stores, so what you configure is what the editor starts with, and what gets saved.
+    Plone blocks are `ploneBlock` nodes in it, as in any document.
+    Volto's shape, a list of blocks, would put a conversion between what you write and what the editor starts with.
+    Plone Aurora ignores a Volto-shaped entry, with a warning, rather than guess at it.
+
+Backend defaults are not converted.
+:   Plone Aurora reads a default in the schema only if it already has a `main` region, and ignores one in Volto's shape, such as the layout editor of Volto saves.
+    The request middleware normalizes the content it fetches, but not the schema, which the add and edit routes request themselves.
+    Converting the schema's default belongs with the rest of the data from the backend, so it is left for later, rather than done by the editor.
+    Until then, write a Volto layout again in `config.blocks.initialBlocks`.
+
+It applies to an empty edit too.
+:   An item without a document, such as one created through the REST API, starts like a new one, instead of with an empty title and paragraph.
+    An item that has a document always keeps it.
 
 ## Editor and renderer presets
 

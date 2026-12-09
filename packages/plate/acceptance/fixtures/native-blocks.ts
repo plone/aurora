@@ -144,10 +144,78 @@ export const nativeBlockSections = {
     p('Content of the nested section.'),
   ],
 
+  accordion: [
+    {
+      type: 'accordion',
+      id: 'accordion-fixture',
+      exclusive: true,
+      children: [
+        {
+          type: 'accordion_panel',
+          id: 'opening-hours',
+          startOpen: true,
+          anchor: 'opening-hours',
+          children: [
+            {
+              type: 'accordion_panel_title',
+              children: [{ text: 'Opening hours' }],
+            },
+            {
+              type: 'accordion_panel_content',
+              children: [p('Monday to Friday, 9:00 to 17:00.'), p('')],
+            },
+          ],
+        },
+        {
+          type: 'accordion_panel',
+          id: 'how-to-find-us',
+          startOpen: false,
+          anchor: 'how-to-find-us',
+          children: [
+            {
+              type: 'accordion_panel_title',
+              children: [{ text: 'How to find us' }],
+            },
+            {
+              type: 'accordion_panel_content',
+              children: [p('Take the tram to Central Square.')],
+            },
+          ],
+        },
+      ],
+    },
+  ],
+
   hr: [
     p('Before the separator.'),
     { type: 'hr', children: [{ text: '' }] },
     p('After the separator.'),
+  ],
+  grid: [
+    {
+      type: 'grid',
+      id: 'grid-fixture',
+      headline: 'Plan your visit',
+      gap: 'm',
+      stack: true,
+      children: [
+        {
+          type: 'grid_column',
+          id: 'grid-visit',
+          size: 2,
+          children: [
+            { type: 'h3', children: [{ text: 'Visit us' }] },
+            p('Open Tuesday to Sunday, 10:00 to 18:00.'),
+          ],
+        },
+        {
+          type: 'grid_column',
+          id: 'grid-tours',
+          size: 1,
+          children: [p('Guided tours start every hour.')],
+        },
+      ],
+    },
   ],
 } satisfies Record<string, Node[]>;
 

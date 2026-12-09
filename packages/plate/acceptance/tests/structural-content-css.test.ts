@@ -9,13 +9,16 @@ import {
 } from '../../../tooling/playwright/resets';
 import { createNativeBlocksPage, openInView } from '../fixtures/pages';
 
-// The styles of the callout, toggle, columns, table of contents and the
+// The styles of the callout, toggle, columns, grid, table of contents and the
 // content root come from `styles/content.css`. They must render the same
 // whatever reset the public theme brings. Without a reset, browsers give
 // buttons their own look and `svg` an inline display.
 //
 // Sizes that follow the text aren't compared: removing the reset also removes
 // the theme's font, which the content inherits.
+//
+// A block's own margins and padding come from `@plone/layout`'s
+// `content.css`, which lays out the stack of blocks.
 
 /** The properties the structural styles set, per element. */
 const OWNED: Record<string, string[]> = {
@@ -30,8 +33,6 @@ const OWNED: Record<string, string[]> = {
     'background-color',
   ],
   '.block-callout__body': ['display', 'gap', 'border-radius'],
-  // Its width follows the emoji's glyph.
-  '.block-callout__icon': ['height', 'font-family', 'font-size', 'user-select'],
 
   '.slate-toggle > .block-inner-container': ['position', 'padding-left'],
   '.block-toggle__icon': [
@@ -59,6 +60,16 @@ const OWNED: Record<string, string[]> = {
     'border-top-style',
     'border-top-color',
   ],
+
+  '.slate-grid': ['container-type', 'container-name'],
+  '.slate-grid > .block-inner-container': [
+    'padding',
+    'border-radius',
+    'background-color',
+  ],
+  '.block-grid__headline': ['margin', 'font-weight'],
+  '.block-grid__columns': ['display', 'align-items', 'column-gap'],
+  '.block-grid__column': ['min-width', 'flex-grow', 'flex-basis'],
 
   '.slate-toc > .block-inner-container': ['padding-top', 'padding-left'],
   '.block-toc__item': [
@@ -112,6 +123,7 @@ test('the structural blocks render the same under any public theme reset', async
     'callout',
     'toggle',
     'columns',
+    'grid',
     'toc',
   ]);
   await openInView(page, pageId);

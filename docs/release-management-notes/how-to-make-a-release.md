@@ -11,7 +11,8 @@ myst:
 
 # How to make a Plone Aurora release
 
-This page describes how maintainers release the Plone Aurora packages and the `@plone/aurora` application.
+This page describes how maintainers release the Plone Aurora packages, including the `@plone/aurora` framework.
+The app in {file}`apps/aurora`, `@plone/aurora-dev`, is only for developing Plone Aurora, and is never released.
 
 The release process uses the following tools.
 
@@ -144,20 +145,42 @@ Add-on packages (level 3)
  3. @plone/plate (packages/plate) - 3 news fragments
  4. @plone/cmsui (packages/cmsui) - 1 news fragment
 
-Application
- 5. @plone/aurora (apps/aurora) - 1 news fragment
+Framework
+ 5. @plone/aurora (packages/aurora) - 1 news fragment
 ```
 
 The packages are released in dependency order, so each package is released after the packages it depends on.
 
-1.  `@plone/types`
-2.  Core packages: `@plone/client`, `@plone/components`, and `@plone/registry`
+1.  `@plone/types`, and the icons: `@plone/icons`
+2.  Core packages: `@plone/client`, `@plone/components`, `@plone/devtools`, `@plone/quanta`, and `@plone/registry`
 3.  Utilities packages: `@plone/helpers` and `@plone/react-router`
 4.  Add-on packages: `@plone/plate`, `@plone/blocks`, `@plone/layout`, `@plone/theming`, `@plone/agave`, `@plone/cmsui`, `@plone/publicui`, `@plone/contents`, and `@plone/controlpanels`
-5.  The application: `@plone/aurora`
+5.  The framework: `@plone/aurora`
+
+`@plone/aurora` also publishes the pnpm catalog that projects load from it: the versions of {file}`catalog.json`, and the current versions of the `@plone/*` packages.
+Release it after the other packages, so its catalog has their new versions.
 
 This order is defined in `RELEASE_GROUPS` in {file}`packages/scripts/preleaser.js`.
 If you add a new releasable package, add it to the right group in that list.
+The script refuses to run when `@plone/aurora` depends on a package of the repository that isn't in the list.
+
+
+### Release the packages that depend on a new version
+
+A package that isn't in the release plan keeps the dependencies of its last published version.
+When one of them doesn't accept the version that the release publishes, a project gets two copies of that dependency.
+Two copies of `@plone/registry` are two configuration registries, and the app breaks.
+
+The packages declare their `@plone/*` dependencies with `workspace:^`, which pnpm publishes as a caret range, such as `^4.0.0-alpha.11`.
+A caret range accepts the later prereleases and minor versions, so usually no other package needs a release.
+
+Before it prints the plan, the `prereleaser` script reads the dependencies of the published version of each package that isn't in the plan from npm.
+If one of them rejects the version that a package of the plan is about to publish, for example after a new major version, the script lists the package and stops.
+Add a news fragment to it, or let the script write an `internal` one.
+
+```shell
+pnpm prereleaser --add-fragments
+```
 
 
 ### Run the releases
@@ -189,7 +212,7 @@ This starts `release-it` for that package, which does the following steps, askin
 6.  Creates the GitHub release, with the change log of this version as release notes.
 7.  Publishes the package to npm.
 
-For the `@plone/aurora` application, `release-it` also sets the `latest` npm distribution tag on the new version.
+For the `@plone/aurora` framework, `release-it` also sets the `latest` npm distribution tag on the new version.
 
 If a release fails, the script stops.
 Fix the problem, then run `pnpm prereleaser --release` again.
@@ -233,7 +256,7 @@ pnpm --filter <package> release-major-alpha
 ```
 
 ```{note}
-The `@plone/aurora` application only has the `release` and `release-alpha` scripts.
+The `@plone/aurora` framework only has the `release`, `release-alpha` and `dry-release` scripts.
 ```
 
 For example, to make a dry run of the release of `@plone/client`, use the following command.

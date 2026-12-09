@@ -1,4 +1,5 @@
 import type { StyleDefinition } from '../blocks';
+import type { Brain, QuerystringParameter } from '../services';
 
 /**
  * Map utility "type" to its method signature.
@@ -11,6 +12,8 @@ export interface UtilityTypeMap {
   fieldFactoryInitialData: (intl: any) => Record<string, any>;
   fieldFactoryProperties: (intl: any) => Record<string, any>;
   styleFieldDefinition: StyleFieldDefinitionUtility;
+  useQuerystringResults: UseQuerystringResultsUtility;
+  fetchContentItem: FetchContentItemUtility;
 }
 
 export type ValidatorUtilityArgs = {
@@ -54,6 +57,31 @@ export type StyleFieldDefinitionUtilityArgs = {
 export type StyleFieldDefinitionUtility = (
   options: StyleFieldDefinitionUtilityArgs,
 ) => readonly StyleDefinition[];
+
+/**
+ * A React hook that searches with a block's query, for the editor's live
+ * preview of listing blocks. The CMS UI registers it as the `default`
+ * `useQuerystringResults` utility.
+ */
+export type UseQuerystringResultsUtility = (
+  querystring: QuerystringParameter | undefined,
+) => {
+  items: Brain[];
+  total: number;
+  loading: boolean;
+  loaded: boolean;
+};
+
+/**
+ * Looks up the item at a path of the site, with all its catalog metadata,
+ * such as a teaser's target to refresh it. It resolves to `undefined` when
+ * there's no item there. The CMS UI registers it as the `default`
+ * `fetchContentItem` utility.
+ */
+export type FetchContentItemUtility = (
+  path: string,
+  signal?: AbortSignal,
+) => Promise<Brain | undefined>;
 
 type UtilityMethodFor<Type extends string> = Type extends keyof UtilityTypeMap
   ? UtilityTypeMap[Type]

@@ -40,10 +40,12 @@ describe('element docs', () => {
   it('documents the elements of the editor', () => {
     expect(files.flatMap(({ elements }) => elements).sort()).toEqual(
       [
+        'accordion',
         'blockquote',
         'callout',
         'code_block',
         'column_group',
+        'grid',
         'h2',
         'h3',
         'h4',

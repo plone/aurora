@@ -21,4 +21,5 @@ editor-slash-menu
 block-anatomy
 configure-editor-block-widths
 vite-optimize-deps
+server-build-without-nodejs
 ```

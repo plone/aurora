@@ -8,6 +8,35 @@
 
 <!-- towncrier release notes start -->
 
+## 1.0.0-alpha.6 (2026-12-03)
+
+### Bugfix
+
+- Declare the dependencies on the other `@plone/*` packages as caret ranges (`workspace:^`), not exact versions: a project that installs a newer release of one of them no longer gets two copies of it, such as two configuration registries of `@plone/registry`. @sneridagh 
+
+## 1.0.0-alpha.5 (2026-12-03)
+
+### Internal
+
+- Moved what every control panel needs from the content types control panel to `src/shared/`: `useDriverData`, `RestApiRequest`, `errorMessage`, and `detectRestApi`, the one backend detection that all control panels share, which now answers with a `RestApiBackend`. Added `useDebouncedValue`, `settleAll` and `withQuery` for the users and groups control panel. Every existing export is kept. @sabrina-bongiovanni [#479](https://github.com/plone/aurora/issues/479)
+- Stopped importing `@plone/icons/icons.css`: `Icon` needs no stylesheet anymore. @sneridagh 
+
+## 1.0.0-alpha.4 (2026-12-01)
+
+### Bugfix
+
+- Declared `tailwindcss` as an optional peer dependency, so Plone Aurora generates the classes of the control panels in an app that installs them from npm. @sneridagh 
+
+### Internal
+
+- Added a `build` script that builds `dist/controlpanels.css`, which `make build-deps` and `pnpm build:deps` now run. `build:css` still works. @sneridagh 
+
+## 1.0.0-alpha.3 (2026-11-25)
+
+### Bugfix
+
+- Find `@content-types` and the site's own type on backends whose site root isn't a `Plone Site`, such as Nick's `Site`: `detectRestApi` reads the site root's type, and `ContentTypesBackend` has it as `siteType`. @sneridagh 
+
 ## 1.0.0-alpha.2 (2026-11-22)
 
 ### Feature

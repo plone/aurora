@@ -8,6 +8,34 @@
 
 <!-- towncrier release notes start -->
 
+## 2.0.0-alpha.16 (2026-12-06)
+
+### Bugfix
+
+- Fixed the double URL-encoding of the `query` parameter of `querystringSearch` on GET, which made backends that decode it once, such as Nick, reject the request. @sneridagh [#584](https://github.com/plone/aurora/pull/584)
+
+## 2.0.0-alpha.15 (2026-12-06)
+
+### Feature
+
+- Sent the search options (`sort_on`, `sort_order`, `b_size`, `limit`, `b_start`, `fullobjects`) with `querystringSearch`, accepted the numbers and the boolean sort order that blocks store, added a `path` argument to search in a content object, and applied the `depth` of path criteria as Volto does. @nileshgulia1 
+
+## 2.0.0-alpha.14 (2026-12-03)
+
+### Bugfix
+
+- `querystringSearch` now takes a `path`, the context of the search, and sends `b_start`, `b_size`, `limit`, `sort_on`, `sort_order`, `fullobjects` and `metadata_fields` along with the query, instead of only the query. @sneridagh 
+
+## 2.0.0-alpha.13 (2026-12-01)
+
+### Feature
+
+- Replaced axios with the web `fetch` API, so that `@plone/client` runs in runtimes without Node.js, such as Cloudflare Workers or Vercel's Edge runtime, returns binary responses as a `Blob`, and logs under the `plone-client` debug namespace instead of `axios`. @sneridagh 
+
+### Internal
+
+- Removed the `debug` logging of the requests, whose Node.js entry loads the `tty` module, so the client runs on runtimes without Node.js. @sneridagh 
+
 ## 2.0.0-alpha.12 (2026-11-21)
 
 ### Feature

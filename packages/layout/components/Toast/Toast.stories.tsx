@@ -33,6 +33,19 @@ export const Default: Story = {
       >
         Click me to show toast
       </button>
+      <button
+        onClick={() => {
+          config.getUtility({ name: 'show', type: 'toast' }).method(
+            {
+              title: 'Panel “Opening hours” deleted',
+              action: { label: 'Undo', onAction: () => {} },
+            },
+            { timeout: 8000 },
+          );
+        }}
+      >
+        Show a toast with an action
+      </button>
       <Toast {...args} />
     </>
   ),

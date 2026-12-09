@@ -13,11 +13,18 @@
           "register": "Registrati"
         },
         "searchWidget": {
-          "searchSite": "Cerca nel sito"
+          "searchSite": "Cerca nel sito",
+          "search": "Cerca"
         }
       },
       "navigation": {
         "menu": "Menu"
+      },
+      "skiplinks": {
+        "label": "Skiplinks",
+        "mainContent": "Vai al contenuto principale",
+        "navigation": "Vai alla navigazione",
+        "footer": "Vai al footer"
       }
     },
     "contenttypes": {
@@ -32,7 +39,12 @@
       }
     },
     "toolbar": {
-      "label": "Barra degli strumenti"
+      "label": "Barra degli strumenti",
+      "edit": "Modifica",
+      "addContent": "Aggiungi contenuto",
+      "back": "Indietro",
+      "mostUsedContentTypes": "Tipi di contenuto più usati",
+      "otherContentTypes": "Altri tipi di contenuto"
     },
     "views": {
       "link": {
@@ -61,6 +73,13 @@
         "visitWebsite": "Visita il sito web",
         "downloadEvent": "Scarica evento"
       }
+    },
+    "personalTools": {
+      "label": "Strumenti personali",
+      "profile": "Modifica il tuo Profilo",
+      "preferences": "Preferenze",
+      "siteSetup": "Configurazione del sito",
+      "logout": "Disconnetti"
     }
   }
 }

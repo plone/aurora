@@ -6,7 +6,7 @@ import {
   type LoaderFunctionArgs,
   type RouterContextProvider,
 } from 'react-router';
-import { ploneClientContext } from '@plone/aurora/app/middleware.server';
+import { ploneClientContext } from '@plone/react-router/context';
 import { requireAuthCookie } from '@plone/react-router';
 import {
   ContentTypePage,
@@ -14,9 +14,9 @@ import {
   type ContentTypeTab,
 } from '@plone/controlpanels';
 import { Plug } from '@plone/layout/components/Pluggable';
-import { Container, Link } from '@plone/quanta';
+import { Container } from '@plone/quanta';
 import toastStylesheet from '@plone/components/src/styles/basic/Toast.css?url';
-import Back from '@plone/icons/svg/arrow-left.svg?react';
+import ToolbarBackButton from '@plone/layout/components/Toolbar/ToolbarBackButton/ToolbarBackButton';
 import ContentTypesProviders from '../components/ContentTypes/ContentTypesProviders';
 import { toCapabilities } from '@plone/controlpanels';
 import { contentTypesBackend } from '../helpers/contentTypesBackend';
@@ -58,9 +58,7 @@ export default function ContentType() {
   return (
     <main>
       <Plug pluggable="toolbar-top" id="button-back">
-        <Link aria-label="back" href={CONTENT_TYPES_PATH}>
-          <Back />
-        </Link>
+        <ToolbarBackButton href={CONTENT_TYPES_PATH} />
       </Plug>
       <Container width="default" className="route-controlpanel py-6">
         <ContentTypesProviders capabilities={capabilities}>

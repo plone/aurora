@@ -1,5 +1,12 @@
 name: Code Analysis Check
-on: [push, pull_request]
+on:
+  # Pull requests run on the pull_request event only, so each check reports once
+  # per pull request, from this repository or a fork, and can be required.
+  push:
+    branches:
+      - main
+  pull_request:
+  workflow_dispatch:
 
 env:
   node-version: 26.x
@@ -12,7 +19,6 @@ concurrency:
 
 jobs:
   typescript:
-    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name != github.event.pull_request.base.repo.full_name
     name: TypeScript
     runs-on: ubuntu-latest
     steps:
@@ -23,11 +29,12 @@ jobs:
           node-version: ${{ env.node-version }}
 
       - name: Aurora app TypeScript check
-        run: pnpm --filter @plone/aurora exec init-loaders && pnpm --filter @plone/aurora run typecheck
+        run: pnpm --filter @plone/aurora-dev run typecheck
 
       - name: Package TypeScript checks
         run: |
           pnpm --filter @plone/types run check:ts
+          pnpm --filter @plone/aurora run check:ts
           pnpm --filter @plone/client run check:ts
           pnpm --filter @plone/components run check:ts
           pnpm --filter @plone/icons run check:ts
@@ -38,11 +45,23 @@ jobs:
           pnpm --filter @plone/layout run check:ts
           pnpm --filter @plone/plate run check:ts
           pnpm --filter @plone/publicui run check:ts
-          # Enable when ready
-          # pnpm --filter @plone/contents run check:ts
+          pnpm --filter @plone/contents run check:ts
+
+  # Published packages declare their workspace dependencies with
+  # `workspace:^`, so a package that isn't released again still accepts the
+  # later versions of its dependencies (see check-workspace-ranges.js).
+  workspace-ranges:
+    name: Workspace dependency ranges
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: ${{ env.node-version }}
+      - name: Check the workspace dependency ranges
+        run: node packages/scripts/check-workspace-ranges.js
 
   prettier:
-    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name != github.event.pull_request.base.repo.full_name
     name: Prettier
     runs-on: ubuntu-latest
     steps:
@@ -57,7 +76,6 @@ jobs:
         run: pnpm prettier
 
   eslint:
-    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name != github.event.pull_request.base.repo.full_name
     name: ESlint
     runs-on: ubuntu-latest
     steps:
@@ -70,8 +88,35 @@ jobs:
       - name: Main ESlint check
         run: pnpm lint
 
+  packages:
+    name: Package contents
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - name: Set up Node.js environment
+        uses: ./.github/actions/node_env_setup
+        with:
+          node-version: ${{ env.node-version }}
+
+      - name: Check the packed packages with publint
+        run: pnpm check:packages
+
+  # Builds and serves apps/aurora outside the workspace, with the packages as
+  # npm would install them, as a project does.
+  thin-app:
+    name: App outside the workspace
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - name: Set up Node.js environment
+        uses: ./.github/actions/node_env_setup
+        with:
+          node-version: ${{ env.node-version }}
+
+      - name: Build and serve the app with the packed packages
+        run: pnpm check:thin-app
+
   vite-optimize-deps:
-    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name != github.event.pull_request.base.repo.full_name
     name: Vite optimizeDeps audit
     runs-on: ubuntu-latest
     steps:
@@ -86,7 +131,6 @@ jobs:
         run: pnpm check:vite-optimize-deps
 
   stylelint:
-    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name != github.event.pull_request.base.repo.full_name
     name: Stylelint ${{ matrix.name }}
     runs-on: ubuntu-latest
     strategy:

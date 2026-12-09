@@ -2,6 +2,14 @@ import { ElementApi, TextApi, createSlatePlugin } from 'platejs';
 import type { NodeEntry, Path, SlateEditor, Value } from 'platejs';
 import { applyNormalizedValue, cloneValueToWritable } from './legacy-utils';
 
+/**
+ * Slate element types that Volto stores for legacy strikethrough text.
+ */
+export const LEGACY_STRIKETHROUGH_TYPES: ReadonlySet<string> = new Set([
+  'del',
+  's',
+]);
+
 export type LegacyStrikethroughNode = {
   type?: string;
   text?: string;
@@ -23,7 +31,9 @@ export const migrateLegacyStrikethrough = (editor: SlateEditor, path: Path) => {
 
   editor.tf.unwrapNodes({
     at: path,
-    match: (n) => ElementApi.isElement(n) && n.type === 'del',
+    match: (n) =>
+      ElementApi.isElement(n) &&
+      LEGACY_STRIKETHROUGH_TYPES.has(n.type as string),
   });
 };
 
@@ -31,7 +41,8 @@ export const migrateLegacyStrikethroughInValue = (nodes: Value) => {
   const mutableNodes = cloneValueToWritable(nodes) as any[];
 
   const visit = (node: LegacyStrikethroughNode, isStrike = false): any[] => {
-    const nextIsStrike = isStrike || node?.type === 'del';
+    const nextIsStrike =
+      isStrike || LEGACY_STRIKETHROUGH_TYPES.has(node?.type as string);
 
     if (typeof node?.text === 'string') {
       if (nextIsStrike) {
@@ -48,7 +59,7 @@ export const migrateLegacyStrikethroughInValue = (nodes: Value) => {
       visit(child as LegacyStrikethroughNode, nextIsStrike),
     );
 
-    if (node.type === 'del') {
+    if (LEGACY_STRIKETHROUGH_TYPES.has(node.type as string)) {
       return normalizedChildren;
     }
 
@@ -65,7 +76,7 @@ export const migrateLegacyStrikethroughInValue = (nodes: Value) => {
 };
 
 /**
- * Converts legacy Slate strikethrough nodes (`type: "del"`) into Plate strikethrough marks.
+ * Converts legacy Slate strikethrough nodes (`type: "del"` or `type: "s"`) into Plate strikethrough marks.
  */
 export const LegacyStrikethroughPlugin = [
   createSlatePlugin({
@@ -85,7 +96,10 @@ export const LegacyStrikethroughPlugin = [
       editor.normalizeNode = (entry: NodeEntry) => {
         const [node, path] = entry;
 
-        if (ElementApi.isElement(node) && node.type === 'del') {
+        if (
+          ElementApi.isElement(node) &&
+          LEGACY_STRIKETHROUGH_TYPES.has(node.type as string)
+        ) {
           migrateLegacyStrikethrough(editor, path);
           return;
         }

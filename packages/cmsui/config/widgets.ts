@@ -1,7 +1,9 @@
 import type { ConfigType } from '@plone/registry';
 import { RecurrenceWidget } from '../components/RecurrenceWidget/RecurrenceWidget';
 import { ObjectBrowserWidget } from '../components/ObjectBrowserWidget/ObjectBrowserWidget';
-import ImageWidget from '../components/ImageWidget/ImageWidget';
+import ImageWidget, {
+  ImageRelationWidget,
+} from '../components/ImageWidget/ImageWidget';
 import { BooleanWidget } from '../components/BooleanWidget/BooleanWidget';
 import { TextWidget } from '../components/TextWidget/TextWidget';
 import { TextareaWidget } from '../components/TextareaWidget/TextareaWidget';
@@ -13,6 +15,8 @@ import {
 } from '../components/PickerWidgets/PickerWidgets';
 import { DateTimeWidget } from '../components/DateTimeWidget/DateTimeWidget';
 import { QuerystringWidget } from '../components/QuerystringWidget/QuerystringWidget';
+import { useQuerystringResults } from '../components/QuerystringWidget/useQuerystringResults';
+import { fetchItemAtPath } from '../components/ObjectBrowserWidget/manualLink';
 import { SelectWidget } from '../components/SelectWidget/SelectWidget';
 import { ArrayWidget } from '../components/ArrayWidget/ArrayWidget';
 import { NumberWidget } from '../components/NumberWidget/NumberWidget';
@@ -33,6 +37,12 @@ export default function install(config: ConfigType) {
   config.registerWidget({
     key: 'id',
     definition: { recurrence: RecurrenceWidget },
+  });
+  // The preview image of a page: picked or uploaded, and shown, like the
+  // image of an image block. The backend asks for the object browser.
+  config.registerWidget({
+    key: 'id',
+    definition: { preview_image_link: ImageRelationWidget },
   });
   config.registerWidget({ key: 'widget', definition: { date: DateWidget } });
   config.registerWidget({
@@ -102,6 +112,18 @@ export default function install(config: ConfigType) {
     definition: {
       querystring: QuerystringWidget,
     },
+  });
+  // The live preview of the listing blocks in the editor.
+  config.registerUtility({
+    name: 'default',
+    type: 'useQuerystringResults',
+    method: useQuerystringResults,
+  });
+  // Looks up an item of the site, such as a teaser's target to refresh it.
+  config.registerUtility({
+    name: 'default',
+    type: 'fetchContentItem',
+    method: fetchItemAtPath,
   });
   config.registerWidget({
     key: 'widget',

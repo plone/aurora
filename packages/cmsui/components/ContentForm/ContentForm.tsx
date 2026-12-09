@@ -7,6 +7,7 @@ import { Link, Tab, TabList, TabPanel, Tabs } from '@plone/quanta';
 import { FormProvider, useFieldValue, useFormStore } from '@plone/helpers';
 import { Plug } from '@plone/layout/components/Pluggable';
 import config from '@plone/registry';
+import type { Value } from '@plone/plate/components/editor';
 import type { Content } from '@plone/types';
 import clsx from 'clsx';
 import { useAtomValue } from 'jotai';
@@ -52,6 +53,11 @@ interface ContentFormProps {
   fieldPlaceholders?: Record<string, string>;
   /** Where Cancel goes, when not the content itself (eg. a translation's source). */
   cancelHref?: string;
+  /**
+   * The blocks editor's value when the `main` region is empty, from
+   * `getInitialBlocksValue`.
+   */
+  initialBlocks?: Value;
 }
 
 export default function ContentForm({
@@ -64,6 +70,7 @@ export default function ContentForm({
   asidePanels,
   fieldPlaceholders,
   cancelHref,
+  initialBlocks,
 }: ContentFormProps) {
   const { t } = useTranslation();
   const fetcher = useFetcher();
@@ -210,7 +217,8 @@ export default function ContentForm({
               max-md:grid-cols-[minmax(0,1fr)]
             `,
             {
-              'grid-cols-[minmax(0,1fr)_300px]': !collapsed,
+              // The sidebar's width (Sidebar).
+              'grid-cols-[minmax(0,1fr)_360px]': !collapsed,
               'grid-cols-[minmax(0,1fr)_0px]': collapsed,
             },
           )}
@@ -237,7 +245,10 @@ export default function ContentForm({
                 </TabList>
               </div>
               <TabPanel id="blocks" className="p-3">
-                {withAside(asidePanels?.blocks, <BlocksEditor />)}
+                {withAside(
+                  asidePanels?.blocks,
+                  <BlocksEditor initialValue={initialBlocks} />,
+                )}
               </TabPanel>
               <TabPanel id="content" className="p-3">
                 {/* In the Blocks view, the title block is the page's title. */}

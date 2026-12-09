@@ -1,10 +1,13 @@
-@layer custom {
-  .event-view {
+@layer plone-layout.modules {
+  :where(.event-view) {
     display: grid;
     width: 100%;
     grid-template-columns: 70% 30%;
 
-    @media (max-width: 768px) {
+    /* One column when the content area (the `content` container, from
+       content-area.css) is narrow, not the viewport: the toolbar takes room
+       from it. */
+    @container content (max-width: 48rem) {
       gap: 1rem;
       grid-template-columns: 1fr;
     }

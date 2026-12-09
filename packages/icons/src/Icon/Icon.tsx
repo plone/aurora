@@ -3,7 +3,6 @@ import type { AriaLabelingProps, DOMProps } from '@react-types/shared';
 import { useSlotProps } from '@react-spectrum/utils';
 import { filterDOMProps } from '@react-aria/utils';
 import clsx from 'clsx';
-import { tv } from 'tailwind-variants';
 
 export interface IconProps extends DOMProps, AriaLabelingProps {
   /**
@@ -40,21 +39,28 @@ export interface IconProps extends DOMProps, AriaLabelingProps {
 
 export type IconPropsWithoutChildren = Omit<IconProps, 'children'>;
 
-const icon = tv({
-  base: 'q icon',
-  variants: {
-    size: {
-      '2xs': 'icon-2xs',
-      xs: 'icon-xs',
-      sm: 'icon-sm',
-      base: 'icon-base',
-      lg: 'icon-lg',
-      xl: 'icon-xl',
-      '2xl': 'icon-2xl',
-      '3xl': 'icon-3xl',
-    },
-  },
-});
+/**
+ * The multiple of `--quanta-icon-size` (0.25rem by default) of each size.
+ */
+const SIZES = {
+  '2xs': 3,
+  xs: 4,
+  sm: 5,
+  base: 6,
+  lg: 7,
+  xl: 8,
+  '2xl': 9,
+  '3xl': 10,
+} as const satisfies Record<NonNullable<IconProps['size']>, number>;
+
+/**
+ * The length of a size, as CSS. `--quanta-icon-size-<size>` overrides one
+ * size, and `--quanta-icon-size` scales all of them.
+ */
+function sizeLength(size: IconProps['size']) {
+  if (!size || !(size in SIZES)) return undefined;
+  return `var(--quanta-icon-size-${size}, calc(var(--quanta-icon-size, 0.25rem) * ${SIZES[size]}))`;
+}
 
 export function Icon(props: IconProps): JSX.Element {
   props = useSlotProps(props, 'icon');
@@ -66,7 +72,22 @@ export function Icon(props: IconProps): JSX.Element {
 
   const color = props.color?.startsWith('--')
     ? `var(${props.color})`
-    : props.color || 'currentColor';
+    : props.color;
+  const length = sizeLength(size);
+  const sizeClass = size ? `icon-${size}` : undefined;
+
+  // The size, the default fill and the pointer events are presentation
+  // attributes, not styles: they need no stylesheet, and any CSS rule
+  // overrides them. An explicit `color` is an inline style, so it wins.
+  //
+  // `display` is an inline style too: CSS resets such as Tailwind's preflight
+  // make every `svg` a block, which would beat an attribute and break icons
+  // inline with text. `--quanta-icon-display` changes it from any CSS rule.
+  const style: React.CSSProperties = {
+    display: 'var(--quanta-icon-display, inline-block)',
+    ...(color && { fill: color }),
+    ...otherProps.style,
+  };
 
   return React.cloneElement(children, {
     ...filterDOMProps(otherProps),
@@ -74,10 +95,16 @@ export function Icon(props: IconProps): JSX.Element {
     'aria-label': ariaLabel,
     'aria-hidden': ariaLabel ? ariaHidden || undefined : true,
     role: 'img',
-    className: icon({
-      size,
-      className: clsx(children.props.className, props.className),
-    }),
-    style: { fill: color, ...otherProps.style },
+    className: clsx(
+      'q',
+      'icon',
+      sizeClass,
+      children.props.className,
+      props.className,
+    ),
+    ...(length && { width: length, height: length }),
+    fill: 'currentColor',
+    pointerEvents: 'none',
+    style,
   });
 }
