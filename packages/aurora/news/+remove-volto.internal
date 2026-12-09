@@ -1,1 +1,0 @@
-Removed the `volto` and `volto-slate` reference packages from the repository, and their traces in the workspace, lint, docs and catalog build configuration. @sneridagh

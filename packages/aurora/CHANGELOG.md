@@ -8,6 +8,12 @@
 
 <!-- towncrier release notes start -->
 
+## 1.0.0-alpha.36 (2026-12-09)
+
+### Internal
+
+- Removed the `volto` and `volto-slate` reference packages from the repository, and their traces in the workspace, lint, docs and catalog build configuration. @sneridagh 
+
 ## 1.0.0-alpha.35 (2026-12-06)
 
 ### Feature
