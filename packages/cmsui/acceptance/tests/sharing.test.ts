@@ -42,7 +42,8 @@ test('As an editor, I can disable permission inheritance', async ({ page }) => {
   await inherit.uncheck({ force: true });
 
   await page.getByLabel('Save').click();
-  await expect(page).toHaveURL(/\/mypage$/);
+  // Saving redirects to the page; /@@sharing/mypage would match /mypage$ too.
+  await expect(page).toHaveURL(/^https?:\/\/[^/]+\/mypage$/);
 
   await page.goto('/@@sharing/mypage');
   await expect(
@@ -74,7 +75,8 @@ test('As an editor, I can grant a role to a group', async ({ page }) => {
   await canView.check({ force: true });
 
   await page.getByLabel('Save').click();
-  await expect(page).toHaveURL(/\/mypage$/);
+  // Saving redirects to the page; /@@sharing/mypage would match /mypage$ too.
+  await expect(page).toHaveURL(/^https?:\/\/[^/]+\/mypage$/);
 
   await page.goto('/@@sharing/mypage?search=Reviewers');
   await expect(
