@@ -30,8 +30,6 @@ const OWNED: Record<string, string[]> = {
     'background-color',
   ],
   '.block-callout__body': ['display', 'gap', 'border-radius'],
-  // Its width follows the emoji's glyph.
-  '.block-callout__icon': ['height', 'font-family', 'font-size', 'user-select'],
 
   '.slate-toggle > .block-inner-container': ['position', 'padding-left'],
   '.block-toggle__icon': [

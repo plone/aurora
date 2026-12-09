@@ -59,11 +59,6 @@ export function CalloutElement({
         >
           <EmojiPicker {...emojiPickerState} {...calloutProps} />
         </EmojiPopover> */}
-          <div className="block-callout__icon" contentEditable={false}>
-            <span data-plate-prevent-deserialization>
-              {(props.element.icon as string) || '💡'}
-            </span>
-          </div>
           <div className="block-callout__content">{children}</div>
         </div>
       </BlockInnerContainer>
