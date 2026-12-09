@@ -18,11 +18,11 @@ export function CalloutElementStatic({
         }}
       >
         <div className="block-callout__body">
-          <div className="block-callout__icon">
+          {/* <div className="block-callout__icon">
             <span data-plate-prevent-deserialization>
               {(props.element.icon as any) || '💡'}
             </span>
-          </div>
+          </div> */}
           <div className="block-callout__content">{children}</div>
         </div>
       </BlockInnerContainer>
