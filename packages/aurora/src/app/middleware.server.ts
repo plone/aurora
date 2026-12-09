@@ -97,6 +97,7 @@ const WELL_KNOWN_PATTERNS = [
   'robots.txt',
   'sitemap.xml.gz',
   'sitemap-index.xml',
+  'sitemap.xml',
   'site.webmanifest',
 ];
 

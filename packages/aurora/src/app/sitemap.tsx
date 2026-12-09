@@ -1,59 +1,35 @@
 import type { LoaderFunctionArgs } from 'react-router';
 import {
-  fetchBackendFile,
-  gunzip,
-  gzip,
-  toPublicURLs,
-} from './backend-files.server';
+  CACHE_CONTROL,
+  gzipResponse,
+  sitemapIndex,
+  textResponse,
+} from './sitemap.server';
 
 /**
- * The XML sitemaps, from the backend's `sitemap.xml.gz` view
- * (`plone.app.layout`), with its URLs replaced with the public ones:
+ * The sitemap index, built from the REST API's `@search` endpoint, as Volto
+ * does, so that it works with any backend that has it:
  *
- * - `/sitemap.xml.gz`: the sitemap index, gzipped.
- * - `/sitemap.xml.gz?page=N`: the Nth sitemap, gzipped, with up to 5000
- *   items the anonymous user can view, and their last modification date.
- * - `/sitemap-index.xml`: the sitemap index, uncompressed, which the default
- *   `robots.txt` of Plone points to.
+ * - `/sitemap-index.xml` and `/sitemap.xml`: the index, uncompressed.
+ * - `/sitemap.xml.gz`: the same index, gzipped, for the sites that already
+ *   point search engines to it.
  *
- * The view answers only when "Expose sitemap.xml.gz" is enabled in the Site
- * control panel (`plone.enable_sitemap`). Otherwise, these answer 404.
+ * It lists `/sitemap1.xml.gz`, `/sitemap2.xml.gz`…, each with up to 5000
+ * items, which `sitemapBatchMiddleware` serves.
  */
 export async function loader({ request }: LoaderFunctionArgs) {
   const url = new URL(request.url);
-  const page = url.searchParams.get('page');
-  const index = url.pathname.endsWith('/sitemap-index.xml');
+  const xml = await sitemapIndex(url.origin);
+  if (xml === undefined) return textResponse('Bad Gateway', 502);
 
-  if (page !== null && (index || !/^[1-9]\d*$/.test(page))) {
-    return notFound();
+  if (url.pathname.endsWith('.gz')) {
+    return gzipResponse(xml, 'sitemap.xml.gz');
   }
 
-  const response = await fetchBackendFile(
-    page ? `sitemap.xml.gz?page=${page}` : 'sitemap.xml.gz',
-  );
-  if (!response.ok) {
-    return response.status === 404 ? notFound() : notFound(502);
-  }
-
-  const xml = toPublicURLs(await gunzip(response), request);
-
-  if (index) {
-    return new Response(xml, {
-      headers: { 'Content-Type': 'application/xml; charset=utf-8' },
-    });
-  }
-
-  return new Response(gzip(xml), {
+  return new Response(xml, {
     headers: {
-      'Content-Type': 'application/gzip',
-      'Content-Disposition': `attachment; filename="sitemap${page ?? ''}.xml.gz"`,
+      'Content-Type': 'application/xml; charset=utf-8',
+      'Cache-Control': CACHE_CONTROL,
     },
-  });
-}
-
-function notFound(status = 404) {
-  return new Response(status === 404 ? 'Not Found' : 'Bad Gateway', {
-    status,
-    headers: { 'Content-Type': 'text/plain; charset=utf-8' },
   });
 }

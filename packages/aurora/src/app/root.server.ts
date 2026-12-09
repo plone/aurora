@@ -24,11 +24,15 @@ import {
   ploneUserContext,
   linkMiddleware,
 } from './middleware.server';
+import { sitemapBatchMiddleware } from './sitemap.server';
 
 export const middleware = [
   // Install the configuration first: the i18next middleware reads the
   // supported languages from it.
   installServerMiddleware,
+  // The sitemaps `/sitemapN.xml.gz` reach the content route: answer them
+  // before anything else, since they need nothing but the backend URL.
+  sitemapBatchMiddleware,
   i18nextMiddleware,
   PloneClientMiddleware,
   otherResources,
