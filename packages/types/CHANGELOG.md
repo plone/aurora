@@ -8,6 +8,12 @@
 
 <!-- towncrier release notes start -->
 
+## 3.0.0-alpha.16 (2026-12-10)
+
+### Feature
+
+- Added `ContentTypeOptions`, the options of `config.setContentType`, and the `PlateDocument` type, so `config.blocks.initialBlocks` is typed as a Plate document, as Plone Aurora reads it, instead of as Volto's list of blocks. @ericof [#591](https://github.com/plone/aurora/issues/591)
+
 ## 3.0.0-alpha.15 (2026-12-06)
 
 ### Feature
