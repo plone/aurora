@@ -8,6 +8,18 @@
 
 <!-- towncrier release notes start -->
 
+## 1.0.0-alpha.27 (2026-12-10)
+
+### Feature
+
+- The links of the items of the types in `config.settings.downloadableObjects` (`File` by default, as in Volto) point to their file's download, and those in `config.settings.viewableInBrowserObjects` (empty by default) to the file opened in the browser, for anonymous users. @ericof [#591](https://github.com/plone/aurora/issues/591)
+- The default view shows the fields of a content without blocks, like Volto's: each field of its content type, by fieldset, with its label and its value, leaving out the categorization, dates, ownership and settings fieldsets. The values render with view widgets, ported from Volto and registered in `config.widgets.views`, which `getViewWidget` looks up for a field. `getContentView` gives the view of a content, and `showsContentFields` whether it shows its fields. @ericof [#598](https://github.com/plone/aurora/issues/598)
+
+### Bugfix
+
+- The default content type icons are merged under the icons already set in `config.settings.contentIcons`, so an icon that an add-on sets before `@plone/layout` loads is kept. @ericof [#589](https://github.com/plone/aurora/issues/589)
+- The Breadcrumbs slot reads `config.settings.hideBreadcrumbs` each time it renders, so a list that an add-on assigns after `@plone/layout` loads hides breadcrumbs for its content types. @ericof [#590](https://github.com/plone/aurora/issues/590)
+
 ## 1.0.0-alpha.26 (2026-12-09)
 
 ### Internal
