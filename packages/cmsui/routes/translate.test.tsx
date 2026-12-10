@@ -341,6 +341,24 @@ describe('Translate route', () => {
       expect(result.init?.status).toBe(409);
     });
 
+    it('returns another refused write to the form, as a message', async () => {
+      config.settings.apiPath = 'http://example.com';
+      const context = makeContext({
+        getTranslation: vi.fn().mockResolvedValue({ data: mockTranslations }),
+        createContent: vi.fn().mockRejectedValue({
+          status: 409,
+          data: { type: 'Conflict', message: 'No pages here' },
+        }),
+      });
+
+      const result = (await action(
+        actionArgs(context, { title: 'Titel' }) as any,
+      )) as any;
+
+      expect(result.init?.status).toBe(409);
+      expect(result.data).toEqual({ error: 'No pages here' });
+    });
+
     it('returns the server validation errors to the form', async () => {
       config.settings.apiPath = 'http://example.com';
       const context = makeContext({
@@ -405,5 +423,67 @@ describe('Translate route', () => {
         expect(createContent).not.toHaveBeenCalled();
       },
     );
+  });
+
+  describe('form per content type', () => {
+    // Testing Library is imported after `vi.resetModules()`, so its automatic
+    // cleanup misses these renders.
+    let unmount: (() => void) | undefined;
+    afterEach(() => {
+      unmount?.();
+      unmount = undefined;
+    });
+
+    async function renderTranslate(type: string) {
+      vi.resetModules();
+      vi.doMock('@plone/react-router', () => ({
+        requireAuthCookie: vi.fn().mockResolvedValue('fake-token'),
+      }));
+      vi.doMock('react-router', async (importOriginal) => ({
+        ...((await importOriginal()) as any),
+        useLoaderData: () => ({
+          source: { ...mockSource, '@type': type },
+          schema: mockSchema,
+          initial: {},
+          targetLanguage: 'de',
+          targetRoot: '/de',
+          breadcrumbs: { root: '/de', items: [] },
+        }),
+      }));
+      vi.doMock('../components/TranslateForm/TranslateForm', () => ({
+        default: () => <div data-testid="default-form" />,
+      }));
+
+      const { default: registry } = await import('@plone/registry');
+      registry.registerComponent({
+        name: 'TranslateForm',
+        dependencies: ['Event'],
+        component: (props) => (
+          <div data-testid="event-form">
+            {props.source.title} {props.targetLanguage}
+          </div>
+        ),
+      });
+
+      const { render, screen } = await import('@testing-library/react');
+      const { default: TranslateMocked } = await import('./translate');
+      unmount = render(<TranslateMocked />).unmount;
+      delete registry.components['TranslateForm|Event'];
+      return screen;
+    }
+
+    it('renders the form registered for the type, with the loader data', async () => {
+      const screen = await renderTranslate('Event');
+
+      expect(screen.getByTestId('event-form').textContent).toBe('My Page de');
+      expect(screen.queryByTestId('default-form')).not.toBeInTheDocument();
+    });
+
+    it('renders the default form for a type without one', async () => {
+      const screen = await renderTranslate('Document');
+
+      expect(screen.getByTestId('default-form')).toBeInTheDocument();
+      expect(screen.queryByTestId('event-form')).not.toBeInTheDocument();
+    });
   });
 });
