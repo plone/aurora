@@ -41,6 +41,7 @@ export async function loader({
   const container = context.get(ploneContentContext);
   const breadcrumbs = container?.['@components']?.breadcrumbs;
   const initialBlocks = getInitialBlocksValue({ type: query.type, schema });
+  const initialBlocksFocus = config.blocks.initialBlocksFocus?.[query.type];
 
   return data(
     flattenToAppURL({
@@ -49,6 +50,7 @@ export async function loader({
       path,
       breadcrumbs,
       initialBlocks,
+      initialBlocksFocus,
     }),
   );
 }

@@ -5,6 +5,7 @@ import {
   getConfigBlocksValue,
   getDefaultBlocksValue,
   getInitialBlocksValue,
+  getInitialFocusPath,
   getMainRegionValue,
   getSchemaBlocksValue,
 } from './initialBlocks';
@@ -118,11 +119,12 @@ describe('initial blocks', () => {
 
     it('ignores a Volto-shaped list, with a warning', () => {
       const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+      // Volto's shapes, which the registry types do not allow.
       config.blocks.initialBlocks = {
         Document: [{ '@type': 'title' }, { '@type': 'slate' }],
-      };
+      } as any;
       expect(getConfigBlocksValue('Document')).toBeUndefined();
-      config.blocks.initialBlocks = { Event: ['title', 'slate'] };
+      config.blocks.initialBlocks = { Event: ['title', 'slate'] } as any;
       expect(getConfigBlocksValue('Event')).toBeUndefined();
       expect(warn).toHaveBeenCalledTimes(2);
     });
@@ -179,5 +181,47 @@ describe('initial blocks', () => {
       { type: 'title', children: [{ text: 'A page' }] },
       { type: 'p', children: [{ text: '' }] },
     ]);
+  });
+});
+
+describe('getInitialFocusPath', () => {
+  const value = [
+    { type: 'title', children: [{ text: 'Hello' }] },
+    {
+      type: 'ploneBlock',
+      '@type': 'leadimage',
+      children: [{ text: '' }],
+    },
+    {
+      type: 'column-group',
+      children: [
+        {
+          type: 'column',
+          children: [{ type: 'p', children: [{ text: 'Inside' }] }],
+        },
+      ],
+    },
+    { type: 'p', children: [{ text: 'My text' }] },
+  ] as any;
+
+  it('finds the first top-level node of the type', () => {
+    expect(getInitialFocusPath(value, 'title')).toEqual([0]);
+  });
+
+  it('finds the first ploneBlock whose block has the @type', () => {
+    expect(getInitialFocusPath(value, 'leadimage')).toEqual([1]);
+  });
+
+  it('finds a node nested in a container, in document order', () => {
+    expect(getInitialFocusPath(value, 'p')).toEqual([2, 0, 0]);
+  });
+
+  it('matches a node by its own type, a ploneBlock node included', () => {
+    expect(getInitialFocusPath(value, 'ploneBlock')).toEqual([1]);
+  });
+
+  it('returns undefined when no node matches', () => {
+    expect(getInitialFocusPath(value, 'teaser')).toBeUndefined();
+    expect(getInitialFocusPath([], 'title')).toBeUndefined();
   });
 });

@@ -17,12 +17,38 @@ export interface BlocksConfig {
    *   Plone blocks as `ploneBlock` nodes. A default with a `main` region, in
    *   the `blocks` field of the content type's schema, wins over it.
    */
-  initialBlocks: Record<string, string[]> | Record<string, object[]>;
+  initialBlocks: Record<string, PlateDocument>;
+  /**
+   * Where the editor of a new item places the cursor, by content type: the
+   * first node of the initial value whose type is this name (such as `title`),
+   * or else the first `ploneBlock` node whose block has this `@type`. Without
+   * an entry, the editor keeps its default.
+   */
   initialBlocksFocus: Record<string, string>;
   alignments?: StyleDefinition[];
   sizes?: StyleDefinition[];
   themes: StyleDefinition[];
   widths: StyleDefinition[];
+}
+
+/**
+ * A Plate document: the top-level nodes of the `main` region. Each node is an
+ * element with `children`, such as `title`, `p` or `ploneBlock`, whose
+ * `children` hold text leaves (`{ text }`) or nested elements.
+ */
+export type PlateDocument = PlateElement[];
+
+/** An element of a Plate document. */
+export interface PlateElement {
+  type: string;
+  children: Array<PlateElement | PlateText>;
+  [key: string]: unknown;
+}
+
+/** A text leaf of a Plate document. */
+export interface PlateText {
+  text: string;
+  [key: string]: unknown;
 }
 
 export interface BlocksConfigData {
