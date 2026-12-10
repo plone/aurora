@@ -1,1 +1,0 @@
-The add, edit and translate forms of a content type without blocks, such as File, show only its fields: no blocks editor, no Blocks and Content switch, and no block settings sidebar. A new item or translation of such a type gets no `blocks` and `blocks_layout`. @ericof
