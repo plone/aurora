@@ -1,1 +1,0 @@
-Added `getItemHref`, the link to an item for a visitor: the item's `@id`, or its file's download or browser view for the types in `config.settings.downloadableObjects` and `config.settings.viewableInBrowserObjects`, for anonymous users. @ericof

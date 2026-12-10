@@ -8,6 +8,12 @@
 
 <!-- towncrier release notes start -->
 
+## 2.0.0-alpha.15 (2026-12-10)
+
+### Feature
+
+- Added `getItemHref`, the link to an item for a visitor: the item's `@id`, or its file's download or browser view for the types in `config.settings.downloadableObjects` and `config.settings.viewableInBrowserObjects`, for anonymous users. @ericof [#591](https://github.com/plone/aurora/issues/591)
+
 ## 2.0.0-alpha.14 (2026-12-06)
 
 ### Feature
