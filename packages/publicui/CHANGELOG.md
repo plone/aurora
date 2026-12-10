@@ -8,6 +8,13 @@
 
 <!-- towncrier release notes start -->
 
+## 1.0.0-alpha.19 (2026-12-10)
+
+### Feature
+
+- The titles of the search results link to the files of the types in `config.settings.downloadableObjects` and `config.settings.viewableInBrowserObjects` for anonymous users. @ericof [#591](https://github.com/plone/volto/issues/591)
+- The content route loads the schema of the content type, as `contentSchema`, for a content without blocks that the default view shows, so the view can show its fields. It loads it for logged-in users only, since the backend refuses it to anonymous visitors. @ericof 
+
 ## 1.0.0-alpha.18 (2026-12-09)
 
 ### Bugfix
