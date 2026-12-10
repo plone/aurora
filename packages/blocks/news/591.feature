@@ -1,1 +1,0 @@
-The links of the listing and teaser blocks point to the files of the types in `config.settings.downloadableObjects` and `config.settings.viewableInBrowserObjects` for anonymous users, as the item links of the Public UI do. @ericof

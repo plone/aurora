@@ -8,6 +8,12 @@
 
 <!-- towncrier release notes start -->
 
+## 1.0.0-alpha.26 (2026-12-10)
+
+### Feature
+
+- The links of the listing and teaser blocks point to the files of the types in `config.settings.downloadableObjects` and `config.settings.viewableInBrowserObjects` for anonymous users, as the item links of the Public UI do. @ericof [#591](https://github.com/plone/aurora/pull/591)
+
 ## 1.0.0-alpha.25 (2026-12-06)
 
 ### Feature
