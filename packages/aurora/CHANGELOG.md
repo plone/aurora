@@ -8,6 +8,13 @@
 
 <!-- towncrier release notes start -->
 
+## 1.0.0-alpha.38 (2026-12-10)
+
+### Documentation
+
+- Added the how-to guide "Replace the forms of a content type", with an add form that fetches a video's metadata before it opens, and documented how the add and edit forms differ from Volto. @ericof [#569](https://github.com/plone/aurora/issues/569)
+- Added the how-to guide "Configure a content type with one call", the reference of `config.setContentType` in the configuration registry, and links to them from the guides on initial blocks and icons. @ericof [#591](https://github.com/plone/aurora/issues/591)
+
 ## 1.0.0-alpha.37 (2026-12-10)
 
 ### Breaking
