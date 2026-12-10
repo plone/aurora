@@ -1,16 +1,18 @@
 import type { BlockViewProps } from '@plone/types';
 import config from '@plone/registry';
 import Image from '@plone/layout/components/Image/Image';
-import { getItemHref, useColumnWidth, type LinkableItem } from '@plone/helpers';
+import {
+  getItemHref,
+  getRelationTarget,
+  useColumnWidth,
+  type LinkableItem,
+} from '@plone/helpers';
 import { useIsAnonymous } from '@plone/layout/helpers/useIsAnonymous';
 import { getTeaserBlockSizes, getTeaserImageField } from './utils';
 
 type TeaserViewProps = BlockViewProps & {
   isEditMode?: boolean;
 };
-
-const asFirstItem = <T,>(value: T | T[] | undefined): T | undefined =>
-  Array.isArray(value) ? value[0] : value;
 
 const TeaserBlockView = (props: TeaserViewProps) => {
   const { data } = props;
@@ -20,8 +22,8 @@ const TeaserBlockView = (props: TeaserViewProps) => {
   const getSizes =
     config.blocks.blocksConfig.teaser?.getSizes ?? getTeaserBlockSizes;
   const sizes = getSizes({ data, columnWidth });
-  const href = asFirstItem(data.href as any);
-  const image = asFirstItem(data.preview_image as any);
+  const href = getRelationTarget(data.href as any);
+  const image = getRelationTarget(data.preview_image as any);
   const link =
     typeof href === 'string'
       ? href

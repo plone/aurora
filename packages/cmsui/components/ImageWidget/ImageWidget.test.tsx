@@ -91,6 +91,10 @@ describe('ImageWidget', () => {
       'src',
       '/array-id/@@images/image/teaser',
     );
+
+    // An empty relation list (Nick) is no image.
+    rerender(<ImageWidget value={[]} />);
+    expect(container.querySelector('img')).toBeNull();
   });
 
   it('uses defaultValue when value is undefined', () => {

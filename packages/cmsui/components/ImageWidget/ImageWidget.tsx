@@ -11,7 +11,11 @@ import {
 } from '@plone/icons';
 import type { Brain } from '@plone/types';
 import { Description, FieldError, Label } from '../Field/Field';
-import { setByPath, useOptionalFormContext } from '@plone/helpers';
+import {
+  getRelationTarget,
+  setByPath,
+  useOptionalFormContext,
+} from '@plone/helpers';
 import { useWidgetContext } from '../Form/WidgetContext';
 import { ObjectBrowserModal } from '../ObjectBrowserWidget/ObjectBrowserModal';
 import {
@@ -113,13 +117,10 @@ async function parseJsonSafe(response: Response) {
 function normalizeImageValue(value: unknown): string {
   if (typeof value === 'string') return value;
 
-  if (Array.isArray(value) && value[0] && isRecord(value[0])) {
-    const first = value[0];
-    return typeof first['@id'] === 'string' ? first['@id'] : '';
-  }
-
-  if (isRecord(value) && typeof value['@id'] === 'string') {
-    return value['@id'];
+  // A relation (`preview_image_link`): one summary, or a list with one.
+  const target = getRelationTarget(value);
+  if (isRecord(target) && typeof target['@id'] === 'string') {
+    return target['@id'];
   }
 
   return '';
