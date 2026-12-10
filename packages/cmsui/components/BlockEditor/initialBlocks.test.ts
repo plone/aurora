@@ -8,6 +8,7 @@ import {
   getInitialFocusPath,
   getMainRegionValue,
   getSchemaBlocksValue,
+  schemaHasBlocks,
 } from './initialBlocks';
 
 const configValue = [
@@ -56,6 +57,23 @@ describe('initial blocks', () => {
   afterEach(() => {
     config.blocks = blocks;
     vi.restoreAllMocks();
+  });
+
+  describe('schemaHasBlocks', () => {
+    it('finds the blocks field of the schema', () => {
+      expect(
+        schemaHasBlocks({
+          properties: { title: {}, blocks: {}, blocks_layout: {} },
+        }),
+      ).toBe(true);
+    });
+
+    it('finds none in a type without blocks, or without properties', () => {
+      expect(schemaHasBlocks({ properties: { title: {}, file: {} } })).toBe(
+        false,
+      );
+      expect(schemaHasBlocks({})).toBe(false);
+    });
   });
 
   describe('getMainRegionValue', () => {

@@ -1,7 +1,7 @@
 import RenderBlocks from '../blocks/RenderBlocks';
 import type { SlotComponentProps } from './SlotRenderer';
 import { hasBlocksData } from '@plone/helpers';
-import config from '@plone/registry';
+import { getContentView } from '../helpers/contentView';
 
 const ContentArea = (props: SlotComponentProps) => {
   const { content } = props;
@@ -16,12 +16,7 @@ const ContentArea = (props: SlotComponentProps) => {
       </>
     );
   } else {
-    let View = config.views.defaultView;
-    if (content.layout && content.layout in config.views.layoutViews) {
-      View = config.views.layoutViews[content.layout];
-    } else if (content['@type'] in config.views.contentTypesViews) {
-      View = config.views.contentTypesViews[content['@type']];
-    }
+    const View = getContentView(content);
     return <View />;
   }
 };

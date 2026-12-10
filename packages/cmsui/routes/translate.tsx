@@ -22,6 +22,7 @@ import {
 } from '../components/Form/validation';
 import { contentLanguage, type PlateNode } from '../helpers/translations';
 import { getTranslationsOrThrow } from '../helpers/translations.server';
+import { schemaHasBlocks } from '../components/BlockEditor/initialBlocks';
 
 const SERVER_MANAGED_KEYS = [
   '@id',
@@ -171,11 +172,18 @@ export async function loader({
   // The trail of the language root the translation is added to.
   const { data: breadcrumbs } = await cli.getBreadcrumbs({ path: targetRoot });
 
+  // A type without blocks gets no blocks fields.
   const initial = {
     '@type': source['@type'],
     title: '',
-    blocks: placeholderBlocks((source.blocks ?? {}) as Record<string, unknown>),
-    blocks_layout: source.blocks_layout ?? { items: [] },
+    ...(schemaHasBlocks(schema)
+      ? {
+          blocks: placeholderBlocks(
+            (source.blocks ?? {}) as Record<string, unknown>,
+          ),
+          blocks_layout: source.blocks_layout ?? { items: [] },
+        }
+      : {}),
   } as unknown as Content;
 
   return data(

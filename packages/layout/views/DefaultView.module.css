@@ -1,0 +1,14 @@
+@layer plone-layout.modules {
+  /* The fields of a content without blocks: each label above its value. */
+  :where(.view) :where(.field) {
+    margin: 0 0 1rem;
+  }
+
+  :where(.view) :where(dt) {
+    font-weight: bold;
+  }
+
+  :where(.view) :where(dd) {
+    margin: 0.25rem 0 0;
+  }
+}

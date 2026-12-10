@@ -19,8 +19,20 @@ const mockSchema = {
   properties: {
     title: { title: 'Title', type: 'string' },
     description: { title: 'Description', type: 'string' },
+    blocks: { title: 'Blocks', type: 'dict' },
+    blocks_layout: { title: 'Blocks Layout', type: 'dict' },
   },
   required: ['title'],
+};
+
+// A type without the blocks behavior, such as File.
+const mockSchemaWithoutBlocks = {
+  ...mockSchema,
+  title: 'File',
+  properties: {
+    title: mockSchema.properties.title,
+    description: mockSchema.properties.description,
+  },
 };
 
 const mockContent = {
@@ -96,10 +108,13 @@ describe('Edit route', () => {
         { type: 'p', children: [{ text: 'My default text' }] },
       ];
 
-      const loadWith = async (content: Record<string, unknown>) => {
+      const loadWith = async (
+        content: Record<string, unknown>,
+        schema: object = mockSchema,
+      ) => {
         const context = new RouterContextProvider();
         context.set(ploneClientContext, {
-          getType: vi.fn().mockResolvedValue({ data: mockSchema }),
+          getType: vi.fn().mockResolvedValue({ data: schema }),
         } as any);
         context.set(ploneContentContext, content as any);
         const request = new Request('http://example.com/my-page/edit');
@@ -144,6 +159,24 @@ describe('Edit route', () => {
         });
 
         expect(resultData.initialBlocks).toBeUndefined();
+      });
+
+      it('gives none to an item of a type without blocks', async () => {
+        config.settings.apiPath = 'http://example.com';
+        config.blocks.initialBlocks = {
+          File: [{ type: 'p', children: [{ text: 'Ignored' }] }],
+        };
+        const file: Record<string, unknown> = {
+          ...mockContent,
+          '@type': 'File',
+        };
+        delete file.blocks;
+        delete file.blocks_layout;
+
+        const resultData = await loadWith(file, mockSchemaWithoutBlocks);
+
+        expect(resultData.initialBlocks).toBeUndefined();
+        expect(resultData.content.blocks).toBeUndefined();
       });
     });
   });

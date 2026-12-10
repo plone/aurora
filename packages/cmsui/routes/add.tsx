@@ -18,7 +18,10 @@ import {
   getServerConflictError,
   getServerValidationErrors,
 } from '../components/Form/validation';
-import { getInitialBlocksValue } from '../components/BlockEditor/initialBlocks';
+import {
+  getInitialBlocksValue,
+  schemaHasBlocks,
+} from '../components/BlockEditor/initialBlocks';
 
 export async function loader({
   params,
@@ -40,7 +43,9 @@ export async function loader({
   // The container's trail: the new item goes at its end.
   const container = context.get(ploneContentContext);
   const breadcrumbs = container?.['@components']?.breadcrumbs;
-  const initialBlocks = getInitialBlocksValue({ type: query.type, schema });
+  const initialBlocks = schemaHasBlocks(schema)
+    ? getInitialBlocksValue({ type: query.type, schema })
+    : undefined;
   const initialBlocksFocus = config.blocks.initialBlocksFocus?.[query.type];
 
   return data(

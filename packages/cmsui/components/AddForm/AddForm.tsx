@@ -1,7 +1,7 @@
 import type { Value } from '@plone/plate/components/editor';
 import type { Content } from '@plone/types';
 import { useTranslation } from 'react-i18next';
-import { withTitle } from '../BlockEditor/initialBlocks';
+import { schemaHasBlocks, withTitle } from '../BlockEditor/initialBlocks';
 import ContentForm, { type Schema } from '../ContentForm/ContentForm';
 import {
   breadcrumbTrail,
@@ -44,10 +44,12 @@ export default function AddForm({
 }: AddFormProps) {
   const { t } = useTranslation();
 
+  // A type without blocks gets no blocks fields.
   const emptyContent = {
     title: '',
-    blocks: {},
-    blocks_layout: { items: [] },
+    ...(schemaHasBlocks(schema)
+      ? { blocks: {}, blocks_layout: { items: [] } }
+      : {}),
     ...initialValues,
     '@type': type,
   } as unknown as Content;

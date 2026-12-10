@@ -18,8 +18,19 @@ vi.mock('react-i18next', () => ({
 const schema = {
   title: 'Page',
   fieldsets: [{ id: 'default', title: 'Default', fields: ['title'] }],
-  properties: { title: { title: 'Title', type: 'string' } },
+  properties: {
+    title: { title: 'Title', type: 'string' },
+    blocks: { title: 'Blocks', type: 'dict' },
+    blocks_layout: { title: 'Blocks Layout', type: 'dict' },
+  },
   required: ['title'],
+};
+
+// A type without the blocks behavior, such as File.
+const schemaWithoutBlocks = {
+  ...schema,
+  title: 'File',
+  properties: { title: schema.properties.title },
 };
 
 describe('AddForm', () => {
@@ -73,6 +84,22 @@ describe('AddForm', () => {
       blocks_layout: { items: [] },
     });
     expect(contentForm.props.initialBlocks).toBeUndefined();
+  });
+
+  it('gives an item of a type without blocks no blocks fields', () => {
+    render(
+      <AddForm
+        type="File"
+        schema={schemaWithoutBlocks}
+        path="/my-folder"
+        initialValues={{ title: 'Report' }}
+      />,
+    );
+
+    expect(contentForm.props.content).toEqual({
+      '@type': 'File',
+      title: 'Report',
+    });
   });
 
   it('writes the initial title into the empty title node of the initial blocks', () => {
