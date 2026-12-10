@@ -4,17 +4,19 @@ import type { ViewWidgetProps } from '../../../helpers/viewWidgets';
 import type { NamedFile } from '../utils';
 
 /**
- * An image.
+ * An image. It is part of the content, not a decoration: its alternative
+ * text is `alt`, or else the image's file name.
  */
 export const ImageViewWidget = ({
   value,
   className,
-}: ViewWidgetProps<NamedFile>) =>
+  alt,
+}: ViewWidgetProps<NamedFile> & { alt?: string }) =>
   value?.download ? (
     <span className={clsx(className, 'image', 'widget')}>
       <img
         src={value.download}
-        alt=""
+        alt={alt ?? value.filename ?? ''}
         loading="lazy"
         data-size={value.size || 0}
         data-size-fmt={prettybytes(value.size || 0)}

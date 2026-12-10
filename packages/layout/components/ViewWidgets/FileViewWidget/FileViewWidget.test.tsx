@@ -17,6 +17,8 @@ describe('FileViewWidget', () => {
 
     const file = screen.getByRole('link', { name: 'report.pdf' });
     expect(file).toHaveAttribute('href', '/en/report/@@download/file');
+    // It downloads the file: the app's router doesn't open it.
+    expect(file).toHaveAttribute('download', 'report.pdf');
     // The content type is the tooltip of the link's text.
     expect(screen.getByTitle('application/pdf')).toHaveTextContent(
       'report.pdf',

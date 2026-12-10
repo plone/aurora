@@ -19,6 +19,8 @@ export const FileViewWidget = ({
   return (
     <WidgetLink
       href={value.download}
+      // Downloads the file, instead of opening the URL in the app.
+      download={value.filename || true}
       title={contentType || filename}
       className={clsx(className, 'file', 'widget')}
       data-size={size}

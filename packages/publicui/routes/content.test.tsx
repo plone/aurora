@@ -4,6 +4,7 @@ import { RouterContextProvider } from 'react-router';
 import {
   ploneClientContext,
   ploneContentContext,
+  ploneUserContext,
 } from '@plone/react-router/context';
 import { loader } from './content';
 
@@ -15,10 +16,17 @@ const schema = {
   properties: { title: { title: 'Title', type: 'string' } },
 };
 
-async function load(content: Record<string, unknown>, getType = vi.fn()) {
+const editor = { id: 'editor', username: 'editor' };
+
+async function load(
+  content: Record<string, unknown>,
+  getType = vi.fn(),
+  user: Record<string, unknown> | null = editor,
+) {
   const context = new RouterContextProvider();
   context.set(ploneClientContext, { getType } as any);
   context.set(ploneContentContext, content as any);
+  context.set(ploneUserContext, user as any);
   const request = new Request('http://example.com/en/item');
   return loader({
     request,
@@ -83,5 +91,48 @@ describe('Content route loader', () => {
     const result = await load(content, getType);
 
     expect(result).toEqual({ content, contentSchema: undefined });
+  });
+
+  it('does not load it for an anonymous visitor, whom the backend refuses it', async () => {
+    const getType = vi.fn();
+    const content = { '@type': 'Dataset', title: 'My dataset' };
+
+    const result = await load(content, getType, null);
+
+    expect(getType).not.toHaveBeenCalled();
+    expect(result).toEqual({ content });
+  });
+
+  it('gives the schema without the URLs of the backend', async () => {
+    const apiPath = config.settings.apiPath;
+    config.settings.apiPath = 'http://backend:8080/Plone';
+    const getType = vi.fn().mockResolvedValue({
+      data: {
+        ...schema,
+        properties: {
+          language: {
+            title: 'Language',
+            type: 'string',
+            vocabulary: {
+              '@id':
+                'http://backend:8080/Plone/@vocabularies/plone.app.vocabularies.SupportedContentLanguages',
+            },
+          },
+        },
+      },
+    });
+
+    try {
+      const result = (await load(
+        { '@type': 'Dataset', title: 'My dataset' },
+        getType,
+      )) as { contentSchema: any };
+
+      expect(result.contentSchema.properties.language.vocabulary['@id']).toBe(
+        '/@vocabularies/plone.app.vocabularies.SupportedContentLanguages',
+      );
+    } finally {
+      config.settings.apiPath = apiPath;
+    }
   });
 });

@@ -21,9 +21,17 @@ describe('TextViewWidget', () => {
     expect(screen.getByText('HELLO').tagName).toBe('STRONG');
   });
 
-  it('renders nothing without a value', () => {
-    const { container } = render(<TextViewWidget value="" />);
+  it('renders a number, zero included', () => {
+    render(<TextViewWidget value={0} />);
 
+    expect(screen.getByText('0')).toHaveClass('text', 'widget');
+  });
+
+  it('renders nothing without a value', () => {
+    const { container, rerender } = render(<TextViewWidget value="" />);
+    expect(container).toBeEmptyDOMElement();
+
+    rerender(<TextViewWidget value={null} />);
     expect(container).toBeEmptyDOMElement();
   });
 });

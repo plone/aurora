@@ -125,4 +125,39 @@ describe('getViewWidget', () => {
       config.widgets.views = views;
     }
   });
+
+  it('finds a view widget registered for the vocabulary of a Choice or List field', () => {
+    const Languages = () => null;
+    const views = config.widgets.views;
+    config.widgets.views = {
+      ...views,
+      vocabulary: {
+        'plone.app.vocabularies.SupportedContentLanguages': Languages,
+      },
+    };
+    const vocabulary = {
+      '@id':
+        'http://localhost/@vocabularies/plone.app.vocabularies.SupportedContentLanguages',
+    };
+    try {
+      expect(
+        getViewWidget({
+          id: 'language',
+          type: 'string',
+          factory: 'Choice',
+          vocabulary,
+        }),
+      ).toBe(Languages);
+      expect(
+        getViewWidget({
+          id: 'languages',
+          type: 'array',
+          factory: 'List',
+          widgetOptions: { vocabulary },
+        }),
+      ).toBe(Languages);
+    } finally {
+      config.widgets.views = views;
+    }
+  });
 });

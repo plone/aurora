@@ -44,9 +44,13 @@ const vocabularyName = (vocabulary: unknown): string | undefined => {
 };
 
 /**
- * The view widget of a field, from `config.widgets.views`. Like Volto, it
- * looks it up by the field's name, by its widget, by its choices or
+ * The view widget of a field, from `config.widgets.views`. It looks it up by
+ * the field's name, by its vocabulary, by its widget, by its choices or
  * vocabulary, by its type, and falls back to the default view widget.
+ *
+ * Volto looks up the vocabulary after the widget and the choices, so a view
+ * widget registered for a vocabulary is never found for a Choice or List
+ * field: Plone Aurora looks it up right after the name.
  */
 export function getViewWidget(
   field: ViewWidgetField,
@@ -60,9 +64,9 @@ export function getViewWidget(
 
   return (
     views?.id?.[field.id] ??
+    (vocabulary ? byVocabulary?.[vocabulary] : undefined) ??
     views?.widget?.[getViewWidgetName(field)] ??
     (field.choices || field.vocabulary ? views?.choices : undefined) ??
-    (vocabulary ? byVocabulary?.[vocabulary] : undefined) ??
     (field.type ? views?.type?.[field.type] : undefined) ??
     views?.default
   );

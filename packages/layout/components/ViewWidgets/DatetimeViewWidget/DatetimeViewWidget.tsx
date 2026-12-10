@@ -1,19 +1,21 @@
 import clsx from 'clsx';
 import type { ViewWidgetProps } from '../../../helpers/viewWidgets';
-import { renderText, useFormattedDate } from '../utils';
+import { FormattedDate } from '../utils';
 
 /**
- * A date and a time, in the language of the page.
+ * A date and a time, in the language of the page: in UTC on the server, and
+ * in the visitor's time zone once the page is hydrated (see `FormattedDate`).
  */
 export const DatetimeViewWidget = ({
   value,
   children,
   className,
-}: ViewWidgetProps<string>) => {
-  const text = useFormattedDate(value, true);
-  return text ? (
-    <span className={clsx(className, 'datetime', 'widget')}>
-      {renderText(children, text)}
-    </span>
-  ) : null;
-};
+}: ViewWidgetProps<string>) => (
+  <FormattedDate
+    value={value}
+    withTime
+    className={clsx(className, 'datetime', 'widget')}
+  >
+    {children}
+  </FormattedDate>
+);
