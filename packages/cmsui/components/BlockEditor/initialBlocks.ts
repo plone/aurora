@@ -1,9 +1,8 @@
-import { hasBlocksData } from '@plone/helpers';
+import { hasBlocksData, PLONE_BLOCK_TYPE } from '@plone/helpers';
 import config from '@plone/registry';
 import type { Value } from '@plone/plate/components/editor';
 import { TITLE_BLOCK_TYPE } from '@plone/plate/components/editor/plugins/title';
 import { MAIN_REGION, PLATE_TYPE } from '@plone/plate/constants';
-import { PLONE_BLOCK_TYPE } from '@plone/helpers';
 import type { Content } from '@plone/types';
 
 interface SchemaWithBlocks {
