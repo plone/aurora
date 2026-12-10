@@ -1,7 +1,8 @@
 import type { BlockViewProps } from '@plone/types';
 import config from '@plone/registry';
 import Image from '@plone/layout/components/Image/Image';
-import { useColumnWidth } from '@plone/helpers';
+import { getItemHref, useColumnWidth, type LinkableItem } from '@plone/helpers';
+import { useIsAnonymous } from '@plone/layout/helpers/useIsAnonymous';
 import { getTeaserBlockSizes, getTeaserImageField } from './utils';
 
 type TeaserViewProps = BlockViewProps & {
@@ -14,6 +15,7 @@ const asFirstItem = <T,>(value: T | T[] | undefined): T | undefined =>
 const TeaserBlockView = (props: TeaserViewProps) => {
   const { data } = props;
   const Link = config.getComponent('Link').component!;
+  const isAnonymous = useIsAnonymous();
   const columnWidth = useColumnWidth();
   const getSizes =
     config.blocks.blocksConfig.teaser?.getSizes ?? getTeaserBlockSizes;
@@ -21,7 +23,11 @@ const TeaserBlockView = (props: TeaserViewProps) => {
   const href = asFirstItem(data.href as any);
   const image = asFirstItem(data.preview_image as any);
   const link =
-    typeof href === 'string' ? href : (href as any)?.['@id'] || undefined;
+    typeof href === 'string'
+      ? href
+      : (href as any)?.['@id']
+        ? getItemHref(href as LinkableItem, isAnonymous)
+        : undefined;
   const title =
     data.title || (href as any)?.title || (href as any)?.Title || '';
   const description =

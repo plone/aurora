@@ -46,6 +46,7 @@ export async function loader({
   const initialBlocks = schemaHasBlocks(schema)
     ? getInitialBlocksValue({ type: query.type, schema })
     : undefined;
+  const initialBlocksFocus = config.blocks.initialBlocksFocus?.[query.type];
 
   return data(
     flattenToAppURL({
@@ -54,6 +55,7 @@ export async function loader({
       path,
       breadcrumbs,
       initialBlocks,
+      initialBlocksFocus,
     }),
   );
 }

@@ -1,0 +1,1 @@
+Added `config.setContentType`, which sets how a content type looks and behaves in one call: its view, icon, initial blocks, initial blocks focus, downloadable and viewable-in-browser links, forms, breadcrumbs and most-used flag. Each field writes the key that already holds it, and a field that is not given leaves its key alone, so a second call changes only what it names. @ericof

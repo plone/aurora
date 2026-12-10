@@ -29,6 +29,14 @@ export default function install(config: ConfigType) {
 
   config.settings.mostUsedTypes = ['Document', 'Folder', 'File'];
 
+  // As in Volto: anonymous users download files from their links. Lists an
+  // add-on set before this install are kept.
+  config.settings.downloadableObjects = config.settings.downloadableObjects ?? [
+    'File',
+  ];
+  config.settings.viewableInBrowserObjects =
+    config.settings.viewableInBrowserObjects ?? [];
+
   // Up to this many languages, the LanguageSwitcher is a row of links; above
   // it, a dropdown menu, as a longer row does not fit the header.
   config.settings.languageSwitcherMenuThreshold = 3;

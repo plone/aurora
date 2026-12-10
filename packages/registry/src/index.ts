@@ -19,6 +19,8 @@ import type {
   WidgetKey,
   UtilityTypeMap,
   Utility,
+  ContentTypeOptions,
+  PlateDocument,
 } from '@plone/types';
 
 export type ConfigData = {
@@ -164,6 +166,39 @@ const isComponent = (definition: unknown) =>
   (typeof definition === 'object' &&
     definition !== null &&
     '$$typeof' in definition);
+
+/** A Plate document, as `config.blocks.initialBlocks` holds it: nodes with `children`. */
+const isPlateDocument = (value: unknown): value is PlateDocument =>
+  Array.isArray(value) &&
+  value.length > 0 &&
+  value.every(
+    (node) =>
+      typeof node === 'object' &&
+      node !== null &&
+      Array.isArray((node as { children?: unknown }).children),
+  );
+
+/** The map under `key` of a registry section, created when missing. */
+const mapAt = (
+  section: Record<string, any>,
+  key: string,
+): Record<string, any> => {
+  if (!section[key]) section[key] = {};
+  return section[key];
+};
+
+/** The list under `key` of a registry section, created when missing. */
+const listAt = (section: Record<string, any>, key: string): string[] => {
+  if (!section[key]) section[key] = [];
+  return section[key];
+};
+
+/** Adds `type` to the list when `listed`, removes it when not; never twice. */
+const setListed = (list: string[], type: string, listed: boolean) => {
+  const index = list.indexOf(type);
+  if (listed && index === -1) list.push(type);
+  if (!listed && index !== -1) list.splice(index, 1);
+};
 
 class Config {
   public _data: ConfigData | Record<string, never>;
@@ -352,6 +387,109 @@ class Config {
         // eslint-disable-next-line no-console
         console.warn(`Not setting the component displayName because ${error}`);
       }
+    }
+  }
+
+  /**
+   * Sets how a content type looks and behaves, in one call. Each field writes
+   * the registry key that holds that part, and those keys stay the source of
+   * truth: code that reads or writes them directly keeps working.
+   *
+   * A field that is not given leaves its key alone, so a second call, from
+   * another add-on, changes only the fields it names. The list fields
+   * (`hideBreadcrumbs`, `mostUsed`, `downloadable`, `viewableInBrowser`) add
+   * the type on `true` and remove it on `false`, without duplicates.
+   * `downloadable` and `viewableInBrowser` exclude each other: `true` on one
+   * removes the type from the other list, and both `true` throws.
+   *
+   * `initialBlocks` takes a Plate document. A list in Volto's shape (block
+   * types, or block data) is not written, and a warning names the type.
+   *
+   * @param options - The content type and the fields to set.
+   */
+  setContentType(options: ContentTypeOptions) {
+    const { type } = options;
+    if (!type) throw new Error('No content type provided');
+    if (options.downloadable === true && options.viewableInBrowser === true) {
+      throw new Error(
+        `The content type "${type}" can't be both downloadable and viewable in the browser`,
+      );
+    }
+
+    const views = this._data.views as Record<string, any>;
+    const settings = this._data.settings as Record<string, any>;
+    const blocks = this._data.blocks as Record<string, any>;
+
+    if (options.view !== undefined) {
+      mapAt(views, 'contentTypesViews')[type] = options.view;
+    }
+    if (options.icon !== undefined) {
+      mapAt(settings, 'contentIcons')[type] = options.icon;
+    }
+    if (options.initialBlocks !== undefined) {
+      if (isPlateDocument(options.initialBlocks)) {
+        mapAt(blocks, 'initialBlocks')[type] = options.initialBlocks;
+      } else {
+        // eslint-disable-next-line no-console
+        console.warn(
+          `setContentType: the initialBlocks of "${type}" are not a Plate document, so they are not written. ` +
+            'Each entry must be a Plate node, with children.',
+        );
+      }
+    }
+    if (options.initialBlocksFocus !== undefined) {
+      mapAt(blocks, 'initialBlocksFocus')[type] = options.initialBlocksFocus;
+    }
+    if (options.downloadable !== undefined) {
+      setListed(
+        listAt(settings, 'downloadableObjects'),
+        type,
+        options.downloadable,
+      );
+      if (options.downloadable) {
+        setListed(listAt(settings, 'viewableInBrowserObjects'), type, false);
+      }
+    }
+    if (options.viewableInBrowser !== undefined) {
+      setListed(
+        listAt(settings, 'viewableInBrowserObjects'),
+        type,
+        options.viewableInBrowser,
+      );
+      if (options.viewableInBrowser) {
+        setListed(listAt(settings, 'downloadableObjects'), type, false);
+      }
+    }
+    if (options.hideBreadcrumbs !== undefined) {
+      setListed(
+        listAt(settings, 'hideBreadcrumbs'),
+        type,
+        options.hideBreadcrumbs,
+      );
+    }
+    if (options.mostUsed !== undefined) {
+      setListed(listAt(settings, 'mostUsedTypes'), type, options.mostUsed);
+    }
+    if (options.addForm) {
+      this.registerComponent({
+        name: 'AddForm',
+        dependencies: [type],
+        component: options.addForm,
+      });
+    }
+    if (options.editForm) {
+      this.registerComponent({
+        name: 'EditForm',
+        dependencies: [type],
+        component: options.editForm,
+      });
+    }
+    if (options.translateForm) {
+      this.registerComponent({
+        name: 'TranslateForm',
+        dependencies: [type],
+        component: options.translateForm,
+      });
     }
   }
 

@@ -61,6 +61,12 @@ export function PlateEditor(props: {
    * Without it, settings open in a popover next to the block.
    */
   settingsContainer?: () => HTMLElement | null;
+  /**
+   * The path of the node where the cursor starts when the editor is created,
+   * and where the editor takes the focus. Without it, the editor does not take
+   * the focus.
+   */
+  initialFocusPath?: number[];
   onChange: (options: {
     editor: TPlateEditor<Value, AnyPluginConfig>;
     value: TElement[];
@@ -103,6 +109,16 @@ export function PlateEditor(props: {
   useEffect(() => {
     editor?.setOption(NotifyPlugin, 'notify', props.notify);
   }, [editor, props.notify]);
+
+  // Places the cursor where the host asks, once, for the editor it created.
+  useEffect(() => {
+    if (!editor || !props.initialFocusPath) return;
+    const point = editor.api.start(props.initialFocusPath);
+    if (point) editor.tf.select(point);
+    editor.tf.focus();
+    // Only for the editor that was created with the path.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [editor]);
 
   // Normalizing the loaded value (block width defaults, trailing paragraph...)
   // happens before Plate mounts and does not trigger `onChange`. Report it, so

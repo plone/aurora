@@ -19,6 +19,8 @@ export interface AddFormProps {
   breadcrumbs?: BreadcrumbsData;
   /** The blocks editor's value, from `getInitialBlocksValue`. */
   initialBlocks?: Value;
+  /** Where the blocks editor places the cursor, from `config.blocks.initialBlocksFocus`. */
+  initialBlocksFocus?: string;
   /**
    * Field values the new item starts with, by field name, eg. fetched by a
    * form registered for the type. Their `title` also fills an empty title
@@ -37,6 +39,7 @@ export default function AddForm({
   path,
   breadcrumbs,
   initialBlocks,
+  initialBlocksFocus,
   initialValues,
 }: AddFormProps) {
   const { t } = useTranslation();
@@ -69,6 +72,7 @@ export default function AddForm({
       initialBlocks={
         initialBlocks && title ? withTitle(initialBlocks, title) : initialBlocks
       }
+      initialBlocksFocus={initialBlocksFocus}
     />
   );
 }
