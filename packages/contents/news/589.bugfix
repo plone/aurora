@@ -1,1 +1,0 @@
-`@plone/contents` no longer replaces the content type icons of `@plone/layout`, so Video and Collection keep their icons and File shows the attachment icon. @ericof

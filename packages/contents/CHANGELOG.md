@@ -8,6 +8,12 @@
 
 <!-- towncrier release notes start -->
 
+## 1.0.0-alpha.12 (2026-12-10)
+
+### Bugfix
+
+- `@plone/contents` no longer replaces the content type icons of `@plone/layout`, so Video and Collection keep their icons and File shows the attachment icon. @ericof [#589](https://github.com/plone/aurora/issues/589)
+
 ## 1.0.0-alpha.11 (2026-12-06)
 
 ### Bugfix
