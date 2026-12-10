@@ -19,8 +19,20 @@ const mockSchema = {
   properties: {
     title: { title: 'Title', type: 'string' },
     description: { title: 'Description', type: 'string' },
+    blocks: { title: 'Blocks', type: 'dict' },
+    blocks_layout: { title: 'Blocks Layout', type: 'dict' },
   },
   required: ['title'],
+};
+
+// A type without the blocks behavior, such as File.
+const mockSchemaWithoutBlocks = {
+  ...mockSchema,
+  title: 'File',
+  properties: {
+    title: mockSchema.properties.title,
+    description: mockSchema.properties.description,
+  },
 };
 
 const mockSource = {
@@ -121,6 +133,29 @@ describe('Translate route', () => {
         id: 'abc123',
         children: [{ text: '' }],
       });
+    });
+
+    it('gives the initial no blocks fields when the type has none', async () => {
+      config.settings.apiPath = 'http://example.com';
+      const context = makeContext({
+        getType: vi.fn().mockResolvedValue({ data: mockSchemaWithoutBlocks }),
+        getBreadcrumbs: vi
+          .fn()
+          .mockResolvedValue({ data: { root: '/de', items: [] } }),
+        getTranslation: vi.fn().mockResolvedValue({ data: mockTranslations }),
+      });
+
+      const result = await loader(
+        loaderArgs(
+          context,
+          'http://example.com/@@translate/en/my-page?language=de',
+        ) as any,
+      );
+
+      const { initial } = (result as any).data;
+      expect(initial['@type']).toBe('Document');
+      expect(initial).not.toHaveProperty('blocks');
+      expect(initial).not.toHaveProperty('blocks_layout');
     });
 
     it('redirects to the edit route when the translation already exists', async () => {

@@ -20,6 +20,7 @@ import { getServerValidationErrors } from '../components/Form/validation';
 import {
   getInitialBlocksValue,
   getMainRegionValue,
+  schemaHasBlocks,
 } from '../components/BlockEditor/initialBlocks';
 
 export async function loader({
@@ -37,14 +38,16 @@ export async function loader({
   }
 
   const { data: schema } = await cli.getType({ type: content['@type'] });
-  // An item without a document starts like a new one.
-  const initialBlocks = getMainRegionValue(content)
-    ? undefined
-    : getInitialBlocksValue({
-        type: content['@type'],
-        schema,
-        title: content.title,
-      });
+  // An item without a document starts like a new one. A type without blocks
+  // has no blocks editor to start.
+  const initialBlocks =
+    !schemaHasBlocks(schema) || getMainRegionValue(content)
+      ? undefined
+      : getInitialBlocksValue({
+          type: content['@type'],
+          schema,
+          title: content.title,
+        });
 
   return data(flattenToAppURL({ content, schema, initialBlocks }));
 }

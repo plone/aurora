@@ -19,8 +19,20 @@ const mockSchema = {
   properties: {
     title: { title: 'Title', type: 'string' },
     description: { title: 'Description', type: 'string' },
+    blocks: { title: 'Blocks', type: 'dict' },
+    blocks_layout: { title: 'Blocks Layout', type: 'dict' },
   },
   required: ['title'],
+};
+
+// A type without the blocks behavior, such as File.
+const mockSchemaWithoutBlocks = {
+  ...mockSchema,
+  title: 'File',
+  properties: {
+    title: mockSchema.properties.title,
+    description: mockSchema.properties.description,
+  },
 };
 
 describe('Add route', () => {
@@ -149,6 +161,34 @@ describe('Add route', () => {
         });
 
         expect((result as any).data.initialBlocks).toEqual(initialBlocks);
+      } finally {
+        config.blocks.initialBlocks = {};
+      }
+    });
+
+    it('returns no initial blocks for a type without blocks', async () => {
+      config.blocks.initialBlocks = {
+        File: [{ type: 'p', children: [{ text: 'Ignored' }] }],
+      };
+      config.settings.apiPath = 'http://example.com';
+      const context = new RouterContextProvider();
+      context.set(ploneClientContext, {
+        getType: vi.fn().mockResolvedValue({ data: mockSchemaWithoutBlocks }),
+      } as any);
+      context.set(ploneContentContext, {} as any);
+
+      const request = new Request('http://example.com/@@add?type=File');
+
+      try {
+        const result = await loader({
+          request,
+          params: {},
+          context,
+          pattern: '/add',
+          url: new URL(request.url),
+        });
+
+        expect((result as any).data.initialBlocks).toBeUndefined();
       } finally {
         config.blocks.initialBlocks = {};
       }

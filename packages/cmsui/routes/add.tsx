@@ -19,7 +19,10 @@ import {
 import ContentForm from '../components/ContentForm/ContentForm';
 import { breadcrumbTrail } from '../components/ContentForm/EditorBreadcrumbs';
 import { getServerValidationErrors } from '../components/Form/validation';
-import { getInitialBlocksValue } from '../components/BlockEditor/initialBlocks';
+import {
+  getInitialBlocksValue,
+  schemaHasBlocks,
+} from '../components/BlockEditor/initialBlocks';
 
 export async function loader({
   params,
@@ -41,7 +44,9 @@ export async function loader({
   // The container's trail: the new item goes at its end.
   const container = context.get(ploneContentContext);
   const breadcrumbs = container?.['@components']?.breadcrumbs;
-  const initialBlocks = getInitialBlocksValue({ type: query.type, schema });
+  const initialBlocks = schemaHasBlocks(schema)
+    ? getInitialBlocksValue({ type: query.type, schema })
+    : undefined;
 
   return data(
     flattenToAppURL({ schema, type: query.type, breadcrumbs, initialBlocks }),
@@ -85,11 +90,13 @@ export default function Add() {
   const location = useLocation();
   const params = useParams();
 
+  // A type without blocks gets no blocks fields.
   const emptyContent = {
     '@type': type,
     title: '',
-    blocks: {},
-    blocks_layout: { items: [] },
+    ...(schemaHasBlocks(schema)
+      ? { blocks: {}, blocks_layout: { items: [] } }
+      : {}),
   } as unknown as Content;
 
   return (

@@ -1,3 +1,4 @@
+import { hasBlocksData } from '@plone/helpers';
 import config from '@plone/registry';
 import type { Value } from '@plone/plate/components/editor';
 import { TITLE_BLOCK_TYPE } from '@plone/plate/components/editor/plugins/title';
@@ -25,6 +26,14 @@ const isPlateValue = (value: unknown): value is Value =>
   Array.isArray(value) &&
   value.length > 0 &&
   value.every((node) => isRecord(node) && Array.isArray(node.children));
+
+/**
+ * Whether the content type has blocks: a blocks field, such as the `blocks`
+ * of the `volto.blocks` behavior, in its schema. Like in Volto, the forms of a
+ * type without one have no blocks editor.
+ */
+export const schemaHasBlocks = (schema: SchemaWithBlocks): boolean =>
+  hasBlocksData((schema.properties ?? {}) as unknown as Content);
 
 /**
  * The value of the content's `main` region, if it has a non-empty one.
