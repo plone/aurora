@@ -12,6 +12,8 @@ import PageIcon from '@plone/icons/svg/page.svg?react';
 export default function install(config: ConfigType) {
   config.settings.hideBreadcrumbs = ['Plone Site', 'Subsite', 'LRF'];
 
+  // Defaults go under what is already set, so an icon an add-on registers
+  // before this install (or in the config file) wins over the default.
   config.settings.contentIcons = {
     Document: PageIcon,
     Folder: FolderIcon,
@@ -22,6 +24,7 @@ export default function install(config: ConfigType) {
     Link: LinkIcon,
     Video: VideoIcon,
     Collection: CollectionIcon,
+    ...config.settings.contentIcons,
   };
 
   config.settings.mostUsedTypes = ['Document', 'Folder', 'File'];

@@ -61,6 +61,15 @@ Plone Aurora ignores an entry in Plone Volto's shape, and a schema default witho
 Plone Aurora also uses the initial blocks when you edit an item that has no document yet.
 {doc}`/how-to-guides/set-initial-blocks` shows how to move your configuration.
 
+## Add and edit forms
+
+Plone Volto lets you replace the view of a content type in `config.views.contentTypesViews`.
+It has no such setting for the add and edit forms.
+To change them, you shadow its `Add` or `Edit` component, which serves every content type.
+Plone Aurora looks up the add, edit, and translate forms per content type in the component registry, under the names `AddForm`, `EditForm`, and `TranslateForm`.
+A registered form receives the data of the route's loader, and can render the default form with other props.
+{doc}`/how-to-guides/replace-the-forms-of-a-content-type` shows how.
+
 ## Styling
 
 Plone Aurora uses standards-based CSS for styling.

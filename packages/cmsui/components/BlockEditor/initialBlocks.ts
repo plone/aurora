@@ -103,7 +103,7 @@ export const getConfigBlocksValue = (type: string): Value | undefined => {
 };
 
 /** Writes the title into the document's first title node, if it is empty. */
-const withTitle = (value: Value, title: string): Value => {
+export const withTitle = (value: Value, title: string): Value => {
   if (!title) return value;
   let done = false;
   return value.map((node) => {
