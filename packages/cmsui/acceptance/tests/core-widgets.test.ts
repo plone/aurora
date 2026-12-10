@@ -171,7 +171,10 @@ test('Adding a file uploads the chosen file', async ({ page, request }) => {
   });
 
   await page.goto('/@@add/downloads?type=File', { waitUntil: 'networkidle' });
-  await page.getByRole('tab', { name: 'Metadata' }).click();
+  // A File has no blocks: the form shows its fields, without the Blocks and
+  // Metadata switch.
+  await expect(page.getByLabel('Title')).toBeVisible();
+  await expect(page.getByRole('tab', { name: 'Metadata' })).toHaveCount(0);
   await page.getByLabel('Title').fill('Report');
   await page.getByLabel('File', { exact: true }).setInputFiles({
     name: 'report.txt',
@@ -210,7 +213,10 @@ test('Adding an image uploads the chosen image, and shows a preview', async ({
   // The add form used to crash here (#163), and then offered to pick an
   // image URL, which the image field of an Image can't store.
   await page.goto('/@@add/gallery?type=Image', { waitUntil: 'networkidle' });
-  await page.getByRole('tab', { name: 'Metadata' }).click();
+  // An Image has no blocks: the form shows its fields, without the Blocks
+  // and Metadata switch.
+  await expect(page.getByLabel('Title')).toBeVisible();
+  await expect(page.getByRole('tab', { name: 'Metadata' })).toHaveCount(0);
   await page.getByLabel('Title').fill('Pixel');
   await page.getByLabel('Image', { exact: true }).setInputFiles({
     name: 'pixel.png',
