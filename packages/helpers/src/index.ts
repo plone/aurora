@@ -4,6 +4,7 @@ export * from './blocks';
 export * from './blockAnatomy';
 export * from './contents';
 export * from './flattenToAppURL';
+export * from './itemHref';
 export * from './isInternalURL';
 export * from './languageMap';
 export * from './styleFields';

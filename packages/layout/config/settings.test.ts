@@ -29,3 +29,27 @@ describe('content type icons', () => {
     expect(config.settings.contentIcons.File).toBe(AttachmentIcon);
   });
 });
+
+describe('link to the file of a content type', () => {
+  afterEach(() => {
+    config.settings.downloadableObjects = undefined as any;
+    config.settings.viewableInBrowserObjects = undefined as any;
+  });
+
+  it('downloads the files of anonymous users by default', () => {
+    installSettings(config);
+
+    expect(config.settings.downloadableObjects).toEqual(['File']);
+    expect(config.settings.viewableInBrowserObjects).toEqual([]);
+  });
+
+  it('keeps the lists an add-on set before the install', () => {
+    config.settings.downloadableObjects = [];
+    config.settings.viewableInBrowserObjects = ['Image'];
+
+    installSettings(config);
+
+    expect(config.settings.downloadableObjects).toEqual([]);
+    expect(config.settings.viewableInBrowserObjects).toEqual(['Image']);
+  });
+});

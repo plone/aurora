@@ -4,6 +4,14 @@ import config from '@plone/registry';
 import type { BlockEditProps } from '@plone/types';
 import ListingBlockEdit from './ListingBlockEdit';
 
+// The visitor's anonymity, which the item links read from the root loader.
+// These tests render without the app's router, so the hook is mocked.
+const visitor = vi.hoisted(() => ({ anonymous: false }));
+
+vi.mock('@plone/layout/helpers/useIsAnonymous', () => ({
+  useIsAnonymous: () => visitor.anonymous,
+}));
+
 vi.mock('react-i18next', () => ({
   useTranslation: () => ({ t: (key: string) => key }),
 }));

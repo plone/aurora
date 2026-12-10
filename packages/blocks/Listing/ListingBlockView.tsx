@@ -1,6 +1,8 @@
 import type { BlockViewProps, Brain, ListingBlockFormData } from '@plone/types';
 import config from '@plone/registry';
 import { Pagination } from '@plone/components';
+import { getItemHref } from '@plone/helpers';
+import { useIsAnonymous } from '@plone/layout/helpers/useIsAnonymous';
 import { useTranslation } from 'react-i18next';
 import { getPageHref, getPageSize } from './pagination';
 import { getQuerystring } from './querystring';
@@ -21,6 +23,7 @@ const ListingBlockView = (
   const ItemTitleTag = data.headlineTag === 'h2' ? 'h3' : 'h4';
   const { t } = useTranslation();
   const Link = config.getComponent('Link').component!;
+  const isAnonymous = useIsAnonymous();
   const pagination = data.pagination;
   // The page size the results were paged by, which the loader gives.
   const pageSize = pagination?.pageSize ?? getPageSize(getQuerystring(data));
@@ -35,7 +38,7 @@ const ListingBlockView = (
     props.isEditMode ? (
       item.title || item.id
     ) : (
-      <Link href={item['@id']}>{item.title || item.id}</Link>
+      <Link href={getItemHref(item, isAnonymous)}>{item.title || item.id}</Link>
     );
 
   const getPreviewImageUrl = (item: Brain) => {

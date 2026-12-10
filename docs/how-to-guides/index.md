@@ -48,6 +48,7 @@ configure-grid-blocks
 create-a-container-block
 bind-metadata-fields-to-plate-text-blocks
 set-initial-blocks
+configure-a-content-type
 replace-the-forms-of-a-content-type
 customize-toolbar
 custom-content-types

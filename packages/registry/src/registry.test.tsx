@@ -1,6 +1,6 @@
 import React from 'react';
 import config, { routeId } from './index';
-import { describe, expect, it, afterEach, beforeEach } from 'vitest';
+import { describe, expect, it, afterEach, beforeEach, vi } from 'vitest';
 import type { WidgetsConfig } from '@plone/types';
 
 const MockDefaultWidget = () => <div data-testid="default-widget">Default</div>;
@@ -1720,5 +1720,172 @@ describe('Overriding and removing routes', () => {
     project();
 
     expect(JSON.stringify(config.routes)).toBe(once);
+  });
+});
+
+describe('setContentType', () => {
+  const View = () => <div>View</div>;
+  const Icon = () => <svg />;
+  const AddForm = () => <form>Add</form>;
+  const EditForm = () => <form>Edit</form>;
+  const TranslateForm = () => <form>Translate</form>;
+
+  beforeEach(() => {
+    config.set('settings', {
+      contentIcons: {},
+      downloadableObjects: ['File'],
+      viewableInBrowserObjects: [],
+      hideBreadcrumbs: ['Plone Site'],
+      mostUsedTypes: ['Document'],
+    } as any);
+    config.set('views', { contentTypesViews: {} } as any);
+    config.set('blocks', { initialBlocks: {}, initialBlocksFocus: {} } as any);
+  });
+
+  it('writes each field to the key that holds it', () => {
+    config.setContentType({
+      type: 'Video',
+      view: View,
+      icon: Icon,
+      initialBlocks: [{ type: 'title', children: [{ text: '' }] }],
+      initialBlocksFocus: 'title',
+      viewableInBrowser: true,
+      hideBreadcrumbs: true,
+      mostUsed: true,
+      addForm: AddForm,
+      editForm: EditForm,
+      translateForm: TranslateForm,
+    });
+
+    expect(config.views.contentTypesViews.Video).toBe(View);
+    expect(config.settings.contentIcons.Video).toBe(Icon);
+    expect(config.blocks.initialBlocks.Video).toEqual([
+      { type: 'title', children: [{ text: '' }] },
+    ]);
+    expect(config.blocks.initialBlocksFocus.Video).toBe('title');
+    expect(config.settings.viewableInBrowserObjects).toContain('Video');
+    expect(config.settings.hideBreadcrumbs).toContain('Video');
+    expect(config.settings.mostUsedTypes).toContain('Video');
+    expect(
+      config.getComponent({ name: 'AddForm', dependencies: 'Video' }).component,
+    ).toBe(AddForm);
+    expect(
+      config.getComponent({ name: 'EditForm', dependencies: 'Video' })
+        .component,
+    ).toBe(EditForm);
+    expect(
+      config.getComponent({ name: 'TranslateForm', dependencies: 'Video' })
+        .component,
+    ).toBe(TranslateForm);
+  });
+
+  it('creates the keys it writes when the registry has none yet', () => {
+    config.set('settings', {} as any);
+    config.set('views', {} as any);
+    config.set('blocks', {} as any);
+
+    config.setContentType({
+      type: 'Video',
+      view: View,
+      icon: Icon,
+      initialBlocksFocus: 'title',
+      downloadable: true,
+    });
+
+    expect(config.views.contentTypesViews.Video).toBe(View);
+    expect(config.settings.contentIcons.Video).toBe(Icon);
+    expect(config.blocks.initialBlocksFocus.Video).toBe('title');
+    expect(config.settings.downloadableObjects).toEqual(['Video']);
+  });
+
+  it('leaves the fields it does not give alone, on a second call', () => {
+    config.setContentType({
+      type: 'Video',
+      view: View,
+      icon: Icon,
+      hideBreadcrumbs: true,
+      mostUsed: true,
+    });
+
+    config.setContentType({ type: 'Video', mostUsed: false });
+
+    expect(config.views.contentTypesViews.Video).toBe(View);
+    expect(config.settings.contentIcons.Video).toBe(Icon);
+    expect(config.settings.hideBreadcrumbs).toContain('Video');
+    expect(config.settings.mostUsedTypes).not.toContain('Video');
+    expect(config.settings.mostUsedTypes).toContain('Document');
+  });
+
+  it('adds a list type once, and removes it on false', () => {
+    config.setContentType({ type: 'Video', hideBreadcrumbs: true });
+    config.setContentType({ type: 'Video', hideBreadcrumbs: true });
+
+    expect(
+      config.settings.hideBreadcrumbs.filter((type) => type === 'Video'),
+    ).toHaveLength(1);
+
+    config.setContentType({ type: 'Video', hideBreadcrumbs: false });
+
+    expect(config.settings.hideBreadcrumbs).not.toContain('Video');
+    expect(config.settings.hideBreadcrumbs).toContain('Plone Site');
+  });
+
+  it('removes a type from the downloadable list on false', () => {
+    config.setContentType({ type: 'File', downloadable: false });
+
+    expect(config.settings.downloadableObjects).not.toContain('File');
+  });
+
+  it('makes downloadable and viewableInBrowser exclude each other', () => {
+    config.setContentType({ type: 'File', downloadable: true });
+    expect(config.settings.downloadableObjects).toContain('File');
+
+    config.setContentType({ type: 'File', viewableInBrowser: true });
+    expect(config.settings.viewableInBrowserObjects).toContain('File');
+    expect(config.settings.downloadableObjects).not.toContain('File');
+
+    config.setContentType({ type: 'File', downloadable: true });
+    expect(config.settings.downloadableObjects).toContain('File');
+    expect(config.settings.viewableInBrowserObjects).not.toContain('File');
+  });
+
+  it('throws when a type is both downloadable and viewable in the browser', () => {
+    expect(() =>
+      config.setContentType({
+        type: 'File',
+        downloadable: true,
+        viewableInBrowser: true,
+      }),
+    ).toThrow(/both downloadable and viewable/);
+    expect(config.settings.downloadableObjects).toContain('File');
+    expect(config.settings.viewableInBrowserObjects).not.toContain('File');
+  });
+
+  it('does not write a Volto-shaped initialBlocks, and warns with the type', () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+
+    config.setContentType({
+      type: 'Video',
+      initialBlocks: ['title', 'slate'] as any,
+    });
+    config.setContentType({
+      type: 'Event',
+      initialBlocks: [{ '@type': 'teaser' }] as any,
+    });
+
+    expect(config.blocks.initialBlocks.Video).toBeUndefined();
+    expect(config.blocks.initialBlocks.Event).toBeUndefined();
+    expect(warn).toHaveBeenCalledTimes(2);
+    expect(warn.mock.calls[0][0]).toContain('"Video"');
+    expect(warn.mock.calls[1][0]).toContain('"Event"');
+    warn.mockRestore();
+  });
+
+  it('keeps an initialBlocks already set when a call does not give one', () => {
+    const blocks = [{ type: 'p', children: [{ text: 'Hi' }] }];
+    config.setContentType({ type: 'Video', initialBlocks: blocks });
+    config.setContentType({ type: 'Video', mostUsed: true });
+
+    expect(config.blocks.initialBlocks.Video).toEqual(blocks);
   });
 });

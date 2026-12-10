@@ -2,6 +2,7 @@ import config from '@plone/registry';
 import type { Value } from '@plone/plate/components/editor';
 import { TITLE_BLOCK_TYPE } from '@plone/plate/components/editor/plugins/title';
 import { MAIN_REGION, PLATE_TYPE } from '@plone/plate/constants';
+import { PLONE_BLOCK_TYPE } from '@plone/helpers';
 import type { Content } from '@plone/types';
 
 interface SchemaWithBlocks {
@@ -91,6 +92,35 @@ export const getConfigBlocksValue = (type: string): Value | undefined => {
     return undefined;
   }
   return structuredClone(value);
+};
+
+/**
+ * The path of the node where the cursor starts: the first node, in document
+ * order, whose type is `focus`, or a `ploneBlock` node whose block has the
+ * `@type` `focus`. Returns `undefined` when no node matches.
+ */
+export const getInitialFocusPath = (
+  value: Value,
+  focus: string,
+): number[] | undefined => {
+  const search = (nodes: unknown[], parent: number[]): number[] | undefined => {
+    for (const [index, node] of nodes.entries()) {
+      if (!isRecord(node)) continue;
+      const path = [...parent, index];
+      if (
+        node.type === focus ||
+        (node.type === PLONE_BLOCK_TYPE && node['@type'] === focus)
+      ) {
+        return path;
+      }
+      if (Array.isArray(node.children)) {
+        const found = search(node.children, path);
+        if (found) return found;
+      }
+    }
+    return undefined;
+  };
+  return search(value, []);
 };
 
 /** Writes the title into the document's first title node, if it is empty. */

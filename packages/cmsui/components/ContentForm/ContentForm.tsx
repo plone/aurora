@@ -58,6 +58,11 @@ export interface ContentFormProps {
    * `getInitialBlocksValue`.
    */
   initialBlocks?: Value;
+  /**
+   * Where the blocks editor places the cursor, from
+   * `config.blocks.initialBlocksFocus`.
+   */
+  initialBlocksFocus?: string;
 }
 
 export default function ContentForm({
@@ -71,6 +76,7 @@ export default function ContentForm({
   fieldPlaceholders,
   cancelHref,
   initialBlocks,
+  initialBlocksFocus,
 }: ContentFormProps) {
   const { t } = useTranslation();
   const fetcher = useFetcher();
@@ -247,7 +253,10 @@ export default function ContentForm({
               <TabPanel id="blocks" className="p-3">
                 {withAside(
                   asidePanels?.blocks,
-                  <BlocksEditor initialValue={initialBlocks} />,
+                  <BlocksEditor
+                    initialValue={initialBlocks}
+                    initialBlocksFocus={initialBlocksFocus}
+                  />,
                 )}
               </TabPanel>
               <TabPanel id="content" className="p-3">

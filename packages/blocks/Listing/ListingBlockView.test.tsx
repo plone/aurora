@@ -5,6 +5,14 @@ import { beforeAll, describe, expect, it, vi } from 'vitest';
 import config from '@plone/registry';
 import type { BlocksFormData, BlockViewProps } from '@plone/types';
 
+// The visitor's anonymity, which the item links read from the root loader.
+// These tests render without the app's router, so the hook is mocked.
+const visitor = vi.hoisted(() => ({ anonymous: false }));
+
+vi.mock('@plone/layout/helpers/useIsAnonymous', () => ({
+  useIsAnonymous: () => visitor.anonymous,
+}));
+
 expect.extend(toHaveNoViolations);
 
 beforeAll(() => {
@@ -442,4 +450,40 @@ it('ListingBlockView summary without an image', () => {
 
   expect(screen.getByRole('link', { name: 'No image' })).toBeTruthy();
   expect(container.querySelector('img')).toBeNull();
+});
+
+it('ListingBlockView links the files of a downloadable type to their download, for anonymous users only', () => {
+  config.settings.downloadableObjects = ['File'];
+  const props = {
+    data: {
+      '@type': 'listing',
+      variation: 'summary',
+      items: [
+        {
+          '@id': '/test-page/report',
+          '@type': 'File',
+          title: 'Report',
+          description: '',
+          image_field: '',
+          image_scales: {},
+        },
+      ],
+    } as BlocksFormData,
+  } as BlockViewProps;
+
+  visitor.anonymous = true;
+  const { unmount } = render(<ListingBlockView {...props} />);
+  expect(
+    screen.getByRole('link', { name: 'Report' }).getAttribute('href'),
+  ).toBe('/test-page/report/@@download/file');
+  unmount();
+
+  visitor.anonymous = false;
+  render(<ListingBlockView {...props} />);
+  expect(
+    screen.getByRole('link', { name: 'Report' }).getAttribute('href'),
+  ).toBe('/test-page/report');
+
+  visitor.anonymous = false;
+  config.settings.downloadableObjects = [];
 });

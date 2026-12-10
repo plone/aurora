@@ -1,0 +1,1 @@
+The links of the items of the types in `config.settings.downloadableObjects` (`File` by default, as in Volto) point to their file's download, and those in `config.settings.viewableInBrowserObjects` (empty by default) to the file opened in the browser, for anonymous users. @ericof

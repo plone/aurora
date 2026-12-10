@@ -6,6 +6,14 @@ import type { BlockViewProps } from '@plone/types';
 import TeaserBlockView from './TeaserBlockView';
 import { getTeaserBlockSizes } from './utils';
 
+// The visitor's anonymity, which the item links read from the root loader.
+// These tests render without the app's router, so the hook is mocked.
+const visitor = vi.hoisted(() => ({ anonymous: false }));
+
+vi.mock('@plone/layout/helpers/useIsAnonymous', () => ({
+  useIsAnonymous: () => visitor.anonymous,
+}));
+
 // The Image component reads the site's image scales from the router; only the
 // attributes the teaser gives it matter here.
 vi.mock('@plone/layout/components/Image/Image', () => ({

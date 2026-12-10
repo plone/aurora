@@ -1,6 +1,16 @@
 import { render, screen, within } from '@testing-library/react';
 import { MemoryRouter } from 'react-router';
+import { vi } from 'vitest';
+import config from '@plone/registry';
 import { SearchResults } from './SearchResults';
+
+// The visitor's anonymity, which the item links read from the root loader.
+// These tests render without the app's router, so the hook is mocked.
+const visitor = vi.hoisted(() => ({ anonymous: false }));
+
+vi.mock('@plone/layout/helpers/useIsAnonymous', () => ({
+  useIsAnonymous: () => visitor.anonymous,
+}));
 
 const items = [
   {
@@ -164,5 +174,26 @@ describe('SearchResults', () => {
     expect(screen.getByRole('status')).toHaveTextContent(
       'publicui.search.loading',
     );
+  });
+});
+
+describe('SearchResults links for anonymous users', () => {
+  it('links the files of a downloadable type to their download', () => {
+    config.settings.downloadableObjects = ['File'];
+    visitor.anonymous = true;
+    renderResults([
+      {
+        '@id': '/news/report',
+        '@type': 'File',
+        title: 'Report',
+        description: '',
+      },
+    ]);
+    expect(screen.getByRole('link', { name: 'Report' })).toHaveAttribute(
+      'href',
+      '/news/report/@@download/file',
+    );
+    visitor.anonymous = false;
+    config.settings.downloadableObjects = [];
   });
 });

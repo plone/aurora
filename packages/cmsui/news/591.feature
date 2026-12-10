@@ -1,0 +1,1 @@
+The editor of a new item places the cursor where `config.blocks.initialBlocksFocus` says for its content type: in the first node of that type, or in the first Plone block with that `@type`. Without an entry, the cursor stays where it was. @ericof
