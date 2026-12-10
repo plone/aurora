@@ -75,7 +75,11 @@ export default function install(config: ConfigType) {
     name: 'Breadcrumbs',
     slot: 'header',
     component: Breadcrumbs,
-    predicates: [NotContentTypeCondition(config.settings.hideBreadcrumbs)],
+    // Read the list on each render: an add-on may assign a new one after this
+    // install, or change the current one in place.
+    predicates: [
+      NotContentTypeCondition(() => config.settings.hideBreadcrumbs),
+    ],
   });
 
   // Main Slot

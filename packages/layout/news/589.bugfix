@@ -1,0 +1,1 @@
+The default content type icons are merged under the icons already set in `config.settings.contentIcons`, so an icon that an add-on sets before `@plone/layout` loads is kept. @ericof

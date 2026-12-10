@@ -1,0 +1,1 @@
+The object browser reads the content type icons from the registry through `getContentIcon` of `@plone/helpers`, so the icons that add-ons register show there too. @ericof
