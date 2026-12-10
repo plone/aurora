@@ -8,6 +8,12 @@
 
 <!-- towncrier release notes start -->
 
+## 1.0.0-alpha.37 (2026-12-10)
+
+### Feature
+
+- Added the `initialFocusPath` prop to `PlateEditor`, the path of the node where the cursor starts when the editor is created. @ericof [#591](https://github.com/plone/aurora/issues/591)
+
 ## 1.0.0-alpha.36 (2026-12-09)
 
 ### Bugfix
