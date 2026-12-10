@@ -53,6 +53,17 @@ describe('TeaserBlockView', () => {
     } as unknown as typeof config.blocks.blocksConfig;
   });
 
+  it('reads a target given as one item or as a list', () => {
+    const [target] = teaserData.href;
+    const { rerender } = render(
+      <TeaserBlockView {...makeProps({ ...teaserData, href: target })} />,
+    );
+    expect(screen.getByAltText('A news item')).toBeInTheDocument();
+
+    rerender(<TeaserBlockView {...makeProps({ ...teaserData, href: [] })} />);
+    expect(screen.queryByAltText('A news item')).toBeNull();
+  });
+
   it('sizes the image to its block width', () => {
     render(<TeaserBlockView {...makeProps(teaserData)} />);
 

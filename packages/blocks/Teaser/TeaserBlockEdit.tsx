@@ -2,15 +2,13 @@ import { useCallback, type ComponentType } from 'react';
 import type { BlockEditProps } from '@plone/types';
 import { LinkIcon } from '@plone/icons';
 import config from '@plone/registry';
+import { getRelationTarget } from '@plone/helpers';
 import TeaserBlockView from './TeaserBlockView';
 import { getTeaserTextsForTarget, TEASER_TARGET_ATTRS } from './utils';
 
-const asFirstItem = <T,>(value: T | T[] | undefined): T | undefined =>
-  Array.isArray(value) ? value[0] : value;
-
 const TeaserEdit = (props: BlockEditProps) => {
   const { data, setBlock } = props;
-  const href = asFirstItem(data.href as any);
+  const href = getRelationTarget(data.href as any);
   const ObjectBrowserWidget = config.getWidget('object_browser') as
     ComponentType<any> | undefined;
   const onTargetChange = useCallback(

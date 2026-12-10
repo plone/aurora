@@ -1,6 +1,7 @@
 import type { MetaDescriptor } from 'react-router';
 import type { Content, GetSiteResponse, Image } from '@plone/types';
 import config from '@plone/registry';
+import { getRelationImage } from '@plone/helpers';
 
 export interface ContentMetaTagsArgs {
   /** The content at the current path, with its URLs flattened to the app. */
@@ -90,28 +91,12 @@ function openGraphScale(
 
 /**
  * The image of a `preview_image_link` relation (`plone.volto`, Plone 6.1 and
- * Nick): a summary of the linked Image, whose `image_scales` have URLs
- * relative to it. Plone serializes the relation as one summary, Nick as a
- * list with one summary: the first item of a list counts.
+ * Nick), in either serialization: see `getRelationImage`.
  */
 function linkedImage(link: unknown) {
-  const target = (Array.isArray(link) ? link[0] : link) as
-    | {
-        '@id'?: string;
-        image_field?: string;
-        image_scales?: Record<
-          string,
-          Array<ImageInfo & { base_path?: string }>
-        >;
-      }
-    | null
-    | undefined;
-  const field = target?.image_field || 'image';
-  const image = target?.image_scales?.[field]?.[0];
-  if (!image?.download) return undefined;
-  const base = image.base_path || target?.['@id'];
-  if (!base) return undefined;
-  return openGraphScale(image, `${base.replace(/\/+$/, '')}/`);
+  const image = getRelationImage<ImageInfo>(link);
+  if (!image) return undefined;
+  return openGraphScale(image, `${image.base_path}/`);
 }
 
 function openGraphImage(content: Content) {

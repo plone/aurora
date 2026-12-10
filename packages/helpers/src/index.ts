@@ -7,6 +7,7 @@ export * from './flattenToAppURL';
 export * from './itemHref';
 export * from './isInternalURL';
 export * from './languageMap';
+export * from './relations';
 export * from './styleFields';
 export * from './form';
 export * from './columnWidth';

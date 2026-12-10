@@ -9,6 +9,7 @@ import type {
   RootLoaderData,
 } from '@plone/types';
 import { useRouteLoaderData } from 'react-router';
+import { getRelationImage, getRelationTarget } from '@plone/helpers';
 
 function removeObjectIdFromURL(basePath: string, scale: string) {
   return scale.replace(`${basePath}/`, '');
@@ -42,8 +43,19 @@ export function flattenScales(path: string, image: any) {
   return imageInfo;
 }
 
+type ImageItem = Content | Brain | ContainedItem | RelatedItem;
+
 export interface ImageProps extends ImgHTMLAttributes<HTMLImageElement> {
-  item?: Content | Brain | ContainedItem | RelatedItem;
+  /**
+   * The item to show the image of. It may be the value of a `Relation
+   * Choice` field such as `preview_image_link`, in either serialization: one
+   * summary (plone.restapi) or a list with one summary (Nick).
+   */
+  item?: ImageItem | ImageItem[] | null;
+  /**
+   * The image field of the item. On a full content object it may be a
+   * relation field such as `preview_image_link`, in either serialization.
+   */
   imageField?: string;
   src?: string;
   alt: string;
@@ -53,7 +65,7 @@ export interface ImageProps extends ImgHTMLAttributes<HTMLImageElement> {
 
 export default function Image(props: ImageProps) {
   const {
-    item,
+    item: itemOrList,
     imageField,
     src,
     alt,
@@ -67,6 +79,7 @@ export default function Image(props: ImageProps) {
   const siteData = useRouteLoaderData<RootLoaderData>('root')?.site;
   const siteImageScales = siteData?.['plone.allowed_sizes'] || [];
 
+  const item = getRelationTarget(itemOrList);
   if (!item && !src) return null;
   const attrs: ImgHTMLAttributes<HTMLImageElement> = {};
   attrs.className = clsx(className, { responsive }) || undefined;
@@ -85,12 +98,23 @@ export default function Image(props: ImageProps) {
       imageFieldWithDefault = item.image_field;
     }
 
-    const image = isFromRealObject
-      ? flattenScales(itemId ?? '', (item as any)[imageFieldWithDefault])
-      : flattenScales(
-          itemId ?? '',
-          (item as any)?.image_scales?.[imageFieldWithDefault]?.[0],
-        );
+    const fieldValue = isFromRealObject
+      ? (item as any)[imageFieldWithDefault]
+      : undefined;
+    // A relation field (`preview_image_link`) holds a summary of the linked
+    // Image, or a list with one, instead of the image itself.
+    const relationImage = isFromRealObject
+      ? getRelationImage(fieldValue)
+      : undefined;
+
+    const image = relationImage
+      ? flattenScales(relationImage.base_path, relationImage)
+      : isFromRealObject
+        ? flattenScales(itemId ?? '', fieldValue)
+        : flattenScales(
+            itemId ?? '',
+            (item as any)?.image_scales?.[imageFieldWithDefault]?.[0],
+          );
 
     if (!image && !src) return null;
 

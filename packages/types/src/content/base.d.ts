@@ -1,4 +1,10 @@
-import type { Expanders, ContainedItem, Image, RelatedItem } from './common';
+import type {
+  Expanders,
+  ContainedItem,
+  Image,
+  RelatedItem,
+  RelationChoice,
+} from './common';
 import type { BlocksFormData } from '../blocks';
 
 /**
@@ -70,6 +76,11 @@ export interface ContentBase {
   };
   preview_caption: string | null;
   preview_image?: Image | null;
+  /**
+   * A relation to an Image (`volto.preview_image_link`). plone.restapi
+   * serializes it as one summary, Nick as a list with one summary.
+   */
+  preview_image_link?: RelationChoice<RelatedItem>;
   previous_item: {
     '@id': string;
     '@type': string;

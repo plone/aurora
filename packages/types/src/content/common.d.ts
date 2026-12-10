@@ -33,6 +33,13 @@ export interface ContainedItem {
   title: string;
 }
 
+/**
+ * The value of a `Relation Choice` field. plone.restapi serializes it as one
+ * summary of the target, Nick as a list with that one summary. An empty list
+ * means no target, as `null` does.
+ */
+export type RelationChoice<T = RelatedItem> = T | T[] | null;
+
 export interface RelatedItem {
   '@id': string;
   '@type': string;
