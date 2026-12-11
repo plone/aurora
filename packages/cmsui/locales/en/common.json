@@ -385,6 +385,17 @@
       "home": "Home",
       "breadcrumbs": "Breadcrumbs",
       "newItem": "New {{type}}"
+    },
+    "linksToItem": {
+      "heading": "Content that links to or references \"{{title}}\"",
+      "back": "Back",
+      "isReferencing": "Linking this item with hyperlink in text",
+      "relatedItems": "Referencing this item as related item",
+      "relationship": "Referencing this item with {{relationship}}",
+      "reviewState": "Review state",
+      "type": "Type",
+      "empty": "No links to this item found.",
+      "relationsControlpanel": "Overview of relations of all content items"
     }
   }
 }
