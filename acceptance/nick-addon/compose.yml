@@ -24,8 +24,8 @@ services:
       DB_NAME: nick
       SECRET: nick-acceptance-test-only-secret
       ALLOWED_ORIGINS: http://localhost:3000
-      AUTH_RATE_LIMIT: '1000'
-      API_RATE_LIMIT: '1000'
+      AUTH_RATE_LIMIT: '100000'
+      API_RATE_LIMIT: '100000'
       # Blobs live in the database, so the per-test reset resets them too
       BLOBS: db
       AURORA_ACCEPTANCE_RESET: '1'
