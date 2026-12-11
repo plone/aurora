@@ -1,6 +1,7 @@
 import { expect, test } from '../../../tooling/playwright/test';
 import { login } from '../../../tooling/playwright/login';
 import { createContent } from '../../../tooling/playwright/content';
+import { acceptanceApiURL } from '../../../tooling/playwright/backend';
 
 test.describe('Contents view', () => {
   test.beforeEach(async ({ page }) => {
@@ -92,7 +93,7 @@ test.describe('Contents view', () => {
   });
 
   test('refuses users who cannot list the contents', async ({ page }) => {
-    const api = process.env.API_PATH || 'http://127.0.0.1:55001/plone';
+    const api = acceptanceApiURL();
     const admin = await page.request.post(`${api}/@login`, {
       data: { login: 'admin', password: 'secret' },
       headers: { Accept: 'application/json' },
