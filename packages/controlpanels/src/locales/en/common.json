@@ -263,6 +263,48 @@
       "workflowChangeError": "The workflow of {{title}} couldn't be changed.",
       "workflowStates": "States",
       "workflowsUnavailable": "This site's backend doesn't tell which workflow a type uses yet."
+    },
+    "usersGroups": {
+      "failure": {
+        "badRequest": "Plone refused the change.",
+        "conflict": "Someone else changed it at the same time. Retry.",
+        "forbidden": "You don't have permission to do this.",
+        "network": "The site couldn't be reached. Check the connection and retry.",
+        "notFound": "Not found: it may have been deleted.",
+        "other": "The change couldn't be made.",
+        "server": "The site had a problem. Retry later.",
+        "unauthorized": "Your session has expired. Log in again and retry."
+      },
+      "reason": {
+        "emailNotRemovable": "The email can't be removed yet, only changed.",
+        "grantsManager": "This group gives the Manager role. Only Managers can add members to it.",
+        "loop": "This would put the group inside itself.",
+        "managerOnly": "Only Managers can assign the Manager role.",
+        "noAccess": "You need the Manager or Site Administrator role.",
+        "ownAccess": "This would remove your own access to this control panel.",
+        "protectedGroup": "This group gives the Manager role. Only Managers can change it.",
+        "protectedUser": "This user is a Manager. Only Managers can change them.",
+        "roleNotHeld": "When adding a user, you can only give roles you have yourself.",
+        "rolesNotReported": "Plone doesn't report the roles of this group, so they can't be changed here.",
+        "self": "You can't delete yourself.",
+        "sourceNotReported": "Inherited, but Plone doesn't report where from, so it can't be changed here.",
+        "specialGroup": "Plone manages this group: every logged-in user is in it.",
+        "uncertainRole": "Inherited from a group, and maybe also assigned directly. It can't be changed here until Plone tells the two apart.",
+        "unknownGroup": "This group's details aren't loaded yet."
+      },
+      "role": {
+        "contributor": "Contributor",
+        "editor": "Editor",
+        "manager": "Manager",
+        "member": "Member",
+        "reader": "Reader",
+        "reviewer": "Reviewer",
+        "siteAdministrator": "Site Administrator"
+      },
+      "skip": {
+        "protected": "Skipped: only Managers can change it.",
+        "self": "Skipped: it's you."
+      }
     }
   }
 }

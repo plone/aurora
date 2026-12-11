@@ -49,6 +49,35 @@ describe('errorMessage', () => {
     expect(errorMessage(null, 'Failed')).toBe('Failed');
   });
 
+  it('leaves query strings out of the message', () => {
+    expect(
+      errorMessage(
+        new Error('cannot GET /@users?search=ann%40example.com (404)'),
+        'Failed',
+      ),
+    ).toBe('cannot GET /@users (404)');
+    expect(
+      errorMessage(
+        {
+          data: {
+            message:
+              'Resource not found: http://localhost:8080/Plone/++api++/@users/x?search=a&b=c',
+          },
+        },
+        'Failed',
+      ),
+    ).toBe('Resource not found: http://localhost:8080/Plone/++api++/@users/x');
+  });
+
+  it('keeps messages without a query string as they are', () => {
+    expect(errorMessage(new Error('Are you sure?'), 'Failed')).toBe(
+      'Are you sure?',
+    );
+    expect(errorMessage(new Error('Not found: /@groups/x'), 'Failed')).toBe(
+      'Not found: /@groups/x',
+    );
+  });
+
   it('reads nothing but the message', () => {
     expect(
       errorMessage(
@@ -93,7 +122,7 @@ describe('wrapRequest', () => {
       throw { status: 404 };
     }) as RestApiRequest);
     await expect(request('get', '/x')).rejects.toMatchObject({
-      message: '404 get /x',
+      message: 'GET /x failed (404)',
       status: 404,
     });
   });
@@ -104,7 +133,10 @@ describe('wrapRequest', () => {
     }) as RestApiRequest);
     await expect(
       request('get', withQuery('/@users', [['query', 'ann@example.com']])),
-    ).rejects.toMatchObject({ message: '502 get /@users', status: 502 });
+    ).rejects.toMatchObject({
+      message: 'GET /@users failed (502)',
+      status: 502,
+    });
   });
 });
 
