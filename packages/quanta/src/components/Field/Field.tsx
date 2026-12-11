@@ -174,6 +174,7 @@ export function Input(props: InputProps) {
           group-data-hovered:bg-quanta-smoke
           group-data-readonly:border group-data-readonly:border-dashed
           group-data-readonly:border-quanta-silver group-data-readonly:bg-quanta-air
+          placeholder:text-quanta-pigeon
           autofill:shadow-[inset_0_0_0_1000px_var(--quanta-arctic)]
           hover:bg-quanta-smoke
           group-data-readonly:hover:bg-quanta-air

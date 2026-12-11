@@ -147,6 +147,7 @@ These components have no counterpart in the starter.
 | `MultiSelect` | Selects several items from a list, shown as tags, optionally with new values typed by the editor. | `cmsui` (ArrayWidget) |
 | `Container` | Layout container with width variants. | `contents`, `cmsui` and `publicui` routes |
 | `Spinner` | Loading indicator. | none |
+| `Badge` | Small pill label, with a `color`: `primary` (default), `warning`, `success` or `danger`. | none |
 | `Pagination` | Page navigation for a batched listing, with previous and next buttons. Pages start from 0. | `contents` (ContentsTable) |
 | `CustomRadio` | Radio rendered as a toggle button. | the pickers |
 | `TabPanelCarousel` | Lays tab panels side by side, so they can be swiped on narrow touch screens. Based on React Aria's swipeable tabs example. See {ref}`quanta-tabs-label`. | `cmsui` (SchemaFieldsets) |

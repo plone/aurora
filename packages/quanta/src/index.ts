@@ -49,6 +49,7 @@ export * from './components/TimeField/TimeField';
 export * from './components/DateInput/DateInput';
 export * from './components/RadioGroup/RadioGroup';
 export * from './components/MultiSelect/MultiSelect';
+export * from './components/Badge/Badge';
 export * from './components/Separator/Separator';
 export * from './components/Sheet/Sheet';
 export * from './components/Spinner/Spinner';

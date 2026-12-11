@@ -59,7 +59,8 @@
       "editing": "Editor, Sperren und Versionierung",
       "imaging": "Bildgrößen und Qualität",
       "usergroup": "Mitgliederliste und Modus für viele Benutzer",
-      "security": "Registrierung, Anmeldung und Benutzerordner"
+      "security": "Registrierung, Anmeldung und Benutzerordner",
+      "undo": "Letzte Änderungen an der Website rückgängig machen"
     },
     "controlpanelGroups": {
       "plone-general": "Allgemein",

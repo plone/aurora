@@ -13,10 +13,8 @@ import {
   contentTypeHref,
   type ContentTypeTab,
 } from '@plone/controlpanels';
-import { Plug } from '@plone/layout/components/Pluggable';
-import { Container } from '@plone/quanta';
+
 import toastStylesheet from '@plone/components/src/styles/basic/Toast.css?url';
-import ToolbarBackButton from '@plone/layout/components/Toolbar/ToolbarBackButton/ToolbarBackButton';
 import ContentTypesProviders from '../components/ContentTypes/ContentTypesProviders';
 import { toCapabilities } from '@plone/controlpanels';
 import { contentTypesBackend } from '../helpers/contentTypesBackend';
@@ -57,18 +55,13 @@ export default function ContentType() {
   const { capabilities } = useLoaderData<typeof loader>();
   return (
     <main>
-      <Plug pluggable="toolbar-top" id="button-back">
-        <ToolbarBackButton href={CONTENT_TYPES_PATH} />
-      </Plug>
-      <Container width="default" className="route-controlpanel py-6">
-        <ContentTypesProviders capabilities={capabilities}>
-          <ContentTypePage
-            basePath={CONTENT_TYPES_PATH}
-            id={type}
-            tab={tab as ContentTypeTab}
-          />
-        </ContentTypesProviders>
-      </Container>
+      <ContentTypesProviders capabilities={capabilities}>
+        <ContentTypePage
+          basePath={CONTENT_TYPES_PATH}
+          id={type}
+          tab={tab as ContentTypeTab}
+        />
+      </ContentTypesProviders>
     </main>
   );
 }
