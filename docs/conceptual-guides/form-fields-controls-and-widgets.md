@@ -339,6 +339,63 @@ Add-ons register their own validators the same way, and can override the ones Pl
 
 See {ref}`validate-form-fields-label` for the default validators, and how to register and write your own.
 
+## Rich text fields
+
+A rich text field, such as the text of the `plone.richtext` behavior, stores HTML.
+Its value is an object: `{ "data": "<p>Some text</p>", "content-type": "text/html", "encoding": "utf8" }`.
+The backend describes the field with the `richtext` widget and the `Rich Text` factory.
+`@plone/cmsui` registers its `RichTextWidget` for both.
+
+The widget is an adapter for the text editor of `@plone/plate`.
+The text editor is Plate with a fixed toolbar and a small set of formats.
+It edits paragraphs, headings from level 2 to level 4, bulleted and numbered lists, links, and bold and italic text.
+It has no blocks.
+The page title is the level 1 heading of a page.
+The text starts at level 2.
+
+### Why Plone Aurora has its own converters
+
+Plate keeps a document as a tree of nodes.
+The widget converts the field's HTML to that tree when it loads, and converts the tree back to HTML after every change.
+`@plone/plate` provides both conversions as `htmlToValue` and `valueToHtml`.
+They cover the formats of the text editor, and nothing else.
+
+Plate has its own HTML conversions, but they do not fit a form field.
+Its serializer, `serializeHtml`, is asynchronous.
+A form that saves while a conversion is still running would store the previous text.
+The form would need to know about this widget and wait for it.
+That breaks the widget contract.
+Its output also targets Plate's own rendering.
+It wraps the HTML in Plate's editor markup, and it renders each list item as a separate list.
+Plate's deserializer turns list items into plain paragraphs, and drops the nesting of lists.
+
+The converters of Plone Aurora run synchronously.
+The widget's value is current after every keystroke.
+The form needs nothing special to save it.
+They write plain HTML, with one `<ul>` or `<ol>` per list and nested lists inside their items.
+Tests check that the HTML of each format survives a round trip through the editor.
+
+### Formatting that the text editor cannot represent
+
+Rich text from other editors may contain tables, images, or other markup that the text editor does not have.
+The TinyMCE editor of Plone Classic UI is one such editor.
+`htmlToValue` keeps the text of those elements and reports their tag names.
+The widget shows those names to the editor, above the text.
+
+The widget only writes the field after a change that alters the HTML.
+Plate normalizes a document when it loads it, and reports that as a change.
+The widget compares the HTML before and after, and ignores a change that leaves the HTML as it was.
+Opening the edit form and saving it without editing the text keeps the stored HTML, unsupported markup included.
+Editing the text converts the whole document and drops the unsupported markup.
+The warning tells the editor this before they start.
+
+A widget that refused to edit such text would protect the markup, but it would block the editor.
+A widget that converted it without a warning would lose the markup, and nobody would know.
+The warning leaves the decision with the person who knows the content.
+
+The text editor needs the DOM to read the HTML.
+It loads in the browser after hydration, and the server renders an empty frame of the same size in its place.
+
 ## Design implications
 
 The form generator should be basic.
