@@ -12,6 +12,7 @@ export { getAliases } from './aliases/get';
 export { createAlias } from './aliases/create';
 export { createAliases } from './aliases/create_multiple';
 export { deleteAliases } from './aliases/delete';
+export { uploadAliases } from './aliases/upload';
 
 export { getBreadcrumbs } from './breadcrumbs/get';
 
