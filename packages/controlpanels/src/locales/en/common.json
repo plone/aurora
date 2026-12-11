@@ -270,8 +270,10 @@
         "conflict": "Someone else changed it at the same time. Retry.",
         "forbidden": "You don't have permission to do this.",
         "network": "The site couldn't be reached. Check the connection and retry.",
+        "notApplied": "Plone answered OK but didn't apply the change.",
         "notFound": "Not found: it may have been deleted.",
         "other": "The change couldn't be made.",
+        "partiallyCleared": "Some of its roles or groups were removed, but the user wasn't deleted. Try again.",
         "server": "The site had a problem. Retry later.",
         "unauthorized": "Your session has expired. Log in again and retry."
       },
@@ -304,6 +306,9 @@
       "skip": {
         "protected": "Skipped: only Managers can change it.",
         "self": "Skipped: it's you."
+      },
+      "warning": {
+        "notReread": "The user was created, but couldn't be read again. Reload to see them."
       }
     }
   }

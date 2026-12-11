@@ -1,0 +1,26 @@
+{
+  "@id": "http://localhost:8080/Plone/@users/plip479-anna",
+  "description": null,
+  "email": "anna@example.com",
+  "fullname": "Anna Rossi",
+  "groups": {
+    "@id": "http://localhost:8080/Plone/++api++/@users/plip479-anna",
+    "items": [
+      {
+        "id": "AuthenticatedUsers",
+        "title": "AuthenticatedUsers"
+      },
+      {
+        "id": "plip479-editors",
+        "title": "plip479-editors"
+      }
+    ],
+    "items_total": 2
+  },
+  "home_page": null,
+  "id": "plip479-anna",
+  "location": null,
+  "portrait": null,
+  "roles": ["Contributor", "Editor", "Reviewer"],
+  "username": "plip479-anna"
+}

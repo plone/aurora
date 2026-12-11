@@ -1,0 +1,44 @@
+[
+  {
+    "@id": "http://localhost:8080/Plone/@roles/Contributor",
+    "@type": "role",
+    "id": "Contributor",
+    "title": "Contributor"
+  },
+  {
+    "@id": "http://localhost:8080/Plone/@roles/Editor",
+    "@type": "role",
+    "id": "Editor",
+    "title": "Editor"
+  },
+  {
+    "@id": "http://localhost:8080/Plone/@roles/Member",
+    "@type": "role",
+    "id": "Member",
+    "title": "Member"
+  },
+  {
+    "@id": "http://localhost:8080/Plone/@roles/Reader",
+    "@type": "role",
+    "id": "Reader",
+    "title": "Reader"
+  },
+  {
+    "@id": "http://localhost:8080/Plone/@roles/Reviewer",
+    "@type": "role",
+    "id": "Reviewer",
+    "title": "Reviewer"
+  },
+  {
+    "@id": "http://localhost:8080/Plone/@roles/Site Administrator",
+    "@type": "role",
+    "id": "Site Administrator",
+    "title": "Site Administrator"
+  },
+  {
+    "@id": "http://localhost:8080/Plone/@roles/Manager",
+    "@type": "role",
+    "id": "Manager",
+    "title": "Manager"
+  }
+]
