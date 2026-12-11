@@ -1,7 +1,10 @@
 import { expect, test } from '../../../tooling/playwright/test';
+import {
+  acceptanceApiURL,
+  acceptanceAuthorization,
+} from '../../../tooling/playwright/backend';
 
-const API = 'http://localhost:55001/plone';
-const AUTH = `Basic ${Buffer.from('admin:secret').toString('base64')}`;
+const API = acceptanceApiURL();
 
 // A 1x1 PNG.
 const PNG =
@@ -25,7 +28,12 @@ test.describe('Site logo', () => {
       headers: {
         Accept: 'application/json',
         'Content-Type': 'application/json',
-        Authorization: AUTH,
+        Authorization: await acceptanceAuthorization(
+          request,
+          API,
+          'admin',
+          'secret',
+        ),
       },
       data: { site_logo: `filenameb64:${filename};datab64:${PNG}` },
     });

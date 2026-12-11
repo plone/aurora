@@ -128,10 +128,15 @@ test('The preview image is picked like the image of an image block, shown, and s
   expect((await saved).ok()).toBe(true);
 
   const content = await (
-    await request.get('http://localhost:55001/plone/preview-page', {
+    await request.get(`${API}/preview-page`, {
       headers: {
         Accept: 'application/json',
-        Authorization: `Basic ${Buffer.from('admin:secret').toString('base64')}`,
+        Authorization: await acceptanceAuthorization(
+          request,
+          API,
+          'admin',
+          'secret',
+        ),
       },
     })
   ).json();
