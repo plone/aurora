@@ -28,6 +28,7 @@ import {
 } from '../components/InputWidgets/InputWidgets';
 import { ObjectWidget } from '../components/ObjectWidget/ObjectWidget';
 import { ObjectListWidget } from '../components/ObjectListWidget/ObjectListWidget';
+import { RichTextWidget } from '../components/RichTextWidget/RichTextWidget';
 
 export default function install(config: ConfigType) {
   config.registerDefaultWidget(TextWidget);
@@ -99,12 +100,15 @@ export default function install(config: ConfigType) {
       // is for fields that store the URL of an image.
       File: FileWidget,
       Image: FileWidget,
+      // The HTML of a rich text field, such as the text of a page.
+      'Rich Text': RichTextWidget,
     },
   });
   config.registerWidget({
     key: 'widget',
     definition: {
       object_browser: ObjectBrowserWidget,
+      richtext: RichTextWidget,
     },
   });
   config.registerWidget({

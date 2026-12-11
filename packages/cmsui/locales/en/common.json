@@ -374,6 +374,9 @@
         "batchSize": "Per page",
         "limit": "At most",
         "all": "All"
+      },
+      "richtext": {
+        "unsupported": "This text has formatting that the editor does not support: {{elements}}. Its text is kept, but editing the text removes that formatting."
       }
     },
     "saveFailed": "Could not save",

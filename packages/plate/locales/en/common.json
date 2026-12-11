@@ -169,6 +169,20 @@
       "innerImageNote": "Inside a grid, an image uses its column's width, so size and alignment aren't offered.",
       "innerTeaserNote": "Inside a grid, a teaser shows its image above its text, so alignment isn't offered.",
       "dragColumn": "Drag to reorder column {{position}}"
+    },
+    "richtextEditor": {
+      "undo": "Undo",
+      "redo": "Redo",
+      "heading2": "Heading 2",
+      "heading3": "Heading 3",
+      "heading4": "Heading 4",
+      "bold": "Bold (⌘+B)",
+      "italic": "Italic (⌘+I)",
+      "link": "Link",
+      "bulletedList": "Bulleted list",
+      "numberedList": "Numbered list",
+      "outdent": "Outdent",
+      "indent": "Indent"
     }
   }
 }
