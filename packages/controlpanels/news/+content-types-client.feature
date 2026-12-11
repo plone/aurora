@@ -1,0 +1,1 @@
+`createRestApiDriver` takes a `ContentTypesClient` as a third argument, with typed methods for the `@content-types`, `@behaviors` and `@workflows` services, named like those of `@plone/client`. Without it, `restApiContentTypesClient` makes these requests with the `RestApiRequest`, as before, so Volto keeps working unchanged. @sneridagh

@@ -1,6 +1,10 @@
 import { describe, expect, it, vi } from 'vitest';
 import type { RestApiRequest } from '../../shared/restapi/request';
 import { createRestApiDriver } from './createRestApiDriver';
+import {
+  restApiContentTypesClient,
+  type ContentTypesClient,
+} from './contentTypesClient';
 
 const ALL = { contentTypes: true, behaviors: true, workflows: true };
 const NONE = { contentTypes: false, behaviors: false, workflows: false };
@@ -147,6 +151,159 @@ describe('createRestApiDriver', () => {
     await expect(driver.deleteType('Event')).rejects.toMatchObject({
       message: 'The type has items',
       status: 409,
+    });
+  });
+
+  describe('with a client', () => {
+    /**
+     * A client that answers like `restApiContentTypesClient` with the
+     * `routes`, and records its calls by method name.
+     */
+    function fakeClient(routes: Record<string, unknown>) {
+      const calls: Array<[string, unknown]> = [];
+      const answers = restApiContentTypesClient(fakeRequest(routes));
+      const client = Object.fromEntries(
+        Object.entries(answers).map(([name, method]) => [
+          name,
+          (args?: unknown) => {
+            calls.push([name, args]);
+            return (method as (args?: unknown) => unknown)(args);
+          },
+        ]),
+      ) as unknown as ContentTypesClient;
+      return { client, calls };
+    }
+
+    it('makes the requests of the new services with the client', async () => {
+      const request = fakeRequest({});
+      const { client, calls } = fakeClient({
+        'get /@content-types/News%20Item': {
+          '@id': 'News Item',
+          id: 'News Item',
+          title: 'News Item',
+          content_count: 0,
+          data: { title: 'News Item' },
+          schema: { fieldsets: [] },
+        },
+        'get /@types/News%20Item': { title: 'News Item' },
+        'post /@content-types/Event/workflow': {
+          workflow: 'intranet_workflow',
+          current: 'simple_publication_workflow',
+          states: [],
+          unaffected: 0,
+          changed: 1,
+        },
+      });
+      const driver = createRestApiDriver(request, ALL, client);
+
+      await driver.getType('News Item');
+      await driver.previewSchema!('News Item', ['plone.leadimage']);
+      await driver.changeWorkflow!({
+        types: ['Event'],
+        workflow: 'intranet_workflow',
+      });
+
+      expect(request).not.toHaveBeenCalled();
+      expect(calls).toEqual([
+        ['getContentType', { type: 'News Item' }],
+        ['getType', { type: 'News Item', behaviors: ['plone.leadimage'] }],
+        [
+          'changeContentTypeWorkflow',
+          {
+            type: 'Event',
+            data: {
+              workflow: 'intranet_workflow',
+              state_map: {},
+              dry_run: true,
+            },
+          },
+        ],
+        [
+          'changeContentTypeWorkflow',
+          {
+            type: 'Event',
+            data: {
+              workflow: 'intranet_workflow',
+              state_map: {},
+              dry_run: false,
+            },
+          },
+        ],
+      ]);
+    });
+
+    it('changes the default workflow with the client', async () => {
+      const { client, calls } = fakeClient({
+        'post /@workflows': {
+          workflow: 'intranet_workflow',
+          current: 'simple_publication_workflow',
+          states: [],
+          unaffected: 0,
+          types: ['Document'],
+          changed: 3,
+        },
+      });
+      const driver = createRestApiDriver(fakeRequest({}), ALL, client);
+
+      const job = await driver.changeWorkflow!({
+        siteDefault: true,
+        workflow: 'intranet_workflow',
+        stateMap: { simple_publication_workflow: { published: 'internal' } },
+      });
+
+      expect(job).toMatchObject({ status: 'done', changed: 3 });
+      expect(calls.map(([, args]) => args)).toEqual([
+        {
+          data: { default: 'intranet_workflow', state_map: {}, dry_run: true },
+        },
+        {
+          data: {
+            default: 'intranet_workflow',
+            state_map: { published: 'internal' },
+            dry_run: false,
+          },
+        },
+      ]);
+    });
+
+    it('keeps the fallback requests of older backends', async () => {
+      const request = fakeRequest({
+        'delete /@controlpanels/dexterity-types/Event': undefined,
+      });
+      const { client, calls } = fakeClient({});
+      const driver = createRestApiDriver(request, NONE, client);
+
+      await driver.deleteType('Event');
+
+      expect(calls).toEqual([]);
+      expect(request).toHaveBeenCalledWith(
+        'delete',
+        '/@controlpanels/dexterity-types/Event',
+        undefined,
+      );
+    });
+
+    it("fails with plone.restapi's message, and the status", async () => {
+      const client = {
+        ...restApiContentTypesClient(fakeRequest({})),
+        // As `@plone/client` rejects.
+        deleteContentType: () =>
+          Promise.reject({
+            status: 409,
+            data: { message: 'The type has items' },
+          }),
+        getContentTypes: () => Promise.reject({ status: 500, data: '' }),
+      } as ContentTypesClient;
+      const driver = createRestApiDriver(fakeRequest({}), ALL, client);
+
+      await expect(driver.deleteType('Event')).rejects.toMatchObject({
+        message: 'The type has items',
+        status: 409,
+      });
+      await expect(driver.listTypes()).rejects.toMatchObject({
+        message: '500 get /@content-types',
+        status: 500,
+      });
     });
   });
 });

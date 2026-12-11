@@ -9,7 +9,9 @@ export * from './workflow';
 
 export * from './aliases';
 export * from './addons';
+export * from './behaviors';
 export * from './comments';
+export * from './content-types';
 export * from './controlpanels';
 export * from './copymove';
 export * from './database';
@@ -37,4 +39,5 @@ export * from './upgrade';
 export * from './users';
 export * from './userschema';
 export * from './vocabularies';
+export * from './workflows';
 export * from './workingcopy';
