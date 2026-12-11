@@ -2,7 +2,7 @@ import { useEffect, useMemo } from 'react';
 import type { Value } from 'platejs';
 import { Plate, usePlateEditor } from 'platejs/react';
 
-import textEditorPreset from '../../config/presets/text-editor';
+import richtextEditorPreset from '../../config/presets/richtext-editor';
 import { cn } from '../../lib/utils';
 import { Editor, EditorContainer } from '../ui/editor';
 import { PlateHostProvider } from './plate-host-context';
@@ -13,7 +13,7 @@ import {
   type TranslateFunction,
 } from './plugins/i18n';
 
-export type TextEditorProps = {
+export type RichTextEditorProps = {
   /** The value the editor starts with, such as one from `htmlToValue`. */
   value: Value;
   /** Called with the editor's value after every change. */
@@ -46,7 +46,7 @@ export type TextEditorProps = {
  * The editor is created once, with `value`: give it a new `key` to start over
  * with another value.
  */
-export function TextEditor({
+export function RichTextEditor({
   value,
   onChange,
   t = fallbackTranslate,
@@ -57,11 +57,11 @@ export function TextEditor({
   onBlur,
   className,
   ...aria
-}: TextEditorProps) {
+}: RichTextEditorProps) {
   const editor = usePlateEditor({
     shouldNormalizeEditor: true,
     plugins: [
-      ...textEditorPreset.plugins,
+      ...richtextEditorPreset.plugins,
       I18nPlugin.configure({ options: { t, language } }),
     ],
     value,

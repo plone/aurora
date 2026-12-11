@@ -25,7 +25,7 @@ import { FixedToolbar } from '../ui/fixed-toolbar';
 import { H2Element, H3Element, H4Element } from '../ui/heading-node';
 import { LinkFloatingToolbar } from '../ui/link-toolbar';
 import { ParagraphElement } from '../ui/paragraph-node';
-import { TextToolbarButtons } from '../ui/text-toolbar-buttons';
+import { RichTextToolbarButtons } from '../ui/richtext-toolbar-buttons';
 
 /** A link in the text editor: the URL is edited in the floating toolbar. */
 function TextLinkElement(props: PlateElementProps<TLinkElement>) {
@@ -58,7 +58,7 @@ const textBlocks = [KEYS.p, KEYS.h2, KEYS.h3, KEYS.h4];
  * toolbar. It edits what `htmlToValue` and `valueToHtml` convert, for the
  * rich text fields of content.
  */
-export const TextEditorKit = [
+export const RichTextEditorKit = [
   ParagraphPlugin.withComponent(ParagraphElement),
   H2Plugin.configure({
     ...headingRules,
@@ -114,11 +114,11 @@ export const TextEditorKit = [
     render: { belowNodes: BlockList },
   }),
   createPlatePlugin({
-    key: 'text-toolbar',
+    key: 'richtext-toolbar',
     render: {
       beforeEditable: () => (
         <FixedToolbar className="rounded-t-md">
-          <TextToolbarButtons />
+          <RichTextToolbarButtons />
         </FixedToolbar>
       ),
     },

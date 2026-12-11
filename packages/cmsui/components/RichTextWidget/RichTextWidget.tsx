@@ -1,7 +1,7 @@
 import { useEffect, useId, useRef, useState } from 'react';
 import type { FormWidgetProps } from '@plone/types';
 import { Description, Label } from '@plone/quanta';
-import { TextEditor } from '@plone/plate/components/editor/text-editor';
+import { RichTextEditor } from '@plone/plate/components/editor/richtext-editor';
 import {
   htmlToValue,
   valueToHtml,
@@ -36,7 +36,7 @@ type EditorProps = Pick<
  * when the HTML it gives differs from the HTML of the value it loaded, so
  * opening a form does not change the field.
  */
-function RichTextEditor({
+function FieldEditor({
   id,
   value,
   onChange,
@@ -61,7 +61,7 @@ function RichTextEditor({
   const lastHtml = useRef<string | null>(null);
 
   return (
-    <TextEditor
+    <RichTextEditor
       value={initial}
       onChange={(next) => {
         lastHtml.current ??= valueToHtml(initial);
@@ -144,7 +144,7 @@ export function RichTextWidget({
         </p>
       )}
       {hydrated ? (
-        <RichTextEditor
+        <FieldEditor
           id={id}
           value={value}
           onChange={onChange}

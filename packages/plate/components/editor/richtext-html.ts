@@ -2,7 +2,7 @@ import type { Descendant, TElement, TText, Value } from 'platejs';
 
 /**
  * Converts the HTML of a Plone rich text field to a Plate value and back,
- * for the text editor (`config/presets/text-editor`).
+ * for the rich text editor (`config/presets/richtext-editor`).
  *
  * The converters cover what the text editor edits, and nothing else:
  *

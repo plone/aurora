@@ -1,1 +1,1 @@
-Added a text editor for the rich text fields of content: the `text-editor` preset and the `TextEditor` component, with a fixed toolbar, and the `htmlToValue` and `valueToHtml` functions, which convert the HTML of a rich text field to a Plate value and back. @ericof
+Added a rich text editor for the rich text fields of content: the `richtext-editor` preset and the `RichTextEditor` component, with a fixed toolbar, and the `htmlToValue` and `valueToHtml` functions, which convert the HTML of a rich text field to a Plate value and back. @ericof

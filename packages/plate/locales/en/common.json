@@ -170,7 +170,7 @@
       "innerTeaserNote": "Inside a grid, a teaser shows its image above its text, so alignment isn't offered.",
       "dragColumn": "Drag to reorder column {{position}}"
     },
-    "textEditor": {
+    "richtextEditor": {
       "undo": "Undo",
       "redo": "Redo",
       "heading2": "Heading 2",

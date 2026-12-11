@@ -129,10 +129,10 @@ function HistoryButton({
 }
 
 /**
- * The buttons of the text editor's fixed toolbar: what the text editor
+ * The buttons of the rich text editor's fixed toolbar: what the editor
  * edits, and nothing more (see `richtext-html.ts`).
  */
-export function TextToolbarButtons() {
+export function RichTextToolbarButtons() {
   const readOnly = useEditorReadOnly();
   const { t } = useTranslation();
 
@@ -140,7 +140,7 @@ export function TextToolbarButtons() {
 
   // The tooltip shows the label, and `aria-label` names the button.
   const label = (key: string, defaultValue: string) => {
-    const text = t(`plate.textEditor.${key}`, { defaultValue });
+    const text = t(`plate.richtextEditor.${key}`, { defaultValue });
     return { tooltip: text, 'aria-label': text };
   };
 
