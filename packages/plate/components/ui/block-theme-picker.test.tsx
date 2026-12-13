@@ -10,6 +10,7 @@ import { BaseBasicBlocksKit } from '../editor/plugins/basic-blocks-base-kit';
 import { setSettingsTarget } from '../editor/plugins/block-settings';
 import { GridKit } from '../editor/plugins/grid/grid-kit';
 import { BaseStyleFieldsKit } from '../editor/plugins/style-fields-base-kit';
+import { BlockProperties } from './block-properties';
 import { BlockThemePicker } from './block-theme-picker';
 
 /*
@@ -110,6 +111,53 @@ describe('the Theme picker', () => {
     expect(swatch.style.getPropertyValue('--theme-color')).toBe('#ecebeb');
   });
 
+  it('marks the default theme', () => {
+    const { container } = render(
+      <BlockThemePicker themes={themes} onChange={() => {}} />,
+    );
+    const marked = container.querySelector('[data-block-theme-default]');
+    expect(marked?.closest('label')).toHaveTextContent('Default');
+  });
+
+  it('offers to reset a theme other than the default', () => {
+    let reset = 0;
+    const { getByRole, queryByRole, rerender } = render(
+      <BlockThemePicker
+        themes={themes}
+        value="grey"
+        onChange={() => {}}
+        onReset={() => (reset += 1)}
+      />,
+    );
+    fireEvent.click(getByRole('button', { name: 'Reset to default' }));
+    expect(reset).toBe(1);
+    rerender(
+      <BlockThemePicker
+        themes={themes}
+        value="default"
+        onChange={() => {}}
+        onReset={() => (reset += 1)}
+      />,
+    );
+    expect(queryByRole('button', { name: 'Reset to default' })).toBeNull();
+  });
+
+  it('says when the theme the block stores no longer exists', () => {
+    const { getByRole, getByText } = render(
+      <BlockThemePicker
+        label="Theme"
+        themes={themes}
+        value="neon"
+        onChange={() => {}}
+        onReset={() => {}}
+      />,
+    );
+    expect(getByText(/The theme “neon” doesn't exist anymore/)).toBeTruthy();
+    // The block shows the default theme, and can go back to it.
+    expect(getByRole('radio', { name: 'Default' })).toBeChecked();
+    expect(getByRole('button', { name: 'Reset to default' })).toBeTruthy();
+  });
+
   it('shows nothing with less than two themes', () => {
     const { container } = render(
       <BlockThemePicker themes={[themes[0]]} onChange={() => {}} />,
@@ -139,5 +187,65 @@ describe('the Theme in the settings of containers', () => {
       fireEvent.click(within(group).getByRole('radio', { name: 'Grey' }));
     });
     expect(editor.children[0].theme).toBe('grey');
+  });
+});
+
+function InnerBlockProperties({ path }: { path: number[] }) {
+  const editor = useEditorRef();
+  const node = editor.api.node(path)?.[0];
+  return node ? (
+    <div data-testid="inner">
+      <BlockProperties node={node as any} path={path} />
+    </div>
+  ) : null;
+}
+
+describe('the Theme of a block inside a container', () => {
+  it("shows the grid's theme, and leads to the grid's settings", async () => {
+    const sidebar = document.createElement('aside');
+    document.body.appendChild(sidebar);
+    const { getByTestId } = render(
+      <PlateEditor
+        editorConfig={{
+          plugins: [...BaseBasicBlocksKit, ...BaseStyleFieldsKit, ...GridKit],
+        }}
+        value={[{ ...grid, theme: 'grey' }, p('')] as any}
+        settingsContainer={() => sidebar}
+        onChange={() => {}}
+      >
+        <InnerBlockProperties path={[0, 0, 0]} />
+      </PlateEditor>,
+    );
+    const inner = within(getByTestId('inner'));
+    expect(
+      getByTestId('inner').querySelector('[data-block-theme-inherited]'),
+    ).toHaveTextContent(/Grey, from the Grid/);
+    // It can't be changed there.
+    expect(inner.queryByRole('radiogroup')).toBeNull();
+    await act(async () => {
+      fireEvent.click(
+        inner.getByRole('button', { name: 'Change it in the Grid' }),
+      );
+    });
+    expect(
+      within(sidebar).getByRole('radiogroup', { name: 'Theme' }),
+    ).toBeTruthy();
+  });
+
+  it('offers the Theme of a block outside a container', () => {
+    const { getByTestId } = render(
+      <PlateEditor
+        editorConfig={{
+          plugins: [...BaseBasicBlocksKit, ...BaseStyleFieldsKit],
+        }}
+        value={[p('Out')] as any}
+        onChange={() => {}}
+      >
+        <InnerBlockProperties path={[0]} />
+      </PlateEditor>,
+    );
+    expect(
+      within(getByTestId('inner')).getByRole('radiogroup', { name: 'Theme' }),
+    ).toBeTruthy();
   });
 });

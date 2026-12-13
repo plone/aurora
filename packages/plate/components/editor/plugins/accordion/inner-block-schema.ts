@@ -20,20 +20,15 @@ export {
 
 /**
  * The accordion's rules: every block takes the accordion's theme, so its own
- * Theme isn't offered; an Image uses the panel's full width, so its width,
+ * Theme isn't offered, and its settings show the one it inherits; an Image uses the panel's full width, so its width,
  * size and alignment aren't offered.
  */
 export const defaultInnerBlockSchemaEnhancer: InnerBlockSchemaEnhancer = (
   initialSchema: BlockSettingsSchema,
   { blockType, t },
 ) => {
-  const schema = withoutThemeField(
-    initialSchema,
-    t('plate.accordion.innerThemeNote', {
-      defaultValue:
-        "Inside an accordion, blocks take the accordion's theme, so their own isn't offered.",
-    }),
-  );
+  // The block's settings show the theme it inherits.
+  const schema = withoutThemeField(initialSchema);
   if (blockType === 'image') {
     return withoutFields(
       schema,

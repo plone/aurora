@@ -90,8 +90,7 @@
       "panelPlace": "“{{title}}”",
       "panelPositionActions": "Position",
       "lastPanel": "An accordion keeps at least one panel.",
-      "insertPanelBetween": "Insert a panel between panels {{before}} and {{after}}",
-      "innerThemeNote": "Inside an accordion, blocks take the accordion's theme, so their own isn't offered."
+      "insertPanelBetween": "Insert a panel between panels {{before}} and {{after}}"
     },
     "undo": "Undo",
     "undone": "Undone",
@@ -112,7 +111,8 @@
         "blockMoved": "Block moved to position {{position}} of {{total}}",
         "blockDuplicated": "Block duplicated",
         "levelSelected": "{{level}} selected"
-      }
+      },
+      "noSettings": "This block has no settings."
     },
     "grid": {
       "label": "Grid",
@@ -169,8 +169,7 @@
       "columnsMerged": "The content of columns {{from}} to {{last}} moved to column {{to}}",
       "innerImageNote": "Inside a grid, an image uses its column's width, so size and alignment aren't offered.",
       "innerTeaserNote": "Inside a grid, a teaser shows its image above its text, so alignment isn't offered.",
-      "dragColumn": "Drag to reorder column {{position}}",
-      "innerThemeNote": "Inside a grid, blocks take the grid's theme, so their own isn't offered."
+      "dragColumn": "Drag to reorder column {{position}}"
     },
     "richtextEditor": {
       "undo": "Undo",
@@ -188,7 +187,14 @@
     },
     "blockThemes": {
       "theme": "Theme",
-      "styling": "Styling"
+      "default": "default",
+      "reset": "Reset to default",
+      "missing": "The theme “{{name}}” doesn't exist anymore. The block shows the default theme.",
+      "inherited": "{{theme}}, from the {{container}}",
+      "selectContainer": "Change it in the {{container}}"
+    },
+    "blockProperties": {
+      "label": "Block properties"
     }
   }
 }

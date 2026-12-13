@@ -1,1 +1,1 @@
-Added the `themeColorSwatch` widget, for the Theme of a block: swatches of the themes of `config.blocks.themes`, with their own colors. @sneridagh
+Every block has settings in the sidebar, Plate.js blocks such as paragraphs too: the block's name, its own settings, then its block properties, such as its Theme. Added the `themeColorSwatch` widget, for a schema that lists the Theme of a block in a fieldset. @sneridagh

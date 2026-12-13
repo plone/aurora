@@ -327,9 +327,13 @@ That `sand` value is resolved at runtime to:
 
 Every block in Plone Aurora offers a Theme, in the shape of the block themes of volto-light-theme:
 
-- the Plone blocks of `config.blocks.blocksConfig`, in their settings;
-- the Plate.js blocks of `config.blocks.plateBlocksConfig`, such as paragraphs, headings, and tables, from the {guilabel}`Theme` button of the editor toolbar, since they have no settings form;
-- the containers, the accordion and the grid, in their settings.
+- the Plone blocks of `config.blocks.blocksConfig`;
+- the Plate.js blocks of `config.blocks.plateBlocksConfig`, such as paragraphs, headings, and tables;
+- the containers, the accordion and the grid.
+
+Every block has settings in the sidebar, even a paragraph: the block's own settings first, then its block properties, such as its Theme.
+A block without either says so.
+The Plate.js blocks with a toolbar, such as paragraphs and headings, also have a {guilabel}`Theme` button in the editor toolbar, as a shortcut.
 
 The themes come from `config.blocks.themes`, and only from there: a block has no list of its own.
 `@plone/blocks` sets two, and the first one is the default:
@@ -383,7 +387,8 @@ Only a theme that an editor chose is saved.
 A block without one shows the default theme, so adding block themes to a site, or changing the default, doesn't change its content.
 A theme that the site no longer has shows the default, and the block keeps the name.
 
-The Theme field is a style field, added to the block's schema in a {guilabel}`Styling` fieldset:
+The Theme field is a style field and a block property: it's added to the properties of the block's schema, so the style fields apply it, but to none of its fieldsets.
+The sidebar renders it after the block's own settings, the same for every block, with `BlockProperties` from `@plone/plate/components/ui/block-properties`:
 
 ```ts
 theme: {
@@ -399,8 +404,11 @@ theme: {
 ```
 
 A block whose schema has its own `theme` field keeps it.
+If the schema lists it in a fieldset, as volto-light-theme does, the form renders it with the block's own settings instead.
 `styleField: { storeDefault: false }` tells the style fields not to store the default in the data; the default applies either way.
-The `themeColorSwatch` widget of the CMSUI shows each theme with its own colors.
+The picker shows each theme with its own colors, and marks the default.
+It offers {guilabel}`Reset to default` while the block stores another theme, and says when the stored theme no longer exists.
+The CMSUI's `themeColorSwatch` widget renders the same picker, for a schema that lists the field in a fieldset.
 The registry's `theme` style field definitions, registered by `@plone/blocks`, return `config.blocks.themes`.
 Without them, as in Volto, the style fields of `@plone/plate` read `config.blocks.themes` directly.
 
@@ -421,6 +429,7 @@ A Plate.js block that isn't listed in `config.blocks.plateBlocksConfig` has no T
 A block inside a container, such as an accordion or a grid, takes the container's theme.
 It doesn't offer a Theme of its own, and a theme it stored, for example before it was moved into the container, isn't applied there.
 It applies again when the block moves out.
+Its settings show the theme it takes instead, with a button that selects the container, where the theme is changed.
 
 The container's rules for its inner blocks remove the field with `withoutThemeField` from `@plone/plate/components/editor/plugins/block-themes`.
 A container of an add-on does the same in its `blocksConfig`:
@@ -430,8 +439,7 @@ import { withoutThemeField } from '@plone/plate/components/editor/plugins/block-
 
 blocksConfig: {
   '*': {
-    schemaEnhancer: (schema, { t }) =>
-      withoutThemeField(schema, t('my.card.innerThemeNote', { defaultValue: "Inside a card, blocks take the card's theme." })),
+    schemaEnhancer: (schema) => withoutThemeField(schema),
   },
 },
 ```
@@ -471,6 +479,7 @@ The same:
 - The `theme` field, at the top level of the block's data, so content moves between Volto and Aurora as it is.
 - The blocks inside a grid or an accordion take its theme, and the container's `blocksConfig` removes their field.
 - The widget's name, `themeColorSwatch`, which always shows the global themes.
+  Aurora uses it only for a schema that lists the Theme in a fieldset.
 
 Different:
 
@@ -481,6 +490,8 @@ Different:
   A block with the default theme isn't a block theme, and isn't painted.
 - The default isn't stored in the block's data.
 - The field's title is {guilabel}`Theme`, where volto-light-theme says {guilabel}`Background color`.
+- The Theme is a block property, after the block's own settings, where volto-light-theme puts it in a {guilabel}`Styling` fieldset.
+- A block inside a container shows the theme it takes, where volto-light-theme leaves the field out.
 - A block is painted on its own element, `data-surface="block"`, with the roles mapped onto it by `@plone/layout`.
   volto-light-theme sets the properties inline on the block wrapper, adds `has--background-color--<name>` classes and neighbour classes, and groups consecutive blocks with the same theme into one `blocks-group-wrapper`.
   Aurora sets `data-style-theme="<name>"`, and doesn't group bands yet: each block is a band of its own.

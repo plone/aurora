@@ -108,7 +108,7 @@ See {doc}`/conceptual-guides/block-containers`.
 ## Theme
 
 The accordion offers a Theme in its settings, one of `config.blocks.themes`, like every block, and stores it in its `theme` field.
-The blocks inside its panels take the accordion's theme, and don't offer a Theme of their own.
+The blocks inside its panels take the accordion's theme, and don't offer a Theme of their own: their settings show the accordion's, and lead to it.
 See {ref}`configure-style-fields-block-themes-label`.
 
 ## Style the accordion

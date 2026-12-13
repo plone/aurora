@@ -90,8 +90,7 @@
       "panelPlace": "“{{title}}”",
       "panelPositionActions": "Posizione",
       "lastPanel": "Una fisarmonica mantiene almeno un pannello.",
-      "insertPanelBetween": "Inserisci un pannello tra i pannelli {{before}} e {{after}}",
-      "innerThemeNote": "In una fisarmonica, i blocchi prendono il tema della fisarmonica, quindi il loro non è disponibile."
+      "insertPanelBetween": "Inserisci un pannello tra i pannelli {{before}} e {{after}}"
     },
     "undo": "Annulla",
     "undone": "Annullato",
@@ -112,7 +111,8 @@
         "blockMoved": "Blocco spostato alla posizione {{position}} di {{total}}",
         "blockDuplicated": "Blocco duplicato",
         "levelSelected": "{{level}} selezionato"
-      }
+      },
+      "noSettings": "Questo blocco non ha impostazioni."
     },
     "grid": {
       "label": "Griglia",
@@ -169,12 +169,18 @@
       "columnsMerged": "Il contenuto delle colonne da {{from}} a {{last}} è stato spostato nella colonna {{to}}",
       "innerImageNote": "In una griglia, un'immagine usa la larghezza della sua colonna, quindi dimensione e allineamento non sono disponibili.",
       "innerTeaserNote": "In una griglia, un teaser mostra la sua immagine sopra il testo, quindi l'allineamento non è disponibile.",
-      "dragColumn": "Trascina per riordinare la colonna {{position}}",
-      "innerThemeNote": "In una griglia, i blocchi prendono il tema della griglia, quindi il loro non è disponibile."
+      "dragColumn": "Trascina per riordinare la colonna {{position}}"
     },
     "blockThemes": {
       "theme": "Tema",
-      "styling": "Stile"
+      "default": "predefinito",
+      "reset": "Ripristina il predefinito",
+      "missing": "Il tema “{{name}}” non esiste più. Il blocco mostra il tema predefinito.",
+      "inherited": "{{theme}}, da {{container}}",
+      "selectContainer": "Cambialo in {{container}}"
+    },
+    "blockProperties": {
+      "label": "Proprietà del blocco"
     }
   }
 }

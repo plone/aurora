@@ -152,8 +152,15 @@ test('offers a Plone block a Theme, but not inside a grid', async ({
     path: [1, 0],
     offset: 0,
   });
-  await sidebar.getByRole('button', { name: 'Styling' }).click();
-  const theme = sidebar.getByRole('radiogroup', { name: 'Theme' });
+  // The Theme is a block property: after the image's own settings.
+  const properties = sidebar.locator('[data-block-properties]');
+  const theme = properties.getByRole('radiogroup', { name: 'Theme' });
+  await expect(theme).toBeVisible();
+  const [altBox, themeBox] = await Promise.all([
+    sidebar.getByLabel('Alt text').boundingBox(),
+    theme.boundingBox(),
+  ]);
+  expect(themeBox!.y).toBeGreaterThan(altBox!.y);
   await theme.getByRole('radio', { name: 'Grey' }).click({ force: true });
   await expect
     .poll(async () => (await getBlock(page, editorHandle, 1))?.theme)
@@ -168,6 +175,40 @@ test('offers a Plone block a Theme, but not inside a grid', async ({
   await expect(sidebar.getByRole('radiogroup', { name: 'Theme' })).toHaveCount(
     0,
   );
+  // Its settings show the theme it takes, and lead to the grid's.
+  await expect(sidebar.locator('[data-block-theme-inherited]')).toContainText(
+    'Default, from the Grid',
+  );
+  await sidebar.getByRole('button', { name: 'Change it in the Grid' }).click();
+  await expect(
+    sidebar.getByRole('radiogroup', { name: 'Theme' }),
+  ).toBeVisible();
+});
+
+test('gives a paragraph settings with its Theme', async ({ page }) => {
+  const pageId = await createNativeBlocksPage(page, [], {
+    extra: [p('A paragraph')],
+  });
+  await openInEditor(page, pageId);
+  const editorHandle = await getEditorHandle(page);
+  const sidebar = sidebarOf(page);
+
+  await selectPlateEditorPoint(page, editorHandle, {
+    path: [1, 0],
+    offset: 0,
+  });
+  await expect(sidebar.locator('[data-block-settings-title]')).not.toBeEmpty();
+  const theme = sidebar.getByRole('radiogroup', { name: 'Theme' });
+  await theme.getByRole('radio', { name: 'Grey' }).click({ force: true });
+  await expect
+    .poll(async () => (await getBlock(page, editorHandle, 1))?.theme)
+    .toBe('grey');
+
+  // Back to the default: the block stores no theme.
+  await sidebar.getByRole('button', { name: 'Reset to default' }).click();
+  await expect
+    .poll(async () => getBlock(page, editorHandle, 1))
+    .not.toHaveProperty('theme');
 });
 
 test('sets the theme of a paragraph from the toolbar', async ({ page }) => {

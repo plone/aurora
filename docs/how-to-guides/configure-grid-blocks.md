@@ -26,7 +26,7 @@ A new grid has two equal columns, with the caret in the first one, and its setti
   {kbd}`Alt+Shift+←` and {kbd}`Alt+Shift+→` move the column that holds the caret.
 - A {guilabel}`+` in the gaps between columns, and at the outer edges, inserts a column there.
 - {kbd}`Esc` selects the level above: a block, its column, the grid, then the page.
-- The grid's settings set the column count, the layout, the headline, the Theme, the gap, and whether the columns stack on narrow widths.
+- The grid's settings set the column count, the layout, the headline, the gap, whether the columns stack on narrow widths, and, after them, the Theme.
 - A column's settings show a map of the grid, to go to another column, and group its actions: its position, adding a column before or after it, and duplicating or deleting it.
 - The settings are built with Quanta, so they look like the host's other settings.
 - Copying or cutting blocks inside a column copies the blocks only, without the grid around them.
@@ -131,7 +131,8 @@ The Image and Teaser blocks use it to set the image's `sizes`, so browsers load 
 ## Theme
 
 The grid offers a Theme in its settings, one of `config.blocks.themes`, like every block, and stores it in its `theme` field.
-The blocks inside its columns take the grid's theme, and don't offer a Theme of their own: their stored theme applies again when they move out of the grid.
+The blocks inside its columns take the grid's theme, and don't offer a Theme of their own: their settings show the grid's, and lead to it.
+Their stored theme applies again when they move out of the grid.
 See {ref}`configure-style-fields-block-themes-label`.
 
 ## Style the grid

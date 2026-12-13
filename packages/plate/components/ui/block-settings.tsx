@@ -38,6 +38,7 @@ import {
 } from '../editor/plugins/containers';
 import { createEmptyParagraph } from '../editor/plugins/containers/inner-blocks';
 import { useTranslation } from '../editor/plugins/i18n';
+import { BlockProperties } from './block-properties';
 import { Button } from './button';
 import {
   SettingsAction,
@@ -169,6 +170,18 @@ export function PageSettingsHint() {
           'Click a block, or the frame or label of a block that holds other blocks, such as an accordion, to see its settings here.',
       })}
     />
+  );
+}
+
+/** What the settings of a block without any say. */
+export function NoBlockSettingsHint() {
+  const { t } = useTranslation();
+  return (
+    <p className={hintClass} data-block-settings-empty="">
+      {t('plate.blockSettings.noSettings', {
+        defaultValue: 'This block has no settings.',
+      })}
+    </p>
   );
 }
 
@@ -398,6 +411,7 @@ export function BlockSettingsHost() {
           path={path}
           blockLabel={getBlockLabel(editor, block)}
         />
+        {block && <BlockProperties node={block as TElement} path={path} />}
         <InnerBlockSettingsActions path={path} />
       </>
     );

@@ -87,7 +87,6 @@ describe('settings of the blocks inside an accordion', () => {
     );
     expect(schema.fieldsets[0].fields).toEqual(['href']);
     expect(Object.keys(schema.properties)).toEqual(['href']);
-    expect(schema.description).toContain("the accordion's theme");
   });
 
   it('keeps the schema of blocks outside an accordion', () => {

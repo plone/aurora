@@ -57,7 +57,7 @@ import {
 } from '../editor/plugins/grid/types';
 import { useTranslation } from '../editor/plugins/i18n';
 import { SettingsBreadcrumb } from './block-settings';
-import { BlockThemeSetting } from './block-theme-picker';
+import { BlockProperties } from './block-properties';
 import {
   SettingsAction,
   SettingsActions,
@@ -323,7 +323,6 @@ export function GridSettings({
             )
           }
         />
-        <BlockThemeSetting node={grid} path={gridPath} />
         <div className="flex flex-col gap-1">
           <span id={`grid-${grid.id}-gap`} className={labelClass}>
             {t('plate.grid.gap', { defaultValue: 'Gap' })}
@@ -359,6 +358,8 @@ export function GridSettings({
           })}
         </Switch>
       </SettingsSection>
+
+      <BlockProperties node={grid} path={gridPath()} />
 
       <SettingsSection
         title={t('plate.grid.gridActions', { defaultValue: 'Grid actions' })}

@@ -1,0 +1,223 @@
+import { PLONE_BLOCK_TYPE } from '@plone/helpers';
+import type { BlockConfigBase } from '@plone/types';
+import { PathApi, type Path, type SlateEditor, type TElement } from 'platejs';
+import { useEditorRef } from 'platejs/react';
+
+import {
+  BLOCK_PROPERTIES,
+  getBlockThemes,
+  isBlockProperty,
+  THEME_FIELD,
+} from '../editor/plugins/block-themes';
+import {
+  getSettingsLevels,
+  selectSettingsLevel,
+} from '../editor/plugins/block-settings';
+import {
+  getBlockConfig,
+  getBlockContainer,
+} from '../editor/plugins/containers';
+import type { BlockSettingsSchema } from '../editor/plugins/containers/types';
+import { useTranslation } from '../editor/plugins/i18n';
+import { getNativeBlockSchema } from '../editor/plugins/style-fields-plugin';
+import {
+  BlockThemePicker,
+  BlockThemeSwatch,
+  offersNativeBlockTheme,
+} from './block-theme-picker';
+
+/*
+ * The block properties: the fields every block may have, such as its Theme,
+ * whatever its own settings are. The hosts render them after the block's own
+ * settings, the same for Plone blocks, Plate.js blocks and containers. A
+ * block inside a container shows the theme it takes from the container.
+ */
+
+const resolveSchema = (
+  schema: BlockConfigBase['blockSchema'],
+  node: TElement,
+): BlockSettingsSchema | undefined =>
+  (typeof schema === 'function'
+    ? (schema as (args: Record<string, unknown>) => unknown)({
+        formData: node,
+        data: node,
+      })
+    : schema) as BlockSettingsSchema | undefined;
+
+/**
+ * The settings schema of a block, as it applies at a path: a Plone block's
+ * `blockSchema`, or a Plate.js block's native schema, with the block
+ * properties it offers there.
+ */
+export const getBlockSettingsSchema = (
+  editor: SlateEditor,
+  node: TElement,
+  path: Path,
+): BlockSettingsSchema | undefined => {
+  if (node.type === PLONE_BLOCK_TYPE) {
+    const blockType = (node as TElement & { '@type'?: unknown })['@type'];
+    if (typeof blockType !== 'string') return undefined;
+    const schema = getBlockConfig(editor, blockType, { at: path })?.blockSchema;
+    return schema ? resolveSchema(schema, node) : undefined;
+  }
+  const schema = getNativeBlockSchema(editor, node, path);
+  return schema ? resolveSchema(schema, node) : undefined;
+};
+
+/** The block properties a block offers at a path. */
+export const getOfferedBlockProperties = (
+  editor: SlateEditor,
+  node: TElement,
+  path: Path,
+): string[] => {
+  const schema = getBlockSettingsSchema(editor, node, path);
+  return BLOCK_PROPERTIES.filter((field) => isBlockProperty(schema, field));
+};
+
+/**
+ * The container whose theme a block takes: the one whose blocks parent
+ * holds it, when that container offers a Theme.
+ */
+export const getThemeContainer = (
+  editor: SlateEditor,
+  path: Path,
+): [TElement, Path] | undefined => {
+  if (path.length < 2) return undefined;
+  let entry;
+  try {
+    entry = getBlockContainer(editor, path);
+  } catch {
+    return undefined;
+  }
+  if (!entry || !PathApi.equals(entry.blocksParent[1], PathApi.parent(path))) {
+    return undefined;
+  }
+  const [container, containerPath] = entry.container;
+  return offersNativeBlockTheme(editor, container, containerPath)
+    ? [container, containerPath]
+    : undefined;
+};
+
+/** The theme a block takes from its container, read-only. */
+function InheritedBlockTheme({
+  container,
+  containerPath,
+  path,
+}: {
+  container: TElement;
+  containerPath: Path;
+  path: Path;
+}) {
+  const editor = useEditorRef() as unknown as SlateEditor;
+  const { t } = useTranslation();
+  const themes = getBlockThemes();
+  const stored = container[THEME_FIELD];
+  const theme =
+    themes.find((item) => item.name === stored) ?? themes[0] ?? undefined;
+  const level = getSettingsLevels(editor, path).find(
+    (item) => item.id === container.id,
+  ) ?? {
+    node: container,
+    path: containerPath,
+    label: '',
+  };
+  if (!theme) return null;
+
+  return (
+    <div className="flex flex-col gap-1.5" data-block-theme-inherited="">
+      <span className="text-sm font-medium text-quanta-iron">
+        {t('plate.blockThemes.theme', { defaultValue: 'Theme' })}
+      </span>
+      <p
+        className={`
+          flex items-center gap-2 rounded-md border border-dashed border-quanta-silver px-2 py-1.5
+          text-xs text-quanta-iron
+        `}
+      >
+        <BlockThemeSwatch theme={theme} className="size-5" />
+        {level.label
+          ? t('plate.blockThemes.inherited', {
+              defaultValue: '{{theme}}, from the {{container}}',
+              theme: theme.label,
+              container: level.label,
+            })
+          : theme.label}
+      </p>
+      {level.label && (
+        <button
+          type="button"
+          className={`
+            self-start rounded-sm text-xs text-quanta-sapphire underline-offset-2
+            hover:underline
+            focus-visible:ring-2 focus-visible:ring-quanta-sapphire focus-visible:outline-none
+          `}
+          onClick={() => selectSettingsLevel(editor, level.node, level.path)}
+        >
+          {t('plate.blockThemes.selectContainer', {
+            defaultValue: 'Change it in the {{container}}',
+            container: level.label,
+          })}
+        </button>
+      )}
+    </div>
+  );
+}
+
+/**
+ * The block properties of a block, after its own settings: its Theme, or
+ * the theme it takes from its container. Nothing when it has none.
+ */
+export function BlockProperties({
+  node,
+  path,
+  className,
+}: {
+  node: TElement;
+  path: Path;
+  className?: string;
+}) {
+  const editor = useEditorRef() as unknown as SlateEditor;
+  const { t } = useTranslation();
+  const themeContainer = getThemeContainer(editor, path);
+  const offered = themeContainer
+    ? []
+    : getOfferedBlockProperties(editor, node, path);
+  if (!themeContainer && !offered.includes(THEME_FIELD)) return null;
+
+  return (
+    <section
+      aria-label={t('plate.blockProperties.label', {
+        defaultValue: 'Block properties',
+      })}
+      data-block-properties=""
+      className={[
+        'flex flex-col gap-3 border-t border-quanta-silver pt-4',
+        className,
+      ]
+        .filter(Boolean)
+        .join(' ')}
+    >
+      {themeContainer ? (
+        <InheritedBlockTheme
+          container={themeContainer[0]}
+          containerPath={themeContainer[1]}
+          path={path}
+        />
+      ) : (
+        <BlockThemePicker
+          label={t('plate.blockThemes.theme', { defaultValue: 'Theme' })}
+          value={
+            typeof node[THEME_FIELD] === 'string'
+              ? (node[THEME_FIELD] as string)
+              : undefined
+          }
+          onChange={(theme) =>
+            editor.tf.setNodes({ [THEME_FIELD]: theme }, { at: path })
+          }
+          onReset={() => editor.tf.unsetNodes(THEME_FIELD, { at: path })}
+          t={t}
+        />
+      )}
+    </section>
+  );
+}

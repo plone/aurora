@@ -112,8 +112,12 @@ async function widthRatio(page: Page) {
     });
 }
 
+// The image's own settings: the block properties after them, such as the
+// Theme, have radios of the same names.
 function radio(page: Page, name: string) {
-  return page.getByRole('radio', { name, exact: true });
+  return page
+    .locator('#sidebar form')
+    .getByRole('radio', { name, exact: true });
 }
 
 // Ensure the block's settings sidebar is open. Selecting is idempotent: it only

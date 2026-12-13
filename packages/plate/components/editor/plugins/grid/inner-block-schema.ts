@@ -8,17 +8,9 @@ import type { InnerBlockConfig } from '../containers/types';
  */
 
 export const DEFAULT_GRID_BLOCKS_CONFIG: Record<string, InnerBlockConfig> = {
-  // Every block takes the grid's theme.
-  '*': {
-    schemaEnhancer: (schema, { t }) =>
-      withoutThemeField(
-        schema,
-        t('plate.grid.innerThemeNote', {
-          defaultValue:
-            "Inside a grid, blocks take the grid's theme, so their own isn't offered.",
-        }),
-      ),
-  },
+  // Every block takes the grid's theme: its settings show the one it
+  // inherits.
+  '*': { schemaEnhancer: (schema) => withoutThemeField(schema) },
   // An image uses its column's width.
   image: {
     schemaEnhancer: (schema, { t }) =>
