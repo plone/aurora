@@ -142,7 +142,6 @@
       "gapLarge": "Grande",
       "columnCount": "{{count}} colonne",
       "columns": "Colonne",
-      "layout": "Disposizione",
       "layoutName": "Larghezze {{ratio}}",
       "headline": "Titolo",
       "optional": "Facoltativo",
@@ -156,7 +155,6 @@
       "gridSettings": "Impostazioni della griglia",
       "oneColumn": "1 colonna",
       "columnNumber": "Numero di colonne",
-      "appearance": "Aspetto",
       "stackOnNarrow": "Impila le colonne su larghezze ridotte",
       "gridActions": "Azioni della griglia",
       "columnN": "Colonna {{position}}",
@@ -169,7 +167,8 @@
       "columnsMerged": "Il contenuto delle colonne da {{from}} a {{last}} è stato spostato nella colonna {{to}}",
       "innerImageNote": "In una griglia, un'immagine usa la larghezza della sua colonna, quindi dimensione e allineamento non sono disponibili.",
       "innerTeaserNote": "In una griglia, un teaser mostra la sua immagine sopra il testo, quindi l'allineamento non è disponibile.",
-      "dragColumn": "Trascina per riordinare la colonna {{position}}"
+      "dragColumn": "Trascina per riordinare la colonna {{position}}",
+      "columnWidths": "Larghezza delle colonne"
     },
     "blockThemes": {
       "theme": "Tema",
@@ -184,7 +183,10 @@
       "previewChosen": "{{theme}} · scelto"
     },
     "blockProperties": {
-      "label": "Proprietà del blocco"
+      "layout": "Layout",
+      "appearance": "Aspetto",
+      "width": "Larghezza",
+      "align": "Allineamento"
     }
   }
 }

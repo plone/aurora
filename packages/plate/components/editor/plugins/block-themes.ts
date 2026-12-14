@@ -14,8 +14,9 @@ import type { BlockSettingsSchema } from './containers/types';
  * Every block offers the field: Plone blocks, the Plate.js blocks of
  * `config.blocks.plateBlocksConfig`, and containers, such as the accordion
  * and the grid. A block config turns it off with `blockThemes: false`.
- * The Theme is a block property: the hosts render it after a block's own
- * settings, not in a fieldset (see `isBlockProperty`). The blocks inside a
+ * The Theme is a block property: the hosts render it in the Appearance
+ * section, after a block's own settings (see `BLOCK_PROPERTY_SECTIONS`).
+ * The blocks inside a
  * container take the container's theme, so containers leave the field out
  * of their blocks' settings with `withoutThemeField`, and the hosts show the
  * theme they inherit instead.
@@ -28,8 +29,8 @@ export const THEME_FIELD = 'theme';
 export const THEME_WIDGET = 'themeColorSwatch';
 
 /**
- * The fieldset volto-light-theme puts the Theme field in. A schema that
- * lists the Theme there renders it with its own fields.
+ * The fieldset volto-light-theme puts the Theme field in. The hosts render
+ * the Theme in the Appearance section anyway (see `withoutBlockProperties`).
  */
 export const STYLING_FIELDSET = 'styling';
 
@@ -83,33 +84,72 @@ export const emptySettingsSchema = (title = ''): BlockSettingsSchema => ({
 });
 
 /**
- * The block properties: the fields every block may have, such as its Theme,
- * whatever its own settings are. A block's settings schema lists them in its
- * `properties`, but in none of its fieldsets: the hosts render them after
- * the block's own settings (see `BlockProperties`).
+ * The block properties: the fields every block may have, whatever its own
+ * settings are, in the sections the hosts render after the block's own
+ * settings, always open: Layout, with its width and alignment, and
+ * Appearance, with its theme. They have the names volto-light-theme gives
+ * them, at the top level of the block's data.
  */
-export const BLOCK_PROPERTIES = [THEME_FIELD] as const;
+export const BLOCK_PROPERTY_SECTIONS = {
+  layout: ['blockWidth', 'align'],
+  appearance: [THEME_FIELD],
+} as const;
+
+export type BlockPropertySection = keyof typeof BLOCK_PROPERTY_SECTIONS;
+
+export const BLOCK_PROPERTIES: readonly string[] = Object.values(
+  BLOCK_PROPERTY_SECTIONS,
+).flat();
 
 /**
- * Whether a field of a settings schema is a block property there: it's in
- * the schema's properties and in none of its fieldsets. A schema that lists
- * it in a fieldset, as volto-light-theme does, renders it with its own
- * fields instead.
+ * Whether a block offers a block property: its settings schema has the
+ * field in its properties, in a fieldset or not. Wherever a schema lists
+ * it, the hosts render it in its section (see `withoutBlockProperties`).
  */
 export const isBlockProperty = (
   schema: Partial<BlockSettingsSchema> | undefined,
   fieldName: string,
 ) =>
+  BLOCK_PROPERTIES.includes(fieldName) &&
   !!schema?.properties &&
-  fieldName in schema.properties &&
-  !(schema.fieldsets ?? []).some((fieldset) =>
-    fieldset.fields.includes(fieldName),
-  );
+  fieldName in schema.properties;
+
+/**
+ * A block's settings schema for its own settings: the block properties
+ * leave its fieldsets, such as the Width and Alignment of an image's
+ * Default fieldset, or volto-light-theme's Styling fieldset, and a fieldset
+ * they leave empty goes too. The properties stay, so the style fields
+ * still apply them.
+ */
+export const withoutBlockProperties = (
+  schema: BlockSettingsSchema,
+): BlockSettingsSchema => {
+  const listed = (fieldset: { fields: string[] }) =>
+    fieldset.fields.some((field) => BLOCK_PROPERTIES.includes(field));
+  if (!schema.fieldsets?.some(listed)) return schema;
+  return {
+    ...schema,
+    fieldsets: schema.fieldsets
+      .map((fieldset) =>
+        listed(fieldset)
+          ? {
+              ...fieldset,
+              fields: fieldset.fields.filter(
+                (field) => !BLOCK_PROPERTIES.includes(field),
+              ),
+            }
+          : fieldset,
+      )
+      // The first fieldset holds the block's own settings: it stays, even
+      // empty, as the block's form.
+      .filter((fieldset, index) => index === 0 || fieldset.fields.length > 0),
+  };
+};
 
 /**
  * Adds the Theme field to a block's settings schema, as a block property:
  * in its properties, so the style fields apply it, and in none of its
- * fieldsets, so the hosts render it after the block's own settings. A
+ * fieldsets, since the hosts render it in the Appearance section. A
  * schema that has its own `theme` field keeps it.
  */
 export const withThemeField = (

@@ -5,11 +5,19 @@ import type { BlockConfigBase } from '@plone/types';
 import { PathApi, type Path, type SlateEditor, type TElement } from 'platejs';
 import { useEditorRef } from 'platejs/react';
 
+import { AlignPicker, WidthPicker } from '@plone/quanta';
+
 import {
   BLOCK_PROPERTIES,
+  BLOCK_PROPERTY_SECTIONS,
   getBlockThemes,
   isBlockProperty,
   THEME_FIELD,
+} from '../editor/plugins/block-themes';
+
+export {
+  BLOCK_PROPERTIES,
+  withoutBlockProperties,
 } from '../editor/plugins/block-themes';
 import {
   getSettingsLevels,
@@ -29,6 +37,7 @@ import {
   BlockThemeSwatch,
   offersNativeBlockTheme,
 } from './block-theme-picker';
+import { SettingsSection } from './settings-controls';
 
 /*
  * The block properties: the fields every block may have, such as its Theme,
@@ -185,9 +194,57 @@ function InheritedBlockTheme({
   );
 }
 
+type PropertyField = {
+  title?: string;
+  description?: string;
+  default?: unknown;
+  actions?: string[];
+};
+
+/** A Layout property: a width or an alignment, with the Quanta pickers. */
+function LayoutProperty({
+  field,
+  definition,
+  node,
+  path,
+}: {
+  field: string;
+  definition: PropertyField;
+  node: TElement;
+  path: Path;
+}) {
+  const editor = useEditorRef() as unknown as SlateEditor;
+  const { t } = useTranslation();
+  const stored = node[field];
+  const props = {
+    label:
+      definition.title ??
+      (field === 'align'
+        ? t('plate.blockProperties.align', { defaultValue: 'Alignment' })
+        : t('plate.blockProperties.width', { defaultValue: 'Width' })),
+    description: definition.description,
+    value:
+      typeof stored === 'string'
+        ? stored
+        : typeof definition.default === 'string'
+          ? definition.default
+          : null,
+    onChange: (value: string) =>
+      editor.tf.setNodes({ [field]: value }, { at: path }),
+    ...(definition.actions ? { actions: definition.actions } : {}),
+  };
+  return field === 'align' ? (
+    <AlignPicker {...props} />
+  ) : (
+    <WidthPicker {...props} />
+  );
+}
+
 /**
- * The block properties of a block, after its own settings: its Theme, or
- * the theme it takes from its container. Nothing when it has none.
+ * The block properties of a block, after its own settings, in sections that
+ * are always open: Layout, with its width and alignment, and Appearance,
+ * with its Theme, or the theme it takes from its container. Nothing when it
+ * has none.
  */
 export function BlockProperties({
   node,
@@ -200,52 +257,68 @@ export function BlockProperties({
 }) {
   const editor = useEditorRef() as unknown as SlateEditor;
   const { t } = useTranslation();
+  const schema = getBlockSettingsSchema(editor, node, path);
   const themeContainer = getThemeContainer(editor, path);
-  const offered = themeContainer
-    ? []
-    : getOfferedBlockProperties(editor, node, path);
-  if (!themeContainer && !offered.includes(THEME_FIELD)) return null;
+  const offered = BLOCK_PROPERTIES.filter((field) =>
+    isBlockProperty(schema, field),
+  );
+  const layout = BLOCK_PROPERTY_SECTIONS.layout.filter((field) =>
+    offered.includes(field),
+  );
+  const theme = !themeContainer && offered.includes(THEME_FIELD);
+  if (layout.length === 0 && !theme && !themeContainer) return null;
 
   return (
-    <section
-      aria-label={t('plate.blockProperties.label', {
-        defaultValue: 'Block properties',
-      })}
+    <div
       data-block-properties=""
-      className={cn(
-        'flex flex-col gap-3 rounded-lg bg-quanta-arctic/50 p-3',
-        className,
-      )}
+      className={cn('flex flex-col gap-4', className)}
     >
-      <h3
-        aria-hidden="true"
-        className="text-xs font-semibold tracking-wide text-quanta-pigeon uppercase"
-      >
-        {t('plate.blockProperties.label', {
-          defaultValue: 'Block properties',
-        })}
-      </h3>
-      {themeContainer ? (
-        <InheritedBlockTheme
-          container={themeContainer[0]}
-          containerPath={themeContainer[1]}
-          path={path}
-        />
-      ) : (
-        <BlockThemePicker
-          label={t('plate.blockThemes.theme', { defaultValue: 'Theme' })}
-          value={
-            typeof node[THEME_FIELD] === 'string'
-              ? (node[THEME_FIELD] as string)
-              : undefined
-          }
-          onChange={(theme) =>
-            editor.tf.setNodes({ [THEME_FIELD]: theme }, { at: path })
-          }
-          onReset={() => editor.tf.unsetNodes(THEME_FIELD, { at: path })}
-          t={t}
-        />
+      {layout.length > 0 && (
+        <SettingsSection
+          title={t('plate.blockProperties.layout', { defaultValue: 'Layout' })}
+          data-block-property-section="layout"
+        >
+          {layout.map((field) => (
+            <LayoutProperty
+              key={field}
+              field={field}
+              definition={(schema?.properties?.[field] ?? {}) as PropertyField}
+              node={node}
+              path={path}
+            />
+          ))}
+        </SettingsSection>
       )}
-    </section>
+      {(theme || themeContainer) && (
+        <SettingsSection
+          title={t('plate.blockProperties.appearance', {
+            defaultValue: 'Appearance',
+          })}
+          data-block-property-section="appearance"
+        >
+          {themeContainer ? (
+            <InheritedBlockTheme
+              container={themeContainer[0]}
+              containerPath={themeContainer[1]}
+              path={path}
+            />
+          ) : (
+            <BlockThemePicker
+              label={t('plate.blockThemes.theme', { defaultValue: 'Theme' })}
+              value={
+                typeof node[THEME_FIELD] === 'string'
+                  ? (node[THEME_FIELD] as string)
+                  : undefined
+              }
+              onChange={(name) =>
+                editor.tf.setNodes({ [THEME_FIELD]: name }, { at: path })
+              }
+              onReset={() => editor.tf.unsetNodes(THEME_FIELD, { at: path })}
+              t={t}
+            />
+          )}
+        </SettingsSection>
+      )}
+    </div>
   );
 }

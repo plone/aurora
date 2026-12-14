@@ -152,8 +152,31 @@ test('offers a Plone block a Theme, but not inside a grid', async ({
     path: [1, 0],
     offset: 0,
   });
-  // The Theme is a block property: after the image's own settings.
-  const properties = sidebar.locator('[data-block-properties]');
+  // The width and the alignment leave the image's own settings for its
+  // Layout, and the Theme is in its Appearance, both after them.
+  const layout = sidebar.locator('[data-block-property-section="layout"]');
+  await expect(
+    layout.getByRole('radiogroup', { name: 'Block width' }),
+  ).toBeVisible();
+  await expect(
+    layout.getByRole('radiogroup', { name: 'Alignment' }),
+  ).toBeVisible();
+  await expect(
+    sidebar.locator('form').getByRole('radiogroup', { name: 'Block width' }),
+  ).toHaveCount(0);
+  await expect(
+    sidebar.locator('form').getByRole('radiogroup', { name: 'Image size' }),
+  ).toBeVisible();
+  await layout
+    .getByRole('radiogroup', { name: 'Alignment' })
+    .getByRole('radio', { name: 'Left' })
+    .click({ force: true });
+  await expect
+    .poll(async () => (await getBlock(page, editorHandle, 1))?.align)
+    .toBe('left');
+  const properties = sidebar.locator(
+    '[data-block-property-section="appearance"]',
+  );
   const theme = properties.getByRole('radiogroup', { name: 'Theme' });
   await expect(theme).toBeVisible();
   const [altBox, themeBox] = await Promise.all([

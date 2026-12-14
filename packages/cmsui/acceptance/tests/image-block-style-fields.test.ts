@@ -112,11 +112,11 @@ async function widthRatio(page: Page) {
     });
 }
 
-// The image's own settings: the block properties after them, such as the
-// Theme, have radios of the same names.
+// The image's own settings, and its Layout: the Theme, in its Appearance,
+// has radios of the same names.
 function radio(page: Page, name: string) {
   return page
-    .locator('#sidebar form')
+    .locator('#sidebar form, #sidebar [data-block-property-section="layout"]')
     .getByRole('radio', { name, exact: true });
 }
 

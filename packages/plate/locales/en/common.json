@@ -142,7 +142,6 @@
       "gapLarge": "Large",
       "columnCount": "{{count}} columns",
       "columns": "Columns",
-      "layout": "Layout",
       "layoutName": "Widths {{ratio}}",
       "headline": "Headline",
       "optional": "Optional",
@@ -156,7 +155,6 @@
       "gridSettings": "Grid settings",
       "oneColumn": "1 column",
       "columnNumber": "Number of columns",
-      "appearance": "Appearance",
       "stackOnNarrow": "Stack the columns on narrow widths",
       "gridActions": "Grid actions",
       "columnN": "Column {{position}}",
@@ -169,7 +167,8 @@
       "columnsMerged": "The content of columns {{from}} to {{last}} moved to column {{to}}",
       "innerImageNote": "Inside a grid, an image uses its column's width, so size and alignment aren't offered.",
       "innerTeaserNote": "Inside a grid, a teaser shows its image above its text, so alignment isn't offered.",
-      "dragColumn": "Drag to reorder column {{position}}"
+      "dragColumn": "Drag to reorder column {{position}}",
+      "columnWidths": "Column widths"
     },
     "richtextEditor": {
       "undo": "Undo",
@@ -198,7 +197,10 @@
       "previewChosen": "{{theme}} · chosen"
     },
     "blockProperties": {
-      "label": "Block properties"
+      "layout": "Layout",
+      "appearance": "Appearance",
+      "width": "Width",
+      "align": "Alignment"
     }
   }
 }

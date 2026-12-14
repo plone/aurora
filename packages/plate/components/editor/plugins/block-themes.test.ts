@@ -10,6 +10,7 @@ import {
   isBlockProperty,
   offersBlockTheme,
   withBlockThemeDefinitions,
+  withoutBlockProperties,
   withoutThemeField,
   withThemeField,
 } from './block-themes';
@@ -155,16 +156,47 @@ describe('the Theme field', () => {
     });
   });
 
-  it("isn't a block property where a schema lists it in a fieldset", () => {
-    // As volto-light-theme does: the form renders it with the block's own
-    // fields.
+  it('takes the block properties out of the fieldsets', () => {
+    // As volto-light-theme's Styling fieldset, and an image's Default one:
+    // the hosts render them in their sections.
     const schema = {
       ...teaserSchema(),
-      fieldsets: [{ id: 'styling', title: 'Styling', fields: ['theme'] }],
-      properties: { theme: { title: 'Theme' } },
+      fieldsets: [
+        { id: 'default', title: 'Default', fields: ['href', 'blockWidth'] },
+        { id: 'link', title: 'Link', fields: ['url'] },
+        { id: 'styling', title: 'Styling', fields: ['theme', 'align'] },
+      ],
+      properties: {
+        href: {},
+        url: {},
+        blockWidth: { widget: 'width' },
+        align: { widget: 'align' },
+        theme: { title: 'Theme' },
+      },
     } as any;
     expect(withThemeField(schema, { themes })).toBe(schema);
-    expect(isBlockProperty(schema, 'theme')).toBe(false);
+    for (const field of ['blockWidth', 'align', 'theme']) {
+      expect(isBlockProperty(schema, field)).toBe(true);
+    }
+    expect(isBlockProperty(schema, 'href')).toBe(false);
+
+    const own = withoutBlockProperties(schema);
+    expect(own.fieldsets).toEqual([
+      { id: 'default', title: 'Default', fields: ['href'] },
+      { id: 'link', title: 'Link', fields: ['url'] },
+    ]);
+    // The style fields still apply them.
+    expect(Object.keys(own.properties)).toEqual(Object.keys(schema.properties));
+  });
+
+  it('keeps the first fieldset, even without fields', () => {
+    const schema = {
+      fieldsets: [{ id: 'default', title: 'Default', fields: ['align'] }],
+      properties: { align: {} },
+    } as any;
+    expect(withoutBlockProperties(schema).fieldsets).toEqual([
+      { id: 'default', title: 'Default', fields: [] },
+    ]);
   });
 
   it("keeps a block's own theme field", () => {
