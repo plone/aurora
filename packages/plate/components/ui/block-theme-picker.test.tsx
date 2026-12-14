@@ -119,6 +119,27 @@ describe('the Theme picker', () => {
     expect(marked?.closest('label')).toHaveTextContent('Default');
   });
 
+  it('previews the theme a keyboard user reaches', () => {
+    const { container, getByRole } = render(
+      <BlockThemePicker
+        label="Theme"
+        themes={themes}
+        value="grey"
+        onChange={() => {}}
+      />,
+    );
+    expect(container.querySelector('[data-block-theme-preview]')).toBeNull();
+    fireEvent.keyDown(document.body, { key: 'Tab' });
+    act(() => getByRole('radio', { name: 'Grey' }).focus());
+    const preview = container.querySelector(
+      '[data-block-theme-preview="grey"]',
+    ) as HTMLElement;
+    expect(preview).toHaveTextContent('Block title');
+    expect(preview).toHaveTextContent('Grey · chosen');
+    // It's a picture of the theme: the radio keeps its name.
+    expect(preview).toHaveAttribute('aria-hidden', 'true');
+  });
+
   it('offers to reset a theme other than the default', () => {
     let reset = 0;
     const { getByRole, queryByRole, rerender } = render(

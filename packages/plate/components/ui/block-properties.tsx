@@ -1,3 +1,5 @@
+import * as React from 'react';
+
 import { PLONE_BLOCK_TYPE } from '@plone/helpers';
 import type { BlockConfigBase } from '@plone/types';
 import { PathApi, type Path, type SlateEditor, type TElement } from 'platejs';
@@ -19,9 +21,11 @@ import {
 } from '../editor/plugins/containers';
 import type { BlockSettingsSchema } from '../editor/plugins/containers/types';
 import { useTranslation } from '../editor/plugins/i18n';
+import { cn } from '../../lib/utils';
 import { getNativeBlockSchema } from '../editor/plugins/style-fields-plugin';
 import {
   BlockThemePicker,
+  BlockThemePreview,
   BlockThemeSwatch,
   offersNativeBlockTheme,
 } from './block-theme-picker';
@@ -121,28 +125,45 @@ function InheritedBlockTheme({
     path: containerPath,
     label: '',
   };
+  const [previewing, setPreviewing] = React.useState(false);
   if (!theme) return null;
 
   return (
-    <div className="flex flex-col gap-1.5" data-block-theme-inherited="">
-      <span className="text-sm font-medium text-quanta-iron">
+    <div className="flex flex-col gap-2" data-block-theme-inherited="">
+      <span className="text-xs font-medium text-quanta-pigeon">
         {t('plate.blockThemes.theme', { defaultValue: 'Theme' })}
       </span>
-      <p
-        className={`
-          flex items-center gap-2 rounded-md border border-dashed border-quanta-silver px-2 py-1.5
-          text-xs text-quanta-iron
-        `}
+      <div
+        className="relative"
+        onMouseEnter={() => setPreviewing(true)}
+        onMouseLeave={() => setPreviewing(false)}
       >
-        <BlockThemeSwatch theme={theme} className="size-5" />
-        {level.label
-          ? t('plate.blockThemes.inherited', {
-              defaultValue: '{{theme}}, from the {{container}}',
-              theme: theme.label,
-              container: level.label,
-            })
-          : theme.label}
-      </p>
+        <p
+          className={`
+            flex items-center gap-2.5 rounded-lg border border-dashed border-quanta-dolphin
+            bg-quanta-air/60 px-2.5 py-2 text-xs leading-tight text-quanta-iron
+          `}
+        >
+          <BlockThemeSwatch theme={theme} className="size-7 text-[0.625rem]" />
+          <span className="flex flex-col gap-0.5">
+            <strong className="font-semibold text-quanta-denim">
+              {theme.label}
+            </strong>
+            {level.label && (
+              <>
+                <span className="sr-only">, </span>
+                <span className="text-quanta-pigeon">
+                  {t('plate.blockThemes.inheritedFrom', {
+                    defaultValue: 'from the {{container}}',
+                    container: level.label,
+                  })}
+                </span>
+              </>
+            )}
+          </span>
+        </p>
+        {previewing && <BlockThemePreview theme={theme} t={t} />}
+      </div>
       {level.label && (
         <button
           type="button"
@@ -157,6 +178,7 @@ function InheritedBlockTheme({
             defaultValue: 'Change it in the {{container}}',
             container: level.label,
           })}
+          <span aria-hidden="true"> →</span>
         </button>
       )}
     </div>
@@ -190,13 +212,19 @@ export function BlockProperties({
         defaultValue: 'Block properties',
       })}
       data-block-properties=""
-      className={[
-        'flex flex-col gap-3 border-t border-quanta-silver pt-4',
+      className={cn(
+        'flex flex-col gap-3 rounded-lg bg-quanta-arctic/50 p-3',
         className,
-      ]
-        .filter(Boolean)
-        .join(' ')}
+      )}
     >
+      <h3
+        aria-hidden="true"
+        className="text-xs font-semibold tracking-wide text-quanta-pigeon uppercase"
+      >
+        {t('plate.blockProperties.label', {
+          defaultValue: 'Block properties',
+        })}
+      </h3>
       {themeContainer ? (
         <InheritedBlockTheme
           container={themeContainer[0]}

@@ -190,8 +190,12 @@
       "default": "default",
       "reset": "Reset to default",
       "missing": "The theme “{{name}}” doesn't exist anymore. The block shows the default theme.",
-      "inherited": "{{theme}}, from the {{container}}",
-      "selectContainer": "Change it in the {{container}}"
+      "selectContainer": "Change it in the {{container}}",
+      "inheritedFrom": "from the {{container}}",
+      "previewTitle": "Block title",
+      "previewText": "This is how text looks with this theme.",
+      "previewLink": "A link",
+      "previewChosen": "{{theme}} · chosen"
     },
     "blockProperties": {
       "label": "Block properties"

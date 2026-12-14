@@ -406,7 +406,8 @@ theme: {
 A block whose schema has its own `theme` field keeps it.
 If the schema lists it in a fieldset, as volto-light-theme does, the form renders it with the block's own settings instead.
 `styleField: { storeDefault: false }` tells the style fields not to store the default in the data; the default applies either way.
-The picker shows each theme with its own colors, and marks the default.
+The picker shows each theme as a swatch with its own colors, and marks the default.
+Hovering a swatch, or reaching it with the keyboard, shows a preview of a block with that theme: a title, some text and a link.
 It offers {guilabel}`Reset to default` while the block stores another theme, and says when the stored theme no longer exists.
 The CMSUI's `themeColorSwatch` widget renders the same picker, for a schema that lists the field in a fieldset.
 The registry's `theme` style field definitions, registered by `@plone/blocks`, return `config.blocks.themes`.

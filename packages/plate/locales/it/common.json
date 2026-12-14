@@ -176,8 +176,12 @@
       "default": "predefinito",
       "reset": "Ripristina il predefinito",
       "missing": "Il tema “{{name}}” non esiste più. Il blocco mostra il tema predefinito.",
-      "inherited": "{{theme}}, da {{container}}",
-      "selectContainer": "Cambialo in {{container}}"
+      "selectContainer": "Cambialo in {{container}}",
+      "inheritedFrom": "da {{container}}",
+      "previewTitle": "Titolo del blocco",
+      "previewText": "Così apparirà il testo con questo tema.",
+      "previewLink": "Un link",
+      "previewChosen": "{{theme}} · scelto"
     },
     "blockProperties": {
       "label": "Proprietà del blocco"

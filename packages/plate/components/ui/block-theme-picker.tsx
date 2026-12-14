@@ -1,7 +1,8 @@
 import * as React from 'react';
 
 import type { StyleDefinition } from '@plone/types';
-import { CustomRadio, RadioGroup } from '@plone/quanta';
+import { useFocusVisible } from 'react-aria';
+import { Radio, RadioGroup as RACRadioGroup } from 'react-aria-components';
 import type { Path, SlateEditor, TElement } from 'platejs';
 
 import { cn } from '../../lib/utils';
@@ -13,11 +14,13 @@ import {
 import { getNativeBlockSchema } from '../editor/plugins/style-fields-plugin';
 
 /*
- * Chooses a block theme, one of `config.blocks.themes`. Each choice shows
- * the theme's colors with its own custom properties, as
+ * Chooses a block theme, one of `config.blocks.themes`. Each choice is a
+ * swatch with the theme's colors, set with its own custom properties as
  * volto-light-theme's swatches do, so a theme that points at the roles,
- * such as `var(--secondary)`, shows the colors it gets. The first theme is
- * the default: a block without a theme of its own shows it.
+ * such as `var(--secondary)`, shows the colors it gets. Hovering a swatch,
+ * or reaching it with the keyboard, shows a preview of a block with that
+ * theme. The first theme is the default: a block without a theme of its
+ * own shows it.
  */
 
 export type BlockThemePickerProps = {
@@ -49,6 +52,13 @@ export type BlockThemePickerProps = {
 };
 
 /** A theme's colors, with what the page has where the theme has none. */
+const themeColors = (theme: StyleDefinition): React.CSSProperties => ({
+  ...(theme.style as React.CSSProperties),
+  background: 'var(--theme-color, var(--background, #fff))',
+  color: 'var(--theme-foreground-color, var(--foreground, #000))',
+});
+
+/** A theme's colors, in a round swatch. */
 export function BlockThemeSwatch({
   theme,
   className,
@@ -62,21 +72,79 @@ export function BlockThemeSwatch({
       data-block-theme-swatch={theme.name}
       className={cn(
         `
-          flex size-7 shrink-0 items-center justify-center rounded-full border border-quanta-silver
-          text-xs font-semibold
+          flex size-8 shrink-0 items-center justify-center rounded-full border border-quanta-silver
+          text-[0.6875rem] font-bold
         `,
         className,
       )}
-      style={{
-        ...(theme.style as React.CSSProperties),
-        background: 'var(--theme-color, var(--background, #fff))',
-        color: 'var(--theme-foreground-color, var(--foreground, #000))',
-      }}
+      style={themeColors(theme)}
     >
       Aa
     </span>
   );
 }
+
+/**
+ * What a block looks like with a theme: a title, some text and a link, in
+ * the theme's colors. The picker shows it while a swatch is hovered or has
+ * the keyboard focus.
+ */
+export function BlockThemePreview({
+  theme,
+  caption,
+  t = fallbackTranslate,
+  className,
+}: {
+  theme: StyleDefinition;
+  caption?: string;
+  t?: TranslateFunction;
+  className?: string;
+}) {
+  return (
+    <div
+      aria-hidden="true"
+      data-block-theme-preview={theme.name}
+      className={cn(
+        `
+          pointer-events-none absolute top-full z-20 mt-1 w-full max-w-60 rounded-lg border
+          border-quanta-silver bg-quanta-air p-2 shadow-lg
+        `,
+        className,
+      )}
+    >
+      <div
+        className="flex flex-col gap-1 rounded-md border border-black/5 p-3"
+        style={themeColors(theme)}
+      >
+        <span className="text-sm font-bold">
+          {t('plate.blockThemes.previewTitle', { defaultValue: 'Block title' })}
+        </span>
+        <span className="text-xs leading-snug opacity-85">
+          {t('plate.blockThemes.previewText', {
+            defaultValue: 'This is how text looks with this theme.',
+          })}
+        </span>
+        <span
+          className="text-xs font-semibold underline"
+          style={{ color: 'var(--link-foreground-color, currentColor)' }}
+        >
+          {t('plate.blockThemes.previewLink', { defaultValue: 'A link' })}
+        </span>
+      </div>
+      {caption && (
+        <div className="px-0.5 pt-1.5 text-[0.6875rem] text-quanta-iron">
+          {caption}
+        </div>
+      )}
+    </div>
+  );
+}
+
+const linkButtonClass = `
+  rounded-sm text-xs text-quanta-sapphire underline-offset-2
+  hover:underline
+  focus-visible:ring-2 focus-visible:ring-quanta-sapphire focus-visible:outline-none
+`;
 
 export function BlockThemePicker({
   value,
@@ -95,6 +163,10 @@ export function BlockThemePicker({
   className,
   onBlur,
 }: BlockThemePickerProps) {
+  const labelId = React.useId();
+  const [hovered, setHovered] = React.useState<string | null>(null);
+  const [focused, setFocused] = React.useState<string | null>(null);
+  const { isFocusVisible } = useFocusVisible();
   if (themes.length < 2) return null;
 
   const defaultName = themes[0]!.name;
@@ -104,12 +176,47 @@ export function BlockThemePicker({
   const chosen = stored && !missing ? stored : defaultName;
   const canReset =
     !!onReset && !!stored && stored !== defaultName && !isReadOnly;
+  const previewName = hovered ?? (isFocusVisible ? focused : null);
+  const preview = themes.find((theme) => theme.name === previewName);
 
   return (
     <div className={cn('flex flex-col gap-2', className)}>
-      <RadioGroup
-        label={label}
-        description={description}
+      {(label || canReset) && (
+        <div className="flex items-center justify-between gap-2">
+          {label && (
+            <span
+              id={labelId}
+              className="text-xs font-medium text-quanta-pigeon"
+            >
+              {label}
+            </span>
+          )}
+          {canReset && (
+            <button type="button" className={linkButtonClass} onClick={onReset}>
+              {t('plate.blockThemes.reset', {
+                defaultValue: 'Reset to default',
+              })}
+            </button>
+          )}
+        </div>
+      )}
+      {missing && (
+        <p
+          className={`
+            rounded-md border border-quanta-banana bg-quanta-cream px-2.5 py-2 text-xs leading-snug
+            text-quanta-bronze
+          `}
+          data-block-theme-missing=""
+        >
+          {t('plate.blockThemes.missing', {
+            defaultValue:
+              "The theme “{{name}}” doesn't exist anymore. The block shows the default theme.",
+            name: stored,
+          })}
+        </p>
+      )}
+      <RACRadioGroup
+        aria-labelledby={label ? labelId : undefined}
         name={name}
         value={chosen}
         onChange={onChange}
@@ -119,66 +226,110 @@ export function BlockThemePicker({
         isReadOnly={isReadOnly}
         isRequired={isRequired}
         isInvalid={isInvalid}
-        errorMessage={errorMessage}
         validationBehavior="aria"
+        className="relative flex flex-col gap-1"
         data-block-theme-picker=""
       >
-        <span className="flex flex-wrap gap-1">
-          {themes.map((theme) => (
-            <CustomRadio
-              key={theme.name}
-              value={theme.name}
-              className={({ isSelected }) =>
-                `
-                  flex h-auto w-auto min-w-14 cursor-pointer flex-col items-center gap-1
-                  rounded-md px-2 py-1.5 text-xs text-quanta-iron
-                  ${
-                    isSelected
-                      ? 'bg-quanta-arctic ring-2 ring-quanta-sapphire'
-                      : 'hover:bg-quanta-snow'
-                  }
-                `
-              }
-            >
-              <BlockThemeSwatch theme={theme} />
-              <span>{theme.label}</span>
-              {theme.name === defaultName && (
-                // The name of the choice stays the theme's.
-                <span
-                  aria-hidden="true"
-                  className="text-[0.625rem] text-quanta-pigeon"
-                  data-block-theme-default=""
-                >
-                  {t('plate.blockThemes.default', {
-                    defaultValue: 'default',
-                  })}
-                </span>
-              )}
-            </CustomRadio>
-          ))}
-        </span>
-      </RadioGroup>
-      {missing && (
-        <p className="text-xs text-quanta-iron" data-block-theme-missing="">
-          {t('plate.blockThemes.missing', {
-            defaultValue:
-              "The theme “{{name}}” doesn't exist anymore. The block shows the default theme.",
-            name: stored,
+        <div className="flex flex-wrap gap-1">
+          {themes.map((theme) => {
+            const isDefault = theme.name === defaultName;
+            // A missing theme: the default is what the block shows, but
+            // not what it stores.
+            const shownOnly = missing && isDefault;
+            return (
+              <Radio
+                key={theme.name}
+                value={theme.name}
+                onHoverChange={(isHovering) =>
+                  setHovered((current) =>
+                    isHovering
+                      ? theme.name
+                      : current === theme.name
+                        ? null
+                        : current,
+                  )
+                }
+                onFocusChange={(isFocused) =>
+                  setFocused((current) =>
+                    isFocused
+                      ? theme.name
+                      : current === theme.name
+                        ? null
+                        : current,
+                  )
+                }
+                className={({ isSelected, isFocusVisible: focusRing }) =>
+                  cn(
+                    `
+                      flex w-14 cursor-pointer flex-col items-center gap-1 rounded-lg px-1 pt-1.5
+                      pb-1 outline-none
+                      data-disabled:cursor-default data-disabled:opacity-50
+                    `,
+                    isSelected && !shownOnly
+                      ? 'bg-quanta-arctic'
+                      : 'hover:bg-quanta-snow',
+                    focusRing && 'ring-2 ring-quanta-sapphire',
+                  )
+                }
+              >
+                {({ isSelected }) => (
+                  <>
+                    <BlockThemeSwatch
+                      theme={theme}
+                      className={cn(
+                        isSelected &&
+                          !shownOnly &&
+                          'border-2 border-quanta-sapphire',
+                        shownOnly &&
+                          'border-2 border-dashed border-quanta-sapphire',
+                      )}
+                    />
+                    <span
+                      className="w-full truncate text-center text-[0.6875rem] text-quanta-iron"
+                      title={theme.label}
+                    >
+                      {theme.label}
+                    </span>
+                    {isDefault ? (
+                      // The name of the choice stays the theme's.
+                      <span
+                        aria-hidden="true"
+                        className="text-[0.625rem] leading-none text-quanta-pigeon"
+                        data-block-theme-default=""
+                      >
+                        {t('plate.blockThemes.default', {
+                          defaultValue: 'default',
+                        })}
+                      </span>
+                    ) : (
+                      <span aria-hidden="true" className="h-2.5" />
+                    )}
+                  </>
+                )}
+              </Radio>
+            );
           })}
-        </p>
+        </div>
+        {preview && (
+          <BlockThemePreview
+            theme={preview}
+            t={t}
+            caption={
+              preview.name === chosen && !missing
+                ? t('plate.blockThemes.previewChosen', {
+                    defaultValue: '{{theme}} · chosen',
+                    theme: preview.label,
+                  })
+                : preview.label
+            }
+          />
+        )}
+      </RACRadioGroup>
+      {description && (
+        <p className="text-xs text-quanta-pigeon">{description}</p>
       )}
-      {canReset && (
-        <button
-          type="button"
-          className={`
-            self-start rounded-sm text-xs text-quanta-sapphire underline-offset-2
-            hover:underline
-            focus-visible:ring-2 focus-visible:ring-quanta-sapphire focus-visible:outline-none
-          `}
-          onClick={onReset}
-        >
-          {t('plate.blockThemes.reset', { defaultValue: 'Reset to default' })}
-        </button>
+      {isInvalid && errorMessage && (
+        <p className="text-xs text-quanta-candy">{errorMessage}</p>
       )}
     </div>
   );
