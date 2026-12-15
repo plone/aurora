@@ -7,10 +7,10 @@ import { BaseAccordionKit } from './accordion/accordion-base-kit';
 import { BaseBasicBlocksKit } from './basic-blocks-base-kit';
 import {
   getBlockThemes,
-  isBlockProperty,
+  isLayoutOrAppearanceField,
   offersBlockTheme,
   withBlockThemeDefinitions,
-  withoutBlockProperties,
+  withoutLayoutAndAppearance,
   withoutThemeField,
   withThemeField,
 } from './block-themes';
@@ -139,12 +139,12 @@ const styleAt = (editor: any, path: number[]) =>
   getElementStyleFields(editor, editor.api.node(path)[0]);
 
 describe('the Theme field', () => {
-  it('is a block property, with the themes as choices', () => {
+  it('is an Appearance field, with the themes as choices', () => {
     const schema = withThemeField(teaserSchema() as any, { themes });
     // In the properties, so the style fields apply it, and in no fieldset:
     // the hosts render it after the block's own settings.
     expect(schema.fieldsets).toEqual(teaserSchema().fieldsets);
-    expect(isBlockProperty(schema, 'theme')).toBe(true);
+    expect(isLayoutOrAppearanceField(schema, 'theme')).toBe(true);
     expect(schema.properties.theme).toMatchObject({
       widget: 'themeColorSwatch',
       default: 'default',
@@ -156,7 +156,7 @@ describe('the Theme field', () => {
     });
   });
 
-  it('takes the block properties out of the fieldsets', () => {
+  it('takes the Layout and Appearance fields out of the fieldsets', () => {
     // As volto-light-theme's Styling fieldset, and an image's Default one:
     // the hosts render them in their sections.
     const schema = {
@@ -176,11 +176,11 @@ describe('the Theme field', () => {
     } as any;
     expect(withThemeField(schema, { themes })).toBe(schema);
     for (const field of ['blockWidth', 'align', 'theme']) {
-      expect(isBlockProperty(schema, field)).toBe(true);
+      expect(isLayoutOrAppearanceField(schema, field)).toBe(true);
     }
-    expect(isBlockProperty(schema, 'href')).toBe(false);
+    expect(isLayoutOrAppearanceField(schema, 'href')).toBe(false);
 
-    const own = withoutBlockProperties(schema);
+    const own = withoutLayoutAndAppearance(schema);
     expect(own.fieldsets).toEqual([
       { id: 'default', title: 'Default', fields: ['href'] },
       { id: 'link', title: 'Link', fields: ['url'] },
@@ -194,7 +194,7 @@ describe('the Theme field', () => {
       fieldsets: [{ id: 'default', title: 'Default', fields: ['align'] }],
       properties: { align: {} },
     } as any;
-    expect(withoutBlockProperties(schema).fieldsets).toEqual([
+    expect(withoutLayoutAndAppearance(schema).fieldsets).toEqual([
       { id: 'default', title: 'Default', fields: [] },
     ]);
   });
@@ -248,7 +248,7 @@ describe('the blocks that offer a Theme', () => {
     const schema = (getBlockConfig(editor, 'html')!.blockSchema as any)({});
     expect(schema.title).toBe('HTML');
     expect(schema.fieldsets).toEqual([]);
-    expect(isBlockProperty(schema, 'theme')).toBe(true);
+    expect(isLayoutOrAppearanceField(schema, 'theme')).toBe(true);
   });
 
   it('falls back to config.blocks.themes without a registry utility', () => {
@@ -329,7 +329,7 @@ describe('block themes on the page', () => {
     const schema = (
       getBlockConfig(editor, 'teaser', { at: [0, 0, 0] })!.blockSchema as any
     )({});
-    // Its settings show the grid's theme instead (see `BlockProperties`).
+    // Its settings show the grid's theme instead (see `LayoutAndAppearance`).
     expect(schema.properties).not.toHaveProperty('theme');
   });
 

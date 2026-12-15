@@ -57,7 +57,7 @@ import {
 } from '../editor/plugins/grid/types';
 import { useTranslation } from '../editor/plugins/i18n';
 import { SettingsBreadcrumb } from './block-settings';
-import { BlockProperties } from './block-properties';
+import { LayoutAndAppearance } from './layout-and-appearance';
 import {
   SettingsAction,
   SettingsActions,
@@ -356,7 +356,7 @@ export function GridSettings({
         </Switch>
       </SettingsSection>
 
-      <BlockProperties node={grid} path={gridPath()} />
+      <LayoutAndAppearance node={grid} path={gridPath()} />
 
       <SettingsSection
         title={t('plate.grid.gridActions', { defaultValue: 'Grid actions' })}

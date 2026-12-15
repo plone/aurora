@@ -112,7 +112,11 @@
         "blockDuplicated": "Block duplicated",
         "levelSelected": "{{level}} selected"
       },
-      "noSettings": "This block has no settings."
+      "noSettings": "This block has no settings.",
+      "layout": "Layout",
+      "appearance": "Appearance",
+      "width": "Width",
+      "align": "Alignment"
     },
     "grid": {
       "label": "Grid",
@@ -195,12 +199,6 @@
       "previewText": "This is how text looks with this theme.",
       "previewLink": "A link",
       "previewChosen": "{{theme}} · chosen"
-    },
-    "blockProperties": {
-      "layout": "Layout",
-      "appearance": "Appearance",
-      "width": "Width",
-      "align": "Alignment"
     }
   }
 }

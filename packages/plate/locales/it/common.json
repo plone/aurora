@@ -112,7 +112,11 @@
         "blockDuplicated": "Blocco duplicato",
         "levelSelected": "{{level}} selezionato"
       },
-      "noSettings": "Questo blocco non ha impostazioni."
+      "noSettings": "Questo blocco non ha impostazioni.",
+      "layout": "Layout",
+      "appearance": "Aspetto",
+      "width": "Larghezza",
+      "align": "Allineamento"
     },
     "grid": {
       "label": "Griglia",
@@ -181,12 +185,6 @@
       "previewText": "Così apparirà il testo con questo tema.",
       "previewLink": "Un link",
       "previewChosen": "{{theme}} · scelto"
-    },
-    "blockProperties": {
-      "layout": "Layout",
-      "appearance": "Aspetto",
-      "width": "Larghezza",
-      "align": "Allineamento"
     }
   }
 }

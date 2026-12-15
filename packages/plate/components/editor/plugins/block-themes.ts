@@ -14,8 +14,8 @@ import type { BlockSettingsSchema } from './containers/types';
  * Every block offers the field: Plone blocks, the Plate.js blocks of
  * `config.blocks.plateBlocksConfig`, and containers, such as the accordion
  * and the grid. A block config turns it off with `blockThemes: false`.
- * The Theme is a block property: the hosts render it in the Appearance
- * section, after a block's own settings (see `BLOCK_PROPERTY_SECTIONS`).
+ * The Theme is an Appearance field: the hosts render it in the Appearance
+ * section, after a block's own settings (see `LAYOUT_AND_APPEARANCE_SECTIONS`).
  * The blocks inside a
  * container take the container's theme, so containers leave the field out
  * of their blocks' settings with `withoutThemeField`, and the hosts show the
@@ -30,7 +30,7 @@ export const THEME_WIDGET = 'themeColorSwatch';
 
 /**
  * The fieldset volto-light-theme puts the Theme field in. The hosts render
- * the Theme in the Appearance section anyway (see `withoutBlockProperties`).
+ * the Theme in the Appearance section anyway (see `withoutLayoutAndAppearance`).
  */
 export const STYLING_FIELDSET = 'styling';
 
@@ -84,48 +84,51 @@ export const emptySettingsSchema = (title = ''): BlockSettingsSchema => ({
 });
 
 /**
- * The block properties: the fields every block may have, whatever its own
+ * The Layout and Appearance fields: the fields every block may have, whatever its own
  * settings are, in the sections the hosts render after the block's own
  * settings, always open: Layout, with its width and alignment, and
  * Appearance, with its theme. They have the names volto-light-theme gives
  * them, at the top level of the block's data.
  */
-export const BLOCK_PROPERTY_SECTIONS = {
+export const LAYOUT_AND_APPEARANCE_SECTIONS = {
   layout: ['blockWidth', 'align'],
   appearance: [THEME_FIELD],
 } as const;
 
-export type BlockPropertySection = keyof typeof BLOCK_PROPERTY_SECTIONS;
+export type LayoutAndAppearanceSection =
+  keyof typeof LAYOUT_AND_APPEARANCE_SECTIONS;
 
-export const BLOCK_PROPERTIES: readonly string[] = Object.values(
-  BLOCK_PROPERTY_SECTIONS,
+export const LAYOUT_AND_APPEARANCE_FIELDS: readonly string[] = Object.values(
+  LAYOUT_AND_APPEARANCE_SECTIONS,
 ).flat();
 
 /**
- * Whether a block offers a block property: its settings schema has the
+ * Whether a block offers a Layout or Appearance field: its settings schema has the
  * field in its properties, in a fieldset or not. Wherever a schema lists
- * it, the hosts render it in its section (see `withoutBlockProperties`).
+ * it, the hosts render it in its section (see `withoutLayoutAndAppearance`).
  */
-export const isBlockProperty = (
+export const isLayoutOrAppearanceField = (
   schema: Partial<BlockSettingsSchema> | undefined,
   fieldName: string,
 ) =>
-  BLOCK_PROPERTIES.includes(fieldName) &&
+  LAYOUT_AND_APPEARANCE_FIELDS.includes(fieldName) &&
   !!schema?.properties &&
   fieldName in schema.properties;
 
 /**
- * A block's settings schema for its own settings: the block properties
+ * A block's settings schema for its own settings: the Layout and Appearance fields
  * leave its fieldsets, such as the Width and Alignment of an image's
  * Default fieldset, or volto-light-theme's Styling fieldset, and a fieldset
  * they leave empty goes too. The properties stay, so the style fields
  * still apply them.
  */
-export const withoutBlockProperties = (
+export const withoutLayoutAndAppearance = (
   schema: BlockSettingsSchema,
 ): BlockSettingsSchema => {
   const listed = (fieldset: { fields: string[] }) =>
-    fieldset.fields.some((field) => BLOCK_PROPERTIES.includes(field));
+    fieldset.fields.some((field) =>
+      LAYOUT_AND_APPEARANCE_FIELDS.includes(field),
+    );
   if (!schema?.fieldsets?.some(listed)) return schema;
   return {
     ...schema,
@@ -135,7 +138,7 @@ export const withoutBlockProperties = (
           ? {
               ...fieldset,
               fields: fieldset.fields.filter(
-                (field) => !BLOCK_PROPERTIES.includes(field),
+                (field) => !LAYOUT_AND_APPEARANCE_FIELDS.includes(field),
               ),
             }
           : fieldset,
@@ -147,7 +150,7 @@ export const withoutBlockProperties = (
 };
 
 /**
- * Adds the Theme field to a block's settings schema, as a block property:
+ * Adds the Theme field to a block's settings schema, as an Appearance field:
  * in its properties, so the style fields apply it, and in none of its
  * fieldsets, since the hosts render it in the Appearance section. A
  * schema that has its own `theme` field keeps it.

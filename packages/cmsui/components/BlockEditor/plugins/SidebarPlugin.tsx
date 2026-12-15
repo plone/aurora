@@ -18,13 +18,13 @@ import {
   useSettingsTarget,
 } from '@plone/plate/components/ui/block-settings';
 import {
-  BLOCK_PROPERTIES,
-  BlockProperties,
+  LAYOUT_AND_APPEARANCE_FIELDS,
+  LayoutAndAppearance,
   getBlockSettingsSchema,
-  getOfferedBlockProperties,
+  getOfferedLayoutAndAppearance,
   getThemeContainer,
-  withoutBlockProperties,
-} from '@plone/plate/components/ui/block-properties';
+  withoutLayoutAndAppearance,
+} from '@plone/plate/components/ui/layout-and-appearance';
 import { PLONE_BLOCK_TYPE } from '@plone/helpers';
 import type { BlockConfigBase } from '@plone/types';
 import BlockSettingsForm from '../BlockSettingsForm';
@@ -32,8 +32,7 @@ import BlockSettingsForm from '../BlockSettingsForm';
 /**
  * The block whose settings the sidebar shows: a Plone block, or a Plate.js
  * block at the top level of the page, such as a paragraph. Every block has
- * settings there: its own fields, then its block properties, in the Layout
- * and Appearance sections (see `BlockProperties`).
+ * settings there: its own fields, then the Layout and Appearance sections (see `LayoutAndAppearance`).
  */
 type SelectedBlock = {
   key: string;
@@ -173,7 +172,7 @@ const getSelectedPlateBlock = (editor: any): SelectedBlock | null => {
     node,
     data: toFormData(node),
     schema:
-      schema && hasFields(withoutBlockProperties(schema as any))
+      schema && hasFields(withoutLayoutAndAppearance(schema as any))
         ? (schema as unknown as BlockConfigBase['blockSchema'])
         : undefined,
     title: getBlockLabel(editor, node),
@@ -183,15 +182,15 @@ const getSelectedPlateBlock = (editor: any): SelectedBlock | null => {
 const getSelectedBlock = (editor: any): SelectedBlock | null =>
   getSelectedPloneBlock(editor) ?? getSelectedPlateBlock(editor);
 
-// The block's own settings: its block properties, such as its width or its
-// Theme, are in the sections after them (see `BlockProperties`).
+// The block's own settings: its Layout and Appearance fields, such as its
+// width or its Theme, are in the sections after them (see `LayoutAndAppearance`).
 const resolveSchema = (
   schema: BlockConfigBase['blockSchema'],
   args: Record<string, unknown>,
 ) => {
   const resolved =
     typeof schema === 'function' ? (schema as any)(args) : schema;
-  return resolved?.fieldsets ? withoutBlockProperties(resolved) : resolved;
+  return resolved?.fieldsets ? withoutLayoutAndAppearance(resolved) : resolved;
 };
 
 export function SidebarAfterEditable() {
@@ -207,9 +206,9 @@ export function SidebarAfterEditable() {
       delete patch.id;
       delete patch.type;
       delete patch.children;
-      // The block properties have their own controls: the form's copy of
+      // The Layout and Appearance fields have their own controls: the form's copy of
       // them may be older.
-      for (const field of BLOCK_PROPERTIES) delete patch[field];
+      for (const field of LAYOUT_AND_APPEARANCE_FIELDS) delete patch[field];
       editor.tf.setNodes(patch as any, { at: selectedBlock.path });
     },
     [editor, selectedBlock],
@@ -235,7 +234,7 @@ export function SidebarAfterEditable() {
   const note = resolved?.description;
   const properties =
     !!getThemeContainer(editor as any, path) ||
-    getOfferedBlockProperties(editor as any, node, path).length > 0;
+    getOfferedLayoutAndAppearance(editor as any, node, path).length > 0;
 
   return createPortal(
     <>
@@ -255,7 +254,7 @@ export function SidebarAfterEditable() {
         />
       )}
       {properties && (
-        <BlockProperties
+        <LayoutAndAppearance
           node={node}
           path={path}
           // Below the block's own fields, as far as its first folding

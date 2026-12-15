@@ -38,7 +38,7 @@ import {
 } from '../editor/plugins/containers';
 import { createEmptyParagraph } from '../editor/plugins/containers/inner-blocks';
 import { useTranslation } from '../editor/plugins/i18n';
-import { BlockProperties } from './block-properties';
+import { LayoutAndAppearance } from './layout-and-appearance';
 import { Button } from './button';
 import {
   SettingsAction,
@@ -411,7 +411,7 @@ export function BlockSettingsHost() {
           path={path}
           blockLabel={getBlockLabel(editor, block)}
         />
-        {block && <BlockProperties node={block as TElement} path={path} />}
+        {block && <LayoutAndAppearance node={block as TElement} path={path} />}
         <InnerBlockSettingsActions path={path} />
       </>
     );

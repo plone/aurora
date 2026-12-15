@@ -154,7 +154,7 @@ test('offers a Plone block a Theme, but not inside a grid', async ({
   });
   // The width and the alignment leave the image's own settings for its
   // Layout, and the Theme is in its Appearance, both after them.
-  const layout = sidebar.locator('[data-block-property-section="layout"]');
+  const layout = sidebar.locator('[data-block-settings-section="layout"]');
   await expect(
     layout.getByRole('radiogroup', { name: 'Block width' }),
   ).toBeVisible();
@@ -175,7 +175,7 @@ test('offers a Plone block a Theme, but not inside a grid', async ({
     .poll(async () => (await getBlock(page, editorHandle, 1))?.align)
     .toBe('left');
   const properties = sidebar.locator(
-    '[data-block-property-section="appearance"]',
+    '[data-block-settings-section="appearance"]',
   );
   const theme = properties.getByRole('radiogroup', { name: 'Theme' });
   await expect(theme).toBeVisible();

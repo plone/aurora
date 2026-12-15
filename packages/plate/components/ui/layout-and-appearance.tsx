@@ -8,16 +8,16 @@ import { useEditorRef } from 'platejs/react';
 import { AlignPicker, WidthPicker } from '@plone/quanta';
 
 import {
-  BLOCK_PROPERTIES,
-  BLOCK_PROPERTY_SECTIONS,
+  LAYOUT_AND_APPEARANCE_FIELDS,
+  LAYOUT_AND_APPEARANCE_SECTIONS,
   getBlockThemes,
-  isBlockProperty,
+  isLayoutOrAppearanceField,
   THEME_FIELD,
 } from '../editor/plugins/block-themes';
 
 export {
-  BLOCK_PROPERTIES,
-  withoutBlockProperties,
+  LAYOUT_AND_APPEARANCE_FIELDS,
+  withoutLayoutAndAppearance,
 } from '../editor/plugins/block-themes';
 import {
   getSettingsLevels,
@@ -40,7 +40,7 @@ import {
 import { SettingsSection } from './settings-controls';
 
 /*
- * The block properties: the fields every block may have, such as its Theme,
+ * The Layout and Appearance fields: the fields every block may have, such as its Theme,
  * whatever its own settings are. The hosts render them after the block's own
  * settings, the same for Plone blocks, Plate.js blocks and containers. A
  * block inside a container shows the theme it takes from the container.
@@ -77,14 +77,16 @@ export const getBlockSettingsSchema = (
   return schema ? resolveSchema(schema, node) : undefined;
 };
 
-/** The block properties a block offers at a path. */
-export const getOfferedBlockProperties = (
+/** The Layout and Appearance fields a block offers at a path. */
+export const getOfferedLayoutAndAppearance = (
   editor: SlateEditor,
   node: TElement,
   path: Path,
 ): string[] => {
   const schema = getBlockSettingsSchema(editor, node, path);
-  return BLOCK_PROPERTIES.filter((field) => isBlockProperty(schema, field));
+  return LAYOUT_AND_APPEARANCE_FIELDS.filter((field) =>
+    isLayoutOrAppearanceField(schema, field),
+  );
 };
 
 /**
@@ -220,8 +222,8 @@ function LayoutProperty({
     label:
       definition.title ??
       (field === 'align'
-        ? t('plate.blockProperties.align', { defaultValue: 'Alignment' })
-        : t('plate.blockProperties.width', { defaultValue: 'Width' })),
+        ? t('plate.blockSettings.align', { defaultValue: 'Alignment' })
+        : t('plate.blockSettings.width', { defaultValue: 'Width' })),
     description: definition.description,
     value:
       typeof stored === 'string'
@@ -241,12 +243,12 @@ function LayoutProperty({
 }
 
 /**
- * The block properties of a block, after its own settings, in sections that
+ * The Layout and Appearance fields of a block, after its own settings, in sections that
  * are always open: Layout, with its width and alignment, and Appearance,
  * with its Theme, or the theme it takes from its container. Nothing when it
  * has none.
  */
-export function BlockProperties({
+export function LayoutAndAppearance({
   node,
   path,
   className,
@@ -259,10 +261,10 @@ export function BlockProperties({
   const { t } = useTranslation();
   const schema = getBlockSettingsSchema(editor, node, path);
   const themeContainer = getThemeContainer(editor, path);
-  const offered = BLOCK_PROPERTIES.filter((field) =>
-    isBlockProperty(schema, field),
+  const offered = LAYOUT_AND_APPEARANCE_FIELDS.filter((field) =>
+    isLayoutOrAppearanceField(schema, field),
   );
-  const layout = BLOCK_PROPERTY_SECTIONS.layout.filter((field) =>
+  const layout = LAYOUT_AND_APPEARANCE_SECTIONS.layout.filter((field) =>
     offered.includes(field),
   );
   const theme = !themeContainer && offered.includes(THEME_FIELD);
@@ -270,13 +272,13 @@ export function BlockProperties({
 
   return (
     <div
-      data-block-properties=""
+      data-layout-and-appearance=""
       className={cn('flex flex-col gap-4', className)}
     >
       {layout.length > 0 && (
         <SettingsSection
-          title={t('plate.blockProperties.layout', { defaultValue: 'Layout' })}
-          data-block-property-section="layout"
+          title={t('plate.blockSettings.layout', { defaultValue: 'Layout' })}
+          data-block-settings-section="layout"
         >
           {layout.map((field) => (
             <LayoutProperty
@@ -291,10 +293,10 @@ export function BlockProperties({
       )}
       {(theme || themeContainer) && (
         <SettingsSection
-          title={t('plate.blockProperties.appearance', {
+          title={t('plate.blockSettings.appearance', {
             defaultValue: 'Appearance',
           })}
-          data-block-property-section="appearance"
+          data-block-settings-section="appearance"
         >
           {themeContainer ? (
             <InheritedBlockTheme

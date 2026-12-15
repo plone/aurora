@@ -10,7 +10,7 @@ import { BaseBasicBlocksKit } from '../editor/plugins/basic-blocks-base-kit';
 import { setSettingsTarget } from '../editor/plugins/block-settings';
 import { GridKit } from '../editor/plugins/grid/grid-kit';
 import { BaseStyleFieldsKit } from '../editor/plugins/style-fields-base-kit';
-import { BlockProperties } from './block-properties';
+import { LayoutAndAppearance } from './layout-and-appearance';
 import { BlockThemePicker } from './block-theme-picker';
 
 /*
@@ -211,12 +211,12 @@ describe('the Theme in the settings of containers', () => {
   });
 });
 
-function InnerBlockProperties({ path }: { path: number[] }) {
+function InnerLayoutAndAppearance({ path }: { path: number[] }) {
   const editor = useEditorRef();
   const node = editor.api.node(path)?.[0];
   return node ? (
     <div data-testid="inner">
-      <BlockProperties node={node as any} path={path} />
+      <LayoutAndAppearance node={node as any} path={path} />
     </div>
   ) : null;
 }
@@ -234,7 +234,7 @@ describe('the Theme of a block inside a container', () => {
         settingsContainer={() => sidebar}
         onChange={() => {}}
       >
-        <InnerBlockProperties path={[0, 0, 0]} />
+        <InnerLayoutAndAppearance path={[0, 0, 0]} />
       </PlateEditor>,
     );
     const inner = within(getByTestId('inner'));
@@ -262,7 +262,7 @@ describe('the Theme of a block inside a container', () => {
         value={[p('Out')] as any}
         onChange={() => {}}
       >
-        <InnerBlockProperties path={[0]} />
+        <InnerLayoutAndAppearance path={[0]} />
       </PlateEditor>,
     );
     expect(

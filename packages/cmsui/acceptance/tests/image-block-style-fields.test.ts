@@ -116,7 +116,7 @@ async function widthRatio(page: Page) {
 // has radios of the same names.
 function radio(page: Page, name: string) {
   return page
-    .locator('#sidebar form, #sidebar [data-block-property-section="layout"]')
+    .locator('#sidebar form, #sidebar [data-block-settings-section="layout"]')
     .getByRole('radio', { name, exact: true });
 }
 

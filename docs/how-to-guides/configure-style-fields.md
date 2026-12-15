@@ -337,9 +337,9 @@ Every block has settings in the sidebar, even a paragraph, in the same order:
 2. {guilabel}`Layout`: its width and its alignment.
 3. {guilabel}`Appearance`: its Theme.
 
-Layout and Appearance are the block properties: the fields every block may have, whatever its own settings are.
+Layout and Appearance hold the fields every block may have, whatever its own settings are.
 They're always open, and a block shows only the ones its schema has.
-A block without settings or block properties says so.
+A block without any of these settings says so.
 The Plate.js blocks with a toolbar, such as paragraphs and headings, also have a {guilabel}`Theme` button in the editor toolbar, as a shortcut.
 
 The themes come from `config.blocks.themes`, and only from there: a block has no list of its own.
@@ -394,8 +394,8 @@ Only a theme that an editor chose is saved.
 A block without one shows the default theme, so adding block themes to a site, or changing the default, doesn't change its content.
 A theme that the site no longer has shows the default, and the block keeps the name.
 
-The Theme field is a style field and a block property: it's added to the properties of the block's schema, so the style fields apply it, but to none of its fieldsets.
-The sidebar renders it in the Appearance section, the same for every block, with `BlockProperties` from `@plone/plate/components/ui/block-properties`:
+The Theme field is a style field, and an Appearance field: it's added to the properties of the block's schema, so the style fields apply it, but to none of its fieldsets.
+The sidebar renders it in the Appearance section, the same for every block, with `LayoutAndAppearance` from `@plone/plate/components/ui/layout-and-appearance`:
 
 ```ts
 theme: {
@@ -412,9 +412,9 @@ theme: {
 
 A block whose schema has its own `theme` field keeps it.
 Wherever the schema lists it, such as volto-light-theme's {guilabel}`Styling` fieldset, the sidebar takes it out of the fieldset and renders it in the Appearance section.
-The same goes for the block properties of the Layout section, `blockWidth` and `align`: the image block lists them in its {guilabel}`Default` fieldset, and the sidebar renders them in Layout.
-`withoutBlockProperties` from `@plone/plate/components/ui/block-properties` gives a schema without them in its fieldsets, for the form of the block's own settings, and drops a fieldset they leave empty.
-The block properties stay in the schema's properties, so the style fields apply them.
+The same goes for the fields of the Layout section, `blockWidth` and `align`: the image block lists them in its {guilabel}`Default` fieldset, and the sidebar renders them in Layout.
+`withoutLayoutAndAppearance` from `@plone/plate/components/ui/layout-and-appearance` gives a schema without them in its fieldsets, for the form of the block's own settings, and drops a fieldset they leave empty.
+These fields stay in the schema's properties, so the style fields apply them.
 `styleField: { storeDefault: false }` tells the style fields not to store the default in the data; the default applies either way.
 The picker shows each theme as a swatch with its own colors, and marks the default.
 Hovering a swatch, or reaching it with the keyboard, shows a preview of a block with that theme: a title, some text and a link.
@@ -501,7 +501,7 @@ Different:
   A block with the default theme isn't a block theme, and isn't painted.
 - The default isn't stored in the block's data.
 - The field's title is {guilabel}`Theme`, where volto-light-theme says {guilabel}`Background color`.
-- The Theme is a block property, in the Appearance section after the block's own settings, where volto-light-theme puts it in a {guilabel}`Styling` fieldset.
+- The Theme is in the Appearance section after the block's own settings, where volto-light-theme puts it in a {guilabel}`Styling` fieldset.
 - A block inside a container shows the theme it takes, where volto-light-theme leaves the field out.
 - A block is painted on its own element, `data-surface="block"`, with the roles mapped onto it by `@plone/layout`.
   volto-light-theme sets the properties inline on the block wrapper, adds `has--background-color--<name>` classes and neighbour classes, and groups consecutive blocks with the same theme into one `blocks-group-wrapper`.
