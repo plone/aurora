@@ -13,6 +13,8 @@ export { createAlias } from './aliases/create';
 export { createAliases } from './aliases/create_multiple';
 export { deleteAliases } from './aliases/delete';
 
+export { getBehaviors } from './behaviors/get_list';
+
 export { getBreadcrumbs } from './breadcrumbs/get';
 
 export { getComments } from './comments/get';
@@ -26,6 +28,14 @@ export { updateContent } from './content/update';
 export { deleteContent } from './content/delete';
 export { copyContent } from './content/copy';
 export { moveContent } from './content/move';
+
+export { getContentTypes } from './content-types/get_list';
+export { getContentType } from './content-types/get';
+export { createContentType } from './content-types/create';
+export { updateContentType } from './content-types/update';
+export { deleteContentType } from './content-types/delete';
+export { getContentTypeWorkflow } from './content-types/get_workflow';
+export { changeContentTypeWorkflow } from './content-types/change_workflow';
 
 export { getContextNavigation } from './contextnavigation/get';
 
@@ -133,6 +143,10 @@ export { getVocabulary } from './vocabularies/get';
 
 export { getWorkflow } from './workflow/get';
 export { createWorkflow } from './workflow/create';
+
+export { getWorkflows } from './workflows/get_list';
+export { getWorkflowDefinition } from './workflows/get';
+export { changeDefaultWorkflow } from './workflows/change_default';
 
 export { getWorkingcopy } from './workingcopy/get';
 export { createWorkingcopy } from './workingcopy/create';

@@ -269,12 +269,22 @@ export function toWorkflowInfo(response: WorkflowResponse): WorkflowInfo {
   };
 }
 
+/** The body of `POST @content-types/{type}/workflow`. */
+export interface WorkflowChangeBody {
+  /** The new workflow, or `null` for no workflow. */
+  workflow?: string | null;
+  /** Follow the default workflow again: `workflow` is ignored. */
+  follows_default?: boolean;
+  state_map?: Record<string, string>;
+  dry_run?: boolean;
+}
+
 /** The body of `POST @content-types/{type}/workflow` for one type. */
 export function toWorkflowChangeBody(
   request: WorkflowChangeRequest,
   current: string | null,
   dryRun: boolean,
-): Record<string, unknown> {
+): WorkflowChangeBody {
   return {
     ...(request.followDefault
       ? { follows_default: true }
