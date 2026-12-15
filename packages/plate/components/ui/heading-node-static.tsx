@@ -5,6 +5,7 @@ import type { SlateElementProps } from 'platejs/static';
 import { SlateElement } from 'platejs/static';
 
 import { BlockInnerContainer } from './block-inner-container';
+import { getHeadingAnchorMap } from './toc-node-static';
 
 // Styled by `.slate-h1` … `.slate-h6` in `styles/content.css`.
 type HeadingVariant = 'h1' | 'h2' | 'h3' | 'h4' | 'h5' | 'h6';
@@ -13,8 +14,15 @@ export function HeadingElementStatic({
   variant = 'h1',
   ...props
 }: SlateElementProps & { variant?: HeadingVariant | null }) {
+  // The anchor the table of contents links to.
+  const id = getHeadingAnchorMap(props.editor).get(props.element.id as string);
+
   return (
-    <SlateElement as={variant!} {...props}>
+    <SlateElement
+      as={variant!}
+      {...props}
+      attributes={{ ...props.attributes, id }}
+    >
       <BlockInnerContainer>{props.children}</BlockInnerContainer>
     </SlateElement>
   );
