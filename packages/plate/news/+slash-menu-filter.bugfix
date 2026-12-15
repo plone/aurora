@@ -1,0 +1,1 @@
+Fixed the filter of the slash menu, which dropped every typed key with `slate-react` 0.147, which `platejs` 53.5 brings to projects that install the packages. @sneridagh
