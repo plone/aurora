@@ -207,6 +207,11 @@ export interface BlockConfigBase {
   blocksConfig?: Partial<BlocksConfigData>;
   defaultBlockWidth?: string;
   /**
+   * Whether the block offers a Theme, one of `config.blocks.themes`, in its
+   * settings. Default: `true`, in Plone Aurora.
+   */
+  blockThemes?: boolean;
+  /**
    * Tailors the block's documentation returned by the `@blocks-schema`
    * endpoint. The documentation itself is a `*.block.md` file next to the
    * block; this function receives its Markdown and returns the text to use.
@@ -244,6 +249,11 @@ export type BlockDocsArgs = {
 export interface PlateBlockConfigBase {
   category?: string;
   blockWidth?: BlockWidthConfig;
+  /**
+   * Whether the block offers a Theme, one of `config.blocks.themes`.
+   * Default: `true`.
+   */
+  blockThemes?: boolean;
 }
 
 export interface BlockWidthConfig {

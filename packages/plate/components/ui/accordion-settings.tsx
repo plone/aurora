@@ -37,6 +37,7 @@ import {
 import { useTranslation } from '../editor/plugins/i18n';
 import type { NodeSettingsProps } from '../editor/plugins/block-settings';
 import { SettingsBreadcrumb } from './block-settings';
+import { LayoutAndAppearance } from './layout-and-appearance';
 import {
   SettingsAction,
   SettingsActions,
@@ -207,6 +208,8 @@ export function AccordionSettings({
           })}
         </Switch>
       </SettingsSection>
+
+      <LayoutAndAppearance node={accordion} path={path} />
     </div>
   );
 }

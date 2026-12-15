@@ -176,9 +176,11 @@ export {
   enhanceInnerBlockSchema,
   getBlockConfig,
   getBlockContainer,
+  getBlockLabel,
   type BlockContainerSpec,
 } from './plugins/containers';
 export {
+  getNodeSettings,
   getSettingsTarget,
   setSettingsTarget,
   type NodeSettingsDeclaration,

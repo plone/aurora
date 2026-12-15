@@ -159,6 +159,49 @@ describe('style fields helpers', () => {
     });
   });
 
+  it("doesn't store the default of a field marked storeDefault: false", () => {
+    const schemaFields = getStyleFieldsFromSchema({
+      title: 'Test',
+      fieldsets: [{ id: 'default', title: 'Default', fields: ['theme'] }],
+      properties: {
+        theme: {
+          title: 'Theme',
+          default: 'default',
+          choices: [
+            ['default', 'Default'],
+            ['sand', 'Sand'],
+          ],
+          styleField: { storeDefault: false },
+        },
+      },
+      required: [],
+    } as any);
+    expect(schemaFields.theme).toMatchObject({
+      defaultValue: 'default',
+      storeDefault: false,
+    });
+
+    const data = { type: 'p', children: [] } as Record<string, unknown>;
+    applyStyleFieldDefaultsInData({
+      data,
+      fieldConfigs: schemaFields,
+      resolveDefinitions,
+    });
+    expect(data).toEqual({ type: 'p', children: [] });
+
+    // The default applies all the same.
+    expect(
+      resolveStyleFields({
+        data,
+        fieldConfigs: schemaFields,
+        resolveDefinitions,
+      }),
+    ).toEqual({
+      style: { '--theme-color': 'white' },
+      values: { theme: 'default' },
+    });
+  });
+
   it('writes defaults to a configured nested path', () => {
     const data = {
       '@type': 'teaser',

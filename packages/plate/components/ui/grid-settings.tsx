@@ -57,6 +57,7 @@ import {
 } from '../editor/plugins/grid/types';
 import { useTranslation } from '../editor/plugins/i18n';
 import { SettingsBreadcrumb } from './block-settings';
+import { LayoutAndAppearance } from './layout-and-appearance';
 import {
   SettingsAction,
   SettingsActions,
@@ -206,6 +207,20 @@ export function GridSettings({
         hint={columnsLabel(count)}
       />
 
+      {/* The grid's own content, then its columns. */}
+      <TextField
+        label={t('plate.grid.headline', { defaultValue: 'Headline' })}
+        value={grid.headline ?? ''}
+        placeholder={t('plate.grid.optional', { defaultValue: 'Optional' })}
+        onChange={(headline) =>
+          withMerging(editor, () =>
+            headline
+              ? set({ headline })
+              : editor.tf.unsetNodes('headline', { at: gridPath() }),
+          )
+        }
+      />
+
       <SettingsSection
         title={t('plate.grid.columns', { defaultValue: 'Columns' })}
       >
@@ -254,7 +269,7 @@ export function GridSettings({
         {layouts.length > 1 && (
           <div className="flex flex-col gap-1">
             <span id={`${fieldId}-layout`} className={labelClass}>
-              {t('plate.grid.layout', { defaultValue: 'Layout' })}
+              {t('plate.grid.columnWidths', { defaultValue: 'Column widths' })}
             </span>
             {/* Cards in a grid, so they wrap cleanly in a narrow sidebar. */}
             <AriaToggleButtonGroup
@@ -305,23 +320,6 @@ export function GridSettings({
             </AriaToggleButtonGroup>
           </div>
         )}
-      </SettingsSection>
-
-      <SettingsSection
-        title={t('plate.grid.appearance', { defaultValue: 'Appearance' })}
-      >
-        <TextField
-          label={t('plate.grid.headline', { defaultValue: 'Headline' })}
-          value={grid.headline ?? ''}
-          placeholder={t('plate.grid.optional', { defaultValue: 'Optional' })}
-          onChange={(headline) =>
-            withMerging(editor, () =>
-              headline
-                ? set({ headline })
-                : editor.tf.unsetNodes('headline', { at: gridPath() }),
-            )
-          }
-        />
         <div className="flex flex-col gap-1">
           <span id={`grid-${grid.id}-gap`} className={labelClass}>
             {t('plate.grid.gap', { defaultValue: 'Gap' })}
@@ -357,6 +355,8 @@ export function GridSettings({
           })}
         </Switch>
       </SettingsSection>
+
+      <LayoutAndAppearance node={grid} path={gridPath()} />
 
       <SettingsSection
         title={t('plate.grid.gridActions', { defaultValue: 'Grid actions' })}

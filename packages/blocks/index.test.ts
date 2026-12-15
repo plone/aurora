@@ -44,6 +44,40 @@ describe('blocks configuration', () => {
     });
   });
 
+  it('registers the block themes, in the shape of volto-light-theme', () => {
+    const utilities = new Map<string, StyleFieldDefinitionUtility>();
+    const config = {
+      blocks: { blocksConfig: {} },
+      registerUtility: vi.fn(
+        ({
+          name,
+          method,
+        }: {
+          name: string;
+          method: StyleFieldDefinitionUtility;
+        }) => {
+          utilities.set(name, method);
+        },
+      ),
+    } as unknown as ConfigType;
+
+    install(config);
+
+    expect(config.blocks.themes.map((theme) => theme.name)).toEqual([
+      'default',
+      'grey',
+    ]);
+    // The default follows the page.
+    expect(config.blocks.themes[0].style).toEqual({});
+    expect(
+      utilities.get('theme')?.({ data: {}, fieldName: 'theme' } as any),
+    ).toBe(config.blocks.themes);
+    // Blocks that have nothing to color offer no Theme.
+    expect(config.blocks.plateBlocksConfig.hr.blockThemes).toBe(false);
+    expect(config.blocks.plateBlocksConfig.title.blockThemes).toBe(false);
+    expect(config.blocks.plateBlocksConfig.p.blockThemes).toBeUndefined();
+  });
+
   it('installs without settings', () => {
     const config = {
       blocks: { blocksConfig: {} },

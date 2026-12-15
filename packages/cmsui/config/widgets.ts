@@ -29,6 +29,7 @@ import {
 import { ObjectWidget } from '../components/ObjectWidget/ObjectWidget';
 import { ObjectListWidget } from '../components/ObjectListWidget/ObjectListWidget';
 import { RichTextWidget } from '../components/RichTextWidget/RichTextWidget';
+import { ThemeColorSwatchWidget } from '../components/ThemeColorSwatchWidget/ThemeColorSwatchWidget';
 
 export default function install(config: ConfigType) {
   config.registerDefaultWidget(TextWidget);
@@ -90,6 +91,11 @@ export default function install(config: ConfigType) {
   config.registerWidget({
     key: 'widget',
     definition: { image: ImageWidget },
+  });
+  // The Theme of a block: one of `config.blocks.themes`.
+  config.registerWidget({
+    key: 'widget',
+    definition: { themeColorSwatch: ThemeColorSwatchWidget },
   });
   config.registerWidget({
     key: 'factory',

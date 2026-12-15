@@ -82,14 +82,14 @@ describe('the settings of blocks inside a grid', () => {
     expect(schema.description).toContain("its column's width");
   });
 
-  it('leaves out the alignment of teasers, with a note, and keeps their background', () => {
+  it('leaves out the alignment and the theme of teasers, with a note', () => {
     const schema = enhanceInnerBlockSchema(
       createEditor(),
       [0, 0, 0],
       teaserSchema() as any,
       'teaser',
     );
-    expect(schema.fieldsets[0].fields).toEqual(['href', 'theme']);
+    expect(schema.fieldsets[0].fields).toEqual(['href']);
     expect(schema.description).toContain('its image above its text');
   });
 
