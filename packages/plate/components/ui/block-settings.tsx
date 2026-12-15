@@ -177,7 +177,7 @@ export function PageSettingsHint() {
 export function NoBlockSettingsHint() {
   const { t } = useTranslation();
   return (
-    <p className={hintClass} data-block-settings-empty="">
+    <p className="text-xs text-quanta-pigeon" data-block-settings-empty="">
       {t('plate.blockSettings.noSettings', {
         defaultValue: 'This block has no settings.',
       })}

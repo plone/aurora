@@ -126,7 +126,7 @@ export const withoutBlockProperties = (
 ): BlockSettingsSchema => {
   const listed = (fieldset: { fields: string[] }) =>
     fieldset.fields.some((field) => BLOCK_PROPERTIES.includes(field));
-  if (!schema.fieldsets?.some(listed)) return schema;
+  if (!schema?.fieldsets?.some(listed)) return schema;
   return {
     ...schema,
     fieldsets: schema.fieldsets

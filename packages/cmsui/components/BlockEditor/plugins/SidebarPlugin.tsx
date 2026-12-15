@@ -104,6 +104,12 @@ const toFormData = (node: any) => {
 const hasFields = (schema: any) =>
   !!schema?.fieldsets?.some((fieldset: any) => fieldset.fields?.length > 0);
 
+// Whether the form ends with a folding fieldset: every fieldset with fields
+// after the first one folds (see `SchemaFieldsets`).
+const endsWithFoldingFieldset = (schema: any) =>
+  (schema?.fieldsets ?? []).filter((fieldset: any) => fieldset.fields?.length)
+    .length > 1;
+
 const getSelectedPloneBlock = (editor: any): SelectedBlock | null => {
   const entry =
     getPloneBlockFromBlockSelection(editor) ??
@@ -166,9 +172,10 @@ const getSelectedPlateBlock = (editor: any): SelectedBlock | null => {
     path,
     node,
     data: toFormData(node),
-    schema: hasFields(withoutBlockProperties(schema as any))
-      ? (schema as unknown as BlockConfigBase['blockSchema'])
-      : undefined,
+    schema:
+      schema && hasFields(withoutBlockProperties(schema as any))
+        ? (schema as unknown as BlockConfigBase['blockSchema'])
+        : undefined,
     title: getBlockLabel(editor, node),
   };
 };
@@ -247,7 +254,19 @@ export function SidebarAfterEditable() {
           onFormDataChange={onFormDataChange}
         />
       )}
-      {properties && <BlockProperties node={node} path={path} />}
+      {properties && (
+        <BlockProperties
+          node={node}
+          path={path}
+          // Below the block's own fields, as far as its first folding
+          // fieldset would be; a folding fieldset ends with no space.
+          className={
+            hasFields(resolved) && !endsWithFoldingFieldset(resolved)
+              ? 'mt-6'
+              : undefined
+          }
+        />
+      )}
       {!hasFields(resolved) && !properties && <NoBlockSettingsHint />}
       {SettingsActions ? (
         <React.Suspense fallback={null}>

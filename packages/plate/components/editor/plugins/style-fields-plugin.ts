@@ -8,6 +8,7 @@ import {
   setStyleFieldValue,
   type ResolveStyleDefinitions,
 } from '@plone/helpers';
+import config from '@plone/registry';
 import type {
   BlockConfigBase,
   BlocksFormData,

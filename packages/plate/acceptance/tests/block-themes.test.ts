@@ -220,7 +220,9 @@ test('gives a paragraph settings with its Theme', async ({ page }) => {
     path: [1, 0],
     offset: 0,
   });
-  await expect(sidebar.locator('[data-block-settings-title]')).not.toBeEmpty();
+  await expect(
+    sidebar.locator('[data-block-settings-header] h2'),
+  ).not.toBeEmpty();
   const theme = sidebar.getByRole('radiogroup', { name: 'Theme' });
   await theme.getByRole('radio', { name: 'Grey' }).click({ force: true });
   await expect
