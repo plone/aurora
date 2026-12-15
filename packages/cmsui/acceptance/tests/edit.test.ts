@@ -2,6 +2,7 @@ import { expect, test } from '../../../tooling/playwright/test';
 import { login } from '../../../tooling/playwright/login';
 import { createContent } from '../../../tooling/playwright/content';
 import { waitForPlateEditorReady } from '../../../tooling/playwright/plate';
+import { acceptanceApiURL } from '../../../tooling/playwright/backend';
 import {
   getEditorHandle,
   clickAtPath,
@@ -73,7 +74,7 @@ test('refuses @@edit to users who cannot edit the item', async ({ page }) => {
     contentTitle: 'Not editable',
     transition: 'publish',
   });
-  const api = process.env.API_PATH || 'http://127.0.0.1:55001/plone';
+  const api = acceptanceApiURL();
   const admin = await page.request.post(`${api}/@login`, {
     data: { login: 'admin', password: 'secret' },
     headers: { Accept: 'application/json' },

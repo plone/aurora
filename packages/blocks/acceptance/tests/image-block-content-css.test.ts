@@ -66,12 +66,13 @@ async function createImagePage(page: Page) {
           ],
         },
       },
+      blocks_layout: { items: ['__somersault__'] },
     }),
   });
 }
 
 async function waitForImages(page: Page) {
-  const images = page.locator(`img[src*="/${IMAGE_ID}/@@images/image"]`);
+  const images = page.locator(`img[src*="/${IMAGE_ID}/@@images/"]`);
   await expect(images).toHaveCount(2);
   await expect
     .poll(() =>
