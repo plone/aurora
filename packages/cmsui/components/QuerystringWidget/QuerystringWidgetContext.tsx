@@ -30,6 +30,7 @@ export interface QuerystringValue {
   sort_on?: string;
   sort_order?: 'ascending' | 'descending';
   limit?: number;
+  offset?: number;
   b_size?: number;
 }
 
