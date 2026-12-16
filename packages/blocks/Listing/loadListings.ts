@@ -6,7 +6,13 @@ import type {
   QuerystringParameter,
   QuerystringSearchResponse,
 } from '@plone/types';
-import { getCurrentPage, getPageKey, getPageSize } from './pagination';
+import {
+  getCurrentPage,
+  getListingBatch,
+  getPageKey,
+  getPageSize,
+  getVisibleTotal,
+} from './pagination';
 import { getQuerystring } from './querystring';
 
 /**
@@ -100,8 +106,7 @@ export async function loadListings(args: LoadListingsArgs) {
         const searchPage = (page: number) =>
           args.cli.querystringSearch({
             ...querystring!,
-            b_size: pageSize,
-            b_start: (page - 1) * pageSize,
+            ...getListingBatch(querystring, page),
             // Searching in the page leaves the page out of its own listing.
             path: args.content['@id'],
             post: true,
@@ -110,18 +115,17 @@ export async function loadListings(args: LoadListingsArgs) {
           let page = requestedPage;
           let results = await searchPage(page);
           // A page past the last one, from an old link, shows the last page.
-          const lastPage = Math.max(
-            1,
-            Math.ceil(results.data.items_total / pageSize),
-          );
-          if (page > lastPage && results.data.items_total > 0) {
+          let total = getVisibleTotal(results.data.items_total, querystring);
+          const lastPage = Math.max(1, Math.ceil(total / pageSize));
+          if (page > lastPage && total > 0) {
             page = lastPage;
             results = await searchPage(page);
+            total = getVisibleTotal(results.data.items_total, querystring);
           }
           block.items = flattenToAppURL(results.data).items;
           block.pagination = {
             page,
-            total: results.data.items_total,
+            total,
             pageSize,
             pageKey,
             // The page's path: the request's has a `.data` suffix when

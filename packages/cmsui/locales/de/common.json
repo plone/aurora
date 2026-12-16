@@ -307,6 +307,8 @@
         "howMany": "Wie viele",
         "batchSize": "Pro Seite",
         "limit": "Höchstens",
+        "offset": "Die ersten überspringen",
+        "offsetDescription": "Die Auflistung beginnt nach so vielen Ergebnissen. So setzt sie eine andere Auflistung mit derselben Abfrage fort.",
         "all": "Alle"
       }
     },

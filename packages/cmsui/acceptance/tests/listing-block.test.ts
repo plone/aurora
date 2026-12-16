@@ -873,6 +873,80 @@ test.describe('Listing block', () => {
     await expect(navs.nth(1).locator('[aria-current="page"]')).toHaveText('2');
   });
 
+  test('continues another listing of the same query, with an offset', async ({
+    page,
+  }) => {
+    await login(page);
+    await createPagedFolder(page, 'offset-folder');
+    const listing = (id: string, headline: string, options: object) => ({
+      type: PLONE_BLOCK_TYPE,
+      '@type': 'listing',
+      id,
+      headline,
+      querystring: {
+        query: childrenOf('offset-folder'),
+        depth: 1,
+        sort_on: 'sortable_title',
+        ...options,
+      },
+      children: [{ text: '' }],
+    });
+    await createContent(page, {
+      contentType: 'Document',
+      contentId: 'offset-listings',
+      contentTitle: 'Offset Listings',
+      bodyModifier: (body) => ({
+        ...body,
+        blocks: {
+          main: {
+            '@type': 'plate',
+            value: [
+              { type: 'title', children: [{ text: 'Offset Listings' }] },
+              listing('featured', 'Featured', { limit: 1 }),
+              listing('rest', 'The rest', { offset: 1, b_size: 1 }),
+            ],
+          },
+        },
+        blocks_layout: { items: ['main'] },
+      }),
+    });
+
+    await page.goto('/offset-listings');
+    const items = page.locator('.block-listing__item');
+    // No item twice, and no page past the two results the offset leaves.
+    await expect(items).toHaveText(['Alpha', 'Beta']);
+    const pages = page.getByRole('navigation', { name: 'Pagination' });
+    await expect(pages.getByRole('link', { name: 'Page 2' })).toBeVisible();
+    await expect(pages.getByRole('link', { name: 'Page 3' })).toHaveCount(0);
+    await pages.getByRole('link', { name: 'Page 2' }).click();
+    await expect(items).toHaveText(['Alpha', 'Gamma']);
+
+    // The editor previews the same items, and counts only those.
+    await page.goto('/@@edit/offset-listings');
+    await waitForPlateEditorReady(page);
+    const editor = page.locator('[data-slate-editor]');
+    await expect(editor.locator('.block-listing__item')).toHaveText([
+      'Alpha',
+      'Beta',
+    ]);
+    await editor
+      .getByRole('heading', { name: 'The rest', exact: true })
+      .click();
+    await expect(
+      page.getByRole('status').filter({ hasText: 'items match' }),
+    ).toHaveText(/2 items match/);
+
+    // A larger offset skips more of the results.
+    await page.getByLabel('Skip the first').fill('2');
+    await expect(editor.locator('.block-listing__item')).toHaveText([
+      'Alpha',
+      'Gamma',
+    ]);
+    await expect(
+      page.getByRole('status').filter({ hasText: 'item matches' }),
+    ).toHaveText(/1 item matches/);
+  });
+
   test('styles the placeholder with the content styles, not Tailwind', async ({
     page,
   }) => {

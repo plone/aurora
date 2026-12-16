@@ -12,6 +12,7 @@ The query is stored in `querystring`. The criteria that a site supports depend o
   - `query`: list of criteria, each `{ "i": index, "o": operation, "v": value }`. Operations are full names, such as `plone.app.querystring.operation.selection.any`.
   - `sort_on`, `sort_order` (`ascending` or `descending`): optional sorting. For descending order, also set `sort_order_boolean` to `true`.
   - `b_size` (items per page) and `limit` (maximum number of items): optional, given as strings, for example `"10"`.
+  - `offset`: optional number of results to skip before the first item, for example `3`. A listing with `limit: 3` and another with the same query and `offset: 3` show no item twice.
 - `variation`: how the items are shown, for example `summary`. See the block's variations for the available ones.
 - `headline`, `headlineTag` (`h2` or `h3`): optional heading above the list.
 
