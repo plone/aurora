@@ -20,7 +20,7 @@ This file applies only to `packages/controlpanels` and its subdirectories.
   - `driver.tsx`: the `ContentTypesDriver` interface, its `capabilities`, and `ContentTypesDriverProvider`.
   - `mock/`: `createMockDriver()` and its fixtures, captured from a real site.
   - `workflow/`: pure workflow logic, such as `suggestStateMapping` and `stateColor`.
-- `src/users-groups/`: the users and groups control panel (plone/aurora#479). `types.ts`, `driver.tsx` (`UsersGroupsDriver`, capabilities), `paths.ts`, `messages.ts`; pure rules in `roles.ts` (direct and inherited roles, `rolePatch`), `groupGraph.ts` (nested groups, loops) and `permissions.ts` (Manager and Site Administrator rules, self-lockout: usability only, Plone enforces); the plone.restapi mapping (`restapi/`) and the mock driver (`mock/`) come in the next PRs. No screens yet.
+- `src/users-groups/`: the users and groups control panel (plone/aurora#479). `types.ts`, `driver.tsx` (`UsersGroupsDriver`, capabilities), `paths.ts`, `messages.ts`; pure rules in `roles.ts` (direct and inherited roles, `rolePatch`), `groupGraph.ts` (nested groups, loops) and `permissions.ts` (Manager and Site Administrator rules, self-lockout: usability only, Plone enforces); `restapi/` the plone.restapi mapping; the mock driver (`mock/`) comes in the next PR. No screens yet.
 - Everything public is exported from `src/index.ts`.
 - Like the other add-on packages, it ships its TypeScript source: the app that uses it (Aurora with Vite, Volto with Babel) compiles it.
 - Its `build` script (`build-css.mjs`) only compiles `dist/controlpanels.css`, the stylesheet for apps without Tailwind, such as Volto. `make build-deps` at the root runs it, so packing the package or checking it outside the workspace needs no extra step.

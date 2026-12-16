@@ -202,6 +202,14 @@ export interface BulkFailure {
   status?: number;
   /** Plone's message (English), query strings removed. */
   details: string;
+  /** Plone answered with a success but didn't apply the change (e.g. an unknown group ignored). `status` is then undefined too, so this tells it from a network error. */
+  kind?: 'notApplied' | 'partiallyCleared';
+  /**
+   * With `kind: 'partiallyCleared'` (`deleteUsers`): what was already taken
+   * from the user before a later step failed, so they are not deleted but no
+   * longer have these roles and groups.
+   */
+  cleared?: { roles: boolean; groups: string[] };
 }
 
 /** What happened to each item of a bulk change. The driver fills `succeeded` and `failed`; `skipped` is added by the screens. */
@@ -222,6 +230,12 @@ export interface CreateUserResult {
   user: UserDetails;
   /** The requested groups, added after the user was created: per group. */
   memberships: BulkResult;
+  /**
+   * The user was created, but reading them again failed: `user` is then what
+   * the request said (roles and groups unresolved). The screens say so, and
+   * don't offer to create the user again.
+   */
+  warning?: { kind: 'notReread'; status?: number; details: string };
 }
 
 /** PR 8 (declared now with `importUsersCsv`). */

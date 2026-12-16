@@ -270,8 +270,10 @@
         "conflict": "Qualcun altro l'ha modificato nello stesso momento. Riprova.",
         "forbidden": "Non hai i permessi per farlo.",
         "network": "Il sito non è raggiungibile. Controlla la connessione e riprova.",
+        "notApplied": "Plone ha risposto di sì ma non ha applicato la modifica.",
         "notFound": "Non trovato: potrebbe essere stato eliminato.",
         "other": "Non è stato possibile fare la modifica.",
+        "partiallyCleared": "Alcuni ruoli o gruppi sono stati rimossi, ma l'utente non è stato eliminato. Riprova.",
         "server": "Il sito ha avuto un problema. Riprova più tardi.",
         "unauthorized": "La sessione è scaduta. Accedi di nuovo e riprova."
       },
@@ -304,6 +306,9 @@
       "skip": {
         "protected": "Saltato: solo i Gestori possono modificarlo.",
         "self": "Saltato: sei tu."
+      },
+      "warning": {
+        "notReread": "L'utente è stato creato, ma non è stato possibile rileggerlo. Ricarica per vederlo."
       }
     }
   }

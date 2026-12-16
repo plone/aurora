@@ -209,6 +209,9 @@ export type {
   LockOutCheck,
   UserAccess,
 } from './users-groups/permissions';
+export { createUsersGroupsRestApiDriver } from './users-groups/restapi/createRestApiDriver';
+export { toUsersGroupsCapabilities } from './users-groups/restapi/usersGroupsService';
+export type { UsersGroupsBackend } from './users-groups/restapi/usersGroupsService';
 export { withQuery } from './shared/restapi/request';
 export type { RestApiRequest } from './shared/restapi/request';
 
