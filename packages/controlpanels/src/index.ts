@@ -113,6 +113,102 @@ export * from './content-types/restapi/dexterityTypes';
 export { createRestApiDriver } from './content-types/restapi/createRestApiDriver';
 export { detectRestApi } from './shared/restapi/detectRestApi';
 export type { RestApiBackend } from './shared/restapi/detectRestApi';
+export {
+  NO_CAPABILITIES as NO_USERS_GROUPS_CAPABILITIES,
+  UsersGroupsDriverProvider,
+  useUsersGroupsDriver,
+} from './users-groups/driver';
+export type {
+  UsersGroupsCapabilities,
+  UsersGroupsDriver,
+} from './users-groups/driver';
+export type {
+  BulkFailure,
+  BulkResult,
+  CreateUserResult,
+  CsvProblem,
+  CsvUserRow,
+  GroupChanges,
+  GroupDetails,
+  GroupMembership,
+  GroupNode,
+  GroupQuery,
+  GroupRef,
+  GroupSummary,
+  ImportResult,
+  MembershipChanges,
+  NewGroup,
+  NewUser,
+  PrincipalPage,
+  PrincipalRef,
+  RoleAssignment,
+  RoleInfo,
+  SkipReason,
+  UpdateGroupResult,
+  UserChanges,
+  UserDetails,
+  UserQuery,
+  UserSchema,
+  UserSchemaField,
+  UserSummary,
+  UsersGroupsSettings,
+  Viewer,
+} from './users-groups/types';
+export {
+  USERS_GROUPS_BASE_PATH,
+  USERS_GROUPS_SECTIONS,
+  isUsersGroupsSection,
+  usersGroupsHref,
+} from './users-groups/paths';
+export type { UsersGroupsSection } from './users-groups/paths';
+export {
+  messages as usersGroupsMessages,
+  REASON_MESSAGES as USERS_GROUPS_REASON_MESSAGES,
+  SKIP_REASON_MESSAGES as USERS_GROUPS_SKIP_REASON_MESSAGES,
+  failureMessage as usersGroupsFailureMessage,
+  roleMessage as usersGroupsRoleMessage,
+} from './users-groups/messages';
+export {
+  AUTHENTICATED_USERS,
+  ancestors as groupAncestors,
+  buildGroupIndex,
+  descendants as groupDescendants,
+  isInLoop as isGroupInLoop,
+  membershipsOf,
+  viaChain as groupViaChain,
+  wouldCreateLoop as wouldCreateGroupLoop,
+} from './users-groups/groupGraph';
+export type { GroupIndex, GroupIndexEntry } from './users-groups/groupGraph';
+export {
+  PSEUDO_ROLES,
+  groupRolesToSave,
+  isPseudoRole,
+  rolePatch,
+  splitRoles,
+} from './users-groups/roles';
+export {
+  ADMIN_ROLES,
+  assignableRoles,
+  assignableRolesAtCreation,
+  bulkExclusions,
+  canAddToGroup,
+  canAdminister,
+  grantsManagerTransitively,
+  groupAccess,
+  groupChangesCheck,
+  isManager,
+  userAccess,
+  viewerFrom,
+  wouldLockOut,
+} from './users-groups/permissions';
+export type {
+  AccessChange,
+  AccessReason,
+  AddToGroupCheck,
+  GroupAccess,
+  LockOutCheck,
+  UserAccess,
+} from './users-groups/permissions';
 export { withQuery } from './shared/restapi/request';
 export type { RestApiRequest } from './shared/restapi/request';
 

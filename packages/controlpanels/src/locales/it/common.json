@@ -263,6 +263,48 @@
       "workflowChangeError": "Non è stato possibile cambiare il workflow di {{title}}.",
       "workflowStates": "Stati",
       "workflowsUnavailable": "Il backend di questo sito non indica ancora quale workflow usa un tipo."
+    },
+    "usersGroups": {
+      "failure": {
+        "badRequest": "Plone ha rifiutato la modifica.",
+        "conflict": "Qualcun altro l'ha modificato nello stesso momento. Riprova.",
+        "forbidden": "Non hai i permessi per farlo.",
+        "network": "Il sito non è raggiungibile. Controlla la connessione e riprova.",
+        "notFound": "Non trovato: potrebbe essere stato eliminato.",
+        "other": "Non è stato possibile fare la modifica.",
+        "server": "Il sito ha avuto un problema. Riprova più tardi.",
+        "unauthorized": "La sessione è scaduta. Accedi di nuovo e riprova."
+      },
+      "reason": {
+        "emailNotRemovable": "L'email non si può ancora rimuovere, solo cambiare.",
+        "grantsManager": "Questo gruppo dà il ruolo Gestore. Solo i Gestori possono aggiungervi membri.",
+        "loop": "Il gruppo finirebbe dentro sé stesso.",
+        "managerOnly": "Solo i Gestori possono assegnare il ruolo Gestore.",
+        "noAccess": "Serve il ruolo Gestore o Amministratore del sito.",
+        "ownAccess": "Perderesti l'accesso a questo pannello di controllo.",
+        "protectedGroup": "Questo gruppo dà il ruolo Gestore. Solo i Gestori possono modificarlo.",
+        "protectedUser": "Questo utente è un Gestore. Solo i Gestori possono modificarlo.",
+        "roleNotHeld": "Quando aggiungi un utente, puoi dare solo i ruoli che hai anche tu.",
+        "rolesNotReported": "Plone non indica i ruoli di questo gruppo, quindi non si possono modificare qui.",
+        "self": "Non puoi eliminare te stesso.",
+        "sourceNotReported": "Ereditato, ma Plone non indica da dove, quindi non si può modificare qui.",
+        "specialGroup": "Questo gruppo è gestito da Plone: ne fa parte ogni utente collegato.",
+        "uncertainRole": "Ereditato da un gruppo, e forse assegnato anche direttamente. Non si può modificare qui finché Plone non distingue i due casi.",
+        "unknownGroup": "I dati di questo gruppo non sono ancora caricati."
+      },
+      "role": {
+        "contributor": "Collaboratore",
+        "editor": "Editor",
+        "manager": "Gestore",
+        "member": "Membro",
+        "reader": "Lettore",
+        "reviewer": "Revisore",
+        "siteAdministrator": "Amministratore del sito"
+      },
+      "skip": {
+        "protected": "Saltato: solo i Gestori possono modificarlo.",
+        "self": "Saltato: sei tu."
+      }
     }
   }
 }

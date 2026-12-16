@@ -20,6 +20,7 @@ This file applies only to `packages/controlpanels` and its subdirectories.
   - `driver.tsx`: the `ContentTypesDriver` interface, its `capabilities`, and `ContentTypesDriverProvider`.
   - `mock/`: `createMockDriver()` and its fixtures, captured from a real site.
   - `workflow/`: pure workflow logic, such as `suggestStateMapping` and `stateColor`.
+- `src/users-groups/`: the users and groups control panel (plone/aurora#479). `types.ts`, `driver.tsx` (`UsersGroupsDriver`, capabilities), `paths.ts`, `messages.ts`; pure rules in `roles.ts` (direct and inherited roles, `rolePatch`), `groupGraph.ts` (nested groups, loops) and `permissions.ts` (Manager and Site Administrator rules, self-lockout: usability only, Plone enforces); the plone.restapi mapping (`restapi/`) and the mock driver (`mock/`) come in the next PRs. No screens yet.
 - Everything public is exported from `src/index.ts`.
 - Like the other add-on packages, it ships its TypeScript source: the app that uses it (Aurora with Vite, Volto with Babel) compiles it.
 - Its `build` script (`build-css.mjs`) only compiles `dist/controlpanels.css`, the stylesheet for apps without Tailwind, such as Volto. `make build-deps` at the root runs it, so packing the package or checking it outside the workspace needs no extra step.
@@ -40,6 +41,7 @@ This file applies only to `packages/controlpanels` and its subdirectories.
 - Anything a backend may not support sits behind a capability. Hide it or disable it with an explanation when the capability is off, and cover both cases in stories.
 - Style with Quanta components and Tailwind classes only. Don't assume a CSS reset: Volto has none of Tailwind's.
 - Every new component needs a Storybook story using the mock driver, under `Control panels/…`.
+- Roles are never patched without `rolePatch`, and group roles never saved without `groupRolesToSave`: plone.restapi would turn inherited roles into direct ones.
 - Add unit tests for pure logic and for the mock driver. Flows across routes are tested with Playwright in the app that wires them (cmsui for Aurora).
 
 ## Validation
