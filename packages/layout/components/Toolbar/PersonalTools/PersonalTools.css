@@ -1,7 +1,9 @@
 .personal-tools-menu {
-  padding: 1rem;
-  outline: none;
-
+  .personal-tools-avatar-section {
+    header {
+      margin: 0;
+    }
+  }
   .personal-tools-avatar {
     display: flex;
     height: 200px;
@@ -22,34 +24,34 @@
     object-fit: cover;
   }
 
-  .react-aria-Header {
-    color: var(--quanta-pigeon);
-    font-size: 0.875rem;
-    overflow-wrap: anywhere;
-  }
-
   .personal-tools-identity {
-    padding: 0.75rem;
-  }
-
-  .react-aria-MenuItem {
-    display: flex;
+    display: grid;
     align-items: center;
-    padding: 0.75rem;
-    border-top: 1px solid var(--quanta-smoke);
-    color: var(--quanta-sapphire);
-    cursor: pointer;
-    gap: 0.75rem;
-    outline: none;
-  }
-
-  .react-aria-MenuItem[data-focused] {
-    background: var(--quanta-snow);
-  }
-
-  svg {
-    width: 24px;
-    height: 24px;
+    padding: 0 1rem;
+    margin-bottom: 0.75rem;
     color: var(--quanta-pigeon);
+    grid-template-columns: 1fr auto;
+
+    .react-aria-Header {
+      margin-bottom: 0;
+    }
+  }
+
+  .personal-tools-profile {
+    margin-right: -1rem;
+    margin-left: -1rem;
+
+    &[role='menuitem'] {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 1rem;
+      background: var(--quanta-sapphire);
+      color: var(--quanta-snow);
+      text-decoration: none;
+      &[data-hovered='true'] {
+        background: var(--quanta-royal);
+      }
+    }
   }
 }

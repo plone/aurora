@@ -1,5 +1,5 @@
 import { readFileSync, readdirSync } from 'node:fs';
-import { join } from 'node:path';
+import { dirname, join, resolve, sep } from 'node:path';
 
 // The screens must run unchanged in Aurora and in Volto, so the package only
 // depends on what both can provide. Framework specifics (router, i18n, data
@@ -17,6 +17,9 @@ const ALLOWED = [
   '@plone/helpers',
   '@plone/registry',
   'jotai',
+  // An optional peer dependency, that Volto doesn't install: it tells the
+  // registry that Aurora generates this package's classes with Tailwind.
+  'tailwindcss',
 ];
 
 const root = join(__dirname, '..');
@@ -35,6 +38,9 @@ function sourceFiles(dir: string): string[] {
   });
 }
 
+const imports =
+  /(?:import|export)[^'"]*?from\s+['"]([^'"]+)['"]|import\s+['"]([^'"]+)['"]/g;
+
 function packageName(specifier: string): string {
   const parts = specifier.split('/');
   return specifier.startsWith('@') ? parts.slice(0, 2).join('/') : parts[0];
@@ -50,14 +56,30 @@ describe('dependencies', () => {
   });
 
   it('only imports allowed packages in its sources', () => {
-    const imports =
-      /(?:import|export)[^'"]*?from\s+['"]([^'"]+)['"]|import\s+['"]([^'"]+)['"]/g;
     const offending: string[] = [];
     for (const file of sourceFiles(join(root, 'src'))) {
       for (const match of readFileSync(file, 'utf8').matchAll(imports)) {
         const specifier = match[1] ?? match[2];
         if (specifier.startsWith('.')) continue;
         if (!ALLOWED.includes(packageName(specifier))) {
+          offending.push(`${file.slice(root.length + 1)}: ${specifier}`);
+        }
+      }
+    }
+    expect(offending).toEqual([]);
+  });
+
+  it('keeps src/shared independent of the control panels', () => {
+    // Every control panel may use `src/shared/`, so it never imports from
+    // one of them: the panels stay independent of each other.
+    const shared = join(root, 'src', 'shared');
+    const offending: string[] = [];
+    for (const file of sourceFiles(shared)) {
+      for (const match of readFileSync(file, 'utf8').matchAll(imports)) {
+        const specifier = match[1] ?? match[2];
+        if (!specifier.startsWith('.')) continue;
+        const target = resolve(dirname(file), specifier);
+        if (!target.startsWith(shared + sep)) {
           offending.push(`${file.slice(root.length + 1)}: ${specifier}`);
         }
       }

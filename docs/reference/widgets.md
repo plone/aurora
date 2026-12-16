@@ -246,9 +246,19 @@ The browser starts from where the form is.
 `widgetOptions.pattern_options`
 :   The options a relation field sends from the backend, such as `selectableTypes`, the content types the editor can select, and `maximumSelectionSize`.
 
+`allowExternals`
+:   With a single selection, adds a URL input to type or paste a link instead of browsing.
+    A path or a URL of the site, of the backend or of the frontend, selects that item with all its metadata.
+    Any other URL selects an external link, `{ "@id": "https://plone.org/", "title": "plone.org" }`.
+    A URL without its scheme gets `https://`.
+
+`variant`
+:   `field`, the default, or `placeholder` for the picker of an empty block placeholder, like the image block's: a round folder button that opens the browser, and the URL input if `allowExternals` is set.
+    The teaser block uses it.
+
 ```{note}
-Block schemas ported from Volto may set the `link` or `image` mode, or `allowExternals`.
-`ObjectBrowserWidget` doesn't support them yet, and treats such a field as `multiple`.
+Block schemas ported from Volto may set the `link` or `image` mode.
+`ObjectBrowserWidget` selects one item for them, and only images for `image`.
 ```
 
 ## `QuerystringWidget`

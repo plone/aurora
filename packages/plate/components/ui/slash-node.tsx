@@ -10,7 +10,12 @@ import { TITLE_BLOCK_TYPE } from '../editor/plugins/title';
 import {
   resolveSlashMenuGroups,
   type SlashMenuConfig,
+  type SlashMenuContainer,
 } from '../editor/plugins/slash-menu';
+import {
+  getAvailableInnerBlocks,
+  getBlockContainers,
+} from '../editor/plugins/containers';
 
 import {
   InlineCombobox,
@@ -36,17 +41,58 @@ export function SlashInputElement(
     (child) => ElementApi.isElement(child) && child.type === TITLE_BLOCK_TYPE,
   );
 
+  // Inside a container, such as an accordion panel, the menu only offers
+  // what the container can hold.
+  const containers = getBlockContainers(editor, props.path);
+  const closest = containers[0];
+  const containerKey = containers
+    .map((entry) => `${entry.spec.type}@${entry.blocksParent[1].join('.')}`)
+    .join('|');
+  const container = React.useMemo<SlashMenuContainer | undefined>(
+    () =>
+      closest
+        ? {
+            type: closest.spec.type,
+            availableBlocks: getAvailableInnerBlocks(
+              editor,
+              closest.spec,
+              containers.slice(1),
+            ),
+          }
+        : undefined,
+    // The containers are read again when the menu moves to another one.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [editor, containerKey],
+  );
+  const nestingNote =
+    closest && !closest.spec.nestable ? closest.spec.nestingNote?.(t) : '';
+
+  // A control can open the menu without typing "/", which then isn't shown
+  // or put back when the menu closes.
+  const withoutTrigger =
+    (element as { withoutTrigger?: boolean }).withoutTrigger === true;
+
+  const noteId = React.useId();
+
   const groups = React.useMemo(() => {
     return resolveSlashMenuGroups(editor, menuConfig, {
+      container,
       hasTitleBlock,
       t,
     });
-  }, [editor, hasTitleBlock, menuConfig, t]);
+  }, [container, editor, hasTitleBlock, menuConfig, t]);
 
   return (
     <PlateElement {...props} as="span">
-      <InlineCombobox element={element} trigger="/">
-        <InlineComboboxInput />
+      <InlineCombobox
+        element={element}
+        trigger="/"
+        restoreOnCancel={!withoutTrigger}
+        showTrigger={!withoutTrigger}
+      >
+        <InlineComboboxInput
+          {...(nestingNote ? { 'aria-describedby': noteId } : {})}
+        />
 
         <InlineComboboxContent>
           <InlineComboboxEmpty>
@@ -77,6 +123,14 @@ export function SlashInputElement(
               )}
             </InlineComboboxGroup>
           ))}
+          {nestingNote && (
+            <p
+              id={noteId}
+              className="border-t px-3 py-2 text-xs text-muted-foreground"
+            >
+              {nestingNote}
+            </p>
+          )}
         </InlineComboboxContent>
       </InlineCombobox>
 

@@ -21,6 +21,26 @@ export interface ListingBlockFormData extends BaseBlockFormData {
   headlineTag?: 'h2' | 'h3';
   querystring?: QuerystringParameter;
   items?: Brain[];
+  /** The page of the results in `items`, given with them. */
+  pagination?: ListingPagination;
+}
+
+export interface ListingPagination {
+  /** The current page, starting from 1. */
+  page: number;
+  /** The number of results of the query, in all pages. */
+  total: number;
+  /** The number of items in a page, the one the results were paged by. */
+  pageSize?: number;
+  /**
+   * The URL parameter with the page, the path and query string of the page
+   * the listing is in, and the id of the listing, to link to its pages.
+   * Without them, as in the editor, the pages aren't links.
+   */
+  pageKey?: string;
+  path?: string;
+  search?: string;
+  blockId?: string;
 }
 
 // This type must be removed once each block will have been properly typed

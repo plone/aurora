@@ -207,7 +207,7 @@ test.describe("A content type's page", () => {
       page.getByRole('textbox', { name: 'Description' }),
     ).toHaveValue('Changed');
 
-    await page.getByRole('link', { name: 'back' }).click();
+    await page.getByRole('link', { name: 'Back' }).click();
     const dialog = page.getByRole('alertdialog', {
       name: 'Leave without saving?',
     });
@@ -215,7 +215,7 @@ test.describe("A content type's page", () => {
     await dialog.getByRole('button', { name: 'Keep editing' }).click();
     await expect(page).toHaveURL(/\/Document\/settings$/);
 
-    await page.getByRole('link', { name: 'back' }).click();
+    await page.getByRole('link', { name: 'Back' }).click();
     await dialog.getByRole('button', { name: 'Discard changes' }).click();
     await expect(page).toHaveURL(/\/@@controlpanel\/content-types$/);
   });

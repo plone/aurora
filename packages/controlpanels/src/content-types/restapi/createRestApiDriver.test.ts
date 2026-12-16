@@ -1,9 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
-import {
-  createRestApiDriver,
-  detectRestApi,
-  type RestApiRequest,
-} from './createRestApiDriver';
+import type { RestApiRequest } from '../../shared/restapi/request';
+import { createRestApiDriver } from './createRestApiDriver';
 
 const ALL = { contentTypes: true, behaviors: true, workflows: true };
 const NONE = { contentTypes: false, behaviors: false, workflows: false };
@@ -36,27 +33,42 @@ const overview = {
   },
 };
 
-describe('detectRestApi', () => {
-  it('tells which services the backend has', async () => {
-    const request = fakeRequest({
-      'get /@content-types/Plone%20Site': {},
-      'get /@workflows': {},
-    });
-    expect(await detectRestApi(request)).toEqual({
-      backend: { contentTypes: true, behaviors: false, workflows: true },
-      clear: true,
-    });
-  });
-
-  it("doesn't trust an answer it can't tell", async () => {
-    const request = vi.fn(async () => {
-      throw { status: 401 };
-    }) as unknown as RestApiRequest;
-    expect((await detectRestApi(request)).clear).toBe(false);
-  });
-});
-
 describe('createRestApiDriver', () => {
+  it("marks the backend's site type as the site", async () => {
+    const item = (id: string) => ({
+      '@id': id,
+      id,
+      title: id,
+      content_count: 1,
+      data: { title: id },
+      schema: { fieldsets: [{ id: 'behaviors', fields: [] }] },
+    });
+    const request = fakeRequest({
+      'get /@content-types': { items: [item('Site'), item('Plone Site')] },
+      'get /@controlpanels/dexterity-types': {
+        items: [
+          { '@id': 'Site', id: 'Site', title: 'Site' },
+          { '@id': 'Page', id: 'Page', title: 'Page' },
+        ],
+      },
+    });
+    const kinds = async (backend: typeof ALL) =>
+      (
+        await createRestApiDriver(request, {
+          ...backend,
+          siteType: 'Site',
+        }).listTypes()
+      ).map((type) => [type.id, type.kind]);
+    expect(await kinds(ALL)).toEqual([
+      ['Site', 'site'],
+      ['Plone Site', 'dexterity'],
+    ]);
+    expect(await kinds(NONE)).toEqual([
+      ['Site', 'site'],
+      ['Page', 'dexterity'],
+    ]);
+  });
+
   it('lists types from @content-types when the backend has it', async () => {
     const request = fakeRequest({
       'get /@content-types': {

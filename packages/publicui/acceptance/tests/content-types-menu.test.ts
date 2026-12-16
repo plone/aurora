@@ -50,7 +50,9 @@ test.describe('ContentTypesMenu', () => {
     await addTrigger(page).click();
 
     await expect(page.getByRole('menu')).toBeVisible();
-    await expect(page.getByText('Add content')).toBeVisible();
+    await expect(
+      page.getByRole('menu').locator(':scope > .react-aria-Header'),
+    ).toHaveText('Add content');
     await expect(page.getByRole('menuitem').first()).toBeVisible();
   });
 

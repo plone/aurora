@@ -16,7 +16,7 @@ import config from '@plone/registry';
 import {
   ploneClientContext,
   ploneContentContext,
-} from '@plone/aurora/app/middleware.server';
+} from '@plone/react-router/context';
 import { Plug } from '@plone/layout/components/Pluggable';
 import { type ToastItem } from '@plone/layout/config/toast';
 import {
@@ -33,7 +33,7 @@ import {
 } from '@plone/quanta';
 import { TooltipTrigger } from 'react-aria-components';
 import { AddIcon, LanguageIcon, LinkIcon } from '@plone/icons';
-import Back from '@plone/icons/svg/arrow-left.svg?react';
+import ToolbarBackButton from '@plone/layout/components/Toolbar/ToolbarBackButton/ToolbarBackButton';
 import { ObjectBrowserProvider } from '../components/ObjectBrowserWidget/ObjectBrowserContext';
 import { ObjectBrowserModal } from '../components/ObjectBrowserWidget/ObjectBrowserModal';
 import { getTranslationsOrThrow } from '../helpers/translations.server';
@@ -209,12 +209,10 @@ export default function ManageTranslations() {
         id="button-back"
         dependencies={[contentPath] as any}
       >
-        <QuantaLink
-          aria-label={t('cmsui.manage_translations.back')}
+        <ToolbarBackButton
           href={contentPath || '/'}
-        >
-          <Back />
-        </QuantaLink>
+          aria-label={t('cmsui.manage_translations.back')}
+        />
       </Plug>
       <main>
         <Container width="default" className="route-manage-translations py-8">

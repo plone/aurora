@@ -48,9 +48,11 @@
     "glob": "^13.0.6",
     "js-yaml": "^4.1.0",
     "mrs-developer": "^2.3.0",
+    "semver": "^7.7.3",
     "wait-on": "^8.0.0"
   },
   "devDependencies": {
+    "miniflare": "^4.20260730.0",
     "release-it": "catalog:",
     "typescript": "catalog:"
   }

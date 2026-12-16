@@ -1,53 +1,81 @@
-@layer custom {
+/* The search page's default look, readable without a theme and without
+   Tailwind. Every selector is wrapped in `:where()`: zero specificity. It
+   sits in `plone-layout.modules`, like the CSS Modules of `@plone/layout`:
+   the frame styles directly in `plone-layout` win over it, and a theme
+   restyles it from `custom` through the global class names the components
+   add (`search-field`, `search-submit`, `search-result-title`). Colours are
+   contract tokens only. Within the file, base rules come before their state
+   rules. */
+@layer plone-layout.modules {
   /* Search field and submit button */
-  .searchForm {
+  :where(.searchForm) {
     display: flex;
     margin-top: 24px;
     gap: 12px;
   }
 
-  .searchField {
+  /* The field's one border is the wrapper's: the input inside has none */
+  :where(.searchField) {
     display: flex;
     height: 56px;
+    box-sizing: border-box;
     flex: 1;
     align-items: center;
     padding: 0 18px;
-    border: 1px solid var(--border);
+    border: 1px solid var(--input);
     border-radius: 4px;
     background-color: var(--background);
     gap: 12px;
+
+    &:where(:focus-within) {
+      outline: 2px solid var(--ring);
+      outline-offset: 2px;
+    }
   }
 
-  .searchField:focus-within {
-    outline: 2px solid var(--color-quanta-peacock);
-    outline-offset: 2px;
-  }
-
-  .searchIcon {
+  :where(.searchIcon) {
     width: 20px;
     height: 20px;
     flex: none;
     color: var(--muted-foreground);
   }
 
-  .searchInput {
+  :where(.searchInput) {
     width: 100%;
     min-width: 0;
     padding: 0;
     border: 0;
     background: transparent;
     color: var(--foreground);
+    font: inherit;
     font-size: 1.125rem;
     outline: none;
+
+    &::placeholder {
+      color: var(--muted-foreground);
+    }
   }
 
-  .searchSubmit {
+  :where(.searchSubmit) {
     height: 56px;
+    box-sizing: border-box;
+    border: 1px solid var(--primary);
+    border-radius: 4px;
+    background-color: var(--primary);
+    color: var(--primary-foreground);
+    cursor: pointer;
+    font: inherit;
+    font-weight: 600;
     padding-inline: 26px;
+
+    &:where(:focus-visible) {
+      outline: 2px solid var(--ring);
+      outline-offset: 2px;
+    }
   }
 
   /* Results bar: count and sort on one row */
-  .resultsBar {
+  :where(.resultsBar) {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
@@ -58,57 +86,58 @@
     gap: 20px;
   }
 
-  .count {
+  :where(.count) {
     margin: 0;
     color: var(--muted-foreground);
     font-size: 0.9375rem;
   }
 
-  .sort {
+  :where(.sort) {
     display: flex;
     align-items: center;
     gap: 10px;
   }
 
-  .sortLabel {
+  :where(.sortLabel) {
     color: var(--muted-foreground);
     font-size: 0.875rem;
     white-space: nowrap;
   }
 
-  .sortSelect {
+  :where(.sortSelect) {
     height: 42px;
     padding: 0 14px;
-    border: 1px solid var(--border);
+    border: 1px solid var(--input);
     border-radius: 4px;
     background-color: var(--background);
     color: var(--foreground);
     cursor: pointer;
+    font: inherit;
     font-size: 0.875rem;
-  }
 
-  .sortSelect:focus-visible {
-    outline: 2px solid var(--color-quanta-peacock);
-    outline-offset: 2px;
+    &:where(:focus-visible) {
+      outline: 2px solid var(--ring);
+      outline-offset: 2px;
+    }
   }
 
   /* Result list */
-  .list {
+  :where(.list) {
     display: flex;
     flex-direction: column;
     transition: opacity 0.15s ease;
   }
 
-  .results[aria-busy='true'] .list {
+  :where(.results[aria-busy='true'] .list) {
     opacity: 0.5;
   }
 
-  .item {
+  :where(.item) {
     padding: 26px 0;
     border-bottom: 1px solid var(--border);
   }
 
-  .meta {
+  :where(.meta) {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
@@ -116,7 +145,7 @@
     gap: 12px;
   }
 
-  .type {
+  :where(.type) {
     display: inline-flex;
     align-items: center;
     padding: 6px 11px;
@@ -129,38 +158,63 @@
     text-transform: uppercase;
   }
 
-  .metaDate {
+  :where(.metaDate) {
     color: var(--muted-foreground);
     font-size: 0.875rem;
     font-variant-numeric: tabular-nums;
   }
 
-  .description {
+  /* The title: in this layer it beats the theme's content headings
+     (`plone-content`) and the base styles of the Link component
+     (`plone-components`) */
+  :where(.headline) {
+    margin: 0;
+    font-size: 1.3125rem;
+    line-height: 1.3;
+  }
+
+  :where(.headlineLink) {
+    color: var(--brand);
+    font-size: inherit;
+    font-weight: 700;
+    text-decoration: none;
+
+    &:where(:hover) {
+      text-decoration: underline;
+    }
+
+    &:where(:focus-visible) {
+      outline: 2px solid var(--ring);
+      outline-offset: 2px;
+    }
+  }
+
+  :where(.description) {
     max-width: 68ch;
     margin: 7px 0 0;
     color: var(--foreground);
   }
 
   /* Empty state */
-  .noResults {
+  :where(.noResults) {
     padding: 56px 0;
     color: var(--muted-foreground);
     text-align: center;
-  }
 
-  .noResults strong {
-    display: block;
-    margin-bottom: 8px;
-    color: var(--foreground);
-    font-size: 1.1875rem;
-  }
+    :where(strong) {
+      display: block;
+      margin-bottom: 8px;
+      color: var(--foreground);
+      font-size: 1.1875rem;
+    }
 
-  .noResults p {
-    margin: 0;
+    :where(p) {
+      margin: 0;
+    }
   }
 
   /* Pagination, styling the markup of the registry's Pagination component */
-  .pagination {
+  :where(.pagination) {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
@@ -168,94 +222,79 @@
     margin-top: 42px;
     font-size: 1rem;
     gap: 7px;
+
+    :where(:global(.pagination-item)) {
+      display: inline-flex;
+      min-width: 42px;
+      height: 42px;
+      box-sizing: border-box;
+      align-items: center;
+      justify-content: center;
+      padding: 0 12px;
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      color: var(--brand);
+      font-size: inherit;
+      font-weight: 600;
+      gap: 6px;
+      text-decoration: none;
+
+      :where(svg) {
+        width: 15px;
+        height: 15px;
+      }
+
+      &:where(a:hover) {
+        background-color: var(--muted);
+      }
+
+      &:where(a:focus-visible) {
+        outline: 2px solid var(--ring);
+        outline-offset: 2px;
+      }
+
+      /* the current page is a span, never hovered */
+      &:where([aria-current='page']) {
+        border-color: var(--brand);
+        background-color: var(--brand);
+        color: var(--brand-foreground);
+      }
+
+      &:where(:global(.disabled)) {
+        opacity: 0.4;
+      }
+
+      &:where(:global(.ellipsis)) {
+        min-width: 32px;
+        padding: 0;
+        border: 0;
+        color: var(--muted-foreground);
+      }
+    }
   }
 
-  .pagination :global(.pagination-item) {
-    display: inline-flex;
-    min-width: 42px;
-    height: 42px;
-    align-items: center;
-    justify-content: center;
-    padding: 0 12px;
-    border: 1px solid var(--border);
-    border-radius: 4px;
-    color: var(--color-quanta-sapphire);
-    font-weight: 600;
-    gap: 6px;
-    text-decoration: none;
-  }
-
-  .pagination :global(.pagination-item) svg {
-    width: 15px;
-    height: 15px;
-  }
-
-  .pagination a:global(.pagination-item):hover {
-    background-color: var(--muted);
-  }
-
-  .pagination a:global(.pagination-item):focus-visible {
-    outline: 2px solid var(--color-quanta-peacock);
-    outline-offset: 2px;
-  }
-
-  .pagination :global(.pagination-item)[aria-current='page'] {
-    border-color: var(--color-quanta-sapphire);
-    background-color: var(--color-quanta-sapphire);
-    color: var(--primary-foreground);
-  }
-
-  .pagination :global(.pagination-item.disabled) {
-    opacity: 0.4;
-  }
-
-  .pagination :global(.pagination-item.ellipsis) {
-    min-width: 32px;
-    padding: 0;
-    border: 0;
-    color: var(--muted-foreground);
-  }
-
-  @media (max-width: 600px) {
-    .searchForm {
+  /* Stack the form and the results bar when the content area is narrow. The
+     area has no inline padding of its own (the gutters sit on the blocks
+     inside it), so for an anonymous visitor its width is the viewport's:
+     600px keeps the old breakpoint. With the toolbar shown it is narrower,
+     and the layout stacks when the room is, not when the window is. */
+  @container content (max-width: 600px) {
+    :where(.searchForm) {
       flex-direction: column;
     }
 
-    .searchField {
+    :where(.searchField) {
       flex: none;
     }
 
-    .searchSubmit {
+    :where(.searchSubmit) {
       width: 100%;
     }
 
-    .resultsBar {
+    :where(.resultsBar) {
       flex-direction: column;
       align-items: flex-start;
       gap: 12px;
     }
   }
-}
-
-/* Outside @layer custom on purpose: must beat the unlayered global h2 typography. */
-.headline {
-  margin: 0;
-  font-size: 1.3125rem;
-  line-height: 1.3;
-}
-
-.headlineLink {
-  color: var(--color-quanta-sapphire);
-  font-size: 1.3125rem;
-  font-weight: 700;
-  text-decoration: none;
-}
-
-.headlineLink:hover {
-  text-decoration: underline;
-}
-
-.headlineLink:focus-visible {
-  outline: 2px solid var(--color-quanta-peacock);
-  outline-offset: 2px;
 }

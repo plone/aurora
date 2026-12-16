@@ -8,6 +8,12 @@ import type {
   FieldType,
   TypeSchema,
 } from '../types';
+import { SITE_TYPE } from '../../shared/restapi/detectRestApi';
+
+// Moved to `src/shared/restapi/` (plone/aurora#479). Re-exported so the
+// package root and deep imports keep exporting them from here.
+export { errorMessage } from '../../shared/restapi/request';
+export { SITE_TYPE } from '../../shared/restapi/detectRestApi';
 
 // The payloads of `@controlpanels/dexterity-types` and `@types`, which every
 // plone.restapi has, translated to and from the control panel's model.
@@ -25,39 +31,23 @@ export interface DexterityTypesItem {
   count?: number;
 }
 
-/** The site root's type id, which can't be deleted or added anywhere. */
-export const SITE_TYPE = 'Plone Site';
-
 /** Turns an item of the dexterity types listing into a list row. */
 export function toContentTypeSummary(
   item: DexterityTypesItem,
+  siteType: string = SITE_TYPE,
 ): ContentTypeSummary {
   return {
     id: item.id,
     title: item.title,
     description: item.description || undefined,
     kind:
-      item.id === SITE_TYPE
+      item.id === siteType
         ? 'site'
         : item.meta_type && item.meta_type !== 'Dexterity FTI'
           ? 'other'
           : 'dexterity',
     count: item.count ?? 0,
   };
-}
-
-/**
- * The message of a plone.restapi error, for the UI: from the body, as
- * `@plone/client` (`data`) or superagent (`response.body`) give it.
- */
-export function errorMessage(error: unknown, fallback: string): string {
-  const failure = error as {
-    data?: { message?: string; error?: { message?: string } };
-    response?: { body?: { message?: string; error?: { message?: string } } };
-    message?: string;
-  };
-  const body = failure?.data ?? failure?.response?.body;
-  return body?.message || body?.error?.message || failure?.message || fallback;
 }
 
 /** `GET @controlpanels/dexterity-types/{type}`: the overview form of a type. */
@@ -106,6 +96,7 @@ export function toBehaviors(response: DexterityTypeResponse): BehaviorInfo[] {
 export function toContentTypeSettings(
   id: string,
   response: DexterityTypeResponse,
+  siteType: string = SITE_TYPE,
 ): ContentTypeSettings {
   const { data, schema } = response;
   // The form only has the contents fields for folderish types.
@@ -122,7 +113,7 @@ export function toContentTypeSettings(
     id,
     title: data.title ?? response.title,
     description: data.description ?? '',
-    kind: id === SITE_TYPE ? 'site' : 'dexterity',
+    kind: id === siteType ? 'site' : 'dexterity',
     folderish,
     ...(folderish && { allowedContents }),
     // A map of behavior names, unordered: plone.restapi#2061 makes it a list.

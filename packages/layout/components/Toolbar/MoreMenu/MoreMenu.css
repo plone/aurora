@@ -1,7 +1,7 @@
-#toolbar-portals .react-aria-Popover:has(.more-menu) {
+/* #toolbar-portals .react-aria-Popover:has(.more-menu) {
   width: 360px;
   max-width: min(360px, calc(100vw - 80px));
-}
+} */
 
 #toolbar-portals .react-aria-Popover.more-menu-dropdown,
 .react-aria-Popover.more-menu-dropdown {
@@ -32,60 +32,14 @@
 }
 
 .more-menu {
-  padding: 1rem;
-  outline: none;
-
-  .react-aria-MenuItem[data-has-submenu]::after {
-    content: none;
-  }
-  .react-aria-MenuItem[data-has-submenu][aria-expanded='true']
-    > svg:last-child {
-    transform: rotate(180deg);
-  }
-
-  .react-aria-Header {
-    padding: 0.75rem;
-    color: var(--quanta-pigeon);
-    font-size: 0.75rem;
-    overflow-wrap: anywhere;
-  }
-
-  .react-aria-MenuItem {
-    display: flex;
-    min-height: 48px;
-    box-sizing: border-box;
-    align-items: center;
-    padding: 0.5rem 0.75rem;
-    border-top: 1px solid var(--quanta-smoke);
-    color: var(--quanta-sapphire);
-    cursor: pointer;
-    gap: 0.75rem;
-    outline: none;
-  }
-
-  .react-aria-MenuItem[data-focused] {
-    background: var(--quanta-snow);
-  }
-  .react-aria-MenuItem[data-disabled] {
-    color: var(--quanta-pigeon);
-    cursor: default;
-  }
   .more-menu-label {
     width: 40%;
-    color: var(--quanta-denim);
+    color: var(--toolbar-menu-item-color);
   }
-  .react-aria-Text {
-    flex: 1;
-  }
+
   .more-menu-value {
     flex: 1;
   }
-  svg {
-    width: 24px;
-    height: 24px;
-    color: var(--quanta-pigeon);
-  }
-
   svg.more-menu-state-icon {
     width: 18px;
     height: 18px;

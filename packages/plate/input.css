@@ -10,6 +10,7 @@
 @source './node_modules/@platejs/**/*.{js,jsx,ts,tsx}';
 @source './node_modules/@radix-ui/**/*.{js,jsx,ts,tsx}';
 @source './node_modules/sonner/**/*.{js,jsx,ts,tsx}';
+@source './node_modules/@plone/quanta/dist';
 
 /* Optional: keep Tailwind from walking into nested deps */
 @source not './node_modules/**/node_modules/**';

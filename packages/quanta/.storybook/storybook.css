@@ -1,0 +1,6 @@
+/*
+ * Tailwind for Quanta's Storybook. Tailwind finds the classes of this package
+ * by itself. `@plone/icons` needs no Tailwind: `Icon` sizes itself with SVG
+ * attributes.
+ */
+@import '../../theming/styles/tailwind.css';

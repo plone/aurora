@@ -5,7 +5,7 @@ import { RouterContextProvider } from 'react-router';
 import {
   ploneClientContext,
   ploneContentContext,
-} from '@plone/aurora/app/middleware.server';
+} from '@plone/react-router/context';
 
 vi.mock('@plone/react-router', () => ({
   requireAuthCookie: vi.fn().mockResolvedValue('fake-token'),
@@ -19,8 +19,20 @@ const mockSchema = {
   properties: {
     title: { title: 'Title', type: 'string' },
     description: { title: 'Description', type: 'string' },
+    blocks: { title: 'Blocks', type: 'dict' },
+    blocks_layout: { title: 'Blocks Layout', type: 'dict' },
   },
   required: ['title'],
+};
+
+// A type without the blocks behavior, such as File.
+const mockSchemaWithoutBlocks = {
+  ...mockSchema,
+  title: 'File',
+  properties: {
+    title: mockSchema.properties.title,
+    description: mockSchema.properties.description,
+  },
 };
 
 const mockContent = {
@@ -33,6 +45,7 @@ const mockContent = {
       root: '',
       items: [{ '@id': '/my-page', title: 'My Page' }],
     },
+    actions: { object: [{ id: 'edit' }] },
   },
   blocks: {},
   blocks_layout: { items: [] },
@@ -87,6 +100,112 @@ describe('Edit route', () => {
       // flattenToAppURL strips the API path prefix from @id
       expect(resultData.content['@id']).toBe('/++api++/my-page');
       expect(resultData.content.title).toBe('My Page');
+    });
+
+    describe('initial blocks', () => {
+      const initialBlocks = [
+        { type: 'title', children: [{ text: '' }] },
+        { type: 'p', children: [{ text: 'My default text' }] },
+      ];
+
+      const loadWith = async (
+        content: Record<string, unknown>,
+        schema: object = mockSchema,
+      ) => {
+        const context = new RouterContextProvider();
+        context.set(ploneClientContext, {
+          getType: vi.fn().mockResolvedValue({ data: schema }),
+        } as any);
+        context.set(ploneContentContext, content as any);
+        const request = new Request('http://example.com/my-page/edit');
+        const result = await loader({
+          request,
+          params: { '*': 'my-page' },
+          context,
+          pattern: '/my-page/edit',
+          url: new URL(request.url),
+        });
+        return (result as any).data;
+      };
+
+      afterEach(() => {
+        config.blocks.initialBlocks = {};
+      });
+
+      it('gives an item without a document the configured blocks', async () => {
+        config.settings.apiPath = 'http://example.com';
+        config.blocks.initialBlocks = { Document: initialBlocks };
+
+        const resultData = await loadWith(mockContent);
+
+        expect(resultData.initialBlocks).toEqual([
+          { type: 'title', children: [{ text: 'My Page' }] },
+          { type: 'p', children: [{ text: 'My default text' }] },
+        ]);
+      });
+
+      it('gives none to an item that has a document', async () => {
+        config.settings.apiPath = 'http://example.com';
+        config.blocks.initialBlocks = { Document: initialBlocks };
+
+        const resultData = await loadWith({
+          ...mockContent,
+          blocks: {
+            main: {
+              '@type': 'plate',
+              value: [{ type: 'p', children: [{ text: 'Saved' }] }],
+            },
+          },
+        });
+
+        expect(resultData.initialBlocks).toBeUndefined();
+      });
+
+      it('gives none to an item of a type without blocks', async () => {
+        config.settings.apiPath = 'http://example.com';
+        config.blocks.initialBlocks = {
+          File: [{ type: 'p', children: [{ text: 'Ignored' }] }],
+        };
+        const file: Record<string, unknown> = {
+          ...mockContent,
+          '@type': 'File',
+        };
+        delete file.blocks;
+        delete file.blocks_layout;
+
+        const resultData = await loadWith(file, mockSchemaWithoutBlocks);
+
+        expect(resultData.initialBlocks).toBeUndefined();
+        expect(resultData.content.blocks).toBeUndefined();
+      });
+    });
+  });
+
+  describe('loader permissions', () => {
+    it('refuses the view without the edit action', async () => {
+      const getTypeMock = vi.fn().mockResolvedValue({ data: mockSchema });
+      const context = new RouterContextProvider();
+      context.set(ploneClientContext, { getType: getTypeMock } as any);
+      context.set(ploneContentContext, {
+        ...mockContent,
+        '@components': {
+          ...mockContent['@components'],
+          actions: { object: [{ id: 'view' }] },
+        },
+      } as any);
+
+      const request = new Request('http://example.com/@@edit/my-page');
+
+      await expect(
+        loader({
+          request,
+          params: { '*': 'my-page' },
+          context,
+          pattern: '/@@edit/*',
+          url: new URL(request.url),
+        }),
+      ).rejects.toMatchObject({ init: { status: 401 } });
+      expect(getTypeMock).not.toHaveBeenCalled();
     });
   });
 
@@ -153,6 +272,34 @@ describe('Edit route', () => {
       expect(result.data).toEqual({
         errors: { title: ['Required input is missing.'] },
       });
+    });
+
+    it('returns a refused write to the form, as a message', async () => {
+      config.settings.apiPath = 'http://example.com';
+      const context = new RouterContextProvider();
+      context.set(ploneClientContext, {
+        updateContent: vi.fn().mockRejectedValue({
+          status: 409,
+          data: { type: 'Conflict', message: 'The page was changed meanwhile' },
+        }),
+      } as any);
+
+      const request = new Request('http://example.com/my-page/edit', {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ title: 'New title' }),
+      });
+
+      const result: any = await action({
+        request,
+        params: { '*': 'my-page' },
+        context,
+        pattern: '/my-page/edit',
+        url: new URL(request.url),
+      });
+
+      expect(result.init.status).toBe(409);
+      expect(result.data).toEqual({ error: 'The page was changed meanwhile' });
     });
 
     it('rethrows other errors', async () => {
@@ -277,6 +424,62 @@ describe('Edit route', () => {
       expect(form).toHaveAttribute('data-content-type', 'Document');
       expect(form).toHaveAttribute('data-content-title', 'My Page');
       expect(form.textContent).toContain('My Page');
+    });
+  });
+
+  describe('form per content type', () => {
+    // Testing Library is imported after `vi.resetModules()`, so its automatic
+    // cleanup misses these renders.
+    let unmount: (() => void) | undefined;
+    afterEach(() => {
+      unmount?.();
+      unmount = undefined;
+    });
+
+    async function renderEdit(type: string) {
+      vi.resetModules();
+      vi.doMock('@plone/react-router', () => ({
+        requireAuthCookie: vi.fn().mockResolvedValue('fake-token'),
+      }));
+      vi.doMock('react-router', async (importOriginal) => ({
+        ...((await importOriginal()) as any),
+        useLoaderData: () => ({
+          content: { ...mockContent, '@type': type },
+          schema: mockSchema,
+        }),
+      }));
+      vi.doMock('../components/EditForm/EditForm', () => ({
+        default: () => <div data-testid="default-form" />,
+      }));
+
+      const { default: registry } = await import('@plone/registry');
+      registry.registerComponent({
+        name: 'EditForm',
+        dependencies: ['Event'],
+        component: (props) => (
+          <div data-testid="event-form">{props.content.title}</div>
+        ),
+      });
+
+      const { render, screen } = await import('@testing-library/react');
+      const { default: EditMocked } = await import('./edit');
+      unmount = render(<EditMocked />).unmount;
+      delete registry.components['EditForm|Event'];
+      return screen;
+    }
+
+    it('renders the form registered for the type, with the loader data', async () => {
+      const screen = await renderEdit('Event');
+
+      expect(screen.getByTestId('event-form').textContent).toBe('My Page');
+      expect(screen.queryByTestId('default-form')).not.toBeInTheDocument();
+    });
+
+    it('renders the default form for a type without one', async () => {
+      const screen = await renderEdit('Document');
+
+      expect(screen.getByTestId('default-form')).toBeInTheDocument();
+      expect(screen.queryByTestId('event-form')).not.toBeInTheDocument();
     });
   });
 });

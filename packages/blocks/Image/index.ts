@@ -2,6 +2,7 @@ import React from 'react';
 import type { BlockConfigBase } from '@plone/types';
 import { ImageSchema } from './schema';
 import { ImageIcon } from '@plone/icons';
+import { getImageBlockSizes } from './utils';
 
 const ImageBlockInfo = {
   id: 'image',
@@ -15,6 +16,7 @@ const ImageBlockInfo = {
   category: 'media',
   blockSchema: ImageSchema,
   icon: ImageIcon,
+  getSizes: getImageBlockSizes,
 } satisfies Partial<BlockConfigBase>;
 
 export default ImageBlockInfo;

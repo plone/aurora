@@ -54,6 +54,22 @@ const cases: SlashCase[] = [
   { label: 'Callout', expect: (b) => expect(b.type).toBe('callout') },
   { label: 'Table of contents', expect: (b) => expect(b.type).toBe('toc') },
   {
+    label: 'Accordion',
+    expect: (b) => {
+      expect(b.type).toBe('accordion');
+      expect(b.children).toHaveLength(1);
+      expect(b.children?.[0]?.type).toBe('accordion_panel');
+    },
+  },
+  {
+    label: 'Grid',
+    expect: (b) => {
+      expect(b.type).toBe('grid');
+      expect(b.children).toHaveLength(2);
+      expect(b.children?.[0]?.type).toBe('grid_column');
+    },
+  },
+  {
     label: '3 columns',
     expect: (b) => {
       expect(b.type).toBe('column_group');
@@ -149,5 +165,45 @@ for (const label of ['Image', 'Teaser', 'Listing']) {
         (editor: any) => editor.selection?.anchor.path[0] ?? null,
       ),
     ).toBe(1);
+  });
+}
+
+for (const { filter, label } of [
+  { filter: 'quote', label: 'Blockquote' },
+  { filter: 'ima', label: 'Image' },
+]) {
+  test(`Slash menu filters its options to "${label}" as you type "${filter}"`, async ({
+    page,
+  }) => {
+    await login(page);
+    const pageId = await createNativeBlocksPage(page, [], {
+      extra: [{ type: 'p', children: [{ text: '' }] }],
+    });
+    await openInEditor(page, pageId);
+    const editorHandle = await getEditorHandle(page);
+
+    // Open the menu and let it settle before typing, like a person does.
+    // From slate-react 0.147, the editor took the DOM selection back from
+    // the focused filter input, and the browser dropped every typed key.
+    await focusBlockStart(page, editorHandle, 1);
+    await page.keyboard.type('/');
+    const combobox = page.getByRole('combobox');
+    await expect(combobox).toBeFocused();
+    await expect(
+      page.getByRole('option', { name: 'Heading 2', exact: true }),
+    ).toBeVisible();
+    // slate-react handles selection changes at most every 100 ms: wait past
+    // that, or the keys arrive before the editor takes the selection.
+    await page.waitForTimeout(300);
+
+    await page.keyboard.type(filter);
+    await expect(combobox).toHaveValue(filter);
+    await expect(page.getByRole('option')).toHaveText([label]);
+
+    await page.keyboard.press('Enter');
+    await expect(page.getByRole('combobox')).toHaveCount(0);
+    expect(JSON.stringify(await getValue(page, editorHandle))).not.toContain(
+      `"text":"/${filter}`,
+    );
   });
 }

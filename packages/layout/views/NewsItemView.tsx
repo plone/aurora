@@ -1,11 +1,12 @@
 import RenderBlocks from '../blocks/RenderBlocks';
-import type { RootLoader } from '@plone/aurora/app/root';
+import type { RootLoaderData } from '@plone/types';
 import config from '@plone/registry';
 import { hasBlocksData } from '@plone/helpers';
 import { useRouteLoaderData } from 'react-router';
+import DocumentTitle from '../components/DocumentTitle/DocumentTitle';
 
 export default function DefaultView() {
-  const rootData = useRouteLoaderData<RootLoader>('root');
+  const rootData = useRouteLoaderData<RootLoaderData>('root');
   const Container = config.getComponent('Container').component!;
 
   if (!rootData || rootData.content['@type'] !== 'News Item') {
@@ -20,7 +21,7 @@ export default function DefaultView() {
       {hasBlocks && <RenderBlocks content={content} />}
       {!hasBlocks && (
         <>
-          <h1 className="documentFirstHeading">{content.title}</h1>
+          <DocumentTitle>{content.title}</DocumentTitle>
           {Boolean(content.description) && (
             <p className="documentDescription">{content.description}</p>
           )}

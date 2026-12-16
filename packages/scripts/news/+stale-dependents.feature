@@ -1,0 +1,1 @@
+The `prereleaser` script stops when a package that the release leaves out would reject, with the dependency ranges of its published version, a version that the release publishes, and `--add-fragments` writes a news fragment for each such package. `pnpm check:workspace-ranges` fails when a published package declares a workspace dependency with `workspace:*`. @sneridagh

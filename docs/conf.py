@@ -123,7 +123,6 @@ exclude_patterns = [
 
 suppress_warnings = [
     # "toc.excluded",  # Suppress `WARNING: document isn't included in any toctree`
-    "toc.not_readable",  # Suppress `WARNING: toctree contains reference to nonexisting document 'news*'`
 ]
 
 # -- Options for HTML output -------------------------------------------------
@@ -318,6 +317,7 @@ latex_logo = "_static/logo_2x.png"
 # https://documatt.com/sphinx-reredirects/usage.html
 redirects = {
     "reference/storybook": "https://plone-storybook.readthedocs.io/",
+    "how-to-guides/add-the-theming-demo": "add-the-skin-tuner.html",
 }
 
 

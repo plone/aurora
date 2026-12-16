@@ -63,8 +63,9 @@ export default function TagsModal() {
   const vocabulary = vocabularyFetcher.data?.vocabulary ?? [];
   const visibleExisting = existingTags.filter((tag) => !removed.includes(tag));
 
+  // Closing without saving keeps the selection, so the user can pick
+  // another action for the same items.
   const close = () => {
-    setSelected('none');
     setShowTags(false);
   };
 
@@ -93,6 +94,7 @@ export default function TagsModal() {
       encType: 'application/json',
       action: '/@@contents/@tags',
     });
+    setSelected('none');
     close();
   };
 

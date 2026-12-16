@@ -1,6 +1,6 @@
 import React from 'react';
-import config from './index';
-import { describe, expect, it, afterEach, beforeEach } from 'vitest';
+import config, { routeId } from './index';
+import { describe, expect, it, afterEach, beforeEach, vi } from 'vitest';
 import type { WidgetsConfig } from '@plone/types';
 
 const MockDefaultWidget = () => <div data-testid="default-widget">Default</div>;
@@ -1293,6 +1293,7 @@ describe('Utilities registry', () => {
 describe('Routes registry', () => {
   afterEach(() => {
     config.set('routes', []);
+    config.set('routeOverrides', {});
   });
 
   it('registers a simple route', () => {
@@ -1555,5 +1556,336 @@ describe('Widgets registry: getWidget', () => {
   it('does not match a key registered in another category', () => {
     expect(config.getWidget('title', 'widget')).toBeUndefined();
     expect(config.getWidget('special', 'id')).toBeUndefined();
+  });
+});
+
+describe('routeId', () => {
+  it('is the explicit id when there is one', () => {
+    expect(
+      routeId({
+        type: 'route',
+        path: 'edit',
+        file: '@plone/cmsui/routes/edit.tsx',
+        options: { id: 'edit' },
+      }),
+    ).toBe('edit');
+  });
+
+  it('is the file as registered, without its extension', () => {
+    expect(
+      routeId({
+        type: 'route',
+        path: 'x',
+        file: '@plone/cmsui/routes/edit.tsx',
+      }),
+    ).toBe('@plone/cmsui/routes/edit');
+    expect(routeId({ type: 'index', file: './home.tsx' })).toBe('home');
+    expect(
+      routeId({ type: 'layout', file: 'my-addon/layout.jsx', children: [] }),
+    ).toBe('my-addon/layout');
+  });
+
+  it('is undefined for a prefix, which only groups routes', () => {
+    expect(
+      routeId({ type: 'prefix', path: '@@edit', children: [] }),
+    ).toBeUndefined();
+  });
+});
+
+describe('Overriding and removing routes', () => {
+  const install = () =>
+    config.registerRoute({
+      type: 'layout',
+      file: '@plone/cmsui/routes/layout.tsx',
+      children: [
+        {
+          type: 'prefix',
+          path: 'login',
+          children: [
+            { type: 'route', path: '*', file: '@plone/cmsui/routes/login.tsx' },
+          ],
+        },
+        {
+          type: 'route',
+          path: '@@sharing/*',
+          file: '@plone/cmsui/routes/sharing.tsx',
+        },
+      ],
+    });
+
+  beforeEach(() => {
+    config.set('routes', []);
+    config.set('routeOverrides', {});
+    install();
+  });
+
+  afterEach(() => {
+    config.set('routes', []);
+    config.set('routeOverrides', {});
+  });
+
+  it('replaces the file of a nested route, which keeps its id', () => {
+    config.overrideRoute('@plone/cmsui/routes/login', {
+      file: 'my-project/routes/login.tsx',
+    });
+
+    const login = (config.routes as any)[0].children[0].children[0];
+    expect(login).toEqual({
+      type: 'route',
+      path: '*',
+      file: 'my-project/routes/login.tsx',
+      options: { id: '@plone/cmsui/routes/login' },
+    });
+  });
+
+  it('keeps the registered routes as they were', () => {
+    config.overrideRoute('@plone/cmsui/routes/login', {
+      file: 'my-project/routes/login.tsx',
+    });
+
+    expect(JSON.stringify(config.get('routes'))).not.toContain('my-project');
+  });
+
+  it('merges the changes of repeated overrides', () => {
+    config.overrideRoute('@plone/cmsui/routes/sharing', {
+      file: 'my-project/routes/sharing.tsx',
+    });
+    config.overrideRoute('@plone/cmsui/routes/sharing', {
+      options: { caseSensitive: true },
+    });
+
+    expect((config.routes as any)[0].children[1]).toEqual({
+      type: 'route',
+      path: '@@sharing/*',
+      file: 'my-project/routes/sharing.tsx',
+      options: { id: '@plone/cmsui/routes/sharing', caseSensitive: true },
+    });
+  });
+
+  it('replaces the children of a layout', () => {
+    config.overrideRoute('@plone/cmsui/routes/layout', {
+      children: [
+        { type: 'route', path: 'about', file: 'my-project/about.tsx' },
+      ],
+    });
+
+    expect((config.routes as any)[0].children).toEqual([
+      { type: 'route', path: 'about', file: 'my-project/about.tsx' },
+    ]);
+  });
+
+  it('removes a route', () => {
+    config.removeRoute('@plone/cmsui/routes/sharing');
+
+    const children = (config.routes as any)[0].children;
+    expect(children).toHaveLength(1);
+    expect(JSON.stringify(children)).not.toContain('sharing');
+  });
+
+  it('removes a route with its children', () => {
+    config.removeRoute('@plone/cmsui/routes/layout');
+
+    expect(config.routes).toEqual([]);
+  });
+
+  it('throws for an id that is not registered', () => {
+    expect(() =>
+      config.overrideRoute('@plone/cmsui/routes/nope', { file: 'x.tsx' }),
+    ).toThrow('No route with the id "@plone/cmsui/routes/nope" is registered.');
+    expect(() => config.removeRoute('@plone/cmsui/routes/nope')).toThrow(
+      'No route with the id "@plone/cmsui/routes/nope" is registered.',
+    );
+  });
+
+  it('throws when overriding a removed route', () => {
+    config.removeRoute('@plone/cmsui/routes/sharing');
+
+    expect(() =>
+      config.overrideRoute('@plone/cmsui/routes/sharing', { file: 'x.tsx' }),
+    ).toThrow('The route "@plone/cmsui/routes/sharing" was removed');
+  });
+
+  it('gives the same routes when the configuration is applied twice', () => {
+    const project = () => {
+      config.overrideRoute('@plone/cmsui/routes/login', {
+        file: 'my-project/routes/login.tsx',
+      });
+      config.removeRoute('@plone/cmsui/routes/sharing');
+    };
+    project();
+    const once = JSON.stringify(config.routes);
+
+    // As HMR does in development: every add-on, then the project, again.
+    install();
+    project();
+
+    expect(JSON.stringify(config.routes)).toBe(once);
+  });
+});
+
+describe('setContentType', () => {
+  const View = () => <div>View</div>;
+  const Icon = () => <svg />;
+  const AddForm = () => <form>Add</form>;
+  const EditForm = () => <form>Edit</form>;
+  const TranslateForm = () => <form>Translate</form>;
+
+  beforeEach(() => {
+    config.set('settings', {
+      contentIcons: {},
+      downloadableObjects: ['File'],
+      viewableInBrowserObjects: [],
+      hideBreadcrumbs: ['Plone Site'],
+      mostUsedTypes: ['Document'],
+    } as any);
+    config.set('views', { contentTypesViews: {} } as any);
+    config.set('blocks', { initialBlocks: {}, initialBlocksFocus: {} } as any);
+  });
+
+  it('writes each field to the key that holds it', () => {
+    config.setContentType({
+      type: 'Video',
+      view: View,
+      icon: Icon,
+      initialBlocks: [{ type: 'title', children: [{ text: '' }] }],
+      initialBlocksFocus: 'title',
+      viewableInBrowser: true,
+      hideBreadcrumbs: true,
+      mostUsed: true,
+      addForm: AddForm,
+      editForm: EditForm,
+      translateForm: TranslateForm,
+    });
+
+    expect(config.views.contentTypesViews.Video).toBe(View);
+    expect(config.settings.contentIcons.Video).toBe(Icon);
+    expect(config.blocks.initialBlocks.Video).toEqual([
+      { type: 'title', children: [{ text: '' }] },
+    ]);
+    expect(config.blocks.initialBlocksFocus.Video).toBe('title');
+    expect(config.settings.viewableInBrowserObjects).toContain('Video');
+    expect(config.settings.hideBreadcrumbs).toContain('Video');
+    expect(config.settings.mostUsedTypes).toContain('Video');
+    expect(
+      config.getComponent({ name: 'AddForm', dependencies: 'Video' }).component,
+    ).toBe(AddForm);
+    expect(
+      config.getComponent({ name: 'EditForm', dependencies: 'Video' })
+        .component,
+    ).toBe(EditForm);
+    expect(
+      config.getComponent({ name: 'TranslateForm', dependencies: 'Video' })
+        .component,
+    ).toBe(TranslateForm);
+  });
+
+  it('creates the keys it writes when the registry has none yet', () => {
+    config.set('settings', {} as any);
+    config.set('views', {} as any);
+    config.set('blocks', {} as any);
+
+    config.setContentType({
+      type: 'Video',
+      view: View,
+      icon: Icon,
+      initialBlocksFocus: 'title',
+      downloadable: true,
+    });
+
+    expect(config.views.contentTypesViews.Video).toBe(View);
+    expect(config.settings.contentIcons.Video).toBe(Icon);
+    expect(config.blocks.initialBlocksFocus.Video).toBe('title');
+    expect(config.settings.downloadableObjects).toEqual(['Video']);
+  });
+
+  it('leaves the fields it does not give alone, on a second call', () => {
+    config.setContentType({
+      type: 'Video',
+      view: View,
+      icon: Icon,
+      hideBreadcrumbs: true,
+      mostUsed: true,
+    });
+
+    config.setContentType({ type: 'Video', mostUsed: false });
+
+    expect(config.views.contentTypesViews.Video).toBe(View);
+    expect(config.settings.contentIcons.Video).toBe(Icon);
+    expect(config.settings.hideBreadcrumbs).toContain('Video');
+    expect(config.settings.mostUsedTypes).not.toContain('Video');
+    expect(config.settings.mostUsedTypes).toContain('Document');
+  });
+
+  it('adds a list type once, and removes it on false', () => {
+    config.setContentType({ type: 'Video', hideBreadcrumbs: true });
+    config.setContentType({ type: 'Video', hideBreadcrumbs: true });
+
+    expect(
+      config.settings.hideBreadcrumbs.filter((type) => type === 'Video'),
+    ).toHaveLength(1);
+
+    config.setContentType({ type: 'Video', hideBreadcrumbs: false });
+
+    expect(config.settings.hideBreadcrumbs).not.toContain('Video');
+    expect(config.settings.hideBreadcrumbs).toContain('Plone Site');
+  });
+
+  it('removes a type from the downloadable list on false', () => {
+    config.setContentType({ type: 'File', downloadable: false });
+
+    expect(config.settings.downloadableObjects).not.toContain('File');
+  });
+
+  it('makes downloadable and viewableInBrowser exclude each other', () => {
+    config.setContentType({ type: 'File', downloadable: true });
+    expect(config.settings.downloadableObjects).toContain('File');
+
+    config.setContentType({ type: 'File', viewableInBrowser: true });
+    expect(config.settings.viewableInBrowserObjects).toContain('File');
+    expect(config.settings.downloadableObjects).not.toContain('File');
+
+    config.setContentType({ type: 'File', downloadable: true });
+    expect(config.settings.downloadableObjects).toContain('File');
+    expect(config.settings.viewableInBrowserObjects).not.toContain('File');
+  });
+
+  it('throws when a type is both downloadable and viewable in the browser', () => {
+    expect(() =>
+      config.setContentType({
+        type: 'File',
+        downloadable: true,
+        viewableInBrowser: true,
+      }),
+    ).toThrow(/both downloadable and viewable/);
+    expect(config.settings.downloadableObjects).toContain('File');
+    expect(config.settings.viewableInBrowserObjects).not.toContain('File');
+  });
+
+  it('does not write a Volto-shaped initialBlocks, and warns with the type', () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+
+    config.setContentType({
+      type: 'Video',
+      initialBlocks: ['title', 'slate'] as any,
+    });
+    config.setContentType({
+      type: 'Event',
+      initialBlocks: [{ '@type': 'teaser' }] as any,
+    });
+
+    expect(config.blocks.initialBlocks.Video).toBeUndefined();
+    expect(config.blocks.initialBlocks.Event).toBeUndefined();
+    expect(warn).toHaveBeenCalledTimes(2);
+    expect(warn.mock.calls[0][0]).toContain('"Video"');
+    expect(warn.mock.calls[1][0]).toContain('"Event"');
+    warn.mockRestore();
+  });
+
+  it('keeps an initialBlocks already set when a call does not give one', () => {
+    const blocks = [{ type: 'p', children: [{ text: 'Hi' }] }];
+    config.setContentType({ type: 'Video', initialBlocks: blocks });
+    config.setContentType({ type: 'Video', mostUsed: true });
+
+    expect(config.blocks.initialBlocks.Video).toEqual(blocks);
   });
 });

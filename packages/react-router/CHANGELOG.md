@@ -8,6 +8,37 @@
 
 <!-- towncrier release notes start -->
 
+## 2.0.0-alpha.11 (2026-12-03)
+
+### Bugfix
+
+- Declare the dependencies on the other `@plone/*` packages as caret ranges (`workspace:^`), not exact versions: a project that installs a newer release of one of them no longer gets two copies of it, such as two configuration registries of `@plone/registry`. @sneridagh 
+
+## 2.0.0-alpha.10 (2026-12-01)
+
+### Breaking
+
+- Moved `getAddonRoutesConfig` to the new `@plone/react-router/routes` entry, and made `@react-router/dev` an optional peer dependency. The main entry no longer includes a copy of the route helpers of `@react-router/dev`, nor imports `node:path`. Import `getAddonRoutesConfig` from `@plone/react-router/routes` in your app's `routes.ts`. @sneridagh 
+
+### Feature
+
+- Added `@plone/react-router/context` with the request contexts (`ploneClientContext`, `ploneContentContext`, `ploneSiteContext`, `ploneUserContext`, `ploneClearAuthCookieContext`) and the new `ploneLocaleContext`, and moved `getPloneClientClass` here from the app, so add-ons can use them without importing the app. @sneridagh 
+- Changed `getAddonRoutesConfig()` to read the routes and add-ons generated in the app's `.plone` folder when it's called without arguments. @sneridagh 
+
+### Internal
+
+- Changed the error of `getAddonRoutesConfig()` for missing generated files to suggest the `@plone/aurora` preset. @sneridagh 
+
+## 2.0.0-alpha.9 (2026-11-25)
+
+### Feature
+
+- Routes registered by add-ons get a readable id that is the same on every machine, such as `@plone/cmsui/routes/edit`, instead of their absolute file path. `getAddonRoutesConfig` also warns when two routes match the same URL. @sneridagh [#386](https://github.com/plone/aurora/issues/386)
+
+### Bugfix
+
+- Fixed `getAddonRoutesConfig` resolving a file of `@plone/cmsui-extra` to the folder of `@plone/cmsui`, and changing the routes passed to it. @sneridagh [#386](https://github.com/plone/aurora/issues/386)
+
 ## 2.0.0-alpha.8 (2026-10-29)
 
 ### Bugfix

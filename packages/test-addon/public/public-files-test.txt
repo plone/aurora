@@ -1,0 +1,1 @@
+Served from the public folder of @plone/test-addon.

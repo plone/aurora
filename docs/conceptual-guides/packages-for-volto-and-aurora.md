@@ -59,6 +59,7 @@ The plone.restapi part is shared: `createRestApiDriver(request, backend)` takes 
 A driver also says what its backend can do, with `capabilities`.
 The screens hide or disable what the backend can't do yet, so they work with the released plone.restapi and gain features as new services land.
 `detectRestApi` finds out which services the backend has.
+It is shared by all the package's control panels: the app detects once and keeps the answer (Aurora for a minute per backend, Volto for the session), and each panel derives its capabilities from it.
 
 (translations)=
 
@@ -83,7 +84,17 @@ volto-plate's {file}`scripts/plate-i18n.mjs` shows how: it generates a `defineMe
 
 ## Styles
 
-Plone Aurora's Tailwind setup scans the package's source, so Aurora needs nothing else.
+Plone Aurora's Tailwind setup scans the package's source.
+For the registry to add it to the scanned sources, the package declares `tailwindcss` as an optional peer dependency, which Volto doesn't install:
+
+```json
+"peerDependencies": {
+  "tailwindcss": "^4.0.0"
+},
+"peerDependenciesMeta": {
+  "tailwindcss": { "optional": true }
+}
+```
 
 Volto has no Tailwind, so the package ships compiled CSS for it.
 `@plone/controlpanels` builds {file}`dist/controlpanels.css` with the Tailwind CLI, then a PostCSS step:

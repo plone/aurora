@@ -1,0 +1,71 @@
+.toolbar-menu {
+  padding: 1rem;
+  outline: none;
+  --toolbar-menu-item-color: var(--quanta-sapphire);
+  --highlight-background: var(--quanta-smoke);
+  --highlight-color: var(--quanta-sapphire);
+  --highlight-icon-color: var(--quanta-iron);
+
+  .react-aria-Header {
+    margin-bottom: 0.5rem;
+    color: var(--quanta-pigeon);
+    font-size: 0.75rem;
+    overflow-wrap: anywhere;
+  }
+
+  /* Keep the items self-contained: on mobile the menu renders in a sheet,
+     outside the toolbar shadow root and its base Menu styles. */
+  .react-aria-MenuItem {
+    display: flex;
+    align-items: center;
+    padding: 1rem;
+    color: var(--toolbar-menu-item-color);
+    column-gap: 0.5rem;
+    cursor: pointer;
+    text-decoration: none;
+
+    .react-aria-Text {
+      flex: 1;
+      color: var(--toolbar-menu-item-color);
+    }
+
+    .icon {
+      color: var(--quanta-pigeon);
+    }
+
+    &[data-focused='true'] {
+      --toolbar-menu-item-color: var(--highlight-color, var(--quanta-air));
+      background: var(
+        --highlight-background,
+        var(--quanta-sapphire)
+      ); /*var(--quanta-snow)*/
+
+      .icon {
+        color: var(--highlight-icon-color, var(--quanta-smoke));
+      }
+
+      .react-aria-Text {
+        color: var(--toolbar-menu-item-color);
+      }
+    }
+
+    &[data-disabled] {
+      --toolbar-menu-item-color: var(--quanta-pigeon);
+      cursor: default;
+    }
+
+    &[data-has-submenu] {
+      &::after {
+        content: none;
+      }
+
+      &[aria-expanded='true'] > svg:last-child {
+        transform: rotate(180deg);
+      }
+    }
+
+    &:not(:last-child) {
+      border-bottom: 1px solid var(--quanta-smoke);
+    }
+  }
+}

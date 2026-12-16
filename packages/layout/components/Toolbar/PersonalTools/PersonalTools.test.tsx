@@ -29,10 +29,9 @@ describe('PersonalTools', () => {
     expect(
       screen.queryByRole('menuitem', { name: 'Site setup' }),
     ).not.toBeInTheDocument();
-    expect(screen.getByRole('menuitem', { name: 'Profile' })).toHaveAttribute(
-      'href',
-      '/@@personal-information',
-    );
+    expect(
+      screen.getByRole('menuitem', { name: 'Edit your Profile' }),
+    ).toHaveAttribute('href', '/@@personal-information');
     expect(
       screen.getByRole('menuitem', { name: 'Preferences' }),
     ).toHaveAttribute('href', '/@@personal-preferences');
@@ -63,13 +62,15 @@ describe('PersonalTools', () => {
       screen.getByRole('menuitem', { name: 'Account settings' }),
     ).toHaveAttribute('href', '/account');
     expect(
-      screen.queryByRole('menuitem', { name: 'Profile' }),
+      screen.queryByRole('menuitem', { name: 'Edit your Profile' }),
     ).not.toBeInTheDocument();
     expect(
       screen.queryByRole('menuitem', { name: 'Site setup' }),
     ).not.toBeInTheDocument();
-    expect(
-      screen.queryByRole('menuitem', { name: 'Log out' }),
-    ).not.toBeInTheDocument();
+    // Log out is always shown next to the user name, also with personal tools actions
+    expect(screen.getByRole('menuitem', { name: 'Log out' })).toHaveAttribute(
+      'href',
+      '/logout',
+    );
   });
 });

@@ -1,5 +1,12 @@
 name: Unit Tests
-on: [push, pull_request]
+on:
+  # Pull requests run on the pull_request event only, so each check reports once
+  # per pull request, from this repository or a fork, and can be required.
+  push:
+    branches:
+      - main
+  pull_request:
+  workflow_dispatch:
 
 env:
   node-version: 26.x
@@ -12,13 +19,13 @@ concurrency:
 
 jobs:
   unitTests:
-    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name != github.event.pull_request.base.repo.full_name
     name: ${{ matrix.name }}
     runs-on: ubuntu-latest
     strategy:
       fail-fast: false
       matrix:
         name:
+          - '@plone/aurora'
           # - '@plone/blocks'
           - '@plone/cmsui'
           - '@plone/components'
@@ -37,10 +44,9 @@ jobs:
           node-version: ${{ matrix.node-version }}
 
       - name: Run unit tests ${{ matrix.name }}
-        run: pnpm --filter @plone/aurora exec init-loaders && pnpm --filter ${{ matrix.name }} test
+        run: pnpm --filter @plone/aurora-dev typegen && pnpm --filter ${{ matrix.name }} test
 
   client:
-    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name != github.event.pull_request.base.repo.full_name
     name: '@plone/client'
     runs-on: ubuntu-latest
     strategy:
@@ -74,22 +80,3 @@ jobs:
           log-output-if: failure
 
       - run: pnpm --filter @plone/client test
-
-  aurora:
-    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name != github.event.pull_request.base.repo.full_name
-    name: '@plone/aurora'
-    runs-on: ubuntu-latest
-    strategy:
-      fail-fast: false
-      matrix:
-        node-version: [26.x]
-    steps:
-      - uses: actions/checkout@v7
-      - name: Set up Node.js environment
-        uses: ./.github/actions/node_env_setup
-        with:
-          node-version: ${{ matrix.node-version }}
-
-      - run: make build-deps
-
-      - run: pnpm --filter @plone/aurora test

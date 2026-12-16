@@ -60,8 +60,20 @@ const schema = {
   properties: {
     title: { title: 'Title', type: 'string' },
     description: { title: 'Description', type: 'string' },
+    blocks: { title: 'Blocks', type: 'dict' },
+    blocks_layout: { title: 'Blocks Layout', type: 'dict' },
   },
   required: [],
+} as any;
+
+// A type without the blocks behavior, such as File.
+const schemaWithoutBlocks = {
+  ...schema,
+  title: 'File',
+  properties: {
+    title: schema.properties.title,
+    description: schema.properties.description,
+  },
 } as any;
 
 const content = { '@id': '/en/page', '@type': 'Document', title: 'Page' };
@@ -141,6 +153,35 @@ describe('ContentForm', () => {
       'href',
       '/en/source',
     );
+  });
+
+  it('starts on the blocks editor when the type has blocks', () => {
+    renderForm();
+
+    expect(screen.getByTestId('blocks-editor')).toBeInTheDocument();
+    expect(
+      screen.getByRole('tab', { name: 'cmsui.blocksEditor.blocksTab' }),
+    ).toHaveAttribute('aria-selected', 'true');
+    expect(screen.getByLabelText('cmsui.toolbar.settings')).toBeInTheDocument();
+  });
+
+  it('shows only the fields when the type has no blocks', () => {
+    renderForm({
+      content: { '@id': '/en/file', '@type': 'File', title: 'File' },
+      schema: schemaWithoutBlocks,
+      asidePanels: { content: <p>Source fields</p> },
+    });
+
+    expect(screen.queryByRole('tab')).not.toBeInTheDocument();
+    expect(screen.queryByTestId('blocks-editor')).not.toBeInTheDocument();
+    expect(screen.getByTestId('fields')).toBeVisible();
+    expect(screen.getByText('Source fields')).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'File' })).toBeVisible();
+    // No block, so no block settings to show.
+    expect(
+      screen.queryByLabelText('cmsui.toolbar.settings'),
+    ).not.toBeInTheDocument();
+    expect(screen.getByLabelText('cmsui.save')).toBeInTheDocument();
   });
 
   it('shows an error that belongs to no field as a toast', () => {

@@ -31,6 +31,473 @@ It is usually better and quicker to move your items into new locations and copy 
 
 ## Upgrading to Plone Aurora
 
+(upgrade-guide-icons-without-tailwind)=
+
+### `@plone/icons` needs no Tailwind and no stylesheet
+
+```{versionchanged} 1.0.0-alpha.31
+These steps apply when you upgrade from Plone Aurora 1.0.0-alpha.30 or earlier to 1.0.0-alpha.31 or later.
+```
+
+The `Icon` component of `@plone/icons` now sets its size, its default fill and `pointer-events="none"` as SVG presentation attributes, instead of relying on the `icon-*` Tailwind utilities and on {file}`@plone/icons/icons.css`.
+Icons now have their size in any theme, including a public UI theme without Tailwind, and any CSS rule still overrides it.
+`@plone/icons` doesn't use Tailwind anymore, so `@plone/registry` no longer adds it to the Tailwind sources.
+
+In your add-ons:
+
+-   Remove the imports of {file}`@plone/icons/icons.css`.
+    The file is empty and deprecated, and will be removed in a future release.
+
+    ```diff
+    -@import '@plone/icons/icons.css';
+    ```
+
+-   Remove any Tailwind `@source` entry for `@plone/icons`.
+-   To change the icon sizes in your theme, set the `--quanta-icon-size` CSS custom property to scale all of them, or `--quanta-icon-size-<size>`, such as `--quanta-icon-size-sm`, to change one.
+    `@plone/theming` and `@plone/cmsui` set `--quanta-icon-size` to Tailwind's `--spacing`.
+
+The `icon-*` Tailwind utilities of `@plone/theming` and `@plone/cmsui`, such as `className="icon-xl"` or `className="icon-[70px]"`, still work.
+
+```{versionchanged} 1.0.0-alpha.34
+`Icon` sets `display: var(--quanta-icon-display, inline-block)` as an inline style, so icons stay `inline-block` where a CSS reset such as Tailwind's preflight makes every `svg` a block.
+```
+
+A display rule or class on an icon, such as `.my-toolbar .icon { display: none }` or Tailwind's `hidden`, doesn't override the inline style.
+Set the `--quanta-icon-display` CSS custom property instead, such as `.my-toolbar .icon { --quanta-icon-display: none }` or `className="[--quanta-icon-display:none]"`, or use the important modifier, as in `hidden!`.
+
+(upgrade-guide-svg-react-icon-props)=
+
+### `*.svg?react` components take the props of `Icon`
+
+```{versionchanged} 1.0.0-alpha.28
+These steps apply when you upgrade from Plone Aurora 1.0.0-alpha.27 or earlier to 1.0.0-alpha.28 or later.
+```
+
+The SVGR Vite plugin of `@plone/icons` wraps every `*.svg?react` import in the `Icon` component.
+`@plone/types` declared these components with the props of an `<svg>` element instead, and its declaration took precedence over the one in `@plone/icons/svg`.
+So TypeScript rejected props such as `size` and `color`, and accepted props such as `strokeWidth` that `Icon` doesn't pass to the `<svg>` element.
+
+Now `@plone/types` declares them with the props of `Icon`, except `children`, and `@plone/icons/svg` loads that declaration.
+Your add-on doesn't need a {file}`types.d.ts` file for them anymore, and an existing `import '@plone/icons/svg';` keeps working.
+
+If TypeScript now rejects a prop of a `*.svg?react` component, the component never received it.
+Use `className` or `style` instead, or the `size` and `color` props of `Icon`.
+
+```diff
+-<ChevronIcon width={18} height={18} />
++<ChevronIcon size="sm" />
+```
+
+(upgrade-guide-no-imports-from-the-app)=
+
+### Add-ons don't import from the app
+
+```{versionchanged} 1.0.0-alpha.28
+These steps apply when you upgrade an add-on from Plone Aurora 1.0.0-alpha.27 or earlier to 1.0.0-alpha.28 or later.
+```
+
+```{deprecated} 1.0.0-alpha.28
+Importing from `@plone/aurora/app/*` and `@plone/aurora/.plone/*` in an add-on.
+```
+
+An add-on can't know which app it runs in, so it must not import from the app.
+Those imports only resolved inside the Plone Aurora monorepo, through the `@plone/aurora/*` paths of each package's {file}`tsconfig.json`.
+Everything they provided now comes from packages, and the core packages no longer import from the app.
+
+The app still exports the request contexts and `getPloneClientClass` from {file}`app/middleware.server.ts`, so your add-on keeps working for now.
+These exports will be removed in a later release.
+Change the imports of your add-on as follows.
+
+| Import from the app | Replacement |
+| --- | --- |
+| `ploneClientContext`, `ploneContentContext`, `ploneSiteContext`, `ploneUserContext`, `ploneClearAuthCookieContext` from `@plone/aurora/app/middleware.server` | The same names from `@plone/react-router/context` |
+| `getPloneClientClass` from `@plone/aurora/app/middleware.server` | `getPloneClientClass` from `@plone/react-router` |
+| `getLocale(context)` from `@plone/aurora/app/i18next.server` | `context.get(ploneLocaleContext)`, with `ploneLocaleContext` from `@plone/react-router/context` |
+| `RootLoader` from `@plone/aurora/app/root`, in `useRouteLoaderData` | `RootLoaderData` from `@plone/types` |
+| `RootLoader` from `@plone/aurora/app/root`, in `MetaFunction` | `RootLoader` from `@plone/types` |
+| `@plone/aurora/.plone/cmsui.css?url` | `@plone/registry/styles/cmsui.css?url` |
+| `@plone/aurora/.plone/publicui.css?url` | `@plone/registry/styles/publicui.css?url` |
+
+For example:
+
+```diff
+-import { ploneClientContext } from '@plone/aurora/app/middleware.server';
+-import { getLocale } from '@plone/aurora/app/i18next.server';
+-import type { RootLoader } from '@plone/aurora/app/root';
++import {
++  ploneClientContext,
++  ploneLocaleContext,
++} from '@plone/react-router/context';
++import type { RootLoaderData } from '@plone/types';
+
+ export async function loader({ context }: Route.LoaderArgs) {
+   const cli = context.get(ploneClientContext);
+-  const locale = getLocale(context);
++  const locale = context.get(ploneLocaleContext);
+   // ...
+ }
+
+-const rootData = useRouteLoaderData<RootLoader>('root');
++const rootData = useRouteLoaderData<RootLoaderData>('root');
+```
+
+`RootLoaderData` only declares the data that the app's root loader returns itself.
+If your add-on reads data that a `rootLoaderData` utility adds, declare it with module augmentation, as described in {doc}`../how-to-guides/fetch-additional-data-root-loader`.
+
+Add `@plone/react-router` to the `dependencies` of your add-on, and `@plone/types` to its `devDependencies`, if they are not there yet.
+If its {file}`tsconfig.json` maps `@plone/aurora/*` to the app, or includes the app's {file}`.react-router/types`, remove those entries.
+
+(upgrade-guide-aurora-framework-package)=
+
+### `@plone/aurora` is the framework, and the core app is `@plone/aurora-dev`
+
+```{versionchanged} 1.0.0-alpha.28
+These steps apply when you upgrade from Plone Aurora 1.0.0-alpha.27 or earlier to 1.0.0-alpha.28 or later.
+```
+
+`@plone/aurora` is now the Plone Aurora framework, in {file}`packages/aurora` of the Plone Aurora repository: what an app installs to build on Plone Aurora.
+The app that develops Plone Aurora in {file}`apps/aurora` is now `@plone/aurora-dev`, which is private and never published.
+The `@plone/aurora` package continues the version history and the git tags of the app.
+
+The framework has the following entries.
+
+`@plone/aurora/vite`
+: `PloneAuroraVitePlugin()`, the Vite plugins and configuration that the app's {file}`vite.config.ts` had: the Plone registry, Tailwind, the React Compiler, SVG imports, the Plone devtools, and the `optimizeDeps` lists.
+
+`@plone/aurora/preset`
+: `ploneAurora()`, the React Router preset of an app.
+  Before React Router evaluates the app's {file}`routes.ts`, it generates the files of the Plone registry in the app's {file}`.plone` folder, including the routes that the add-ons register.
+
+`@plone/aurora/registry.config`
+: The official add-ons, which an app or an add-on repository extends in its {file}`registry.config.ts`.
+  `@plone/aurora/registry-publicui.config` has the add-ons of the public UI only.
+
+If your add-on repository runs the core app of a checkout, as the Cookieplone templates do, change the app's package name in its {file}`Makefile` and scripts.
+
+```diff
+-pnpm --filter @plone/aurora start
++pnpm --filter @plone/aurora-dev start
+```
+
+The `import { addons } from '@plone/aurora/registry.config'` in your {file}`registry.config.ts` keeps working: it now imports the list from the framework.
+Run `make build-deps` after updating the checkout, because the core app now needs the built `@plone/aurora` package.
+
+If you maintain your own app, use the framework in its {file}`vite.config.ts`, before React Router's plugin, instead of the plugins and the configuration it had.
+
+```ts
+import { reactRouter } from '@react-router/dev/vite';
+import { PloneAuroraVitePlugin } from '@plone/aurora/vite';
+import { defineConfig } from 'vite';
+
+export default defineConfig({
+  plugins: [PloneAuroraVitePlugin(), reactRouter()],
+});
+```
+
+Add the preset to the app's {file}`react-router.config.ts`, and remove `init-loaders` from the scripts that run `react-router dev`, `react-router build` or `react-router typegen`.
+Keep it before the unit tests, which don't run React Router.
+
+```ts
+import type { Config } from '@react-router/dev/config';
+import { ploneAurora } from '@plone/aurora/preset';
+
+export default {
+  ssr: true,
+  presets: [ploneAurora()],
+} satisfies Config;
+```
+
+```diff
+-    "dev": "pnpm exec init-loaders && react-router dev",
+-    "build": "pnpm exec init-loaders && react-router build",
++    "dev": "react-router dev",
++    "build": "react-router build",
+```
+
+The framework also has the runtime of an app, which was in the app's {file}`app` folder: the root route, the entries, the middleware, the i18n setup, the configuration, and the production server.
+An app's files re-export them.
+
+```{code-block} ts
+:caption: app/root.tsx
+
+export { handle, Layout, ErrorBoundary } from '@plone/aurora/app/root';
+export { middleware, loader } from '@plone/aurora/app/root.server';
+```
+
+```{code-block} ts
+:caption: app/entry.client.tsx
+
+import '@plone/aurora/app/entry.client';
+```
+
+```{code-block} ts
+:caption: app/entry.server.tsx
+
+export {
+  default,
+  streamTimeout,
+  instrumentations,
+} from '@plone/aurora/app/entry.server';
+```
+
+```{code-block} ts
+:caption: app/routes.ts
+
+import type { RouteConfig } from '@react-router/dev/routes';
+import { auroraRoutes, getAddonRoutesConfig } from '@plone/aurora/routes';
+
+export default [
+  ...auroraRoutes(),
+  ...getAddonRoutesConfig(),
+] satisfies RouteConfig;
+```
+
+The production server is the `plone-aurora-serve` command of `@plone/aurora`, or `import '@plone/aurora/server'` in the app's {file}`server.js`, so `node server.js build/server/index.js` keeps working.
+
+An app depends on `@plone/aurora` only, besides React, React Router and its build tools.
+The framework depends on the official add-ons and on the libraries that the runtime uses, so they always come in versions that work together.
+Remove them from the app's {file}`package.json`, and keep your own add-ons and the third-party ones.
+
+```json
+{
+  "dependencies": {
+    "@plone/aurora": "^1.0.0-alpha.28",
+    "react": "^19.2.7",
+    "react-dom": "^19.2.7",
+    "react-router": "8.5.0"
+  },
+  "devDependencies": {
+    "@react-router/dev": "8.5.0",
+    "@types/node": "^26",
+    "@types/react": "^19.2.0",
+    "@types/react-dom": "^19.2.0",
+    "typescript": "^5.9.2",
+    "vite": "^8.0.8"
+  }
+}
+```
+
+The {file}`registry.config.ts` still lists the official add-ons by name: when the app doesn't depend on an add-on, `@plone/registry` resolves it through the app's dependencies.
+The `compilerOptions.types` of the app's {file}`tsconfig.json` only need `vite/client`.
+
+Add-ons that still import the request contexts from `@plone/aurora/app/middleware.server` keep working, because the framework exports that module.
+Import them from `@plone/react-router/context` instead, as described in {ref}`upgrade-guide-no-imports-from-the-app`.
+
+`@plone/registry` no longer generates {file}`.plone/vite.loader.js`: its Vite plugin applies the add-ons' `vite.extend` files itself.
+Remove the `applyAddonViteConfiguration` import from your app's {file}`vite.config.ts`, and return the config directly.
+A `vite.extend` file can no longer add or remove plugins, because Vite resolves the plugins before it runs the plugins' `config` hooks: add plugins in the app's {file}`vite.config.ts`.
+
+(upgrade-guide-thin-app-projects)=
+
+### Projects install `@plone/aurora` instead of checking out the core
+
+```{versionchanged} 1.0.0-alpha.28
+These steps apply when you upgrade a project or an add-on repository that Cookieplone generated for Plone Aurora 1.0.0-alpha.27 or earlier.
+```
+
+The Cookieplone templates checked out the Plone Aurora repository in a {file}`core` folder with {term}`mrs-developer`, and ran its app with your {file}`registry.config.ts`.
+Now the frontend folder is a React Router app that installs `@plone/aurora` from npm, as described in {ref}`upgrade-guide-aurora-framework-package`.
+It's still the pnpm workspace root, and your add-ons stay in {file}`packages`, registered in {file}`registry.config.ts`.
+{doc}`../conceptual-guides/cookieplone-frontend-add-on` describes the new structure.
+
+The quickest way to upgrade is to generate a new add-on or project with Cookieplone, with the same names, and copy your add-ons into it.
+To upgrade by hand, make the following changes in your frontend folder.
+
+1.  Remove the core checkout and the files that set it up.
+
+    - Remove the `core` entry from {file}`mrs.developer.json`.
+      If it was the only entry, remove the file, and `mrs-developer` from the `devDependencies`.
+    - Replace {file}`.pnpmfile.cjs`, which loaded the pnpm catalog from {file}`core/catalog.json`, with one that loads the catalog of `@plone/aurora`.
+
+      ```js
+      module.exports = require('./node_modules/.pnpm-config/@plone/aurora/pnpmfile.cjs');
+      ```
+
+    - Remove the {file}`core` folder.
+    - In the {file}`Makefile`, remove the `missdev` call for the core, the `build-deps` target, and the `core/packages/*/dist` targets.
+      `make install` only runs `pnpm install`.
+
+2.  Add the app files that `@plone/aurora` needs: the {file}`app` folder with {file}`root.tsx`, {file}`routes.ts`, {file}`entry.client.tsx` and {file}`entry.server.tsx`, {file}`react-router.config.ts`, {file}`vite.config.ts`, {file}`server.js` and {file}`tsconfig.json`.
+    {ref}`upgrade-guide-aurora-framework-package` shows their contents.
+    Create a {file}`public` folder for the files that your app serves at the root of the site, and add {file}`.react-router`, {file}`.plone` and {file}`/public/locales/` to {file}`.gitignore`.
+
+3.  In {file}`pnpm-workspace.yaml`, remove the {file}`core` entries from `packages` and the `publicHoistPattern` list.
+    Keep the `overrides` of React, React DOM and Jotai.
+    Then add `@plone/aurora` as a config dependency.
+
+    ```shell
+    pnpm add --config @plone/aurora@1.0.0-alpha.29
+    ```
+
+    It adds `configDependencies` to {file}`pnpm-workspace.yaml`.
+
+    ```yaml
+    packages:
+      - 'packages/*'
+      - 'packages/**/packages/*'
+
+    configDependencies:
+      '@plone/aurora': 1.0.0-alpha.29
+
+    minimumReleaseAgeExclude:
+      - '@plone/*'
+
+    overrides:
+      react: ^19.2.7
+      react-dom: ^19.2.7
+      jotai: ^2.12.5
+    ```
+
+    pnpm installs config dependencies before the others, and {file}`.pnpmfile.cjs` loads the catalog of `@plone/aurora` from it: the versions that go with that release, such as those of the `@plone/*` packages, React, React Router, TypeScript, Vite, and the lint and test tools.
+    The catalog of Plone Aurora replaces {file}`core/catalog.json`.
+    A version in the `catalog` of {file}`pnpm-workspace.yaml` wins over it.
+    pnpm waits a day before it installs a new release, unless the package is in `minimumReleaseAgeExclude`.
+    Add `@plone/*` to it, so you can install a Plone Aurora release as soon as it's out.
+
+4.  In the root {file}`package.json`, make the app private, with `"type": "module"`, and change the scripts and the dependencies.
+
+    ```diff
+    -    "dev": "REGISTRYCONFIG=$(pwd)/registry.config.ts pnpm --filter @plone/aurora dev",
+    -    "start": "REGISTRYCONFIG=$(pwd)/registry.config.ts pnpm --filter @plone/aurora dev",
+    -    "start:prod": "pnpm --filter @plone/aurora start:prod",
+    -    "build": "REGISTRYCONFIG=$(pwd)/registry.config.ts pnpm --filter @plone/aurora build",
+    +    "dev": "react-router dev",
+    +    "start": "react-router dev",
+    +    "start:prod": "node server.js ./build/server/index.js",
+    +    "build": "react-router build",
+    +    "typecheck": "react-router typegen && tsc",
+    -    "lint": "REGISTRYCONFIG=$(pwd)/registry.config.ts eslint --max-warnings=0 'packages/**/*.{js,jsx,ts,tsx}'",
+    +    "lint": "eslint --max-warnings=0 'packages/**/*.{js,jsx,ts,tsx}'",
+    ```
+
+    ```diff
+       "dependencies": {
+    -    "@plone/registry": "workspace:*",
+    -    "@plone/aurora": "workspace:*",
+    +    "@plone/aurora": "catalog:",
+    +    "react": "catalog:",
+    +    "react-dom": "catalog:",
+    +    "react-router": "catalog:",
+         "my-add-on": "workspace:*"
+       },
+    ```
+
+    Add the build and lint tools to the `devDependencies`, from the catalog: `@react-router/dev`, `vite`, `typescript`, the `@types` packages, ESLint, Prettier, Stylelint and their plugins, and Playwright.
+    Remove the `build:deps` script.
+
+5.  In your add-ons' {file}`package.json`, replace `workspace:*` for the `@plone/*` packages with versions, such as `catalog:`.
+    Make `@plone/registry` a peer dependency, because the app has a single registry.
+    If an add-on's {file}`.release-it.json` loads {file}`../../core/packages/scripts/prepublish.js`, load `@plone/scripts/prepublish.js` instead, and add `@plone/scripts` to its `devDependencies`.
+
+6.  Replace {file}`eslint.config.mjs`, which imported {file}`./core/eslint.config.mjs`, with a configuration of its own.
+    The one that Cookieplone generates uses `typescript-eslint`, `eslint-plugin-react`, `eslint-plugin-react-hooks`, `eslint-plugin-jsx-a11y` and `eslint-config-prettier`.
+
+7.  Give each add-on its own {file}`vitest.config.ts`.
+    Otherwise Vitest loads the app's {file}`vite.config.ts`, with the React Router plugin, and the tests fail to start.
+
+    ```ts
+    import { defineConfig } from 'vitest/config';
+
+    export default defineConfig({
+      test: {},
+    });
+    ```
+
+8.  Replace the {file}`Dockerfile`.
+    It still builds on the `plone/aurora-builder` and `plone/aurora-prod-config` images, but the builder image no longer has a core checkout: it's a thin app with its dependencies installed.
+    The {file}`Dockerfile` copies the app over it, runs `pnpm install --frozen-lockfile` and `pnpm build`, and removes the development dependencies.
+    {doc}`../how-to-guides/deploy-an-app` describes it.
+    In a project, take `AURORA_VERSION` from the `configDependencies` of {file}`frontend/pnpm-workspace.yaml`, instead of {file}`mrs.developer.json`, wherever the {file}`Makefile` or the CI configuration used it.
+
+Then run `pnpm install`, `make lint`, `make typecheck` and `make test`, and start the app with `make start`.
+
+To develop against an unreleased version of Plone Aurora, add the core overlay of the Cookieplone templates: {file}`.pnpmfile.cjs`, the {file}`core/packages/*` entries of {file}`pnpm-workspace.yaml`, and the `core`, `build-core` and `remove-core` targets of the {file}`Makefile`.
+Exclude {file}`core` in {file}`tsconfig.json`, {file}`eslint.config.mjs`, {file}`.gitignore` and {file}`.dockerignore`.
+{ref}`develop-against-unreleased-aurora` describes how it works.
+
+### Tailwind sources come from the add-ons' dependencies
+
+```{versionchanged} 1.0.0-alpha.28
+These steps apply when you upgrade from Plone Aurora 1.0.0-alpha.27 or earlier to 1.0.0-alpha.28 or later.
+```
+
+`@plone/registry` now adds a Tailwind `@source` entry for each dependency of an add-on that uses Tailwind, such as `@plone/quanta` and `@plone/icons`, by the path where the package manager installed it.
+`@plone/cmsui` and `@plone/theming` no longer add these entries themselves, with paths into {file}`node_modules` that only worked in the Plone Aurora repository.
+
+A package uses Tailwind when it has `tailwindcss` in its `dependencies` or in its `peerDependencies`.
+In your add-ons:
+
+- Remove the `@source` entries with paths into {file}`node_modules` from your stylesheets, such as `@source '../node_modules/@plone/quanta/dist';`.
+- Move `tailwindcss` from `devDependencies` to `dependencies` if your add-on's components use Tailwind classes.
+  If your package also ships compiled CSS, declare it as an optional peer dependency instead.
+
+{ref}`tailwind-sources` explains the rules.
+
+(upgrade-guide-react-router-routes)=
+
+### `getAddonRoutesConfig` moved to `@plone/react-router/routes`
+
+```{versionchanged} 1.0.0-alpha.28
+These steps apply when you upgrade from Plone Aurora 1.0.0-alpha.27 or earlier to 1.0.0-alpha.28 or later.
+```
+
+`getAddonRoutesConfig` builds the React Router route config from the registered routes, at build time.
+It uses `@react-router/dev` and `node:path`, so it moved out of the main entry of `@plone/react-router`, which is runtime code, to its own `@plone/react-router/routes` entry.
+Before, the main entry included a copy of the route helpers of `@react-router/dev`.
+
+If your app's {file}`app/routes.ts` imports `getAddonRoutesConfig`, change the import.
+
+```diff
+-import { getAddonRoutesConfig } from '@plone/react-router';
++import { getAddonRoutesConfig } from '@plone/react-router/routes';
+```
+
+An app that uses `@plone/aurora` imports it from `@plone/aurora/routes`, which re-exports it.
+
+`@react-router/dev` is now an optional peer dependency of `@plone/react-router`.
+A React Router app already has it among its `devDependencies`.
+
+(upgrade-guide-build-plone-devtools)=
+
+### Build `@plone/devtools` in `build-deps`
+
+```{versionchanged} 1.0.0-alpha.27
+These steps apply when you upgrade a project or an add-on from Plone Aurora 1.0.0-alpha.26 or earlier to 1.0.0-alpha.27 or later.
+```
+
+```{versionadded} 1.0.0-alpha.27
+The `@plone/devtools` package.
+```
+
+The Plone Aurora app now loads the Plone devtools in its development server, from the new `@plone/devtools` package.
+Its {file}`vite.config.ts` imports the package's Vite plugin, which is only available once the package is built.
+Without that build, both `make start` and `make build` fail with an `ERR_MODULE_NOT_FOUND` error when Vite loads its configuration, because the production build loads the same configuration.
+Production builds do not include the devtools.
+
+The Cookieplone templates are updated to match this release, so the recommended way to upgrade an existing project or add-on is to run the generator again over it and review the differences.
+Alternatively, add a target for the package to the {file}`Makefile` of your project or add-on, and add it to `build-deps`.
+
+```diff
+ core/packages/react-router/dist: $(shell find core/packages/react-router/src -type f)
+ 	pnpm --filter @plone/react-router build
+ 
++core/packages/devtools/dist: $(shell find core/packages/devtools/src -type f)
++	pnpm --filter @plone/devtools build
++
+ .PHONY: build-deps
+-build-deps: core/packages/registry/dist core/packages/icons/dist core/packages/quanta/dist core/packages/components/dist core/packages/client/dist core/packages/react-router/dist core/packages/helpers/dist ## Build dependencies
++build-deps: core/packages/registry/dist core/packages/icons/dist core/packages/quanta/dist core/packages/components/dist core/packages/client/dist core/packages/react-router/dist core/packages/helpers/dist core/packages/devtools/dist ## Build dependencies
+```
+
+Do the same in the `build:deps` script of the root {file}`package.json`.
+
+```diff
+-    "build:deps": "pnpm --filter @plone/registry --filter @plone/icons --filter @plone/quanta --filter @plone/components build",
++    "build:deps": "pnpm --filter @plone/registry --filter @plone/icons --filter @plone/quanta --filter @plone/components --filter @plone/devtools build",
+```
+
+To turn the devtools off in the development server, for example for acceptance tests, set the environment variable `PLONE_DEVTOOLS=false`.
+
 (upgrade-guide-main-plate-region)=
 
 ### The page body is stored in the `main` region
@@ -152,6 +619,193 @@ If your add-on replaces `config.settings.cssLayers` instead of extending it, add
  ];
 ```
 
+#### Add `plone-layout` if you set `config.settings.cssLayers`
+
+```{versionadded} 1.0.0-alpha.31
+The `plone-layout` cascade layer, between `plone-content` and `utilities`.
+```
+
+The default layer order is now `theme`, `base`, `components`, `plone-components`, `plone-content`, `plone-layout`, `utilities`, and `custom`.
+The framework's page frame from `@plone/layout` and `@plone/publicui` moved from `custom` to `plone-layout`.
+If your add-on replaces `config.settings.cssLayers` instead of extending it, add `plone-layout` in the same position.
+
+```diff
+ config.settings.cssLayers = [
+   'theme',
+   'base',
+   'components',
+   'plone-components',
+   'plone-content',
++  'plone-layout',
+   'utilities',
+   'custom',
+ ];
+```
+
+An add-on's rules in `custom` now always win over the page frame.
+A rule that used to lose to a more specific `@plone/layout` rule, and so had no effect, now applies: check your header, footer and navigation.
+
+The CSS Modules of `@plone/layout` and `@plone/publicui`, for the slots and views, sit in the nested `plone-layout.modules` layer.
+The frame styles directly in `plone-layout` win over them, whatever order the sheets load in.
+You don't need to declare `plone-layout.modules`: a nested layer follows its parent.
+
+#### Framework and Agave selectors have zero specificity
+
+```{versionchanged} 1.0.0-alpha.31
+Every selector in the frame styles of `@plone/layout` and `@plone/publicui`, in their slot and view CSS Modules, and in `@plone/agave` is wrapped in `:where()`.
+```
+
+A rule of your add-on in a layer above now wins over these selectors, whatever its own specificity.
+In the same layer, the source order decides, and your add-on wins when it loads after.
+A rule that lost before because the framework's selector was more specific now applies, so check your header, footer, navigation, and search page.
+You no longer need a long selector, an `!important`, or an ID to win.
+Put your page frame rules in {file}`styles/publicui.css`, inside `@layer custom`, as {doc}`../how-to-guides/create-a-theme-on-top-of-agave` shows.
+
+If another theme may build on yours, wrap your own selectors in `:where()` too.
+Then your rules are as easy to override as the framework's.
+
+#### The header, the footer, and block themes are surfaces
+
+```{versionadded} 1.0.0-alpha.31
+The `data-surface` attribute, and the derived tokens that `@plone/theming` recomputes on every surface.
+```
+
+The header and the footer of the `App` slot carry `data-surface="header"` and `data-surface="footer"`.
+On them, and on `:root`, `.app-slot`, and `.content-area`, `@plone/theming` recomputes `--border`, `--input`, `--muted`, and `--muted-foreground` from the element's own `--background` and `--foreground`.
+`@plone/layout` paints the header and the footer with their own `--background` and `--foreground`, in the `plone-layout` layer.
+Without a theme value on them, they inherit the page's colors and look as before.
+A theme that painted them itself in `custom` keeps winning.
+
+- If your theme recomputed these tokens in a region, remove that rule.
+  Set the region's `--background` and `--foreground`, or change the `--border-mix`, `--muted-mix`, and `--muted-foreground-mix` values.
+- A value that you set for a derived token on `.app-slot` or `.content-area` loses to the formula on the header, the footer, and inside block themes.
+  To replace a derived token everywhere, set it on `:where(.app-slot, .content-area, [data-surface])`.
+- The role tokens, `--primary`, `--secondary`, `--accent`, `--ring`, and their `-foreground`, are never recomputed on the header and the footer.
+  If a region needs its own, set per-region role tokens, such as Agave's `--header-primary`.
+- A skin that set a region's `--brand` to change its focus ring, or relied on a region-local `--secondary` or `--accent`, now sets the matching per-region token on `.app-slot`, such as `--header-ring`.
+
+Block themes, the `--theme-*` custom properties of volto-light-theme, now color the whole block in Aurora.
+A block whose style sets both `--theme-color` and `--theme-foreground-color` carries `data-surface="block"`.
+`@plone/layout` sets `--background`, `--foreground`, `--muted-foreground`, and `--card` on its element from the theme, and paints it.
+It points the roles and `--brand` of the element's children at the theme.
+
+- A block theme needs both properties.
+  A preset that only sets colors, such as `--theme-color` alone, does nothing in Aurora.
+  A `default` preset gets an empty `style`.
+- A block theme's values must not point at `--background`, `--foreground`, `--card`, `--card-foreground`, `--border`, `--input`, `--muted`, or `--muted-foreground`.
+  On the element they are the theme's, a cycle.
+  Point at a role, such as `var(--primary)`, or set a color.
+  The style fields warn in the console.
+- To give a block of your own its own colors, make it a block theme: set the `--theme-*` properties on its element, and add `data-surface="block"` to it.
+  `BlockInnerContainer` of `@plone/plate` passes the attribute to its element.
+  A theme that only styles `data-style-theme` in its CSS gets no surface.
+- A block that paints its theme on an inner part sets `--block-theme-paint: transparent` and `--block-theme-spacing-before: 0` on its element.
+
+{ref}`theming-block-themes-label` explains block themes.
+
+{doc}`../reference/theme-tokens` lists the tokens.
+
+#### The search page has hook classes
+
+```{versionadded} 1.0.0-alpha.31
+The `search-field`, `search-submit`, and `search-result-title` classes.
+```
+
+The search page's field, submit button, and result titles carry these global classes, and the page's selectors have zero specificity, in the `plone-layout.modules` layer.
+Style them from `custom`.
+If your theme targeted the CSS Module's generated class names, target the hook classes instead.
+The page reads the contract's color tokens.
+
+#### Public UI overlays render inside `.app-slot`
+
+```{versionchanged} 1.0.0-alpha.31
+`PortalScope` renders the overlays of the Public UI, such as menus and popovers, inside `.app-slot` instead of `body`.
+```
+
+An overlay now takes the theme's tokens, font, and line height, which a theme sets on `.app-slot`.
+If your theme styled overlays through `body`, style them through `.app-slot` instead.
+
+Do not set `transform`, `translate`, `rotate`, `scale`, `filter`, `backdrop-filter`, `perspective`, `contain`, `container-type`, or `will-change` of those, or an `overflow` other than `visible` on `.app-slot`.
+The first ones make `.app-slot` the containing block of `position: fixed` overlays.
+`overflow` then clips them.
+
+#### The toolbar's parts are styleable
+
+```{versionadded} 1.0.0-alpha.31
+The toolbar's shadow parts: `toolbar`, `toolbar-buttons`, `toolbar-region`, `toolbar-button`, and `popover`.
+```
+
+The toolbar renders inside a shadow root, and its look stays neutral.
+To change it, set the `--plone-toolbar-*` custom properties on `:root` in {file}`styles/publicui.css`, or style a part with `:where(#toolbar)::part(toolbar-button)`.
+The properties change the toolbar in the Public UI only, because the CMSUI renders the same toolbar without your {file}`publicui.css`.
+A part takes no descendant selectors, and the host page's rules win over the shadow root's own, so prefer a custom property where one exists.
+
+#### The contract has radius, focus ring, and font tokens
+
+```{versionadded} 1.0.0-alpha.31
+The `--radius`, `--ring-width`, `--ring-offset`, `--font-body`, and `--font-heading` tokens.
+```
+
+The Tailwind entry derives `rounded-sm` to `rounded-xl` from `--radius`, and `font-sans` from `--font-body`.
+At the defaults they equal Tailwind's own values, so nothing changes until a theme sets them.
+The base of the Public UI sets the page's font from `--font-body` and the headings' from `--font-heading`.
+If your theme set `font-family` on `.app-slot` or the headings, set the tokens instead.
+
+#### Set token values in `styles/tokens.css`
+
+```{versionadded} 1.0.0-alpha.31
+The `styles/tokens.css` add-on file.
+```
+
+The styles loader reads a new file from each add-on, {file}`styles/tokens.css`.
+The app loads it in both the Public UI and the CMSUI editor, inside the `theme` cascade layer, before the block content styles.
+`@plone/theming` ships the token contract there, so it comes first, and the token values of Agave and of your theme come after it.
+`@plone/theming` no longer has a {file}`styles/cmsui.css`, and its {file}`styles/tokens.css` no longer declares a `@layer`.
+
+Token values set in {file}`styles/content.css` still work.
+Move them to {file}`styles/tokens.css`, and keep the block styles in {file}`styles/content.css`.
+Keep a token that you set on a block's own element, such as the colors of a teaser card or a block theme, with the block's rules in {file}`styles/content.css`.
+Don't declare a `@layer` in {file}`styles/tokens.css`.
+If you import `@plone/theming/styles/tokens.css` yourself, import it into the `theme` layer:
+
+```css
+@import '@plone/theming/styles/tokens.css' layer(theme);
+```
+
+#### The focus ring comes from `@plone/layout`
+
+```{versionchanged} 1.0.0-alpha.31
+`@plone/layout` draws a focus ring on every `:focus-visible` element in the header, the footer, and the content area, except `[tabindex='-1']`.
+```
+
+The rule is in the `plone-layout` layer with zero specificity, and reads `--ring`, `--ring-width`, and `--ring-offset`.
+A theme that styles focus in `custom` keeps winning.
+The `outline-none` and `ring-*` utilities of Tailwind components now win over it, so a component shows one indicator.
+Agave no longer has its own focus rule, and sets `--ring-offset` to `--ring-width`.
+
+#### Agave renames two tokens that clash with Tailwind
+
+```{versionchanged} 1.0.0-alpha.31
+Agave's `--radius-lg` is now `--card-radius`, and `--tracking-tight` is now `--title-tracking`.
+```
+
+This breaks a theme on top of Agave that sets either old name.
+Tailwind's `rounded-lg` and `tracking-tight` read `--radius-lg` and `--tracking-tight`, so declaring them on the slot changed every such utility in the Public UI.
+Rename your values to the new names.
+Agave still gives the slate headings the same letter spacing through `--title-tracking`.
+
+#### Agave's skin tuner moved to `@plone/skin-tuner`
+
+```{versionchanged} 1.0.0-alpha.31
+Agave no longer registers the skin tuner.
+It is in the new `@plone/skin-tuner` add-on.
+```
+
+The skin tuner is the floating panel that switches Agave's skins.
+Agave showed it on every page of a site.
+To keep it on a demo site, add `@plone/skin-tuner` after the official add-ons, as {doc}`../how-to-guides/add-the-skin-tuner` shows.
+Do not add it to a production site.
+
 #### Move block styles to `styles/content.css`
 
 ```{versionadded} 1.0.0-alpha.19
@@ -177,7 +831,7 @@ Their styles moved from the `utilities` layer to `plone-content`, inside `:where
 
 - If your theme's CSS targets Tailwind classes inside block content, target the block's classnames instead, such as `.slate-p`, `.block-callout`, or `.block-code_block__pre`.
 - The `dark:` variants of the content are removed.
-  For a dark mode, set the content tokens, such as the `--code-token-*` syntax colors, in your theme.
+  For a dark mode, set the content tokens, such as the `--block-code-token-*` syntax colors, in your theme.
 - The table of contents' entries are plain `<button type="button">` elements with the `block-toc__item` class.
 - Comment and suggestion marks render as plain text in the Public UI.
 
@@ -189,7 +843,29 @@ The block spacing rules moved from {file}`@plone/layout/styles/content-area.css`
 
 The block widths by category, the spacing between blocks, and the nested block rules used to load only in the Public UI, in the `custom` layer.
 They now load in both user interfaces, in `plone-content`, so the editor spaces blocks like the Public UI.
-If your theme overrides them, move the overrides to your {file}`styles/content.css`, or set the `--block-bottom-spacing` and container width tokens.
+If your theme overrides them, move the overrides to your {file}`styles/content.css`, or set the `--block-spacing-after` and container width tokens.
+
+#### Blocks are flush, and `@plone/layout` spaces them
+
+```{versionchanged} 1.0.0-alpha.31
+The Plate.js blocks no longer set outer margins or padding. `@plone/layout` lays out the stack of blocks, and the block tokens are renamed.
+```
+
+Every block is full width and flush at the top.
+The gap after a block is its own bottom padding, set by `@plone/layout`'s {file}`content.css`, so a block's background, `--block-background`, includes it.
+The paragraph, heading, title, blockquote, code block, table, callout, column, and table of contents blocks no longer have their own margins or padding around them.
+The room before a heading is the gap after the block that precedes it.
+
+- If your theme set margins or padding on `.slate-p`, `.slate-h2`, or other blocks, set the spacing tokens on `.content-area` instead: `--block-spacing`, `--block-title-spacing-after`, and `--block-h1-spacing-before` to `--block-h6-spacing-before`.
+- `--block-bottom-spacing` is renamed `--block-spacing-after`. A block doesn't pass it on to the blocks nested in it.
+- The code block's syntax colors `--code-token-*` are renamed `--block-code-token-*`.
+- A table cell's own background color is set inline as `--block-table-cell-background` instead of `--cellBackground`.
+- The inner container stretches its content by default: `--justify-items` falls back to `stretch` instead of `start`.
+- The room on both sides of the page and around the content are `@plone/layout` tokens: `--gutter` and `--content-spacing`.
+- `@plone/plate` itself no longer spaces or centres the blocks, and no longer sets their width. An app that loads its {file}`content.css` without `@plone/layout`'s, such as Volto with volto-plate, must space the blocks and set their width in its own theme.
+- Views and routes without blocks render their page title with the title block's markup, `h1.documentFirstHeading.slate-title` with an inner container, so it's styled like the title of a page with blocks.
+- `@plone/theming` no longer styles `h2` and `.documentFirstHeading`, and its tokens are in the `theme` cascade layer, so a theme overrides them from any layer.
+  `--color-brand` follows the new `--brand` token, the site's brand color, and `--accent` stays a subtle hover fill.
 
 #### Plone blocks' classnames are renamed
 

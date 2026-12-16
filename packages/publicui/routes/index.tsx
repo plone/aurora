@@ -6,7 +6,6 @@ import {
   Meta,
   Outlet,
   Scripts,
-  ScrollRestoration,
   useLoaderData,
   useFetcher,
   useLocation,
@@ -18,63 +17,58 @@ import {
   type LoaderFunctionArgs,
   RouterContextProvider,
 } from 'react-router';
+import { useRef } from 'react';
+import { ScrollRestoration } from '@plone/layout/components/ScrollRestoration/ScrollRestoration';
 import { useTranslation } from 'react-i18next';
 import {
   Link,
   RouterProvider as RACRouterProvider,
 } from 'react-aria-components';
-import { getLocale } from '@plone/aurora/app/i18next.server';
 import {
+  ploneLocaleContext,
   ploneContentContext,
   ploneClientContext,
   ploneSiteContext,
   ploneUserContext,
-} from '@plone/aurora/app/middleware.server';
+} from '@plone/react-router/context';
 import { PersonalTools } from '@plone/layout/components/Toolbar/PersonalTools/PersonalTools';
 import { MoreMenu } from '@plone/layout/components/Toolbar/MoreMenu/MoreMenu';
-import type { RootLoader } from '@plone/aurora/app/root';
+import { ContentTypesMenu } from '@plone/layout/components/Toolbar/ContentTypesMenu/ContentTypesMenu';
+import { getMoreMenuData } from '@plone/layout/helpers/moreMenu';
 import { FolderIcon } from '@plone/icons';
 import Pencil from '@plone/icons/svg/pencil.svg?react';
 import SlotRenderer from '@plone/layout/slots/SlotRenderer';
 import Toolbar from '@plone/layout/components/Toolbar/Toolbar';
-import { shouldShowToolbar } from '@plone/layout/helpers';
+import SkipLinks from '@plone/layout/slots/SkipLinks/SkipLinks';
+import { canViewContents, shouldShowToolbar } from '@plone/layout/helpers';
 import { Plug, PluggablesProvider } from '@plone/layout/components/Pluggable';
+import PortalScope from '@plone/layout/components/PortalScope/PortalScope';
 import clsx from 'clsx';
+import { getContentMetaTags } from '../helpers/contentMetaTags';
 import config from '@plone/registry';
 
 import styles from '@plone/layout/slots/App/App.module.css';
-import stylesheet from '@plone/aurora/.plone/publicui.css?url';
-import { ContentTypesMenu } from '../components/Toolbar/ContentTypesMenu';
+import stylesheet from '@plone/registry/styles/publicui.css?url';
+import { iconLinks } from '@plone/layout/helpers/iconLinks';
 
-export const meta: MetaFunction<unknown, { root: RootLoader }> = ({
-  matches,
-}) => {
-  const content = matches.find((match) => match.id === 'root')?.loaderData
-    ?.content;
-  if (!content) {
+export const meta: MetaFunction = (args) => {
+  const loaderData = args.loaderData as
+    Awaited<ReturnType<typeof loader>> | undefined;
+  if (!loaderData?.content) {
     return [];
   }
 
-  return [
-    { title: content.title },
-    { name: 'description', content: content.description },
-    { name: 'generator', content: 'Plone 7 - https://plone.org' },
-  ];
+  return getContentMetaTags({
+    content: loaderData.content,
+    site: loaderData.site,
+    publicURL: loaderData.publicURL,
+    multilingual: loaderData.multilingual,
+  });
 };
 
 export const links: LinksFunction = () => [
   { rel: 'stylesheet', href: stylesheet },
-  {
-    rel: 'icon',
-    href: '/favicon.ico',
-    type: 'image/x-icon',
-    sizes: 'any',
-  },
-  {
-    rel: 'icon',
-    href: '/icon.svg',
-    type: 'image/svg+xml',
-  },
+  ...iconLinks,
   { rel: 'preconnect', href: 'https://fonts.googleapis.com' },
   {
     rel: 'preconnect',
@@ -88,34 +82,27 @@ export const links: LinksFunction = () => [
 ];
 
 export async function loader({
+  request,
   context,
 }: LoaderFunctionArgs<RouterContextProvider>) {
-  const locale = getLocale(context);
+  const locale = context.get(ploneLocaleContext);
   const content = context.get(ploneContentContext);
   const user = context.get(ploneUserContext);
-  const multilingual = !!context.get(ploneSiteContext)?.features?.multilingual;
-  const canEdit = shouldShowToolbar(content);
+  const site = context.get(ploneSiteContext);
+  const multilingual = !!site?.features?.multilingual;
   const cli = context.get(ploneClientContext);
-  const [workflowResult, typeResult] =
-    canEdit && (content['@type'] as string) !== 'Plone Site'
-      ? await Promise.all([
-          cli.getWorkflow({ path: content['@id'] }).catch(() => null),
-          cli.getType({ type: content['@type'] }).catch(() => null),
-        ])
-      : [null, null];
-  const workflow = workflowResult?.data as unknown as
-    | {
-        state?: { id: string; title: string };
-        transitions?: { '@id': string; title: string }[];
-      }
-    | undefined;
-  const layouts = (typeResult?.data.layouts ?? []).filter(
-    (layout) => layout in config.views.layoutViews,
-  );
+  const moreData = await getMoreMenuData(cli, content);
   return {
     content,
-    moreData: { workflow, layouts },
+    moreData,
     multilingual,
+    // What the head tags need of the site, and the origin that the visitor
+    // reached it at, for their absolute URLs, as the sitemap has them.
+    site: site && {
+      'plone.site_title': site['plone.site_title'],
+      'plone.default_language': site['plone.default_language'],
+    },
+    publicURL: new URL(request.url).origin,
     user: user && {
       id: user.id,
       username: user.username,
@@ -136,6 +123,7 @@ export default function Index() {
     useLoaderData<typeof loader>();
   const moreFetcher = useFetcher();
   const { i18n } = useTranslation();
+  const appSlotRef = useRef<HTMLDivElement>(null);
   const navigate = useNavigate();
   const matches = useMatches() as UIMatch<unknown, { bodyClass: string }>[];
   const routesBodyClasses = matches
@@ -156,6 +144,7 @@ export default function Index() {
       lang={contentLanguage || locale || 'en'}
       data-locale={locale}
       dir={i18n.dir()}
+      data-mode
     >
       <head>
         <meta charSet="utf-8" />
@@ -171,6 +160,7 @@ export default function Index() {
       >
         {/* We pre-define here the @layer before tailwind does, adding our own layers in a React 19 managed <link> tag */}
         <link rel="stylesheet" href="/@layers.css" precedence="first" />
+        <SkipLinks />
         <RACRouterProvider navigate={navigate}>
           <PluggablesProvider>
             {showToolbar && (
@@ -202,27 +192,31 @@ export default function Index() {
                     <Pencil />
                   </Link>
                 </Plug>
-                <Plug
-                  pluggable="toolbar-top"
-                  id="button-contents"
-                  // @ts-expect-error this is currently typed as never[]
-                  dependencies={[location.pathname]}
-                >
-                  <Link
-                    className="secondary"
-                    aria-label="Contents"
-                    href={`/@@contents${location.pathname.replace(/^\/$/, '')}`}
+                {canViewContents(content) && (
+                  <Plug
+                    pluggable="toolbar-top"
+                    id="button-contents"
+                    // @ts-expect-error this is currently typed as never[]
+                    dependencies={[location.pathname]}
                   >
-                    <FolderIcon />
-                  </Link>
-                </Plug>
+                    <Link
+                      aria-label="Contents"
+                      href={`/@@contents${location.pathname.replace(/^\/$/, '')}`}
+                    >
+                      <FolderIcon />
+                    </Link>
+                  </Plug>
+                )}
                 <Plug
                   pluggable="toolbar-top"
                   id="button-add"
                   // @ts-expect-error this is currently typed as never[]
                   dependencies={[location.pathname]}
                 >
-                  <ContentTypesMenu content={content} />
+                  <ContentTypesMenu
+                    content={content}
+                    path={location.pathname}
+                  />
                 </Plug>
                 <Plug
                   pluggable="toolbar-top"
@@ -254,26 +248,32 @@ export default function Index() {
               </>
             )}
             {showToolbar && <Toolbar />}
-            <div id="main">
-              <div className={clsx(styles.app, 'app-slot')}>
-                <header id="header" className="header-slot">
-                  <SlotRenderer
-                    name="header"
-                    content={content}
-                    location={location}
-                  />
-                </header>
-                <div className="main-slot">
-                  <Outlet />
+            <div id="app-shell">
+              <PortalScope containerRef={appSlotRef}>
+                <div ref={appSlotRef} className={clsx(styles.app, 'app-slot')}>
+                  <header
+                    id="header"
+                    className="header-slot"
+                    data-surface="header"
+                  >
+                    <SlotRenderer
+                      name="header"
+                      content={content}
+                      location={location}
+                    />
+                  </header>
+                  <main id="main" tabIndex={-1} className="main-slot">
+                    <Outlet />
+                  </main>
+                  <footer id="footer" data-surface="footer" tabIndex={-1}>
+                    <SlotRenderer
+                      name="footer"
+                      content={content}
+                      location={location}
+                    />
+                  </footer>
                 </div>
-                <footer id="footer">
-                  <SlotRenderer
-                    name="footer"
-                    content={content}
-                    location={location}
-                  />
-                </footer>
-              </div>
+              </PortalScope>
             </div>
           </PluggablesProvider>
         </RACRouterProvider>

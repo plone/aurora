@@ -4,7 +4,6 @@ import {
   Outlet,
   RouterContextProvider,
   Scripts,
-  ScrollRestoration,
   useLoaderData,
   useMatch,
   useNavigate,
@@ -12,23 +11,25 @@ import {
   type LoaderFunctionArgs,
   type MetaFunction,
 } from 'react-router';
+import { ScrollRestoration } from '@plone/layout/components/ScrollRestoration/ScrollRestoration';
 import { useTranslation } from 'react-i18next';
 import { RouterProvider as RACRouterProvider } from 'react-aria-components';
 import { clsx } from 'clsx';
-import { getLocale } from '@plone/aurora/app/i18next.server';
-import type { RootLoader } from '@plone/aurora/app/root';
+import {
+  ploneLocaleContext,
+  ploneContentContext,
+  ploneUserContext,
+} from '@plone/react-router/context';
+import type { RootLoader } from '@plone/types';
 import { Plug, PluggablesProvider } from '@plone/layout/components/Pluggable';
 import Toast from '@plone/layout/components/Toast/Toast';
 import Toolbar from '@plone/layout/components/Toolbar/Toolbar';
 import { shouldShowToolbar } from '@plone/layout/helpers';
 import config from '@plone/registry';
 
-import stylesheet from '@plone/aurora/.plone/cmsui.css?url';
-import {
-  ploneContentContext,
-  ploneUserContext,
-} from '@plone/aurora/app/middleware.server';
+import stylesheet from '@plone/registry/styles/cmsui.css?url';
 import { PersonalTools } from '@plone/layout/components/Toolbar/PersonalTools/PersonalTools';
+import { iconLinks } from '@plone/layout/helpers/iconLinks';
 
 export const meta: MetaFunction<unknown, { root: RootLoader }> = ({
   matches,
@@ -48,17 +49,7 @@ export const meta: MetaFunction<unknown, { root: RootLoader }> = ({
 
 export const links: LinksFunction = () => [
   { rel: 'stylesheet', href: stylesheet },
-  {
-    rel: 'icon',
-    href: '/favicon.ico',
-    type: 'image/x-icon',
-    sizes: 'any',
-  },
-  {
-    rel: 'icon',
-    href: '/icon.svg',
-    type: 'image/svg+xml',
-  },
+  ...iconLinks,
   { rel: 'preconnect', href: 'https://fonts.googleapis.com' },
   {
     rel: 'preconnect',
@@ -75,7 +66,7 @@ export async function loader({
   context,
 }: LoaderFunctionArgs<RouterContextProvider>) {
   const content = context.get(ploneContentContext);
-  const locale = getLocale(context);
+  const locale = context.get(ploneLocaleContext);
   const user = context.get(ploneUserContext);
   return {
     locale,

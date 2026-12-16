@@ -64,6 +64,11 @@ interface InlineComboboxProps {
   trigger: string;
   filter?: FilterFn | false;
   hideWhenNoValue?: boolean;
+  /**
+   * Whether closing the combobox without choosing an item puts the trigger
+   * and the typed text back in the editor.
+   */
+  restoreOnCancel?: boolean;
   showTrigger?: boolean;
   value?: string;
   setValue?: (value: string) => void;
@@ -74,6 +79,7 @@ const InlineCombobox = ({
   element,
   filter = defaultFilter,
   hideWhenNoValue = false,
+  restoreOnCancel = true,
   setValue: setValueProp,
   showTrigger = true,
   trigger,
@@ -126,7 +132,7 @@ const InlineCombobox = ({
     cursorState,
     ref: inputRef,
     onCancelInput: (cause) => {
-      if (cause !== 'backspace') {
+      if (restoreOnCancel && cause !== 'backspace') {
         editor.tf.insertText(trigger + value, {
           at: insertPoint?.current ?? undefined,
         });
@@ -232,17 +238,32 @@ const InlineComboboxInput = React.forwardRef<
           {value || '\u200B'}
         </span>
 
-        <Combobox
-          ref={ref}
-          className={cn(
-            'absolute top-0 left-0 size-full bg-transparent outline-none',
-            className,
-          )}
-          value={value}
-          autoSelect
-          {...inputProps}
-          {...props}
-        />
+        {/*
+         * The input sits inside the editor, so slate-react (0.147 and later)
+         * maps the DOM selection of the focused input to the combobox element
+         * and puts it back on the editor's text: the browser then drops what
+         * is typed. An editable island without Slate text is one that
+         * slate-dom leaves alone, as it does for nested editors. The input
+         * itself is not editable content, so Slate never handles its events.
+         */}
+        <span
+          contentEditable
+          suppressContentEditableWarning
+          className="absolute top-0 left-0 size-full outline-none"
+        >
+          <Combobox
+            ref={ref}
+            className={cn(
+              'absolute top-0 left-0 size-full bg-transparent outline-none',
+              className,
+            )}
+            value={value}
+            autoSelect
+            contentEditable={false}
+            {...inputProps}
+            {...props}
+          />
+        </span>
       </span>
     </>
   );

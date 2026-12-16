@@ -2,12 +2,14 @@
   "contents": {
     "loading": "Caricamento...",
     "results": {
-      "number": "{{count}} elementi",
+      "number_one": "{{count}} elemento trovato",
+      "number_other": "{{count}} elementi trovati",
       "contents_of": "Contenuti di {title}",
       "no_results": "Nessun elemento trovato"
     },
     "actions": {
       "actions": "Azioni",
+      "toolbar": "Azioni sui contenuti",
       "upload": "Carica",
       "rename": "Rinomina",
       "state": "Cambia stato",
@@ -31,6 +33,8 @@
       "add": "Aggiungi un contenuto",
       "move_to_top_folder": "Sposta in cima alla cartella",
       "move_to_bottom_folder": "Sposta in fondo alla cartella",
+      "moved_to_top": "Elemento '{{title}}' spostato in cima alla cartella",
+      "moved_to_bottom": "Elemento '{{title}}' spostato in fondo alla cartella",
       "uploaded": "Contenuto '{{title}}' caricato con successo",
       "uploaded_multiple": "{{number}} contenuti caricati con successo",
       "renamed": "Contenuto '{{title}}' rinominato con successo",
@@ -45,7 +49,8 @@
     "item": {
       "expired": "Scaduto",
       "scheduled": "Pianificato",
-      "more_options": "Altre opzioni"
+      "more_options": "Altre opzioni per {{title}}",
+      "type": "Tipo di contenuto: {{type}}"
     },
     "indexes": {
       "title": "Titolo",
@@ -61,7 +66,8 @@
         "intranet": "Intranet",
         "draft": "In bozza",
         "none": "Nessuno",
-        "no_workflow_state": "—"
+        "no_workflow_state": "—",
+        "no_workflow_state_label": "Nessuno stato di workflow"
       },
       "date": {
         "none": ""
@@ -72,9 +78,9 @@
     "rearrange": {
       "error": "Errore durante la riposizione degli elementi",
       "by": "Riordina gli elementi per…",
-      "asc": "Crescente",
-      "desc": "Decrescente",
-      "pickOrder": "Riposiziona {{index}}"
+      "asc": "Ordina A–Z",
+      "desc": "Ordina Z–A",
+      "permanently_by": "Ordina permanentemente per"
     },
     "modal": {
       "close": "Annulla"
@@ -136,6 +142,8 @@
       "transition": "Transizione",
       "select_transition": "Seleziona nuovo stato…",
       "no_common_transitions": "Gli elementi selezionati non hanno transizioni in comune.",
+      "skipped_no_workflow_one": "{{count}} elemento selezionato non ha un workflow: il suo stato non cambierà.",
+      "skipped_no_workflow_other": "{{count}} elementi selezionati non hanno un workflow: il loro stato non cambierà.",
       "comment": "Commento",
       "include_children": "Applica agli elementi contenuti"
     }

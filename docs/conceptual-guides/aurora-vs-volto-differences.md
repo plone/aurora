@@ -52,11 +52,32 @@ Plone Aurora is written in TypeScript from the start, ensuring type safety and a
 Types improve confidence during refactors, make contracts explicit, and encourage shared patterns across the code base.
 Plone Volto supports TypeScript, but much of its core remains JavaScript.
 
+## Initial blocks
+
+Both Plone Volto and Plone Aurora let you set the blocks that a new item of a content type starts with, in `config.blocks.initialBlocks`, and both prefer the default that the backend gives in the content type's schema.
+The shape differs.
+Plone Volto takes a list of block types or of block data, while Plone Aurora takes a Plate document, the nodes that its editor stores, with Plone blocks as `ploneBlock` nodes.
+Plone Aurora ignores an entry in Plone Volto's shape, and a schema default without a `main` region, such as the layout editor of Plone Volto saves.
+Plone Aurora also uses the initial blocks when you edit an item that has no document yet.
+{doc}`/how-to-guides/set-initial-blocks` shows how to move your configuration.
+
+## Add and edit forms
+
+Plone Volto lets you replace the view of a content type in `config.views.contentTypesViews`.
+It has no such setting for the add and edit forms.
+To change them, you shadow its `Add` or `Edit` component, which serves every content type.
+Plone Aurora looks up the add, edit, and translate forms per content type in the component registry, under the names `AddForm`, `EditForm`, and `TranslateForm`.
+A registered form receives the data of the route's loader, and can render the default form with other props.
+{doc}`/how-to-guides/replace-the-forms-of-a-content-type` shows how.
+
 ## Styling
 
 Plone Aurora uses standards-based CSS for styling.
 Modern CSS has evolved quickly, and features like custom properties cover many use cases that previously required preprocessors.
 Although Vite can compile Sass, LESS, and other syntaxes, Plone Aurora favors plain CSS to keep the pipeline simple.
+The selectors of the page frame and of the default theme have zero specificity, because they are wrapped in `:where()`, and the framework's styles sit in cascade layers.
+A theme overrides them with any selector, in the `custom` layer, and doesn't need to win a specificity contest.
+{doc}`theming` explains how.
 
 ## Tailwind CSS
 
@@ -64,3 +85,4 @@ Plone Aurora ships with optional Tailwind CSS integration.
 Plone Aurora {term}`CMSUI` uses Tailwind to deliver a cohesive design system out of the box.
 Add-ons and projects can opt in to Tailwind, but it is never mandatory.
 The default theme `@plone/agave` is built with Tailwind, and you are free to replace it with plain CSS or any other approach.
+Without a theme, the token contract of `@plone/theming` and the frame of `@plone/layout` render a readable page without Tailwind.

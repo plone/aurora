@@ -11,7 +11,7 @@ import {
 } from 'react-router';
 import { useCallback, useEffect, useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
-import { ploneClientContext } from '@plone/aurora/app/middleware.server';
+import { ploneClientContext } from '@plone/react-router/context';
 import { requireAuthCookie } from '@plone/react-router';
 import { FormProvider, useFormStore } from '@plone/helpers';
 import type { Controlpanel } from '@plone/types';
@@ -27,7 +27,7 @@ import {
   getServerValidationErrors,
 } from '../components/Form/validation';
 import { WidgetContextProvider } from '../components/Form/WidgetContext';
-import Back from '@plone/icons/svg/arrow-left.svg?react';
+import ToolbarBackButton from '@plone/layout/components/Toolbar/ToolbarBackButton/ToolbarBackButton';
 import Checkbox from '@plone/icons/svg/checkbox.svg?react';
 import config from '@plone/registry';
 
@@ -197,9 +197,7 @@ function ControlPanelForm({
         {/* The toolbar shows its plugs in render order: save first, as in
           the edit form, then back. */}
         <Plug pluggable="toolbar-top" id="button-back">
-          <Link aria-label="back" href="/@@controlpanel">
-            <Back />
-          </Link>
+          <ToolbarBackButton href="/@@controlpanel" />
         </Plug>
       </WidgetContextProvider>
     </FormProvider>

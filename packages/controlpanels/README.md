@@ -112,7 +112,7 @@ Every rule is scoped to `.plone-controlpanels`, without adding to its specificit
 It has no cascade layers, so the app's own CSS can't win over it.
 `ControlPanelsScope` also renders popovers, dialogs and sheets inside the scope.
 
-`pnpm build:css` builds it, and releases build it too.
+`pnpm build` builds it, and so do `make build-deps` at the root of the repository and releases.
 
 ## Development
 
