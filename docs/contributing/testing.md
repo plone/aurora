@@ -83,7 +83,7 @@ Then you can follow the Vitest prompts for keys that you can enter to trigger te
 You can also run only specific tests, specifying the path containing the tests you want to run, using the following command as a typical example.
 
 ```shell
-pnpm test src/components/theme/Image
+pnpm test src/app/middleware.server.test.ts
 ```
 
 
