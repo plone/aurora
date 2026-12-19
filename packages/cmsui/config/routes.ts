@@ -184,6 +184,11 @@ export default function install(config: ConfigType) {
           },
           {
             type: 'route',
+            path: 'aliases',
+            file: '@plone/cmsui/routes/controlpanelAliases.tsx',
+          },
+          {
+            type: 'route',
             path: 'plone-upgrade',
             file: '@plone/cmsui/routes/controlpanelUpgrade.tsx',
           },
