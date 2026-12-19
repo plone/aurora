@@ -1,7 +1,7 @@
 @layer plone-layout.modules {
   :where(.searchwidget) {
     display: flex;
-    flex-direction: row-reverse;
+    flex-direction: row;
     border: 2px solid transparent;
     border-radius: 8px;
     gap: 2px;
@@ -25,7 +25,7 @@
     :where(button) {
       box-sizing: content-box;
       padding: 8px;
-      border-radius: 8px 0 0 8px;
+      border-radius: 8px;
       background-color: transparent;
 
       &:where(:hover) {

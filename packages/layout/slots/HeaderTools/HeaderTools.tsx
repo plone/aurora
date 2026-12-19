@@ -15,6 +15,7 @@ const HeaderTools = (props: SlotComponentProps) => {
   return (
     <>
       {/* Below 48rem these move into the navigation panel (header.css). */}
+      <SlotRenderer name="searchWidget" content={content} location={location} />
       <div className="header-tools-collapsible">
         {isAuthenticated ? (
           <SlotRenderer
@@ -35,7 +36,6 @@ const HeaderTools = (props: SlotComponentProps) => {
           location={location}
         />
       </div>
-      <SlotRenderer name="searchWidget" content={content} location={location} />
     </>
   );
 };
