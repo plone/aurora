@@ -1,5 +1,6 @@
 {
   "controlpanels": {
+    "back": "Voltar",
     "contentTypes": {
       "actionsFor": "Ações para {{title}}",
       "add": "Adicionar",
@@ -263,6 +264,40 @@
       "workflowChangeError": "Não foi possível alterar o workflow de {{title}}.",
       "workflowStates": "Estados",
       "workflowsUnavailable": "O backend deste site ainda não informa qual workflow um tipo usa."
+    },
+    "siteSetup": "Configuração do site",
+    "undo": {
+      "cancel": "Cancelar",
+      "columnWhat": "O quê",
+      "columnWhen": "Quando",
+      "columnWho": "Quem",
+      "confirmDescription": "As alterações salvas nas transações selecionadas são revertidas. A operação é salva como uma nova transação, que também pode ser desfeita.",
+      "confirmSystem": "Algumas foram feitas pelo próprio Zope, como a criação do site: desfazê-las pode quebrar o site.",
+      "confirmTitle": "Desfazer esta transação?",
+      "confirmTitleMany": "Desfazer {{count}} transações?",
+      "date": "Data",
+      "description": "Desfaça as alterações salvas nas transações do site. Uma transação é desfeita por inteiro, e isso pode falhar se uma transação posterior alterou o mesmo conteúdo.",
+      "empty": "Nenhuma transação encontrada.",
+      "filter": "Filtrar transações",
+      "filterPlaceholder": "Filtrar por usuário ou caminho",
+      "found": "Transações encontradas: {{count}}",
+      "loadError": "Não foi possível carregar as transações.",
+      "loading": "Carregando transações…",
+      "nextPage": "Próxima página",
+      "noDescription": "Sem descrição",
+      "noMatches": "Nenhuma transação corresponde aos filtros.",
+      "page": "Página",
+      "pages": "Páginas de transações",
+      "previousPage": "Página anterior",
+      "retry": "Tentar novamente",
+      "selected": "{{count}} selecionadas",
+      "title": "Desfazer",
+      "transactions": "Transações",
+      "undo": "Desfazer",
+      "undoBadge": "Desfazer",
+      "undoError": "Não foi possível desfazer as transações",
+      "undone": "Transação desfeita",
+      "undoneMany": "{{count}} transações desfeitas"
     }
   }
 }

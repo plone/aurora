@@ -15,6 +15,7 @@ import SearchSVG from '@plone/icons/svg/search.svg?react';
 import SecuritySVG from '@plone/icons/svg/security.svg?react';
 import SettingsSVG from '@plone/icons/svg/settings.svg?react';
 import SocialSVG from '@plone/icons/svg/social.svg?react';
+import UndoSVG from '@plone/icons/svg/undo.svg?react';
 import UserSVG from '@plone/icons/svg/user.svg?react';
 import VoltoSVG from '@plone/icons/svg/volto.svg?react';
 import WorldSVG from '@plone/icons/svg/world.svg?react';
@@ -40,6 +41,7 @@ export const controlPanelsIcons: Record<string, SVGReactComponent> = {
   markup: CodeSVG,
   usergroup: UserSVG,
   security: SecuritySVG,
+  undo: UndoSVG,
 };
 
 // Panels the backend lists that Aurora does not show.
@@ -59,6 +61,12 @@ export const controlpanels: Controlpanel[] = [
     group: 'General',
     group_id: 'plone-general',
     title: 'Add-ons',
+  },
+  {
+    '@id': '/undo',
+    group: 'General',
+    group_id: 'plone-general',
+    title: 'Undo',
   },
 ];
 

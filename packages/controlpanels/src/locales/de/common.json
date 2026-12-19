@@ -1,5 +1,6 @@
 {
   "controlpanels": {
+    "back": "Zurück",
     "contentTypes": {
       "actionsFor": "Aktionen für {{title}}",
       "add": "Hinzufügen",
@@ -263,6 +264,40 @@
       "workflowChangeError": "Der Arbeitsablauf von {{title}} konnte nicht geändert werden.",
       "workflowStates": "Status",
       "workflowsUnavailable": "Das Backend dieser Website gibt noch nicht an, welchen Arbeitsablauf ein Typ verwendet."
+    },
+    "siteSetup": "Konfiguration",
+    "undo": {
+      "cancel": "Abbrechen",
+      "columnWhat": "Was",
+      "columnWhen": "Wann",
+      "columnWho": "Wer",
+      "confirmDescription": "Die in den ausgewählten Transaktionen gespeicherten Änderungen werden rückgängig gemacht. Das wird als neue Transaktion gespeichert, die sich ebenfalls rückgängig machen lässt.",
+      "confirmSystem": "Einige davon hat Zope selbst vorgenommen, etwa beim Anlegen der Website. Sie rückgängig zu machen, kann die Website beschädigen.",
+      "confirmTitle": "Diese Transaktion rückgängig machen?",
+      "confirmTitleMany": "{{count}} Transaktionen rückgängig machen?",
+      "date": "Datum",
+      "description": "Machen Sie Änderungen rückgängig, die in den Transaktionen der Website gespeichert sind. Eine Transaktion wird vollständig rückgängig gemacht. Das kann fehlschlagen, wenn eine spätere Transaktion denselben Inhalt geändert hat.",
+      "empty": "Keine Transaktionen gefunden.",
+      "filter": "Transaktionen filtern",
+      "filterPlaceholder": "Nach Benutzer oder Pfad filtern",
+      "found": "Gefundene Transaktionen: {{count}}",
+      "loadError": "Die Transaktionen konnten nicht geladen werden.",
+      "loading": "Transaktionen werden geladen…",
+      "nextPage": "Nächste Seite",
+      "noDescription": "Keine Beschreibung",
+      "noMatches": "Keine Transaktion passt zu den Filtern.",
+      "page": "Seite",
+      "pages": "Seiten der Transaktionen",
+      "previousPage": "Vorherige Seite",
+      "retry": "Erneut versuchen",
+      "selected": "{{count}} ausgewählt",
+      "title": "Rückgängig machen",
+      "transactions": "Transaktionen",
+      "undo": "Rückgängig machen",
+      "undoBadge": "Rückgängig",
+      "undoError": "Die Transaktionen konnten nicht rückgängig gemacht werden",
+      "undone": "Transaktion rückgängig gemacht",
+      "undoneMany": "{{count}} Transaktionen rückgängig gemacht"
     }
   }
 }

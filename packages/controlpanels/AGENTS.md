@@ -13,13 +13,15 @@ This file applies only to `packages/controlpanels` and its subdirectories.
 
 ## Package Model
 
-- `src/provider/`: `ControlPanelsProvider` connects the screens to the app: its router (`navigate`, `useHref`, through the react-aria-components `RouterProvider`), its translations (`t`, react-i18next's shape, as in `@plone/plate`) and its notifications (`notify`).
+- `src/provider/`: `ControlPanelsProvider` connects the screens to the app: its router (`navigate`, `useHref`, through the react-aria-components `RouterProvider`), its translations (`t`, react-i18next's shape, as in `@plone/plate`), its notifications (`notify`) and its pluggables (`Plug`, e.g. the toolbar of Aurora; without it the exported `Plug` renders nothing, so a screen keeps its own controls too).
 - `src/shared/`: what every control panel uses. `useDriverData` (loads from a driver and drops answers that arrive out of order), `useDebouncedValue` (searches), `settleAll` (limited concurrency, one at a time per key, failures collected, no retries), and in `restapi/` the plone.restapi helpers: `RestApiRequest`, `errorMessage`, `wrapRequest`, `withQuery`, and `detectRestApi`, the one backend detection whose `RestApiBackend` each panel's capabilities derive from.
+- `src/layout/`: `ControlPanelLayout`, the frame of a control panel page: the "Site setup" link, the heading, the description, and a back button in the app's toolbar through `Plug`. Apps wrap each control panel in it.
 - `src/content-types/`: the content types control panel.
   - `types.ts`: the data model the screens show and edit. It is not a backend payload.
   - `driver.tsx`: the `ContentTypesDriver` interface, its `capabilities`, and `ContentTypesDriverProvider`.
   - `mock/`: `createMockDriver()` and its fixtures, captured from a real site.
   - `workflow/`: pure workflow logic, such as `suggestStateMapping` and `stateColor`.
+- `src/undo/`: the Undo control panel, built the same way: `types.ts`, `driver.tsx` (`UndoDriver`, which needs no capabilities yet), `mock/` and `restapi/`.
 - Everything public is exported from `src/index.ts`.
 - Like the other add-on packages, it ships its TypeScript source: the app that uses it (Aurora with Vite, Volto with Babel) compiles it.
 - Its `build` script (`build-css.mjs`) only compiles `dist/controlpanels.css`, the stylesheet for apps without Tailwind, such as Volto. `make build-deps` at the root runs it, so packing the package or checking it outside the workspace needs no extra step.

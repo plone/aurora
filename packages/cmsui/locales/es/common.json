@@ -1,7 +1,8 @@
 {
   "cmsui": {
     "controlpanelDescriptions": {
-      "addons": "Instala, actualiza y elimina complementos"
+      "addons": "Instala, actualiza y elimina complementos",
+      "undo": "Deshace los cambios recientes del sitio"
     },
     "addons": {
       "title": "Complementos",

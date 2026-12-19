@@ -2,6 +2,9 @@ import { fireEvent, render, screen } from '@testing-library/react';
 import { Link } from 'react-aria-components';
 import {
   ControlPanelsProvider,
+  Plug,
+  type PlugComponent,
+  type PlugProps,
   useNotify,
   useTranslate,
 } from './ControlPanelsProvider';
@@ -54,5 +57,30 @@ describe('ControlPanelsProvider', () => {
       '/controlpanel/content-types',
       undefined,
     );
+  });
+
+  it("renders a Plug through the app's Plug", () => {
+    const AppPlug: PlugComponent = (props: PlugProps) => (
+      <div data-testid={`${props.pluggable}/${props.id}`}>{props.children}</div>
+    );
+    render(
+      <ControlPanelsProvider Plug={AppPlug}>
+        <Plug pluggable="toolbar-top" id="undo">
+          <button>Undo</button>
+        </Plug>
+      </ControlPanelsProvider>,
+    );
+    expect(screen.getByTestId('toolbar-top/undo')).toHaveTextContent('Undo');
+  });
+
+  it('renders nothing for a Plug when the app has none', () => {
+    render(
+      <ControlPanelsProvider>
+        <Plug pluggable="toolbar-top" id="undo">
+          <button>Undo</button>
+        </Plug>
+      </ControlPanelsProvider>,
+    );
+    expect(screen.queryByRole('button')).toBeNull();
   });
 });

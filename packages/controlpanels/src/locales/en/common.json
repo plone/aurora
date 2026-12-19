@@ -1,5 +1,6 @@
 {
   "controlpanels": {
+    "back": "Back",
     "contentTypes": {
       "actionsFor": "Actions for {{title}}",
       "add": "Add",
@@ -263,6 +264,40 @@
       "workflowChangeError": "The workflow of {{title}} couldn't be changed.",
       "workflowStates": "States",
       "workflowsUnavailable": "This site's backend doesn't tell which workflow a type uses yet."
+    },
+    "siteSetup": "Site setup",
+    "undo": {
+      "cancel": "Cancel",
+      "columnWhat": "What",
+      "columnWhen": "When",
+      "columnWho": "Who",
+      "confirmDescription": "The changes saved in the selected transactions are reverted. The undo is saved as a new transaction, which can be undone in turn.",
+      "confirmSystem": "Some of them were made by Zope itself, such as the creation of the site. Undoing them can break the site.",
+      "confirmTitle": "Undo this transaction?",
+      "confirmTitleMany": "Undo {{count}} transactions?",
+      "date": "Date",
+      "description": "Revert the changes saved in the site's transactions. A transaction is undone as a whole, and undoing it can fail when a later transaction changed the same content.",
+      "empty": "No transactions found.",
+      "filter": "Filter transactions",
+      "filterPlaceholder": "Filter by user or path",
+      "found": "Transactions found: {{count}}",
+      "loadError": "The transactions couldn't be loaded.",
+      "loading": "Loading transactions…",
+      "nextPage": "Next page",
+      "noDescription": "No description",
+      "noMatches": "No transactions match the filters.",
+      "page": "Page",
+      "pages": "Transaction pages",
+      "previousPage": "Previous page",
+      "retry": "Try again",
+      "selected": "{{count}} selected",
+      "title": "Undo",
+      "transactions": "Transactions",
+      "undo": "Undo",
+      "undoBadge": "Undo",
+      "undoError": "The transactions couldn't be undone",
+      "undone": "Transaction undone",
+      "undoneMany": "{{count}} transactions undone"
     }
   }
 }

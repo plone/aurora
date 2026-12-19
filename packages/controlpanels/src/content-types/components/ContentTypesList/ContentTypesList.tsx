@@ -20,6 +20,7 @@ import {
 } from '@plone/quanta';
 import { MoreoptionsIcon } from '@plone/icons';
 import {
+  Plug,
   useNavigate,
   useNotify,
   useTranslate,
@@ -174,18 +175,14 @@ export function ContentTypesList({
   };
 
   return (
-    <div className="flex flex-col gap-6">
-      <div className="flex flex-wrap items-start justify-between gap-4">
-        <div className="flex flex-col gap-1">
-          <h1 className="text-2xl font-semibold">{t(messages.title)}</h1>
-          <p className="text-sm text-quanta-pigeon">
-            {t(messages.description)}
-          </p>
+    <>
+      <Plug pluggable="control-panel-top-actions" id="button-back">
+        <div className="flex grow flex-wrap items-start justify-end gap-2">
+          <Button variant="primary" accent onPress={() => setAdding({})}>
+            {t(messages.addType)}
+          </Button>
         </div>
-        <Button variant="primary" accent onPress={() => setAdding({})}>
-          {t(messages.addType)}
-        </Button>
-      </div>
+      </Plug>
 
       {(data?.siteDefaults || data?.defaultWorkflow !== undefined) && (
         <section
@@ -397,12 +394,16 @@ export function ContentTypesList({
                   <MenuTrigger>
                     <Button
                       variant="icon"
-                      aria-label={t(messages.actionsFor, { title: type.title })}
+                      aria-label={t(messages.actionsFor, {
+                        title: type.title,
+                      })}
                     >
                       <MoreoptionsIcon size="sm" aria-hidden />
                     </Button>
                     <Menu
-                      aria-label={t(messages.actionsFor, { title: type.title })}
+                      aria-label={t(messages.actionsFor, {
+                        title: type.title,
+                      })}
                       onAction={(key) => onRowAction(type, key)}
                       disabledKeys={
                         type.kind === 'other'
@@ -477,6 +478,6 @@ export function ContentTypesList({
           void reload();
         }}
       />
-    </div>
+    </>
   );
 }

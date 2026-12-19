@@ -107,7 +107,8 @@
       "editing": "Editor, blocchi e versioni",
       "imaging": "Dimensioni e qualità delle immagini",
       "usergroup": "Elenco membri e modalità molti utenti",
-      "security": "Registrazione, accesso e cartelle utente"
+      "security": "Registrazione, accesso e cartelle utente",
+      "undo": "Annullare le modifiche recenti al sito"
     },
     "controlpanelGroups": {
       "plone-general": "Generale",
