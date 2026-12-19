@@ -18,7 +18,14 @@ export const defaultApiExpanders: ContentExpander[] = [
   // link to; a site without plone.app.multilingual ignores it.
   {
     match: '',
-    expand: ['navroot', 'breadcrumbs', 'navigation', 'actions', 'translations'],
+    expand: [
+      'navroot',
+      'breadcrumbs',
+      'navigation',
+      'actions',
+      'translations',
+      'userroles',
+    ],
   },
   { match: '', expand: ['types'], authenticated: true },
 ];
