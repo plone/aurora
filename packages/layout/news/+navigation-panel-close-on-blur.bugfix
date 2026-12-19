@@ -1,0 +1,1 @@
+Closed the mobile navigation panel when focus leaves it, instead of leaving it open and covering the page while focus moves elsewhere. @Wagner3UB
