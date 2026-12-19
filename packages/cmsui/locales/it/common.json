@@ -357,6 +357,17 @@
       "home": "Home",
       "breadcrumbs": "Briciole di pane",
       "newItem": "Nuovo {{type}}"
+    },
+    "linksToItem": {
+      "heading": "Contenuti che collegano o fanno riferimento a \"{{title}}\"",
+      "back": "Indietro",
+      "isReferencing": "Collegano questo elemento con un link nel testo",
+      "relatedItems": "Fanno riferimento a questo elemento come elemento correlato",
+      "relationship": "Fanno riferimento a questo elemento con {{relationship}}",
+      "reviewState": "Stato di revisione",
+      "type": "Tipo",
+      "empty": "Nessun collegamento a questo elemento.",
+      "relationsControlpanel": "Panoramica delle relazioni di tutti i contenuti"
     }
   }
 }

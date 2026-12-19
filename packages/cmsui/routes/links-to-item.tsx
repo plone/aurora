@@ -10,7 +10,11 @@ import {
   ploneContentContext,
 } from '@plone/react-router/context';
 import { Container, Link } from '@plone/quanta';
+import { ArrowleftIcon, SettingsIcon } from '@plone/icons';
+import { Plug } from '@plone/layout/components/Pluggable';
 import { useTranslation } from 'react-i18next';
+import { LinksToItem } from '../components/LinksToItem/LinksToItem';
+import { breadcrumbTrail } from '../components/ContentForm/EditorBreadcrumbs';
 
 export async function loader({
   request,
@@ -19,56 +23,59 @@ export async function loader({
 }: LoaderFunctionArgs<RouterContextProvider>) {
   await requireAuthCookie(request);
   const path = `/${params['*'] || ''}`;
+  const content = context.get(ploneContentContext);
   const { data } = await context
     .get(ploneClientContext)
     .getRelations({ target: path });
+  const breadcrumbs = content['@components']?.breadcrumbs;
   return {
     path,
-    title: context.get(ploneContentContext).title,
+    title: content.title,
+    breadcrumbs: breadcrumbs && flattenToAppURL(breadcrumbs),
     relations: flattenToAppURL(data.relations),
+    canManageSite: Boolean(
+      content['@components']?.actions?.user?.some(
+        (action: { id: string }) => action.id === 'plone_setup',
+      ),
+    ),
   };
 }
 
-export default function LinksToItem() {
-  const { path, title, relations } = useLoaderData<typeof loader>();
+export default function LinksToItemRoute() {
+  const { path, title, breadcrumbs, relations, canManageSite } =
+    useLoaderData<typeof loader>();
   const { t } = useTranslation();
-  const groups = Object.entries(relations).filter(
-    ([, group]) => group.items.length > 0,
-  );
+
   return (
-    <main>
-      <Container width="default">
-        <h1>
-          {t('cmsui.linksToItem.title', {
-            defaultValue: 'Links and references',
-          })}{' '}
-          — {title}
-        </h1>
-        <Link href={path}>
-          {t('cmsui.history.back', { defaultValue: 'Back to content' })}
+    <>
+      <Plug
+        pluggable="toolbar-top"
+        id="button-back"
+        dependencies={[path] as any}
+      >
+        <Link aria-label={t('cmsui.linksToItem.back')} href={path}>
+          <ArrowleftIcon />
         </Link>
-        {groups.length === 0 && (
-          <p>
-            {t('cmsui.linksToItem.empty', {
-              defaultValue: 'No links or references found.',
-            })}
-          </p>
-        )}
-        {groups.map(([name, group]) => (
-          <section key={name}>
-            <h2>{name}</h2>
-            <ul>
-              {group.items.map((item) => (
-                <li key={`${item.source.UID}-${item.target.UID}`}>
-                  <Link href={item.source['@id']}>
-                    {item.source.title || item.source['@id']}
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          </section>
-        ))}
-      </Container>
-    </main>
+      </Plug>
+      {canManageSite && (
+        <Plug pluggable="toolbar-top" id="button-relations">
+          <Link
+            aria-label={t('cmsui.linksToItem.relationsControlpanel')}
+            href="/@@controlpanel/relations"
+          >
+            <SettingsIcon />
+          </Link>
+        </Plug>
+      )}
+      <main>
+        <Container width="default" className="route-links-to-item px-4 py-8">
+          <LinksToItem
+            title={title}
+            relations={relations}
+            breadcrumbs={breadcrumbTrail(breadcrumbs, t('cmsui.editor.home'))}
+          />
+        </Container>
+      </main>
+    </>
   );
 }
