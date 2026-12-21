@@ -16,6 +16,12 @@ export interface QuerystringParameter {
   b_start?: string | number;
   b_size?: string | number;
   limit?: string | number;
+  /**
+   * The number of results a listing skips before its first item, as Volto
+   * stores it. The listing turns it into `b_start`: the REST API doesn't
+   * take it.
+   */
+  offset?: string | number;
   sort_on?: string;
   // Volto stores `true` for a reversed sort order.
   sort_order?: string | boolean;

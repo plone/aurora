@@ -2,9 +2,13 @@ import { afterEach, describe, expect, it } from 'vitest';
 import config from '@plone/registry';
 import {
   getCurrentPage,
+  getListingBatch,
+  getOffset,
   getPageHref,
   getPageKey,
   getPageSize,
+  getPreviewSearch,
+  getVisibleTotal,
 } from './pagination';
 
 describe('getPageSize', () => {
@@ -60,5 +64,86 @@ describe('getPageHref', () => {
   it('leaves the parameter out for the first page', () => {
     expect(href('page=2', 1)).toBe('/news#l1');
     expect(href('page=2&other=x', 1)).toBe('/news?other=x#l1');
+  });
+});
+
+describe('getOffset', () => {
+  it('reads the offset, stored as a number, a string or a float', () => {
+    expect(getOffset({ query: [], offset: 3 })).toBe(3);
+    expect(getOffset({ query: [], offset: '3' })).toBe(3);
+    expect(getOffset({ query: [], offset: 3.7 })).toBe(3);
+  });
+
+  it('is 0 without a usable offset', () => {
+    expect(getOffset()).toBe(0);
+    expect(getOffset({ query: [] })).toBe(0);
+    expect(getOffset({ query: [], offset: '' })).toBe(0);
+    expect(getOffset({ query: [], offset: 'abc' })).toBe(0);
+    expect(getOffset({ query: [], offset: -2 })).toBe(0);
+  });
+});
+
+describe('getListingBatch', () => {
+  it('starts each page after the offset', () => {
+    expect(getListingBatch({ query: [], b_size: 10, offset: 3 }, 1)).toEqual({
+      b_size: 10,
+      b_start: 3,
+    });
+    expect(getListingBatch({ query: [], b_size: 10, offset: '3' }, 2)).toEqual({
+      b_size: 10,
+      b_start: 13,
+    });
+  });
+
+  it('grows the limit by the offset, so the listing keeps its items', () => {
+    expect(
+      getListingBatch({ query: [], b_size: 10, offset: 3, limit: '10' }, 1),
+    ).toEqual({ b_size: 10, b_start: 3, limit: 13 });
+  });
+
+  it('keeps a limit of 0 meaning no limit', () => {
+    expect(
+      getListingBatch({ query: [], b_size: 10, offset: 3, limit: 0 }, 1),
+    ).toEqual({ b_size: 10, b_start: 3 });
+  });
+
+  it('pages as before without an offset', () => {
+    expect(getListingBatch({ query: [], b_size: 10, limit: 5 }, 2)).toEqual({
+      b_size: 10,
+      b_start: 10,
+    });
+    expect(getListingBatch({ query: [] }, 1)).toEqual({
+      b_size: 25,
+      b_start: 0,
+    });
+  });
+});
+
+describe('getPreviewSearch', () => {
+  it('leaves `b_start` out for the first result of the query', () => {
+    expect(getPreviewSearch({ query: [], b_size: 10 }, 1)).toEqual({
+      query: [],
+      b_size: 10,
+    });
+  });
+
+  it('starts after the offset, and keeps the query', () => {
+    expect(
+      getPreviewSearch({ query: [], sort_on: 'created', offset: 3 }, 2),
+    ).toEqual({
+      query: [],
+      sort_on: 'created',
+      offset: 3,
+      b_size: 25,
+      b_start: 28,
+    });
+  });
+});
+
+describe('getVisibleTotal', () => {
+  it('leaves out the results the offset skips', () => {
+    expect(getVisibleTotal(23, { query: [], offset: '3' })).toBe(20);
+    expect(getVisibleTotal(2, { query: [], offset: 3 })).toBe(0);
+    expect(getVisibleTotal(23, { query: [] })).toBe(23);
   });
 });

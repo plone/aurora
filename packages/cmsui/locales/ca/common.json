@@ -95,6 +95,8 @@
         "howMany": "Quants",
         "batchSize": "Per pàgina",
         "limit": "Com a màxim",
+        "offset": "Omet els primers",
+        "offsetDescription": "El llistat comença després d'aquest nombre de resultats. Fes-lo servir per continuar un altre llistat amb la mateixa consulta.",
         "all": "Tots"
       }
     }
