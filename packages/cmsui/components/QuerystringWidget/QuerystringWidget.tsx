@@ -36,7 +36,10 @@ import {
   summarizeCriterion,
   type CriterionSummary,
 } from './summarizeCriterion';
-import { getPageSize } from '@plone/blocks/Listing/pagination';
+import {
+  getPreviewSearch,
+  getVisibleTotal,
+} from '@plone/blocks/Listing/pagination';
 import { useQuerystringResults } from './useQuerystringResults';
 import { availableStarters, type Starter } from './starters';
 import { BinIcon, AddIcon, ChevronrightIcon } from '@plone/icons';
@@ -501,11 +504,12 @@ function CriterionEditor({
  */
 function MatchCount({ value }: { value: QuerystringValue }) {
   const { t } = useTranslation();
-  // The page size of the block's preview, so both share one search.
-  const { total, loading, loaded } = useQuerystringResults({
-    ...(value as QuerystringParameter),
-    b_size: getPageSize(value as QuerystringParameter),
-  });
+  // The search of the first page of the block's preview, so both share it.
+  const querystring = value as QuerystringParameter;
+  const results = useQuerystringResults(getPreviewSearch(querystring, 1));
+  const { loading, loaded } = results;
+  // The results the offset skips aren't in the listing.
+  const total = getVisibleTotal(results.total, querystring);
   const shown = value.limit ? Math.min(total, value.limit) : total;
   const pages = value.b_size ? Math.ceil(shown / value.b_size) : 1;
 
@@ -897,6 +901,17 @@ function QuerystringWidgetComponent(props: QuerystringWidgetProps) {
                   value={String(synced.limit || '')}
                   onChange={(value: string) =>
                     handleValueChange({ ...synced, limit: toNumber(value) })
+                  }
+                />
+                <TextField
+                  className="col-span-2"
+                  label={t('cmsui.widgets.querystring.offset')}
+                  description={t('cmsui.widgets.querystring.offsetDescription')}
+                  type="number"
+                  placeholder="0"
+                  value={String(synced.offset || '')}
+                  onChange={(value: string) =>
+                    handleValueChange({ ...synced, offset: toNumber(value) })
                   }
                 />
               </div>

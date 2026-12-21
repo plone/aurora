@@ -345,6 +345,8 @@
         "howMany": "Quanti",
         "batchSize": "Per pagina",
         "limit": "Al massimo",
+        "offset": "Salta i primi",
+        "offsetDescription": "L'elenco inizia dopo questo numero di risultati. Usalo per continuare un altro elenco con la stessa query.",
         "all": "Tutti"
       }
     },

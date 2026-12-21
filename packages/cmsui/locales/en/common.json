@@ -373,6 +373,8 @@
         "howMany": "How many",
         "batchSize": "Per page",
         "limit": "At most",
+        "offset": "Skip the first",
+        "offsetDescription": "The listing starts after this many results. Use it to continue another listing with the same query.",
         "all": "All"
       },
       "richtext": {

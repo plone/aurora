@@ -18,6 +18,68 @@ export function getPageSize(querystring?: QuerystringParameter): number {
 }
 
 /**
+ * A count from a block's settings, which can be stored as a string or a
+ * float: a whole number, or 0 for anything else.
+ */
+function toCount(value: unknown): number {
+  if (typeof value === 'string' && value.trim() === '') return 0;
+  const count = Math.trunc(Number(value));
+  return Number.isFinite(count) && count > 0 ? count : 0;
+}
+
+/** The number of results a listing skips before its first item. */
+export function getOffset(querystring?: QuerystringParameter): number {
+  return toCount(querystring?.offset);
+}
+
+/**
+ * The batch of a page of a listing: its size, the index of its first
+ * result, and the limit of the search.
+ *
+ * The offset moves every page: `b_start` is `offset + (page - 1) * size`.
+ * The search finds the results the offset skips too, so a limit grows by
+ * the offset, and the listing still shows as many items as its limit. A
+ * limit of 0, or none, means no limit, as in `plone.app.querystring`.
+ */
+export function getListingBatch(
+  querystring: QuerystringParameter | undefined,
+  page: number,
+): { b_size: number; b_start: number; limit?: number } {
+  const size = getPageSize(querystring);
+  const offset = getOffset(querystring);
+  const limit = toCount(querystring?.limit);
+  return {
+    b_size: size,
+    b_start: offset + (page - 1) * size,
+    ...(offset && limit && { limit: offset + limit }),
+  };
+}
+
+/**
+ * The search of the editor's preview of a page of a listing. The query
+ * widget counts the results with the search of the first page, so both
+ * share one request. The first result of the query has no `b_start`.
+ */
+export function getPreviewSearch(
+  querystring: QuerystringParameter,
+  page: number,
+): QuerystringParameter {
+  const { b_start, ...batch } = getListingBatch(querystring, page);
+  return { ...querystring, ...batch, b_start: b_start || undefined };
+}
+
+/**
+ * The number of results a listing can show. The search counts the results
+ * the offset skips in its `items_total`, but the listing never shows them.
+ */
+export function getVisibleTotal(
+  total: number,
+  querystring?: QuerystringParameter,
+): number {
+  return Math.max(0, total - getOffset(querystring));
+}
+
+/**
  * The URL parameter with the page of a listing, the same as Volto's, so
  * links to the pages of a site keep working: `page`, or `page_<block id>`
  * when the page has several listings.

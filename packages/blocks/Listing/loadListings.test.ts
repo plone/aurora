@@ -321,6 +321,58 @@ describe('loadListings', () => {
       expect((listing as any).pagination).toMatchObject({ page: 3, total: 5 });
     });
 
+    it('skips the results of the offset, and counts only the rest', async () => {
+      const listing = {
+        '@type': 'listing',
+        id: 'l1',
+        querystring: { query, b_size: 10, offset: '3', limit: 10 },
+      };
+      const content = {
+        '@id': '/my-page',
+        blocks: { main: { '@type': 'plate', value: [listing] } },
+      };
+      const querystringSearch = vi.fn().mockResolvedValue({
+        data: { items: [{ '@id': '/b', title: 'B' }], items_total: 13 },
+      });
+
+      await load(content, querystringSearch, '/my-page');
+
+      expect(querystringSearch).toHaveBeenCalledWith(
+        expect.objectContaining({ b_size: 10, b_start: 3, limit: 13 }),
+      );
+      expect((listing as any).pagination).toMatchObject({
+        page: 1,
+        total: 10,
+      });
+    });
+
+    it('has no page past the results an offset leaves', async () => {
+      // 23 results, of which the offset skips 3: two pages of 10.
+      const listing = {
+        '@type': 'listing',
+        id: 'l1',
+        querystring: { query, b_size: 10, offset: 3 },
+      };
+      const content = {
+        '@id': '/my-page',
+        blocks: { main: { '@type': 'plate', value: [listing] } },
+      };
+      const querystringSearch = vi.fn().mockResolvedValue({
+        data: { items: [{ '@id': '/b', title: 'B' }], items_total: 23 },
+      });
+
+      await load(content, querystringSearch, '/my-page?page=3');
+
+      expect(querystringSearch).toHaveBeenCalledTimes(2);
+      expect(querystringSearch).toHaveBeenLastCalledWith(
+        expect.objectContaining({ b_start: 13 }),
+      );
+      expect((listing as any).pagination).toMatchObject({
+        page: 2,
+        total: 20,
+      });
+    });
+
     it('searches once for a page past the last one of an empty listing', async () => {
       const listing = { '@type': 'listing', id: 'l1', querystring: { query } };
       const content = {

@@ -111,6 +111,48 @@ describe('ListingBlockEdit', () => {
     });
   });
 
+  it('previews the results after the offset, and pages only those', () => {
+    // 5 results, of which the offset skips 3: two pages of 1.
+    const useQuerystringResults = vi.fn().mockReturnValue({
+      items: [{ '@id': '/news', title: 'News' }],
+      total: 5,
+      loading: false,
+      loaded: true,
+    });
+    registerPreview(useQuerystringResults);
+
+    render(
+      <ListingBlockEdit
+        {...(makeProps({
+          querystring: { query, b_size: 1, offset: 3 },
+        }) as BlockEditProps)}
+      />,
+    );
+
+    expect(useQuerystringResults).toHaveBeenLastCalledWith({
+      query,
+      b_size: 1,
+      offset: 3,
+      b_start: 3,
+    });
+    expect(
+      screen.getByRole('button', { name: 'blocks.listing.pageLabel 2' }),
+    ).toBeInTheDocument();
+    expect(
+      screen.queryByRole('button', { name: 'blocks.listing.pageLabel 3' }),
+    ).toBeNull();
+
+    fireEvent.click(
+      screen.getByRole('button', { name: 'blocks.listing.pageLabel 2' }),
+    );
+    expect(useQuerystringResults).toHaveBeenLastCalledWith({
+      query,
+      b_size: 1,
+      offset: 3,
+      b_start: 4,
+    });
+  });
+
   it('shows the items from the server until the preview loads', () => {
     registerPreview(() => ({
       items: [],
