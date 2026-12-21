@@ -1,10 +1,28 @@
-import { describe, expect, it } from 'vitest';
+import config from '@plone/registry';
+import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { createSlateEditor } from 'platejs';
 
 import { BaseBasicBlocksKit } from '../basic-blocks-base-kit';
 import { BaseAccordionKit } from './accordion-base-kit';
 import { BaseAccordionPlugin } from './accordion-plugin';
 import { enhanceInnerBlockSchema } from './inner-block-schema';
+
+// The accordion only gives its blocks a theme when it offers one.
+const blocks = config.blocks as unknown as Record<string, unknown>;
+const saved: Record<string, unknown> = {};
+
+beforeAll(() => {
+  for (const key of ['themes', 'plateBlocksConfig']) saved[key] = blocks[key];
+  blocks.themes = [
+    { name: 'default', label: 'Default', style: {} },
+    { name: 'grey', label: 'Grey', style: {} },
+  ];
+  blocks.plateBlocksConfig = { accordion: {} };
+});
+
+afterAll(() => {
+  Object.assign(blocks, saved);
+});
 
 const imageSchema = () => ({
   title: 'Image',

@@ -2,7 +2,10 @@ import config from '@plone/registry';
 import type { StyleDefinition } from '@plone/types';
 
 import { fallbackTranslate, type TranslateFunction } from './i18n';
-import type { BlockSettingsSchema } from './containers/types';
+import type {
+  BlockSettingsSchema,
+  InnerBlockSchemaEnhancer,
+} from './containers/types';
 
 /*
  * Block themes, in the shape of volto-light-theme's: `config.blocks.themes`
@@ -18,8 +21,8 @@ import type { BlockSettingsSchema } from './containers/types';
  * section, after a block's own settings (see `LAYOUT_AND_APPEARANCE_SECTIONS`).
  * The blocks inside a
  * container take the container's theme, so containers leave the field out
- * of their blocks' settings with `withoutThemeField`, and the hosts show the
- * theme they inherit instead.
+ * of their blocks' settings with `withContainerTheme`, and the hosts show
+ * the theme they inherit instead.
  */
 
 /** The name of the block theme field, as in volto-light-theme. */
@@ -27,12 +30,6 @@ export const THEME_FIELD = 'theme';
 
 /** The widget of the Theme field, as volto-light-theme names it. */
 export const THEME_WIDGET = 'themeColorSwatch';
-
-/**
- * The fieldset volto-light-theme puts the Theme field in. The hosts render
- * the Theme in the Appearance section anyway (see `withoutLayoutAndAppearance`).
- */
-export const STYLING_FIELDSET = 'styling';
 
 type BlocksRegistry = {
   themes?: StyleDefinition[];
@@ -53,6 +50,19 @@ export const getBlockThemes = (): StyleDefinition[] => {
 /** The theme a block gets when it has none: the first one. */
 export const getDefaultBlockTheme = (themes = getBlockThemes()) =>
   themes[0]?.name;
+
+/**
+ * The theme a block shows for the name it stores: the default one without a
+ * name, or with one the site no longer has, which `missing` gives.
+ */
+export const resolveBlockTheme = (
+  stored: unknown,
+  themes = getBlockThemes(),
+): { theme?: StyleDefinition; missing?: string } => {
+  const name = typeof stored === 'string' && stored ? stored : undefined;
+  const theme = themes.find((item) => item.name === name);
+  return theme ? { theme } : { theme: themes[0], missing: name };
+};
 
 /**
  * Whether a block type offers a Theme: there are at least two themes to
@@ -204,14 +214,25 @@ export const withoutThemeField = (
         ...fieldset,
         fields: fieldset.fields.filter((field) => field !== THEME_FIELD),
       }))
-      // The Styling fieldset that only held the Theme goes too.
-      .filter(
-        (fieldset) =>
-          fieldset.fields.length > 0 || fieldset.id !== STYLING_FIELDSET,
-      ),
+      // A fieldset that only held the Theme goes too, except the first one,
+      // as in `withoutLayoutAndAppearance`.
+      .filter((fieldset, index) => index === 0 || fieldset.fields.length > 0),
     properties,
   };
 };
+
+/**
+ * A container's rule for the blocks inside it: they take its theme, so they
+ * don't offer their own. In a container that has no Theme, such as one with
+ * `blockThemes: false`, there is none to take, and they keep theirs.
+ */
+export const withContainerTheme: InnerBlockSchemaEnhancer = (
+  schema,
+  { container },
+) =>
+  offersBlockTheme(container.type, 'plate')
+    ? withoutThemeField(schema)
+    : schema;
 
 /**
  * The definitions of the `theme` style field: the registry's

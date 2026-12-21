@@ -223,6 +223,22 @@ describe('the Theme field', () => {
     expect(schema.properties).not.toHaveProperty('theme');
     expect(schema.description).toBe('Takes the container’s theme.');
   });
+
+  it('is removed with the fieldset that only held it', () => {
+    const schema = {
+      ...teaserSchema(),
+      fieldsets: [
+        { id: 'default', title: 'Default', fields: ['theme'] },
+        { id: 'colors', title: 'Colors', fields: ['theme'] },
+        { id: 'link', title: 'Link', fields: ['href'] },
+      ],
+      properties: { href: {}, theme: {} },
+    } as any;
+    expect(withoutThemeField(schema).fieldsets).toEqual([
+      { id: 'default', title: 'Default', fields: [] },
+      { id: 'link', title: 'Link', fields: ['href'] },
+    ]);
+  });
 });
 
 describe('the blocks that offer a Theme', () => {
@@ -331,6 +347,30 @@ describe('block themes on the page', () => {
     )({});
     // Its settings show the grid's theme instead (see `LayoutAndAppearance`).
     expect(schema.properties).not.toHaveProperty('theme');
+  });
+
+  it('leave the blocks in a container without a Theme their own', () => {
+    const plateBlocksConfig = blocks.plateBlocksConfig as Record<string, any>;
+    blocks.plateBlocksConfig = {
+      ...plateBlocksConfig,
+      grid: { blockThemes: false },
+      accordion: { blockThemes: false },
+    };
+    try {
+      const editor = createEditor([
+        grid({}, p('Text', { theme: 'grey' }), teaser({ theme: 'grey' })),
+        accordion({}, p('Text', { theme: 'grey' })),
+      ]);
+      for (const path of [
+        [0, 0, 0],
+        [0, 0, 1],
+        [1, 0, 1, 0],
+      ]) {
+        expect(styleAt(editor, path).values).toMatchObject({ theme: 'grey' });
+      }
+    } finally {
+      blocks.plateBlocksConfig = plateBlocksConfig;
+    }
   });
 
   it("can't set the Theme of a block in a container", () => {

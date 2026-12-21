@@ -33,7 +33,7 @@ The accordion plugin takes these options.
 `innerBlockSchemaEnhancer`
 :   A function that adapts the settings schema of the blocks inside an accordion, `(schema, { blockType, t }) => schema`.
     It replaces the default rules, `defaultInnerBlockSchemaEnhancer`: blocks don't offer a Theme, since they take the accordion's, and images don't offer width, size, or alignment.
-    A replacement that should keep the first rule calls `withoutThemeField` from `@plone/plate/components/editor/plugins/block-themes`, or the default enhancer.
+    A replacement that should keep the first rule calls `withContainerTheme` from `@plone/plate/components/editor/plugins/block-themes`, or the default enhancer.
 
 Set them from an add-on in both {file}`config/plate-editor.ts` and {file}`config/plate-renderer.ts`, since the published view uses the heading level too.
 See {doc}`add-plate-plugins` for how these modules are loaded.

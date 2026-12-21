@@ -1,12 +1,25 @@
 import * as React from 'react';
 
+import {
+  autoUpdate,
+  flip,
+  offset,
+  shift,
+  useFloating,
+} from '@platejs/floating';
 import type { StyleDefinition } from '@plone/types';
 import { useFocusVisible } from 'react-aria';
 import { Radio, RadioGroup as RACRadioGroup } from 'react-aria-components';
 import type { Path, SlateEditor, TElement } from 'platejs';
+import { createPortal } from 'react-dom';
 
+import { usePortalContainer } from '../../hooks/use-portal-container';
 import { cn } from '../../lib/utils';
-import { getBlockThemes, THEME_FIELD } from '../editor/plugins/block-themes';
+import {
+  getBlockThemes,
+  resolveBlockTheme,
+  THEME_FIELD,
+} from '../editor/plugins/block-themes';
 import {
   fallbackTranslate,
   type TranslateFunction,
@@ -87,27 +100,43 @@ export function BlockThemeSwatch({
 /**
  * What a block looks like with a theme: a title, some text and a link, in
  * the theme's colors. The picker shows it while a swatch is hovered or has
- * the keyboard focus.
+ * the keyboard focus. It floats next to its anchor, above it when there is no
+ * room below, so it neither scrolls nor is cut off by the settings sidebar.
  */
 export function BlockThemePreview({
   theme,
+  anchor,
   caption,
   t = fallbackTranslate,
   className,
 }: {
   theme: StyleDefinition;
+  /** The element the preview sits next to. */
+  anchor: HTMLElement | null;
   caption?: string;
   t?: TranslateFunction;
   className?: string;
 }) {
-  return (
+  const container = usePortalContainer();
+  const { refs, floatingStyles } = useFloating({
+    open: true,
+    placement: 'bottom-start',
+    strategy: 'fixed',
+    elements: { reference: anchor },
+    middleware: [offset(4), flip({ padding: 8 }), shift({ padding: 8 })],
+    whileElementsMounted: autoUpdate,
+  });
+
+  return createPortal(
     <div
+      ref={refs.setFloating}
+      style={floatingStyles}
       aria-hidden="true"
       data-block-theme-preview={theme.name}
       className={cn(
         `
-          pointer-events-none absolute top-full z-20 mt-1 w-full max-w-60 rounded-lg border
-          border-quanta-silver bg-quanta-air p-2 shadow-lg
+          pointer-events-none z-50 w-60 rounded-lg border border-quanta-silver bg-quanta-air p-2
+          shadow-lg
         `,
         className,
       )}
@@ -136,7 +165,38 @@ export function BlockThemePreview({
           {caption}
         </div>
       )}
-    </div>
+    </div>,
+    container ?? document.body,
+  );
+}
+
+/** Says that the theme a block or its container stores no longer exists. */
+export function MissingBlockTheme({
+  name,
+  t = fallbackTranslate,
+  className,
+}: {
+  name: string;
+  t?: TranslateFunction;
+  className?: string;
+}) {
+  return (
+    <p
+      className={cn(
+        `
+          rounded-md border border-quanta-banana bg-quanta-cream px-2.5 py-2 text-xs leading-snug
+          text-quanta-bronze
+        `,
+        className,
+      )}
+      data-block-theme-missing=""
+    >
+      {t('plate.blockThemes.missing', {
+        defaultValue:
+          "The theme “{{name}}” doesn't exist anymore. The block shows the default theme.",
+        name,
+      })}
+    </p>
   );
 }
 
@@ -166,16 +226,21 @@ export function BlockThemePicker({
   const labelId = React.useId();
   const [hovered, setHovered] = React.useState<string | null>(null);
   const [focused, setFocused] = React.useState<string | null>(null);
+  const [anchor, setAnchor] = React.useState<HTMLElement | null>(null);
   const { isFocusVisible } = useFocusVisible();
   if (themes.length < 2) return null;
 
   const defaultName = themes[0]!.name;
   const stored = value ?? undefined;
   // A theme the site no longer has: the block shows the default one.
-  const missing = !!stored && !themes.some((theme) => theme.name === stored);
-  const chosen = stored && !missing ? stored : defaultName;
+  const { theme: shown, missing } = resolveBlockTheme(stored, themes);
+  const chosen = shown!.name;
   const canReset =
-    !!onReset && !!stored && stored !== defaultName && !isReadOnly;
+    !!onReset &&
+    !!stored &&
+    stored !== defaultName &&
+    !isReadOnly &&
+    !isDisabled;
   const previewName = hovered ?? (isFocusVisible ? focused : null);
   const preview = themes.find((theme) => theme.name === previewName);
 
@@ -200,22 +265,9 @@ export function BlockThemePicker({
           )}
         </div>
       )}
-      {missing && (
-        <p
-          className={`
-            rounded-md border border-quanta-banana bg-quanta-cream px-2.5 py-2 text-xs leading-snug
-            text-quanta-bronze
-          `}
-          data-block-theme-missing=""
-        >
-          {t('plate.blockThemes.missing', {
-            defaultValue:
-              "The theme “{{name}}” doesn't exist anymore. The block shows the default theme.",
-            name: stored,
-          })}
-        </p>
-      )}
+      {missing && <MissingBlockTheme name={missing} t={t} />}
       <RACRadioGroup
+        ref={setAnchor}
         aria-labelledby={label ? labelId : undefined}
         name={name}
         value={chosen}
@@ -227,7 +279,7 @@ export function BlockThemePicker({
         isRequired={isRequired}
         isInvalid={isInvalid}
         validationBehavior="aria"
-        className="relative flex flex-col gap-1"
+        className="flex flex-col gap-1"
         data-block-theme-picker=""
       >
         <div className="flex flex-wrap gap-1">
@@ -235,7 +287,7 @@ export function BlockThemePicker({
             const isDefault = theme.name === defaultName;
             // A missing theme: the default is what the block shows, but
             // not what it stores.
-            const shownOnly = missing && isDefault;
+            const shownOnly = !!missing && isDefault;
             return (
               <Radio
                 key={theme.name}
@@ -313,6 +365,7 @@ export function BlockThemePicker({
         {preview && (
           <BlockThemePreview
             theme={preview}
+            anchor={anchor}
             t={t}
             caption={
               preview.name === chosen && !missing

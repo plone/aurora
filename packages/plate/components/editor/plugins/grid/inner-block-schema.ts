@@ -1,4 +1,4 @@
-import { withoutThemeField } from '../block-themes';
+import { withContainerTheme } from '../block-themes';
 import { withoutFields } from '../containers/inner-block-schema';
 import type { InnerBlockConfig } from '../containers/types';
 
@@ -8,9 +8,9 @@ import type { InnerBlockConfig } from '../containers/types';
  */
 
 export const DEFAULT_GRID_BLOCKS_CONFIG: Record<string, InnerBlockConfig> = {
-  // Every block takes the grid's theme: its settings show the one it
-  // inherits.
-  '*': { schemaEnhancer: (schema) => withoutThemeField(schema) },
+  // Every block takes the grid's theme, if the grid offers one: its settings
+  // show the one it inherits.
+  '*': { schemaEnhancer: withContainerTheme },
   // An image uses its column's width.
   image: {
     schemaEnhancer: (schema, { t }) =>

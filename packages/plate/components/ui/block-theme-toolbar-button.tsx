@@ -4,17 +4,21 @@ import type { DropdownMenuProps } from '@radix-ui/react-dropdown-menu';
 
 import { DropdownMenuItemIndicator } from '@radix-ui/react-dropdown-menu';
 import { CheckIcon, PaletteIcon } from 'lucide-react';
-import type { SlateEditor, TElement } from 'platejs';
+import { PathApi, type SlateEditor, type TElement } from 'platejs';
 import { useEditorRef, useEditorSelector } from 'platejs/react';
 
 import {
   getBlockThemes,
-  getDefaultBlockTheme,
+  resolveBlockTheme,
   THEME_FIELD,
 } from '../editor/plugins/block-themes';
 import { getContainerSpecs } from '../editor/plugins/containers/registry';
 import { useTranslation } from '../editor/plugins/i18n';
-import { BlockThemeSwatch, offersNativeBlockTheme } from './block-theme-picker';
+import {
+  BlockThemeSwatch,
+  MissingBlockTheme,
+  offersNativeBlockTheme,
+} from './block-theme-picker';
 
 import {
   DropdownMenu,
@@ -23,6 +27,7 @@ import {
   DropdownMenuRadioItem,
   DropdownMenuTrigger,
 } from './dropdown-menu';
+import { setBlockTheme } from './layout-and-appearance';
 import { ToolbarButton } from './toolbar';
 
 /**
@@ -62,16 +67,20 @@ export function BlockThemeToolbarButton(props: DropdownMenuProps) {
   const entry = useEditorSelector(
     (current) => getThemableBlock(current as SlateEditor),
     [],
-    { equalityFn: (a, b) => a?.[0] === b?.[0] },
+    {
+      // The path too: a block keeps its node when one above it moves it.
+      equalityFn: (a, b) =>
+        a?.[0] === b?.[0] && (!a || !b || PathApi.equals(a[1], b[1])),
+    },
   );
 
   if (!entry) return null;
   const [node, path] = entry as [TElement, number[]];
   const themes = getBlockThemes();
-  const value =
-    typeof node[THEME_FIELD] === 'string'
-      ? (node[THEME_FIELD] as string)
-      : getDefaultBlockTheme(themes);
+  const { theme: shown, missing } = resolveBlockTheme(
+    node[THEME_FIELD],
+    themes,
+  );
   const label = t('plate.blockThemes.theme', { defaultValue: 'Theme' });
 
   return (
@@ -88,10 +97,17 @@ export function BlockThemeToolbarButton(props: DropdownMenuProps) {
       </DropdownMenuTrigger>
 
       <DropdownMenuContent align="start" aria-label={label}>
+        {missing && (
+          <MissingBlockTheme
+            name={missing}
+            t={t}
+            className="mb-1 max-w-[220px]"
+          />
+        )}
         <DropdownMenuRadioGroup
-          value={value}
+          value={shown?.name}
           onValueChange={(theme) => {
-            editor.tf.setNodes({ [THEME_FIELD]: theme }, { at: path });
+            setBlockTheme(editor as unknown as SlateEditor, node, path, theme);
             editor.tf.focus();
           }}
         >
@@ -114,7 +130,14 @@ export function BlockThemeToolbarButton(props: DropdownMenuProps) {
                 </DropdownMenuItemIndicator>
               </span>
               <span className="mr-2 inline-flex">
-                <BlockThemeSwatch theme={theme} />
+                <BlockThemeSwatch
+                  theme={theme}
+                  className={
+                    missing && theme === shown
+                      ? 'border-2 border-dashed border-quanta-sapphire'
+                      : undefined
+                  }
+                />
               </span>
               {theme.label}
             </DropdownMenuRadioItem>

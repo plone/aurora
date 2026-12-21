@@ -391,6 +391,7 @@ The block stores the name of its theme in its `theme` field, at the top level of
 ```
 
 Only a theme that an editor chose is saved.
+Choosing the default theme removes the stored one.
 A block without one shows the default theme, so adding block themes to a site, or changing the default, doesn't change its content.
 A theme that the site no longer has shows the default, and the block keeps the name.
 
@@ -442,18 +443,21 @@ It doesn't offer a Theme of its own, and a theme it stored, for example before i
 It applies again when the block moves out.
 Its settings show the theme it takes instead, with a button that selects the container, where the theme is changed.
 
-The container's rules for its inner blocks remove the field with `withoutThemeField` from `@plone/plate/components/editor/plugins/block-themes`.
+The container's rules for its inner blocks remove the field with `withContainerTheme` from `@plone/plate/components/editor/plugins/block-themes`.
 A container of an add-on does the same in its `blocksConfig`:
 
 ```ts
-import { withoutThemeField } from '@plone/plate/components/editor/plugins/block-themes';
+import { withContainerTheme } from '@plone/plate/components/editor/plugins/block-themes';
 
 blocksConfig: {
   '*': {
-    schemaEnhancer: (schema) => withoutThemeField(schema),
+    schemaEnhancer: withContainerTheme,
   },
 },
 ```
+
+A container that has no Theme, for example because its config sets `blockThemes: false`, has none to give.
+The blocks inside it offer their own, and apply it.
 
 ### Block themes color the whole block
 

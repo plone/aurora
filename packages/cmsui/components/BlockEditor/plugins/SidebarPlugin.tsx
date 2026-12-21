@@ -25,6 +25,7 @@ import {
   getThemeContainer,
   withoutLayoutAndAppearance,
 } from '@plone/plate/components/ui/layout-and-appearance';
+import { PathApi } from 'platejs';
 import { PLONE_BLOCK_TYPE } from '@plone/helpers';
 import type { BlockConfigBase } from '@plone/types';
 import BlockSettingsForm from '../BlockSettingsForm';
@@ -43,6 +44,11 @@ type SelectedBlock = {
   schema?: BlockConfigBase['blockSchema'];
   settingsActions?: BlockConfigBase['settingsActions'];
   title: string;
+  /**
+   * The top-level block around it, which may be a container: its settings
+   * show the container's theme and their place among its siblings.
+   */
+  topLevelNode: unknown;
 };
 
 const isPloneBlockElement = (node: unknown) =>
@@ -136,6 +142,7 @@ const getSelectedPloneBlock = (editor: any): SelectedBlock | null => {
     settingsActions: blockConfig.settingsActions,
     title:
       typeof blockConfig.title === 'string' ? blockConfig.title : blockType,
+    topLevelNode: editor.children[path[0]],
   };
 };
 
@@ -176,11 +183,27 @@ const getSelectedPlateBlock = (editor: any): SelectedBlock | null => {
         ? (schema as unknown as BlockConfigBase['blockSchema'])
         : undefined,
     title: getBlockLabel(editor, node),
+    topLevelNode: node,
   };
 };
 
 const getSelectedBlock = (editor: any): SelectedBlock | null =>
   getSelectedPloneBlock(editor) ?? getSelectedPlateBlock(editor);
+
+// The selector runs on every change of the editor, and returns a new object
+// each time. Moving the caret inside a block changes nothing in its settings,
+// so they don't render again.
+const isSameSelectedBlock = (
+  a: SelectedBlock | null,
+  b: SelectedBlock | null,
+) =>
+  a === b ||
+  (!!a &&
+    !!b &&
+    a.node === b.node &&
+    a.topLevelNode === b.topLevelNode &&
+    a.title === b.title &&
+    PathApi.equals(a.path, b.path));
 
 // The block's own settings: its Layout and Appearance fields, such as its
 // width or its Theme, are in the sections after them (see `LayoutAndAppearance`).
@@ -195,7 +218,9 @@ const resolveSchema = (
 
 export function SidebarAfterEditable() {
   const editor = useEditorRef();
-  const selectedBlock = useEditorSelector(getSelectedBlock, []);
+  const selectedBlock = useEditorSelector(getSelectedBlock, [], {
+    equalityFn: isSameSelectedBlock,
+  });
   // A chosen level's settings, such as an accordion's, take the sidebar.
   const settingsTarget = useSettingsTarget();
 

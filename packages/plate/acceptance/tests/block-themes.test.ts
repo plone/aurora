@@ -234,6 +234,49 @@ test('gives a paragraph settings with its Theme', async ({ page }) => {
   await expect
     .poll(async () => getBlock(page, editorHandle, 1))
     .not.toHaveProperty('theme');
+
+  // Choosing the default theme does the same.
+  await theme.getByRole('radio', { name: 'Grey' }).click({ force: true });
+  await expect
+    .poll(async () => (await getBlock(page, editorHandle, 1))?.theme)
+    .toBe('grey');
+  await theme.getByRole('radio', { name: 'Default' }).click({ force: true });
+  await expect
+    .poll(async () => getBlock(page, editorHandle, 1))
+    .not.toHaveProperty('theme');
+});
+
+test('shows the whole theme preview at the end of the sidebar', async ({
+  page,
+}) => {
+  // An image's settings are longer than this sidebar.
+  await page.setViewportSize({ width: 1280, height: 500 });
+  const pageId = await createNativeBlocksPage(page, [], {
+    extra: [image('top-image')],
+  });
+  await openInEditor(page, pageId);
+  const editorHandle = await getEditorHandle(page);
+  const sidebar = sidebarOf(page);
+
+  await selectPlateEditorPoint(page, editorHandle, {
+    path: [1, 0],
+    offset: 0,
+  });
+  const swatch = sidebar.locator('[data-block-theme-swatch="grey"]');
+  await expect(swatch).toBeVisible();
+  await sidebar.evaluate((element) => {
+    element.scrollTop = element.scrollHeight;
+  });
+  const scrollHeight = () =>
+    sidebar.evaluate((element) => element.scrollHeight);
+  const before = await scrollHeight();
+
+  await swatch.hover();
+  await expect(
+    page.locator('[data-block-theme-preview="grey"]'),
+  ).toBeInViewport({ ratio: 1 });
+  // It doesn't make the sidebar scroll further.
+  expect(await scrollHeight()).toBe(before);
 });
 
 test('sets the theme of a paragraph from the toolbar', async ({ page }) => {

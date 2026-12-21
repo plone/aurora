@@ -10,8 +10,9 @@ import { AlignPicker, WidthPicker } from '@plone/quanta';
 import {
   LAYOUT_AND_APPEARANCE_FIELDS,
   LAYOUT_AND_APPEARANCE_SECTIONS,
-  getBlockThemes,
+  getDefaultBlockTheme,
   isLayoutOrAppearanceField,
+  resolveBlockTheme,
   THEME_FIELD,
 } from '../editor/plugins/block-themes';
 
@@ -35,6 +36,7 @@ import {
   BlockThemePicker,
   BlockThemePreview,
   BlockThemeSwatch,
+  MissingBlockTheme,
   offersNativeBlockTheme,
 } from './block-theme-picker';
 import { SettingsSection } from './settings-controls';
@@ -113,6 +115,26 @@ export const getThemeContainer = (
     : undefined;
 };
 
+/**
+ * Sets the theme an editor chose for a block. The default theme isn't stored,
+ * so the block follows the site's default. A block whose own `theme` field
+ * has another default stores it, or it would go back to that one.
+ */
+export const setBlockTheme = (
+  editor: SlateEditor,
+  node: TElement,
+  path: Path,
+  name: string,
+) => {
+  const field = getBlockSettingsSchema(editor, node, path)?.properties?.[
+    THEME_FIELD
+  ] as { default?: unknown } | undefined;
+  const isDefault =
+    name === getDefaultBlockTheme() && (field?.default ?? name) === name;
+  if (isDefault) editor.tf.unsetNodes(THEME_FIELD, { at: path });
+  else editor.tf.setNodes({ [THEME_FIELD]: name }, { at: path });
+};
+
 /** The theme a block takes from its container, read-only. */
 function InheritedBlockTheme({
   container,
@@ -125,10 +147,7 @@ function InheritedBlockTheme({
 }) {
   const editor = useEditorRef() as unknown as SlateEditor;
   const { t } = useTranslation();
-  const themes = getBlockThemes();
-  const stored = container[THEME_FIELD];
-  const theme =
-    themes.find((item) => item.name === stored) ?? themes[0] ?? undefined;
+  const { theme, missing } = resolveBlockTheme(container[THEME_FIELD]);
   const level = getSettingsLevels(editor, path).find(
     (item) => item.id === container.id,
   ) ?? {
@@ -137,6 +156,7 @@ function InheritedBlockTheme({
     label: '',
   };
   const [previewing, setPreviewing] = React.useState(false);
+  const [anchor, setAnchor] = React.useState<HTMLElement | null>(null);
   if (!theme) return null;
 
   return (
@@ -144,8 +164,9 @@ function InheritedBlockTheme({
       <span className="text-xs font-medium text-quanta-pigeon">
         {t('plate.blockThemes.theme', { defaultValue: 'Theme' })}
       </span>
+      {missing && <MissingBlockTheme name={missing} t={t} />}
       <div
-        className="relative"
+        ref={setAnchor}
         onMouseEnter={() => setPreviewing(true)}
         onMouseLeave={() => setPreviewing(false)}
       >
@@ -173,7 +194,9 @@ function InheritedBlockTheme({
             )}
           </span>
         </p>
-        {previewing && <BlockThemePreview theme={theme} t={t} />}
+        {previewing && (
+          <BlockThemePreview theme={theme} anchor={anchor} t={t} />
+        )}
       </div>
       {level.label && (
         <button
@@ -312,9 +335,7 @@ export function LayoutAndAppearance({
                   ? (node[THEME_FIELD] as string)
                   : undefined
               }
-              onChange={(name) =>
-                editor.tf.setNodes({ [THEME_FIELD]: name }, { at: path })
-              }
+              onChange={(name) => setBlockTheme(editor, node, path, name)}
               onReset={() => editor.tf.unsetNodes(THEME_FIELD, { at: path })}
               t={t}
             />

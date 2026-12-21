@@ -1,7 +1,10 @@
+import * as React from 'react';
+
 import config from '@plone/registry';
 import type { StyleDefinition } from '@plone/types';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { act, fireEvent, render, within } from '@testing-library/react';
+import { act, fireEvent, render, screen, within } from '@testing-library/react';
+import { createSlatePlugin } from 'platejs';
 import { useEditorRef } from 'platejs/react';
 
 import { PlateEditor } from '../editor';
@@ -12,6 +15,8 @@ import { GridKit } from '../editor/plugins/grid/grid-kit';
 import { BaseStyleFieldsKit } from '../editor/plugins/style-fields-base-kit';
 import { LayoutAndAppearance } from './layout-and-appearance';
 import { BlockThemePicker } from './block-theme-picker';
+import { BlockThemeToolbarButton } from './block-theme-toolbar-button';
+import { Toolbar } from './toolbar';
 
 /*
  * The Theme of the grid and the accordion, in their settings, from
@@ -128,12 +133,14 @@ describe('the Theme picker', () => {
         onChange={() => {}}
       />,
     );
-    expect(container.querySelector('[data-block-theme-preview]')).toBeNull();
+    expect(document.querySelector('[data-block-theme-preview]')).toBeNull();
     fireEvent.keyDown(document.body, { key: 'Tab' });
     act(() => getByRole('radio', { name: 'Grey' }).focus());
-    const preview = container.querySelector(
+    const preview = document.querySelector(
       '[data-block-theme-preview="grey"]',
     ) as HTMLElement;
+    // It floats outside the settings, so their scrolling doesn't cut it off.
+    expect(container).not.toContainElement(preview);
     expect(preview).toHaveTextContent('Block title');
     expect(preview).toHaveTextContent('Grey · chosen');
     // It's a picture of the theme: the radio keeps its name.
@@ -161,6 +168,22 @@ describe('the Theme picker', () => {
       />,
     );
     expect(queryByRole('button', { name: 'Reset to default' })).toBeNull();
+  });
+
+  it("doesn't offer to reset while it can't be changed", () => {
+    for (const props of [{ isDisabled: true }, { isReadOnly: true }]) {
+      const { queryByRole, unmount } = render(
+        <BlockThemePicker
+          themes={themes}
+          value="grey"
+          onChange={() => {}}
+          onReset={() => {}}
+          {...props}
+        />,
+      );
+      expect(queryByRole('button', { name: 'Reset to default' })).toBeNull();
+      unmount();
+    }
   });
 
   it('says when the theme the block stores no longer exists', () => {
@@ -268,5 +291,151 @@ describe('the Theme of a block inside a container', () => {
     expect(
       within(getByTestId('inner')).getByRole('radiogroup', { name: 'Theme' }),
     ).toBeTruthy();
+  });
+});
+
+const renderInEditor = (value: object[], children: React.ReactNode) => {
+  let editor: any;
+  const view = render(
+    <PlateEditor
+      editorConfig={{
+        plugins: [...BaseBasicBlocksKit, ...BaseStyleFieldsKit, ...GridKit],
+      }}
+      value={value as any}
+      onChange={() => {}}
+    >
+      <Capture onEditor={(ed) => (editor = ed)} />
+      {children}
+    </PlateEditor>,
+  );
+  return { ...view, editor };
+};
+
+describe('choosing the default theme in the settings', () => {
+  it('removes the stored one', async () => {
+    const { editor, getByTestId } = renderInEditor(
+      [{ ...p('Text'), theme: 'grey' }],
+      <InnerLayoutAndAppearance path={[0]} />,
+    );
+    await act(async () => {
+      fireEvent.click(
+        within(getByTestId('inner')).getByRole('radio', { name: 'Default' }),
+      );
+    });
+    expect(editor.children[0]).not.toHaveProperty('theme');
+  });
+
+  it('stores it when the block has another default', async () => {
+    const plugin = createSlatePlugin({
+      key: 'own_theme',
+      node: { isElement: true },
+      options: {
+        schema: {
+          title: 'Own theme',
+          fieldsets: [],
+          properties: { theme: { default: 'grey', styleField: true } },
+          required: [],
+        },
+      },
+    });
+    let editor: any;
+    const { getByTestId } = render(
+      <PlateEditor
+        editorConfig={{
+          plugins: [...BaseBasicBlocksKit, ...BaseStyleFieldsKit, plugin],
+        }}
+        value={
+          [
+            { type: 'own_theme', theme: 'grey', children: [{ text: '' }] },
+          ] as any
+        }
+        onChange={() => {}}
+      >
+        <Capture onEditor={(ed) => (editor = ed)} />
+        <InnerLayoutAndAppearance path={[0]} />
+      </PlateEditor>,
+    );
+    await act(async () => {
+      fireEvent.click(
+        within(getByTestId('inner')).getByRole('radio', { name: 'Default' }),
+      );
+    });
+    expect(editor.children[0].theme).toBe('default');
+  });
+});
+
+describe('the Theme of a container the site no longer has', () => {
+  it('is named in the settings of a block inside it', () => {
+    const { getByTestId } = renderInEditor(
+      [{ ...grid, theme: 'neon' }, p('')],
+      <InnerLayoutAndAppearance path={[0, 0, 0]} />,
+    );
+    expect(getByTestId('inner')).toHaveTextContent(
+      /The theme “neon” doesn't exist anymore/,
+    );
+    expect(
+      getByTestId('inner').querySelector('[data-block-theme-inherited]'),
+    ).toHaveTextContent(/Default, from the Grid/);
+  });
+});
+
+describe('the Theme button of the toolbar', () => {
+  const renderToolbar = async (value: object[], path: number[]) => {
+    const view = renderInEditor(
+      value,
+      <Toolbar>
+        <BlockThemeToolbarButton />
+      </Toolbar>,
+    );
+    await act(async () => view.editor.tf.select({ path, offset: 0 }));
+    return view;
+  };
+  const choose = async (name: string) => {
+    await act(async () => {
+      fireEvent.keyDown(screen.getByLabelText('Theme'), {
+        key: 'Enter',
+      });
+    });
+    await act(async () => {
+      fireEvent.click(screen.getByRole('menuitemradio', { name }));
+    });
+  };
+
+  it('removes the stored theme when the default is chosen', async () => {
+    const { editor } = await renderToolbar([p('A')], [0, 0]);
+    await choose('Grey');
+    expect(editor.children[0].theme).toBe('grey');
+    await choose('Default');
+    expect(editor.children[0]).not.toHaveProperty('theme');
+  });
+
+  it('follows its block when one is inserted above it', async () => {
+    const { editor } = await renderToolbar([p('A')], [0, 0]);
+    await act(async () => editor.tf.insertNodes(p('Above'), { at: [0] }));
+    await choose('Grey');
+    expect(editor.children[0]).not.toHaveProperty('theme');
+    expect(editor.children[1].theme).toBe('grey');
+  });
+
+  it('says when the stored theme no longer exists', async () => {
+    const { editor } = await renderToolbar(
+      [{ ...p('A'), theme: 'neon' }],
+      [0, 0],
+    );
+    await act(async () => {
+      fireEvent.keyDown(screen.getByLabelText('Theme'), {
+        key: 'Enter',
+      });
+    });
+    expect(
+      screen.getByText(/The theme “neon” doesn't exist anymore/),
+    ).toBeTruthy();
+    const shown = screen.getByRole('menuitemradio', { name: 'Default' });
+    expect(shown).toBeChecked();
+    // Choosing it clears the missing one.
+    await act(async () => {
+      fireEvent.click(shown);
+    });
+    expect(editor.children[0]).not.toHaveProperty('theme');
   });
 });

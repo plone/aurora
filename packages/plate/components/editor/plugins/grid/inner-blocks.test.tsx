@@ -1,7 +1,8 @@
+import config from '@plone/registry';
 import { render, screen } from '@testing-library/react';
 import { useBlockContainer } from '@plone/helpers';
 import { createSlateEditor, type Value } from 'platejs';
-import { describe, expect, it } from 'vitest';
+import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 
 import {
   GridColumnContext,
@@ -10,6 +11,23 @@ import {
 import { BaseBasicBlocksKit } from '../basic-blocks-base-kit';
 import { enhanceInnerBlockSchema } from '../containers';
 import { BaseGridColumnPlugin, BaseGridPlugin } from './grid-plugin';
+
+// The grid only gives its blocks a theme when it offers one.
+const blocks = config.blocks as unknown as Record<string, unknown>;
+const saved: Record<string, unknown> = {};
+
+beforeAll(() => {
+  for (const key of ['themes', 'plateBlocksConfig']) saved[key] = blocks[key];
+  blocks.themes = [
+    { name: 'default', label: 'Default', style: {} },
+    { name: 'grey', label: 'Grey', style: {} },
+  ];
+  blocks.plateBlocksConfig = { grid: {} };
+});
+
+afterAll(() => {
+  Object.assign(blocks, saved);
+});
 
 const imageSchema = () => ({
   title: 'Image',
