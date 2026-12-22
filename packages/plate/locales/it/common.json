@@ -178,6 +178,7 @@
       "theme": "Tema",
       "default": "predefinito",
       "reset": "Ripristina il predefinito",
+      "mixed": "Misto",
       "missing": "Il tema “{{name}}” non esiste più. Il blocco mostra il tema predefinito.",
       "selectContainer": "Cambialo in {{container}}",
       "inheritedFrom": "da {{container}}",

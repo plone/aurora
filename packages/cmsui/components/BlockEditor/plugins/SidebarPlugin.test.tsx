@@ -1,4 +1,4 @@
-import { act, render } from '@testing-library/react';
+import { act, fireEvent, render, within } from '@testing-library/react';
 import config from '@plone/registry';
 import {
   createPlatePlugin,
@@ -32,6 +32,22 @@ vi.mock(
   },
 );
 
+// Its caption decides its alignment and its theme.
+const linkedSchema = {
+  title: 'Linked',
+  fieldsets: [
+    { id: 'default', title: 'Default', fields: ['caption', 'align'] },
+  ],
+  properties: {
+    caption: {
+      title: 'Caption',
+      onChangeSideEffects: () => ({ align: 'center', theme: 'grey' }),
+    },
+    align: { title: 'Alignment', default: 'left', styleField: true },
+  },
+  required: [],
+};
+
 const blocks = config.blocks as unknown as Record<string, unknown>;
 const saved: Record<string, unknown> = {};
 let sidebar: HTMLElement;
@@ -44,7 +60,22 @@ beforeAll(() => {
     { name: 'default', label: 'Default', style: {} },
     { name: 'grey', label: 'Grey', style: {} },
   ];
-  blocks.blocksConfig = { teaser: { id: 'teaser', title: 'Teaser' } };
+  blocks.blocksConfig = {
+    teaser: { id: 'teaser', title: 'Teaser' },
+    linked: {
+      id: 'linked',
+      title: 'Linked',
+      blockSchema: linkedSchema,
+      settingsActions: ({ data, onChangeBlock }: any) => (
+        <button
+          type="button"
+          onClick={() => onChangeBlock({ ...data, align: 'right' })}
+        >
+          To the right
+        </button>
+      ),
+    },
+  };
   blocks.plateBlocksConfig = { p: {}, grid: {} };
 });
 
@@ -139,4 +170,39 @@ it("follows the theme of the block's container", async () => {
   expect(inherited()).toHaveTextContent('Default');
   await act(async () => editor.tf.setNodes({ theme: 'grey' }, { at: [0] }));
   expect(inherited()).toHaveTextContent('Grey');
+});
+
+it('writes the Layout and Appearance fields other settings change', async () => {
+  const widgets = config.widgets as any;
+  const savedDefault = widgets.default;
+  widgets.default = ({ name, value, onChange }: any) => (
+    <input
+      aria-label={name}
+      value={value ?? ''}
+      onChange={(event) => onChange(event.target.value)}
+    />
+  );
+  try {
+    const editor = renderEditor([
+      { type: 'ploneBlock', '@type': 'linked', children: [{ text: '' }] },
+      p(''),
+    ]);
+    await act(async () => editor.tf.select({ path: [0, 0], offset: 0 }));
+    await act(async () => {
+      fireEvent.change(within(sidebar).getByLabelText('caption'), {
+        target: { value: 'Hi' },
+      });
+    });
+    expect(editor.children[0]).toMatchObject({
+      caption: 'Hi',
+      align: 'center',
+      theme: 'grey',
+    });
+    await act(async () => {
+      fireEvent.click(within(sidebar).getByText('To the right'));
+    });
+    expect(editor.children[0]).toMatchObject({ align: 'right', theme: 'grey' });
+  } finally {
+    widgets.default = savedDefault;
+  }
 });

@@ -19,6 +19,7 @@ import { BaseGridColumnPlugin, BaseGridPlugin } from './grid/grid-plugin';
 import {
   BaseStyleFieldsPlugin,
   getElementStyleFields,
+  resetStyleFieldOnEditor,
   setStyleFieldOnEditor,
 } from './style-fields-plugin';
 
@@ -174,7 +175,7 @@ describe('the Theme field', () => {
         theme: { title: 'Theme' },
       },
     } as any;
-    expect(withThemeField(schema, { themes })).toBe(schema);
+    expect(withThemeField(schema, { themes }).fieldsets).toBe(schema.fieldsets);
     for (const field of ['blockWidth', 'align', 'theme']) {
       expect(isLayoutOrAppearanceField(schema, field)).toBe(true);
     }
@@ -204,7 +205,32 @@ describe('the Theme field', () => {
       ...teaserSchema(),
       properties: { theme: { title: 'Mine' } },
     } as any;
-    expect(withThemeField(own, { themes })).toBe(own);
+    // It becomes a style field, so the block is painted with it.
+    expect(withThemeField(own, { themes }).properties).toEqual({
+      theme: { title: 'Mine', styleField: { storeDefault: false } },
+    });
+    for (const styleField of [true, false, { path: 'styles.theme' }]) {
+      const marked = {
+        ...teaserSchema(),
+        properties: { theme: { title: 'Mine', styleField } },
+      } as any;
+      expect(withThemeField(marked, { themes })).toBe(marked);
+    }
+  });
+
+  it("isn't a Layout field when no fieldset lists it, or it's hidden", () => {
+    const schema = {
+      fieldsets: [{ id: 'default', title: 'Default', fields: ['align'] }],
+      properties: { blockWidth: {}, align: {}, theme: {} },
+    } as any;
+    expect(isLayoutOrAppearanceField(schema, 'align')).toBe(true);
+    expect(isLayoutOrAppearanceField(schema, 'blockWidth')).toBe(false);
+    // The Theme is offered without a fieldset.
+    expect(isLayoutOrAppearanceField(schema, 'theme')).toBe(true);
+    schema.properties.align = { mode: 'hidden' };
+    schema.properties.theme = { mode: 'hidden' };
+    expect(isLayoutOrAppearanceField(schema, 'align')).toBe(false);
+    expect(isLayoutOrAppearanceField(schema, 'theme')).toBe(false);
   });
 
   it('is left out with less than two themes to choose from', () => {
@@ -381,6 +407,18 @@ describe('block themes on the page', () => {
       (editor.children[0] as any).children[0].children[0],
     ).not.toHaveProperty('theme');
     expect((editor.children[1] as any).theme).toBe('grey');
+  });
+
+  it('removes the stored theme when it is reset', () => {
+    const editor = createEditor([
+      p('One', { theme: 'grey' }),
+      p('Two', { styles: { theme: 'grey', align: 'left' } }),
+    ]);
+    resetStyleFieldOnEditor(editor, 'theme', { at: [0] });
+    resetStyleFieldOnEditor(editor, 'theme', { at: [1] });
+    expect(editor.children[0]).not.toHaveProperty('theme');
+    expect(editor.children[1]).not.toHaveProperty('theme');
+    expect((editor.children[1] as any).styles).toEqual({ align: 'left' });
   });
 
   it('ignore a theme that the site no longer has', () => {

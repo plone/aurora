@@ -298,12 +298,60 @@ test('sets the theme of a paragraph from the toolbar', async ({ page }) => {
   );
   const toolbar = page.getByLabel('Editor toolbar');
   await expect(toolbar).toBeVisible();
-  await toolbar.getByLabel('Theme', { exact: true }).click();
-  await page.getByRole('menuitemradio', { name: 'Grey' }).click();
+  // The button shows the current theme, and opens the sidebar's picker.
+  await toolbar.getByLabel('Theme: Default').click();
+  const picker = page.getByRole('dialog', { name: 'Theme' });
+  const swatch = picker.locator('[data-block-theme-swatch="grey"]');
+  await swatch.hover();
+  await expect(
+    page.locator('[data-block-theme-preview="grey"]'),
+  ).toBeInViewport({ ratio: 1 });
+  await swatch.click();
   await expect
     .poll(async () => (await getBlock(page, editorHandle, 1))?.theme)
     .toBe('grey');
   await expect(
     page.locator('.slate-editor .slate-p', { hasText: text }),
   ).toHaveAttribute('data-surface', 'block');
+  await expect(toolbar.getByLabel('Theme: Grey')).toBeVisible();
+
+  // It stays open, and goes back to the default.
+  await picker.getByRole('button', { name: 'Reset to default' }).click();
+  await expect(picker).toBeHidden();
+  await expect
+    .poll(async () => getBlock(page, editorHandle, 1))
+    .not.toHaveProperty('theme');
+  await expect(toolbar.getByLabel('Theme: Default')).toBeVisible();
+});
+
+test('sets the theme of several paragraphs from the toolbar', async ({
+  page,
+}) => {
+  const pageId = await createNativeBlocksPage(page, [], {
+    extra: [p('First'), p('Second', { theme: 'grey' }), p('Third'), p('Last')],
+  });
+  await openInEditor(page, pageId);
+  const editorHandle = await getEditorHandle(page);
+
+  await selectPlateEditorText(
+    page,
+    editorHandle,
+    {
+      anchor: { path: [1, 0], offset: 0 },
+      focus: { path: [3, 0], offset: 'Third'.length },
+    },
+    'First\nSecond\nThird',
+  );
+  const toolbar = page.getByLabel('Editor toolbar');
+  await toolbar.getByLabel('Theme: Mixed').click();
+  await page
+    .getByRole('dialog', { name: 'Theme' })
+    .locator('[data-block-theme-swatch="grey"]')
+    .click();
+  for (const index of [1, 2, 3]) {
+    await expect
+      .poll(async () => (await getBlock(page, editorHandle, index))?.theme)
+      .toBe('grey');
+  }
+  expect(await getBlock(page, editorHandle, 4)).not.toHaveProperty('theme');
 });

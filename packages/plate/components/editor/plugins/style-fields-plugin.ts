@@ -49,6 +49,7 @@ type StyleFieldConfig = {
   defaultValue?: string;
   values?: readonly string[];
   path?: string;
+  storeDefault?: boolean;
 };
 
 type ValueElement = Record<string, unknown> & {
@@ -391,6 +392,43 @@ const buildStyleFieldPatch = (
   };
 };
 
+/**
+ * The changes that remove a style field's value from a block, wherever it is:
+ * at the field's `path`, at the top level, or in Volto's `styles`. `null`
+ * removes a property with `setNodes`.
+ */
+export const getClearedStyleField = (
+  node: Record<string, unknown>,
+  fieldName: string,
+  fieldConfig?: { path?: string },
+): Record<string, unknown> => {
+  const patch: Record<string, unknown> = {};
+  const paths = [fieldName, `styles.${fieldName}`];
+  if (fieldConfig?.path) paths.push(fieldConfig.path);
+
+  for (const path of new Set(paths)) {
+    const [root, ...rest] = path.split('.').filter(Boolean);
+    if (!root) continue;
+    const remove = (value: unknown, segments: string[]): unknown => {
+      const [segment, ...others] = segments;
+      if (!segment || !isRecord(value) || !(segment in value)) return value;
+      const next = { ...value };
+      if (others.length) next[segment] = remove(value[segment], others);
+      else delete next[segment];
+      return next;
+    };
+    const current = root in patch ? patch[root] : node[root];
+    if (!rest.length) {
+      if (root in node) patch[root] = null;
+      continue;
+    }
+    const next = remove(current, rest);
+    if (!isDeepEqual(current, next)) patch[root] = next;
+  }
+
+  return patch;
+};
+
 export const setStyleFieldOnEditor = (
   editor: SlateEditor,
   fieldName: string,
@@ -441,23 +479,41 @@ export const setStyleFieldOnEditor = (
   });
 };
 
+/**
+ * Sets a style field back to its default. A field that doesn't store its
+ * default, such as the Theme, is removed from the block.
+ */
 export const resetStyleFieldOnEditor = (
   editor: SlateEditor,
   fieldName: string,
   options?: SetNodesOptions,
 ) => {
-  const blockEntry = editor.api.block();
-  const block =
-    blockEntry && ElementApi.isElement(blockEntry[0])
-      ? blockEntry[0]
-      : undefined;
-  const defaultValue = block
-    ? getElementStyleFieldConfigs(block, editor)[fieldName]?.defaultValue
-    : undefined;
+  const entries = options?.at
+    ? [editor.api.node<TElement>(options.at)]
+    : editor.api.blocks<TElement>({ mode: 'lowest' });
 
-  if (!defaultValue) return;
+  entries.forEach((entry) => {
+    if (!entry || !ElementApi.isElement(entry[0])) return;
 
-  setStyleFieldOnEditor(editor, fieldName, defaultValue, options);
+    const [node, path] = entry;
+    const fieldConfig = getElementStyleFieldConfigs(node, editor, path)[
+      fieldName
+    ];
+    if (!fieldConfig?.defaultValue) return;
+
+    if (fieldConfig.storeDefault !== false) {
+      setStyleFieldOnEditor(editor, fieldName, fieldConfig.defaultValue, {
+        ...options,
+        at: path,
+      });
+      return;
+    }
+
+    const patch = getClearedStyleField(node, fieldName, fieldConfig);
+    if (Object.keys(patch).length) {
+      editor.tf.setNodes(patch, { ...options, at: path });
+    }
+  });
 };
 
 /**

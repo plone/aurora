@@ -1,7 +1,12 @@
 import * as React from 'react';
 
-import { PLONE_BLOCK_TYPE } from '@plone/helpers';
-import type { BlockConfigBase } from '@plone/types';
+import {
+  getStyleFieldsFromSchema,
+  getStyleFieldValue,
+  PLONE_BLOCK_TYPE,
+  setByPath,
+} from '@plone/helpers';
+import type { BlockConfigBase, JSONSchema } from '@plone/types';
 import { PathApi, type Path, type SlateEditor, type TElement } from 'platejs';
 import { useEditorRef } from 'platejs/react';
 
@@ -31,7 +36,10 @@ import {
 import type { BlockSettingsSchema } from '../editor/plugins/containers/types';
 import { useTranslation } from '../editor/plugins/i18n';
 import { cn } from '../../lib/utils';
-import { getNativeBlockSchema } from '../editor/plugins/style-fields-plugin';
+import {
+  getClearedStyleField,
+  getNativeBlockSchema,
+} from '../editor/plugins/style-fields-plugin';
 import {
   BlockThemePicker,
   BlockThemePreview,
@@ -115,6 +123,114 @@ export const getThemeContainer = (
     : undefined;
 };
 
+type FieldDefinition = {
+  title?: string;
+  description?: string;
+  default?: unknown;
+  /** Makes the control show this value, whatever the block stores. */
+  value?: unknown;
+  isDisabled?: boolean;
+  readonly?: boolean;
+  actions?: string[];
+  onChangeSideEffects?: (
+    value: unknown,
+    nextData: Record<string, unknown>,
+  ) => Record<string, unknown> | undefined;
+};
+
+const getField = (
+  schema: BlockSettingsSchema | undefined,
+  fieldName: string,
+) => ({
+  definition: (schema?.properties?.[fieldName] ?? {}) as FieldDefinition,
+  config: getStyleFieldsFromSchema(schema as JSONSchema | undefined)[fieldName],
+});
+
+/**
+ * The value a block has for a Layout or Appearance field, read as the style
+ * fields do: a Volto block may store it in `styles`.
+ */
+const getFieldValue = (
+  schema: BlockSettingsSchema | undefined,
+  node: TElement,
+  fieldName: string,
+) => getStyleFieldValue(node, fieldName, getField(schema, fieldName).config);
+
+/** The theme a block stores, if any. */
+export const getStoredBlockTheme = (
+  editor: SlateEditor,
+  node: TElement,
+  path: Path,
+) =>
+  getFieldValue(getBlockSettingsSchema(editor, node, path), node, THEME_FIELD);
+
+/** The block's data, as its settings form has it. */
+const toBlockData = (node: TElement): Record<string, unknown> => {
+  const data: Record<string, unknown> = { ...node };
+  delete data.id;
+  delete data.type;
+  delete data.children;
+  return data;
+};
+
+/**
+ * Changes a Layout or Appearance field of a block, where the block stores it,
+ * or removes it without a value. The side effects the field declares on other
+ * fields (`onChangeSideEffects`) are written in the same change, as in the
+ * block's settings form.
+ */
+const setBlockField = (
+  editor: SlateEditor,
+  node: TElement,
+  path: Path,
+  fieldName: string,
+  value?: string,
+) => {
+  const { definition, config } = getField(
+    getBlockSettingsSchema(editor, node, path),
+    fieldName,
+  );
+  const data = toBlockData(node);
+  let next: Record<string, unknown>;
+  if (value === undefined) {
+    next = { ...data, ...getClearedStyleField(data, fieldName, config) };
+  } else {
+    const inStyles =
+      !(fieldName in data) &&
+      fieldName in ((data.styles as Record<string, unknown> | undefined) ?? {});
+    next = setByPath(
+      data,
+      config?.path ?? (inStyles ? `styles.${fieldName}` : fieldName),
+      value,
+    );
+  }
+
+  const sideEffects = definition.onChangeSideEffects?.(
+    value ?? definition.default,
+    next,
+  );
+  for (const [key, patchValue] of Object.entries(sideEffects ?? {})) {
+    next = setByPath(next, key, patchValue);
+  }
+
+  const patch = Object.fromEntries(
+    Object.entries(next)
+      .filter(
+        ([key, nextValue]) =>
+          !['id', 'type', 'children'].includes(key) && nextValue !== data[key],
+      )
+      .map(([key, nextValue]) => [key, nextValue ?? null]),
+  );
+  if (Object.keys(patch).length) editor.tf.setNodes(patch, { at: path });
+};
+
+/** Goes back to the default theme, by removing the stored one. */
+export const resetBlockTheme = (
+  editor: SlateEditor,
+  node: TElement,
+  path: Path,
+) => setBlockField(editor, node, path, THEME_FIELD);
+
 /**
  * Sets the theme an editor chose for a block. The default theme isn't stored,
  * so the block follows the site's default. A block whose own `theme` field
@@ -126,13 +242,14 @@ export const setBlockTheme = (
   path: Path,
   name: string,
 ) => {
-  const field = getBlockSettingsSchema(editor, node, path)?.properties?.[
-    THEME_FIELD
-  ] as { default?: unknown } | undefined;
+  const { definition } = getField(
+    getBlockSettingsSchema(editor, node, path),
+    THEME_FIELD,
+  );
   const isDefault =
-    name === getDefaultBlockTheme() && (field?.default ?? name) === name;
-  if (isDefault) editor.tf.unsetNodes(THEME_FIELD, { at: path });
-  else editor.tf.setNodes({ [THEME_FIELD]: name }, { at: path });
+    name === getDefaultBlockTheme() && (definition.default ?? name) === name;
+  if (isDefault) resetBlockTheme(editor, node, path);
+  else setBlockField(editor, node, path, THEME_FIELD, name);
 };
 
 /** The theme a block takes from its container, read-only. */
@@ -147,7 +264,9 @@ function InheritedBlockTheme({
 }) {
   const editor = useEditorRef() as unknown as SlateEditor;
   const { t } = useTranslation();
-  const { theme, missing } = resolveBlockTheme(container[THEME_FIELD]);
+  const { theme, missing } = resolveBlockTheme(
+    getStoredBlockTheme(editor, container, containerPath),
+  );
   const level = getSettingsLevels(editor, path).find(
     (item) => item.id === container.id,
   ) ?? {
@@ -219,28 +338,25 @@ function InheritedBlockTheme({
   );
 }
 
-type PropertyField = {
-  title?: string;
-  description?: string;
-  default?: unknown;
-  actions?: string[];
-};
-
 /** A Layout property: a width or an alignment, with the Quanta pickers. */
 function LayoutProperty({
   field,
-  definition,
+  schema,
   node,
   path,
 }: {
   field: string;
-  definition: PropertyField;
+  schema: BlockSettingsSchema | undefined;
   node: TElement;
   path: Path;
 }) {
   const editor = useEditorRef() as unknown as SlateEditor;
   const { t } = useTranslation();
-  const stored = node[field];
+  const { definition } = getField(schema, field);
+  const value =
+    definition.value ??
+    getFieldValue(schema, node, field) ??
+    definition.default;
   const props = {
     label:
       definition.title ??
@@ -248,14 +364,10 @@ function LayoutProperty({
         ? t('plate.blockSettings.align', { defaultValue: 'Alignment' })
         : t('plate.blockSettings.width', { defaultValue: 'Width' })),
     description: definition.description,
-    value:
-      typeof stored === 'string'
-        ? stored
-        : typeof definition.default === 'string'
-          ? definition.default
-          : null,
-    onChange: (value: string) =>
-      editor.tf.setNodes({ [field]: value }, { at: path }),
+    value: typeof value === 'string' ? value : null,
+    onChange: (next: string) => setBlockField(editor, node, path, field, next),
+    isDisabled: definition.isDisabled,
+    isReadOnly: definition.readonly,
     ...(definition.actions ? { actions: definition.actions } : {}),
   };
   return field === 'align' ? (
@@ -307,7 +419,7 @@ export function LayoutAndAppearance({
             <LayoutProperty
               key={field}
               field={field}
-              definition={(schema?.properties?.[field] ?? {}) as PropertyField}
+              schema={schema}
               node={node}
               path={path}
             />
@@ -330,13 +442,11 @@ export function LayoutAndAppearance({
           ) : (
             <BlockThemePicker
               label={t('plate.blockThemes.theme', { defaultValue: 'Theme' })}
-              value={
-                typeof node[THEME_FIELD] === 'string'
-                  ? (node[THEME_FIELD] as string)
-                  : undefined
-              }
+              value={getFieldValue(schema, node, THEME_FIELD)}
+              isDisabled={getField(schema, THEME_FIELD).definition.isDisabled}
+              isReadOnly={getField(schema, THEME_FIELD).definition.readonly}
               onChange={(name) => setBlockTheme(editor, node, path, name)}
-              onReset={() => editor.tf.unsetNodes(THEME_FIELD, { at: path })}
+              onReset={() => resetBlockTheme(editor, node, path)}
               t={t}
             />
           )}

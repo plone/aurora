@@ -113,17 +113,32 @@ export const LAYOUT_AND_APPEARANCE_FIELDS: readonly string[] = Object.values(
 ).flat();
 
 /**
- * Whether a block offers a Layout or Appearance field: its settings schema has the
- * field in its properties, in a fieldset or not. Wherever a schema lists
- * it, the hosts render it in its section (see `withoutLayoutAndAppearance`).
+ * Whether a block offers a Layout or Appearance field. Wherever a schema lists
+ * the field, the hosts render it in its section (see
+ * `withoutLayoutAndAppearance`). A Layout field that no fieldset lists isn't
+ * offered, as in any form: a block leaves it out while it doesn't apply, such
+ * as an image's width without an image. The Theme only has to be in the
+ * properties, where `withThemeField` adds it.
  */
 export const isLayoutOrAppearanceField = (
   schema: Partial<BlockSettingsSchema> | undefined,
   fieldName: string,
-) =>
-  LAYOUT_AND_APPEARANCE_FIELDS.includes(fieldName) &&
-  !!schema?.properties &&
-  fieldName in schema.properties;
+) => {
+  if (
+    !LAYOUT_AND_APPEARANCE_FIELDS.includes(fieldName) ||
+    !schema?.properties ||
+    !(fieldName in schema.properties)
+  ) {
+    return false;
+  }
+  const property = schema.properties[fieldName] as
+    { mode?: string } | undefined;
+  if (property?.mode === 'hidden') return false;
+  return (
+    fieldName === THEME_FIELD ||
+    !!schema.fieldsets?.some((fieldset) => fieldset.fields.includes(fieldName))
+  );
+};
 
 /**
  * A block's settings schema for its own settings: the Layout and Appearance fields
@@ -163,7 +178,8 @@ export const withoutLayoutAndAppearance = (
  * Adds the Theme field to a block's settings schema, as an Appearance field:
  * in its properties, so the style fields apply it, and in none of its
  * fieldsets, since the hosts render it in the Appearance section. A
- * schema that has its own `theme` field keeps it.
+ * schema that has its own `theme` field, such as volto-light-theme's, keeps
+ * it, as a style field: the block is painted with the theme chosen there.
  */
 export const withThemeField = (
   schema: BlockSettingsSchema,
@@ -173,7 +189,17 @@ export const withThemeField = (
   }: { themes?: StyleDefinition[]; t?: TranslateFunction } = {},
 ): BlockSettingsSchema => {
   if (themes.length < 2) return schema;
-  if (schema.properties && THEME_FIELD in schema.properties) return schema;
+  if (schema.properties && THEME_FIELD in schema.properties) {
+    const own = schema.properties[THEME_FIELD] as { styleField?: unknown };
+    if (own?.styleField !== undefined) return schema;
+    return {
+      ...schema,
+      properties: {
+        ...schema.properties,
+        [THEME_FIELD]: { ...own, styleField: { storeDefault: false } },
+      },
+    } as BlockSettingsSchema;
+  }
 
   return {
     ...schema,

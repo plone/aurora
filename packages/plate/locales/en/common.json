@@ -192,6 +192,7 @@
       "theme": "Theme",
       "default": "default",
       "reset": "Reset to default",
+      "mixed": "Mixed",
       "missing": "The theme “{{name}}” doesn't exist anymore. The block shows the default theme.",
       "selectContainer": "Change it in the {{container}}",
       "inheritedFrom": "from the {{container}}",

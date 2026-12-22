@@ -379,27 +379,158 @@ describe('the Theme of a container the site no longer has', () => {
   });
 });
 
+describe('a Layout field in the settings', () => {
+  const renderBlock = (properties: object, node: object) => {
+    const plugin = createSlatePlugin({
+      key: 'own_layout',
+      node: { isElement: true },
+      options: {
+        schema: {
+          title: 'Own layout',
+          fieldsets: [
+            {
+              id: 'default',
+              title: 'Default',
+              fields: Object.keys(properties),
+            },
+          ],
+          properties,
+          required: [],
+        },
+      },
+    });
+    let editor: any;
+    const { getByTestId } = render(
+      <PlateEditor
+        editorConfig={{
+          plugins: [...BaseBasicBlocksKit, ...BaseStyleFieldsKit, plugin],
+        }}
+        value={
+          [{ type: 'own_layout', ...node, children: [{ text: '' }] }] as any
+        }
+        onChange={() => {}}
+      >
+        <Capture onEditor={(ed) => (editor = ed)} />
+        <InnerLayoutAndAppearance path={[0]} />
+      </PlateEditor>,
+    );
+    const choose = (name: string) =>
+      act(async () => {
+        fireEvent.click(
+          within(getByTestId('inner')).getByRole('radio', { name }),
+        );
+      });
+    return { editor, choose, inner: within(getByTestId('inner')) };
+  };
+  const align = {
+    title: 'Alignment',
+    default: 'left',
+    actions: ['left', 'right', 'center'],
+  };
+
+  it('applies its side effects in the same change', async () => {
+    const calls: unknown[][] = [];
+    const { editor, choose } = renderBlock(
+      {
+        align: {
+          ...align,
+          onChangeSideEffects: (value: string, data: object) => {
+            calls.push([value, data]);
+            return { size: 'm', 'options.floated': true };
+          },
+        },
+      },
+      { size: 'l' },
+    );
+    await choose('Right');
+    expect(calls).toEqual([
+      ['right', expect.objectContaining({ align: 'right', size: 'l' })],
+    ]);
+    expect(editor.children[0]).toMatchObject({
+      align: 'right',
+      size: 'm',
+      options: { floated: true },
+    });
+    await act(async () => editor.tf.undo());
+    expect(editor.children[0].size).toBe('l');
+    expect(editor.children[0].align).not.toBe('right');
+  });
+
+  it('shows a controlled value, and can be disabled', () => {
+    const { inner } = renderBlock(
+      { align: { ...align, value: 'center', isDisabled: true } },
+      { align: 'left' },
+    );
+    expect(inner.getByRole('radio', { name: 'Center' })).toBeChecked();
+    expect(inner.getByRole('radio', { name: 'Center' })).toBeDisabled();
+  });
+
+  it("reads and changes the value in Volto's styles", async () => {
+    const { editor, choose, inner } = renderBlock(
+      { align: { ...align, styleField: true } },
+      { styles: { align: 'right', other: 'x' } },
+    );
+    expect(inner.getByRole('radio', { name: 'Right' })).toBeChecked();
+    await choose('Left');
+    expect(editor.children[0].styles).toEqual({ align: 'left', other: 'x' });
+    expect(editor.children[0]).not.toHaveProperty('align');
+  });
+
+  it("follows the style field's path", async () => {
+    const { editor, choose, inner } = renderBlock(
+      { align: { ...align, styleField: { path: 'look.align' } } },
+      { look: { align: 'center' } },
+    );
+    expect(inner.getByRole('radio', { name: 'Center' })).toBeChecked();
+    await choose('Right');
+    expect(editor.children[0].look).toEqual({ align: 'right' });
+  });
+});
+
 describe('the Theme button of the toolbar', () => {
-  const renderToolbar = async (value: object[], path: number[]) => {
+  const renderToolbar = async (
+    value: object[],
+    path: number[],
+    focus = path,
+    focusOffset = 0,
+  ) => {
     const view = renderInEditor(
       value,
       <Toolbar>
         <BlockThemeToolbarButton />
       </Toolbar>,
     );
-    await act(async () => view.editor.tf.select({ path, offset: 0 }));
+    await act(async () =>
+      view.editor.tf.select({
+        anchor: { path, offset: 0 },
+        focus: { path: focus, offset: focusOffset },
+      }),
+    );
     return view;
   };
+  const button = () => screen.getByLabelText(/^Theme: /);
+  const open = () => act(async () => fireEvent.click(button()));
   const choose = async (name: string) => {
+    if (!screen.queryByRole('dialog')) await open();
     await act(async () => {
-      fireEvent.keyDown(screen.getByLabelText('Theme'), {
-        key: 'Enter',
-      });
-    });
-    await act(async () => {
-      fireEvent.click(screen.getByRole('menuitemradio', { name }));
+      fireEvent.click(screen.getByRole('radio', { name }));
     });
   };
+  const storedThemes = (editor: any) =>
+    editor.children.map((node: any) => node.theme);
+
+  it("shows the current theme's colors and name", async () => {
+    await renderToolbar([p('A')], [0, 0]);
+    expect(button()).toHaveTextContent('Default');
+    await choose('Grey');
+    expect(button()).toHaveTextContent('Grey');
+    expect(button()).toHaveAccessibleName('Theme: Grey');
+    expect(
+      button().querySelector('[data-block-theme-swatch="grey"]'),
+    ).toBeTruthy();
+    // It stays open, to compare themes.
+    expect(screen.getByRole('dialog', { name: 'Theme' })).toBeTruthy();
+  });
 
   it('removes the stored theme when the default is chosen', async () => {
     const { editor } = await renderToolbar([p('A')], [0, 0]);
@@ -407,6 +538,56 @@ describe('the Theme button of the toolbar', () => {
     expect(editor.children[0].theme).toBe('grey');
     await choose('Default');
     expect(editor.children[0]).not.toHaveProperty('theme');
+  });
+
+  it('resets to the default, and closes', async () => {
+    const { editor } = await renderToolbar(
+      [{ ...p('A'), theme: 'grey' }],
+      [0, 0],
+    );
+    await open();
+    await act(async () => {
+      fireEvent.click(screen.getByRole('button', { name: 'Reset to default' }));
+    });
+    expect(editor.children[0]).not.toHaveProperty('theme');
+    expect(screen.queryByRole('dialog')).toBeNull();
+  });
+
+  it('sets the theme of every selected block, in one step', async () => {
+    const { editor } = await renderToolbar(
+      [p('A'), { ...p('B'), theme: 'grey' }, p('C'), p('D')],
+      [0, 0],
+      [2, 0],
+      1,
+    );
+    expect(button()).toHaveTextContent('Mixed');
+    await open();
+    for (const radio of screen.getAllByRole('radio', {
+      name: /Default|Grey/,
+    })) {
+      expect(radio).not.toBeChecked();
+    }
+    await choose('Grey');
+    expect(storedThemes(editor)).toEqual(['grey', 'grey', 'grey', undefined]);
+    expect(button()).toHaveTextContent('Grey');
+    await act(async () => editor.tf.undo());
+    expect(storedThemes(editor)).toEqual([
+      undefined,
+      'grey',
+      undefined,
+      undefined,
+    ]);
+  });
+
+  it('leaves out the block after a triple click', async () => {
+    const { editor } = await renderToolbar([p('A'), p('B')], [0, 0], [1, 0]);
+    await choose('Grey');
+    expect(storedThemes(editor)).toEqual(['grey', undefined]);
+  });
+
+  it('is not offered inside a grid', async () => {
+    await renderToolbar([grid, p('')], [0, 0, 0, 0]);
+    expect(screen.queryByLabelText(/^Theme/)).toBeNull();
   });
 
   it('follows its block when one is inserted above it', async () => {
@@ -422,19 +603,12 @@ describe('the Theme button of the toolbar', () => {
       [{ ...p('A'), theme: 'neon' }],
       [0, 0],
     );
-    await act(async () => {
-      fireEvent.keyDown(screen.getByLabelText('Theme'), {
-        key: 'Enter',
-      });
-    });
+    await open();
     expect(
       screen.getByText(/The theme “neon” doesn't exist anymore/),
     ).toBeTruthy();
-    const shown = screen.getByRole('menuitemradio', { name: 'Default' });
-    expect(shown).toBeChecked();
-    // Choosing it clears the missing one.
     await act(async () => {
-      fireEvent.click(shown);
+      fireEvent.click(screen.getByRole('button', { name: 'Reset to default' }));
     });
     expect(editor.children[0]).not.toHaveProperty('theme');
   });

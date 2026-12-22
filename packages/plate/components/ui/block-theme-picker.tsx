@@ -32,8 +32,9 @@ import { getNativeBlockSchema } from '../editor/plugins/style-fields-plugin';
  * volto-light-theme's swatches do, so a theme that points at the roles,
  * such as `var(--secondary)`, shows the colors it gets. Hovering a swatch,
  * or reaching it with the keyboard, shows a preview of a block with that
- * theme. The first theme is the default: a block without a theme of its
- * own shows it.
+ * theme. A touch screen has no hover, so it shows the preview of the chosen
+ * theme below the swatches. The first theme is the default: a block without a
+ * theme of its own shows it.
  */
 
 export type BlockThemePickerProps = {
@@ -42,6 +43,8 @@ export type BlockThemePickerProps = {
    * default theme is chosen.
    */
   value?: string | null;
+  /** Several blocks with different themes: none is chosen. */
+  isMixed?: boolean;
   onChange: (name: string) => void;
   /**
    * Goes back to the default theme, by removing the stored one. The picker
@@ -97,6 +100,37 @@ export function BlockThemeSwatch({
   );
 }
 
+/** A title, some text and a link, in a theme's colors. */
+function BlockThemeCard({
+  theme,
+  t,
+}: {
+  theme: StyleDefinition;
+  t: TranslateFunction;
+}) {
+  return (
+    <div
+      className="flex flex-col gap-1 rounded-md border border-black/5 p-3"
+      style={themeColors(theme)}
+    >
+      <span className="text-sm font-bold">
+        {t('plate.blockThemes.previewTitle', { defaultValue: 'Block title' })}
+      </span>
+      <span className="text-xs leading-snug opacity-85">
+        {t('plate.blockThemes.previewText', {
+          defaultValue: 'This is how text looks with this theme.',
+        })}
+      </span>
+      <span
+        className="text-xs font-semibold underline"
+        style={{ color: 'var(--link-foreground-color, currentColor)' }}
+      >
+        {t('plate.blockThemes.previewLink', { defaultValue: 'A link' })}
+      </span>
+    </div>
+  );
+}
+
 /**
  * What a block looks like with a theme: a title, some text and a link, in
  * the theme's colors. The picker shows it while a swatch is hovered or has
@@ -141,25 +175,7 @@ export function BlockThemePreview({
         className,
       )}
     >
-      <div
-        className="flex flex-col gap-1 rounded-md border border-black/5 p-3"
-        style={themeColors(theme)}
-      >
-        <span className="text-sm font-bold">
-          {t('plate.blockThemes.previewTitle', { defaultValue: 'Block title' })}
-        </span>
-        <span className="text-xs leading-snug opacity-85">
-          {t('plate.blockThemes.previewText', {
-            defaultValue: 'This is how text looks with this theme.',
-          })}
-        </span>
-        <span
-          className="text-xs font-semibold underline"
-          style={{ color: 'var(--link-foreground-color, currentColor)' }}
-        >
-          {t('plate.blockThemes.previewLink', { defaultValue: 'A link' })}
-        </span>
-      </div>
+      <BlockThemeCard theme={theme} t={t} />
       {caption && (
         <div className="px-0.5 pt-1.5 text-[0.6875rem] text-quanta-iron">
           {caption}
@@ -208,6 +224,7 @@ const linkButtonClass = `
 
 export function BlockThemePicker({
   value,
+  isMixed = false,
   onChange,
   onReset,
   themes = getBlockThemes(),
@@ -231,14 +248,13 @@ export function BlockThemePicker({
   if (themes.length < 2) return null;
 
   const defaultName = themes[0]!.name;
-  const stored = value ?? undefined;
+  const stored = isMixed ? undefined : (value ?? undefined);
   // A theme the site no longer has: the block shows the default one.
   const { theme: shown, missing } = resolveBlockTheme(stored, themes);
-  const chosen = shown!.name;
+  const chosen = isMixed ? null : shown!.name;
   const canReset =
     !!onReset &&
-    !!stored &&
-    stored !== defaultName &&
+    (isMixed || (!!stored && stored !== defaultName)) &&
     !isReadOnly &&
     !isDisabled;
   const previewName = hovered ?? (isFocusVisible ? focused : null);
@@ -378,6 +394,18 @@ export function BlockThemePicker({
           />
         )}
       </RACRadioGroup>
+      {!isMixed && (
+        <div
+          aria-hidden="true"
+          data-block-theme-chosen-preview=""
+          className={`
+            hidden
+            [@media(hover:none)]:block
+          `}
+        >
+          <BlockThemeCard theme={shown!} t={t} />
+        </div>
+      )}
       {description && (
         <p className="text-xs text-quanta-pigeon">{description}</p>
       )}

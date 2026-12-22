@@ -26,7 +26,7 @@ import {
   withoutLayoutAndAppearance,
 } from '@plone/plate/components/ui/layout-and-appearance';
 import { PathApi } from 'platejs';
-import { PLONE_BLOCK_TYPE } from '@plone/helpers';
+import { isDeepEqual, PLONE_BLOCK_TYPE } from '@plone/helpers';
 import type { BlockConfigBase } from '@plone/types';
 import BlockSettingsForm from '../BlockSettingsForm';
 
@@ -231,9 +231,14 @@ export function SidebarAfterEditable() {
       delete patch.id;
       delete patch.type;
       delete patch.children;
-      // The Layout and Appearance fields have their own controls: the form's copy of
-      // them may be older.
-      for (const field of LAYOUT_AND_APPEARANCE_FIELDS) delete patch[field];
+      // The Layout and Appearance fields have their own controls, but another
+      // field may change them, with `onChangeSideEffects`. Only a changed one is
+      // written.
+      for (const field of LAYOUT_AND_APPEARANCE_FIELDS) {
+        if (isDeepEqual(patch[field], selectedBlock.data[field])) {
+          delete patch[field];
+        }
+      }
       editor.tf.setNodes(patch as any, { at: selectedBlock.path });
     },
     [editor, selectedBlock],

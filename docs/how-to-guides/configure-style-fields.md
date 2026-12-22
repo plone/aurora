@@ -340,7 +340,8 @@ Every block has settings in the sidebar, even a paragraph, in the same order:
 Layout and Appearance hold the fields every block may have, whatever its own settings are.
 They're always open, and a block shows only the ones its schema has.
 A block without any of these settings says so.
-The Plate.js blocks with a toolbar, such as paragraphs and headings, also have a {guilabel}`Theme` button in the editor toolbar, as a shortcut.
+The Plate.js blocks with a toolbar, such as paragraphs and headings, also have their Theme in the editor toolbar, as a shortcut: a button with the color and the name of the current theme, which opens the same picker.
+With several blocks selected, it sets the theme of all of them.
 
 The themes come from `config.blocks.themes`, and only from there: a block has no list of its own.
 `@plone/blocks` sets two, and the first one is the default:
@@ -412,6 +413,8 @@ theme: {
 ```
 
 A block whose schema has its own `theme` field keeps it.
+If the field has no `styleField`, as in volto-light-theme, it gets `{ storeDefault: false }`, so the block is painted with its theme.
+Set `styleField: false` for a `theme` field that isn't a style field.
 Wherever the schema lists it, such as volto-light-theme's {guilabel}`Styling` fieldset, the sidebar takes it out of the fieldset and renders it in the Appearance section.
 The same goes for the fields of the Layout section, `blockWidth` and `align`: the image block lists them in its {guilabel}`Default` fieldset, and the sidebar renders them in Layout.
 `withoutLayoutAndAppearance` from `@plone/plate/components/ui/layout-and-appearance` gives a schema without them in its fieldsets, for the form of the block's own settings, and drops a fieldset they leave empty.
@@ -419,6 +422,7 @@ These fields stay in the schema's properties, so the style fields apply them.
 `styleField: { storeDefault: false }` tells the style fields not to store the default in the data; the default applies either way.
 The picker shows each theme as a swatch with its own colors, and marks the default.
 Hovering a swatch, or reaching it with the keyboard, shows a preview of a block with that theme: a title, some text and a link.
+On a touch screen, the preview of the chosen theme is below the swatches.
 It offers {guilabel}`Reset to default` while the block stores another theme, and says when the stored theme no longer exists.
 The CMSUI's `themeColorSwatch` widget renders the same picker, for a form outside the block settings that lists the field.
 The registry's `theme` style field definitions, registered by `@plone/blocks`, return `config.blocks.themes`.
