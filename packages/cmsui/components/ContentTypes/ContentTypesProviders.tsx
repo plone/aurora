@@ -16,7 +16,7 @@ export default function ContentTypesProviders({
   capabilities,
   children,
 }: {
-  /** From `contentTypesBackend`, in the route's loader. */
+  /** From `restApiBackend`, in the route's loader. */
   capabilities?: ContentTypesCapabilities;
   children: ReactNode;
 }) {

@@ -7,7 +7,7 @@ import {
 import { ploneClientContext } from '@plone/react-router/context';
 import { requireAuthCookie } from '@plone/react-router';
 import { createRestApiUndoDriver, errorMessage } from '@plone/controlpanels';
-import { restApiRequest } from '../../helpers/contentTypesBackend';
+import { restApiRequest } from '../../helpers/restApiBackend';
 
 const json = (body: unknown, status = 200) =>
   data(body ?? null, {
