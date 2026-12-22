@@ -36,6 +36,33 @@ describe('the users and groups Aurora driver', () => {
     ]);
   });
 
+  it('sends changes as JSON, with ids in the body', async () => {
+    const fetchMock = answer({ succeeded: ['ann'], failed: [], skipped: [] });
+    await driver.updateUser('ann', { roles: { Editor: true } });
+    await driver.deleteUsers(['ann'], { deleteLocalRoles: true });
+    expect(
+      fetchMock.mock.calls.map(([url, init]) => [
+        url,
+        init?.method,
+        (init?.headers as Record<string, string>)['Content-Type'],
+        JSON.parse(String(init?.body)),
+      ]),
+    ).toEqual([
+      [
+        '/@users-groups/@update-user',
+        'POST',
+        'application/json',
+        { id: 'ann', changes: { roles: { Editor: true } } },
+      ],
+      [
+        '/@users-groups/@delete-users',
+        'POST',
+        'application/json',
+        { ids: ['ann'], options: { deleteLocalRoles: true } },
+      ],
+    ]);
+  });
+
   it('fails with the message and the status of the answer', async () => {
     answer({ message: 'Not allowed' }, { status: 403 });
     await expect(driver.listRoles()).rejects.toMatchObject({

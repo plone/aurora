@@ -118,6 +118,261 @@ export const messages = defineMessages({
     defaultMessage:
       "This site has many groups, so this list doesn't tell which roles come from a group.",
   },
+  usersColumnActions: {
+    id: 'controlpanels.usersGroups.users.columnActions',
+    defaultMessage: 'Actions',
+  },
+  usersActionsFor: {
+    id: 'controlpanels.usersGroups.users.actionsFor',
+    defaultMessage: 'Actions for {{name}}',
+  },
+  usersEdit: {
+    id: 'controlpanels.usersGroups.users.edit',
+    defaultMessage: 'Edit',
+  },
+  userAdd: {
+    id: 'controlpanels.usersGroups.user.add',
+    defaultMessage: 'Add user',
+  },
+  userLoading: {
+    id: 'controlpanels.usersGroups.user.loading',
+    defaultMessage: 'Loading the user…',
+  },
+  userLoadError: {
+    id: 'controlpanels.usersGroups.user.loadError',
+    defaultMessage: "The user couldn't be loaded.",
+  },
+  userProfile: {
+    id: 'controlpanels.usersGroups.user.profile',
+    defaultMessage: 'Profile',
+  },
+  userUsername: {
+    id: 'controlpanels.usersGroups.user.username',
+    defaultMessage: 'Username',
+  },
+  userUsernameHelp: {
+    id: 'controlpanels.usersGroups.user.usernameHelp',
+    defaultMessage: "It can't be changed later.",
+  },
+  userEmail: {
+    id: 'controlpanels.usersGroups.user.email',
+    defaultMessage: 'Email',
+  },
+  userFullname: {
+    id: 'controlpanels.usersGroups.user.fullname',
+    defaultMessage: 'Full name',
+  },
+  userRequired: {
+    id: 'controlpanels.usersGroups.user.required',
+    defaultMessage: 'This field is required.',
+  },
+  userUnsupportedFields: {
+    id: 'controlpanels.usersGroups.user.unsupportedFields',
+    defaultMessage: "These fields can't be edited here yet: {{fields}}.",
+  },
+  userRoles: {
+    id: 'controlpanels.usersGroups.user.roles',
+    defaultMessage: 'Roles',
+  },
+  userGroups: {
+    id: 'controlpanels.usersGroups.user.groups',
+    defaultMessage: 'Groups',
+  },
+  userNoGroups: {
+    id: 'controlpanels.usersGroups.user.noGroups',
+    defaultMessage: 'Not in any group.',
+  },
+  userThroughGroups: {
+    id: 'controlpanels.usersGroups.user.throughGroups',
+    defaultMessage: 'Through {{groups}}',
+  },
+  userGroupAdd: {
+    id: 'controlpanels.usersGroups.user.groupAdd',
+    defaultMessage: 'Add to a group',
+  },
+  userGroupSearch: {
+    id: 'controlpanels.usersGroups.user.groupSearch',
+    defaultMessage: 'Search groups',
+  },
+  userGroupsLimited: {
+    id: 'controlpanels.usersGroups.user.groupsLimited',
+    defaultMessage:
+      'Only the first {{number}} groups are listed. Type to find others.',
+  },
+  userGroupRemove: {
+    id: 'controlpanels.usersGroups.user.groupRemove',
+    defaultMessage: 'Remove',
+  },
+  userGroupRemoveNamed: {
+    id: 'controlpanels.usersGroups.user.groupRemoveNamed',
+    defaultMessage: 'Remove from {{group}}',
+  },
+  userGroupUndo: {
+    id: 'controlpanels.usersGroups.user.groupUndo',
+    defaultMessage: 'Undo',
+  },
+  userGroupUndoNamed: {
+    id: 'controlpanels.usersGroups.user.groupUndoNamed',
+    defaultMessage: 'Undo the change to {{group}}',
+  },
+  userGroupToAdd: {
+    id: 'controlpanels.usersGroups.user.groupToAdd',
+    defaultMessage: 'Added when you save',
+  },
+  userGroupToRemove: {
+    id: 'controlpanels.usersGroups.user.groupToRemove',
+    defaultMessage: 'Removed when you save',
+  },
+  userPassword: {
+    id: 'controlpanels.usersGroups.user.password',
+    defaultMessage: 'Password',
+  },
+  userPasswordHelp: {
+    id: 'controlpanels.usersGroups.user.passwordHelp',
+    defaultMessage: 'Sends an email with a link to choose a new password.',
+  },
+  userPasswordNoEmail: {
+    id: 'controlpanels.usersGroups.user.passwordNoEmail',
+    defaultMessage: 'This user has no email address to send a link to.',
+  },
+  userPasswordSend: {
+    id: 'controlpanels.usersGroups.user.passwordSend',
+    defaultMessage: 'Send a password reset link',
+  },
+  userPasswordSent: {
+    id: 'controlpanels.usersGroups.user.passwordSent',
+    defaultMessage: 'Password reset link sent to {{name}}',
+  },
+  userPasswordError: {
+    id: 'controlpanels.usersGroups.user.passwordError',
+    defaultMessage: "The link couldn't be sent to {{name}}",
+  },
+  userDangerZone: {
+    id: 'controlpanels.usersGroups.user.dangerZone',
+    defaultMessage: 'Danger zone',
+  },
+  userDelete: {
+    id: 'controlpanels.usersGroups.user.delete',
+    defaultMessage: 'Delete user',
+  },
+  userDeleteTitle: {
+    id: 'controlpanels.usersGroups.user.deleteTitle',
+    defaultMessage: 'Delete {{name}}?',
+  },
+  userDeleteExplanation: {
+    id: 'controlpanels.usersGroups.user.deleteExplanation',
+    defaultMessage: "The user can't log in anymore. This can't be undone.",
+  },
+  userDeleteLocalRoles: {
+    id: 'controlpanels.usersGroups.user.deleteLocalRoles',
+    defaultMessage: 'Also remove local roles',
+  },
+  userDeleteLocalRolesHelp: {
+    id: 'controlpanels.usersGroups.user.deleteLocalRolesHelp',
+    defaultMessage:
+      'Otherwise, a future user with the same username gets them back.',
+  },
+  userDeleteFolder: {
+    id: 'controlpanels.usersGroups.user.deleteFolder',
+    defaultMessage: 'Also delete their personal folder and its content',
+  },
+  userDeleted: {
+    id: 'controlpanels.usersGroups.user.deleted',
+    defaultMessage: '{{name}} deleted',
+  },
+  userDeleteError: {
+    id: 'controlpanels.usersGroups.user.deleteError',
+    defaultMessage: "{{name}} couldn't be deleted",
+  },
+  userSaved: {
+    id: 'controlpanels.usersGroups.user.saved',
+    defaultMessage: '{{name}} saved',
+  },
+  userSaveErrorProfile: {
+    id: 'controlpanels.usersGroups.user.saveErrorProfile',
+    defaultMessage: "The profile and roles couldn't be saved.",
+  },
+  userSaveErrorGroups: {
+    id: 'controlpanels.usersGroups.user.saveErrorGroups',
+    defaultMessage: "Some groups couldn't be changed: {{groups}}.",
+  },
+  userClose: {
+    id: 'controlpanels.usersGroups.user.close',
+    defaultMessage: 'Close',
+  },
+  userSave: {
+    id: 'controlpanels.usersGroups.user.save',
+    defaultMessage: 'Save',
+  },
+  userDiscard: {
+    id: 'controlpanels.usersGroups.user.discard',
+    defaultMessage: 'Discard',
+  },
+  userCancel: {
+    id: 'controlpanels.usersGroups.user.cancel',
+    defaultMessage: 'Cancel',
+  },
+  userUnsaved: {
+    id: 'controlpanels.usersGroups.user.unsaved',
+    defaultMessage: 'Unsaved changes: {{sections}}',
+  },
+  userLeaveTitle: {
+    id: 'controlpanels.usersGroups.user.leaveTitle',
+    defaultMessage: 'Leave without saving?',
+  },
+  userLeaveDescription: {
+    id: 'controlpanels.usersGroups.user.leaveDescription',
+    defaultMessage: 'Your changes to {{name}} will be lost: {{sections}}.',
+  },
+  userKeepEditing: {
+    id: 'controlpanels.usersGroups.user.keepEditing',
+    defaultMessage: 'Keep editing',
+  },
+  userDiscardChanges: {
+    id: 'controlpanels.usersGroups.user.discardChanges',
+    defaultMessage: 'Discard changes',
+  },
+  userAccount: {
+    id: 'controlpanels.usersGroups.user.account',
+    defaultMessage: 'Account',
+  },
+  userMoreFields: {
+    id: 'controlpanels.usersGroups.user.moreFields',
+    defaultMessage: 'More profile fields',
+  },
+  userPasswordLink: {
+    id: 'controlpanels.usersGroups.user.passwordLink',
+    defaultMessage: 'Send a link',
+  },
+  userPasswordLinkHelp: {
+    id: 'controlpanels.usersGroups.user.passwordLinkHelp',
+    defaultMessage: 'They get an email with a link to choose their password.',
+  },
+  userPasswordNow: {
+    id: 'controlpanels.usersGroups.user.passwordNow',
+    defaultMessage: 'Set the password now',
+  },
+  userCreate: {
+    id: 'controlpanels.usersGroups.user.create',
+    defaultMessage: 'Add',
+  },
+  userCreated: {
+    id: 'controlpanels.usersGroups.user.created',
+    defaultMessage: '{{name}} added',
+  },
+  userCreateError: {
+    id: 'controlpanels.usersGroups.user.createError',
+    defaultMessage: "The user couldn't be added.",
+  },
+  userCreatedGroupsError: {
+    id: 'controlpanels.usersGroups.user.createdGroupsError',
+    defaultMessage: '{{name}} was added, but not to these groups: {{groups}}',
+  },
+  noticeDetails: {
+    id: 'controlpanels.usersGroups.notice.details',
+    defaultMessage: 'Details',
+  },
+
   roleInheritedFrom: {
     id: 'controlpanels.usersGroups.roleBadge.inheritedFrom',
     defaultMessage: 'Inherited from {{groups}}',

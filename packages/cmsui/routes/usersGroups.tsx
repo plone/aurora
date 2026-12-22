@@ -58,16 +58,21 @@ export async function loader({
     restApiBackend(cli),
     toViewer(cli, user),
   ]);
-  return { section, viewer, capabilities: toUsersGroupsCapabilities(backend) };
+  return {
+    section,
+    id: params.id,
+    viewer,
+    capabilities: toUsersGroupsCapabilities(backend),
+  };
 }
 
 /**
  * The users and groups control panel,
- * `/@@controlpanel/users-groups/{section}`. The screens come from
+ * `/@@controlpanel/users-groups/{section}[/{id}]`. The screens come from
  * `@plone/controlpanels`, which also runs in Volto.
  */
 export default function UsersGroups() {
-  const { section, viewer, capabilities } = useLoaderData<typeof loader>();
+  const { section, id, viewer, capabilities } = useLoaderData<typeof loader>();
   return (
     <main>
       <Plug pluggable="toolbar-top" id="button-back">
@@ -78,6 +83,7 @@ export default function UsersGroups() {
           <UsersGroupsPanel
             viewer={viewer}
             section={section}
+            id={id}
             basePath={USERS_GROUPS_PATH}
             settingsHref={USERS_GROUPS_SETTINGS}
           />
