@@ -43,9 +43,9 @@ We define a {ref}`release-management-public-api` and a {ref}`release-management-
 
 The public API is composed of the following Plone Aurora components:
 
--   Public Components (`./src/components/theme`)
+-   Public UI components (`@plone/publicui`, `packages/publicui`)
 -   Current list of {ref}`default blocks <default-block-types-label>` included in Plone Aurora
--   Plone Aurora helpers (`./src/helpers`)
+-   Plone Aurora helpers (`@plone/helpers`, `packages/helpers`)
 
 
 ### DOM structure and default styling
@@ -72,7 +72,7 @@ Therefore, changes to the private API are non-breaking changes.
 
 The following Plone Aurora components are considered private API:
 
--   {term}`CMS` user interface fundamental components (`./src/components/manage`)
+-   {term}`CMS` user interface fundamental components (`@plone/cmsui`, `packages/cmsui`)
 -   CMS user interface control panels
 -   Libraries used by Plone Aurora
 
