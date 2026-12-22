@@ -225,11 +225,8 @@ const setBlockField = (
 };
 
 /** Goes back to the default theme, by removing the stored one. */
-export const resetBlockTheme = (
-  editor: SlateEditor,
-  node: TElement,
-  path: Path,
-) => setBlockField(editor, node, path, THEME_FIELD);
+const resetBlockTheme = (editor: SlateEditor, node: TElement, path: Path) =>
+  setBlockField(editor, node, path, THEME_FIELD);
 
 /**
  * Sets the theme an editor chose for a block. The default theme isn't stored,

@@ -43,8 +43,6 @@ export type BlockThemePickerProps = {
    * default theme is chosen.
    */
   value?: string | null;
-  /** Several blocks with different themes: none is chosen. */
-  isMixed?: boolean;
   onChange: (name: string) => void;
   /**
    * Goes back to the default theme, by removing the stored one. The picker
@@ -224,7 +222,6 @@ const linkButtonClass = `
 
 export function BlockThemePicker({
   value,
-  isMixed = false,
   onChange,
   onReset,
   themes = getBlockThemes(),
@@ -248,13 +245,14 @@ export function BlockThemePicker({
   if (themes.length < 2) return null;
 
   const defaultName = themes[0]!.name;
-  const stored = isMixed ? undefined : (value ?? undefined);
+  const stored = value ?? undefined;
   // A theme the site no longer has: the block shows the default one.
   const { theme: shown, missing } = resolveBlockTheme(stored, themes);
-  const chosen = isMixed ? null : shown!.name;
+  const chosen = shown!.name;
   const canReset =
     !!onReset &&
-    (isMixed || (!!stored && stored !== defaultName)) &&
+    !!stored &&
+    stored !== defaultName &&
     !isReadOnly &&
     !isDisabled;
   const previewName = hovered ?? (isFocusVisible ? focused : null);
@@ -394,18 +392,16 @@ export function BlockThemePicker({
           />
         )}
       </RACRadioGroup>
-      {!isMixed && (
-        <div
-          aria-hidden="true"
-          data-block-theme-chosen-preview=""
-          className={`
-            hidden
-            [@media(hover:none)]:block
-          `}
-        >
-          <BlockThemeCard theme={shown!} t={t} />
-        </div>
-      )}
+      <div
+        aria-hidden="true"
+        data-block-theme-chosen-preview=""
+        className={`
+          hidden
+          [@media(hover:none)]:block
+        `}
+      >
+        <BlockThemeCard theme={shown!} t={t} />
+      </div>
       {description && (
         <p className="text-xs text-quanta-pigeon">{description}</p>
       )}

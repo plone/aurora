@@ -11,16 +11,19 @@ import { getContainerSpecs } from '../editor/plugins/containers/registry';
 import { useTranslation } from '../editor/plugins/i18n';
 import { cn } from '../../lib/utils';
 import {
-  BlockThemePicker,
   BlockThemeSwatch,
+  MissingBlockTheme,
   offersNativeBlockTheme,
 } from './block-theme-picker';
 import {
-  getStoredBlockTheme,
-  resetBlockTheme,
-  setBlockTheme,
-} from './layout-and-appearance';
-import { Popover, PopoverContent, PopoverTrigger } from './popover';
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuLabel,
+  DropdownMenuRadioGroup,
+  DropdownMenuRadioItem,
+  DropdownMenuTrigger,
+} from './dropdown-menu';
+import { getStoredBlockTheme, setBlockTheme } from './layout-and-appearance';
 import { ToolbarButton } from './toolbar';
 
 type BlockEntry = [TElement, Path];
@@ -72,8 +75,8 @@ const areSameBlocks = (a: BlockEntry[], b: BlockEntry[]) =>
 
 /**
  * The Theme of the selected Plate.js blocks, such as paragraphs and headings:
- * a shortcut to the one in their sidebar settings, with the same picker. The
- * button shows the current theme. It only shows where a block offers a Theme:
+ * a shortcut to the one in their sidebar settings, with a short list of the
+ * themes. The button shows the current one. It only shows where a block offers a Theme:
  * not inside a container, which gives its own.
  */
 export function BlockThemeToolbarButton() {
@@ -104,14 +107,9 @@ export function BlockThemeToolbarButton() {
     ? t('plate.blockThemes.mixed', { defaultValue: 'Mixed' })
     : theme.label;
 
-  const update = (change: (node: TElement, path: Path) => void) =>
-    editor.tf.withoutNormalizing(() => {
-      for (const [node, path] of entries) change(node, path);
-    });
-
   return (
-    <Popover open={open} onOpenChange={setOpen}>
-      <PopoverTrigger asChild>
+    <DropdownMenu open={open} onOpenChange={setOpen} modal={false}>
+      <DropdownMenuTrigger asChild>
         <ToolbarButton
           pressed={open}
           tooltip={label}
@@ -129,34 +127,66 @@ export function BlockThemeToolbarButton() {
           )}
           <span className="max-w-24 truncate">{current}</span>
         </ToolbarButton>
-      </PopoverTrigger>
+      </DropdownMenuTrigger>
 
-      <PopoverContent
+      <DropdownMenuContent
         align="start"
-        aria-label={label}
-        className="ignore-click-outside/toolbar w-auto max-w-72 min-w-52 p-3"
+        className="min-w-44"
         // Back to the text, with its selection.
         onCloseAutoFocus={(event) => {
           event.preventDefault();
           editor.tf.focus();
         }}
       >
-        <BlockThemePicker
-          label={label}
-          themes={themes}
-          value={stored[0]}
-          isMixed={isMixed}
-          // It stays open, so the arrow keys can go through the themes.
-          onChange={(name) =>
-            update((node, path) => setBlockTheme(editor, node, path, name))
+        <DropdownMenuLabel className="text-xs text-muted-foreground">
+          {label}
+        </DropdownMenuLabel>
+        {missing && !isMixed && (
+          <MissingBlockTheme
+            name={missing}
+            t={t}
+            className="mx-1 mb-1 max-w-56"
+          />
+        )}
+        <DropdownMenuRadioGroup
+          aria-label={label}
+          className="flex flex-col gap-0.5"
+          value={isMixed ? '' : theme.name}
+          onValueChange={(name) =>
+            editor.tf.withoutNormalizing(() => {
+              for (const [node, path] of entries) {
+                setBlockTheme(editor, node, path, name);
+              }
+            })
           }
-          onReset={() => {
-            update((node, path) => resetBlockTheme(editor, node, path));
-            setOpen(false);
-          }}
-          t={t}
-        />
-      </PopoverContent>
-    </Popover>
+        >
+          {themes.map((item) => (
+            <DropdownMenuRadioItem
+              key={item.name}
+              value={item.name}
+              // The current theme is highlighted, instead of marked.
+              className={`
+                pl-2
+                *:first:hidden
+                focus-visible:ring-2 focus-visible:ring-quanta-sapphire
+                data-[state=checked]:bg-quanta-arctic data-[state=checked]:font-medium
+              `}
+            >
+              <BlockThemeSwatch
+                theme={item}
+                className={cn(
+                  'size-6 text-[0.625rem]',
+                  missing &&
+                    !isMixed &&
+                    item === theme &&
+                    'border-dashed border-quanta-sapphire',
+                )}
+              />
+              {item.label}
+            </DropdownMenuRadioItem>
+          ))}
+        </DropdownMenuRadioGroup>
+      </DropdownMenuContent>
+    </DropdownMenu>
   );
 }

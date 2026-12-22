@@ -340,7 +340,7 @@ Every block has settings in the sidebar, even a paragraph, in the same order:
 Layout and Appearance hold the fields every block may have, whatever its own settings are.
 They're always open, and a block shows only the ones its schema has.
 A block without any of these settings says so.
-The Plate.js blocks with a toolbar, such as paragraphs and headings, also have their Theme in the editor toolbar, as a shortcut: a button with the color and the name of the current theme, which opens the same picker.
+The Plate.js blocks with a toolbar, such as paragraphs and headings, also have their Theme in the editor toolbar, as a shortcut: a button with the color and the name of the current theme, which opens a short list of the themes.
 With several blocks selected, it sets the theme of all of them.
 
 The themes come from `config.blocks.themes`, and only from there: a block has no list of its own.

@@ -509,11 +509,14 @@ describe('the Theme button of the toolbar', () => {
     return view;
   };
   const button = () => screen.getByLabelText(/^Theme: /);
-  const open = () => act(async () => fireEvent.click(button()));
+  const open = () =>
+    act(async () => {
+      fireEvent.keyDown(button(), { key: 'Enter' });
+    });
   const choose = async (name: string) => {
-    if (!screen.queryByRole('dialog')) await open();
+    await open();
     await act(async () => {
-      fireEvent.click(screen.getByRole('radio', { name }));
+      fireEvent.click(screen.getByRole('menuitemradio', { name }));
     });
   };
   const storedThemes = (editor: any) =>
@@ -528,8 +531,21 @@ describe('the Theme button of the toolbar', () => {
     expect(
       button().querySelector('[data-block-theme-swatch="grey"]'),
     ).toBeTruthy();
-    // It stays open, to compare themes.
-    expect(screen.getByRole('dialog', { name: 'Theme' })).toBeTruthy();
+    expect(screen.queryByRole('menu')).toBeNull();
+  });
+
+  it('lists the themes, without the previews of the settings', async () => {
+    await renderToolbar([{ ...p('A'), theme: 'grey' }], [0, 0]);
+    await open();
+    const items = screen.getAllByRole('menuitemradio');
+    expect(items.map((item) => item.textContent)).toEqual([
+      'AaDefault',
+      'AaGrey',
+    ]);
+    expect(screen.getByRole('menuitemradio', { name: 'Grey' })).toBeChecked();
+    fireEvent.pointerMove(items[0]!);
+    expect(document.querySelector('[data-block-theme-preview]')).toBeNull();
+    expect(screen.queryByText('Reset to default')).toBeNull();
   });
 
   it('removes the stored theme when the default is chosen', async () => {
@@ -538,19 +554,6 @@ describe('the Theme button of the toolbar', () => {
     expect(editor.children[0].theme).toBe('grey');
     await choose('Default');
     expect(editor.children[0]).not.toHaveProperty('theme');
-  });
-
-  it('resets to the default, and closes', async () => {
-    const { editor } = await renderToolbar(
-      [{ ...p('A'), theme: 'grey' }],
-      [0, 0],
-    );
-    await open();
-    await act(async () => {
-      fireEvent.click(screen.getByRole('button', { name: 'Reset to default' }));
-    });
-    expect(editor.children[0]).not.toHaveProperty('theme');
-    expect(screen.queryByRole('dialog')).toBeNull();
   });
 
   it('sets the theme of every selected block, in one step', async () => {
@@ -562,12 +565,12 @@ describe('the Theme button of the toolbar', () => {
     );
     expect(button()).toHaveTextContent('Mixed');
     await open();
-    for (const radio of screen.getAllByRole('radio', {
-      name: /Default|Grey/,
-    })) {
-      expect(radio).not.toBeChecked();
+    for (const item of screen.getAllByRole('menuitemradio')) {
+      expect(item).not.toBeChecked();
     }
-    await choose('Grey');
+    await act(async () => {
+      fireEvent.click(screen.getByRole('menuitemradio', { name: 'Grey' }));
+    });
     expect(storedThemes(editor)).toEqual(['grey', 'grey', 'grey', undefined]);
     expect(button()).toHaveTextContent('Grey');
     await act(async () => editor.tf.undo());
@@ -608,7 +611,7 @@ describe('the Theme button of the toolbar', () => {
       screen.getByText(/The theme “neon” doesn't exist anymore/),
     ).toBeTruthy();
     await act(async () => {
-      fireEvent.click(screen.getByRole('button', { name: 'Reset to default' }));
+      fireEvent.click(screen.getByRole('menuitemradio', { name: 'Default' }));
     });
     expect(editor.children[0]).not.toHaveProperty('theme');
   });
