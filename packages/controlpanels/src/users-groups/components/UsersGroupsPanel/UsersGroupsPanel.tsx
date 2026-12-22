@@ -1,0 +1,83 @@
+import { Link, Tab, TabList, TabPanel, Tabs } from '@plone/quanta';
+import { useTranslate } from '../../../provider/ControlPanelsProvider';
+import type { Message } from '../../../provider/messages';
+import { messages } from '../../messages';
+import {
+  USERS_GROUPS_AVAILABLE_SECTIONS,
+  USERS_GROUPS_BASE_PATH,
+  USERS_GROUPS_SETTINGS_PATH,
+  usersGroupsHref,
+  type UsersGroupsSection,
+} from '../../paths';
+import { canAdminister } from '../../permissions';
+import type { Viewer } from '../../types';
+import { UsersList } from '../UsersList/UsersList';
+
+export interface UsersGroupsPanelProps {
+  /** The logged-in user: known before the panel mounts, so nothing loads for someone who can't use it. */
+  viewer: Viewer;
+  /** From the URL. */
+  section?: UsersGroupsSection;
+  /** Where the control panel lives. Its sections are below it. */
+  basePath?: string;
+  /** The app's users and groups settings form. */
+  settingsHref?: string;
+}
+
+const SECTION_LABELS: Record<UsersGroupsSection, Message> = {
+  users: messages.sectionUsers,
+  groups: messages.sectionGroups,
+  memberships: messages.sectionMemberships,
+};
+
+/**
+ * The users and groups control panel: its header and its sections, each at
+ * its own URL.
+ */
+export function UsersGroupsPanel({
+  viewer,
+  section = 'users',
+  basePath = USERS_GROUPS_BASE_PATH,
+  settingsHref = USERS_GROUPS_SETTINGS_PATH,
+}: UsersGroupsPanelProps) {
+  const t = useTranslate();
+  const current = USERS_GROUPS_AVAILABLE_SECTIONS.includes(section)
+    ? section
+    : 'users';
+
+  return (
+    <div className="flex flex-col gap-6">
+      <div className="flex flex-wrap items-start justify-between gap-4">
+        <div className="flex flex-col gap-1">
+          <h1 className="m-0 text-2xl font-semibold">
+            {t(messages.panelTitle)}
+          </h1>
+          <p className="m-0 text-sm text-quanta-pigeon">
+            {t(messages.panelDescription)}
+          </p>
+        </div>
+        {canAdminister(viewer) && (
+          <Link href={settingsHref}>{t(messages.panelSettings)}</Link>
+        )}
+      </div>
+      {canAdminister(viewer) ? (
+        <Tabs selectedKey={current}>
+          <TabList aria-label={t(messages.panelSections)}>
+            {USERS_GROUPS_AVAILABLE_SECTIONS.map((id) => (
+              <Tab key={id} id={id} href={usersGroupsHref(basePath, id)}>
+                {t(SECTION_LABELS[id])}
+              </Tab>
+            ))}
+          </TabList>
+          <TabPanel id="users" className="px-0">
+            <UsersList />
+          </TabPanel>
+        </Tabs>
+      ) : (
+        <p role="alert" className="m-0 text-sm">
+          {t(messages.reasonNoAccess)}
+        </p>
+      )}
+    </div>
+  );
+}

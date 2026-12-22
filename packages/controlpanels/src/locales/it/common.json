@@ -317,6 +317,12 @@
         "server": "Il sito ha avuto un problema. Riprova più tardi.",
         "unauthorized": "La sessione è scaduta. Accedi di nuovo e riprova."
       },
+      "panel": {
+        "description": "Chi può usare il sito e che cosa può fare.",
+        "sections": "Sezioni",
+        "settings": "Impostazioni",
+        "title": "Utenti e gruppi"
+      },
       "reason": {
         "emailNotRemovable": "L'email non si può ancora rimuovere, solo cambiare.",
         "grantsManager": "Questo gruppo dà il ruolo Gestore. Solo i Gestori possono aggiungervi membri.",
@@ -343,9 +349,41 @@
         "reviewer": "Revisore",
         "siteAdministrator": "Amministratore del sito"
       },
+      "roleBadge": {
+        "inheritedFrom": "Ereditato da {{groups}}",
+        "sourceNotReported": "Ereditato, origine non indicata"
+      },
+      "section": {
+        "groups": "Gruppi",
+        "memberships": "Appartenenze",
+        "users": "Utenti"
+      },
       "skip": {
         "protected": "Saltato: solo i Gestori possono modificarlo.",
         "self": "Saltato: sei tu."
+      },
+      "users": {
+        "allGroups": "Tutti i gruppi",
+        "allRoles": "Tutti i ruoli",
+        "clear": "Azzera ricerca e filtri",
+        "columnEmail": "Email",
+        "columnGroups": "Gruppi",
+        "columnName": "Nome",
+        "columnRoles": "Ruoli",
+        "filterGroup": "Gruppo",
+        "filterRole": "Ruolo",
+        "loadError": "Non è stato possibile caricare gli utenti.",
+        "loadMore": "Carica altri",
+        "loading": "Caricamento degli utenti…",
+        "mayHaveMore": "Ci sono altri utenti. L'ordinamento e il filtro per ruolo riguardano solo quelli caricati.",
+        "moreGroups": "+{{number}} altri",
+        "noMatches": "Nessun utente corrisponde.",
+        "retry": "Riprova",
+        "rolesUnresolved": "Questo sito ha molti gruppi, quindi questo elenco non indica quali ruoli arrivano da un gruppo.",
+        "search": "Cerca per nome, nome utente o email",
+        "searchFirst": "Cerca per elencare gli utenti",
+        "searchFirstHint": "Questo sito ha molti utenti, quindi vengono elencati solo dopo una ricerca.",
+        "shown": "Utenti mostrati: {{number}}"
       },
       "warning": {
         "notReread": "L'utente è stato creato, ma non è stato possibile rileggerlo. Ricarica per vederlo."

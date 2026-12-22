@@ -39,6 +39,7 @@ export { FolderIcon } from './FolderIcon';
 export { FooterIcon } from './FooterIcon';
 export { ForegroundIcon } from './ForegroundIcon';
 export { FullscreenIcon } from './FullscreenIcon';
+export { GroupIcon } from './GroupIcon';
 export { HighlightIcon } from './HighlightIcon';
 export { HistoryIcon } from './HistoryIcon';
 export { HomeIcon } from './HomeIcon';
