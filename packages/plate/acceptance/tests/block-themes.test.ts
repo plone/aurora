@@ -17,9 +17,9 @@ import {
   savePage,
 } from '../fixtures/pages';
 
-// Block themes: every block offers a Theme from `config.blocks.themes`, in
-// the shape of volto-light-theme's, and is painted with it. The blocks
-// inside a container take the container's theme.
+// Block themes: every block offers a Theme from `config.blocks.themes`, and
+// is painted with it. The blocks inside a container take the container's
+// theme.
 
 const DATA_URI =
   'data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///ywAAAAAAQABAAACAUwAOw==';
@@ -152,8 +152,8 @@ test('offers a Plone block a Theme, but not inside a grid', async ({
     path: [1, 0],
     offset: 0,
   });
-  // The width and the alignment leave the image's own settings for its
-  // Layout, and the Theme is in its Appearance, both after them.
+  // The width, the alignment and the size leave the image's own settings for
+  // its Layout, and the Theme is in its Appearance, both after them.
   const layout = sidebar.locator('[data-block-settings-section="layout"]');
   await expect(
     layout.getByRole('radiogroup', { name: 'Block width' }),
@@ -166,7 +166,14 @@ test('offers a Plone block a Theme, but not inside a grid', async ({
   ).toHaveCount(0);
   await expect(
     sidebar.locator('form').getByRole('radiogroup', { name: 'Image size' }),
-  ).toBeVisible();
+  ).toHaveCount(0);
+  await layout
+    .getByRole('radiogroup', { name: 'Image size' })
+    .getByRole('radio', { name: 'Small' })
+    .click({ force: true });
+  await expect
+    .poll(async () => (await getBlock(page, editorHandle, 1))?.size)
+    .toBe('s');
   await layout
     .getByRole('radiogroup', { name: 'Alignment' })
     .getByRole('radio', { name: 'Left' })

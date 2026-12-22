@@ -28,13 +28,12 @@ import { getNativeBlockSchema } from '../editor/plugins/style-fields-plugin';
 
 /*
  * Chooses a block theme, one of `config.blocks.themes`. Each choice is a
- * swatch with the theme's colors, set with its own custom properties as
- * volto-light-theme's swatches do, so a theme that points at the roles,
- * such as `var(--secondary)`, shows the colors it gets. Hovering a swatch,
- * or reaching it with the keyboard, shows a preview of a block with that
- * theme. A touch screen has no hover, so it shows the preview of the chosen
- * theme below the swatches. The first theme is the default: a block without a
- * theme of its own shows it.
+ * swatch with the theme's colors, set with its own custom properties, so a
+ * theme that points at the roles, such as `var(--secondary)`, shows the
+ * colors it gets. Hovering a swatch, or reaching it with the keyboard, shows
+ * a preview of a block with that theme. A touch screen has no hover, so it
+ * shows the preview of the chosen theme below the swatches. The first theme
+ * is the default: a block without a theme of its own shows it.
  */
 
 export type BlockThemePickerProps = {

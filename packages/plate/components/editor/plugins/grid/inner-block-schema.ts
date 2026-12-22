@@ -31,7 +31,7 @@ export const DEFAULT_GRID_BLOCKS_CONFIG: Record<string, InnerBlockConfig> = {
         ['align'],
         t('plate.grid.innerTeaserNote', {
           defaultValue:
-            "Inside a grid, a teaser shows its image above its text, so alignment isn't offered.",
+            "Inside a grid, a teaser shows its image above its text, so the image position isn't offered.",
         }),
       ),
   },

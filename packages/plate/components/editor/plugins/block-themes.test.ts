@@ -24,9 +24,9 @@ import {
 } from './style-fields-plugin';
 
 /*
- * Block themes come from `config.blocks.themes`, in the shape of
- * volto-light-theme's, and every block offers them through a `theme` style
- * field. The blocks inside a container take the container's theme.
+ * Block themes come from `config.blocks.themes`, and every block offers them
+ * through a `theme` style field. The blocks inside a container take the
+ * container's theme.
  */
 
 const themes: StyleDefinition[] = [
@@ -158,8 +158,8 @@ describe('the Theme field', () => {
   });
 
   it('takes the Layout and Appearance fields out of the fieldsets', () => {
-    // As volto-light-theme's Styling fieldset, and an image's Default one:
-    // the hosts render them in their sections.
+    // Such as an image's Default fieldset, or a Styling one of its own: the
+    // hosts render them in their sections.
     const schema = {
       ...teaserSchema(),
       fieldsets: [
@@ -188,6 +188,29 @@ describe('the Theme field', () => {
     ]);
     // The style fields still apply them.
     expect(Object.keys(own.properties)).toEqual(Object.keys(schema.properties));
+  });
+
+  it('takes the size out only with the size widget', () => {
+    const withSize = (size: object) =>
+      ({
+        fieldsets: [
+          { id: 'default', title: 'Default', fields: ['alt', 'size'] },
+        ],
+        properties: { alt: {}, size },
+      }) as any;
+
+    const image = withSize({ widget: 'size' });
+    expect(isLayoutOrAppearanceField(image, 'size')).toBe(true);
+    expect(withoutLayoutAndAppearance(image).fieldsets[0].fields).toEqual([
+      'alt',
+    ]);
+
+    // Another block's own field of the same name stays in its fieldset.
+    for (const size of [{}, { type: 'integer' }, { widget: 'select' }]) {
+      const own = withSize(size);
+      expect(isLayoutOrAppearanceField(own, 'size')).toBe(false);
+      expect(withoutLayoutAndAppearance(own)).toBe(own);
+    }
   });
 
   it('keeps the first fieldset, even without fields', () => {

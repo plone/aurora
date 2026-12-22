@@ -3,7 +3,14 @@ import * as React from 'react';
 import config from '@plone/registry';
 import type { StyleDefinition } from '@plone/types';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { act, fireEvent, render, screen, within } from '@testing-library/react';
+import {
+  act,
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+  within,
+} from '@testing-library/react';
 import { createSlatePlugin } from 'platejs';
 import { useEditorRef } from 'platejs/react';
 
@@ -456,6 +463,33 @@ describe('a Layout field in the settings', () => {
     expect(editor.children[0].align).not.toBe('right');
   });
 
+  it('has the size after the width and the alignment', async () => {
+    const { editor, choose, inner } = renderBlock(
+      {
+        size: {
+          title: 'Image size',
+          widget: 'size',
+          default: 'l',
+          actions: ['s', 'l', 'xl'],
+          actionsInfoMap: { xl: ['XL', 'Extra large'] },
+        },
+        align,
+        blockWidth: { title: 'Block width', widget: 'width' },
+      },
+      {},
+    );
+    expect(
+      inner
+        .getAllByRole('radiogroup')
+        .map((group) => group.getAttribute('aria-labelledby'))
+        .map((id) => document.getElementById(id!)?.textContent)
+        .slice(0, 3),
+    ).toEqual(['Block width', 'Alignment', 'Image size']);
+    expect(inner.getByRole('radio', { name: 'Large' })).toBeChecked();
+    await choose('Extra large');
+    expect(editor.children[0].size).toBe('xl');
+  });
+
   it('shows a controlled value, and can be disabled', () => {
     const { inner } = renderBlock(
       { align: { ...align, value: 'center', isDisabled: true } },
@@ -518,6 +552,8 @@ describe('the Theme button of the toolbar', () => {
     await act(async () => {
       fireEvent.click(screen.getByRole('menuitemradio', { name }));
     });
+    // Its closing may take another tick: opening it before then closes it.
+    await waitFor(() => expect(screen.queryByRole('menu')).toBeNull());
   };
   const storedThemes = (editor: any) =>
     editor.children.map((node: any) => node.theme);

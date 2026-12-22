@@ -8,11 +8,13 @@ import type {
 } from './containers/types';
 
 /*
- * Block themes, in the shape of volto-light-theme's: `config.blocks.themes`
- * lists them as style definitions (`{ name, label, style }`), and a block
- * stores the name of its theme in its `theme` field, at the top level of its
- * data. The `theme` field is a style field, so the style fields set the
- * theme's custom properties on the block, and `@plone/layout` paints it.
+ * Block themes: `config.blocks.themes` lists them as style definitions
+ * (`{ name, label, style }`), and a block stores the name of its theme in its
+ * `theme` field, at the top level of its data. The field and the themes'
+ * custom properties have the names of volto-light-theme, so content moves
+ * between Volto and Aurora: don't rename them. The `theme` field is a style
+ * field, so the style fields set the theme's custom properties on the block,
+ * and `@plone/layout` paints it.
  *
  * Every block offers the field: Plone blocks, the Plate.js blocks of
  * `config.blocks.plateBlocksConfig`, and containers, such as the accordion
@@ -25,10 +27,10 @@ import type {
  * the theme they inherit instead.
  */
 
-/** The name of the block theme field, as in volto-light-theme. */
+/** The name of the block theme field. */
 export const THEME_FIELD = 'theme';
 
-/** The widget of the Theme field, as volto-light-theme names it. */
+/** The widget of the Theme field. */
 export const THEME_WIDGET = 'themeColorSwatch';
 
 type BlocksRegistry = {
@@ -93,15 +95,17 @@ export const emptySettingsSchema = (title = ''): BlockSettingsSchema => ({
   required: [],
 });
 
+/** The name of the size field, such as an image's, and of its widget. */
+const SIZE_FIELD = 'size';
+
 /**
  * The Layout and Appearance fields: the fields every block may have, whatever its own
  * settings are, in the sections the hosts render after the block's own
- * settings, always open: Layout, with its width and alignment, and
- * Appearance, with its theme. They have the names volto-light-theme gives
- * them, at the top level of the block's data.
+ * settings, always open: Layout, with its width, alignment and size, and
+ * Appearance, with its theme. They are at the top level of the block's data.
  */
 export const LAYOUT_AND_APPEARANCE_SECTIONS = {
-  layout: ['blockWidth', 'align'],
+  layout: ['blockWidth', 'align', SIZE_FIELD],
   appearance: [THEME_FIELD],
 } as const;
 
@@ -111,6 +115,20 @@ export type LayoutAndAppearanceSection =
 export const LAYOUT_AND_APPEARANCE_FIELDS: readonly string[] = Object.values(
   LAYOUT_AND_APPEARANCE_SECTIONS,
 ).flat();
+
+/**
+ * Whether a schema's field belongs in the Layout or Appearance section. They
+ * go by their names, but `size` is a common one: it only does with the `size`
+ * widget, so another `size` field of an add-on stays in its fieldset.
+ */
+const isSectionField = (
+  schema: Partial<BlockSettingsSchema> | undefined,
+  fieldName: string,
+) =>
+  LAYOUT_AND_APPEARANCE_FIELDS.includes(fieldName) &&
+  (fieldName !== SIZE_FIELD ||
+    (schema?.properties?.[fieldName] as { widget?: string } | undefined)
+      ?.widget === SIZE_FIELD);
 
 /**
  * Whether a block offers a Layout or Appearance field. Wherever a schema lists
@@ -125,7 +143,7 @@ export const isLayoutOrAppearanceField = (
   fieldName: string,
 ) => {
   if (
-    !LAYOUT_AND_APPEARANCE_FIELDS.includes(fieldName) ||
+    !isSectionField(schema, fieldName) ||
     !schema?.properties ||
     !(fieldName in schema.properties)
   ) {
@@ -142,18 +160,15 @@ export const isLayoutOrAppearanceField = (
 
 /**
  * A block's settings schema for its own settings: the Layout and Appearance fields
- * leave its fieldsets, such as the Width and Alignment of an image's
- * Default fieldset, or volto-light-theme's Styling fieldset, and a fieldset
- * they leave empty goes too. The properties stay, so the style fields
- * still apply them.
+ * leave its fieldsets, such as the width, alignment and size of an image's
+ * Default fieldset, and a fieldset they leave empty goes too. The properties
+ * stay, so the style fields still apply them.
  */
 export const withoutLayoutAndAppearance = (
   schema: BlockSettingsSchema,
 ): BlockSettingsSchema => {
   const listed = (fieldset: { fields: string[] }) =>
-    fieldset.fields.some((field) =>
-      LAYOUT_AND_APPEARANCE_FIELDS.includes(field),
-    );
+    fieldset.fields.some((field) => isSectionField(schema, field));
   if (!schema?.fieldsets?.some(listed)) return schema;
   return {
     ...schema,
@@ -163,7 +178,7 @@ export const withoutLayoutAndAppearance = (
           ? {
               ...fieldset,
               fields: fieldset.fields.filter(
-                (field) => !LAYOUT_AND_APPEARANCE_FIELDS.includes(field),
+                (field) => !isSectionField(schema, field),
               ),
             }
           : fieldset,

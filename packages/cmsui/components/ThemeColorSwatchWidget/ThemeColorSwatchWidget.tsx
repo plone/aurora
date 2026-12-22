@@ -3,7 +3,7 @@ import { BlockThemePicker } from '@plone/plate/components/ui/block-theme-picker'
 
 /**
  * The Theme of a block, one of `config.blocks.themes`, as swatches of the
- * theme's colors. volto-light-theme names its widget the same.
+ * theme's colors.
  */
 export function ThemeColorSwatchWidget({
   name,

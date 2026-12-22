@@ -107,11 +107,11 @@ export default function install(config: ConfigType) {
     },
   ];
 
-  // The block themes, in the shape of volto-light-theme's: the first one is
-  // the default. `default` has no style, so a block without a theme follows
-  // the page, its skin and its color mode. `grey` points at the roles, so a
-  // skin recolors it; `--theme-high-contrast-color` is for what sits on it,
-  // such as the cards of a teaser.
+  // The block themes: the first one is the default. `default` has no style, so
+  // a block without a theme follows the page, its skin and its color mode.
+  // `grey` points at the roles, so a skin recolors it;
+  // `--theme-high-contrast-color` is for what sits on it, such as the cards of
+  // a teaser.
   config.blocks.themes = [
     { name: 'default', label: 'Default', style: {} },
     {

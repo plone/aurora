@@ -44,7 +44,7 @@ describe('blocks configuration', () => {
     });
   });
 
-  it('registers the block themes, in the shape of volto-light-theme', () => {
+  it('registers the block themes', () => {
     const utilities = new Map<string, StyleFieldDefinitionUtility>();
     const config = {
       blocks: { blocksConfig: {} },

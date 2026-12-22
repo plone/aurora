@@ -10,7 +10,13 @@ import type { BlockConfigBase, JSONSchema } from '@plone/types';
 import { PathApi, type Path, type SlateEditor, type TElement } from 'platejs';
 import { useEditorRef } from 'platejs/react';
 
-import { AlignPicker, WidthPicker } from '@plone/quanta';
+import {
+  AlignPicker,
+  SizePicker,
+  WidthPicker,
+  type AlignPickerProps,
+  type SizePickerProps,
+} from '@plone/quanta';
 
 import {
   LAYOUT_AND_APPEARANCE_FIELDS,
@@ -132,6 +138,8 @@ type FieldDefinition = {
   isDisabled?: boolean;
   readonly?: boolean;
   actions?: string[];
+  actionsInfoMap?:
+    AlignPickerProps['actionsInfoMap'] | SizePickerProps['actionsInfoMap'];
   onChangeSideEffects?: (
     value: unknown,
     nextData: Record<string, unknown>,
@@ -335,7 +343,7 @@ function InheritedBlockTheme({
   );
 }
 
-/** A Layout property: a width or an alignment, with the Quanta pickers. */
+/** A Layout property: a width, an alignment or a size, with the Quanta pickers. */
 function LayoutProperty({
   field,
   schema,
@@ -359,7 +367,9 @@ function LayoutProperty({
       definition.title ??
       (field === 'align'
         ? t('plate.blockSettings.align', { defaultValue: 'Alignment' })
-        : t('plate.blockSettings.width', { defaultValue: 'Width' })),
+        : field === 'size'
+          ? t('plate.blockSettings.size', { defaultValue: 'Size' })
+          : t('plate.blockSettings.width', { defaultValue: 'Width' })),
     description: definition.description,
     value: typeof value === 'string' ? value : null,
     onChange: (next: string) => setBlockField(editor, node, path, field, next),
@@ -367,16 +377,29 @@ function LayoutProperty({
     isReadOnly: definition.readonly,
     ...(definition.actions ? { actions: definition.actions } : {}),
   };
+  if (field === 'size') {
+    return (
+      <SizePicker
+        {...props}
+        actionsInfoMap={
+          definition.actionsInfoMap as SizePickerProps['actionsInfoMap']
+        }
+      />
+    );
+  }
+  // The width and the alignment take the same options, with icons.
+  const actionsInfoMap =
+    definition.actionsInfoMap as AlignPickerProps['actionsInfoMap'];
   return field === 'align' ? (
-    <AlignPicker {...props} />
+    <AlignPicker {...props} actionsInfoMap={actionsInfoMap} />
   ) : (
-    <WidthPicker {...props} />
+    <WidthPicker {...props} actionsInfoMap={actionsInfoMap} />
   );
 }
 
 /**
  * The Layout and Appearance fields of a block, after its own settings, in sections that
- * are always open: Layout, with its width and alignment, and Appearance,
+ * are always open: Layout, with its width, alignment and size, and Appearance,
  * with its Theme, or the theme it takes from its container. Nothing when it
  * has none.
  */
