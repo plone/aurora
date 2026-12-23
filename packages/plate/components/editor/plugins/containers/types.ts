@@ -44,6 +44,12 @@ export type BlockContainerSpec = {
    * `@type` of Plone blocks, such as `image`.
    */
   allowedBlocks: string[];
+  /**
+   * Whether each blocks parent holds either one Plone block, or text, as the
+   * columns of a Volto grid do. Blocks added to a blocks parent that can't hold
+   * them go after the container. Default: `false`.
+   */
+  singleBlock?: boolean;
   /** Whether the container can be placed inside itself. Default: `false`. */
   nestable?: boolean;
   /**

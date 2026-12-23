@@ -46,6 +46,11 @@ export type GridPluginOptions = {
    * registered.
    */
   allowedBlocks: string[];
+  /**
+   * Whether a column holds either one Plone block, or text, as in Volto.
+   * Default: `false`, any number of the allowed blocks.
+   */
+  singleBlock?: boolean;
   /** Overrides of the blocks inside a grid, by block type (see containers). */
   blocksConfig?: Record<string, InnerBlockConfig>;
   container?: BlockContainerOption;

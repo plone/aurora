@@ -2,13 +2,18 @@ import {
   ElementApi,
   KEYS,
   nanoid,
+  PathApi,
   TextApi,
   type Path,
   type SlateEditor,
   type TElement,
 } from 'platejs';
 
-import { createEmptyParagraph, withNewIds } from '../containers';
+import {
+  createEmptyParagraph,
+  splitForSingleBlock,
+  withNewIds,
+} from '../containers';
 import { equalLayout, getGridOptions, getGridLayouts } from './options';
 import {
   GRID_COLUMN_KEY,
@@ -174,7 +179,8 @@ export const moveGridColumn = (
 
 /**
  * Sets the number of columns. New columns go at the end. Removed columns
- * move their blocks into the last remaining column, so nothing is lost.
+ * move their blocks into the last remaining column, or after the grid when it
+ * can't hold them (see `singleBlock`), so nothing is lost.
  * The columns then get the equal layout.
  */
 export const setGridColumnCount = (
@@ -202,12 +208,18 @@ export const setGridColumnCount = (
         .slice(count)
         .flatMap((column) => contentOf(column as TElement));
       const last = editor.api.node<TElement>(lastPath)![0];
+      const { inside, after } = getGridOptions(editor).singleBlock
+        ? splitForSingleBlock(editor, last.children, blocks)
+        : { inside: blocks, after: [] };
+      if (after.length > 0) {
+        editor.tf.insertNodes(after, { at: PathApi.next(gridPath) });
+      }
       // An empty last column takes the blocks in place of its paragraph.
-      if (blocks.length > 0 && contentOf(last).length === 0) {
+      if (inside.length > 0 && contentOf(last).length === 0) {
         editor.tf.removeNodes({ at: [...lastPath, 0] });
       }
       const offset = editor.api.node<TElement>(lastPath)![0].children.length;
-      blocks.forEach((block, position) => {
+      inside.forEach((block, position) => {
         editor.tf.insertNodes(block, { at: [...lastPath, offset + position] });
       });
       for (let index = total - 1; index >= count; index -= 1) {

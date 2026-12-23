@@ -80,6 +80,12 @@ const calloutContainer: BlockContainerSpec = {
     A Plone block counts only when the editor has the Plone block adapter, and the block is registered in `config.blocks.blocksConfig`.
     A Plate.js type counts only when the editor has its plugin.
 
+`singleBlock`
+:   Whether each blocks parent holds either one Plone block, or text.
+    The default is `false`.
+    The grid sets it from its own `singleBlock` option.
+    See {ref}`block-containers-single-block`.
+
 `nestable`
 :   Whether the container can be placed inside itself, at any depth.
     The default is `false`.
@@ -123,6 +129,18 @@ A container plugin calls it from its `normalizeNode`, for its blocks parent, onc
 - Any other block it can't hold moves after the container, so no content is lost.
 
 The rest of the container's structure is up to its plugin, such as the accordion's panel titles or the grid's column count.
+
+(block-containers-single-block)=
+
+### One block per blocks parent
+
+With `singleBlock`, an empty blocks parent can take any of the available blocks, and what it takes decides what it holds: one Plone block or container, or text, in any number of Plate.js blocks.
+`getInsertableInnerBlocks()` returns the blocks that can be added at a location, and the slash menu uses it.
+
+`withSingleBlock`, applied with `overrideEditor`, keeps the rule when blocks are added in other ways, such as a paste: the blocks that don't fit go after the container.
+Content that already breaks the rule isn't changed.
+The grid applies `withSingleBlock`.
+A container plugin of your own that sets `singleBlock` needs to apply it too.
 
 ### Copy and paste
 
@@ -255,6 +273,13 @@ Import them from `@plone/plate/components/editor/plugins/containers` and `@plone
 `getAvailableInnerBlocks(editor, spec, ancestors?)`
 :   The blocks a blocks parent can hold in this editor.
     Pass the containers around it, from `getBlockContainers()`, to leave out the ones that can't be nested.
+
+`getInsertableInnerBlocks(editor, at?)`
+:   The blocks that can be added at a location inside a container, or `undefined` outside one.
+    It follows `singleBlock`.
+
+`withSingleBlock`
+:   Blocks that a `singleBlock` container can't take go after it.
 
 `normalizeInnerBlocks(editor, node, path)`
 :   Keeps the blocks of a blocks parent valid.

@@ -23,6 +23,14 @@ export {
   normalizeInnerBlocks,
 } from './normalize-inner-blocks';
 export {
+  getBlocksParentContent,
+  getInsertableInnerBlocks,
+  isBlankParagraph,
+  splitForSingleBlock,
+  withSingleBlock,
+  type BlocksParentContent,
+} from './single-block';
+export {
   duplicateInnerBlock,
   getBlockLabel,
   getInnerBlockEntry,

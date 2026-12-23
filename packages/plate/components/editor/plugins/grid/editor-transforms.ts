@@ -7,8 +7,9 @@ import {
 } from 'platejs';
 
 import { setSettingsTarget } from '../block-settings';
-import { getBlockContainer } from '../containers';
+import { getBlockContainer, splitForSingleBlock } from '../containers';
 import { TITLE_BLOCK_TYPE } from '../title';
+import { equalLayout, getGridOptions } from './options';
 import { createGrid, isGridColumnElement, isGridElement } from './transforms';
 import { GRID_COLUMN_KEY, GRID_KEY } from './types';
 
@@ -35,7 +36,9 @@ export const insertGrid = (editor: SlateEditor) => {
 
 /**
  * Wraps the selected top-level blocks into the first column of a grid with 2
- * columns. The page title is never wrapped, and nothing happens inside a
+ * columns. With `singleBlock`, each Plone block and each run of text gets a
+ * column of its own, and what doesn't fit in the most columns a grid can have
+ * stays below it. The page title is never wrapped, and nothing happens inside a
  * container or a grid.
  */
 export const turnIntoGrid = (editor: SlateEditor): boolean => {
@@ -49,12 +52,31 @@ export const turnIntoGrid = (editor: SlateEditor): boolean => {
   if (entries.length === 0) return false;
 
   const at = entries[0][1];
-  const blocks = entries.map(([node]) => node);
+  const { maxColumns, singleBlock } = getGridOptions(editor);
+  let columns = [entries.map(([node]) => node)];
+  if (singleBlock) {
+    columns = [];
+    for (const [node] of entries) {
+      const last = columns.at(-1);
+      if (last && splitForSingleBlock(editor, last, [node]).inside.length > 0) {
+        last.push(node);
+      } else {
+        columns.push([node]);
+      }
+    }
+    columns = columns.slice(0, maxColumns);
+  }
+  const grid = createGrid({
+    layout: equalLayout(Math.max(2, columns.length)),
+  });
+  columns.forEach((blocks, index) => {
+    grid.children[index].children = blocks;
+  });
   editor.tf.withoutNormalizing(() => {
-    for (const [, path] of [...entries].reverse()) {
+    for (const [, path] of entries.slice(0, columns.flat().length).reverse()) {
       editor.tf.removeNodes({ at: path });
     }
-    editor.tf.insertNodes(createGrid({ blocks }), { at });
+    editor.tf.insertNodes(grid, { at });
   });
   editor.tf.select(editor.api.start([...at, 0, 0]));
   return true;

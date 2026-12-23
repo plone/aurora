@@ -1,8 +1,14 @@
 import { ElementApi, PathApi, type SlateEditor, type TElement } from 'platejs';
 import { createPlatePlugin } from 'platejs/react';
 
+import {
+  getBlocksParentContent,
+  getInnerBlockEntry,
+  removeInnerBlock,
+} from '../containers';
 import { moveColumnBy } from './column-actions';
 import { getColumnEntry, getGridEntry } from './editor-transforms';
+import { getGridOptions } from './options';
 import { GRID_KEY } from './types';
 
 export const GRID_EDITOR_KEY = 'gridEditor';
@@ -89,6 +95,8 @@ const handleGridNeighbor = (editor: SlateEditor, event: KeyEvent): boolean => {
  *   and ArrowUp at the start of a column to the end of the one before.
  * - Mod+A selects the column, then the grid, then the document.
  * - Alt+Shift+← and → move the column that holds the caret.
+ * - With `singleBlock`, a column with a Plone block is full: Enter on the block
+ *   does nothing, and Backspace or Delete empties the column.
  * - The blocks around a grid never merge into it either: Backspace at the
  *   start of the block after it moves to the end of its last column, and
  *   Delete at the end of the block before it does nothing. Either key
@@ -136,6 +144,18 @@ export const handleGridKeyDown = (
 
   if (event.altKey || event.metaKey || event.ctrlKey) return false;
   if (!editor.selection || !editor.api.isCollapsed()) return false;
+  if (
+    (event.key === 'Enter' ||
+      event.key === 'Backspace' ||
+      event.key === 'Delete') &&
+    getGridOptions(editor).singleBlock &&
+    getBlocksParentContent(editor, columnNode.children) === 'block'
+  ) {
+    event.preventDefault();
+    const block = getInnerBlockEntry(editor);
+    if (event.key !== 'Enter' && block) removeInnerBlock(editor, block[1]);
+    return true;
+  }
   const anchor = editor.selection.anchor;
   const columnStart = editor.api.isStart(anchor, columnPath);
   const columnEnd = editor.api.isEnd(anchor, columnPath);

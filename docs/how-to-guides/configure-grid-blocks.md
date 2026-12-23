@@ -51,6 +51,11 @@ The grid plugin takes these options.
     A Plone block is only offered when the editor has the Plone block adapter and the block is registered.
     Grids are never allowed inside a grid.
 
+`singleBlock`
+:   Whether each column holds either one Plone block, or text, as in Volto's grid.
+    The default is `false`: a column holds any number of the allowed blocks.
+    See {ref}`configure-grid-blocks-single-block-label`.
+
 `blocksConfig`
 :   Rules for the blocks inside a grid, by block type.
     Each entry has a `schemaEnhancer`, `(schema, { blockType, container, t }) => schema`, that adapts the block's settings inside a grid.
@@ -107,6 +112,31 @@ export const gridOptions = {
   },
 };
 ```
+
+(configure-grid-blocks-single-block-label)=
+
+## Hold one block per column
+
+In Volto, each column of a grid holds a single block.
+Set `singleBlock` to get grids that work that way.
+
+```ts
+// my-addon/config/grid-options.ts
+export const gridOptions = {
+  singleBlock: true,
+};
+```
+
+- An empty column offers all the blocks it can hold.
+- Once it has a Plone block, such as a Teaser, the column is full.
+  To choose another block, delete the one it has, with {kbd}`Backspace` or {kbd}`Delete`.
+- Once it has text, it stays a text column.
+  It can hold several paragraphs, headings, lists, and quotes, but the slash menu doesn't offer Plone blocks there.
+- Blocks that don't fit in their column, such as a pasted image in a text column, go after the grid, and so do the blocks of the columns removed by lowering the column count.
+- Turning selected blocks into a grid gives each Plone block, and each run of text, a column of its own.
+
+The option applies when blocks are added.
+Columns that already hold more than that, such as an image with a text below it, stay as they are, and their text can still be edited.
 
 ## Adapt a block to its column
 

@@ -10,6 +10,7 @@ import { DEFAULT_GRID_OPTIONS, gridSchema } from './options';
 import { gridColumnSettingsLevel, gridSettingsLevel } from './settings-levels';
 import { GRID_COLUMN_KEY, GRID_KEY, type GridPluginOptions } from './types';
 import { withInnerBlocksFragment } from '../containers/fragment';
+import { withSingleBlock } from '../containers/single-block';
 
 export type GridConfig = PluginConfig<typeof GRID_KEY, GridPluginOptions>;
 
@@ -19,8 +20,9 @@ export type GridConfig = PluginConfig<typeof GRID_KEY, GridPluginOptions>;
  *
  * Configure it with `GridPlugin.configure({ options })`: the most columns a
  * grid can have (`maxColumns`), the layouts for each column count
- * (`layouts`), the blocks a column can hold (`allowedBlocks`) and overrides
- * for the blocks inside it (`blocksConfig`).
+ * (`layouts`), the blocks a column can hold (`allowedBlocks`), whether it
+ * holds only one Plone block or text (`singleBlock`), and overrides for the
+ * blocks inside it (`blocksConfig`).
  */
 export const BaseGridPlugin = createTSlatePlugin<GridConfig>({
   key: GRID_KEY,
@@ -42,7 +44,9 @@ export const BaseGridPlugin = createTSlatePlugin<GridConfig>({
     },
   }))
   // Copying a block of a column copies the block, not the grid around it.
-  .overrideEditor(withInnerBlocksFragment);
+  .overrideEditor(withInnerBlocksFragment)
+  // With `singleBlock`, a second block goes after the grid.
+  .overrideEditor(withSingleBlock);
 
 export const BaseGridColumnPlugin = createSlatePlugin({
   key: GRID_COLUMN_KEY,

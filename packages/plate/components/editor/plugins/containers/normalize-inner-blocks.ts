@@ -19,6 +19,7 @@ import {
   getContainerSpecByBlocksParent,
   getContainerSpecs,
 } from './registry';
+import { getBlocksParentContent, isBlankParagraph } from './single-block';
 
 /** Whether a block only holds text and inline elements, like a paragraph. */
 export const isTextLikeBlock = (editor: SlateEditor, node: TElement) =>
@@ -38,6 +39,10 @@ export const isTextLikeBlock = (editor: SlateEditor, node: TElement) =>
  *   blocks, such as a quote, or a container declared with
  *   `whenDisallowed: 'unwrap'`;
  * - moves after the container otherwise, so no content is lost.
+ *
+ * In a container with `singleBlock`, a container that can't be nested moves
+ * after it instead of being unwrapped, and a blocks parent with one Plone block
+ * has no empty lines around it.
  *
  * Call it from the `normalizeNode` of the plugin that owns the blocks parent,
  * once the blocks parent itself is in place. Returns `true` when it changed the
@@ -83,7 +88,8 @@ export const normalizeInnerBlocks = (
     if (!known || editor.api.isVoid(child)) {
       toLift.push(at);
     } else if (childSpec) {
-      (childSpec.whenDisallowed === 'unwrap' ? toUnwrap : toLift).push(at);
+      const unwrap = childSpec.whenDisallowed === 'unwrap' && !spec.singleBlock;
+      (unwrap ? toUnwrap : toLift).push(at);
     } else if (canBecomeParagraph && isTextLikeBlock(editor, child)) {
       toParagraph.push(at);
     } else if (child.children.every((item) => ElementApi.isElement(item))) {
@@ -123,6 +129,22 @@ export const normalizeInnerBlocks = (
       }
     });
     return true;
+  }
+
+  if (spec.singleBlock) {
+    const blank = node.children.flatMap((child, index) =>
+      isBlankParagraph(child) ? [[...path, index]] : [],
+    );
+    if (
+      blank.length > 0 &&
+      node.children.length - blank.length === 1 &&
+      getBlocksParentContent(editor, node.children) === 'block'
+    ) {
+      editor.tf.withoutNormalizing(() => {
+        for (const at of blank.reverse()) editor.tf.removeNodes({ at });
+      });
+      return true;
+    }
   }
 
   return false;
