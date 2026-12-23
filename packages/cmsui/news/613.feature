@@ -1,0 +1,1 @@
+The select widget shows the default of a field that has no value yet, and leaves out the empty option with `noValueOption: false`, as in Volto. The "Variation" field of the block settings uses both. @sneridagh

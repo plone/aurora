@@ -1,6 +1,11 @@
 import { describe, expect, it, vi } from 'vitest';
 import type { BlockConfigBase, JSONSchema } from '@plone/types';
-import { applySchemaEnhancer, isBlockRestricted } from './blocks';
+import {
+  applySchemaEnhancer,
+  isBlockRestricted,
+  resolveBlockVariation,
+  withVariationField,
+} from './blocks';
 
 const schema = (): JSONSchema =>
   ({
@@ -133,5 +138,78 @@ describe('applySchemaEnhancer', () => {
       },
     });
     expect((result as any).properties.url.validator).toBe(validator);
+  });
+});
+
+describe('resolveBlockVariation', () => {
+  const variations = [
+    { id: 'summary', title: 'Summary' },
+    { id: 'default', title: 'Default', isDefault: true },
+  ];
+
+  it('is the one the block selects', () => {
+    expect(
+      resolveBlockVariation({ variations }, { variation: 'summary' }),
+    ).toBe(variations[0]);
+  });
+
+  it.each([{}, { variation: 'unknown' }, { variation: null }, undefined])(
+    'is the default one for %o',
+    (data) => {
+      expect(resolveBlockVariation({ variations }, data)).toBe(variations[1]);
+    },
+  );
+
+  it('is undefined without variations, or without a default one', () => {
+    expect(resolveBlockVariation({}, {})).toBeUndefined();
+    expect(resolveBlockVariation(undefined, {})).toBeUndefined();
+    expect(
+      resolveBlockVariation({ variations: [variations[0]] }, {}),
+    ).toBeUndefined();
+  });
+});
+
+describe('withVariationField', () => {
+  const variations = [
+    { id: 'default', title: 'Default', isDefault: true },
+    { id: 'summary', title: 'Summary' },
+  ];
+
+  it('adds the field first, with the default variation as its default', () => {
+    const original = schema();
+    const result = withVariationField(original, variations, 'Variante');
+    expect(result.fieldsets[0].fields).toEqual(['variation', 'url']);
+    expect(result.properties.variation).toEqual({
+      title: 'Variante',
+      choices: [
+        ['default', 'Default'],
+        ['summary', 'Summary'],
+      ],
+      noValueOption: false,
+      default: 'default',
+    });
+    expect(original).toEqual(schema());
+  });
+
+  it('needs more than one variation', () => {
+    const original = schema();
+    expect(withVariationField(original, undefined)).toBe(original);
+    expect(withVariationField(original, [variations[0]])).toBe(original);
+  });
+
+  it("keeps the schema's own field", () => {
+    const own = schema();
+    own.properties.variation = { title: 'Own' };
+    expect(withVariationField(own, variations)).toBe(own);
+  });
+
+  it('gives a schema without fieldsets one', () => {
+    const result = withVariationField(
+      { ...schema(), fieldsets: [] },
+      variations,
+    );
+    expect(result.fieldsets.map(({ fields }) => fields)).toEqual([
+      ['variation'],
+    ]);
   });
 });

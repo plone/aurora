@@ -22,6 +22,7 @@ register-and-retrieve-components
 register-and-retrieve-utilities
 configure-style-fields
 couple-block-schema-fields
+add-a-block-variation
 validate-form-fields
 add-a-control-panel
 work-with-dates-in-widgets

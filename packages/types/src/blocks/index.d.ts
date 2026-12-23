@@ -25,6 +25,23 @@ export interface ListingBlockFormData extends BaseBlockFormData {
   pagination?: ListingPagination;
 }
 
+/** The props of the `template` of a Listing block's variation. */
+export interface ListingTemplateProps {
+  /** The results to show, at least one. */
+  items: Brain[];
+  /** The data of the block, with the settings a variation adds. */
+  data: ListingBlockFormData;
+  /** The heading level of the items' titles, below the headline's. */
+  titleTag: 'h3' | 'h4';
+  /**
+   * The `id` for the first item, which the links to the other pages of the
+   * listing point to. Without it, the headline has it, or there are no pages.
+   */
+  anchorId?: string;
+  /** Whether it's in the editor, where the items aren't links. */
+  isEditMode?: boolean;
+}
+
 export interface ListingPagination {
   /** The current page, starting from 1. */
   page: number;

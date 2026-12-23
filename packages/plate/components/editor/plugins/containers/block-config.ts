@@ -1,4 +1,5 @@
 import config from '@plone/registry';
+import { withVariationField } from '@plone/helpers';
 import type { BlockConfigBase } from '@plone/types';
 import type { Path, SlateEditor } from 'platejs';
 
@@ -38,11 +39,12 @@ const getInContainer = (editor: SlateEditor | undefined, at?: Path) => {
 
 /**
  * The config of a Plone block, as it applies at a path. Its `blockSchema`
- * has the Theme field of the block themes, if the block offers one (see
+ * has the Variation field, if the block has more than one variation, and the
+ * Theme field of the block themes, if the block offers one (see
  * `block-themes`), even when the block has no schema of its own. Inside a
  * container, the container's overrides apply: the schema goes through the
  * container's schema enhancers. Without an editor or `at`, it's the global
- * config, with the Theme field.
+ * config, with those fields.
  */
 export const getBlockConfig = (
   editor: SlateEditor | undefined,
@@ -54,7 +56,9 @@ export const getBlockConfig = (
 
   const themed = offersBlockTheme(blockType, 'plone');
   const inContainer = getInContainer(editor, at);
-  if (!themed && (!inContainer || !blockConfig.blockSchema)) {
+  const { variations } = blockConfig;
+  const hasVariations = !!variations && variations.length > 1;
+  if (!themed && !hasVariations && (!inContainer || !blockConfig.blockSchema)) {
     return blockConfig;
   }
 
@@ -68,6 +72,13 @@ export const getBlockConfig = (
         : emptySettingsSchema(
             typeof blockConfig.title === 'string' ? blockConfig.title : '',
           );
+      if (hasVariations) {
+        schema = withVariationField(
+          schema,
+          variations,
+          t?.('plate.blockSettings.variation', { defaultValue: 'Variation' }),
+        );
+      }
       if (themed) schema = withThemeField(schema, { t });
       if (inContainer) {
         schema = enhanceInnerBlockSchema(editor!, at!, schema, blockType);
