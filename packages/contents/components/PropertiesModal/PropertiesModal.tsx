@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { useFetcher, type SubmitTarget } from 'react-router';
-import { Button as RACButton, TextArea } from 'react-aria-components';
+import { Button as RACButton } from 'react-aria-components';
 import { useTranslation } from 'react-i18next';
 import {
   Button,
@@ -9,6 +9,7 @@ import {
   Heading,
   Input,
   ModalSheet,
+  TextArea,
 } from '@plone/quanta';
 import { ArrowrightIcon, CloseIcon, PropertiesIcon } from '@plone/icons';
 import { type ToastItem } from '@plone/layout/config/toast';
@@ -23,6 +24,7 @@ import {
   type PropertyField,
   type PropertyItem,
 } from '../../helpers/properties';
+import { fieldStyles } from '../fieldStyles';
 
 const dateFieldClasses = `
   w-full
@@ -111,8 +113,9 @@ export default function PropertiesModal() {
 
   if (!showProperties) return null;
 
+  // Closing without saving keeps the selection, so the user can pick
+  // another action for the same items.
   const close = () => {
-    setSelected('none');
     setShowProperties(false);
   };
 
@@ -146,6 +149,7 @@ export default function PropertiesModal() {
         action: '/@@contents/@properties',
       },
     );
+    setSelected('none');
     close();
   };
 
@@ -190,13 +194,10 @@ export default function PropertiesModal() {
             placeholder={mixedPlaceholder('rights')}
             onChange={(e) => setField('rights', e.target.value)}
             aria-label={t('contents.modal_properties.rights')}
-            className={`
-              min-h-28 w-full rounded-lg bg-quanta-snow p-3 text-sm text-quanta-space
-              outline-quanta-cobalt
+            className={fieldStyles(`
+              min-h-28 w-full rounded-lg p-3
               placeholder:text-quanta-pigeon
-              hover:bg-quanta-smoke
-              focus:bg-quanta-air
-            `}
+            `)}
           />
         </Field>
         <Field label={t('contents.modal_properties.creators')}>
@@ -208,7 +209,10 @@ export default function PropertiesModal() {
               t('contents.modal_properties.creators_hint')
             }
             onChange={(e) => setField('creators', e.target.value)}
-            className="h-11 w-full rounded-lg px-3"
+            className={fieldStyles(`
+              h-11 w-full rounded-lg px-3
+              placeholder:text-quanta-pigeon
+            `)}
           />
         </Field>
         <Checkbox

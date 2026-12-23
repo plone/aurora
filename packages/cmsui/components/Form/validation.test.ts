@@ -3,6 +3,7 @@ import config from '@plone/registry';
 import {
   buildSchemaValidators,
   firstInvalidField,
+  getServerConflictError,
   getServerValidationErrors,
   isEmptyValue,
   parseServerValidationErrors,
@@ -180,6 +181,31 @@ describe('getServerValidationErrors', () => {
     expect(
       getServerValidationErrors({ status: 400, data: { message: 'Bad' } }),
     ).toBeUndefined();
+  });
+});
+
+describe('getServerConflictError', () => {
+  it('returns the message of a conflict', () => {
+    expect(
+      getServerConflictError({
+        status: 409,
+        data: { type: 'Conflict', message: 'The page was changed meanwhile' },
+      }),
+    ).toBe('The page was changed meanwhile');
+  });
+
+  it('returns a default message for a conflict without one', () => {
+    expect(getServerConflictError({ status: 409 })).toEqual(expect.any(String));
+    expect(
+      getServerConflictError({ status: 409, data: { message: ' ' } }),
+    ).not.toBe(' ');
+  });
+
+  it('ignores other failures', () => {
+    const data = { message: 'Boom' };
+    expect(getServerConflictError({ status: 400, data })).toBeUndefined();
+    expect(getServerConflictError({ status: 500, data })).toBeUndefined();
+    expect(getServerConflictError(undefined)).toBeUndefined();
   });
 });
 

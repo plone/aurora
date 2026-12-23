@@ -63,6 +63,10 @@ Set these environment variables where the server runs.
     Set it to a long random value, and keep it the same across restarts and across the servers of a deployment.
     Without it, the server uses a default value, and logs a warning: the app is insecure in production.
 
+`PLONE_ROBOTSTXT`
+:   The content of {file}`/robots.txt`, which replaces the one from the Plone site.
+    See {ref}`deploy-an-app-robots-sitemaps`.
+
 `PORT` and `HOST`
 :   Where the server listens.
     They default to port `3000` on all interfaces.
@@ -74,6 +78,34 @@ Set these environment variables where the server runs.
 
 `NODE_ENV`
 :   The server sets it to `production` when it's not set.
+
+(deploy-an-app-robots-sitemaps)=
+
+### `robots.txt` and the sitemaps
+
+The app serves {file}`/robots.txt` and the XML sitemaps for search engines.
+It builds them from the REST API of the Plone site, as Volto does, so they work with any backend that has the `@site` and `@search` endpoints, Plone and Nick alike.
+It asks the backend as the anonymous user, so they never list what only a logged-in user can see, and it replaces the backend URLs with the public URL of the request.
+
+{file}`/robots.txt`
+:   The {guilabel}`robots.txt` setting of the {guilabel}`Site` control panel, from `@site`.
+    Its `{portal_url}` placeholder becomes the public URL of the site, and a `Sitemap:` line that ends in {file}`/sitemap.xml.gz` points to {file}`/sitemap-index.xml` instead.
+    When the setting is empty, the app serves Plone's default.
+    When `PLONE_ROBOTSTXT` is set, the app serves its value instead, such as `User-agent: *` and `Disallow: /` for a staging site.
+
+{file}`/sitemap-index.xml` and {file}`/sitemap.xml`
+:   The index of the sitemaps.
+    It lists {file}`/sitemap1.xml.gz`, {file}`/sitemap2.xml.gz`, and so on, one for each batch of 5000 items that `@search` finds with the search settings of the site.
+
+{file}`/sitemap.xml.gz`
+:   The same index, gzipped, for the sites that already point search engines to it.
+
+{file}`/sitemap1.xml.gz`, {file}`/sitemap2.xml.gz`…
+:   A batch of the sitemap, gzipped: the URL of each item, sorted by path, and its last modification date.
+    The first one also has the root of the site.
+
+{file}`/robots.txt` and the sitemaps answer with a cache lifetime of one hour.
+To keep search engines from a site's sitemaps, remove the `Sitemap:` line from its {guilabel}`robots.txt` setting.
 
 ## Run it in a container
 
@@ -139,7 +171,7 @@ export default {
 } satisfies Config;
 ```
 
-Then set the {ref}`environment variables <deploy-an-app-environment-variables>` in the platform's settings: `PLONE_API_PATH` and `COOKIE_SECRET`.
+Then set the {ref}`environment variables <deploy-an-app-environment-variables>` in the platform's settings: `PLONE_API_PATH`, `COOKIE_SECRET`, and `PLONE_ROBOTSTXT` if you use it.
 `PORT`, `HOST`, `TRUST_PROXY` and `REACT_ROUTER_ALLOWED_ACTION_ORIGINS` are settings of the production server, which doesn't run there.
 
 (deploy-an-app-runtimes-without-nodejs)=

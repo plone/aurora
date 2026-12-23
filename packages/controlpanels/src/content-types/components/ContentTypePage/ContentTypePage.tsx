@@ -38,7 +38,7 @@ import type {
   TypeSchema,
   WorkflowInfo,
 } from '../../types';
-import { useDriverData } from '../../useDriverData';
+import { useDriverData } from '../../../shared/useDriverData';
 import { BehaviorsTab } from '../BehaviorsTab/BehaviorsTab';
 import { FieldsTab } from '../FieldsTab/FieldsTab';
 import { SettingsTab } from '../SettingsTab/SettingsTab';

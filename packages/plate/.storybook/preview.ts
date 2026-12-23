@@ -1,5 +1,5 @@
 import './storybook-base.css';
-import '../../theming/styles/tailwind.css';
+import './storybook.css';
 import config from '@plone/registry';
 import { Link } from 'react-aria-components';
 import installPlate from '../index';

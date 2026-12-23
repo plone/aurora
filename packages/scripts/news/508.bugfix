@@ -1,0 +1,1 @@
+Fixed `check-thin-app.js`, which ignored the work folder when it was the only argument. @sneridagh

@@ -54,6 +54,30 @@
     }
   }
 
+  .react-aria-Button.toast-action {
+    flex: 0 0 auto;
+    padding: 0.25rem 0.75rem;
+    border: 1px solid currentColor;
+    border-radius: 4px;
+    appearance: none;
+    background: none;
+    color: var(--toast-fg);
+    cursor: pointer;
+    font: inherit;
+    font-weight: 600;
+    outline: none;
+
+    &[data-focus-visible] {
+      box-shadow:
+        0 0 0 2px var(--toast-bg),
+        0 0 0 4px var(--toast-fg);
+    }
+
+    &[data-pressed] {
+      background: rgba(255, 255, 255, 0.2);
+    }
+  }
+
   .react-aria-Button[slot='close'] {
     display: flex;
     width: 2rem;

@@ -41,9 +41,10 @@ const BlockSettingsForm = (props: BlockSettingsFormProps) => {
   const blockType = formData['@type'] as string | undefined;
   const validators = useMemo(
     () => buildSchemaValidators(schema ?? { properties: {} }, { t, blockType }),
-    // The sidebar remounts this form for each block.
+    // A schema function returns a new schema on each render, which only
+    // changes with the data.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [],
+    [schemaProp, formData, t, blockType],
   );
 
   // The sidebar remounts this form for each block.
@@ -53,6 +54,11 @@ const BlockSettingsForm = (props: BlockSettingsFormProps) => {
     validators,
     onValuesChange: onFormDataChange,
   });
+
+  // The schema can follow the data: a variation may add a required field.
+  useEffect(() => {
+    form.setOptions({ validators });
+  }, [form, validators]);
 
   useEffect(() => {
     if (isDeepEqual(form.getValues(), formData)) return;

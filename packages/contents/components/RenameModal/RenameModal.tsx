@@ -14,6 +14,7 @@ import { ArrowrightIcon, CloseIcon, RenameIcon } from '@plone/icons';
 import { type ToastItem } from '@plone/layout/config/toast';
 import { useContentsContext } from '../../providers/contents';
 import { buildRenamePayload, type RenameEdit } from '../../helpers/rename';
+import { fieldStyles } from '../fieldStyles';
 
 export default function RenameModal() {
   const { t } = useTranslation();
@@ -67,8 +68,9 @@ export default function RenameModal() {
 
   if (!showRename) return null;
 
+  // Closing without saving keeps the selection, so the user can pick
+  // another action for the same items.
   const close = () => {
-    setSelected('none');
     setShowRename(false);
   };
 
@@ -89,6 +91,7 @@ export default function RenameModal() {
       encType: 'application/json',
       action: '/@@contents/@rename',
     });
+    setSelected('none');
     close();
   };
 
@@ -136,7 +139,7 @@ export default function RenameModal() {
                     value={row.title}
                     onChange={(e) => updateRow(index, 'title', e.target.value)}
                     aria-label={`${t('contents.modal_rename.name')}: ${row.originalTitle}`}
-                    className="h-11 w-full rounded-lg ps-10 pe-3"
+                    className={fieldStyles('h-11 w-full rounded-lg ps-10 pe-3')}
                   />
                 </div>
               </label>
@@ -149,7 +152,7 @@ export default function RenameModal() {
                   value={row.id}
                   onChange={(e) => updateRow(index, 'id', e.target.value)}
                   aria-label={`${t('contents.modal_rename.url')}: ${row.originalId}`}
-                  className="h-11 w-full rounded-lg px-3"
+                  className={fieldStyles('h-11 w-full rounded-lg px-3')}
                 />
               </label>
             </div>

@@ -1,15 +1,14 @@
 import { useCallback, type ComponentType } from 'react';
 import type { BlockEditProps } from '@plone/types';
-import { ImageIcon } from '@plone/icons';
+import { LinkIcon } from '@plone/icons';
 import config from '@plone/registry';
+import { getRelationTarget } from '@plone/helpers';
 import TeaserBlockView from './TeaserBlockView';
-
-const asFirstItem = <T,>(value: T | T[] | undefined): T | undefined =>
-  Array.isArray(value) ? value[0] : value;
+import { getTeaserTextsForTarget, TEASER_TARGET_ATTRS } from './utils';
 
 const TeaserEdit = (props: BlockEditProps) => {
   const { data, setBlock } = props;
-  const href = asFirstItem(data.href as any);
+  const href = getRelationTarget(data.href as any);
   const ObjectBrowserWidget = config.getWidget('object_browser') as
     ComponentType<any> | undefined;
   const onTargetChange = useCallback(
@@ -28,12 +27,7 @@ const TeaserEdit = (props: BlockEditProps) => {
       setBlock({
         ...data,
         href: [selectedTarget],
-        title: data.title || selectedTarget.title || selectedTarget.Title || '',
-        description:
-          data.description ||
-          selectedTarget.description ||
-          selectedTarget.Description ||
-          '',
+        ...getTeaserTextsForTarget(data, selectedTarget),
       });
     },
     [data, setBlock],
@@ -42,29 +36,29 @@ const TeaserEdit = (props: BlockEditProps) => {
   if (!href) {
     return (
       <div
-        className={[
-          'block-teaser__placeholder rounded-md border border-dashed border-quanta-azure bg-quanta-air',
-          'p-6 text-center text-quanta-iron',
-        ].join(' ')}
+        className="block-teaser__placeholder"
+        role="group"
+        aria-label="Add a teaser"
       >
-        <ImageIcon className="mx-auto mb-2 size-10 text-quanta-pigeon" />
-        <p>Please choose an existing content as source for this element</p>
+        <div className="block-teaser__placeholder-badge">
+          <LinkIcon className="block-teaser__placeholder-icon" aria-hidden />
+        </div>
+        <p className="block-teaser__placeholder-title">Add your teaser</p>
         {ObjectBrowserWidget ? (
-          <ObjectBrowserWidget
-            mode="single"
-            onChange={onTargetChange}
-            selectedItemAttrs={[
-              '@id',
-              '@type',
-              'title',
-              'description',
-              'image_field',
-              'image_scales',
-              'hasPreviewImage',
-              'head_title',
-            ]}
-          />
+          <div className="block-teaser__placeholder-actions">
+            <ObjectBrowserWidget
+              mode="single"
+              variant="placeholder"
+              allowExternals
+              onChange={onTargetChange}
+              selectedItemAttrs={[...TEASER_TARGET_ATTRS]}
+            />
+          </div>
         ) : null}
+        <p className="block-teaser__placeholder-text">
+          Pick existing content, or paste a link to a page of this site or of
+          another one
+        </p>
       </div>
     );
   }

@@ -23,7 +23,7 @@ import {
 } from '@plone/quanta';
 import { Plug } from '@plone/layout/components/Pluggable';
 import type { Addons } from '@plone/types';
-import Back from '@plone/icons/svg/arrow-left.svg?react';
+import ToolbarBackButton from '@plone/layout/components/Toolbar/ToolbarBackButton/ToolbarBackButton';
 import AddonIcon from '@plone/icons/svg/archive.svg?react';
 import MoreOptions from '@plone/icons/svg/more-options.svg?react';
 
@@ -335,9 +335,7 @@ export default function AddonsControlPanel() {
   return (
     <main className="route-addons">
       <Plug pluggable="toolbar-top" id="button-back">
-        <Link aria-label="back" href="/@@controlpanel">
-          <Back />
-        </Link>
+        <ToolbarBackButton href="/@@controlpanel" />
       </Plug>
       <Container
         width="default"

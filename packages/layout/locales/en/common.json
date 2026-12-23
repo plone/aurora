@@ -13,7 +13,8 @@
           "register": "Register"
         },
         "searchWidget": {
-          "searchSite": "Search site"
+          "searchSite": "Search site",
+          "search": "Search"
         }
       },
       "navigation": {
@@ -38,7 +39,12 @@
       }
     },
     "toolbar": {
-      "label": "Toolbar"
+      "label": "Toolbar",
+      "edit": "Edit",
+      "addContent": "Add content",
+      "back": "Back",
+      "mostUsedContentTypes": "Most used content types",
+      "otherContentTypes": "Other content types"
     },
     "views": {
       "link": {
@@ -70,10 +76,14 @@
     },
     "personalTools": {
       "label": "Personal tools",
-      "profile": "Profile",
+      "profile": "Edit your Profile",
       "preferences": "Preferences",
       "siteSetup": "Site setup",
       "logout": "Log out"
+    },
+    "widgets": {
+      "yes": "Yes",
+      "no": "No"
     }
   }
 }

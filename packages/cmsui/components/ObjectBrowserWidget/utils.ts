@@ -3,21 +3,6 @@ import { useEffect, useState } from 'react';
 import type { Fetcher } from 'react-router';
 import type { Selection } from 'react-aria-components';
 import type { UseTranslationResponse } from 'react-i18next';
-import {
-  PageIcon,
-  FolderIcon,
-  NewsIcon,
-  CalendarIcon,
-  ImageIcon,
-  AttachmentIcon,
-  LinkIcon,
-  VideoIcon,
-  CollectionIcon,
-} from '@plone/icons';
-
-export interface ContentIconMap {
-  [key: string]: React.ComponentType<any>;
-}
 
 export type ObjectBrowserWidgetMode = 'multiple' | 'single';
 export type PartialBrainWithRequired = Partial<Brain> & {
@@ -126,46 +111,6 @@ const isSelectable = (
 };
 
 /**
- * Default content type to icon mapping using Quanta icons
- */
-const defaultContentIcons: ContentIconMap = {
-  Document: PageIcon,
-  Folder: FolderIcon,
-  'News Item': NewsIcon,
-  Event: CalendarIcon,
-  Image: ImageIcon,
-  File: AttachmentIcon,
-  Link: LinkIcon,
-  Video: VideoIcon,
-  Collection: CollectionIcon,
-};
-
-/**
- * Get content icon component for a given content type
- * @function getContentIcon
- * @param {string} type Content type (e.g., 'Document', 'Folder', 'Image')
- * @param {boolean} isFolderish Whether the content is folderish
- * @param {ContentIconMap} customIcons Optional custom icon mapping to override defaults
- * @returns {React.ComponentType} Icon component from Quanta design system
- */
-function getContentIcon(
-  type: string,
-  isFolderish: boolean = false,
-  customIcons: ContentIconMap = {},
-): React.ComponentType<any> {
-  // Merge custom icons with defaults
-  const contentIcons = { ...defaultContentIcons, ...customIcons };
-
-  // Return specific icon for the content type if it exists
-  if (type in contentIcons) {
-    return contentIcons[type];
-  }
-
-  // Fallback to folder or file icon based on folderish property
-  return isFolderish ? contentIcons.Folder : contentIcons.File;
-}
-
-/**
  * @param dataKey - The key in the fetcher data object that contains the array of items to accumulate.
  * Expected values are typically 'items' or a property name containing an array of items.
  */
@@ -246,5 +191,4 @@ export {
   buildObjectBrowserUrl,
   processSelection,
   initializeSelectedKeys,
-  getContentIcon,
 };

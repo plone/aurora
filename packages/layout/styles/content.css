@@ -1,17 +1,93 @@
 /*
- * The block model's spatial relationships: block widths by category, the
- * spacing between blocks, and nested blocks. They're loaded in both the
+ * The block model's spatial relationships: the stack of blocks, block widths,
+ * the spacing between blocks, and nested blocks. They're loaded in both the
  * Public UI and the CMSUI editor, inside the `plone-content` cascade layer, so
  * blocks are laid out the same in both. Follow the authoring rules in the
  * "Content styles" section of the add-on styles loader docs.
+ *
+ * The content is a stack, and every block follows the same rules:
+ *
+ *   .content-area
+ *     .slate-editor                the stack
+ *       > .block, .slate-title     a piece: full width, flush at the top,
+ *                                  its background, then its gap,
+ *                                  `--block-spacing-after`, as its bottom
+ *                                  padding
+ *         .block-inner-container   the content, at most `--block-width` wide
+ *                                  (the block's width setting)
+ *
+ * The gap is part of the block, so a block with a background
+ * (`--block-background`) includes it. A block theme (below) is painted the
+ * same way, with the same room at the top, so its content sits inside the
+ * colour. Next step: a block followed by a block with a different
+ * background cancels its gap (`--block-spacing-after: 0`), and consecutive
+ * blocks with the same background join into one band.
+ *
+ * Layout owns the mechanism; the block packages own the values. A block sets
+ * its own gap with `--block-spacing-after` (on the block), and more room
+ * before a block is set on the block that precedes it, e.g.
+ * `:where(.block:has(+ .slate-h2)) { --block-spacing-after: … }`. Blocks
+ * don't set outer margins or padding.
  */
 
-:where(.content-area > .block) {
-  max-width: 100%;
-  margin-right: auto;
-  margin-left: auto;
-  background: var(--background);
-  color: var(--foreground);
+/* Tokens are read with a fallback and not declared here, so a theme sets
+   them on any ancestor: `--block-spacing`, the default gap, and `--gutter`,
+   the room on both sides of the page. */
+
+/* A block's gap and background belong to that block: they aren't inherited,
+   so the blocks nested in it (a quote's paragraphs, a column's teasers, a
+   table cell's paragraphs) start from the default. */
+@property --block-spacing-after {
+  inherits: false;
+  syntax: '*';
+}
+
+@property --block-background {
+  inherits: false;
+  syntax: '*';
+}
+
+/* A piece of the stack: full width, flush at the top, then its gap. The page
+   title of a view without blocks renders the title block too. */
+:where(.content-area :is(.slate-editor > *, .block, .slate-title)) {
+  padding-top: 0;
+  padding-bottom: var(
+    --block-spacing-after,
+    var(--block-spacing, calc(var(--spacing, 0.25rem) * 5))
+  );
+  margin: 0;
+  background-color: var(--block-background, transparent);
+}
+
+/* The pieces keep a gutter on both sides; nested blocks don't. In the
+   editor, the editor itself is the content area, and its own padding is the
+   gutter, so this doesn't apply there. */
+:where(.content-area .slate-editor > *) {
+  padding-inline: var(--gutter, calc(var(--spacing, 0.25rem) * 4));
+}
+
+/* A full width block uses the whole width: no gutter */
+:where(
+  .content-area
+    .slate-editor
+    > :is(.slate-blockWidth-full, [data-style-block-width='full'])
+) {
+  --gutter: 0px;
+}
+
+/* The inner container: the block's width */
+:where(.content-area .block-inner-container) {
+  width: 100%;
+  max-width: var(--block-width, var(--default-container-width));
+  align-items: var(--align-items, center);
+  margin: 0 auto;
+  grid-auto-flow: var(--grid-auto-flow, row);
+  justify-items: var(--justify-items, stretch);
+}
+
+/* The last block in a container leaves no gap inside it */
+:where(.content-area .block .block:last-child) {
+  --block-spacing-after: 0;
 }
 
 /* Category text */
@@ -19,49 +95,117 @@
   --block-width: var(--narrow-container-width);
 }
 
-/* Nested blocks (e.g. paragraphs in a blockquote, table cell or column)
-   fill their container instead of using their category width. The inner
-   container's `justify-items: start` would otherwise shrink them to fit. */
-:where(.content-area .block .block) {
-  --block-width: 100%;
-  justify-self: stretch;
-}
-
-/* Category separator */
+/* Category separator: the separator brings its own room */
 :where(.content-area .category-separator),
 :where(.content-area .block:has(+ .category-separator)) {
-  --block-bottom-spacing: 0;
+  --block-spacing-after: 0;
 }
 
 /* Category heading */
 :where(.content-area .category-heading) {
   --block-width: var(--default-container-width);
-  --block-bottom-spacing: calc(var(--spacing) * 14);
+  --block-spacing-after: calc(var(--spacing, 0.25rem) * 14);
 }
 
 /* Category action */
 :where(.content-area .category-action) {
-  --block-bottom-spacing: calc(var(--spacing) * 8);
+  --block-spacing-after: calc(var(--spacing, 0.25rem) * 8);
 }
 
-:where(.content-area .block .block-inner-container) {
-  width: 100%;
-  max-width: var(--block-width, var(--default-container-width));
-  align-items: var(--align-items, center);
-  padding-bottom: var(--block-bottom-spacing, calc(var(--spacing) * 3));
-  margin: 0 auto;
-  grid-auto-flow: var(--grid-auto-flow, row);
-  justify-items: var(--justify-items, start);
+/* Nested blocks (e.g. paragraphs in a blockquote, table cell or column)
+   fill their container instead of using their category width. Last, so it
+   wins over the categories. */
+:where(.content-area .block .block) {
+  --block-width: 100%;
 }
 
-:where(.content-area .block.layout) {
-  --block-width: var(--layout-container-width);
+/* Block themes. A block theme colours a block with the custom properties of
+   volto-light-theme's block themes, set on the block's element, inline by
+   the style fields or by a theme's CSS. An element with
+   `data-surface="block"` is a block theme, in Aurora only. Both
+   `--theme-color` and `--theme-foreground-color` are required.
+
+   - On the element, `--background`, `--foreground`, `--muted-foreground`,
+     `--card` and `--card-foreground` follow the theme, and so do the tokens
+     that `@plone/theming` derives from them there (`--border`, `--input`,
+     `--muted`). The element is painted with the theme, as a band when it is
+     a piece of the stack, and every block and component inside follows it.
+     A theme's values must not point at those tokens: they resolve on the
+     element, a cycle. They may point at the roles and the brand
+     (`var(--primary)`, `var(--brand)`), which are only re-pointed on the
+     children, and at any other token.
+   - On the children, the roles and the brand read on the theme:
+     `--theme-accent-color` and `--theme-accent-foreground-color`, or the
+     theme's own pair.
+   - A piece of the stack is a band: the same room at the top as its gap,
+     and the piece after it gets room at its top, so it does not sit flush
+     under the colour. A block theme nested in another block has neither.
+
+   A block that paints the theme on a part of its own turns the band off on
+   its element: `--block-theme-paint: transparent` and
+   `--block-theme-spacing-before: 0`. Both are read with a fallback and not
+   inherited, so the blocks inside keep the default. */
+@property --block-theme-paint {
+  inherits: false;
+  syntax: '*';
 }
 
-:where(.content-area .block.default) {
-  --block-width: var(--default-container-width);
+@property --block-theme-spacing-before {
+  inherits: false;
+  syntax: '*';
 }
 
-:where(.content-area .block.narrow) {
-  --block-width: var(--narrow-container-width);
+:where(.content-area [data-surface='block']) {
+  --background: var(--theme-color);
+  --foreground: var(--theme-foreground-color);
+  --muted-foreground: var(
+    --theme-low-contrast-foreground-color,
+    color-mix(
+      in oklab,
+      var(--foreground) var(--muted-foreground-mix),
+      var(--background)
+    )
+  );
+  --card: var(--theme-high-contrast-color, var(--background));
+  --card-foreground: var(--foreground);
+  background-color: var(--block-theme-paint, var(--background));
+  color: var(--foreground);
+}
+
+/* A piece of the stack is a band: the same room at the top as its gap, so
+   its content sits inside the colour. Not a block theme nested in a block. */
+:where(.content-area .slate-editor > [data-surface='block']) {
+  padding-top: var(
+    --block-theme-spacing-before,
+    var(
+      --block-spacing-after,
+      var(--block-spacing, calc(var(--spacing, 0.25rem) * 5))
+    )
+  );
+}
+
+/* The piece after a band gets room at its top, so it does not sit flush
+   under the colour */
+:where(
+  .content-area
+    .slate-editor
+    > [data-surface='block']
+    + :not([data-surface='block'])
+) {
+  padding-top: var(--block-spacing, calc(var(--spacing, 0.25rem) * 5));
+}
+
+/* The roles and the brand, on the children: a theme's values, set on the
+   element, may point at the page's roles (`var(--primary)`), and they
+   resolve there, so the element keeps the page's roles. */
+:where(.content-area [data-surface='block'] > *) {
+  --brand: var(--theme-accent-color, var(--foreground));
+  --brand-foreground: var(--theme-accent-foreground-color, var(--background));
+  --primary: var(--brand);
+  --primary-foreground: var(--brand-foreground);
+  --ring: var(--brand);
+  --secondary: var(--muted);
+  --secondary-foreground: var(--foreground);
+  --accent: var(--muted);
+  --accent-foreground: var(--foreground);
 }

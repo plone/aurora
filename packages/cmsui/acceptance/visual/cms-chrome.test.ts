@@ -4,7 +4,7 @@ import { expect, test } from '../../../tooling/playwright/test';
 import { login } from '../../../tooling/playwright/login';
 import { createContent } from '../../../tooling/playwright/content';
 import { waitForPlateEditorReady } from '../../../tooling/playwright/plate';
-import { settle } from '../../../tooling/playwright/visual';
+import { pinImageSource, settle } from '../../../tooling/playwright/visual';
 
 // The CMS chrome (toolbar, sidebar, forms, control panels) around the editor.
 // It's the safety net for changes to the CSS cascade layers and the Tailwind
@@ -97,6 +97,11 @@ test('Edit form with the block settings sidebar', async ({ page }) => {
     await expect(form).toHaveCount(1);
   }).toPass();
   await page.mouse.move(0, 0);
+  await settle(page);
+  // The image in the editor and its preview in the sidebar have a `srcset`,
+  // and the candidate Chromium shows depends on timing. The editor has
+  // settled, so the images are the ones that stay.
+  await pinImageSource(page.locator(`img[src*="/${IMAGE_ID}/@@images/"]`));
   await settle(page);
 
   await expect(page).toHaveScreenshot('edit-form-block-sidebar.png');

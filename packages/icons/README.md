@@ -74,6 +74,7 @@ const MyIcon = (props: Omit<IconProps, 'children'>) => (
 
 `size` accepts `2xs`, `xs`, `sm`, `base`, `lg`, `xl`, `2xl` and `3xl`.
 `color` accepts any CSS color, or the name of a CSS custom property starting with `--`.
+See [Styles](#styles) for how sizes and colors work without any stylesheet.
 
 ### Raw SVG files
 
@@ -123,19 +124,58 @@ To get the TypeScript types for `*.svg?react` imports, add `@plone/icons/svg` to
 
 ## Styles
 
-`Icon` relies on `@plone/icons/icons.css` for its base rules: the icon's color is inherited from the surrounding text, it renders `inline-block`, and it doesn't catch pointer events. Import it once in your app, either from JS:
+`Icon` needs no stylesheet and no Tailwind, so it works in any theme, add-on or app.
+It sets its size, its default fill (`currentColor`, so the icon takes the color of the surrounding text) and `pointer-events="none"` as SVG presentation attributes.
+Presentation attributes are the weakest declarations in the cascade: any CSS rule overrides them, whatever its specificity or cascade layer.
+An explicit `color` prop is the exception: it's an inline style, so it wins.
 
-```ts
-import '@plone/icons/icons.css';
-```
-
-or from a Vite- or Tailwind-processed stylesheet:
+`Icon` also sets `display: var(--quanta-icon-display, inline-block)` as an inline style.
+It has to be inline: CSS resets, such as Tailwind's preflight, make every `svg` a block, which would break icons inline with text.
+To change the display of icons, set `--quanta-icon-display` from any CSS rule, on the icon or on an ancestor:
 
 ```css
-@import '@plone/icons/icons.css';
+.my-toolbar .icon {
+  --quanta-icon-display: block;
+}
 ```
 
-Sizes aren't included in this file; they come from the `icon-*` utilities in `@plone/theming`, or from `@plone/components`' basic CSS.
+In a Tailwind app, a display utility on an icon such as `hidden` or `block` doesn't win over the inline style.
+Use `[--quanta-icon-display:none]`, or the important modifier, as in `hidden!`.
+
+Each `size` is a multiple of `--quanta-icon-size`, which defaults to `0.25rem`:
+
+| `size` | Multiple | Default |
+| ------ | -------- | ------- |
+| `2xs`  | 3        | 12px    |
+| `xs`   | 4        | 16px    |
+| `sm`   | 5        | 20px    |
+| `base` | 6        | 24px    |
+| `lg`   | 7        | 28px    |
+| `xl`   | 8        | 32px    |
+| `2xl`  | 9        | 36px    |
+| `3xl`  | 10       | 40px    |
+
+Without a `size`, the icon keeps the `width` and `height` of its SVG, 24px for the Quanta icons.
+
+To change the sizes, set CSS custom properties, on `:root` or on any ancestor of the icons:
+
+```css
+:root {
+  /* Scale every size */
+  --quanta-icon-size: 0.3rem;
+}
+
+.my-toolbar {
+  /* Change one size only */
+  --quanta-icon-size-sm: 18px;
+}
+```
+
+Or size an icon with any CSS rule or class, such as `className="size-5"` in a Tailwind app.
+`Icon` also sets the `q`, `icon` and `icon-<size>` classes, for your own rules.
+
+`@plone/icons/icons.css` is deprecated and empty.
+It's kept so that existing imports keep working, and will be removed in a future release.
 
 ## Adding an icon
 

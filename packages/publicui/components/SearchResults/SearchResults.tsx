@@ -1,6 +1,9 @@
 import type { ReactNode } from 'react';
+import clsx from 'clsx';
 import { useTranslation } from 'react-i18next';
 import config from '@plone/registry';
+import { getItemHref } from '@plone/helpers';
+import { useIsAnonymous } from '@plone/layout/helpers/useIsAnonymous';
 import type { Brain } from '@plone/types';
 import { SearchSort } from './SearchSort';
 import styles from './SearchResults.module.css';
@@ -64,6 +67,7 @@ export function SearchResults({
 }: SearchResultsProps) {
   const { t, i18n } = useTranslation();
   const Link = config.getComponent('Link').component!;
+  const isAnonymous = useIsAnonymous();
   const terms = getTerms(query);
 
   let count: string;
@@ -119,8 +123,11 @@ export function SearchResults({
                     )}
                   </div>
                 )}
-                <h2 className={styles.headline}>
-                  <Link className={styles.headlineLink} href={item['@id']}>
+                <h2 className={clsx(styles.headline, 'search-result-title')}>
+                  <Link
+                    className={styles.headlineLink}
+                    href={getItemHref(item, isAnonymous)}
+                  >
                     {highlight(item.title, terms)}
                   </Link>
                 </h2>

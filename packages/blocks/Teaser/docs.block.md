@@ -11,6 +11,7 @@ Usually only `href` is needed: the teaser reads the title, description and image
 - `href`: a list with one item, `[{ "@id": path or URL, "title": title }]`. Use a path for content from the site, or a full URL for an external link.
 - `overwrite`: use the teaser's own `title`, `head_title`, `description` and `preview_image` instead of the target's.
 - `preview_image`: only with `overwrite`. A list with one item, `[{ "@id": path, "image_field": "image" }]`; leave out `image_field` for an external image.
+- `align`: where the image goes: `left` (the default) or `right` of the text, or `center` for above it. A teaser inside a grid always shows its image above its text.
 - `openLinkInNewTab`: open the link in a new tab.
 
 ### Example

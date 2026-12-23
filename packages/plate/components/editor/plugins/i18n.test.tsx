@@ -1,3 +1,4 @@
+import config from '@plone/registry';
 import { describe, expect, it } from 'vitest';
 import { createPlateEditor } from 'platejs/react';
 
@@ -69,10 +70,16 @@ describe('i18n plugin', () => {
 
   it('translates the default slash menu labels', () => {
     const editor = createPlateEditor();
+    const { plateBlocksConfig } = config.blocks;
+    config.blocks.plateBlocksConfig = {
+      h2: { group: 'text' },
+      title: { group: 'text' },
+    };
     const groups = getDefaultSlashMenuGroups(editor, {
       hasTitleBlock: false,
       t: upper,
     });
+    config.blocks.plateBlocksConfig = plateBlocksConfig;
     const textBlocks = groups.find((group) => group.group === 'Text blocks');
 
     expect(textBlocks?.label).toBe('TEXT BLOCKS');

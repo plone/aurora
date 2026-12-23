@@ -65,14 +65,15 @@ selenium-screenshot-*.png
 # Local environment setup
 .env
 public/critical.css
-packages/volto/data
 storybook-static/
 /playwright
 /racTailwind
 
 # Documentation
 _build/
-docs/news
 
 tsconfig.tsbuildinfo
 /blob-report
+
+# Local Claude Code files (settings, previews, worktrees)
+.claude/

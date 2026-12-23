@@ -1,6 +1,12 @@
-import { describe, expect, it, vi } from 'vitest';
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import { Writable } from 'node:stream';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import {
+  addonPublicFilesPlugin,
   applyViteExtenders,
+  getAddonPublicFiles,
   relativeToAbsoluteImportPlugin,
   stylesAliases,
 } from '../vite-plugin';
@@ -186,5 +192,115 @@ describe('applyViteExtenders', () => {
       expect.stringContaining('changed the plugins'),
     );
     warn.mockRestore();
+  });
+});
+
+describe('add-on public files', () => {
+  let root: string;
+  const write = (file: string, content: string) => {
+    const target = path.join(root, file);
+    fs.mkdirSync(path.dirname(target), { recursive: true });
+    fs.writeFileSync(target, content);
+  };
+
+  beforeEach(() => {
+    root = fs.mkdtempSync(path.join(os.tmpdir(), 'addon-public-'));
+    write('layout/public/favicon.ico', 'layout ico');
+    write('layout/public/icon.svg', 'layout svg');
+    write('layout/public/icons/touch.png', 'layout touch');
+    write('theme/public/favicon.ico', 'theme ico');
+    write('theme/public/icons/touch.png', 'theme touch');
+    write('app/public/icon.svg', 'app svg');
+  });
+
+  afterEach(() => {
+    fs.rmSync(root, { recursive: true, force: true });
+  });
+
+  it('lets a later add-on override an earlier one, and leaves out the app files', () => {
+    const files = getAddonPublicFiles(
+      [path.join(root, 'layout/public'), path.join(root, 'theme/public')],
+      path.join(root, 'app/public'),
+    );
+
+    expect(Object.fromEntries(files)).toEqual({
+      'favicon.ico': path.join(root, 'theme/public/favicon.ico'),
+      'icons/touch.png': path.join(root, 'theme/public/icons/touch.png'),
+    });
+  });
+
+  it('works without an app public folder', () => {
+    const files = getAddonPublicFiles(
+      [path.join(root, 'layout/public')],
+      false,
+    );
+    expect([...files.keys()].sort()).toEqual([
+      'favicon.ico',
+      'icon.svg',
+      'icons/touch.png',
+    ]);
+  });
+
+  it('serves the files in development', async () => {
+    const [devPlugin] = addonPublicFilesPlugin([
+      path.join(root, 'layout/public'),
+      path.join(root, 'theme/public'),
+    ]) as any[];
+    devPlugin.configResolved({ publicDir: path.join(root, 'app/public') });
+    let middleware: any;
+    devPlugin.configureServer({
+      middlewares: { use: (fn: any) => (middleware = fn) },
+    });
+
+    const request = (url: string) =>
+      new Promise<{ body?: string; type?: string; next?: true }>((resolve) => {
+        const headers: Record<string, string> = {};
+        const chunks: Buffer[] = [];
+        const res = new Writable({
+          write(chunk, _encoding, callback) {
+            chunks.push(Buffer.from(chunk));
+            callback();
+          },
+        }) as any;
+        res.setHeader = (name: string, value: string) =>
+          (headers[name] = value);
+        res.on('finish', () =>
+          resolve({
+            body: Buffer.concat(chunks).toString(),
+            type: headers['Content-Type'],
+          }),
+        );
+        middleware({ method: 'GET', url }, res, () => resolve({ next: true }));
+      });
+
+    expect(await request('/favicon.ico?v=1')).toEqual({
+      body: 'theme ico',
+      type: 'image/x-icon',
+    });
+    expect(await request('/icon.svg')).toEqual({ next: true });
+    expect(await request('/missing.png')).toEqual({ next: true });
+  });
+
+  it('adds the files to the client build only', () => {
+    const [, buildPlugin] = addonPublicFilesPlugin([
+      path.join(root, 'layout/public'),
+    ]) as any[];
+    expect(buildPlugin.apply).toBe('build');
+    expect(
+      buildPlugin.applyToEnvironment({ config: { consumer: 'client' } }),
+    ).toBe(true);
+    expect(
+      buildPlugin.applyToEnvironment({ config: { consumer: 'server' } }),
+    ).toBe(false);
+
+    const emitted: any[] = [];
+    buildPlugin.generateBundle.call({
+      emitFile: (file: any) => emitted.push(file),
+    });
+    expect(emitted.map((file) => file.fileName).sort()).toEqual([
+      'favicon.ico',
+      'icon.svg',
+      'icons/touch.png',
+    ]);
   });
 });

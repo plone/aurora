@@ -19,8 +19,6 @@ import {
   type WorkflowResponse,
 } from './contentTypesService';
 import {
-  errorMessage,
-  SITE_TYPE,
   toBehaviors,
   toContentTypeSettings,
   toContentTypeSummary,
@@ -30,63 +28,12 @@ import {
   type DexterityTypeResponse,
   type DexterityTypesItem,
 } from './dexterityTypes';
+import { SITE_TYPE } from '../../shared/restapi/detectRestApi';
+import { wrapRequest, type RestApiRequest } from '../../shared/restapi/request';
 
-/**
- * Calls plone.restapi: `path` is relative to the site, e.g. `/@types/Event`.
- * Resolves with the response's body, and rejects on an error status with an
- * error whose `status` is the status and whose `data` (or `response.body`) is
- * the body, like `@plone/client` and Volto's `Api` do. Every app passes its
- * own, with its credentials.
- */
-export type RestApiRequest = <T = unknown>(
-  method: 'get' | 'post' | 'patch' | 'put' | 'delete',
-  path: string,
-  options?: { data?: unknown; params?: Record<string, string> },
-) => Promise<T>;
-
-/** The status of a failed request, from what a `RestApiRequest` rejects with. */
-const statusOf = (error: unknown) =>
-  Number((error as { status?: number })?.status) || undefined;
-
-/** `true` when there, `false` when not (404), `null` when it can't tell. */
-const exists = (request: RestApiRequest, path: string) =>
-  request('get', path).then(
-    () => true,
-    (error) => (statusOf(error) === 404 ? false : null),
-  );
-
-/**
- * Which of the services of plone/plone.restapi#2061 the backend has, and the
- * type of its site root. `clear` is false when an answer was unclear (e.g.
- * the user may not see it), so it shouldn't be kept.
- */
-export async function detectRestApi(
-  request: RestApiRequest,
-): Promise<{ backend: ContentTypesBackend; clear: boolean }> {
-  // Plone's site root is a `Plone Site`, and Nick's a `Site`. Asking for that
-  // type is a small request, and works on both.
-  const site = await request<{ '@type'?: string }>('get', '/').catch(
-    () => null,
-  );
-  const siteType = site?.['@type'] || SITE_TYPE;
-  const answers = await Promise.all([
-    exists(request, `/@content-types/${encodeURIComponent(siteType)}`),
-    exists(request, '/@behaviors'),
-    exists(request, '/@workflows'),
-  ]);
-  const [contentTypes, behaviors, workflows] = answers.map(Boolean);
-  return {
-    backend: {
-      siteType,
-      contentTypes,
-      // The ordered behaviors and the preview come with `@behaviors`, on top
-      // of `@content-types`.
-      behaviors: contentTypes && behaviors,
-      workflows: contentTypes && workflows,
-    },
-    clear: site !== null && !answers.includes(null),
-  };
-}
+// Shared by every control panel since plone/aurora#479.
+export { detectRestApi } from '../../shared/restapi/detectRestApi';
+export type { RestApiRequest } from '../../shared/restapi/request';
 
 const typePath = (id: string) => `/@content-types/${encodeURIComponent(id)}`;
 const dexterityPath = (id: string) =>
@@ -107,18 +54,7 @@ export function createRestApiDriver(
   backend: ContentTypesBackend,
 ): ContentTypesDriver {
   // Fails with plone.restapi's message, and the status.
-  const request: RestApiRequest = <T>(
-    method: Parameters<RestApiRequest>[0],
-    path: string,
-    options?: Parameters<RestApiRequest>[2],
-  ) =>
-    send<T>(method, path, options).catch((error: unknown) => {
-      const status = statusOf(error);
-      throw Object.assign(
-        new Error(errorMessage(error, `${status ?? ''} ${method} ${path}`)),
-        { status },
-      );
-    });
+  const request = wrapRequest(send);
   const jobs = new Map<string, WorkflowChangeJob>();
   const siteType = backend.siteType ?? SITE_TYPE;
 

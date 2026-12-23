@@ -10,7 +10,7 @@ This file applies only to `packages/aurora` and its subdirectories.
   - `@plone/aurora/vite`: `PloneAuroraVitePlugin()`, the Vite plugins and configuration of an app. It goes before React Router's plugin in the app's `vite.config.ts`.
   - `@plone/aurora/preset`: `ploneAurora()`, the React Router preset of an app, in its `react-router.config.ts`. It generates the Plone registry files, including the add-ons' routes, before React Router evaluates `routes.ts`, so `react-router dev`, `build` and `typegen` work without `init-loaders`.
   - `@plone/aurora/registry.config` and `@plone/aurora/registry-publicui.config`: the official add-ons, which an app's `registry.config.ts` extends.
-  - `@plone/aurora/routes`: `auroraRoutes()`, the framework's own routes (`ok`, `@reset-fetcher`), and `getAddonRoutesConfig()`, for the app's `routes.ts`.
+  - `@plone/aurora/routes`: `auroraRoutes()`, the framework's own routes (`ok`, `robots.txt`, `sitemap-index.xml`, `sitemap.xml`, `sitemap.xml.gz`, `site.webmanifest`, `@reset-fetcher`), and `getAddonRoutesConfig()`, for the app's `routes.ts`.
   - `@plone/aurora/app/*`: the runtime of an app, as source: the root route (`app/root`, client-safe, and `app/root.server`, its middleware and loader), the entries (`app/entry.client`, `app/entry.server`), the middleware (`app/middleware.server`) and the i18n setup (`app/i18next.server`). The app's own files re-export them.
   - `@plone/aurora/server` and the `plone-aurora-serve` bin: the production Express server.
   - `pnpmfile.cjs` and `dist/catalog.json`: the pnpm catalog of the release, for the projects that add `@plone/aurora` to their `configDependencies`. `build-catalog.mjs` writes it from the root `catalog.json` and the current versions of the `@plone/*` packages, on `pnpm build` and `pnpm pack`.
@@ -36,7 +36,7 @@ This file applies only to `packages/aurora` and its subdirectories.
 - The runtime runs inside the app: reach the app's files through Vite, with paths from the app's folder (as `locales.server.ts` does with `import.meta.glob('/public/locales/*/*.json')`), not paths relative to this package.
 - The server build must run where there's no file system and no Node.js, such as serverless functions and Cloudflare Workers: no `node:fs` reads at runtime, web streams (`renderToReadableStream`) in the server entry, and nothing from Node.js but `process.env`. `pnpm check:edge` runs it in workerd, with a Plone backend.
 - A browser-only dependency that needs Node.js modules or globals goes in `SERVER_STUBS` in `src/vite.ts`, which replaces it with a stub in the server build, such as `juice` for the Plate editor's Word paste, or `raf` for its drag and drop.
-- `pnpmfile.cjs` runs inside pnpm, as a config dependency, before anything is installed: it can't import anything but Node.js modules and `dist/catalog.json`. A project's own `catalog` entries win over the ones it adds.
+- `pnpmfile.cjs` runs inside pnpm, as a config dependency, before anything is installed: it can't import anything but Node.js modules and `dist/catalog.json`. A project's own `catalog` entries win over the ones it adds. It also adds an `overrides` entry `<name>@^<major>.0.0-0: catalog:` for each `@plone/*` package of the catalog, unless the project overrides that package in any form; range selectors on prerelease pins need pnpm 12.
 - Keep `optimizeDeps.include` in `src/vite.ts` in sync with the packages: `pnpm check:vite-optimize-deps` audits it.
 
 ## Validation

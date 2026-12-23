@@ -6,12 +6,15 @@ import { useTranslation } from 'react-i18next';
 /** An item of the editor's breadcrumb trail. */
 export type EditorBreadcrumb = { '@id': string; title: string };
 
+/** plone.restapi's `breadcrumbs` component, as `breadcrumbTrail` reads it. */
+export type BreadcrumbsData = { root?: string; items?: EditorBreadcrumb[] };
+
 /**
  * The trail to an item, from plone.restapi's `breadcrumbs` component: the
  * navigation root first, then the items down to (and with) the item.
  */
 export function breadcrumbTrail(
-  breadcrumbs: { root?: string; items?: EditorBreadcrumb[] } | undefined,
+  breadcrumbs: BreadcrumbsData | undefined,
   homeTitle: string,
 ): EditorBreadcrumb[] {
   return [

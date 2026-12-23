@@ -30,8 +30,12 @@ const args = process.argv.slice(2);
 const withTestAddon = args.includes('--with-test-addon');
 const projectIndex = args.indexOf('--project');
 const projectArg = projectIndex === -1 ? undefined : args[projectIndex + 1];
+// The work directory is the argument that is neither an option nor the
+// value of `--project`.
 const [workDirArg] = args.filter(
-  (arg, index) => !arg.startsWith('--') && index !== projectIndex + 1,
+  (arg, index) =>
+    !arg.startsWith('--') &&
+    (projectIndex === -1 || index !== projectIndex + 1),
 );
 const workDir = path.resolve(
   workDirArg ||
@@ -43,9 +47,8 @@ const projectDir = projectArg
   : path.join(workDir, 'app');
 const port = process.env.PORT || '3100';
 
-// Packages of this repository that are never published, or not part of
-// Plone Aurora.
-const SKIP = new Set(['@plone/volto', '@plone/volto-slate', '@plone/scripts']);
+// Packages of this repository that are never published.
+const SKIP = new Set(['@plone/scripts']);
 
 function run(command, args, cwd) {
   console.log(`\n$ ${command} ${args.join(' ')}   (in ${cwd})`);

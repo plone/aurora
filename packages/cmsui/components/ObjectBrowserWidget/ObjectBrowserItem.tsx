@@ -1,8 +1,7 @@
 import { Button } from '@plone/quanta';
 import { CheckboxIcon, ChevronrightIcon } from '@plone/icons';
-import { flattenToAppURL } from '@plone/helpers';
+import { flattenToAppURL, getContentIcon } from '@plone/helpers';
 import { useTranslation } from 'react-i18next';
-import { getContentIcon } from './utils';
 import type { Brain } from '@plone/types';
 import { tv } from 'tailwind-variants';
 
