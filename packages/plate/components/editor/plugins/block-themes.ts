@@ -95,6 +95,20 @@ export const emptySettingsSchema = (title = ''): BlockSettingsSchema => ({
   required: [],
 });
 
+/**
+ * A schema with at least one fieldset, so a `schemaEnhancer` can always add
+ * its fields to the first one.
+ */
+export const withDefaultFieldset = (
+  schema: BlockSettingsSchema,
+): BlockSettingsSchema =>
+  schema.fieldsets?.length
+    ? schema
+    : {
+        ...schema,
+        fieldsets: [{ id: 'default', title: 'Default', fields: [] }],
+      };
+
 /** The name of the size field, such as an image's, and of its widget. */
 const SIZE_FIELD = 'size';
 

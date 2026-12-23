@@ -1,11 +1,22 @@
+import { composeSchema } from '@plone/helpers';
 import config from '@plone/registry';
 import { createSlateEditor, createSlatePlugin, type Value } from 'platejs';
-import { beforeAll, describe, expect, it, vi } from 'vitest';
+import {
+  afterEach,
+  beforeAll,
+  beforeEach,
+  describe,
+  expect,
+  it,
+  vi,
+} from 'vitest';
 
 import { BaseBasicBlocksKit } from './basic-blocks-base-kit';
+import { withoutFields } from './containers/inner-block-schema';
 import {
   BaseStyleFieldsPlugin,
   getElementStyleFields,
+  getNativeBlockSchema,
 } from './style-fields-plugin';
 
 /*
@@ -313,5 +324,108 @@ describe('style fields of Plone blocks in a container', () => {
     });
     // The stored value is kept.
     expect(inner.theme).toBe('sand');
+  });
+});
+
+describe('the schemaEnhancer of a native block', () => {
+  const blocks = config.blocks as unknown as Record<string, unknown>;
+  let plateBlocksConfig: unknown;
+  beforeEach(() => {
+    plateBlocksConfig = blocks.plateBlocksConfig;
+  });
+  afterEach(() => {
+    blocks.plateBlocksConfig = plateBlocksConfig;
+  });
+
+  const tones = [
+    { name: 'calm', label: 'Calm', style: { '--tone': 'blue' } },
+    { name: 'loud', label: 'Loud', style: { '--tone': 'red' } },
+  ];
+  const addTone = ({ schema }: any) => {
+    schema.fieldsets[0].fields.push('tone');
+    schema.properties.tone = {
+      title: 'Tone',
+      default: 'calm',
+      styleField: true,
+    };
+    return schema;
+  };
+  const fieldsOf = (editor: any, path: number[]) => {
+    const node = editor.api.node(path)[0];
+    const schema = getNativeBlockSchema(editor, node, path) as any;
+    return Object.keys(schema?.({ formData: node }).properties ?? {});
+  };
+  const options = { styleDefinitions: { theme: themes, tone: tones } };
+
+  it('adds a style field, whose default is stored and rendered', () => {
+    blocks.plateBlocksConfig = { card: { schemaEnhancer: addTone } };
+    const editor = createEditor(
+      [card({ tone: 'loud' }, p('A'), card({}, p('B')))],
+      options,
+    );
+    const [outer] = editor.children as any[];
+    const inner = outer.children[0].children[1];
+    expect(inner.tone).toBe('calm');
+    expect(getElementStyleFields(editor, outer).values.tone).toBe('loud');
+    expect(getElementStyleFields(editor, outer).style).toMatchObject({
+      '--tone': 'red',
+    });
+  });
+
+  it("composes with the others, on a copy of the block's schema", () => {
+    const shared = cardSchema();
+    const withoutTitle = ({ schema }: any) => {
+      delete schema.properties.title;
+      return schema;
+    };
+    blocks.plateBlocksConfig = {
+      card: { schemaEnhancer: composeSchema(addTone, withoutTitle) },
+    };
+    const editor = createEditor([card({}, p('A'))], {
+      ...options,
+      schema: shared,
+    });
+    expect(fieldsOf(editor, [0])).toEqual(['theme', 'tone']);
+    expect(shared).toEqual(cardSchema());
+  });
+
+  it('gives settings to a block without a schema', () => {
+    blocks.plateBlocksConfig = {
+      p: { blockThemes: false, schemaEnhancer: addTone },
+    };
+    const editor = createEditor([p('A')]);
+    expect(fieldsOf(editor, [0])).toEqual(['tone']);
+  });
+
+  it("applies before the rules of the block's container", () => {
+    blocks.plateBlocksConfig = {
+      p: { blockThemes: false, schemaEnhancer: addTone },
+    };
+    config.registerUtility({
+      type: 'styleFieldDefinition',
+      name: 'tone',
+      method: () => tones,
+    });
+    const editor = createEditor([p('A'), card({}, p('B'))], {
+      container: {
+        type: 'card',
+        blocksParent: 'card_body',
+        allowedBlocks: ['p'],
+        label: () => 'Card',
+        blocksConfig: {
+          p: {
+            schemaEnhancer: (schema: any) =>
+              withoutFields(schema, ['tone'], 'Not in a card.'),
+          },
+        },
+      },
+    });
+    expect(fieldsOf(editor, [0])).toEqual(['tone']);
+    expect(fieldsOf(editor, [1, 0, 0])).toEqual([]);
+    // A field that the container removes gets no default.
+    expect((editor.children[0] as any).tone).toBe('calm');
+    expect((editor.children[1] as any).children[0].children[0].tone).toBe(
+      undefined,
+    );
   });
 });

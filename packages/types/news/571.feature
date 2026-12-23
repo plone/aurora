@@ -1,1 +1,1 @@
-Added the translate function `t` to `SchemaEnhancerArgs`. @sneridagh
+Added the translate function `t` to `SchemaEnhancerArgs`. Added `schemaEnhancer` to `PlateBlockConfigBase`. @sneridagh

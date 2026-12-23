@@ -259,6 +259,13 @@ export interface PlateBlockConfigBase {
    * Default: `true`.
    */
   blockThemes?: boolean;
+  /**
+   * Changes the block's settings schema, its plugin's `schema` option, in the
+   * editor and for its style fields in the published page. `formData` is the
+   * Plate.js element. To add one to a block that may have its own, compose
+   * them with `composeSchema`, of `@plone/helpers`.
+   */
+  schemaEnhancer?: (args: SchemaEnhancerArgs) => JSONSchema;
 }
 
 export interface BlockWidthConfig {

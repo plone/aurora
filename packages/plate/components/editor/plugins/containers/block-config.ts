@@ -6,6 +6,7 @@ import type { Path, SlateEditor } from 'platejs';
 import {
   emptySettingsSchema,
   offersBlockTheme,
+  withDefaultFieldset,
   withThemeField,
 } from '../block-themes';
 import { getTranslation } from '../i18n';
@@ -88,13 +89,7 @@ export const getBlockConfig = (
       if (hasEnhancers) {
         const formData = (args?.formData ?? args?.data ?? {}) as BlocksFormData;
         schema = applySchemaEnhancer({
-          // An enhancer may add its fields to the first fieldset.
-          schema: schema.fieldsets?.length
-            ? schema
-            : {
-                ...schema,
-                fieldsets: [{ id: 'default', title: 'Default', fields: [] }],
-              },
+          schema: withDefaultFieldset(schema),
           formData: { ...formData, '@type': blockType },
           blocksConfig: { [blockType]: blockConfig },
           t,

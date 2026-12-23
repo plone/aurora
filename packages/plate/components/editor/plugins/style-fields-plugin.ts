@@ -1,5 +1,6 @@
 import {
   applyStyleFieldDefaultsInData,
+  composeSchema,
   getStyleFieldsFromBlockSchema,
   getStyleFieldDefinitionsFromRegistry,
   isDeepEqual,
@@ -12,6 +13,7 @@ import config from '@plone/registry';
 import type {
   BlockConfigBase,
   BlocksFormData,
+  PlateBlockConfigBase,
   StyleDefinition,
 } from '@plone/types';
 import {
@@ -29,6 +31,7 @@ import {
   emptySettingsSchema,
   offersBlockTheme,
   withBlockThemeDefinitions,
+  withDefaultFieldset,
   withThemeField,
 } from './block-themes';
 import {
@@ -108,6 +111,19 @@ const getNativeStyleFieldOptions = (
         NativeStyleFieldOptions | undefined);
 
 /**
+ * The `schemaEnhancer` of a native block, from `config.blocks.plateBlocksConfig`,
+ * which the editor and the published page share. Only with an editor: without
+ * one, the block's own schema, which the enhancer changes, isn't known.
+ */
+const getNativeSchemaEnhancer = (
+  editor: EditorWithPlugins | undefined,
+  element: TElement,
+): PlateBlockConfigBase['schemaEnhancer'] =>
+  editor?.plugins && element.type !== PLONE_BLOCK_TYPE
+    ? config.blocks?.plateBlocksConfig?.[element.type]?.schemaEnhancer
+    : undefined;
+
+/**
  * Resolves the definitions of a style field: the block's own
  * `styleDefinitions` first (a native block's plugin options, or a Plone
  * block's config), then the registry's `styleFieldDefinition`
@@ -182,8 +198,9 @@ const resolveNativeSchema = (
 
 /**
  * The settings schema of a Plate.js block, as it applies at a path: its own
- * `schema` option, with the Theme field if it offers one, and, inside a
- * container, the container's rules. `undefined` for a block with neither.
+ * `schema` option, with the `schemaEnhancer` of its `plateBlocksConfig` entry,
+ * the Theme field if it offers one, and, inside a container, the container's
+ * rules. `undefined` for a block with none of the first three.
  */
 export const getNativeBlockSchema = (
   editor: EditorWithPlugins | undefined,
@@ -196,17 +213,22 @@ export const getNativeBlockSchema = (
   const themed =
     offersBlockTheme(element.type, 'plate') &&
     (!path || !slateEditor || isBlockThemePosition(slateEditor, path));
-  if (!native?.schema && !themed) return undefined;
+  const schemaEnhancer = getNativeSchemaEnhancer(editor, element);
+  if (!native?.schema && !themed && !schemaEnhancer) return undefined;
 
   return ((args: Record<string, unknown>) => {
     let schema = native?.schema
       ? resolveNativeSchema(native.schema, args, native)
       : emptySettingsSchema();
-    if (themed) {
-      schema = withThemeField(schema, {
-        t: slateEditor?.plugins ? getTranslation(slateEditor).t : undefined,
+    const t = slateEditor?.plugins ? getTranslation(slateEditor).t : undefined;
+    if (schemaEnhancer) {
+      schema = composeSchema(schemaEnhancer)({
+        schema: withDefaultFieldset(schema),
+        formData: (args?.formData ?? args?.data ?? element) as BlocksFormData,
+        t,
       });
     }
+    if (themed) schema = withThemeField(schema, { t });
     if (slateEditor?.api && path && path.length > 1) {
       schema = enhanceInnerBlockSchema(slateEditor, path, schema, element.type);
     }
@@ -297,7 +319,7 @@ const withInsertedStyleFieldDefaults = (nodes: unknown): unknown => {
 
 /**
  * Applies the style field defaults to a top-level Plone block, or to a
- * native block with a settings schema at any depth. Block width only
+ * native block with a settings schema, or an enhancer, at any depth. Block width only
  * applies at the top level.
  */
 const normalizeStyleFields = (
@@ -307,8 +329,9 @@ const normalizeStyleFields = (
 ) => {
   const isTopLevelPloneBlock =
     path.length === 1 && element.type === PLONE_BLOCK_TYPE;
-  const isNativeWithSchema = !!getNativeStyleFieldOptions(editor, element)
-    ?.schema;
+  const isNativeWithSchema =
+    !!getNativeStyleFieldOptions(editor, element)?.schema ||
+    !!getNativeSchemaEnhancer(editor, element);
   if (!isTopLevelPloneBlock && !isNativeWithSchema) return false;
 
   const nextElement = applyStyleFieldDefaultsToElement(
