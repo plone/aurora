@@ -26,6 +26,7 @@ import { WidgetContextProvider } from '../Form/WidgetContext';
 import Sidebar, { sidebarAtom, useToggleSidebar } from '../Sidebar/Sidebar';
 import BlocksEditor from '../BlockEditor/BlocksEditor';
 import { schemaHasBlocks } from '../BlockEditor/initialBlocks';
+import { removeBlocksFields } from '../../helpers/contentSchema';
 import EditorBreadcrumbs, { type EditorBreadcrumb } from './EditorBreadcrumbs';
 
 export interface Schema extends FieldsetsSchema {
@@ -69,7 +70,7 @@ export interface ContentFormProps {
 export default function ContentForm({
   content,
   path,
-  schema,
+  schema: typeSchema,
   breadcrumbs,
   badge,
   submitMethod,
@@ -80,12 +81,14 @@ export default function ContentForm({
   initialBlocksFocus,
 }: ContentFormProps) {
   const { t } = useTranslation();
+  // The blocks are edited in the Blocks tab, not as raw JSON fields.
+  const schema = useMemo(() => removeBlocksFields(typeSchema), [typeSchema]);
   const fetcher = useFetcher();
   const collapsed = useAtomValue(sidebarAtom);
   const toggleSidebar = useToggleSidebar();
   // A type without blocks is edited with its fields only: no blocks editor,
   // and no sidebar, which only shows the settings of the selected block.
-  const withBlocks = schemaHasBlocks(schema);
+  const withBlocks = schemaHasBlocks(typeSchema);
   const [selectedTab, setSelectedTab] = useState<Key>(
     withBlocks ? 'blocks' : 'content',
   );
