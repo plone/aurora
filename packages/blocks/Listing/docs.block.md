@@ -13,7 +13,7 @@ The query is stored in `querystring`. The criteria that a site supports depend o
   - `sort_on`, `sort_order` (`ascending` or `descending`): optional sorting. For descending order, also set `sort_order_boolean` to `true`.
   - `b_size` (items per page) and `limit` (maximum number of items): optional, given as strings, for example `"10"`.
   - `offset`: optional number of results to skip before the first item, for example `3`. A listing with `limit: 3` and another with the same query and `offset: 3` show no item twice.
-- `variation`: how the items are shown, for example `summary`. See the block's variations for the available ones.
+- `variation`: how the items are shown. `default` shows the title and the description of each item, and `summary` adds its image. A site can have more: see the block's variations. Without it, or with one that the site doesn't have, the block shows the default one.
 - `headline`, `headlineTag` (`h2` or `h3`): optional heading above the list.
 
 ### Example

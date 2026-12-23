@@ -100,6 +100,7 @@
       "pageHint": "Fai clic su un blocco, oppure sulla cornice o sull'etichetta di un blocco che contiene altri blocchi, come una fisarmonica, per vederne qui le impostazioni.",
       "blockPosition": "Blocco {{position}} di {{total}} in {{place}}",
       "blockActions": "Azioni del blocco",
+      "variation": "Variante",
       "moveUp": "Sposta in alto",
       "moveDown": "Sposta in basso",
       "delete": "Elimina",

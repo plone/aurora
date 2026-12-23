@@ -100,6 +100,7 @@
       "pageHint": "Click a block, or the frame or label of a block that holds other blocks, such as an accordion, to see its settings here.",
       "blockPosition": "Block {{position}} of {{total}} in {{place}}",
       "blockActions": "Block actions",
+      "variation": "Variation",
       "moveUp": "Move up",
       "moveDown": "Move down",
       "delete": "Delete",

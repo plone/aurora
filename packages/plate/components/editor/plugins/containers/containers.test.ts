@@ -267,6 +267,27 @@ describe('settings of the blocks inside a container', () => {
     expect(inside?.title).toBe('Image');
   });
 
+  it('adds the Variation field to a block with variations', () => {
+    const variations = [
+      { id: 'default', title: 'Default', isDefault: true },
+      { id: 'summary', title: 'Summary' },
+    ];
+    blocks.blocksConfig = {
+      image: { id: 'image', title: 'Image', blockSchema: schema, variations },
+      bare: { id: 'bare', title: 'Bare', variations },
+    };
+    const editor = createEditor([image(), box(image())]);
+    const resolve = (type: string, at?: number[]) =>
+      (getBlockConfig(editor, type, { at })?.blockSchema as any)({});
+
+    for (const at of [[0], [1, 0, 0]]) {
+      const { fieldsets, properties } = resolve('image', at);
+      expect(fieldsets[0].fields[0]).toBe('variation');
+      expect(properties.variation.default).toBe('default');
+    }
+    expect(resolve('bare').fieldsets[0].fields).toEqual(['variation']);
+  });
+
   it('returns the global config without a location', () => {
     blocks.blocksConfig = {
       image: { id: 'image', title: 'Image', blockSchema: schema },

@@ -69,6 +69,7 @@ Follow these conventions, so the documentation reads well in every format.
 ## Document a variation
 
 To document a variation, add another file with the `variation` in its frontmatter.
+To add the variation itself, see {doc}`add-a-block-variation`.
 
 ```markdown
 ---

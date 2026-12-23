@@ -1,7 +1,12 @@
 import React from 'react';
 import { BlockSelectionPlugin } from '@platejs/selection/react';
-import { isDeepEqual, PLONE_BLOCK_TYPE } from '@plone/helpers';
+import {
+  isDeepEqual,
+  PLONE_BLOCK_TYPE,
+  resolveBlockVariation,
+} from '@plone/helpers';
 import config from '@plone/registry';
+import type { BlockExtension } from '@plone/types';
 import { createSlatePlugin, ElementApi, PathApi, type TElement } from 'platejs';
 import {
   PlateElement,
@@ -52,6 +57,7 @@ function getBlockConfig(blockType: string) {
     | {
         edit?: React.ComponentType<any>;
         view?: React.ComponentType<any>;
+        variations?: BlockExtension[];
       }
     | undefined;
 }
@@ -93,6 +99,7 @@ function PloneBlockAdapterContent(
   );
   const Edit = block?.edit;
   const View = block?.view;
+  const variation = resolveBlockVariation(block, blockData);
 
   const handleSetBlock = React.useCallback(
     (data: NativeBlockData) => {
@@ -183,6 +190,7 @@ function PloneBlockAdapterContent(
             {Edit ? (
               <Edit
                 data={blockData}
+                variation={variation}
                 block={blockId}
                 selected={selected}
                 setBlock={handleSetBlock}
@@ -194,7 +202,7 @@ function PloneBlockAdapterContent(
                 contentType={blockData['@type']}
               />
             ) : View ? (
-              <View data={blockData} />
+              <View data={blockData} variation={variation} />
             ) : null}
           </BlockInnerContainer>
         </React.Suspense>

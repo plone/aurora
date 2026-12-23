@@ -196,7 +196,10 @@ export interface BlockConfigBase {
    */
   schemaEnhancer?: (args: SchemaEnhancerArgs) => JSONSchema;
   /**
-   * A block can define variations (it should include the stock, default one)
+   * The variations of the block, with the stock one as the default
+   * (`isDefault`). With more than one, the block's settings have a
+   * "Variation" field. The `view` and the `edit` of the block get the
+   * selected one as `variation`, and render its `template`.
    */
   variations?: BlockExtension[];
   /**
@@ -273,6 +276,10 @@ export interface BlockExtension {
   id: string;
   isDefault?: boolean;
   title: string;
+  /**
+   * Renders the block, or a part of it, while this variation is selected. The
+   * block decides which part, and the props it passes.
+   */
   template?: React.ComponentType<any>;
   render?: React.ComponentType<any>;
   view?: React.ComponentType<any>;
