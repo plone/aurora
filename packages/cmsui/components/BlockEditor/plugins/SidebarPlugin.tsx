@@ -25,6 +25,10 @@ import {
   getThemeContainer,
   withoutLayoutAndAppearance,
 } from '@plone/plate/components/ui/layout-and-appearance';
+import {
+  BlockShortcuts,
+  ShortcutsPill,
+} from '@plone/plate/components/ui/block-shortcuts';
 import { PathApi } from 'platejs';
 import { isDeepEqual, PLONE_BLOCK_TYPE } from '@plone/helpers';
 import type { BlockConfigBase } from '@plone/types';
@@ -190,6 +194,11 @@ const getSelectedPlateBlock = (editor: any): SelectedBlock | null => {
 const getSelectedBlock = (editor: any): SelectedBlock | null =>
   getSelectedPloneBlock(editor) ?? getSelectedPlateBlock(editor);
 
+// As when a page opens, before a click in the editor.
+const isNothingSelected = (editor: any) =>
+  !editor.selection &&
+  !editor.getApi(BlockSelectionPlugin)?.blockSelection?.getNodes?.()?.length;
+
 // The selector runs on every change of the editor, and returns a new object
 // each time. Moving the caret inside a block changes nothing in its settings,
 // so they don't render again.
@@ -221,6 +230,11 @@ export function SidebarAfterEditable() {
   const selectedBlock = useEditorSelector(getSelectedBlock, [], {
     equalityFn: isSameSelectedBlock,
   });
+  const nothingSelected = useEditorSelector(isNothingSelected, []);
+  // A portal into the sidebar while the page hydrates would not match the
+  // server's HTML. With nothing selected, the first render is that one.
+  const [mounted, setMounted] = React.useState(false);
+  React.useEffect(() => setMounted(true), []);
   // A chosen level's settings, such as an accordion's, take the sidebar.
   const settingsTarget = useSettingsTarget();
 
@@ -254,8 +268,12 @@ export function SidebarAfterEditable() {
     typeof document === 'undefined' ? null : document.getElementById('sidebar');
 
   if (!sidebar) return null;
-  if (!selectedBlock) return null;
   if (settingsTarget) return null;
+  if (!selectedBlock) {
+    return mounted && nothingSelected
+      ? createPortal(<ShortcutsPill />, sidebar)
+      : null;
+  }
 
   const { node, path } = selectedBlock;
   const SettingsActions = selectedBlock.settingsActions;
@@ -307,6 +325,7 @@ export function SidebarAfterEditable() {
         </React.Suspense>
       ) : null}
       <InnerBlockSettingsActions path={selectedBlock.path} />
+      <BlockShortcuts node={node} />
     </>,
     sidebar,
   );

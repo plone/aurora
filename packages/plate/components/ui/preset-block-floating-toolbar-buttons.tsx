@@ -7,6 +7,7 @@ import {
 import { KEYS } from 'platejs';
 import { useEditorReadOnly } from 'platejs/react';
 
+import { KeyboardShortcutsToolbarButton } from './keyboard-shortcuts-toolbar-button';
 import { LinkToolbarButton } from './link-toolbar-button';
 import { MarkToolbarButton } from './mark-toolbar-button';
 import { ToolbarGroup } from './toolbar';
@@ -28,31 +29,31 @@ export function BlockFloatingToolbarButtons() {
       {!readOnly && (
         <>
           <ToolbarGroup>
-            <MarkToolbarButton nodeType={KEYS.bold} tooltip="Bold (⌘+B)">
+            <MarkToolbarButton nodeType={KEYS.bold} tooltip="Bold">
               <BoldIcon />
             </MarkToolbarButton>
 
-            <MarkToolbarButton nodeType={KEYS.italic} tooltip="Italic (⌘+I)">
+            <MarkToolbarButton nodeType={KEYS.italic} tooltip="Italic">
               <ItalicIcon />
             </MarkToolbarButton>
 
             {/* <MarkToolbarButton
               nodeType={KEYS.underline}
-              tooltip="Underline (⌘+U)"
+              tooltip="Underline"
             >
               <UnderlineIcon />
             </MarkToolbarButton> */}
 
             <MarkToolbarButton
               nodeType={KEYS.strikethrough}
-              tooltip="Strikethrough (⌘+⇧+M)"
+              tooltip="Strikethrough"
             >
               <StrikethroughIcon />
             </MarkToolbarButton>
 
             <LinkToolbarButton />
 
-            <MarkToolbarButton nodeType={KEYS.code} tooltip="Code (⌘+E)">
+            <MarkToolbarButton nodeType={KEYS.code} tooltip="Code">
               <Code2Icon />
             </MarkToolbarButton>
 
@@ -66,6 +67,10 @@ export function BlockFloatingToolbarButtons() {
             <BlockWidthToolbarButton />
             <BlockThemeToolbarButton />
             <ToggleToolbarButton />
+          </ToolbarGroup>
+
+          <ToolbarGroup>
+            <KeyboardShortcutsToolbarButton />
           </ToolbarGroup>
         </>
       )}

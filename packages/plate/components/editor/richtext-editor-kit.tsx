@@ -26,6 +26,9 @@ import { H2Element, H3Element, H4Element } from '../ui/heading-node';
 import { LinkFloatingToolbar } from '../ui/link-toolbar';
 import { ParagraphElement } from '../ui/paragraph-node';
 import { RichTextToolbarButtons } from '../ui/richtext-toolbar-buttons';
+import { KeyboardShortcutsKit } from './plugins/keyboard-shortcuts-kit';
+import { listShortcuts } from './plugins/list-shortcuts';
+import { altShortcut, isAltGraphEvent } from './plugins/shortcut-keys';
 
 /** A link in the text editor: the URL is edited in the floating toolbar. */
 function TextLinkElement(props: PlateElementProps<TLinkElement>) {
@@ -59,21 +62,24 @@ const textBlocks = [KEYS.p, KEYS.h2, KEYS.h3, KEYS.h4];
  * rich text fields of content.
  */
 export const RichTextEditorKit = [
-  ParagraphPlugin.withComponent(ParagraphElement),
+  ParagraphPlugin.configure({
+    node: { component: ParagraphElement },
+    shortcuts: { toggleParagraph: { ignoreEventWhen: isAltGraphEvent } },
+  }),
   H2Plugin.configure({
     ...headingRules,
     node: { component: H2Element },
-    shortcuts: { toggle: { keys: 'mod+alt+2' } },
+    shortcuts: { toggle: altShortcut('mod+alt+2') },
   }),
   H3Plugin.configure({
     ...headingRules,
     node: { component: H3Element },
-    shortcuts: { toggle: { keys: 'mod+alt+3' } },
+    shortcuts: { toggle: altShortcut('mod+alt+3') },
   }),
   H4Plugin.configure({
     ...headingRules,
     node: { component: H4Element },
-    shortcuts: { toggle: { keys: 'mod+alt+4' } },
+    shortcuts: { toggle: altShortcut('mod+alt+4') },
   }),
   BoldPlugin.configure({
     inputRules: [
@@ -112,7 +118,9 @@ export const RichTextEditorKit = [
     ],
     inject: { targetPlugins: textBlocks },
     render: { belowNodes: BlockList },
+    shortcuts: listShortcuts,
   }),
+  ...KeyboardShortcutsKit,
   createPlatePlugin({
     key: 'richtext-toolbar',
     render: {

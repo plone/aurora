@@ -15,6 +15,7 @@ import {
   usePluginOption,
 } from 'platejs/react';
 
+import { KEYBOARD_SHORTCUTS_KEY } from '../editor/plugins/keyboard-shortcuts';
 import { cn } from '../../lib/utils';
 
 import { Toolbar } from './toolbar';
@@ -31,11 +32,15 @@ export function FloatingToolbar({
   const focusedEditorId = useEventEditorValue('focus');
   const isFloatingLinkOpen = !!usePluginOption({ key: KEYS.link }, 'mode');
   const isAIChatOpen = usePluginOption({ key: KEYS.aiChat }, 'open');
+  const isShortcutsDialogOpen = !!usePluginOption(
+    { key: KEYBOARD_SHORTCUTS_KEY },
+    'open',
+  );
 
   const floatingToolbarState = useFloatingToolbarState({
     editorId,
     focusedEditorId,
-    hideToolbar: isFloatingLinkOpen || isAIChatOpen,
+    hideToolbar: isFloatingLinkOpen || isAIChatOpen || isShortcutsDialogOpen,
     ...state,
     floatingOptions: {
       middleware: [

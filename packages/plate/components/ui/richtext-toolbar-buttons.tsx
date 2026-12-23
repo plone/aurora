@@ -30,6 +30,12 @@ import {
 } from 'platejs/react';
 
 import { useTranslation } from '../editor/plugins/i18n';
+import {
+  getBlockShortcutCombos,
+  getShortcutCombos,
+} from '../editor/plugins/shortcut-keys';
+import { KeyboardShortcutsToolbarButton } from './keyboard-shortcuts-toolbar-button';
+import { LINK_SHORTCUT } from './link-toolbar-button';
 import { ToolbarButton, ToolbarGroup } from './toolbar';
 
 type ButtonProps = React.ComponentProps<typeof ToolbarButton>;
@@ -134,47 +140,68 @@ function HistoryButton({
  */
 export function RichTextToolbarButtons() {
   const readOnly = useEditorReadOnly();
+  const editor = useEditorRef();
   const { t } = useTranslation();
 
   if (readOnly) return null;
 
   // The tooltip shows the label, and `aria-label` names the button.
-  const label = (key: string, defaultValue: string) => {
+  const label = (key: string, defaultValue: string, shortcut?: string[]) => {
     const text = t(`plate.richtextEditor.${key}`, { defaultValue });
-    return { tooltip: text, 'aria-label': text };
+    return { tooltip: text, 'aria-label': text, shortcut };
   };
+  const block = (type: string) => getBlockShortcutCombos(editor, type);
+  const mark = (type: string) => getShortcutCombos(editor, `${type}.toggle`);
 
   return (
     <div className="flex w-full flex-wrap">
       <ToolbarGroup>
-        <HistoryButton direction="undo" {...label('undo', 'Undo')}>
+        <HistoryButton direction="undo" {...label('undo', 'Undo', ['mod+z'])}>
           <Undo2Icon />
         </HistoryButton>
-        <HistoryButton direction="redo" {...label('redo', 'Redo')}>
+        <HistoryButton
+          direction="redo"
+          {...label('redo', 'Redo', ['mod+shift+z'])}
+        >
           <Redo2Icon />
         </HistoryButton>
       </ToolbarGroup>
 
       <ToolbarGroup>
-        <HeadingButton blockType={KEYS.h2} {...label('heading2', 'Heading 2')}>
+        <HeadingButton
+          blockType={KEYS.h2}
+          {...label('heading2', 'Heading 2', block(KEYS.h2))}
+        >
           <Heading2Icon />
         </HeadingButton>
-        <HeadingButton blockType={KEYS.h3} {...label('heading3', 'Heading 3')}>
+        <HeadingButton
+          blockType={KEYS.h3}
+          {...label('heading3', 'Heading 3', block(KEYS.h3))}
+        >
           <Heading3Icon />
         </HeadingButton>
-        <HeadingButton blockType={KEYS.h4} {...label('heading4', 'Heading 4')}>
+        <HeadingButton
+          blockType={KEYS.h4}
+          {...label('heading4', 'Heading 4', block(KEYS.h4))}
+        >
           <Heading4Icon />
         </HeadingButton>
       </ToolbarGroup>
 
       <ToolbarGroup>
-        <MarkButton nodeType={KEYS.bold} {...label('bold', 'Bold (⌘+B)')}>
+        <MarkButton
+          nodeType={KEYS.bold}
+          {...label('bold', 'Bold', mark(KEYS.bold))}
+        >
           <BoldIcon />
         </MarkButton>
-        <MarkButton nodeType={KEYS.italic} {...label('italic', 'Italic (⌘+I)')}>
+        <MarkButton
+          nodeType={KEYS.italic}
+          {...label('italic', 'Italic', mark(KEYS.italic))}
+        >
           <ItalicIcon />
         </MarkButton>
-        <LinkButton {...label('link', 'Link')}>
+        <LinkButton {...label('link', 'Link', LINK_SHORTCUT)}>
           <LinkIcon />
         </LinkButton>
       </ToolbarGroup>
@@ -182,22 +209,26 @@ export function RichTextToolbarButtons() {
       <ToolbarGroup>
         <ListButton
           listStyleType={ListStyleType.Disc}
-          {...label('bulletedList', 'Bulleted list')}
+          {...label('bulletedList', 'Bulleted list', block(KEYS.ul))}
         >
           <ListIcon />
         </ListButton>
         <ListButton
           listStyleType={ListStyleType.Decimal}
-          {...label('numberedList', 'Numbered list')}
+          {...label('numberedList', 'Numbered list', block(KEYS.ol))}
         >
           <ListOrderedIcon />
         </ListButton>
-        <OutdentButton {...label('outdent', 'Outdent')}>
+        <OutdentButton {...label('outdent', 'Outdent', ['shift+tab'])}>
           <OutdentIcon />
         </OutdentButton>
-        <IndentButton {...label('indent', 'Indent')}>
+        <IndentButton {...label('indent', 'Indent', ['tab'])}>
           <IndentIcon />
         </IndentButton>
+      </ToolbarGroup>
+
+      <ToolbarGroup>
+        <KeyboardShortcutsToolbarButton />
       </ToolbarGroup>
     </div>
   );

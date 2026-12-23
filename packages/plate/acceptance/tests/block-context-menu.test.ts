@@ -54,19 +54,23 @@ test.beforeEach(async ({ context }) => {
 test('Block context menu lists its actions in order', async ({ page }) => {
   await openContextMenu(page);
 
-  await expect(page.getByRole('menu').first().getByRole('menuitem')).toHaveText(
-    [
-      'Cut',
-      'Copy',
-      'Paste',
-      'Duplicate',
-      'Delete',
-      'Turn into',
-      'Indent',
-      'Outdent',
-      'Align',
-    ],
-  );
+  const items = page.getByRole('menu').first().getByRole('menuitem');
+  const names = [
+    'Cut',
+    'Copy',
+    'Paste',
+    'Duplicate',
+    'Delete',
+    'Turn into',
+    'Indent',
+    'Outdent',
+    'Align',
+    'Keyboard shortcuts',
+  ];
+  await expect(items).toHaveCount(names.length);
+  for (const [index, name] of names.entries()) {
+    await expect(items.nth(index)).toHaveAccessibleName(name);
+  }
 });
 
 test('Block context menu copies a block to the clipboard', async ({ page }) => {

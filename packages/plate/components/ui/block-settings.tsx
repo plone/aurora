@@ -38,6 +38,7 @@ import {
 } from '../editor/plugins/containers';
 import { createEmptyParagraph } from '../editor/plugins/containers/inner-blocks';
 import { useTranslation } from '../editor/plugins/i18n';
+import { BlockShortcuts } from './block-shortcuts';
 import { LayoutAndAppearance } from './layout-and-appearance';
 import { Button } from './button';
 import {
@@ -397,28 +398,40 @@ export function BlockSettingsHost() {
   const container = settingsContainer();
   if (!container) return null;
 
+  const innerBlockPath = innerBlockKey
+    ? innerBlockKey.split('.').map(Number)
+    : undefined;
+  const innerBlock = innerBlockPath
+    ? editor.api.node<TElement>(innerBlockPath)?.[0]
+    : undefined;
+
   let content: React.ReactNode = null;
   if (target?.type === PAGE_SETTINGS_TARGET) {
     content = <PageSettingsHint />;
   } else if (entry && getNodeSettings(editor, entry[0].type)?.component) {
     content = <BlockSettingsForm node={entry[0]} path={entry[1]} />;
-  } else if (innerBlockKey) {
-    const path = innerBlockKey.split('.').map(Number);
-    const block = editor.api.node(path)?.[0];
+  } else if (innerBlock && innerBlockPath) {
     content = (
       <>
         <InnerBlockSettingsHeader
-          path={path}
-          blockLabel={getBlockLabel(editor, block)}
+          path={innerBlockPath}
+          blockLabel={getBlockLabel(editor, innerBlock)}
         />
-        {block && <LayoutAndAppearance node={block as TElement} path={path} />}
-        <InnerBlockSettingsActions path={path} />
+        <LayoutAndAppearance node={innerBlock} path={innerBlockPath} />
+        <InnerBlockSettingsActions path={innerBlockPath} />
       </>
     );
   }
   if (!content) return null;
 
-  return createPortal(<div data-block-settings="">{content}</div>, container);
+  return createPortal(
+    <>
+      <div data-block-settings="">{content}</div>
+      {/* Also with the settings of a grid column, which show for its text. */}
+      {innerBlock && <BlockShortcuts node={innerBlock} />}
+    </>,
+    container,
+  );
 }
 
 /**
