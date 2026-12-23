@@ -1,5 +1,10 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
+import config from '@plone/registry';
+import installSettings from '@plone/layout/config/settings';
 import { LinksToItem, type LinksToItemRelations } from './LinksToItem';
+
+// The icons of the content types.
+installSettings(config);
 
 const target = {
   '@id': '/my-page',

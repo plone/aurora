@@ -361,15 +361,42 @@
       "newItem": "Nuovo {{type}}"
     },
     "linksToItem": {
-      "heading": "Contenuti che collegano o fanno riferimento a \"{{title}}\"",
-      "back": "Indietro",
-      "isReferencing": "Collegano questo elemento con un link nel testo",
-      "relatedItems": "Fanno riferimento a questo elemento come elemento correlato",
-      "relationship": "Fanno riferimento a questo elemento con {{relationship}}",
+      "heading": "Link e riferimenti a \"{{title}}\"",
+      "description": "I contenuti che collegano questo elemento o vi fanno riferimento. Controllali prima di eliminarlo, per non lasciare link interrotti.",
+      "title": "Titolo",
       "reviewState": "Stato di revisione",
       "type": "Tipo",
-      "empty": "Nessun collegamento a questo elemento.",
-      "relationsControlpanel": "Panoramica delle relazioni di tutti i contenuti"
+      "count_one": "{{count}} elemento",
+      "count_many": "{{count}} elementi",
+      "count_other": "{{count}} elementi",
+      "empty": "Nessun link o riferimento trovato.",
+      "emptyDescription": "Nessun altro contenuto collega questo elemento o vi fa riferimento.",
+      "noState": "Nessuno stato del workflow",
+      "states": {
+        "published": "Pubblicato",
+        "private": "Privato",
+        "pending": "In attesa di revisione",
+        "intranet": "Intranet",
+        "draft": "Bozza"
+      },
+      "relations": {
+        "isReferencing": {
+          "title": "Link nel testo",
+          "description": "Contenuti con un link a questo elemento nel testo."
+        },
+        "relatedItems": {
+          "title": "Contenuti correlati",
+          "description": "Contenuti che elencano questo elemento tra i correlati."
+        },
+        "preview_image_link": {
+          "title": "Immagine di anteprima",
+          "description": "Contenuti che usano questo elemento come immagine di anteprima."
+        },
+        "other": {
+          "title": "Campo \"{{relationship}}\"",
+          "description": "Contenuti che fanno riferimento a questo elemento in questo campo."
+        }
+      }
     }
   }
 }

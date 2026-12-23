@@ -323,15 +323,41 @@
       "newItem": "Neu: {{type}}"
     },
     "linksToItem": {
-      "heading": "Inhalte, die auf \"{{title}}\" verlinken oder verweisen",
-      "back": "Zurück",
-      "isReferencing": "Verlinken dieses Element im Text",
-      "relatedItems": "Verweisen auf dieses Element als verwandtes Element",
-      "relationship": "Verweisen auf dieses Element mit {{relationship}}",
+      "heading": "Links und Verweise auf \"{{title}}\"",
+      "description": "Die Inhalte, die auf diesen Inhalt verlinken oder verweisen. Prüfen Sie sie, bevor Sie ihn löschen, damit keine defekten Links zurückbleiben.",
+      "title": "Titel",
       "reviewState": "Status",
       "type": "Typ",
-      "empty": "Keine Links zu diesem Element gefunden.",
-      "relationsControlpanel": "Übersicht der Beziehungen aller Inhalte"
+      "count_one": "{{count}} Inhalt",
+      "count_other": "{{count}} Inhalte",
+      "empty": "Keine Links oder Verweise gefunden.",
+      "emptyDescription": "Kein anderer Inhalt verlinkt oder verweist auf diesen Inhalt.",
+      "noState": "Kein Workflow-Status",
+      "states": {
+        "published": "Veröffentlicht",
+        "private": "Privat",
+        "pending": "Zur Redaktion eingereicht",
+        "intranet": "Intranet",
+        "draft": "Entwurf"
+      },
+      "relations": {
+        "isReferencing": {
+          "title": "Links im Text",
+          "description": "Inhalte mit einem Link auf diesen Inhalt im Text."
+        },
+        "relatedItems": {
+          "title": "Verwandte Inhalte",
+          "description": "Inhalte, die diesen Inhalt als verwandten Inhalt aufführen."
+        },
+        "preview_image_link": {
+          "title": "Vorschaubild",
+          "description": "Inhalte, die diesen Inhalt als Vorschaubild verwenden."
+        },
+        "other": {
+          "title": "Feld \"{{relationship}}\"",
+          "description": "Inhalte, die in diesem Feld auf diesen Inhalt verweisen."
+        }
+      }
     }
   }
 }

@@ -9,12 +9,16 @@ import {
   ploneClientContext,
   ploneContentContext,
 } from '@plone/react-router/context';
-import { Container, Link } from '@plone/quanta';
-import { ArrowleftIcon, SettingsIcon } from '@plone/icons';
+import { Container } from '@plone/quanta';
 import { Plug } from '@plone/layout/components/Pluggable';
+import ToolbarBackButton from '@plone/layout/components/Toolbar/ToolbarBackButton/ToolbarBackButton';
 import { useTranslation } from 'react-i18next';
 import { LinksToItem } from '../components/LinksToItem/LinksToItem';
 import { breadcrumbTrail } from '../components/ContentForm/EditorBreadcrumbs';
+
+// The component renders the document title, translated. Without this, the
+// title of the CMS UI layout, the one of the content, would be there too.
+export const meta = () => [];
 
 export async function loader({
   request,
@@ -33,42 +37,32 @@ export async function loader({
     title: content.title,
     breadcrumbs: breadcrumbs && flattenToAppURL(breadcrumbs),
     relations: flattenToAppURL(data.relations),
-    canManageSite: Boolean(
-      content['@components']?.actions?.user?.some(
-        (action: { id: string }) => action.id === 'plone_setup',
-      ),
-    ),
   };
 }
 
 export default function LinksToItemRoute() {
-  const { path, title, breadcrumbs, relations, canManageSite } =
+  const { path, title, breadcrumbs, relations } =
     useLoaderData<typeof loader>();
   const { t } = useTranslation();
 
   return (
     <>
+      <title>{t('cmsui.linksToItem.heading', { title })}</title>
       <Plug
         pluggable="toolbar-top"
         id="button-back"
         dependencies={[path] as any}
       >
-        <Link aria-label={t('cmsui.linksToItem.back')} href={path}>
-          <ArrowleftIcon />
-        </Link>
+        <ToolbarBackButton href={path} />
       </Plug>
-      {canManageSite && (
-        <Plug pluggable="toolbar-top" id="button-relations">
-          <Link
-            aria-label={t('cmsui.linksToItem.relationsControlpanel')}
-            href="/@@controlpanel/relations"
-          >
-            <SettingsIcon />
-          </Link>
-        </Plug>
-      )}
       <main>
-        <Container width="default" className="route-links-to-item px-4 py-8">
+        <Container
+          width="default"
+          className={`
+            route-links-to-item px-4 pt-6 pb-16
+            md:px-12 md:pt-12
+          `}
+        >
           <LinksToItem
             title={title}
             relations={relations}

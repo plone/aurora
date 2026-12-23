@@ -65,21 +65,15 @@ describe('Links to item route', () => {
       expect(result.relations.relatedItems.items[0].source['@id']).toBe(
         '/about',
       );
-      expect(result.canManageSite).toBe(false);
     });
 
-    it('tells whether the user can manage the site', async () => {
+    it('loads the relations of content without breadcrumbs', async () => {
       config.settings.apiPath = 'http://example.com';
       const context = new RouterContextProvider();
       context.set(ploneClientContext, {
         getRelations: vi.fn().mockResolvedValue({ data: { relations: {} } }),
       } as any);
-      context.set(ploneContentContext, {
-        title: 'My page',
-        '@components': {
-          actions: { user: [{ id: 'logout' }, { id: 'plone_setup' }] },
-        },
-      } as any);
+      context.set(ploneContentContext, { title: 'My page' } as any);
       const request = new Request('http://example.com/@@links-to-item/my-page');
 
       const result = await loader({
@@ -90,7 +84,8 @@ describe('Links to item route', () => {
         url: new URL(request.url),
       });
 
-      expect(result.canManageSite).toBe(true);
+      expect(result.breadcrumbs).toBeUndefined();
+      expect(result.relations).toEqual({});
     });
   });
 });

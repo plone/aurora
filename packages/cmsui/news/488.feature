@@ -1,7 +1,1 @@
-Rebuilt the "Links and references" view (`@@links-to-item`) as in Volto: 
-the breadcrumbs, and a box with the title and one table, 
-with a section for each kind of relation that lists the source, 
-its review state and its type. The toolbar has a back button,
-and a link to the relations control panel for the users who can manage the site. 
-
-@ilariamassa96
+Rebuilt the "Links and references" view (`@@links-to-item`): the breadcrumbs, and a section for each kind of relation, with a table of the content that links to the item or references it, its review state and its type. The toolbar has a back button, and the document title names the view. @ilariamassa96 @sneridagh
