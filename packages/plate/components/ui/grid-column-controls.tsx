@@ -7,6 +7,7 @@ import {
   GripVerticalIcon,
   ChevronRightIcon,
   CopyIcon,
+  EraserIcon,
   PlusIcon,
   Trash2Icon,
   Settings2Icon,
@@ -15,8 +16,10 @@ import { PathApi, RangeApi } from 'platejs';
 import { useEditorRef, useEditorSelector } from 'platejs/react';
 
 import { cn } from '../../lib/utils';
+import { useCanClearColumn } from '../../hooks/use-can-clear-column';
 import {
   addColumnAt,
+  clearColumn,
   deleteColumn,
   duplicateColumn,
   moveColumnBy,
@@ -84,7 +87,10 @@ const useColumnState = (element: TElement): ColumnState | undefined => {
 
 const keepCaret = (event: MouseEvent) => event.preventDefault();
 
-/** Move left, Move right, Duplicate and Delete for a column. */
+/**
+ * Move left, Move right, Duplicate and Delete for a column, and Clear in grids
+ * with `singleBlock`.
+ */
 export function GridColumnHandle({
   element,
   drag,
@@ -97,6 +103,7 @@ export function GridColumnHandle({
   const { t } = useTranslation();
   const { settingsContainer } = usePlateHost();
   const state = useColumnState(element);
+  const canClear = useCanClearColumn(element);
   // Without a host sidebar, the grid's settings open in a popover from here.
   const gridId = useEditorSelector(
     (ed) => {
@@ -144,6 +151,19 @@ export function GridColumnHandle({
       disabled: full,
       run: (path: number[]) => duplicateColumn(editor as any, path),
     },
+    ...(canClear
+      ? [
+          {
+            key: 'clear',
+            icon: <EraserIcon />,
+            label: t('plate.grid.clearColumn', {
+              defaultValue: 'Clear column',
+            }),
+            disabled: false,
+            run: (path: number[]) => clearColumn(editor as any, path),
+          },
+        ]
+      : []),
     {
       key: 'delete',
       icon: <Trash2Icon />,
@@ -256,7 +276,9 @@ export function GridColumnHandle({
               size-6 rounded-full
               [&_svg]:size-3.5
             `,
-            action.danger && 'hover:bg-destructive/10 hover:text-destructive',
+            'danger' in action &&
+              action.danger &&
+              'hover:bg-destructive/10 hover:text-destructive',
           )}
           aria-label={action.label}
           title={action.label}

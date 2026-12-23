@@ -46,6 +46,14 @@ export type GridPluginOptions = {
    * registered.
    */
   allowedBlocks: string[];
+  /**
+   * Whether a column holds either one Plone block, or text, as in Volto. An
+   * empty column then only has a button that opens the block chooser.
+   * Default: `false`, any number of the allowed blocks. Set it from the
+   * beginning: in existing grids, the blocks that don't fit move below the
+   * grid when it's edited.
+   */
+  singleBlock?: boolean;
   /** Overrides of the blocks inside a grid, by block type (see containers). */
   blocksConfig?: Record<string, InnerBlockConfig>;
   container?: BlockContainerOption;

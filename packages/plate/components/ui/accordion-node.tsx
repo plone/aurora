@@ -8,7 +8,6 @@ import {
   ArrowUpIcon,
   ChevronDownIcon,
   CopyIcon,
-  PlusIcon,
   SlidersHorizontalIcon,
   Trash2Icon,
 } from 'lucide-react';
@@ -43,11 +42,11 @@ import { usePlateHost } from '../editor/plate-host-context';
 import {
   AccordionPointerContext,
   InsertBlockPoint,
-  INSERT_LINE_MASK,
   insertPointKey,
   NO_POINTER,
   type AccordionPointer,
 } from './accordion-inner-block';
+import { InsertLine } from './insert-point';
 import { BlockSettingsTrigger, useSettingsTarget } from './block-settings';
 import { useTranslation } from '../editor/plugins/i18n';
 import { BlockInnerContainer } from './block-inner-container';
@@ -217,47 +216,17 @@ function InsertPanelButton({
   const editor = useEditorRef();
 
   return (
-    <div
-      contentEditable={false}
+    <InsertLine
       data-accordion-insert={`panel:${index}`}
-      className={cn(
-        `
-          group/insert relative flex h-6 items-center justify-center justify-self-stretch
-          select-none
-          before:absolute before:inset-x-0 before:top-1/2 before:border-t-2 before:border-primary
-          before:[mask-image:var(--insert-line-mask)] before:opacity-0 before:transition-opacity
-          hover:before:opacity-40
-          has-[button:focus-visible]:before:opacity-100 has-[button:hover]:before:opacity-100
-        `,
-        // The line stops short of the button, so it never shows through it
-        // while the button fades out.
-        INSERT_LINE_MASK,
-        className,
-      )}
-    >
-      <Button
-        type="button"
-        variant="outline"
-        size="sm"
-        className={cn(
-          'relative z-10 h-6 rounded-full px-2.5 text-xs',
-          // It fades in, and goes at once when the pointer leaves, so
-          // nothing shows through it while it fades out.
-          onHover &&
-            `
-              opacity-0 transition-none
-              group-hover/insert:opacity-100 group-hover/insert:transition-opacity
-            `,
-        )}
-        aria-label={label}
-        tabIndex={onHover ? -1 : undefined}
-        onMouseDown={keepSelection}
-        onClick={() => insertAccordionPanel(editor, accordionPath, index)}
-      >
-        <PlusIcon aria-hidden="true" />
-        {t('plate.accordion.panel', { defaultValue: 'Panel' })}
-      </Button>
-    </div>
+      className={cn('justify-self-stretch', className)}
+      shown={onHover ? 'hover' : 'always'}
+      tone={onHover ? 'primary' : 'muted'}
+      label={label}
+      // The one of the block insert points is a lone +.
+      text={t('plate.accordion.panel', { defaultValue: 'Panel' })}
+      buttonTabIndex={onHover ? -1 : undefined}
+      onClick={() => insertAccordionPanel(editor, accordionPath, index)}
+    />
   );
 }
 
@@ -646,18 +615,17 @@ export function AccordionPanelContentElement(props: PlateElementProps) {
   const pointer = React.useContext(AccordionPointerContext);
   const endKey = insertPointKey([...panelPath, 1], element.children.length);
 
-  // One "+ Block" at a time, and the pointer wins: the one under the pointer,
-  // faint over a panel, or else the one of the panel with the selection.
+  // One block insert point at a time, and the pointer wins: the one under
+  // the pointer, grey over a panel, or else the one of the panel with the
+  // selection.
   const shown = pointer.insert
     ? pointer.insert === endKey
     : pointer.panel
       ? pointer.panel === panelId
       : panelActive;
-  const endPointClass = !shown
-    ? 'opacity-0'
-    : panelActive || pointer.insert === endKey
-      ? 'opacity-100'
-      : 'opacity-40';
+  // Grey, and blue while the panel holds the selection or it's hovered.
+  const endTone =
+    panelActive || pointer.insert === endKey ? 'primary' : 'muted';
 
   // Closed panels animate closed and stay findable, as in the published view.
   const panelKey = panelPath.join('.');
@@ -685,7 +653,8 @@ export function AccordionPanelContentElement(props: PlateElementProps) {
           index={element.children.length}
           visible
           className="h-9"
-          buttonClassName={cn(endPointClass, 'active:opacity-100')}
+          shown={shown ? 'always' : 'hover'}
+          tone={endTone}
           label={t('plate.accordion.addBlockToPanel', {
             defaultValue: 'Add a block to “{{title}}”',
             title:

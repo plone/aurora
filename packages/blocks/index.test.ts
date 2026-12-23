@@ -78,6 +78,36 @@ describe('blocks configuration', () => {
     expect(config.blocks.plateBlocksConfig.p.blockThemes).toBeUndefined();
   });
 
+  it('gives every block in the chooser a section and a place', () => {
+    const config = {
+      blocks: { blocksConfig: {} },
+      registerUtility: vi.fn(),
+    } as unknown as ConfigType;
+
+    install(config);
+
+    const { plateBlocksConfig, groupBlocksOrder, blocksOrder } = config.blocks;
+    const sections = groupBlocksOrder.map(({ id }) => id);
+    expect(sections).toEqual(['mostUsed', 'common', 'layout', 'text']);
+
+    for (const [type, { group }] of Object.entries(plateBlocksConfig)) {
+      // These two aren't in the chooser.
+      if (type === 'hr' || type === 'column') continue;
+      expect(sections, type).toContain(group);
+    }
+    expect(plateBlocksConfig.p).toMatchObject({
+      group: 'text',
+      mostUsed: true,
+    });
+    expect(plateBlocksConfig.grid).toMatchObject({
+      group: 'layout',
+      mostUsed: true,
+    });
+    expect(blocksOrder).toEqual(
+      expect.arrayContaining(Object.keys(config.blocks.blocksConfig)),
+    );
+  });
+
   it('installs without settings', () => {
     const config = {
       blocks: { blocksConfig: {} },

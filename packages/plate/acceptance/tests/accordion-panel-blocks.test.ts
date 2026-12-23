@@ -54,9 +54,7 @@ test('inserts a block from an insert point', async ({ page }) => {
     .toEqual(['image', 'p', 'p']);
 });
 
-test('opens the block menu from an add control without typing "/"', async ({
-  page,
-}) => {
+test('leaves the panel as it was when no block is chosen', async ({ page }) => {
   const editorHandle = await openAccordionPage(page);
 
   await page
@@ -67,7 +65,6 @@ test('opens the block menu from an add control without typing "/"', async ({
   ).toBeVisible();
   await page.keyboard.press('Escape');
 
-  // Closing the menu leaves an empty block to type in.
   await expect(page.getByRole('listbox')).toHaveCount(0);
   await expect
     .poll(async () =>
@@ -75,7 +72,7 @@ test('opens the block menu from an add control without typing "/"', async ({
         nodeText(block),
       ),
     )
-    .toEqual(['Monday to Friday, 9:00 to 17:00.', '', '']);
+    .toEqual(['Monday to Friday, 9:00 to 17:00.', '']);
 });
 
 test('only offers the blocks a panel can hold', async ({ page }) => {

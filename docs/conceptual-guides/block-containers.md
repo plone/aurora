@@ -80,6 +80,12 @@ const calloutContainer: BlockContainerSpec = {
     A Plone block counts only when the editor has the Plone block adapter, and the block is registered in `config.blocks.blocksConfig`.
     A Plate.js type counts only when the editor has its plugin.
 
+`singleBlock`
+:   Whether each blocks parent holds either one Plone block, or text.
+    The default is `false`.
+    The grid sets it from its own `singleBlock` option.
+    See {ref}`block-containers-single-block`.
+
 `nestable`
 :   Whether the container can be placed inside itself, at any depth.
     The default is `false`.
@@ -123,6 +129,17 @@ A container plugin calls it from its `normalizeNode`, for its blocks parent, onc
 - Any other block it can't hold moves after the container, so no content is lost.
 
 The rest of the container's structure is up to its plugin, such as the accordion's panel titles or the grid's column count.
+
+(block-containers-single-block)=
+
+### One block per blocks parent
+
+With `singleBlock`, the first block of a blocks parent decides what it holds: one Plone block or container, or text, in any number of Plate.js blocks.
+`normalizeInnerBlocks()` moves the blocks that don't fit after the container.
+The slash menu only offers text blocks there, and the block chooser offers the Plone blocks and one text block.
+
+The placeholder that an empty column shows, with its {guilabel}`+` button, is part of the grid.
+A container of your own that sets `singleBlock` provides its own way to open the block chooser.
 
 ### Copy and paste
 

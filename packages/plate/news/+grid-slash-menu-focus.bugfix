@@ -1,0 +1,1 @@
+Fixed the "/" menu in the columns of a grid: after a click on a text block, what was typed next was lost. @sneridagh

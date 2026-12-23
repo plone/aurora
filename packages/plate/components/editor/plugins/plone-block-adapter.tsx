@@ -146,19 +146,15 @@ function PloneBlockAdapterContent(
     ...baseAttributes,
   };
 
-  const className = [
-    restProps.className,
-    selected && 'rounded-sm outline-2 outline-quanta-sapphire',
-    // A floated image collapses its wrapper, so its selection outline would
-    // render as a stray full-width line.
-    selected &&
-      `
-        [&.block-image[data-style-align=left]]:outline-none
-        [&.block-image[data-style-align=right]]:outline-none
-      `,
-  ]
-    .filter(Boolean)
-    .join(' ');
+  // The frame of the selected block goes around its content, at its width: the
+  // block itself also has the gap to the next one. An outline takes no room.
+  const frameClassName = selected
+    ? `
+      rounded-sm outline-2 outline-quanta-sapphire
+      [.block-image[data-style-align=left]_&]:outline-none
+      [.block-image[data-style-align=right]_&]:outline-none
+    `
+    : undefined;
 
   if (!blockData || !block) {
     return (
@@ -177,7 +173,7 @@ function PloneBlockAdapterContent(
       {...restProps}
       attributes={interactiveAttributes}
       element={element}
-      className={className}
+      className={restProps.className}
     >
       {/* Only the block's own UI is non-editable, and it gets its own
           Suspense boundary for lazy Edit/View components. The element and its
@@ -186,7 +182,9 @@ function PloneBlockAdapterContent(
           browser drops it at the start of the editor. */}
       <div contentEditable={false}>
         <React.Suspense fallback={null}>
-          <BlockInnerContainer>
+          {/* A floated image collapses its container, so its frame would be a
+              stray full-width line: it has none. */}
+          <BlockInnerContainer className={frameClassName}>
             {Edit ? (
               <Edit
                 data={blockData}
