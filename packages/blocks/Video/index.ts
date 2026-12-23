@@ -8,6 +8,9 @@ const VideoBlockInfo = {
   view: React.lazy(
     () => import(/* webpackChunkName: "plone-blocks" */ './VideoBlockView'),
   ),
+  edit: React.lazy(
+    () => import(/* webpackChunkName: "plone-blocks" */ './VideoBlockEdit'),
+  ),
   category: 'media',
   icon: VideoIcon,
   allowedPeertubeInstances: [] as string[],

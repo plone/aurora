@@ -44,9 +44,7 @@ describe('ListingBlockEdit', () => {
     render(<ListingBlockEdit {...(makeProps({}) as BlockEditProps)} />);
 
     expect(
-      screen.getByText(
-        'Add criteria in the sidebar to choose the content to list',
-      ),
+      screen.getByText('blocks.listing.placeholder-hint'),
     ).toBeInTheDocument();
   });
 
@@ -196,11 +194,7 @@ describe('ListingBlockEdit', () => {
       expect.objectContaining({ query, sort_on: 'effective', b_size: 5 }),
     );
     expect(screen.getByText('News')).toBeInTheDocument();
-    expect(
-      screen.queryByText(
-        'Add criteria in the sidebar to choose the content to list',
-      ),
-    ).toBeNull();
+    expect(screen.queryByText('blocks.listing.placeholder-hint')).toBeNull();
   });
 
   it('works without the preview utility', () => {

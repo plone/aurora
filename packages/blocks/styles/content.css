@@ -232,41 +232,19 @@
 }
 
 /*
- * The listing without criteria, in the editor: a dashed box that says to add
- * them, in the colors of the surface it's on.
+ * The empty blocks, in the editor: a box with the block's icon in a badge, a
+ * title, the field that fills the block and a hint, after the placeholder of
+ * the image block. Each block has its own Quanta color family: blue for the
+ * image, teal for the teaser, red for the video, green for the maps and yellow
+ * for the listing.
  */
 
-:where(.block-listing__placeholder) {
-  width: 100%;
-  box-sizing: border-box;
-  padding: calc(var(--spacing, 0.25rem) * 6);
-  border: 1px dashed
-    var(--block-listing-placeholder-border-color, var(--border));
-  border-radius: var(--radius-md, 0.375rem);
-  margin: 0;
-  background-color: var(--block-listing-placeholder-background, var(--muted));
-  color: var(--muted-foreground);
-  text-align: center;
-}
-
-:where(.block-listing__placeholder-icon) {
-  display: block;
-  width: calc(var(--spacing, 0.25rem) * 10);
-  height: calc(var(--spacing, 0.25rem) * 10);
-  margin: 0 auto calc(var(--spacing, 0.25rem) * 2);
-}
-
-:where(.block-listing__placeholder-text) {
-  margin: 0;
-}
-
-/*
- * The teaser without a source, in the editor: a teal box with the link icon
- * in a badge, like the placeholders of the image, video and maps blocks, each
- * in its own Quanta color family.
- */
-
-:where(.block-teaser__placeholder) {
+:where(
+  .block-listing__placeholder,
+  .block-maps__placeholder,
+  .block-teaser__placeholder,
+  .block-video__placeholder
+) {
   display: flex;
   width: 100%;
   box-sizing: border-box;
@@ -275,16 +253,16 @@
   padding: calc(var(--spacing, 0.25rem) * 6) calc(var(--spacing, 0.25rem) * 4);
   border-radius: var(--radius-md, 0.375rem);
   margin: 0;
-  background-color: var(
-    --block-teaser-placeholder-background,
-    var(--quanta-aqua, #d6f5f2)
-  );
-  color: var(--block-teaser-placeholder-color, var(--quanta-iron, #4a5b68));
   gap: calc(var(--spacing, 0.25rem) * 2);
   text-align: center;
 }
 
-:where(.block-teaser__placeholder-badge) {
+:where(
+  .block-listing__placeholder-badge,
+  .block-maps__placeholder-badge,
+  .block-teaser__placeholder-badge,
+  .block-video__placeholder-badge
+) {
   display: flex;
   width: 7.5rem;
   height: 7.5rem;
@@ -292,6 +270,110 @@
   align-items: center;
   justify-content: center;
   border-radius: 9999px;
+}
+
+:where(
+  .block-listing__placeholder-icon,
+  .block-maps__placeholder-icon,
+  .block-teaser__placeholder-icon,
+  .block-video__placeholder-icon
+) {
+  display: block;
+  width: 3rem;
+  height: 3rem;
+}
+
+:where(
+  .block-listing__placeholder-title,
+  .block-maps__placeholder-title,
+  .block-teaser__placeholder-title,
+  .block-video__placeholder-title
+) {
+  margin: 0;
+  font-size: 1.25rem;
+  font-weight: 700;
+  line-height: 1.5625rem;
+}
+
+:where(
+  .block-listing__placeholder-text,
+  .block-maps__placeholder-text,
+  .block-teaser__placeholder-text,
+  .block-video__placeholder-text
+) {
+  margin: 0;
+  font-size: 0.75rem;
+}
+
+:where(
+  .block-listing__placeholder-actions,
+  .block-maps__placeholder-actions,
+  .block-teaser__placeholder-actions,
+  .block-video__placeholder-actions
+) {
+  display: flex;
+  width: 100%;
+  justify-content: center;
+}
+
+:where(.block-listing__placeholder) {
+  background-color: var(
+    --block-listing-placeholder-background,
+    var(--quanta-cream, #fcf3cf)
+  );
+  color: var(--block-listing-placeholder-color, var(--quanta-iron, #4a5b68));
+}
+
+:where(.block-listing__placeholder-badge) {
+  background-color: var(
+    --block-listing-placeholder-badge-background,
+    var(--quanta-lemon, #f6d355)
+  );
+  color: var(
+    --block-listing-placeholder-badge-color,
+    var(--quanta-bronze, #6b5506)
+  );
+}
+
+:where(.block-listing__placeholder-text) {
+  color: var(
+    --block-listing-placeholder-hint-color,
+    var(--quanta-iron, #4a5b68)
+  );
+}
+
+:where(.block-maps__placeholder) {
+  background-color: var(
+    --block-maps-placeholder-background,
+    var(--quanta-daiquiri, #e2f7de)
+  );
+  color: var(--block-maps-placeholder-color, var(--quanta-iron, #4a5b68));
+}
+
+:where(.block-maps__placeholder-badge) {
+  background-color: var(
+    --block-maps-placeholder-badge-background,
+    var(--quanta-celery, #8bde7c)
+  );
+  color: var(
+    --block-maps-placeholder-badge-color,
+    var(--quanta-turtle, #256619)
+  );
+}
+
+:where(.block-maps__placeholder-text) {
+  color: var(--block-maps-placeholder-hint-color, var(--quanta-iron, #4a5b68));
+}
+
+:where(.block-teaser__placeholder) {
+  background-color: var(
+    --block-teaser-placeholder-background,
+    var(--quanta-aqua, #d6f5f2)
+  );
+  color: var(--block-teaser-placeholder-color, var(--quanta-iron, #4a5b68));
+}
+
+:where(.block-teaser__placeholder-badge) {
   background-color: var(
     --block-teaser-placeholder-badge-background,
     var(--quanta-tiffany, #74dcd4)
@@ -302,30 +384,142 @@
   );
 }
 
-:where(.block-teaser__placeholder-icon) {
-  display: block;
-  width: 3rem;
-  height: 3rem;
-}
-
-:where(.block-teaser__placeholder-title) {
-  margin: 0;
-  font-size: 1.25rem;
-  font-weight: 700;
-  line-height: 1.5625rem;
-}
-
 :where(.block-teaser__placeholder-text) {
-  margin: 0;
   color: var(
     --block-teaser-placeholder-hint-color,
     var(--quanta-pigeon, #617789)
   );
-  font-size: 0.75rem;
 }
 
-:where(.block-teaser__placeholder-actions) {
+:where(.block-video__placeholder) {
+  background-color: var(
+    --block-video-placeholder-background,
+    var(--quanta-ballet, #fee9e7)
+  );
+  color: var(--block-video-placeholder-color, var(--quanta-iron, #4a5b68));
+}
+
+:where(.block-video__placeholder-badge) {
+  background-color: var(
+    --block-video-placeholder-badge-background,
+    var(--quanta-poppy, #f9a094)
+  );
+  color: var(
+    --block-video-placeholder-badge-color,
+    var(--quanta-wine, #a91c09)
+  );
+}
+
+:where(.block-video__placeholder-text) {
+  color: var(--block-video-placeholder-hint-color, var(--quanta-iron, #4a5b68));
+}
+
+/*
+ * The text field of the video and maps placeholders: a white box with a round
+ * button that submits it, like the URL box of the image and teaser ones. It
+ * resets what a theme or the browser gives fields and buttons.
+ */
+
+:where(.block-placeholder-input) {
   display: flex;
   width: 100%;
+  max-width: 25.5rem;
+  flex-direction: column;
+  gap: calc(var(--spacing, 0.25rem) * 2);
+}
+
+/* In a narrow grid column, the button goes below the field. */
+:where(.block-placeholder-input__row) {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
   justify-content: center;
+  gap: calc(var(--spacing, 0.25rem) * 3);
+}
+
+:where(.block-placeholder-input__field) {
+  display: flex;
+  min-width: 0;
+  height: 2.25rem;
+  box-sizing: border-box;
+  flex: 1 1 8rem;
+  align-items: center;
+  padding: 0 calc(var(--spacing, 0.25rem) * 3);
+  border-radius: var(--radius-md, 0.375rem);
+  background-color: var(--quanta-air, #fff);
+  color: var(--quanta-sapphire, #0b78d0);
+  gap: calc(var(--spacing, 0.25rem) * 3);
+}
+
+:where(.block-placeholder-input__field:focus-within) {
+  outline: 2px solid var(--quanta-sapphire, #0b78d0);
+  outline-offset: 1px;
+}
+
+:where(.block-placeholder-input__icon) {
+  width: 1.125rem;
+  height: 1.125rem;
+  flex-shrink: 0;
+}
+
+:where(.block-placeholder-input__field input) {
+  width: 100%;
+  min-width: 0;
+  height: 100%;
+  box-sizing: border-box;
+  flex: 1;
+  padding: 0;
+  border: 0;
+  margin: 0;
+  appearance: none;
+  background: transparent;
+  color: var(--quanta-space, #000);
+  font: inherit;
+  font-size: 0.875rem;
+  font-weight: 500;
+  outline: none;
+  text-overflow: ellipsis;
+}
+
+:where(.block-placeholder-input__field input)::placeholder {
+  color: var(--quanta-sapphire, #0b78d0);
+  opacity: 1;
+}
+
+:where(.block-placeholder-input__submit) {
+  display: flex;
+  width: 2.25rem;
+  height: 2.25rem;
+  box-sizing: border-box;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  border: 0;
+  border-radius: 9999px;
+  margin: 0;
+  appearance: none;
+  background: var(--quanta-sapphire, #0b78d0);
+  color: var(--quanta-air, #fff);
+  cursor: pointer;
+}
+
+:where(.block-placeholder-input__submit:hover) {
+  background: var(--quanta-royal, #085696);
+}
+
+:where(.block-placeholder-input__submit:focus-visible) {
+  outline: 2px solid var(--quanta-sapphire, #0b78d0);
+  outline-offset: 2px;
+}
+
+:where(.block-placeholder-input__submit svg) {
+  width: 1.25rem;
+  height: 1.25rem;
+}
+
+:where(.block-placeholder-input__error) {
+  margin: 0;
+  color: var(--quanta-candy, #d0220b);
+  font-size: 0.875rem;
 }
