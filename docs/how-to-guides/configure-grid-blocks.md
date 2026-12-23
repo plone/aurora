@@ -17,7 +17,7 @@ Its data is described in the grid's block documentation, {file}`packages/plate/d
 
 ## Editing
 
-Editors insert a grid from the slash menu, under "Advanced blocks", or turn selected blocks into one.
+Editors insert a grid from the block chooser or the slash menu, where it is in "Most used", or turn selected blocks into one.
 A new grid has two equal columns, with the caret in the first one, and its settings open.
 
 - Each column holds blocks, as a small document: {kbd}`Enter` adds a block, and {kbd}`/` offers the blocks a column can hold.
@@ -50,6 +50,11 @@ The grid plugin takes these options.
     Lists are paragraphs, so `p` allows them too.
     A Plone block is only offered when the editor has the Plone block adapter and the block is registered.
     Grids are never allowed inside a grid.
+
+`singleBlock`
+:   Whether each column holds either one Plone block, or text, as in Volto's grid.
+    The default is `false`: a column holds any number of the allowed blocks.
+    See {ref}`configure-grid-blocks-single-block-label`.
 
 `blocksConfig`
 :   Rules for the blocks inside a grid, by block type.
@@ -107,6 +112,49 @@ export const gridOptions = {
   },
 };
 ```
+
+(configure-grid-blocks-single-block-label)=
+
+## Hold one block per column
+
+In Volto, each column of a grid holds a single block.
+Set `singleBlock` to get grids that work that way.
+
+```ts
+// my-addon/config/grid-options.ts
+export const gridOptions = {
+  singleBlock: true,
+};
+```
+
+- An empty column shows no text editor, only a placeholder with a {guilabel}`+` button in its center.
+  The button opens the block chooser, with the Plone blocks of `allowedBlocks`, and Text.
+
+  ```{image} /_static/how-to-guides/configure-grid-blocks/single-block-empty.png
+  :alt: A grid with two empty columns. Each one is covered by a gray placeholder with a big round plus button in its center.
+  ```
+
+  ```{image} /_static/how-to-guides/configure-grid-blocks/single-block-chooser.png
+  :alt: The block chooser, open below the plus button of the first column. It offers Text, Image, Teaser, Video, and Listing.
+  ```
+
+- Once it has a Plone block, such as a Teaser, the column is full, and nothing else can be added.
+- With Text, the column holds text only: paragraphs, and the headings, lists, and quotes that `allowedBlocks` has.
+  There, {kbd}`/` only offers those.
+  A text column that's left empty shows the placeholder again.
+
+  ```{image} /_static/how-to-guides/configure-grid-blocks/single-block-text.png
+  :alt: A grid with a Teaser block in the first column, and text in the second one. The slash menu is open in the text, and only offers text, headings, lists, and a blockquote.
+  ```
+
+- To choose another block, use {guilabel}`Clear column`, in the toolbar at the top of the column or in the column's settings.
+  It empties the column, and the placeholder is back.
+  On a Plone block, {kbd}`Backspace` and {kbd}`Delete` do the same.
+- Blocks that don't fit in their column, such as an image pasted in a text column, go after the grid, and so do the blocks of the columns removed by lowering the column count.
+- Turning selected blocks into a grid gives each Plone block, and each run of text, a column of its own.
+
+Set the option when you start a project.
+It isn't meant for sites that already have grids with more than one block in a column: when an editor changes such a grid, the blocks that don't fit move below it.
 
 ## Adapt a block to its column
 

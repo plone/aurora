@@ -1,3 +1,4 @@
+import type { Page } from '@playwright/test';
 import { expect, test } from '../../../tooling/playwright/test';
 import { login } from '../../../tooling/playwright/login';
 import { getEditorHandle } from '@platejs/playwright';
@@ -209,3 +210,143 @@ for (const { filter, label } of [
     );
   });
 }
+
+const openSlashMenu = async (page: Page) => {
+  await login(page);
+  const p = (text: string) => ({ type: 'p', children: [{ text }] });
+  const pageId = await createNativeBlocksPage(page, [], {
+    extra: [p(''), p('After')],
+  });
+  await openInEditor(page, pageId);
+  const editorHandle = await getEditorHandle(page);
+  await focusBlockStart(page, editorHandle, 1);
+  await page.keyboard.type('/');
+  await expect(page.getByRole('listbox')).toBeVisible();
+  return editorHandle;
+};
+
+test('Slash menu has the sections of the block chooser', async ({ page }) => {
+  await openSlashMenu(page);
+  const menu = page.getByRole('listbox');
+
+  await expect(menu.getByRole('group')).toHaveCount(4);
+  await expect(menu.getByRole('group').first()).toHaveAccessibleName(
+    'Most used',
+  );
+  for (const name of ['Image', 'Teaser', 'Video', 'Listing', 'Maps']) {
+    await expect(
+      menu.getByRole('option', { name, exact: true }),
+    ).toBeInViewport({ ratio: 1 });
+  }
+  await expect(menu.locator('[data-more-below]')).toBeVisible();
+});
+
+test('Slash menu goes through every block with the arrow keys', async ({
+  page,
+}) => {
+  const editorHandle = await openSlashMenu(page);
+  const active = page.locator('[role="option"][data-active-item]');
+
+  // The first of the most used is highlighted, and down doesn't skip the rest.
+  await expect(active).toHaveAccessibleName('Text');
+  await page.keyboard.press('ArrowUp');
+  await expect(active).toHaveAccessibleName('Text');
+  for (const name of ['Image', 'Teaser', 'Grid', 'Video', 'Listing', 'Maps']) {
+    await page.keyboard.press('ArrowDown');
+    await expect(active).toHaveAccessibleName(name);
+  }
+  await page.keyboard.press('ArrowUp');
+  await expect(active).toHaveAccessibleName('Listing');
+  await page.keyboard.press('ArrowRight');
+  await expect(active).toHaveAccessibleName('Maps');
+  await page.keyboard.press('ArrowLeft');
+  await expect(active).toHaveAccessibleName('Listing');
+  // What a screen reader announces
+  await expect(page.getByRole('combobox')).toHaveAttribute(
+    'aria-activedescendant',
+    (await active.getAttribute('id'))!,
+  );
+  await page.keyboard.press('Enter');
+
+  await expect
+    .poll(async () => (await getValue(page, editorHandle))[1])
+    .toMatchObject({ type: 'ploneBlock', '@type': 'listing' });
+});
+
+for (const [name, type] of [
+  ['Table', 'table'],
+  ['Accordion', 'accordion'],
+  ['Grid', 'grid'],
+  ['3 columns', 'column_group'],
+]) {
+  test(`Slash menu leaves no empty line above "${name}"`, async ({ page }) => {
+    const editorHandle = await openSlashMenu(page);
+    await page.getByRole('option', { name, exact: true }).click();
+
+    await expect
+      .poll(async () =>
+        (await getValue(page, editorHandle)).map((block) => block.type),
+      )
+      .toEqual(['title', type, 'p']);
+
+    // The text goes into the new block, and not into the ones around it.
+    await page.keyboard.type('Typed');
+    await expect
+      .poll(async () =>
+        (await getValue(page, editorHandle)).map((block) =>
+          JSON.stringify(block).includes('"Typed"'),
+        ),
+      )
+      .toEqual([false, true, false]);
+  });
+}
+
+test('Slash menu puts the caret in the quote it inserts', async ({ page }) => {
+  const editorHandle = await openSlashMenu(page);
+  await page.keyboard.type('quote');
+  await page.keyboard.press('Enter');
+  await expect(page.locator('[data-slate-editor] blockquote')).toBeVisible();
+  await page.keyboard.type('Quoted');
+
+  await expect
+    .poll(async () => (await getValue(page, editorHandle))[1])
+    .toMatchObject({
+      type: 'blockquote',
+      children: [{ type: 'p', children: [{ text: 'Quoted' }] }],
+    });
+});
+
+test('Slash menu puts the text blocks first while filtering', async ({
+  page,
+}) => {
+  const editorHandle = await openSlashMenu(page);
+  await page.keyboard.type('table');
+  await expect(page.getByRole('option')).toHaveText([
+    'Table',
+    'Table of contents',
+  ]);
+  await page.keyboard.press('Enter');
+
+  await expect
+    .poll(async () =>
+      (await getValue(page, editorHandle)).map(({ type }) => type),
+    )
+    .toContain('table');
+});
+
+test('Slash menu moves the blocks below as one goes in', async ({ page }) => {
+  await openSlashMenu(page);
+  const after = page.locator('[data-slate-editor] > .slate-p', {
+    hasText: 'After',
+  });
+  await after.evaluate((element) => {
+    const animate = element.animate.bind(element);
+    element.animate = (keyframes, options) => {
+      element.setAttribute('data-test-moved', '');
+      return animate(keyframes, options);
+    };
+  });
+  await page.getByRole('option', { name: 'Image', exact: true }).click();
+
+  await expect(after).toHaveAttribute('data-test-moved', '');
+});

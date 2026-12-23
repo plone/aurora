@@ -16,6 +16,7 @@ const ImageBlockInfo = {
   category: 'media',
   blockSchema: ImageSchema,
   icon: ImageIcon,
+  mostUsed: true,
   getSizes: getImageBlockSizes,
 } satisfies Partial<BlockConfigBase>;
 

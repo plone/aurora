@@ -28,6 +28,7 @@ export const DEFAULT_GRID_LAYOUTS: GridLayouts = {
 
 export const DEFAULT_GRID_OPTIONS: GridPluginOptions = {
   maxColumns: 4,
+  singleBlock: false,
   layouts: DEFAULT_GRID_LAYOUTS,
   allowedBlocks: [
     'p',

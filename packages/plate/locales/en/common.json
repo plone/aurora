@@ -56,7 +56,6 @@
         "allExpanded": "All panels expanded",
         "allCollapsed": "All panels collapsed"
       },
-      "block": "Block",
       "blockActions": "Block actions",
       "moveUp": "Move up",
       "moveDown": "Move down",
@@ -86,7 +85,7 @@
       "anchorTaken": "Another panel already uses this anchor. Choose another one.",
       "panelActions": "Panel actions",
       "innerImageNote": "Inside an accordion, images always use the panel's full width, so size and alignment aren't offered.",
-      "textPlaceholder": "Type text, or / for other blocks",
+      "textPlaceholder": "Type text, or / to insert a block",
       "panelPlace": "“{{title}}”",
       "panelPositionActions": "Position",
       "lastPanel": "An accordion keeps at least one panel.",
@@ -100,6 +99,7 @@
       "pageHint": "Click a block, or the frame or label of a block that holds other blocks, such as an accordion, to see its settings here.",
       "blockPosition": "Block {{position}} of {{total}} in {{place}}",
       "blockActions": "Block actions",
+      "variation": "Variation",
       "moveUp": "Move up",
       "moveDown": "Move down",
       "delete": "Delete",
@@ -126,10 +126,14 @@
       "columnPlace": "column {{position}}",
       "columnOf": "Column {{position}} of {{total}}",
       "emptyColumn": "Type / to add a block",
+      "addBlock": "Add a block to column {{position}}",
+      "emptyTextColumn": "Type text",
       "moveLeft": "Move left",
       "moveRight": "Move right",
       "duplicateColumn": "Duplicate column",
       "duplicateFull": "The grid has its most columns",
+      "clearColumn": "Clear column",
+      "columnCleared": "Column cleared",
       "deleteColumn": "Delete column",
       "deleteOnly": "A grid needs at least one column",
       "insertColumn": "Insert a column at position {{position}}",
@@ -138,7 +142,8 @@
         "columnAdded": "Column added at position {{position}} of {{total}}",
         "columnMoved": "Column moved to position {{position}} of {{total}}",
         "columnDuplicated": "Column duplicated",
-        "columnDeleted": "Column deleted"
+        "columnDeleted": "Column deleted",
+        "columnCleared": "Column cleared"
       },
       "columnMerged": "The content of column {{from}} moved to column {{to}}",
       "gridDeleted": "Grid deleted",
@@ -244,6 +249,18 @@
       "selectBlock": "Select the block",
       "duplicate": "Duplicate the selected blocks",
       "delete": "Delete the selected blocks"
+    },
+    "blockInsert": {
+      "addAtEnd": "Add a block at the end of the page",
+      "insertAtTop": "Insert a block at the top of the page",
+      "insertBetween": "Insert a block between block {{before}} and {{after}}",
+      "addToColumn": "Add a block at the end of the column",
+      "filter": "Filter blocks",
+      "close": "Close",
+      "mostUsed": "Most used",
+      "layout": "Layout",
+      "matching": "Matching blocks",
+      "noMatch": "No block matches."
     }
   }
 }

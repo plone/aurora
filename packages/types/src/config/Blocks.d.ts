@@ -7,7 +7,22 @@ import { StyleDefinition } from '../blocks';
 export interface BlocksConfig {
   blocksConfig: BlocksConfigData;
   plateBlocksConfig: PlateBlocksConfigData;
-  groupBlocksOrder: Array<{ id: string; title: string }>;
+  /**
+   * The sections of the block chooser, in their order. A block's `group` is
+   * the `id` of its section. `mostUsed` is the one of the blocks with
+   * `mostUsed: true`. In Plone Aurora, a `title` can be a message to translate.
+   */
+  groupBlocksOrder: Array<{
+    id: string;
+    title: string | { id: string; defaultMessage?: string };
+  }>;
+  /**
+   * The order of the blocks in the block chooser and the "/" menu of Plone
+   * Aurora, inside each of their sections. It has the types of the blocks:
+   * the ids of `blocksConfig`, and the types of the Plate.js blocks, such as
+   * `p` or `grid`. The blocks it doesn't list go last.
+   */
+  blocksOrder?: string[];
   requiredBlocks: string[];
   /**
    * The blocks a new item starts with, by content type.
@@ -105,7 +120,9 @@ export interface BlockConfigBase {
    */
   icon: string | React.ComponentType<any>;
   /**
-   * The group of the block
+   * The section of the block in the chooser: the `id` of an entry of
+   * `config.blocks.groupBlocksOrder`. In Plone Aurora, a block without one, or
+   * with one that isn't there, is in `common`.
    */
   group: string;
   /**
@@ -178,7 +195,7 @@ export interface BlockConfigBase {
     | boolean;
 
   /**
-   * A meta group `most used`, appearing at the top of the chooser
+   * Whether the block is in the "Most used" group, at the top of the chooser
    */
   mostUsed: boolean;
   /**
@@ -190,13 +207,18 @@ export interface BlockConfigBase {
    */
   sidebarTab: boolean | 0 | 1;
   /**
-   * A block can have an schema enhancer function with the signature: (schema) => schema
-   * It can be either be at block level (it's applied always), at a variation level
-   * or both. It's up to the developer to make them work nicely (not conflict) between them
+   * Changes the block's schema, `({ schema, formData, ... }) => schema`, in
+   * its settings and for its style fields. It can be at block level, where it
+   * always applies, at a variation level, where it applies first while the
+   * variation is selected, or both. To add one to a block that may have its
+   * own, compose them with `composeSchema`, of `@plone/helpers`.
    */
   schemaEnhancer?: (args: SchemaEnhancerArgs) => JSONSchema;
   /**
-   * A block can define variations (it should include the stock, default one)
+   * The variations of the block, with the stock one as the default
+   * (`isDefault`). With more than one, the block's settings have a
+   * "Variation" field. The `view` and the `edit` of the block get the
+   * selected one as `variation`, and render its `template`.
    */
   variations?: BlockExtension[];
   /**
@@ -248,12 +270,28 @@ export type BlockDocsArgs = {
 
 export interface PlateBlockConfigBase {
   category?: string;
+  /**
+   * The section of the block in the chooser: the `id` of an entry of
+   * `config.blocks.groupBlocksOrder`. Default: `common`.
+   */
+  group?: string;
+  /**
+   * Whether the block is in the "Most used" group, at the top of the chooser.
+   */
+  mostUsed?: boolean;
   blockWidth?: BlockWidthConfig;
   /**
    * Whether the block offers a Theme, one of `config.blocks.themes`.
    * Default: `true`.
    */
   blockThemes?: boolean;
+  /**
+   * Changes the block's settings schema, its plugin's `schema` option, in the
+   * editor and for its style fields in the published page. `formData` is the
+   * Plate.js element. To add one to a block that may have its own, compose
+   * them with `composeSchema`, of `@plone/helpers`.
+   */
+  schemaEnhancer?: (args: SchemaEnhancerArgs) => JSONSchema;
 }
 
 export interface BlockWidthConfig {
@@ -267,12 +305,21 @@ export type SchemaEnhancerArgs = {
   intl?: IntlShape;
   navRoot?: Content;
   contentType?: string;
+  /**
+   * Translates a message, in the editor of Plone Aurora, which gives it
+   * instead of `intl`. It isn't given on the server.
+   */
+  t?: (key: string, options?: Record<string, unknown>) => string;
 };
 
 export interface BlockExtension {
   id: string;
   isDefault?: boolean;
   title: string;
+  /**
+   * Renders the block, or a part of it, while this variation is selected. The
+   * block decides which part, and the props it passes.
+   */
   template?: React.ComponentType<any>;
   render?: React.ComponentType<any>;
   view?: React.ComponentType<any>;

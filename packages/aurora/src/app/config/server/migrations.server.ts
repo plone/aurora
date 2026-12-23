@@ -1,5 +1,6 @@
 import config from '@plone/registry';
 import {
+  applySchemaEnhancer,
   getStyleFieldsFromBlockSchema,
   PLONE_BLOCK_TYPE,
 } from '@plone/helpers';
@@ -49,7 +50,18 @@ const getMigratedPloneBlockWidth = (block: Record<string, unknown>) => {
     Record<string, BlockConfigBase> | undefined;
   const blockConfig = blocksConfig?.[blockType];
   const styleFields = getStyleFieldsFromBlockSchema(
-    blockConfig,
+    blockConfig?.blockSchema && {
+      // With its enhancers, as the editor reads its style fields.
+      blockSchema: (args) =>
+        applySchemaEnhancer({
+          schema:
+            typeof blockConfig.blockSchema === 'function'
+              ? blockConfig.blockSchema(args)
+              : blockConfig.blockSchema,
+          formData: block as BlocksFormData,
+          blocksConfig: { [blockType]: blockConfig },
+        }),
+    },
     block as BlocksFormData,
   );
 

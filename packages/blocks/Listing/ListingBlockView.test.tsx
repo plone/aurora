@@ -1,5 +1,7 @@
 import { fireEvent, render, screen, within } from '@testing-library/react';
 import { axe, toHaveNoViolations } from 'jest-axe';
+import { resolveBlockVariation } from '@plone/helpers';
+import ListingBlockInfo from '.';
 import ListingBlockView from './ListingBlockView';
 import { beforeAll, describe, expect, it, vi } from 'vitest';
 import config from '@plone/registry';
@@ -14,6 +16,10 @@ vi.mock('@plone/layout/helpers/useIsAnonymous', () => ({
 }));
 
 expect.extend(toHaveNoViolations);
+
+const summary = resolveBlockVariation(ListingBlockInfo, {
+  variation: 'summary',
+});
 
 beforeAll(() => {
   config.registerComponent({
@@ -294,6 +300,7 @@ it('ListingBlockView basic test', async () => {
         },
       ],
     } as BlocksFormData,
+    variation: summary,
   } as BlockViewProps;
   const { container } = render(<ListingBlockView {...props} />);
 
@@ -444,6 +451,7 @@ it('ListingBlockView summary without an image', () => {
         },
       ],
     } as BlocksFormData,
+    variation: summary,
   } as BlockViewProps;
 
   const { container } = render(<ListingBlockView {...props} />);
@@ -469,6 +477,7 @@ it('ListingBlockView links the files of a downloadable type to their download, f
         },
       ],
     } as BlocksFormData,
+    variation: summary,
   } as BlockViewProps;
 
   visitor.anonymous = true;
@@ -486,4 +495,87 @@ it('ListingBlockView links the files of a downloadable type to their download, f
 
   visitor.anonymous = false;
   config.settings.downloadableObjects = [];
+});
+
+describe('ListingBlockView variations', () => {
+  const items = [
+    { '@id': '/a', title: 'A', description: 'First' },
+    { '@id': '/b', title: 'B' },
+  ];
+  const renderListing = (
+    data: Record<string, unknown>,
+    blockConfig: Parameters<typeof resolveBlockVariation>[0] = ListingBlockInfo,
+  ) =>
+    render(
+      <ListingBlockView
+        {...({
+          data: { '@type': 'listing', items, ...data },
+          variation: resolveBlockVariation(blockConfig, data),
+        } as unknown as BlockViewProps)}
+      />,
+    ).container;
+
+  it.each([undefined, 'default', 'imageGallery'])(
+    'renders the default one for %s',
+    (variation) => {
+      const container = renderListing({ variation });
+      expect(container.querySelectorAll('.block-listing__item')).toHaveLength(
+        2,
+      );
+      expect(container.querySelector('[data-variation]')).toBeNull();
+    },
+  );
+
+  it('renders the summary', () => {
+    const container = renderListing({ variation: 'summary' });
+    expect(
+      container.querySelectorAll(
+        '.block-listing__item[data-variation="summary"] > .block-listing__body',
+      ),
+    ).toHaveLength(2);
+  });
+
+  it('renders the template a project adds, with what it needs', () => {
+    const template = vi.fn(({ items, anchorId, titleTag: TitleTag }: any) => (
+      <ul id={anchorId}>
+        {items.map((item: any) => (
+          <li key={item['@id']}>
+            <TitleTag>{item.title}</TitleTag>
+          </li>
+        ))}
+      </ul>
+    ));
+    renderListing(
+      {
+        variation: 'cards',
+        columns: 3,
+        pagination: { page: 1, total: 2, blockId: 'l1' },
+      },
+      {
+        variations: [
+          ...ListingBlockInfo.variations,
+          { id: 'cards', title: 'Cards', template },
+        ],
+      },
+    );
+
+    expect(screen.getByRole('list')).toHaveAttribute('id', 'listing-l1');
+    expect(screen.getAllByRole('heading', { level: 4 })).toHaveLength(2);
+    expect(template.mock.calls[0][0].data.columns).toBe(3);
+  });
+
+  it.each(['default', 'summary'])(
+    'the first item of the %s one is the anchor without a headline',
+    (variation) => {
+      const container = renderListing({
+        variation,
+        pagination: { page: 1, total: 2, blockId: 'l1' },
+      });
+      expect(container.querySelectorAll('#listing-l1')).toHaveLength(1);
+      expect(container.querySelector('.block-listing__item')).toHaveAttribute(
+        'id',
+        'listing-l1',
+      );
+    },
+  );
 });

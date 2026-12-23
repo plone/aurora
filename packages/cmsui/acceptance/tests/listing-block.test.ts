@@ -306,6 +306,49 @@ test.describe('Listing block', () => {
     await expect(page).toHaveURL(new RegExp(`/@@edit/${PAGE_ID}$`));
   });
 
+  test('switches the variation, in the editor and the published view', async ({
+    page,
+    request,
+  }) => {
+    await login(page);
+    await setupListingBlockPage(page);
+
+    const editor = page.locator('[data-slate-editor]');
+    const items = editor.locator('.block-listing__item');
+    const summaries = editor.locator(
+      '.block-listing__item[data-variation="summary"]',
+    );
+    await expect(items.first()).toBeVisible();
+    await expect(summaries).toHaveCount(0);
+    const count = await items.count();
+
+    await editor.getByText('Latest News').click();
+    const variation = page
+      .locator('#sidebar')
+      .getByRole('button', { name: /Variation/ });
+    await expect(variation).toContainText('Default');
+    await variation.click();
+    await expect(page.getByRole('option')).toHaveText(['Default', 'Summary']);
+    await page.getByRole('option', { name: 'Summary' }).click();
+    await expect(variation).toContainText('Summary');
+    await expect(summaries).toHaveCount(count);
+
+    await page
+      .locator('#toolbar')
+      .getByRole('button', { name: /save/i })
+      .first()
+      .click();
+    // Not the edit form, whose URL ends the same: the page is saved.
+    await expect(page).toHaveURL(`/${PAGE_ID}`);
+    await expect(
+      page.locator('.block-listing__item[data-variation="summary"]'),
+    ).toHaveCount(count);
+
+    const content = await getJSON(request, `/${PAGE_ID}`);
+    const [listing] = findListingBlocks(content.blocks);
+    expect(listing.variation).toBe('summary');
+  });
+
   test('renders a listing saved by Volto, with several types and a depth', async ({
     page,
   }) => {

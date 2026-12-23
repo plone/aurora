@@ -17,6 +17,7 @@ import {
   ToggleButton,
   ToggleButtonGroup,
 } from '@plone/quanta';
+import { EraserIcon } from 'lucide-react';
 import { PathApi } from 'platejs';
 import {
   ToggleButton as AriaToggleButton,
@@ -31,8 +32,10 @@ import {
   setSettingsTarget,
   type NodeSettingsProps,
 } from '../editor/plugins/block-settings';
+import { useCanClearColumn } from '../../hooks/use-can-clear-column';
 import {
   addColumnAt,
+  clearColumn,
   deleteColumn,
   duplicateColumn,
   moveColumnBy,
@@ -380,6 +383,7 @@ export function GridColumnSettings({
 }) {
   const editor = useEditorRef();
   const { t } = useTranslation();
+  const canClear = useCanClearColumn(column);
   const gridNode = editor.api.node(PathApi.parent(path))?.[0] as
     TGridElement | undefined;
   if (!gridNode) return null;
@@ -536,6 +540,14 @@ export function GridColumnSettings({
               defaultValue: 'Duplicate column',
             })}
           </SettingsAction>
+          {canClear && (
+            <SettingsAction
+              icon={<EraserIcon />}
+              onPress={() => clearColumn(editor as any, columnPath())}
+            >
+              {t('plate.grid.clearColumn', { defaultValue: 'Clear column' })}
+            </SettingsAction>
+          )}
           <SettingsAction
             icon={<BinIcon />}
             destructive

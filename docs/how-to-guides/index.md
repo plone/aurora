@@ -22,6 +22,8 @@ register-and-retrieve-components
 register-and-retrieve-utilities
 configure-style-fields
 couple-block-schema-fields
+add-a-block-variation
+enhance-a-block-schema
 validate-form-fields
 add-a-control-panel
 work-with-dates-in-widgets
@@ -43,6 +45,7 @@ create-a-theme-that-replaces-agave
 icons
 configure-plate-code-block-languages
 add-plate-plugins
+arrange-the-block-chooser
 configure-accordion-blocks
 configure-grid-blocks
 create-a-container-block

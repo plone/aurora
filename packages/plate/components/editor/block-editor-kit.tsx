@@ -9,6 +9,7 @@ import { AutoformatKit } from './plugins/autoformat-kit';
 import { BasicBlocksKit } from './plugins/basic-blocks-kit';
 import { BasicMarksKit } from './plugins/basic-marks-kit';
 import { BlockMenuKit } from './plugins/block-menu-kit';
+import { BlockInsertKit } from './plugins/block-insert/block-insert-kit';
 import { BlockPlaceholderKit } from './plugins/block-placeholder-kit';
 import { CalloutKit } from './plugins/callout-kit';
 import { CodeBlockKit } from './plugins/code-block-kit';
@@ -92,6 +93,7 @@ export const createBlockEditorKit = ({
   ...BlockWidthKit,
 
   // UI
+  ...BlockInsertKit,
   ...BlockPlaceholderKit,
   ...KeyboardShortcutsKit,
   ...FloatingToolbarKit,

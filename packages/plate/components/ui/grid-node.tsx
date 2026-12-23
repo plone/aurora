@@ -1,12 +1,23 @@
-import type * as React from 'react';
+import * as React from 'react';
 import type { PlateElementProps } from 'platejs/react';
 
 import clsx from 'clsx';
 import { ElementApi, KEYS, PathApi, TextApi, type TElement } from 'platejs';
-import { PlateElement, useEditorRef, useEditorSelector } from 'platejs/react';
+import {
+  PlateElement,
+  useEditorRef,
+  useEditorSelector,
+  usePluginOption,
+} from 'platejs/react';
 
 import { setSettingsTarget } from '../editor/plugins/block-settings';
 import { findGridNodePath } from '../editor/plugins/grid/editor-transforms';
+import { GridEditorPlugin } from '../editor/plugins/grid/grid-editor-plugin';
+import { getGridOptions } from '../editor/plugins/grid/options';
+import {
+  isUnsetColumn,
+  syncTextColumn,
+} from '../editor/plugins/grid/unset-column';
 import { GRID_COLUMN_KEY, GRID_KEY } from '../editor/plugins/grid/types';
 import type {
   TGridColumnElement,
@@ -15,6 +26,7 @@ import type {
 import { useTranslation } from '../editor/plugins/i18n';
 import { BlockInnerContainer } from './block-inner-container';
 import { useSettingsTarget } from './block-settings';
+import { GridColumnAddBlock } from './grid-column-add-block';
 import { GridColumnHandle, GridInsertSeam } from './grid-column-controls';
 import { GridColumnDropTarget, useGridColumnDrag } from './grid-column-drag';
 import {
@@ -58,6 +70,9 @@ export function GridElement(props: PlateElementProps<TGridElement>) {
         // column, selects the grid.
         onMouseDown: (event: React.MouseEvent) => {
           const target = event.target as HTMLElement;
+          // A menu open in a column, such as the slash menu, is a React child
+          // of the grid, but not part of it in the page.
+          if (!event.currentTarget.contains(target)) return;
           if (target.closest('button')) return;
           // The insert points sit in the gaps, inside the columns' markup.
           const inGap = !!target.closest('[data-grid-insert-seam]');
@@ -86,6 +101,7 @@ export function GridColumnElement(
 ) {
   const { children, className, element } = props;
   const { t } = useTranslation();
+  const editor = useEditorRef();
   const column = getColumnProps(element);
   // The column's place, read from the editor's value on every change.
   const place = useEditorSelector(
@@ -117,6 +133,13 @@ export function GridColumnElement(
     (target as { id?: string }).id === element.id;
   const active = selected || (!target && holdsCaret === '1');
 
+  const { singleBlock } = getGridOptions(editor);
+  const textColumn = usePluginOption(GridEditorPlugin, 'textColumn');
+  const isUnset = isUnsetColumn(editor, element, textColumn);
+  React.useEffect(() => {
+    syncTextColumn(editor, element);
+  }, [editor, element, holdsCaret]);
+
   return (
     <PlateElement
       {...props}
@@ -125,14 +148,25 @@ export function GridColumnElement(
         'block-grid__column',
         isDragging && 'opacity-50',
         // Edit mode only: a visible frame, a strip at the top for the
-        // handle, and room around the blocks.
+        // handle, one at the bottom for the last insert point, and room
+        // around the blocks.
         `
-          group/column relative rounded-md px-3.5 pt-9 pb-3 outline-1 -outline-offset-1
+          group/column relative rounded-md px-3.5 pt-9 pb-8 outline-1 -outline-offset-1
           outline-muted-foreground/45 transition-[outline-color] outline-dashed
           hover:outline-muted-foreground/80
           data-[active=true]:outline-2 data-[active=true]:-outline-offset-2
           data-[active=true]:outline-primary data-[active=true]:outline-solid
         `,
+        // No insert points to make room for.
+        singleBlock && 'pb-3',
+        // The empty line stays for the caret, so the keyboard reaches the
+        // column, but it isn't shown.
+        isUnset &&
+          `
+            min-h-44
+            [&>[data-slate-node=element]]:pointer-events-none [&>[data-slate-node=element]]:absolute
+            [&>[data-slate-node=element]]:opacity-0
+          `,
       )}
       attributes={{
         ...props.attributes,
@@ -146,15 +180,18 @@ export function GridColumnElement(
       <GridInsertSeam element={element} side="before" />
       <GridColumnHandle element={element} drag={drag} />
       <GridColumnDropTarget element={element} label={columnLabel} />
-      {isEmptyColumn(element) && (
+      {isUnset && <GridColumnAddBlock element={element} position={position} />}
+      {!isUnset && isEmptyColumn(element) && (
         <span
           aria-hidden="true"
           contentEditable={false}
           className={`pointer-events-none absolute top-9 left-3.5 text-muted-foreground select-none`}
         >
-          {t('plate.grid.emptyColumn', {
-            defaultValue: 'Type / to add a block',
-          })}
+          {singleBlock
+            ? t('plate.grid.emptyTextColumn', { defaultValue: 'Type text' })
+            : t('plate.grid.emptyColumn', {
+                defaultValue: 'Type / to add a block',
+              })}
         </span>
       )}
       <GridColumnContext column={element}>{children}</GridColumnContext>

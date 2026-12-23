@@ -110,7 +110,11 @@ export default function ContentForm({
     initialValues: content,
     validators,
     onSubmit: (values) => {
-      fetcher.submit(values as unknown as SubmitTarget, {
+      // An edit sends only the fields that changed, so it does not write back
+      // the others, which someone else may have changed meanwhile. The backend
+      // replaces a field as a whole, so `blocks` goes with all its blocks.
+      const data = submitMethod === 'patch' ? form.getChangedValues() : values;
+      fetcher.submit(data as unknown as SubmitTarget, {
         method: submitMethod,
         encType: 'application/json',
       });

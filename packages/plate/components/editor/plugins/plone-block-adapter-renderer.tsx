@@ -1,6 +1,7 @@
 import React from 'react';
-import { PLONE_BLOCK_TYPE } from '@plone/helpers';
+import { PLONE_BLOCK_TYPE, resolveBlockVariation } from '@plone/helpers';
 import config from '@plone/registry';
+import type { BlockExtension } from '@plone/types';
 import { createSlatePlugin, type TElement } from 'platejs';
 import {
   PlateElement,
@@ -38,6 +39,7 @@ function getBlockConfig(blockType: string) {
   return (blocksConfig as Record<string, unknown> | undefined)?.[blockType] as
     | {
         view?: React.ComponentType<any>;
+        variations?: BlockExtension[];
       }
     | undefined;
 }
@@ -52,6 +54,7 @@ function PloneBlockAdapterRendererElement(
   const blockType = blockData?.['@type'];
   const block = blockType ? getBlockConfig(blockType) : null;
   const View = block?.view;
+  const variation = resolveBlockVariation(block, blockData);
 
   if (!blockData || !View) {
     return <PlateElement {...props}>{props.children}</PlateElement>;
@@ -60,7 +63,7 @@ function PloneBlockAdapterRendererElement(
   return (
     <PlateElement {...props}>
       <BlockInnerContainer>
-        <View data={blockData} />
+        <View data={blockData} variation={variation} />
       </BlockInnerContainer>
     </PlateElement>
   );

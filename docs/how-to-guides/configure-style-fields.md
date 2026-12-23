@@ -538,6 +538,9 @@ A block that brings its own definitions works without any site configuration, an
 
 The definitions get the data of the container the block is in, as `container`, so they can depend on it.
 
+To change the schema of a Plate.js block that you don't own, set a `schemaEnhancer` in its `config.blocks.plateBlocksConfig` entry.
+See {doc}`enhance-a-block-schema`.
+
 ## Summary
 
 For generic style-backed fields:

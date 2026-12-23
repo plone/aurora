@@ -80,6 +80,12 @@ const calloutContainer: BlockContainerSpec = {
     A Plone block counts only when the editor has the Plone block adapter, and the block is registered in `config.blocks.blocksConfig`.
     A Plate.js type counts only when the editor has its plugin.
 
+`singleBlock`
+:   Whether each blocks parent holds either one Plone block, or text.
+    The default is `false`.
+    The grid sets it from its own `singleBlock` option.
+    See {ref}`block-containers-single-block`.
+
 `nestable`
 :   Whether the container can be placed inside itself, at any depth.
     The default is `false`.
@@ -124,6 +130,17 @@ A container plugin calls it from its `normalizeNode`, for its blocks parent, onc
 
 The rest of the container's structure is up to its plugin, such as the accordion's panel titles or the grid's column count.
 
+(block-containers-single-block)=
+
+### One block per blocks parent
+
+With `singleBlock`, the first block of a blocks parent decides what it holds: one Plone block or container, or text, in any number of Plate.js blocks.
+`normalizeInnerBlocks()` moves the blocks that don't fit after the container.
+The slash menu only offers text blocks there, and the block chooser offers the Plone blocks and one text block.
+
+The placeholder that an empty column shows, with its {guilabel}`+` button, is part of the grid.
+A container of your own that sets `singleBlock` provides its own way to open the block chooser.
+
 ### Copy and paste
 
 Copying a block inside a container gives Plate.js a fragment that starts at the top of the document, with the container around the block.
@@ -136,7 +153,7 @@ A selection across blocks parents, such as two columns, still copies their conta
 ### The settings of inner blocks
 
 Inside a container, some settings of a block may not apply, such as the width of an image in a grid column, which the column sets.
-A container's `blocksConfig` adapts them, by block type:
+A container's `blocksConfig` adapts them, by block type, which is the `@type` of a Plone block or the element type of a Plate.js block:
 
 ```ts
 import { withoutFields } from '@plone/plate/components/editor/plugins/containers';
@@ -158,6 +175,9 @@ const blocksConfig = {
 A `schemaEnhancer` gets the block's settings schema, and the block type, the container element, and a translate function.
 The `*` entry applies to every block first, then the block's own entry.
 `withoutFields()` removes fields, and sets the schema's `description`, which the settings show as a note above the fields.
+
+The container's enhancers apply last, after the `schemaEnhancer` of the selected variation and the block's own.
+They have a different signature from those: see {doc}`/how-to-guides/enhance-a-block-schema`.
 
 `getBlockConfig(editor, blockType, { at })` returns the config of a Plone block as it applies at a path, with the container's enhancers in its `blockSchema`.
 Aurora's sidebar uses it for the settings of Plone blocks.

@@ -64,11 +64,6 @@ interface InlineComboboxProps {
   trigger: string;
   filter?: FilterFn | false;
   hideWhenNoValue?: boolean;
-  /**
-   * Whether closing the combobox without choosing an item puts the trigger
-   * and the typed text back in the editor.
-   */
-  restoreOnCancel?: boolean;
   showTrigger?: boolean;
   value?: string;
   setValue?: (value: string) => void;
@@ -79,7 +74,6 @@ const InlineCombobox = ({
   element,
   filter = defaultFilter,
   hideWhenNoValue = false,
-  restoreOnCancel = true,
   setValue: setValueProp,
   showTrigger = true,
   trigger,
@@ -132,7 +126,7 @@ const InlineCombobox = ({
     cursorState,
     ref: inputRef,
     onCancelInput: (cause) => {
-      if (restoreOnCancel && cause !== 'backspace') {
+      if (cause !== 'backspace') {
         editor.tf.insertText(trigger + value, {
           at: insertPoint?.current ?? undefined,
         });

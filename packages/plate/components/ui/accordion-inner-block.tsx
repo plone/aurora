@@ -2,7 +2,6 @@ import * as React from 'react';
 
 import type { RenderNodeWrapper, PlateElementProps } from 'platejs/react';
 
-import { PlusIcon } from 'lucide-react';
 import {
   ElementApi,
   KEYS,
@@ -15,10 +14,10 @@ import { useEditorRef, useEditorSelector } from 'platejs/react';
 
 import { cn } from '../../lib/utils';
 import { findAccordionNodePath } from '../editor/plugins/accordion/find-path';
-import { insertInnerBlockAt } from '../editor/plugins/accordion/inner-block-transforms';
 import { ACCORDION_PANEL_CONTENT_KEY } from '../editor/plugins/accordion/types';
+import { getInsertTarget } from '../editor/plugins/block-insert/transforms';
 import { useTranslation } from '../editor/plugins/i18n';
-import { Button } from './button';
+import { InsertPoint, type InsertPointProps } from './insert-point';
 
 /*
  * The blocks of an accordion panel get an insert point before them, and an
@@ -26,11 +25,6 @@ import { Button } from './button';
  * have no toolbar of their own: the keyboard (Alt+Shift+↑ and ↓, Esc, Delete)
  * and the host's settings act on them, as in a word processor.
  */
-
-const keepSelection = (event: React.MouseEvent) => {
-  // The buttons act on the editor without moving its selection.
-  event.preventDefault();
-};
 
 /** The position of a block of a panel, read from the editor's value. */
 const useInnerBlockPosition = (element: TElement) => {
@@ -71,8 +65,8 @@ const useInnerBlockPosition = (element: TElement) => {
 
 /**
  * What the pointer is over in an accordion: a panel, by its id, and an insert
- * point, by its key. Only one "+ Block" shows at a time, and the one under
- * the pointer wins over the one of the panel that holds the selection.
+ * point, by its key. Only one block insert point shows at a time, and the one
+ * under the pointer wins over the one of the panel that holds the selection.
  */
 export type AccordionPointer = { panel: string | null; insert: string | null };
 
@@ -80,13 +74,6 @@ export const NO_POINTER: AccordionPointer = { panel: null, insert: null };
 
 export const AccordionPointerContext =
   React.createContext<AccordionPointer>(NO_POINTER);
-
-/**
- * A mask for an insert point's line: a gap in its middle, where its button
- * is. Set it as `--insert-line-mask` on the insert point.
- */
-export const INSERT_LINE_MASK =
-  '[--insert-line-mask:linear-gradient(to_right,#000_calc(50%-3rem),transparent_calc(50%-3rem),transparent_calc(50%+3rem),#000_calc(50%+3rem))]';
 
 /** The key of an insert point, unique in its accordion. */
 export const insertPointKey = (contentPath: Path, index: number) =>
@@ -98,68 +85,29 @@ export function InsertBlockPoint({
   label,
   visible,
   className,
-  buttonClassName = `
-    opacity-0
-    group-hover/insert-block:opacity-40
-    active:opacity-100
-  `,
+  tone,
+  shown,
 }: {
   contentPath: Path;
   index: number;
   label: string;
   visible: boolean;
   className?: string;
-  /**
-   * Classes of the button. By default it's hidden, faint while hovered, and
-   * fully shown while pressed or focused with the keyboard.
-   */
-  buttonClassName?: string;
+  tone?: InsertPointProps['tone'];
+  shown?: InsertPointProps['shown'];
 }) {
   const editor = useEditorRef();
-  const { t } = useTranslation();
   if (!visible) return null;
 
   return (
-    <div
-      contentEditable={false}
+    <InsertPoint
       data-accordion-insert={insertPointKey(contentPath, index)}
-      className={cn(
-        `
-          group/insert-block relative flex h-3.5 items-center justify-center select-none
-          before:absolute before:inset-x-0 before:top-1/2 before:border-t-2 before:border-primary
-          before:[mask-image:var(--insert-line-mask)] before:opacity-0 before:transition-opacity
-          hover:before:opacity-20
-          has-[button:active]:before:opacity-100 has-[button:focus-visible]:before:opacity-100
-          has-[button:hover]:before:opacity-40
-        `,
-        INSERT_LINE_MASK,
-        className,
-      )}
-    >
-      {/*
-        The line stops short of the button, so it never shows through it
-        while the button fades. The button's own background fades with it,
-        so nothing covers the outline of a selected block once it's gone.
-      */}
-      <Button
-        type="button"
-        variant="outline"
-        size="sm"
-        className={cn(
-          `
-            relative z-10 h-6 rounded-full bg-background px-2.5 text-xs transition-opacity
-            focus-visible:opacity-100
-          `,
-          buttonClassName,
-        )}
-        aria-label={label}
-        onMouseDown={keepSelection}
-        onClick={() => insertInnerBlockAt(editor, contentPath, index)}
-      >
-        <PlusIcon aria-hidden="true" />
-        {t('plate.accordion.block', { defaultValue: 'Block' })}
-      </Button>
-    </div>
+      className={cn('relative z-10 h-3.5', className)}
+      tone={tone}
+      shown={shown}
+      label={label}
+      getTarget={() => getInsertTarget(editor, contentPath, index)}
+    />
   );
 }
 
@@ -223,7 +171,7 @@ function InnerBlock(props: PlateElementProps) {
             `}
           >
             {t('plate.accordion.textPlaceholder', {
-              defaultValue: 'Type text, or / for other blocks',
+              defaultValue: 'Type text, or / to insert a block',
             })}
           </span>
         )}
