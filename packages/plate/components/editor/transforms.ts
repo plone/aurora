@@ -23,6 +23,7 @@ import { insertAccordion } from './plugins/accordion/editor-transforms';
 import { ACCORDION_KEY } from './plugins/accordion/types';
 import { insertGrid, turnIntoGrid } from './plugins/grid/editor-transforms';
 import { GRID_KEY } from './plugins/grid/types';
+import { removeInsertLine } from './plugins/block-insert/transforms';
 import { SuggestionPlugin } from './plugins/suggestion-kit';
 import { withBlockWidthDefaults } from './plugins/block-width-plugin';
 
@@ -109,7 +110,7 @@ export const insertBlock = (editor: PlateEditor, type: string) => {
       !(selection && PathApi.isAncestor(at, selection.anchor.path))
     ) {
       editor.getApi(SuggestionPlugin).suggestion.withoutSuggestions(() => {
-        editor.tf.removeNodes({ at });
+        removeInsertLine(editor, at);
       });
     }
   });

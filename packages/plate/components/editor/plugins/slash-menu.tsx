@@ -5,6 +5,7 @@ import type { PlateEditor } from 'platejs/react';
 import { AIChatPlugin } from '@platejs/ai/react';
 import { PLONE_BLOCK_TYPE } from '@plone/helpers';
 import config from '@plone/registry';
+import type { BlocksConfig } from '@plone/types';
 import {
   BookA,
   ChevronRightIcon,
@@ -139,21 +140,58 @@ export const sortByBlocksOrder = <T,>(
   return [...blocks].sort((a, b) => getPlace(a) - getPlace(b));
 };
 
-const addGroupItem = (
-  groups: SlashMenuGroup[],
-  groupName: SlashMenuGroup['group'],
-  item: SlashMenuItem,
+type BlockGroup = BlocksConfig['groupBlocksOrder'][number];
+
+const COMMON_BLOCK_GROUP: BlockGroup = {
+  id: 'common',
+  title: { id: 'plate.slashMenu.groups.blocks', defaultMessage: 'Blocks' },
+};
+
+/** The sections of the lists of blocks, unless the registry has its own. */
+const DEFAULT_BLOCK_GROUPS: BlockGroup[] = [
+  {
+    id: 'mostUsed',
+    title: { id: 'plate.blockInsert.mostUsed', defaultMessage: 'Most used' },
+  },
+  COMMON_BLOCK_GROUP,
+  {
+    id: 'layout',
+    title: { id: 'plate.blockInsert.layout', defaultMessage: 'Layout' },
+  },
+  {
+    id: 'text',
+    title: {
+      id: 'plate.slashMenu.groups.textBlocks',
+      defaultMessage: 'Text blocks',
+    },
+  },
+];
+
+/** The groups of the menu that are sections with another name. */
+const SECTION_IDS: Record<string, string> = {
+  Blocks: 'common',
+  'Advanced blocks': 'layout',
+  'Text blocks': 'text',
+};
+
+/** The id that a group of the menu has in `config.blocks.groupBlocksOrder`. */
+export const getSectionId = (group: string) => SECTION_IDS[group] ?? group;
+
+const getGroupName = (sectionId: string) =>
+  Object.keys(SECTION_IDS).find((group) => SECTION_IDS[group] === sectionId) ??
+  sectionId;
+
+export const getBlockGroups = (): BlockGroup[] =>
+  config?.blocks?.groupBlocksOrder ?? DEFAULT_BLOCK_GROUPS;
+
+/** The title of a block or of a group: a text, or a message to translate. */
+export const translateTitle = (
+  title: string | { id: string; defaultMessage?: string } | undefined,
+  t: TranslateFunction,
 ) =>
-  groups.map((group) =>
-    group.group === groupName
-      ? {
-          ...group,
-          items: group.items.some((existing) => existing.value === item.value)
-            ? group.items
-            : [...group.items, item],
-        }
-      : group,
-  );
+  typeof title === 'object' && typeof title?.id === 'string'
+    ? t(title.id, { defaultValue: title.defaultMessage ?? title.id })
+    : String(title);
 
 // Only offered when the AI chat plugin is part of the editor preset.
 const createAiActionsGroup = (t: TranslateFunction): SlashMenuGroup => ({
@@ -171,154 +209,130 @@ const createAiActionsGroup = (t: TranslateFunction): SlashMenuGroup => ({
   ],
 });
 
-const createStaticGroups = (t: TranslateFunction): SlashMenuGroup[] => [
+/** The Plate.js blocks, without the ones that depend on the editor. */
+const createPlateBlockItems = (
+  t: TranslateFunction,
+): Omit<SlashMenuItem, 'onSelect'>[] => [
   {
-    group: 'Text blocks',
-    label: t('plate.slashMenu.groups.textBlocks', {
-      defaultValue: 'Text blocks',
-    }),
-    items: [
-      {
-        icon: <PilcrowIcon />,
-        keywords: ['paragraph'],
-        label: t('plate.slashMenu.items.text', { defaultValue: 'Text' }),
-        mostUsed: true,
-        value: KEYS.p,
-      },
-      {
-        icon: <Heading2Icon />,
-        keywords: ['subtitle', 'h2'],
-        label: t('plate.slashMenu.items.heading2', {
-          defaultValue: 'Heading 2',
-        }),
-        value: KEYS.h2,
-      },
-      {
-        icon: <Heading3Icon />,
-        keywords: ['subtitle', 'h3'],
-        label: t('plate.slashMenu.items.heading3', {
-          defaultValue: 'Heading 3',
-        }),
-        value: KEYS.h3,
-      },
-      {
-        icon: <Heading4Icon />,
-        keywords: ['subtitle', 'h4'],
-        label: t('plate.slashMenu.items.heading4', {
-          defaultValue: 'Heading 4',
-        }),
-        value: KEYS.h4,
-      },
-      {
-        icon: <Heading5Icon />,
-        keywords: ['subtitle', 'h5'],
-        label: t('plate.slashMenu.items.heading5', {
-          defaultValue: 'Heading 5',
-        }),
-        value: KEYS.h5,
-      },
-      {
-        icon: <Heading6Icon />,
-        keywords: ['subtitle', 'h6'],
-        label: t('plate.slashMenu.items.heading6', {
-          defaultValue: 'Heading 6',
-        }),
-        value: KEYS.h6,
-      },
-      {
-        icon: <ListIcon />,
-        keywords: ['unordered', 'ul', '-'],
-        label: t('plate.slashMenu.items.bulletedList', {
-          defaultValue: 'Bulleted list',
-        }),
-        value: KEYS.ul,
-      },
-      {
-        icon: <ListOrdered />,
-        keywords: ['ordered', 'ol', '1'],
-        label: t('plate.slashMenu.items.numberedList', {
-          defaultValue: 'Numbered list',
-        }),
-        value: KEYS.ol,
-      },
-      {
-        icon: <Square />,
-        keywords: ['checklist', 'task', 'checkbox', '[]'],
-        label: t('plate.slashMenu.items.todoList', {
-          defaultValue: 'To-do list',
-        }),
-        value: KEYS.listTodo,
-      },
-      {
-        icon: <ChevronRightIcon />,
-        keywords: ['collapsible', 'expandable'],
-        label: t('plate.slashMenu.items.toggle', { defaultValue: 'Toggle' }),
-        value: KEYS.toggle,
-      },
-      {
-        icon: <Code2 />,
-        keywords: ['```'],
-        label: t('plate.slashMenu.items.codeBlock', {
-          defaultValue: 'Code Block',
-        }),
-        value: KEYS.codeBlock,
-      },
-      {
-        icon: <Table />,
-        label: t('plate.slashMenu.items.table', { defaultValue: 'Table' }),
-        value: KEYS.table,
-      },
-      {
-        icon: <Quote />,
-        keywords: ['citation', 'blockquote', 'quote', '>'],
-        label: t('plate.slashMenu.items.blockquote', {
-          defaultValue: 'Blockquote',
-        }),
-        value: KEYS.blockquote,
-      },
-      {
-        description: t('plate.slashMenu.items.calloutDescription', {
-          defaultValue: 'Insert a highlighted block.',
-        }),
-        icon: <LightbulbIcon />,
-        keywords: ['note'],
-        label: t('plate.slashMenu.items.callout', { defaultValue: 'Callout' }),
-        value: KEYS.callout,
-      },
-    ].map((item) => ({
-      ...item,
-      onSelect: (editor: PlateEditor, value: string) => {
-        insertBlock(editor, value);
-      },
-    })),
+    icon: <PilcrowIcon />,
+    keywords: ['paragraph'],
+    label: t('plate.slashMenu.items.text', { defaultValue: 'Text' }),
+    value: KEYS.p,
   },
   {
-    group: 'Advanced blocks',
-    label: t('plate.slashMenu.groups.advancedBlocks', {
-      defaultValue: 'Advanced blocks',
+    icon: <Heading2Icon />,
+    keywords: ['subtitle', 'h2'],
+    label: t('plate.slashMenu.items.heading2', {
+      defaultValue: 'Heading 2',
     }),
-    items: [
-      {
-        icon: <TableOfContentsIcon />,
-        keywords: ['toc'],
-        label: t('plate.slashMenu.items.tableOfContents', {
-          defaultValue: 'Table of contents',
-        }),
-        value: KEYS.toc,
-      },
-      {
-        icon: <Columns3Icon />,
-        label: t('plate.slashMenu.items.threeColumns', {
-          defaultValue: '3 columns',
-        }),
-        value: 'action_three_columns',
-      },
-    ].map((item) => ({
-      ...item,
-      onSelect: (editor: PlateEditor, value: string) => {
-        insertBlock(editor, value);
-      },
-    })),
+    value: KEYS.h2,
+  },
+  {
+    icon: <Heading3Icon />,
+    keywords: ['subtitle', 'h3'],
+    label: t('plate.slashMenu.items.heading3', {
+      defaultValue: 'Heading 3',
+    }),
+    value: KEYS.h3,
+  },
+  {
+    icon: <Heading4Icon />,
+    keywords: ['subtitle', 'h4'],
+    label: t('plate.slashMenu.items.heading4', {
+      defaultValue: 'Heading 4',
+    }),
+    value: KEYS.h4,
+  },
+  {
+    icon: <Heading5Icon />,
+    keywords: ['subtitle', 'h5'],
+    label: t('plate.slashMenu.items.heading5', {
+      defaultValue: 'Heading 5',
+    }),
+    value: KEYS.h5,
+  },
+  {
+    icon: <Heading6Icon />,
+    keywords: ['subtitle', 'h6'],
+    label: t('plate.slashMenu.items.heading6', {
+      defaultValue: 'Heading 6',
+    }),
+    value: KEYS.h6,
+  },
+  {
+    icon: <ListIcon />,
+    keywords: ['unordered', 'ul', '-'],
+    label: t('plate.slashMenu.items.bulletedList', {
+      defaultValue: 'Bulleted list',
+    }),
+    value: KEYS.ul,
+  },
+  {
+    icon: <ListOrdered />,
+    keywords: ['ordered', 'ol', '1'],
+    label: t('plate.slashMenu.items.numberedList', {
+      defaultValue: 'Numbered list',
+    }),
+    value: KEYS.ol,
+  },
+  {
+    icon: <Square />,
+    keywords: ['checklist', 'task', 'checkbox', '[]'],
+    label: t('plate.slashMenu.items.todoList', {
+      defaultValue: 'To-do list',
+    }),
+    value: KEYS.listTodo,
+  },
+  {
+    icon: <ChevronRightIcon />,
+    keywords: ['collapsible', 'expandable'],
+    label: t('plate.slashMenu.items.toggle', { defaultValue: 'Toggle' }),
+    value: KEYS.toggle,
+  },
+  {
+    icon: <Code2 />,
+    keywords: ['```'],
+    label: t('plate.slashMenu.items.codeBlock', {
+      defaultValue: 'Code Block',
+    }),
+    value: KEYS.codeBlock,
+  },
+  {
+    icon: <Table />,
+    label: t('plate.slashMenu.items.table', { defaultValue: 'Table' }),
+    value: KEYS.table,
+  },
+  {
+    icon: <Quote />,
+    keywords: ['citation', 'blockquote', 'quote', '>'],
+    label: t('plate.slashMenu.items.blockquote', {
+      defaultValue: 'Blockquote',
+    }),
+    value: KEYS.blockquote,
+  },
+  {
+    description: t('plate.slashMenu.items.calloutDescription', {
+      defaultValue: 'Insert a highlighted block.',
+    }),
+    icon: <LightbulbIcon />,
+    keywords: ['note'],
+    label: t('plate.slashMenu.items.callout', { defaultValue: 'Callout' }),
+    value: KEYS.callout,
+  },
+  {
+    icon: <TableOfContentsIcon />,
+    keywords: ['toc'],
+    label: t('plate.slashMenu.items.tableOfContents', {
+      defaultValue: 'Table of contents',
+    }),
+    value: KEYS.toc,
+  },
+  {
+    icon: <Columns3Icon />,
+    label: t('plate.slashMenu.items.threeColumns', {
+      defaultValue: '3 columns',
+    }),
+    value: 'action_three_columns',
   },
 ];
 
@@ -363,30 +377,65 @@ export const renderBlockIcon = (icon: unknown): React.ReactNode => {
   return <Square />;
 };
 
-const createRegistryBlockItems = (t: TranslateFunction): SlashMenuItem[] => {
-  const blocksConfig = config?.blocks?.blocksConfig;
-  if (!blocksConfig) return [];
+const createRegistryBlockItems = (t: TranslateFunction): SlashMenuItem[] =>
+  filteredBlocksConfig(config?.blocks?.blocksConfig ?? {}).map(
+    ([id, block]: any) => {
+      const label = translateTitle(block.title, t);
+      return {
+        icon: renderBlockIcon(block.icon),
+        keywords: [id, label.toLowerCase()],
+        label,
+        value: `block_${id}`,
+        onSelect: (editor: PlateEditor) => {
+          insertSomersaultNativeBlock(editor, id);
+        },
+      };
+    },
+  );
 
-  return filteredBlocksConfig(blocksConfig).map(([id, block]: any) => {
-    const label =
-      typeof block.title === 'string'
-        ? block.title
-        : typeof block.title?.id === 'string'
-          ? t(block.title.id, {
-              defaultValue: block.title.defaultMessage ?? block.title.id,
-            })
-          : String(block.title);
-    return {
-      icon: renderBlockIcon(block.icon),
-      keywords: [id, label?.toString()?.toLowerCase?.()].filter(Boolean),
-      label,
-      mostUsed: block.mostUsed === true,
-      value: `block_${id}`,
-      onSelect: (editor: PlateEditor) => {
-        insertSomersaultNativeBlock(editor, id);
-      },
-    };
-  });
+/** What the registry says about the block that an item inserts. */
+const getItemConfig = ({
+  value,
+}: SlashMenuItem): { group?: string; mostUsed?: boolean } => {
+  const id = getSlashItemBlockId(value);
+  const { blocksConfig, plateBlocksConfig } = config?.blocks ?? {};
+  return (
+    (value.startsWith('block_') ? blocksConfig : plateBlocksConfig)?.[id] ?? {}
+  );
+};
+
+/**
+ * Puts the blocks in the sections that their `group` says. The ones without a
+ * group, or with one that isn't a section, are in `common`.
+ */
+const groupBlockItems = (
+  items: SlashMenuItem[],
+  t: TranslateFunction,
+): SlashMenuGroup[] => {
+  // "Most used" isn't the group of any block: it takes them from the others.
+  const sections = getBlockGroups().filter(({ id }) => id !== 'mostUsed');
+  const getSection = (item: SlashMenuItem) => {
+    const { group } = getItemConfig(item);
+    return (
+      sections.find(({ id }) => id === group) ??
+      sections.find(({ id }) => id === 'common') ??
+      COMMON_BLOCK_GROUP
+    );
+  };
+
+  return [...new Set(items.map(getSection))].map((section) => ({
+    group: getGroupName(section.id),
+    label: translateTitle(section.title, t),
+    items: sortByBlocksOrder(
+      items.filter((item) => getSection(item) === section),
+      ({ value }) => value,
+    ).map((item) => ({
+      ...item,
+      // The lists are paragraphs, and don't follow the text's.
+      mostUsed:
+        !LIST_ITEMS.has(item.value) && getItemConfig(item).mostUsed === true,
+    })),
+  }));
 };
 
 export const getDefaultSlashMenuGroups = (
@@ -394,27 +443,20 @@ export const getDefaultSlashMenuGroups = (
   context: SlashMenuContext,
 ): SlashMenuGroup[] => {
   const t = context.t ?? fallbackTranslate;
-  let groups = createStaticGroups(t);
-
-  if (editor.plugins[AIChatPlugin.key]) {
-    groups = [createAiActionsGroup(t), ...groups];
-  }
+  const items = createPlateBlockItems(t);
 
   // Accordions can't be placed inside an accordion.
   if (
     editor.plugins[ACCORDION_KEY] &&
     canInsertIn(editor, ACCORDION_KEY, context.container)
   ) {
-    groups = addGroupItem(groups, 'Advanced blocks', {
+    items.push({
       icon: <ListCollapseIcon />,
       keywords: ['accordion', 'collapsible', 'faq', 'panels'],
       label: t('plate.slashMenu.items.accordion', {
         defaultValue: 'Accordion',
       }),
       value: ACCORDION_KEY,
-      onSelect: (nextEditor: PlateEditor, value: string) => {
-        insertBlock(nextEditor, value);
-      },
     });
   }
 
@@ -423,46 +465,34 @@ export const getDefaultSlashMenuGroups = (
     editor.plugins[GRID_KEY] &&
     canInsertIn(editor, GRID_KEY, context.container)
   ) {
-    groups = addGroupItem(groups, 'Advanced blocks', {
+    items.push({
       icon: <Columns2Icon />,
       keywords: ['grid', 'columns', 'layout', 'row'],
       label: t('plate.slashMenu.items.grid', { defaultValue: 'Grid' }),
-      mostUsed: true,
       value: GRID_KEY,
-      onSelect: (nextEditor: PlateEditor, value: string) => {
-        insertBlock(nextEditor, value);
-      },
     });
   }
 
   if (!context.hasTitleBlock) {
-    groups = addGroupItem(groups, 'Text blocks', {
+    items.push({
       icon: <BookA />,
       keywords: ['title', 'page title', 'h1'],
       label: t('plate.slashMenu.items.title', { defaultValue: 'Title' }),
       value: TITLE_BLOCK_TYPE,
-      onSelect: (nextEditor: PlateEditor, value: string) => {
-        insertBlock(nextEditor, value);
-      },
     });
   }
 
-  const blocks = createRegistryBlockItems(t);
-  if (blocks.length) {
-    groups = [
-      ...groups,
-      {
-        group: 'Blocks',
-        label: t('plate.slashMenu.groups.blocks', { defaultValue: 'Blocks' }),
-        items: blocks,
-      },
-    ];
-  }
+  const groups = groupBlockItems(
+    [
+      ...items.map((item) => ({ ...item, onSelect: insertBlock })),
+      ...createRegistryBlockItems(t),
+    ],
+    t,
+  );
 
-  return groups.map((group) => ({
-    ...group,
-    items: sortByBlocksOrder(group.items, ({ value }) => value),
-  }));
+  return editor.plugins[AIChatPlugin.key]
+    ? [createAiActionsGroup(t), ...groups]
+    : groups;
 };
 
 const LIST_ITEMS = new Set<string>([KEYS.ul, KEYS.ol, KEYS.listTodo]);

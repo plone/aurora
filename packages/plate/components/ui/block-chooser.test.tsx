@@ -42,7 +42,8 @@ const groups = () =>
   });
 
 describe('BlockChooser', () => {
-  const { blocksConfig, blocksOrder } = config.blocks;
+  const { blocksConfig, plateBlocksConfig, blocksOrder, groupBlocksOrder } =
+    config.blocks;
 
   beforeEach(() => {
     Element.prototype.scrollIntoView ??= vi.fn();
@@ -58,12 +59,25 @@ describe('BlockChooser', () => {
       video: block('video'),
       image: block('image', { mostUsed: true }),
     } as any;
+    config.blocks.plateBlocksConfig = {
+      ...Object.fromEntries(
+        'title h2 h3 h4 h5 h6 blockquote table code_block callout toggle'
+          .split(' ')
+          .map((type) => [type, { group: 'text' }]),
+      ),
+      p: { group: 'text', mostUsed: true },
+      grid: { group: 'layout', mostUsed: true },
+      toc: { group: 'layout' },
+      column_group: { group: 'layout' },
+    } as any;
     config.blocks.blocksOrder = ['p', 'image', 'grid'];
   });
 
   afterEach(() => {
     config.blocks.blocksConfig = blocksConfig;
+    config.blocks.plateBlocksConfig = plateBlocksConfig;
     config.blocks.blocksOrder = blocksOrder;
+    config.blocks.groupBlocksOrder = groupBlocksOrder;
     vi.unstubAllGlobals();
   });
 
@@ -114,6 +128,74 @@ describe('BlockChooser', () => {
       'Heading 2',
       'Heading 4',
     ]);
+  });
+
+  it('puts each block in the section of its `group`', () => {
+    config.blocks.plateBlocksConfig.table = { group: 'layout' };
+    delete (config.blocks.plateBlocksConfig as any).h4;
+    config.blocks.blocksConfig = {
+      image: block('image', { group: 'media' }),
+      tabs: block('tabs', { group: 'layout' }),
+      quote: block('quote', { group: 'text' }),
+      odd: block('odd', { group: 'mostUsed' }),
+      plain: block('plain'),
+    } as any;
+    renderChooser();
+    const [mostUsed, blocks, layout, text] = groups();
+
+    expect(mostUsed).toEqual(['Most used', ['Text', 'Grid']]);
+    // The ones without a group, or with one that isn't a section
+    expect(blocks[0]).toBe('Blocks');
+    expect(blocks[1]).toEqual(
+      expect.arrayContaining(['image', 'odd', 'plain', 'Heading 4']),
+    );
+    expect(layout).toEqual([
+      'Layout',
+      ['Table', 'Table of contents', '3 columns', 'tabs'],
+    ]);
+    // The lists are in the section of the text, and not in "Most used".
+    expect(text).toEqual([
+      'Text blocks',
+      [
+        'Heading 2',
+        'Heading 3',
+        'Heading 5',
+        'Heading 6',
+        'Bulleted list',
+        'Numbered list',
+        'To-do list',
+        'Toggle',
+        'Code Block',
+        'Blockquote',
+        'Callout',
+        'Title',
+        'quote',
+      ],
+    ]);
+  });
+
+  it('has the sections of `config.blocks.groupBlocksOrder`, in its order', () => {
+    config.blocks.blocksConfig = {
+      image: block('image', { group: 'media', mostUsed: true }),
+      plain: block('plain'),
+    } as any;
+    config.blocks.groupBlocksOrder = [
+      { id: 'text', title: 'Writing' },
+      { id: 'media', title: { id: 'x.media', defaultMessage: 'Media' } },
+      { id: 'common', title: 'Blocks' },
+    ];
+    renderChooser();
+
+    // Without "Most used", its blocks are in their sections, and without
+    // "Layout", its blocks are in "Blocks".
+    expect(groups().map(([heading]) => heading)).toEqual([
+      'Writing',
+      'Media',
+      'Blocks',
+    ]);
+    expect(groups()[2][1]).toContain('Grid');
+    expect(groups()[0][1]).toContain('Text');
+    expect(groups()[1][1]).toEqual(['image']);
   });
 
   it('goes through every block with the arrow keys, and skips none', () => {

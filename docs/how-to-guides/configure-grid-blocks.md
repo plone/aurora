@@ -17,7 +17,7 @@ Its data is described in the grid's block documentation, {file}`packages/plate/d
 
 ## Editing
 
-Editors insert a grid from the slash menu, under "Advanced blocks", or turn selected blocks into one.
+Editors insert a grid from the block chooser or the slash menu, where it is in "Most used", or turn selected blocks into one.
 A new grid has two equal columns, with the caret in the first one, and its settings open.
 
 - Each column holds blocks, as a small document: {kbd}`Enter` adds a block, and {kbd}`/` offers the blocks a column can hold.

@@ -43,6 +43,7 @@ create-a-theme-that-replaces-agave
 icons
 configure-plate-code-block-languages
 add-plate-plugins
+arrange-the-block-chooser
 configure-accordion-blocks
 configure-grid-blocks
 create-a-container-block

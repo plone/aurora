@@ -7,6 +7,11 @@ import {
   type SlateEditor,
 } from 'platejs';
 
+import {
+  getSettingsTarget,
+  selectionMovedSinceTarget,
+  setSettingsTarget,
+} from '../block-settings/target';
 import { createEmptyParagraph } from '../containers';
 
 /*
@@ -23,6 +28,18 @@ export const isEmptyParagraph = (editor: SlateEditor, node: unknown) =>
   node.type === editor.getType(KEYS.p) &&
   !node.listStyleType &&
   node.children.every((child) => TextApi.isText(child) && !child.text);
+
+/**
+ * Removes the empty line that a block was inserted from. The block moves up,
+ * and the selection with it: that doesn't count as leaving the settings that
+ * the block opened, such as a new grid's.
+ */
+export const removeInsertLine = (editor: SlateEditor, at: Path) => {
+  const target = getSettingsTarget(editor);
+  const isCurrent = target && !selectionMovedSinceTarget(editor);
+  editor.tf.removeNodes({ at });
+  if (isCurrent) setSettingsTarget(editor, target);
+};
 
 /** Where a new block goes, and whether it takes the place of the one there. */
 export type InsertTarget = { at: Path; replace: boolean };
@@ -74,7 +91,7 @@ export const insertChosenBlock = (
       !PathApi.isAncestor(path, selection.anchor.path) &&
       isEmptyParagraph(editor, editor.api.node(path)?.[0])
     ) {
-      editor.tf.removeNodes({ at: path });
+      removeInsertLine(editor, path);
     }
   });
 };

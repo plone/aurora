@@ -17,24 +17,28 @@ The key design choice is that the slash menu is configured at editor composition
 
 The block chooser, which opens from the `+` between blocks, offers the same items as the slash menu, and looks the same, so this configuration applies to both.
 
-They show the items in these sections:
+The items show in sections: by default, "Most used", "Blocks", "Layout", and "Text blocks".
+The registry sets the sections, their order, and the order of the blocks in them, for every editor: see {doc}`/how-to-guides/arrange-the-block-chooser`.
+This guide is about the items of the menu, and about the menu of a single editor.
 
-1. "Most used": the items with `mostUsed: true`, with "Text" first.
-   By default they are "Text", "Image", "Teaser", and "Grid".
-2. The `Blocks` group, with the Plone blocks.
-3. The other groups, in the order of the menu.
-   "Advanced blocks" is called "Layout" here.
-4. The `Text blocks` group.
+The groups of the menu are these sections:
+
+| Group | Section | `id` in `config.blocks.groupBlocksOrder` |
+|---|---|---|
+| `Blocks` | Blocks | `common` |
+| `Advanced blocks` | Layout | `layout` |
+| `Text blocks` | Text blocks | `text` |
+
+Any other group has its own name as its `id`.
+The groups that `groupBlocksOrder` doesn't list go last, in the order of the menu.
+
+To add an item of your own to "Most used", set its `mostUsed` in `extendGroups`.
 
 While filtering, the matches are in a single list, in the order of the menu configuration.
 
-To add a Plone block to "Most used", set `mostUsed` in its configuration:
-
-```ts
-config.blocks.blocksConfig.listing.mostUsed = true;
-```
-
-For any other item, set `mostUsed` in `extendGroups`.
+The first block is highlighted when the list opens.
+The up and down arrow keys go through every block in the order of the list, which is also the order that screen readers follow.
+The left and right arrow keys do the same until you type a filter, and then they move the caret in its text.
 
 The slash menu is split into three parts:
 
@@ -150,7 +154,7 @@ This is useful when the menu depends on editor state. For example:
 Inside a block that holds other blocks, such as an accordion panel or a grid column, `container` names that block and lists the blocks it can hold.
 After your builders run, the menu keeps only the items that insert one of those blocks, so a custom item is filtered too.
 A container that can't be nested, such as the grid, is never offered inside itself, and the menu says why.
-The default groups offer "Accordion" and "Grid" under "Advanced blocks".
+The default groups offer "Accordion" and "Grid" in the `Advanced blocks` group.
 
 The default renderer adapts the current editor i18n implementation to this narrower function shape, so slash menu builders do not need to know about `intl` objects.
 
@@ -243,8 +247,9 @@ Use this when:
 ### Use case: reorder groups or items
 
 `extendGroups` can also reorder the resolved menu.
-The `Blocks` group always shows first and the `Text blocks` group last, whatever their place in the menu.
-You can reorder the groups between them, and the items of any group.
+The sections follow `config.blocks.groupBlocksOrder`, and "Most used" follows `config.blocks.blocksOrder`, whatever the order in the menu.
+You can reorder the items of any other group.
+To change the order in every editor, see {doc}`/how-to-guides/arrange-the-block-chooser` instead.
 
 Example moving "Table" to the top of its group:
 

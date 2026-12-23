@@ -72,6 +72,20 @@ test('puts the caret in the quote it inserts', async ({ page }) => {
     ]);
 });
 
+test('opens the settings of the grid it inserts', async ({ page }) => {
+  await openPage(page);
+  const insertPoint = page.locator('[data-block-insert="2"]');
+  await insertPoint.hover();
+  await insertPoint.getByRole('button').click();
+  await page.getByRole('option', { name: 'Grid', exact: true }).click();
+
+  await expect(
+    page
+      .getByRole('complementary', { name: 'Sidebar' })
+      .getByRole('heading', { name: 'Grid', exact: true }),
+  ).toBeVisible();
+});
+
 test('changes nothing in the page until a block is chosen', async ({
   page,
 }) => {

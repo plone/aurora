@@ -2,7 +2,10 @@ import * as React from 'react';
 
 import type { TranslateFunction } from '../editor/plugins/i18n';
 import {
+  getBlockGroups,
+  getSectionId,
   sortByBlocksOrder,
+  translateTitle,
   type SlashMenuGroup,
   type SlashMenuItem,
 } from '../editor/plugins/slash-menu';
@@ -31,15 +34,8 @@ type BlockMenuSection = {
 };
 
 /**
- * The Plone blocks go first, and the text blocks, which are quick to type,
- * last. The other groups stay between them, as the menu has them.
- */
-const getPlace = (group: string) =>
-  group === 'Blocks' ? 0 : group === 'Text blocks' ? 2 : 1;
-
-/**
- * The sections of the list: the most used blocks, and then the groups of the
- * menu. While filtering, all the blocks are in one, in the menu's own order,
+ * The sections of the list: the most used blocks, and the groups of the menu, in
+ * the order of `config.blocks.groupBlocksOrder`. While filtering, all the blocks are in one, in the menu's own order,
  * so what a search finds first doesn't depend on the sections.
  */
 export const getBlockMenuSections = (
@@ -49,10 +45,7 @@ export const getBlockMenuSections = (
   const blocks = groups.flatMap(({ group, label, items }) =>
     items.map((item) => ({
       group,
-      heading:
-        group === 'Advanced blocks'
-          ? t('plate.blockInsert.layout', { defaultValue: 'Layout' })
-          : (label ?? group),
+      heading: label ?? group,
       item,
       keywords: [...(item.keywords ?? []), item.label, label ?? group].filter(
         (keyword): keyword is string => !!keyword,
@@ -71,27 +64,41 @@ export const getBlockMenuSections = (
     ];
   }
 
-  const sorted = [...blocks].sort(
-    (a, b) => getPlace(a.group) - getPlace(b.group),
-  );
-  const mostUsed = sortByBlocksOrder(
-    sorted.filter(({ item }) => item.mostUsed),
-    ({ item }) => item.value,
-  );
-  const rest = sorted.filter((block) => !mostUsed.includes(block));
+  const order = getBlockGroups();
+  const mostUsedGroup = order.find(({ id }) => id === 'mostUsed');
+  const mostUsed = mostUsedGroup
+    ? sortByBlocksOrder(
+        blocks.filter(({ item }) => item.mostUsed),
+        ({ item }) => item.value,
+      )
+    : [];
+  const rest = blocks.filter((block) => !mostUsed.includes(block));
 
-  return [
+  const sections: BlockMenuSection[] = [
     {
-      key: 'most-used',
-      heading: t('plate.blockInsert.mostUsed', { defaultValue: 'Most used' }),
+      key: 'mostUsed',
+      heading: translateTitle(mostUsedGroup?.title, t),
       tiles: true,
       blocks: mostUsed,
     },
     ...[...new Set(rest.map(({ group }) => group))].map((group) => {
       const own = rest.filter((block) => block.group === group);
-      return { key: group, heading: own[0].heading, blocks: own };
+      return {
+        key: getSectionId(group),
+        heading: own[0].heading,
+        blocks: own,
+      };
     }),
-  ].filter((section) => section.blocks.length > 0);
+  ];
+  // The groups that the registry doesn't list go last.
+  const getPlace = ({ key }: BlockMenuSection) => {
+    const place = order.findIndex(({ id }) => id === key);
+    return place === -1 ? order.length : place;
+  };
+
+  return sections
+    .filter((section) => section.blocks.length > 0)
+    .sort((a, b) => getPlace(a) - getPlace(b));
 };
 
 /**

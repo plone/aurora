@@ -7,7 +7,15 @@ import { StyleDefinition } from '../blocks';
 export interface BlocksConfig {
   blocksConfig: BlocksConfigData;
   plateBlocksConfig: PlateBlocksConfigData;
-  groupBlocksOrder: Array<{ id: string; title: string }>;
+  /**
+   * The sections of the block chooser, in their order. A block's `group` is
+   * the `id` of its section. `mostUsed` is the one of the blocks with
+   * `mostUsed: true`. In Plone Aurora, a `title` can be a message to translate.
+   */
+  groupBlocksOrder: Array<{
+    id: string;
+    title: string | { id: string; defaultMessage?: string };
+  }>;
   /**
    * The order of the blocks in the block chooser and the "/" menu of Plone
    * Aurora, inside each of their sections. It has the types of the blocks:
@@ -112,7 +120,9 @@ export interface BlockConfigBase {
    */
   icon: string | React.ComponentType<any>;
   /**
-   * The group of the block
+   * The section of the block in the chooser: the `id` of an entry of
+   * `config.blocks.groupBlocksOrder`. In Plone Aurora, a block without one, or
+   * with one that isn't there, is in `common`.
    */
   group: string;
   /**
@@ -255,6 +265,15 @@ export type BlockDocsArgs = {
 
 export interface PlateBlockConfigBase {
   category?: string;
+  /**
+   * The section of the block in the chooser: the `id` of an entry of
+   * `config.blocks.groupBlocksOrder`. Default: `common`.
+   */
+  group?: string;
+  /**
+   * Whether the block is in the "Most used" group, at the top of the chooser.
+   */
+  mostUsed?: boolean;
   blockWidth?: BlockWidthConfig;
   /**
    * Whether the block offers a Theme, one of `config.blocks.themes`.
