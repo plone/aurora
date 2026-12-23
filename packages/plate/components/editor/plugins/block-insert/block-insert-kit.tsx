@@ -4,6 +4,7 @@ import { createPlatePlugin } from 'platejs/react';
 
 import {
   BlockInsertPoint,
+  PageEndInsertPoint,
   type InsertScope,
 } from '../../../ui/block-insert-point';
 import { GRID_COLUMN_KEY } from '../grid/types';
@@ -33,8 +34,8 @@ const insertScope = (
 /**
  * The insert points between the blocks of the page and of the columns of a
  * grid, and the one at the end of the page: a line with a + in the middle of
- * the content, as in the panels of an accordion. Each block holds the insert
- * point after it.
+ * the content, as in the panels of an accordion. Each block holds the one
+ * between it and the next.
  */
 export const BlockInsertPlugin = createPlatePlugin({
   key: 'blockInsert',
@@ -54,6 +55,7 @@ export const BlockInsertPlugin = createPlatePlugin({
     },
   },
   render: {
+    afterEditable: () => <PageEndInsertPoint />,
     belowNodes: ({ editor, element, path }) => {
       if (editor.dom?.readOnly) return;
       const scope = insertScope(editor, path);

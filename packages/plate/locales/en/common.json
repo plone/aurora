@@ -188,7 +188,6 @@
       "insertAtTop": "Insert a block at the top of the page",
       "insertBetween": "Insert a block between block {{before}} and {{after}}",
       "addToColumn": "Add a block at the end of the column",
-      "replaceEmptyLine": "Choose a block for this empty line",
       "filter": "Filter blocks",
       "close": "Close",
       "mostUsed": "Most used",

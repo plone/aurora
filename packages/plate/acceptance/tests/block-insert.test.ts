@@ -235,7 +235,9 @@ test('shows every insert point at the same width, in the gap', async ({
           type: block.dataset.blockType,
           left,
           width,
-          inGap: top >= gapTop - 1,
+          inGap:
+            (element as HTMLElement).dataset.blockInsert === 'end' ||
+            top >= gapTop - 1,
         };
       }),
     );
@@ -245,49 +247,98 @@ test('shows every insert point at the same width, in the gap', async ({
     expect(point.left).toBeCloseTo(points[0].left, 0);
     expect(point.width).toBeCloseTo(points[0].width, 0);
   }
-  // The separator has no gap: its insert point lies over its own room.
+  // The separator has no gap: its insert point lies over its own room. The
+  // last one is under all the blocks.
   expect(
     points.filter((point) => !point.inGap).map((point) => point.type),
   ).toEqual(['hr']);
 });
 
-for (const [place, extra] of [
-  ['between two blocks', [paragraph('First'), paragraph('Second')]],
-  ['at an empty last line', [paragraph('First'), paragraph('')]],
-  ['after the last block', [paragraph('First')]],
-] as const) {
-  for (const block of ['Text', 'Image']) {
-    test(`inserts ${block} right below the line, ${place}`, async ({
-      page,
-    }) => {
-      await login(page);
-      const pageId = await createNativeBlocksPage(page, [], {
-        extra: [...extra],
-      });
-      await openInEditor(page, pageId);
-      const insertPoint = page.locator(
-        `[data-block-insert="${place === 'between two blocks' ? 2 : 'end'}"]`,
-      );
-      await insertPoint.hover();
-      const line = (await insertPoint.boundingBox())!;
-      const lineY = line.y + line.height / 2;
-      await insertPoint.getByRole('button').click();
-      await page.getByRole('option', { name: block, exact: true }).click();
+for (const block of ['Text', 'Image']) {
+  test(`inserts ${block} between two blocks, right below the line`, async ({
+    page,
+  }) => {
+    await openPage(page);
+    const insertPoint = page.locator('[data-block-insert="2"]');
+    await insertPoint.hover();
+    const line = (await insertPoint.boundingBox())!;
+    const lineY = line.y + line.height / 2;
+    await insertPoint.getByRole('button').click();
+    await page.getByRole('option', { name: block, exact: true }).click();
+    await expect(page.locator('[data-slate-editor]').first()).toBeFocused();
+    await page.waitForFunction(() =>
+      document.getAnimations().every((a) => a.playState !== 'running'),
+    );
 
-      // The third block, after the title and "First".
-      const inserted = page.locator(
-        '[data-slate-editor] > [data-slate-node="element"] >> nth=2',
-      );
-      const top = async () => (await inserted.boundingBox())!.y - lineY;
-      await expect(page.locator('[data-slate-editor]').first()).toBeFocused();
-      await page.waitForFunction(() =>
-        document.getAnimations().every((a) => a.playState !== 'running'),
-      );
-      expect(await top()).toBeGreaterThan(0);
-      expect(await top()).toBeLessThan(24);
-    });
-  }
+    // The third block, after the title and "First".
+    const { y } = (await page
+      .locator('[data-slate-editor] > [data-slate-node="element"] >> nth=2')
+      .boundingBox())!;
+    expect(y - lineY).toBeGreaterThan(0);
+    expect(y - lineY).toBeLessThan(24);
+  });
 }
+
+/** The insert points that show, by their place. */
+const shownInsertPoints = (page: Page) =>
+  page
+    .locator('[data-block-insert]')
+    .evaluateAll((points) =>
+      points
+        .filter(
+          (point) =>
+            getComputedStyle(point.querySelector('button > span')!).opacity !==
+            '0',
+        )
+        .map((point) => (point as HTMLElement).dataset.blockInsert),
+    );
+
+test('shows only the last insert point as blocks are added with Enter', async ({
+  page,
+}) => {
+  await openPage(page);
+  const end = page.locator('[data-block-insert="end"]');
+  await expect.poll(() => shownInsertPoints(page)).toEqual(['end']);
+
+  // In the middle of the page.
+  await page.getByText('First', { exact: true }).click();
+  await page.keyboard.press('End');
+  await page.keyboard.press('Enter');
+  await page.mouse.move(0, 0);
+  await expect.poll(() => shownInsertPoints(page)).toEqual(['end']);
+
+  // At the end: it stays under the last block, empty or not.
+  await page
+    .locator('[data-slate-editor] > [data-slate-node="element"]')
+    .last()
+    .click();
+  const before = (await end.boundingBox())!;
+  await page.keyboard.press('Enter');
+  await page.mouse.move(0, 0);
+  await expect.poll(() => shownInsertPoints(page)).toEqual(['end']);
+  await expect
+    .poll(async () => (await end.boundingBox())!.y)
+    .toBeGreaterThan(before.y);
+});
+
+test('moves the last insert point down as a block goes in', async ({
+  page,
+}) => {
+  await openPage(page);
+  const end = page.locator('[data-block-insert="end"]');
+  await end.evaluate((element) => {
+    const animate = element.animate.bind(element);
+    element.animate = (keyframes, options) => {
+      element.setAttribute('data-test-moved', '');
+      return animate(keyframes, options);
+    };
+  });
+  await end.getByRole('button').click();
+  await page.getByRole('option', { name: 'Heading 2', exact: true }).click();
+
+  // It's the same one, moved, and not another in its place.
+  await expect(end).toHaveAttribute('data-test-moved', '');
+});
 
 test('replaces an empty line between two blocks', async ({ page }) => {
   await login(page);
@@ -297,15 +348,10 @@ test('replaces an empty line between two blocks', async ({ page }) => {
   await openInEditor(page, pageId);
   const editorHandle = await getEditorHandle(page);
 
-  // Always shown, above the empty line.
-  const button = page.getByRole('button', {
-    name: 'Choose a block for this empty line',
-  });
-  await expect(circle(page.locator('[data-block-insert="2"]'))).toHaveCSS(
-    'opacity',
-    '1',
-  );
-  await button.click();
+  await page.locator('[data-block-insert="2"]').hover();
+  await page
+    .getByRole('button', { name: 'Insert a block between block 1 and 2' })
+    .click();
   await page.getByRole('option', { name: 'Image', exact: true }).click();
 
   await expect

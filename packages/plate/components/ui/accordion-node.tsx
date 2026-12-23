@@ -41,12 +41,11 @@ import { findAccordionNodePath } from '../editor/plugins/accordion/find-path';
 import { usePlateHost } from '../editor/plate-host-context';
 import {
   AccordionPointerContext,
-  EndInsertPoint,
+  InsertBlockPoint,
+  insertPointKey,
   NO_POINTER,
   type AccordionPointer,
-  useSelectionInside,
 } from './accordion-inner-block';
-import { isEmptyParagraph } from '../editor/plugins/block-insert/transforms';
 import { InsertLine } from './insert-point';
 import { BlockSettingsTrigger, useSettingsTarget } from './block-settings';
 import { useTranslation } from '../editor/plugins/i18n';
@@ -63,6 +62,24 @@ import { Button } from './button';
  * its own, and the controls to add panels show while the selection is in the
  * accordion or the accordion is chosen, such as with a click on its label.
  */
+
+/** Whether the selection is inside the node at `path`. */
+const useSelectionInside = (path: Path) => {
+  const key = path.join('.');
+  return useEditorSelector(
+    (editor) => {
+      const selection = editor.selection;
+      return (
+        !!selection &&
+        PathApi.isAncestor(path, selection.anchor.path) &&
+        PathApi.isAncestor(path, selection.focus.path)
+      );
+    },
+    // `key` stands for `path`.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [key],
+  );
+};
 
 /**
  * Whether the user chose the accordion or one of its panels, such as with a
@@ -584,6 +601,7 @@ export function AccordionPanelTitleElement(props: PlateElementProps) {
 
 export function AccordionPanelContentElement(props: PlateElementProps) {
   const { editor, element } = props;
+  const { t } = useTranslation();
   const readOnly = useReadOnly();
   const { panelPath } = usePanelPosition(element, 1);
   const panel = (
@@ -591,8 +609,23 @@ export function AccordionPanelContentElement(props: PlateElementProps) {
   ) as TAccordionPanelElement | undefined;
   const panelId = panel?.id ?? '';
   const open = usePanelOpen(panelId);
-  // An empty line at the end has the insert point above it.
-  const endsEmpty = isEmptyParagraph(editor, element.children.at(-1));
+  const title =
+    panelPath.length > 0 ? editor.api.string([...panelPath, 0]) : '';
+  const panelActive = useSelectionInside(panelPath);
+  const pointer = React.useContext(AccordionPointerContext);
+  const endKey = insertPointKey([...panelPath, 1], element.children.length);
+
+  // One block insert point at a time, and the pointer wins: the one under
+  // the pointer, grey over a panel, or else the one of the panel with the
+  // selection.
+  const shown = pointer.insert
+    ? pointer.insert === endKey
+    : pointer.panel
+      ? pointer.panel === panelId
+      : panelActive;
+  // Grey, and blue while the panel holds the selection or it's hovered.
+  const endTone =
+    panelActive || pointer.insert === endKey ? 'primary' : 'muted';
 
   // Closed panels animate closed and stay findable, as in the published view.
   const panelKey = panelPath.join('.');
@@ -614,18 +647,24 @@ export function AccordionPanelContentElement(props: PlateElementProps) {
       }}
     >
       {props.children}
-      {!readOnly &&
-        panelPath.length > 0 &&
-        // The room stays, so nothing moves when typing in that line.
-        (endsEmpty ? (
-          <div contentEditable={false} className="h-9 select-none" />
-        ) : (
-          <EndInsertPoint
-            panelPath={panelPath}
-            index={element.children.length}
-            className="h-9"
-          />
-        ))}
+      {!readOnly && panelPath.length > 0 && (
+        <InsertBlockPoint
+          contentPath={[...panelPath, 1]}
+          index={element.children.length}
+          visible
+          className="h-9"
+          shown={shown ? 'always' : 'hover'}
+          tone={endTone}
+          label={t('plate.accordion.addBlockToPanel', {
+            defaultValue: 'Add a block to “{{title}}”',
+            title:
+              title ||
+              t('plate.accordion.untitledPanel', {
+                defaultValue: 'Untitled panel',
+              }),
+          })}
+        />
+      )}
     </PlateElement>
   );
 }

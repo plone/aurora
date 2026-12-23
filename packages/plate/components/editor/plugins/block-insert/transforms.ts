@@ -27,27 +27,25 @@ export const isEmptyParagraph = (editor: SlateEditor, node: unknown) =>
 /** Where a new block goes, and whether it takes the place of the one there. */
 export type InsertTarget = { at: Path; replace: boolean };
 
-/** At `path`, or in the place of the empty line that's there. */
-export const getInsertTargetAt = (
-  editor: SlateEditor,
-  path: Path,
-): InsertTarget => ({
-  at: path,
-  replace: isEmptyParagraph(editor, editor.api.node(path)?.[0]),
-});
-
 /**
- * After the block at `path`. A block that's the only one, and an empty line,
- * is replaced instead.
+ * Where a block goes at `index` of the page (an empty `parentPath`), or of a
+ * column or panel. An empty line that's there is replaced, and so is the last
+ * one when the block goes at the end.
  */
 export const getInsertTarget = (
   editor: SlateEditor,
-  path: Path,
+  parentPath: Path,
+  index: number,
 ): InsertTarget => {
-  const next = PathApi.next(path);
-  const isOnly = !PathApi.hasPrevious(path) && !editor.api.node(next);
-  const own = getInsertTargetAt(editor, path);
-  return isOnly && own.replace ? own : getInsertTargetAt(editor, next);
+  const isEmptyAt = (at: number) =>
+    at >= 0 &&
+    isEmptyParagraph(editor, editor.api.node([...parentPath, at])?.[0]);
+  const isEnd = !editor.api.node([...parentPath, index]);
+
+  if (isEnd && isEmptyAt(index - 1)) {
+    return { at: [...parentPath, index - 1], replace: true };
+  }
+  return { at: [...parentPath, index], replace: isEmptyAt(index) };
 };
 
 /**

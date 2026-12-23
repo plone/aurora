@@ -174,7 +174,6 @@
       "insertAtTop": "Inserisci un blocco in cima alla pagina",
       "insertBetween": "Inserisci un blocco tra il blocco {{before}} e il {{after}}",
       "addToColumn": "Aggiungi un blocco alla fine della colonna",
-      "replaceEmptyLine": "Scegli un blocco per questa riga vuota",
       "filter": "Filtra i blocchi",
       "close": "Chiudi",
       "mostUsed": "Più usati",
