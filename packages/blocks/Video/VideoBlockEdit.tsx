@@ -23,6 +23,8 @@ const VideoBlockEdit = (props: BlockEditProps) => {
       hint={t('blocks.video.placeholder-hint')}
     >
       <PlaceholderInput
+        // Follows the URL field of the sidebar.
+        key={data.url}
         icon={WorldIcon}
         label={t('blocks.video.url-label')}
         placeholder={data.placeholder || t('blocks.video.url-placeholder')}

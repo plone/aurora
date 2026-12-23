@@ -61,4 +61,15 @@ test('Video block takes the URL of a video in its placeholder', async ({
     PLAYER_URL,
   );
   await expect(page.getByText('Text after the video')).toBeVisible();
+
+  // The settings change it, without adding the block again.
+  const sidebar = page.getByRole('complementary', { name: 'Sidebar' });
+  const field = sidebar.getByLabel('Video URL');
+  await expect(field).toHaveValue(VIDEO_URL);
+  await field.fill('https://youtu.be/n837R4emhns');
+  await field.blur();
+  await expect(page.locator('.block-video__figure iframe')).toHaveAttribute(
+    'src',
+    'https://www.youtube.com/embed/n837R4emhns',
+  );
 });

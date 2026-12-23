@@ -64,6 +64,15 @@ describe('VideoBlockEdit', () => {
     expect(screen.getByRole('alert')).toBeInTheDocument();
   });
 
+  it('follows a stored URL that changes elsewhere', () => {
+    const { rerender } = render(
+      <VideoBlockEdit {...makeProps({ url: 'https://plone' })} />,
+    );
+    rerender(<VideoBlockEdit {...makeProps({ url: 'https://plone.org' })} />);
+
+    expect(screen.getByRole('textbox')).toHaveValue('https://plone.org');
+  });
+
   it('shows the player of a video', () => {
     render(
       <VideoBlockEdit {...makeProps({ url: 'https://vimeo.com/76979871' })} />,
