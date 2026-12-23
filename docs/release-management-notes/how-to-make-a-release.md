@@ -44,18 +44,28 @@ The `main` branch is protected, so you need permission to push to it.
 The packages are published to the npm registry under the `@plone` organization.
 Only the current owners of the organization can grant you permission to publish.
 
-Log in to npm before releasing.
+The release process uses npm's [staged publishing](https://docs.npmjs.com/staged-publishing/).
+It uploads each version to npm without publishing it, which doesn't need two-factor authentication.
+You then approve all the staged versions together, with two-factor authentication, and npm publishes them.
+
+Neither the `@plone` organization nor its packages need any configuration for staged publishing.
+You need to prepare only your own npm account, once.
+
+1.  [Enable two-factor authentication](https://docs.npmjs.com/configuring-two-factor-authentication/) in your npm account.
+    Without it, you can't approve a staged version.
+2.  If your {file}`~/.npmrc` has an access token, replace it with a login.
+    A release needs only the login.
+    npm is [ending direct publishing with tokens that bypass two-factor authentication](https://github.blog/changelog/2026-12-14-npm-ending-bypass-2fa-direct-publishing-feb-28-2027-whats-next-ga/).
+3.  Delete the tokens that you used only for releases, in the {guilabel}`Access Tokens` page of your npm account.
+
+Log in at the start of each release, because the login expires after a few hours.
 
 ```shell
 npm login
 ```
 
-The release process uses npm's [staged publishing](https://docs.npmjs.com/staged-publishing/).
-It uploads each version to npm without publishing it, which doesn't need two-factor authentication.
-You then approve all the staged versions together, with two-factor authentication, and npm publishes them.
-
-You don't need an access token.
-npm is [ending direct publishing with tokens that bypass two-factor authentication](https://github.blog/changelog/2026-12-14-npm-ending-bypass-2fa-direct-publishing-feb-28-2027-whats-next-ga/), so delete yours if you used one for releases.
+`npm login` replaces the token for the npm registry in {file}`~/.npmrc`.
+If it expires during a release, log in again, and continue with `pnpm prereleaser --release` or `pnpm prereleaser --approve`.
 
 
 ### Log in with the GitHub CLI
@@ -242,6 +252,8 @@ pnpm prereleaser --approve
 
 npm scans each staged version, and you can't approve it until the scan finishes.
 If the approval fails for that reason, wait a few minutes and run the command again.
+
+When you release a new package for the first time, npm publishes a placeholder version `0.0.0-stage` until you approve the staged version.
 
 The Git tags and the GitHub releases already exist at this point, so don't leave versions staged for long.
 The `prereleaser` script refuses to start another release if a version that it needs to check isn't on npm.
