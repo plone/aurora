@@ -28,3 +28,24 @@ export const onceRendered = (editor: PlateEditor, callback: () => void) => {
     observer.disconnect();
   }, 100);
 };
+
+/**
+ * Makes sure that the editor has the focus, with the caret at its selection.
+ * Slate takes it for focused while an input inside it, such as the slash menu's,
+ * has the focus, and then does nothing when that input goes away with it: in a
+ * column of a grid, what's typed next would be lost.
+ */
+export const ensureEditorFocus = (editor: PlateEditor) => {
+  const root = editor.api.toDOMNode(editor);
+  const range = editor.selection && editor.api.toDOMRange(editor.selection);
+  if (!root || !range || root.contains(document.activeElement)) return;
+  root.focus({ preventScroll: true });
+  document
+    .getSelection()
+    ?.setBaseAndExtent(
+      range.startContainer,
+      range.startOffset,
+      range.endContainer,
+      range.endOffset,
+    );
+};

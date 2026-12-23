@@ -24,10 +24,9 @@ export {
 } from './normalize-inner-blocks';
 export {
   getBlocksParentContent,
-  getInsertableInnerBlocks,
+  getSurplusBlocks,
   isBlankParagraph,
-  splitForSingleBlock,
-  withSingleBlock,
+  isTextBlockId,
   type BlocksParentContent,
 } from './single-block';
 export {

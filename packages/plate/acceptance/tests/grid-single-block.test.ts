@@ -46,65 +46,109 @@ async function openPageWithGrid(page: Page) {
   return { pageId, editorHandle };
 }
 
+const addButton = (page: Page, position: number) =>
+  page.getByRole('button', {
+    name: `Add a block to column ${position}`,
+    exact: true,
+  });
+
 const option = (page: Page, name: string) =>
   page.getByRole('option', { name, exact: true });
+
+const choose = async (page: Page, position: number, name: string) => {
+  await addButton(page, position).click();
+  await option(page, name).click();
+};
+
+test('an empty column only has a button that opens the block chooser', async ({
+  page,
+}) => {
+  const { editorHandle } = await openPageWithGrid(page);
+
+  await expect(addButton(page, 1)).toBeVisible();
+  await expect(addButton(page, 2)).toBeVisible();
+  // There's no text editor in it, although the new grid holds the caret.
+  await page.keyboard.type('Text');
+  expect(await columnsOf(page, editorHandle)).toEqual([[''], ['']]);
+
+  await addButton(page, 1).click();
+  await expect(option(page, 'Teaser')).toBeVisible();
+  await expect(option(page, 'Text')).toBeVisible();
+  await expect(option(page, 'Heading 2')).toHaveCount(0);
+});
 
 test('a column with a block is full', async ({ page }) => {
   const { pageId, editorHandle } = await openPageWithGrid(page);
 
-  await page.keyboard.type('/');
-  await expect(option(page, 'Heading 2')).toBeVisible();
-  await option(page, 'Teaser').click();
+  await choose(page, 2, 'Teaser');
   await expect
     .poll(() => columnsOf(page, editorHandle))
-    .toEqual([['<teaser>'], ['']]);
+    .toEqual([[''], ['<teaser>']]);
+  await expect(addButton(page, 2)).toHaveCount(0);
+  await expect(
+    page
+      .getByRole('group', { name: 'Column 2 of 2' })
+      .locator('[data-block-insert]'),
+  ).toHaveCount(0);
 
   // Enter adds nothing below the block.
   await page.keyboard.press('Enter');
-  await page.keyboard.press('Enter');
-  expect(await columnsOf(page, editorHandle)).toEqual([['<teaser>'], ['']]);
+  expect(await columnsOf(page, editorHandle)).toEqual([[''], ['<teaser>']]);
 
   await savePage(page);
   const stored = await getStoredValue(page, pageId);
   const grid = stored.find((node: any) => node.type === 'grid') as any;
-  expect(grid.children[0].children).toHaveLength(1);
-  expect(grid.children[0].children[0]['@type']).toBe('teaser');
+  expect(grid.children[1].children).toHaveLength(1);
+  expect(grid.children[1].children[0]['@type']).toBe('teaser');
 });
 
-test('a column with text only offers text', async ({ page }) => {
+test('a text column only offers text blocks', async ({ page }) => {
   const { editorHandle } = await openPageWithGrid(page);
 
-  await page.keyboard.type('First');
-  await page.keyboard.press('Enter');
+  await choose(page, 1, 'Text');
+  await expect(addButton(page, 1)).toHaveCount(0);
   await page.keyboard.type('/');
   await expect(option(page, 'Heading 2')).toBeVisible();
   await expect(option(page, 'Teaser')).toHaveCount(0);
   await expect(option(page, 'Image')).toHaveCount(0);
 
   await option(page, 'Heading 2').click();
-  const heading = page
-    .getByRole('group', { name: 'Column 1 of 2' })
-    .locator('h2');
-  await heading.click();
+  await page.keyboard.type('First');
+  await page.keyboard.press('Enter');
   await page.keyboard.type('Second');
   await expect
     .poll(() => columnsOf(page, editorHandle))
     .toEqual([['First', 'Second'], ['']]);
 });
 
-test('a column can be emptied to choose another block', async ({ page }) => {
+test('an empty text column goes back to choosing when left', async ({
+  page,
+}) => {
+  await openPageWithGrid(page);
+
+  await choose(page, 1, 'Text');
+  await expect(addButton(page, 1)).toHaveCount(0);
+  await choose(page, 2, 'Text');
+  await expect(addButton(page, 1)).toBeVisible();
+  await expect(addButton(page, 2)).toHaveCount(0);
+});
+
+test('a column can be emptied to choose another block, with the keyboard', async ({
+  page,
+}) => {
   const { editorHandle } = await openPageWithGrid(page);
 
-  await page.keyboard.type('/');
-  await option(page, 'Teaser').click();
+  await choose(page, 1, 'Teaser');
   await expect
     .poll(() => columnsOf(page, editorHandle))
     .toEqual([['<teaser>'], ['']]);
 
   await page.keyboard.press('Backspace');
-  await expect.poll(() => columnsOf(page, editorHandle)).toEqual([[''], ['']]);
-  await page.keyboard.type('/');
-  await option(page, 'Image').click();
+  await expect(addButton(page, 1)).toBeVisible();
+  await page.keyboard.press('Enter');
+  await page.keyboard.type('Image');
+  await expect(option(page, 'Image')).toBeVisible();
+  await page.keyboard.press('Enter');
   await expect
     .poll(() => columnsOf(page, editorHandle))
     .toEqual([['<image>'], ['']]);

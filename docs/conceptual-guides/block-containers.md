@@ -134,13 +134,12 @@ The rest of the container's structure is up to its plugin, such as the accordion
 
 ### One block per blocks parent
 
-With `singleBlock`, an empty blocks parent can take any of the available blocks, and what it takes decides what it holds: one Plone block or container, or text, in any number of Plate.js blocks.
-`getInsertableInnerBlocks()` returns the blocks that can be added at a location, and the slash menu uses it.
+With `singleBlock`, the first block of a blocks parent decides what it holds: one Plone block or container, or text, in any number of Plate.js blocks.
+`normalizeInnerBlocks()` moves the blocks that don't fit after the container.
+The slash menu only offers text blocks there, and the block chooser offers the Plone blocks and one text block.
 
-`withSingleBlock`, applied with `overrideEditor`, keeps the rule when blocks are added in other ways, such as a paste: the blocks that don't fit go after the container.
-Content that already breaks the rule isn't changed.
-The grid applies `withSingleBlock`.
-A container plugin of your own that sets `singleBlock` needs to apply it too.
+The placeholder that an empty column shows, with its {guilabel}`+` button, is part of the grid.
+A container of your own that sets `singleBlock` provides its own way to open the block chooser.
 
 ### Copy and paste
 
@@ -273,13 +272,6 @@ Import them from `@plone/plate/components/editor/plugins/containers` and `@plone
 `getAvailableInnerBlocks(editor, spec, ancestors?)`
 :   The blocks a blocks parent can hold in this editor.
     Pass the containers around it, from `getBlockContainers()`, to leave out the ones that can't be nested.
-
-`getInsertableInnerBlocks(editor, at?)`
-:   The blocks that can be added at a location inside a container, or `undefined` outside one.
-    It follows `singleBlock`.
-
-`withSingleBlock`
-:   Blocks that a `singleBlock` container can't take go after it.
 
 `normalizeInnerBlocks(editor, node, path)`
 :   Keeps the blocks of a blocks parent valid.

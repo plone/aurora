@@ -127,16 +127,18 @@ export const gridOptions = {
 };
 ```
 
-- An empty column offers all the blocks it can hold.
-- Once it has a Plone block, such as a Teaser, the column is full.
+- An empty column shows no text editor, only a placeholder with a {guilabel}`+` button in its center.
+  The button opens the block chooser, with the Plone blocks of `allowedBlocks`, and Text.
+- Once it has a Plone block, such as a Teaser, the column is full, and nothing else can be added.
   To choose another block, delete the one it has, with {kbd}`Backspace` or {kbd}`Delete`.
-- Once it has text, it stays a text column.
-  It can hold several paragraphs, headings, lists, and quotes, but the slash menu doesn't offer Plone blocks there.
-- Blocks that don't fit in their column, such as a pasted image in a text column, go after the grid, and so do the blocks of the columns removed by lowering the column count.
+- With Text, the column holds text only: paragraphs, and the headings, lists, and quotes that `allowedBlocks` has.
+  There, {kbd}`/` only offers those.
+  A text column that's left empty shows the placeholder again.
+- Blocks that don't fit in their column, such as an image pasted in a text column, go after the grid, and so do the blocks of the columns removed by lowering the column count.
 - Turning selected blocks into a grid gives each Plone block, and each run of text, a column of its own.
 
-The option applies when blocks are added.
-Columns that already hold more than that, such as an image with a text below it, stay as they are, and their text can still be edited.
+Set the option when you start a project.
+It isn't meant for sites that already have grids with more than one block in a column: when an editor changes such a grid, the blocks that don't fit move below it.
 
 ## Adapt a block to its column
 

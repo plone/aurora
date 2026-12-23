@@ -19,7 +19,11 @@ import {
   getContainerSpecByBlocksParent,
   getContainerSpecs,
 } from './registry';
-import { getBlocksParentContent, isBlankParagraph } from './single-block';
+import {
+  getBlocksParentContent,
+  getSurplusBlocks,
+  isBlankParagraph,
+} from './single-block';
 
 /** Whether a block only holds text and inline elements, like a paragraph. */
 export const isTextLikeBlock = (editor: SlateEditor, node: TElement) =>
@@ -40,9 +44,10 @@ export const isTextLikeBlock = (editor: SlateEditor, node: TElement) =>
  *   `whenDisallowed: 'unwrap'`;
  * - moves after the container otherwise, so no content is lost.
  *
- * In a container with `singleBlock`, a container that can't be nested moves
- * after it instead of being unwrapped, and a blocks parent with one Plone block
- * has no empty lines around it.
+ * In a container with `singleBlock`, the blocks that don't fit next to the first
+ * one move after the container too, a container that can't be nested moves as a
+ * whole instead of being unwrapped, and a Plone block has no empty lines around
+ * it.
  *
  * Call it from the `normalizeNode` of the plugin that owns the blocks parent,
  * once the blocks parent itself is in place. Returns `true` when it changed the
@@ -120,6 +125,15 @@ export const normalizeInnerBlocks = (
     return true;
   }
 
+  if (toLift.length === 0 && spec.singleBlock) {
+    toLift.push(
+      ...getSurplusBlocks(editor, node.children).map((index) => [
+        ...path,
+        index,
+      ]),
+    );
+  }
+
   if (toLift.length > 0) {
     // Blocks the container can't hold go after the container, in their order:
     // moving the last one first keeps them in order.
@@ -131,20 +145,18 @@ export const normalizeInnerBlocks = (
     return true;
   }
 
-  if (spec.singleBlock) {
+  if (
+    spec.singleBlock &&
+    node.children.length > 1 &&
+    getBlocksParentContent(editor, node.children) === 'block'
+  ) {
     const blank = node.children.flatMap((child, index) =>
       isBlankParagraph(child) ? [[...path, index]] : [],
     );
-    if (
-      blank.length > 0 &&
-      node.children.length - blank.length === 1 &&
-      getBlocksParentContent(editor, node.children) === 'block'
-    ) {
-      editor.tf.withoutNormalizing(() => {
-        for (const at of blank.reverse()) editor.tf.removeNodes({ at });
-      });
-      return true;
-    }
+    editor.tf.withoutNormalizing(() => {
+      for (const at of blank.reverse()) editor.tf.removeNodes({ at });
+    });
+    return blank.length > 0;
   }
 
   return false;

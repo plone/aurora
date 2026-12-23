@@ -7,6 +7,7 @@ import {
   PageEndInsertPoint,
   type InsertScope,
 } from '../../../ui/block-insert-point';
+import { getGridOptions } from '../grid/options';
 import { GRID_COLUMN_KEY } from '../grid/types';
 
 /**
@@ -19,7 +20,7 @@ const BLOCK_GAP =
 
 /**
  * Where a block holds an insert point: at the top level of the page, or in
- * a column of a grid. The panels of an accordion have their own.
+ * a column of a grid, unless its columns hold a single block. The panels of an accordion have their own.
  */
 const insertScope = (
   editor: SlateEditor,
@@ -28,7 +29,9 @@ const insertScope = (
   if (!path) return null;
   if (path.length === 1) return 'page';
   const parent = editor.api.node<TElement>(path.slice(0, -1))?.[0];
-  return parent?.type === GRID_COLUMN_KEY ? 'column' : null;
+  return parent?.type === GRID_COLUMN_KEY && !getGridOptions(editor).singleBlock
+    ? 'column'
+    : null;
 };
 
 /**

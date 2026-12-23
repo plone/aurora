@@ -1,16 +1,17 @@
 import config from '@plone/registry';
 import { PLONE_BLOCK_TYPE } from '@plone/helpers';
+import { renderHook } from '@testing-library/react';
 import { createSlatePlugin, type Value } from 'platejs';
-import { createPlateEditor } from 'platejs/react';
+import { createPlateEditor, Plate } from 'platejs/react';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 
+import { useBlockMenu } from '../../../../hooks/use-block-menu';
 import { BaseBasicBlocksKit } from '../basic-blocks-base-kit';
-import { getInsertableInnerBlocks } from '../containers';
-import { resolveSlashMenuGroups } from '../slash-menu';
 import { turnIntoGrid } from './editor-transforms';
 import { handleGridKeyDown } from './grid-editor-plugin';
 import { GridKit } from './grid-kit';
 import { setGridColumnCount } from './transforms';
+import { isUnsetColumn, setTextColumn, syncTextColumn } from './unset-column';
 
 const blocks = config.blocks as unknown as Record<string, unknown>;
 const saved = blocks.blocksConfig;
@@ -83,50 +84,90 @@ const outline = (nodes: any[]): unknown[] =>
 const caret = (editor: any, path: number[]) =>
   editor.tf.select(editor.api.end(path));
 
-const menu = (editor: any, path: number[]) =>
-  resolveSlashMenuGroups(editor, undefined, {
-    hasTitleBlock: true,
-    container: {
-      type: 'grid',
-      availableBlocks: getInsertableInnerBlocks(editor, path),
-    },
+const menu = (editor: any, path: number[], options?: { inText?: boolean }) =>
+  renderHook(() => useBlockMenu(editor, path, options), {
+    wrapper: ({ children }) => <Plate editor={editor}>{children}</Plate>,
   })
-    .flatMap((group) => group.items)
+    .result.current.groups.flatMap((group) => group.items)
     .map((item) => item.value);
 
-describe('what the slash menu offers in a column', () => {
-  it('offers Plone blocks and text in an empty column', () => {
+const key = (name: string) =>
+  ({ key: name, preventDefault: () => {} }) as unknown as KeyboardEvent;
+
+describe('the blocks to choose from', () => {
+  it('are the Plone blocks and one text block in the block chooser', () => {
     const editor = createEditor([grid([p('')], [p('')])]);
-    expect(menu(editor, [0, 0, 0])).toEqual(
-      expect.arrayContaining(['p', 'h2', 'block_image', 'block_teaser']),
-    );
+    expect(menu(editor, [0, 0, 0]).sort()).toEqual([
+      'block_image',
+      'block_teaser',
+      'p',
+    ]);
   });
 
-  it('counts a column as empty while the slash menu is open in it', () => {
-    const line = {
-      type: 'p',
-      children: [
-        { text: '' },
-        { type: 'slash_input', children: [{ text: '' }] },
-        { text: '' },
-      ],
-    };
-    const editor = createEditor([grid([line], [p('')])], { normalize: false });
-    expect(menu(editor, [0, 0, 0])).toContain('block_image');
-  });
-
-  it('only offers text in a column with text', () => {
-    const editor = createEditor([grid([p('Text'), p('')], [p('')])]);
-    const offered = menu(editor, [0, 0, 1]);
-    expect(offered).toEqual(expect.arrayContaining(['p', 'h2']));
+  it('are only text blocks in the slash menu', () => {
+    const editor = createEditor([grid([p('')], [p('')])]);
+    const offered = menu(editor, [0, 0, 0], { inText: true });
+    expect(offered).toEqual(expect.arrayContaining(['p', 'h2', 'disc']));
     expect(offered.filter((value) => value.startsWith('block_'))).toEqual([]);
   });
 
-  it('offers Plone blocks next to text without the option', () => {
-    const editor = createEditor([grid([p('Text'), p('')], [p('')])], {
+  it('are all of them in both without the option', () => {
+    const editor = createEditor([grid([p('')], [p('')])], {
       singleBlock: false,
     });
-    expect(menu(editor, [0, 0, 1])).toContain('block_image');
+    for (const inText of [true, false]) {
+      expect(menu(editor, [0, 0, 0], { inText })).toEqual(
+        expect.arrayContaining(['p', 'h2', 'block_image']),
+      );
+    }
+  });
+});
+
+describe('a column without a block', () => {
+  const columnOf = (editor: any, index = 0) =>
+    editor.children[0].children[index];
+
+  it('takes no text', () => {
+    const editor = createEditor([grid([p('')], [p('')])]);
+    caret(editor, [0, 0, 0]);
+    expect(isUnsetColumn(editor, columnOf(editor))).toBe(true);
+    for (const name of ['a', 'Enter', 'Backspace']) {
+      expect(handleGridKeyDown(editor, key(name))).toBe(true);
+    }
+    editor.tf.insertText('a');
+    expect(outline(editor.children)).toEqual([[[''], ['']]]);
+  });
+
+  it('is not special without the option', () => {
+    const editor = createEditor([grid([p('')])], { singleBlock: false });
+    caret(editor, [0, 0, 0]);
+    expect(isUnsetColumn(editor, columnOf(editor))).toBe(false);
+    editor.tf.insertText('a');
+    expect(outline(editor.children)).toEqual([[['a']]]);
+  });
+
+  it('takes text once text is chosen, until the caret leaves it empty', () => {
+    const editor = createEditor([grid([p('')], [p('')])]);
+    caret(editor, [0, 0, 0]);
+    setTextColumn(editor, 'c0');
+    syncTextColumn(editor, columnOf(editor));
+    expect(isUnsetColumn(editor, columnOf(editor))).toBe(false);
+    editor.tf.insertText('a');
+    editor.tf.deleteBackward('character');
+    syncTextColumn(editor, columnOf(editor));
+    expect(isUnsetColumn(editor, columnOf(editor))).toBe(false);
+
+    caret(editor, [0, 1, 0]);
+    syncTextColumn(editor, columnOf(editor));
+    expect(isUnsetColumn(editor, columnOf(editor))).toBe(true);
+  });
+
+  it('is back after Backspace in an empty text column', () => {
+    const editor = createEditor([grid([p('')], [p('')])]);
+    caret(editor, [0, 0, 0]);
+    setTextColumn(editor, 'c0');
+    expect(handleGridKeyDown(editor, key('Backspace'))).toBe(true);
+    expect(isUnsetColumn(editor, columnOf(editor))).toBe(true);
   });
 });
 
@@ -182,14 +223,11 @@ describe('adding blocks to a column', () => {
     expect(outline(editor.children)).toEqual([[[''], ['<image>']], '<teaser>']);
   });
 
-  it('keeps a pasted grid whole, after the grid', () => {
+  it('puts the blocks of a pasted grid that do not fit after the grid', () => {
     const editor = createEditor([grid([p('Text')], [p('')])]);
     caret(editor, [0, 0, 0]);
-    editor.tf.insertFragment([grid([p('A')], [image()])]);
-    expect(outline(editor.children)).toEqual([
-      [['Text'], ['']],
-      [['A'], ['<image>']],
-    ]);
+    editor.tf.insertFragment([grid([p(' A')], [image()])]);
+    expect(outline(editor.children)).toEqual([[['Text A'], ['']], '<image>']);
   });
 
   it('undoes an insertion after the grid in one step', () => {
@@ -201,54 +239,27 @@ describe('adding blocks to a column', () => {
 
   it('does nothing on Enter in a column with a block', () => {
     const editor = createEditor([grid([image()], [p('Text')])]);
-    const event = { key: 'Enter', preventDefault: () => {} } as any;
     caret(editor, [0, 0, 0]);
-    expect(handleGridKeyDown(editor, event)).toBe(true);
+    expect(handleGridKeyDown(editor, key('Enter'))).toBe(true);
     caret(editor, [0, 1, 0]);
-    expect(handleGridKeyDown(editor, event)).toBe(false);
+    expect(handleGridKeyDown(editor, key('Enter'))).toBe(false);
   });
 });
 
 describe('emptying a column', () => {
-  it.each(['Backspace', 'Delete'])('removes its block on %s', (key) => {
+  it.each(['Backspace', 'Delete'])('removes its block on %s', (name) => {
     const editor = createEditor([grid([p('Text')], [image()])]);
     caret(editor, [0, 1, 0]);
-    const event = { key, preventDefault: () => {} } as any;
-    expect(handleGridKeyDown(editor, event)).toBe(true);
+    expect(handleGridKeyDown(editor, key(name))).toBe(true);
     expect(outline(editor.children)).toEqual([[['Text'], ['']]]);
-    expect(menu(editor, [0, 1, 0])).toContain('block_teaser');
+    expect(isUnsetColumn(editor, editor.children[0].children[1])).toBe(true);
   });
 
   it('keeps the block on Backspace without the option', () => {
     const editor = createEditor([grid([image()])], { singleBlock: false });
     caret(editor, [0, 0, 0]);
-    handleGridKeyDown(editor, {
-      key: 'Backspace',
-      preventDefault: () => {},
-    } as any);
+    handleGridKeyDown(editor, key('Backspace'));
     expect(outline(editor.children)).toEqual([[['<image>']]]);
-  });
-});
-
-describe('existing content that breaks the rule', () => {
-  const mixed = () => grid([image(), p('Text'), teaser()], [image(), image()]);
-
-  it('stays as it is, also when its text changes', () => {
-    const editor = createEditor([mixed()]);
-    caret(editor, [0, 0, 1]);
-    editor.tf.insertText('!');
-    editor.tf.insertBreak();
-    expect(outline(editor.children)).toEqual([
-      [
-        ['<image>', 'Text!', '', '<teaser>'],
-        ['<image>', '<image>'],
-      ],
-    ]);
-  });
-
-  it('gets no more Plone blocks', () => {
-    const editor = createEditor([mixed()]);
-    expect(menu(editor, [0, 0, 1])).not.toContain('block_image');
   });
 });
 

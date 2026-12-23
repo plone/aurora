@@ -10,7 +10,6 @@ import { DEFAULT_GRID_OPTIONS, gridSchema } from './options';
 import { gridColumnSettingsLevel, gridSettingsLevel } from './settings-levels';
 import { GRID_COLUMN_KEY, GRID_KEY, type GridPluginOptions } from './types';
 import { withInnerBlocksFragment } from '../containers/fragment';
-import { withSingleBlock } from '../containers/single-block';
 
 export type GridConfig = PluginConfig<typeof GRID_KEY, GridPluginOptions>;
 
@@ -44,9 +43,7 @@ export const BaseGridPlugin = createTSlatePlugin<GridConfig>({
     },
   }))
   // Copying a block of a column copies the block, not the grid around it.
-  .overrideEditor(withInnerBlocksFragment)
-  // With `singleBlock`, a second block goes after the grid.
-  .overrideEditor(withSingleBlock);
+  .overrideEditor(withInnerBlocksFragment);
 
 export const BaseGridColumnPlugin = createSlatePlugin({
   key: GRID_COLUMN_KEY,

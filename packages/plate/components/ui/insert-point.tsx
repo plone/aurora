@@ -80,6 +80,10 @@ export type InsertPointProps = Omit<
 > & {
   /** Where the block goes, read when the chooser opens and on a choice. */
   getTarget: () => InsertTarget | undefined;
+  /** Another button than the line with a +. It opens the chooser. */
+  button?: React.ReactElement;
+  /** Runs once the chosen block is in the page. */
+  onInserted?: () => void;
 };
 
 /**
@@ -198,7 +202,13 @@ const KEEP_FROM_EDITOR = {
   onPaste: stopPropagation,
 };
 
-export function InsertPoint({ label, getTarget, ...props }: InsertPointProps) {
+export function InsertPoint({
+  label,
+  getTarget,
+  button: customButton,
+  onInserted,
+  ...props
+}: InsertPointProps) {
   const editor = useEditorRef();
   const [target, setTarget] = React.useState<InsertTarget>();
   // Whether a block was chosen: the focus then goes to it, not to the +.
@@ -212,14 +222,18 @@ export function InsertPoint({ label, getTarget, ...props }: InsertPointProps) {
         setTarget(nextOpen ? getTarget() : undefined);
       }}
     >
-      <InsertLine
-        {...props}
-        label={label}
-        open={!!target}
-        wrapButton={(button) => (
-          <PopoverTrigger asChild>{button}</PopoverTrigger>
-        )}
-      />
+      {customButton ? (
+        <PopoverTrigger asChild>{customButton}</PopoverTrigger>
+      ) : (
+        <InsertLine
+          {...props}
+          label={label}
+          open={!!target}
+          wrapButton={(button) => (
+            <PopoverTrigger asChild>{button}</PopoverTrigger>
+          )}
+        />
+      )}
       {target && (
         <PopoverContent
           className={blockMenuPopoverClass}
@@ -248,6 +262,7 @@ export function InsertPoint({ label, getTarget, ...props }: InsertPointProps) {
               insertChosenBlock(editor, current, () =>
                 item.onSelect(editor, item.value),
               );
+              onInserted?.();
               onceRendered(editor, () => {
                 if (item.focusEditor !== false) editor.tf.focus();
                 animate();

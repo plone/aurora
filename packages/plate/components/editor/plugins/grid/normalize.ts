@@ -1,17 +1,12 @@
 import {
   ElementApi,
   nanoid,
-  PathApi,
   type Path,
   type SlateEditor,
   type TElement,
 } from 'platejs';
 
-import {
-  createEmptyParagraph,
-  normalizeInnerBlocks,
-  splitForSingleBlock,
-} from '../containers';
+import { createEmptyParagraph, normalizeInnerBlocks } from '../containers';
 import { GRID_GAPS, getGridOptions } from './options';
 import {
   createGridColumn,
@@ -35,12 +30,7 @@ const normalizeGrid = (
   node: TElement,
   path: Path,
 ): boolean => {
-  const { maxColumns, singleBlock } = getGridOptions(editor);
-  /** The blocks that fit in a column, and the ones that go after the grid. */
-  const split = (column: TElement, blocks: TElement[]) =>
-    singleBlock
-      ? splitForSingleBlock(editor, column.children, blocks)
-      : { inside: blocks, after: [] };
+  const { maxColumns } = getGridOptions(editor);
 
   const defaults: Record<string, unknown> = {};
   if (typeof node.id !== 'string' || !node.id) defaults.id = nanoid();
@@ -68,10 +58,7 @@ const normalizeGrid = (
   if (index >= 0) {
     const at = [...path, index];
     const previous = index > 0 ? node.children[index - 1] : undefined;
-    if (
-      isGridColumnElement(previous) &&
-      split(previous, [node.children[index] as TElement]).after.length === 0
-    ) {
+    if (isGridColumnElement(previous)) {
       editor.tf.moveNodes({
         at,
         to: [...path, index - 1, previous.children.length],
@@ -85,27 +72,20 @@ const normalizeGrid = (
     return true;
   }
 
-  // Columns beyond the maximum move their blocks into the last one allowed,
-  // or after the grid when it can't hold them.
+  // Columns beyond the maximum move their blocks into the last one allowed.
   if (node.children.length > maxColumns) {
     const extraPath = [...path, node.children.length - 1];
     const extra = node.children.at(-1) as TElement;
     const lastPath = [...path, maxColumns - 1];
     const last = node.children[maxColumns - 1] as TElement;
     editor.tf.withoutNormalizing(() => {
-      const { inside, after } = isEmptyColumn(extra)
-        ? { inside: [], after: [] }
-        : split(last, extra.children as TElement[]);
-      if (after.length > 0) {
-        editor.tf.insertNodes(after, { at: PathApi.next(path) });
-      }
-      if (inside.length > 0) {
+      if (!isEmptyColumn(extra)) {
         if (isEmptyColumn(last)) {
           editor.tf.removeNodes({ at: [...lastPath, 0] });
         }
         const offset = editor.api.node<TElement>(lastPath)![0].children.length;
-        inside.forEach((block, position) => {
-          editor.tf.insertNodes(block, {
+        extra.children.forEach((block, position) => {
+          editor.tf.insertNodes(block as TElement, {
             at: [...lastPath, offset + position],
           });
         });

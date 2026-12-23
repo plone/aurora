@@ -126,6 +126,8 @@
       "columnPlace": "colonna {{position}}",
       "columnOf": "Colonna {{position}} di {{total}}",
       "emptyColumn": "Digita / per aggiungere un blocco",
+      "addBlock": "Aggiungi un blocco alla colonna {{position}}",
+      "emptyTextColumn": "Digita il testo",
       "moveLeft": "Sposta a sinistra",
       "moveRight": "Sposta a destra",
       "duplicateColumn": "Duplica colonna",

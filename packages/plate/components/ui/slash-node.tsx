@@ -9,7 +9,10 @@ import { PlateElement } from 'platejs/react';
 import { useBlockMenu } from '../../hooks/use-block-menu';
 import { cn } from '../../lib/utils';
 import { prepareInsertAnimation } from '../editor/plugins/block-insert/animate-insertion';
-import { onceRendered } from '../editor/plugins/block-insert/once-rendered';
+import {
+  ensureEditorFocus,
+  onceRendered,
+} from '../editor/plugins/block-insert/once-rendered';
 import { useTranslation } from '../editor/plugins/i18n';
 import {
   blockMenuClass,
@@ -52,7 +55,9 @@ function SlashMenu({
   path,
 }: Pick<PlateElementProps<TComboboxInputElement>, 'editor' | 'path'>) {
   const { t } = useTranslation();
-  const { groups, nestingNote } = useBlockMenu(editor, path);
+  const { groups, nestingNote } = useBlockMenu(editor, path, {
+    inText: true,
+  });
   const noteId = React.useId();
   const store = useComboboxContext()!;
   const search = store.useState('value');
@@ -140,7 +145,12 @@ function SlashMenu({
                         }}
                         onClick={() => {
                           item.onSelect(editor, item.value);
-                          onceRendered(editor, () => animate.current());
+                          onceRendered(editor, () => {
+                            if (item.focusEditor !== false) {
+                              ensureEditorFocus(editor);
+                            }
+                            animate.current();
+                          });
                         }}
                       >
                         <span aria-hidden="true">{item.icon}</span>

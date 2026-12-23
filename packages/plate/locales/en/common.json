@@ -126,6 +126,8 @@
       "columnPlace": "column {{position}}",
       "columnOf": "Column {{position}} of {{total}}",
       "emptyColumn": "Type / to add a block",
+      "addBlock": "Add a block to column {{position}}",
+      "emptyTextColumn": "Type text",
       "moveLeft": "Move left",
       "moveRight": "Move right",
       "duplicateColumn": "Duplicate column",

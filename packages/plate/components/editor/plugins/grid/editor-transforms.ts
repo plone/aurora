@@ -7,7 +7,7 @@ import {
 } from 'platejs';
 
 import { setSettingsTarget } from '../block-settings';
-import { getBlockContainer, splitForSingleBlock } from '../containers';
+import { getBlockContainer, getSurplusBlocks } from '../containers';
 import { TITLE_BLOCK_TYPE } from '../title';
 import { equalLayout, getGridOptions } from './options';
 import { createGrid, isGridColumnElement, isGridElement } from './transforms';
@@ -58,7 +58,7 @@ export const turnIntoGrid = (editor: SlateEditor): boolean => {
     columns = [];
     for (const [node] of entries) {
       const last = columns.at(-1);
-      if (last && splitForSingleBlock(editor, last, [node]).inside.length > 0) {
+      if (last && getSurplusBlocks(editor, [...last, node]).length === 0) {
         last.push(node);
       } else {
         columns.push([node]);
