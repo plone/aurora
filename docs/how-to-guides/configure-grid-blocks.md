@@ -129,11 +129,25 @@ export const gridOptions = {
 
 - An empty column shows no text editor, only a placeholder with a {guilabel}`+` button in its center.
   The button opens the block chooser, with the Plone blocks of `allowedBlocks`, and Text.
+
+  ```{image} /_static/how-to-guides/configure-grid-blocks/single-block-empty.png
+  :alt: A grid with two empty columns. Each one is covered by a gray placeholder with a big round plus button in its center.
+  ```
+
+  ```{image} /_static/how-to-guides/configure-grid-blocks/single-block-chooser.png
+  :alt: The block chooser, open below the plus button of the first column. It offers Text, Image, Teaser, Video, and Listing.
+  ```
+
 - Once it has a Plone block, such as a Teaser, the column is full, and nothing else can be added.
   To choose another block, delete the one it has, with {kbd}`Backspace` or {kbd}`Delete`.
 - With Text, the column holds text only: paragraphs, and the headings, lists, and quotes that `allowedBlocks` has.
   There, {kbd}`/` only offers those.
   A text column that's left empty shows the placeholder again.
+
+  ```{image} /_static/how-to-guides/configure-grid-blocks/single-block-text.png
+  :alt: A grid with a Teaser block in the first column, and text in the second one. The slash menu is open in the text, and only offers text, headings, lists, and a blockquote.
+  ```
+
 - Blocks that don't fit in their column, such as an image pasted in a text column, go after the grid, and so do the blocks of the columns removed by lowering the column count.
 - Turning selected blocks into a grid gives each Plone block, and each run of text, a column of its own.
 
