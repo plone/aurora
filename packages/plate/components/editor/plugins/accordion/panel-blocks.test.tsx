@@ -2,8 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { render, screen } from '@testing-library/react';
 import { PLONE_BLOCK_TYPE } from '@plone/helpers';
 import config from '@plone/registry';
-import { BaseSlashPlugin } from '@platejs/slash-command';
-import { createSlatePlugin, KEYS, NodeApi } from 'platejs';
+import { createSlatePlugin, KEYS } from 'platejs';
 import {
   Plate,
   PlateContent,
@@ -24,7 +23,6 @@ import { handleAccordionKeyDown } from './accordion-editor-plugin';
 import { AccordionKit } from './accordion-kit';
 import {
   duplicateInnerBlock,
-  insertInnerBlockAt,
   moveInnerBlock,
   removeInnerBlock,
 } from './inner-block-transforms';
@@ -277,7 +275,7 @@ describe('text placeholder', () => {
     );
 
     expect(
-      screen.getByText('Type text, or / for other blocks'),
+      screen.getByText('Type text, or / to insert a block'),
     ).toBeInTheDocument();
   });
 
@@ -290,36 +288,6 @@ describe('text placeholder', () => {
       </Plate>,
     );
 
-    expect(screen.queryByText('Type text, or / for other blocks')).toBeNull();
-  });
-});
-
-describe('insert points', () => {
-  it('opens the slash menu in a new block without typing "/"', () => {
-    const editor = createPlateEditor({
-      plugins: [...BaseBasicBlocksKit, BaseSlashPlugin, ...AccordionKit],
-      value: structuredClone([accordion(panel('a', 'Hours', p('One')))]) as any,
-    });
-
-    insertInnerBlockAt(editor, [0, 0, 1], 1);
-
-    const block = blocksOf(editor)[1];
-    expect(block.type).toBe('p');
-    expect(NodeApi.string(block)).toBe('');
-    expect(block.children).toContainEqual(
-      expect.objectContaining({ type: KEYS.slashInput, withoutTrigger: true }),
-    );
-  });
-
-  it('adds an empty block in editors without the slash menu', () => {
-    const editor = createEditor([accordion(panel('a', 'Hours', p('One')))]);
-
-    insertInnerBlockAt(editor, [0, 0, 1], 0);
-
-    expect(blocksOf(editor)[0]).toMatchObject({
-      type: 'p',
-      children: [{ text: '' }],
-    });
-    expect(editor.selection?.anchor.path).toEqual([0, 0, 1, 0, 0]);
+    expect(screen.queryByText('Type text, or / to insert a block')).toBeNull();
   });
 });

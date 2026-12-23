@@ -20,6 +20,7 @@ const TeaserBlockInfo = {
   category: 'teaser',
   blockSchema: TeaserSchema,
   icon: LinkIcon,
+  mostUsed: true,
   defaultBlockWidth: 'default',
   getSizes: getTeaserBlockSizes,
   // The teaser's own `align`: it only says where the image goes, so it

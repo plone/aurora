@@ -125,9 +125,10 @@ export function GridColumnElement(
         'block-grid__column',
         isDragging && 'opacity-50',
         // Edit mode only: a visible frame, a strip at the top for the
-        // handle, and room around the blocks.
+        // handle, one at the bottom for the last insert point, and room
+        // around the blocks.
         `
-          group/column relative rounded-md px-3.5 pt-9 pb-3 outline-1 -outline-offset-1
+          group/column relative rounded-md px-3.5 pt-9 pb-8 outline-1 -outline-offset-1
           outline-muted-foreground/45 transition-[outline-color] outline-dashed
           hover:outline-muted-foreground/80
           data-[active=true]:outline-2 data-[active=true]:-outline-offset-2

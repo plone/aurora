@@ -23,6 +23,7 @@ import { insertAccordion } from './plugins/accordion/editor-transforms';
 import { ACCORDION_KEY } from './plugins/accordion/types';
 import { insertGrid, turnIntoGrid } from './plugins/grid/editor-transforms';
 import { GRID_KEY } from './plugins/grid/types';
+import { removeInsertLine } from './plugins/block-insert/transforms';
 import { SuggestionPlugin } from './plugins/suggestion-kit';
 import { withBlockWidthDefaults } from './plugins/block-width-plugin';
 
@@ -52,6 +53,16 @@ const insertBlockMap: Record<
   [ACTION_THREE_COLUMNS]: (editor) =>
     insertColumnGroup(editor, { columns: 3, select: true }),
   [KEYS.audio]: (editor) => insertAudioPlaceholder(editor, { select: true }),
+  // A quote holds paragraphs: with bare text in it, the editor wraps the text,
+  // and the selection ends up in the block above.
+  [KEYS.blockquote]: (editor, type) => {
+    const block = editor.api.block();
+    if (!block) return;
+    editor.tf.insertNodes(
+      { type, children: [editor.api.create.block()] },
+      { at: PathApi.next(block[1]), select: true },
+    );
+  },
   [KEYS.callout]: (editor) => insertCallout(editor, { select: true }),
   [KEYS.codeBlock]: (editor) => insertCodeBlock(editor, { select: true }),
   [KEYS.file]: (editor) => insertFilePlaceholder(editor, { select: true }),
@@ -78,6 +89,7 @@ export const insertBlock = (editor: PlateEditor, type: string) => {
     const block = editor.api.block();
 
     if (!block) return;
+    const line = editor.api.pathRef(block[1]);
     if (type in insertBlockMap) {
       insertBlockMap[type](editor, type);
     } else {
@@ -86,9 +98,19 @@ export const insertBlock = (editor: PlateEditor, type: string) => {
         select: true,
       });
     }
-    if (getBlockType(block[0]) !== type) {
+    // The new block takes the place of the empty line it was inserted from. The
+    // selection can be deep in the block, such as in a table's cell, so the
+    // line isn't always next to the selected one.
+    const at = line.unref();
+    const { selection } = editor;
+    if (
+      at &&
+      getBlockType(block[0]) !== type &&
+      editor.api.isEmpty(at) &&
+      !(selection && PathApi.isAncestor(at, selection.anchor.path))
+    ) {
       editor.getApi(SuggestionPlugin).suggestion.withoutSuggestions(() => {
-        editor.tf.removeNodes({ previousEmptyBlock: true });
+        removeInsertLine(editor, at);
       });
     }
   });

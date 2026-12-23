@@ -135,9 +135,71 @@ export default function install(config: ConfigType) {
     ListingBlockInfo as unknown as BlockConfigBase;
   config.blocks.blocksConfig.maps = MapsBlockInfo as unknown as BlockConfigBase;
 
+  // The sections of the block chooser and the "/" menu, in their order. A
+  // block's `group` is the id of its section: `common`, unless it says another.
+  config.blocks.groupBlocksOrder = [
+    {
+      id: 'mostUsed',
+      title: { id: 'plate.blockInsert.mostUsed', defaultMessage: 'Most used' },
+    },
+    {
+      id: 'common',
+      title: { id: 'plate.slashMenu.groups.blocks', defaultMessage: 'Blocks' },
+    },
+    {
+      id: 'layout',
+      title: { id: 'plate.blockInsert.layout', defaultMessage: 'Layout' },
+    },
+    {
+      id: 'text',
+      title: {
+        id: 'plate.slashMenu.groups.textBlocks',
+        defaultMessage: 'Text blocks',
+      },
+    },
+  ];
+
+  // The order of the blocks in the block chooser and the "/" menu, inside each
+  // of their sections. It doesn't depend on the language, as an alphabetical
+  // one would. The blocks that aren't here go last.
+  config.blocks.blocksOrder = [
+    // Most used
+    'p',
+    'image',
+    'teaser',
+    'grid',
+    // Blocks
+    'video',
+    'listing',
+    'maps',
+    // Layout
+    'accordion',
+    'action_three_columns',
+    'toc',
+    // Text blocks
+    'title',
+    'h2',
+    'h3',
+    'h4',
+    'h5',
+    'h6',
+    'disc',
+    'decimal',
+    'todo',
+    'blockquote',
+    'table',
+    'code_block',
+    'callout',
+    'toggle',
+  ];
+
+  // `group` is the section of the block in the chooser, and `category` is for
+  // its styles.
   const plateBlocksConfig = {
     p: {
       category: 'text',
+      group: 'text',
+      mostUsed: true,
       blockWidth: {
         defaultWidth: 'narrow',
         widths: ['narrow'],
@@ -145,6 +207,7 @@ export default function install(config: ConfigType) {
     },
     h1: {
       category: 'text',
+      group: 'text',
       blockWidth: {
         defaultWidth: 'narrow',
         widths: ['narrow'],
@@ -152,6 +215,7 @@ export default function install(config: ConfigType) {
     },
     h2: {
       category: 'text',
+      group: 'text',
       blockWidth: {
         defaultWidth: 'narrow',
         widths: ['narrow'],
@@ -159,6 +223,7 @@ export default function install(config: ConfigType) {
     },
     h3: {
       category: 'text',
+      group: 'text',
       blockWidth: {
         defaultWidth: 'narrow',
         widths: ['narrow'],
@@ -166,6 +231,7 @@ export default function install(config: ConfigType) {
     },
     h4: {
       category: 'text',
+      group: 'text',
       blockWidth: {
         defaultWidth: 'narrow',
         widths: ['narrow'],
@@ -173,6 +239,7 @@ export default function install(config: ConfigType) {
     },
     h5: {
       category: 'text',
+      group: 'text',
       blockWidth: {
         defaultWidth: 'narrow',
         widths: ['narrow'],
@@ -180,6 +247,7 @@ export default function install(config: ConfigType) {
     },
     h6: {
       category: 'text',
+      group: 'text',
       blockWidth: {
         defaultWidth: 'narrow',
         widths: ['narrow'],
@@ -187,6 +255,7 @@ export default function install(config: ConfigType) {
     },
     blockquote: {
       category: 'text',
+      group: 'text',
     },
     hr: {
       category: 'separator',
@@ -195,12 +264,15 @@ export default function install(config: ConfigType) {
     },
     code_block: {
       category: 'text',
+      group: 'text',
     },
     toggle: {
       category: 'text',
+      group: 'text',
     },
     title: {
       category: 'text',
+      group: 'text',
       // The title belongs to the page, not to a band of its own.
       blockThemes: false,
       blockWidth: {
@@ -210,6 +282,7 @@ export default function install(config: ConfigType) {
     },
     toc: {
       category: 'navigation',
+      group: 'layout',
       blockWidth: {
         defaultWidth: 'default',
         widths: ['layout', 'default', 'narrow'],
@@ -217,12 +290,15 @@ export default function install(config: ConfigType) {
     },
     callout: {
       category: 'common',
+      group: 'text',
     },
     table: {
       category: 'common',
+      group: 'text',
     },
     column_group: {
       category: 'layout',
+      group: 'layout',
     },
     column: {
       category: 'layout',
@@ -231,9 +307,12 @@ export default function install(config: ConfigType) {
     },
     accordion: {
       category: 'layout',
+      group: 'layout',
     },
     grid: {
       category: 'layout',
+      group: 'layout',
+      mostUsed: true,
     },
   };
 
