@@ -5,6 +5,7 @@ import { PathApi } from 'platejs';
 import { type PlateEditor, useEditorRef } from 'platejs/react';
 
 import { cn } from '../../lib/utils';
+import { prepareInsertAnimation } from '../editor/plugins/block-insert/animate-insertion';
 import {
   insertChosenBlock,
   type InsertTarget,
@@ -196,23 +197,32 @@ const KEEP_FROM_EDITOR = {
 };
 
 /**
- * Focuses the editor as soon as the new block is rendered: Slate can't take
- * the focus before, and what's typed after a choice would be lost if it
- * waited for the chooser to fade out.
+ * Runs `callback` as soon as the block with the selection is rendered, before
+ * it's painted. Slate can't take the focus earlier, and later, what's typed
+ * right after a choice would be lost.
  */
-const focusOnceRendered = (editor: PlateEditor, tries = 100) => {
-  setTimeout(() => {
-    const { selection } = editor;
+const onceRendered = (editor: PlateEditor, callback: () => void) => {
+  const root = editor.api.toDOMNode(editor);
+  if (!root) return;
+  const run = () => {
     if (
-      editor.operations.length === 0 &&
-      selection &&
-      editor.api.toDOMRange(selection)
+      editor.operations.length > 0 ||
+      !editor.selection ||
+      !editor.api.toDOMRange(editor.selection)
     ) {
-      editor.tf.focus();
-    } else if (tries > 0) {
-      focusOnceRendered(editor, tries - 1);
+      return;
     }
-  });
+    observer.disconnect();
+    clearTimeout(timer);
+    callback();
+  };
+  const observer = new MutationObserver(run);
+  observer.observe(root, { childList: true, subtree: true });
+  // Text chosen for an empty line changes nothing in the page.
+  const timer = setTimeout(() => {
+    run();
+    observer.disconnect();
+  }, 100);
 };
 
 export function InsertPoint({ label, getTarget, ...props }: InsertPointProps) {
@@ -260,10 +270,15 @@ export function InsertPoint({ label, getTarget, ...props }: InsertPointProps) {
               chosen.current = true;
               setTarget(undefined);
               // The page can change meanwhile, as when an upload ends.
-              insertChosenBlock(editor, getTarget() ?? target, () =>
+              const current = getTarget() ?? target;
+              const animate = prepareInsertAnimation(editor, current.at);
+              insertChosenBlock(editor, current, () =>
                 item.onSelect(editor, item.value),
               );
-              if (item.focusEditor !== false) focusOnceRendered(editor);
+              onceRendered(editor, () => {
+                if (item.focusEditor !== false) editor.tf.focus();
+                animate();
+              });
             }}
           />
         </PopoverContent>

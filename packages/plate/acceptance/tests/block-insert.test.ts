@@ -251,6 +251,44 @@ test('shows every insert point at the same width, in the gap', async ({
   ).toEqual(['hr']);
 });
 
+for (const [place, extra] of [
+  ['between two blocks', [paragraph('First'), paragraph('Second')]],
+  ['at an empty last line', [paragraph('First'), paragraph('')]],
+  ['after the last block', [paragraph('First')]],
+] as const) {
+  for (const block of ['Text', 'Image']) {
+    test(`inserts ${block} right below the line, ${place}`, async ({
+      page,
+    }) => {
+      await login(page);
+      const pageId = await createNativeBlocksPage(page, [], {
+        extra: [...extra],
+      });
+      await openInEditor(page, pageId);
+      const insertPoint = page.locator(
+        `[data-block-insert="${place === 'between two blocks' ? 2 : 'end'}"]`,
+      );
+      await insertPoint.hover();
+      const line = (await insertPoint.boundingBox())!;
+      const lineY = line.y + line.height / 2;
+      await insertPoint.getByRole('button').click();
+      await page.getByRole('option', { name: block, exact: true }).click();
+
+      // The third block, after the title and "First".
+      const inserted = page.locator(
+        '[data-slate-editor] > [data-slate-node="element"] >> nth=2',
+      );
+      const top = async () => (await inserted.boundingBox())!.y - lineY;
+      await expect(page.locator('[data-slate-editor]').first()).toBeFocused();
+      await page.waitForFunction(() =>
+        document.getAnimations().every((a) => a.playState !== 'running'),
+      );
+      expect(await top()).toBeGreaterThan(0);
+      expect(await top()).toBeLessThan(24);
+    });
+  }
+}
+
 test('replaces an empty line between two blocks', async ({ page }) => {
   await login(page);
   const pageId = await createNativeBlocksPage(page, [], {
@@ -259,12 +297,11 @@ test('replaces an empty line between two blocks', async ({ page }) => {
   await openInEditor(page, pageId);
   const editorHandle = await getEditorHandle(page);
 
-  // Always shown, and the only one around the empty line.
+  // Always shown, above the empty line.
   const button = page.getByRole('button', {
     name: 'Choose a block for this empty line',
   });
-  await expect(page.locator('[data-block-insert="2"]')).toHaveCount(0);
-  await expect(circle(page.locator('[data-block-insert="3"]'))).toHaveCSS(
+  await expect(circle(page.locator('[data-block-insert="2"]'))).toHaveCSS(
     'opacity',
     '1',
   );

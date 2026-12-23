@@ -21,11 +21,17 @@ import { InsertPoint } from './insert-point';
  * separates it from the next block: they take no room, so the page is laid
  * out as in the published view, and nothing moves when one shows.
  *
+ * The block always goes in right below the line:
+ *
  * - Between two blocks, it shows while the pointer is over the gap. On a
  *   touch screen, which has no hover, the two around the block with the
  *   selection show.
- * - Under an empty line it always shows: grey, and blue while the line has
- *   the selection. The block chosen there replaces the line.
+ * - Above an empty line it always shows: grey, and blue while the line has
+ *   the selection. The block chosen there takes the line's place.
+ * - After the last block of the page it always shows too.
+ *
+ * A column that only has an empty line is the exception: the column's
+ * toolbar is above it, so the insert point is below.
  *
  * Only the one at the end of the page is in the Tab order: elsewhere, Enter
  * at the end of a block makes an empty one, and "/" there chooses another.
@@ -73,6 +79,7 @@ const getPlace = (editor: SlateEditor, element: TElement) => {
     selected === index + 1,
     (siblings[0] as TElement).type === TITLE_BLOCK_TYPE,
     siblings[index + 1]?.type === editor.getType(KEYS.hr),
+    index === siblings.length - 2,
   ]
     .map(Number)
     .join(':');
@@ -128,15 +135,20 @@ export function BlockInsertPoint({
     nextSelected,
     titled,
     nextIsSeparator,
+    nextIsLast,
   ] = place.split(':').map(Number);
-  // An empty line has its own insert point: one more above it would only
-  // add another empty line.
-  if (nextIsEmpty && !isEmpty) return null;
+  // The insert point of an empty line at the end is the one above it.
+  if (isLast && isEmpty && index > 0) return null;
 
   const inPage = scope === 'page';
-  const isPageEnd = inPage && !!isLast;
-  const alwaysShown = isPageEnd || !!isEmpty;
+  // The empty line that the block takes the place of, if any.
+  const replaces = !!nextIsEmpty || !!(isLast && isEmpty);
+  const isEnd = !!isLast || !!(nextIsEmpty && nextIsLast);
+  const isPageEnd = inPage && isEnd;
+  const alwaysShown = isPageEnd || replaces;
   const nearSelection = !!selected || !!nextSelected;
+  // The line it's about has the selection.
+  const current = nextIsEmpty ? !!nextSelected : !!selected;
   // The blocks are numbered without the title.
   const before = titled ? index : index + 1;
 
@@ -146,14 +158,14 @@ export function BlockInsertPoint({
         defaultValue: 'Add a block at the end of the page',
       });
     }
-    if (isEmpty) {
-      return t('plate.blockInsert.replaceEmptyLine', {
-        defaultValue: 'Choose a block for this empty line',
-      });
-    }
-    if (isLast) {
+    if (isEnd) {
       return t('plate.blockInsert.addToColumn', {
         defaultValue: 'Add a block at the end of the column',
+      });
+    }
+    if (replaces) {
+      return t('plate.blockInsert.replaceEmptyLine', {
+        defaultValue: 'Choose a block for this empty line',
       });
     }
     if (inPage && element.type === TITLE_BLOCK_TYPE) {
@@ -171,8 +183,6 @@ export function BlockInsertPoint({
   const getPosition = () => {
     // The last block of a column has no gap: it's over the column's padding.
     if (!inPage && isLast) return 'top-full h-8';
-    // A last block that isn't an empty line: below its gap.
-    if (isPageEnd && !isEmpty) return 'top-full h-9';
     // The separator brings its own room: there's no gap before it.
     if (nextIsSeparator) return 'top-full h-3.5';
     return 'bottom-0 h-(--block-insert-gap) min-h-3.5';
@@ -194,7 +204,7 @@ export function BlockInsertPoint({
       // A touch screen shows the two around the selection.
       shown={alwaysShown ? 'always' : nearSelection ? 'touch' : 'hover'}
       style={{ left: getIndent(editor, element) }}
-      tone={alwaysShown && !selected ? 'muted' : 'primary'}
+      tone={alwaysShown && !current ? 'muted' : 'primary'}
       buttonTabIndex={isPageEnd ? undefined : -1}
       // A touch target that's big enough. It overlaps the neighbouring
       // blocks a little, but doesn't move them.

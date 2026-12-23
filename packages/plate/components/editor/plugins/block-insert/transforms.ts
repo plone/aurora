@@ -27,14 +27,28 @@ export const isEmptyParagraph = (editor: SlateEditor, node: unknown) =>
 /** Where a new block goes, and whether it takes the place of the one there. */
 export type InsertTarget = { at: Path; replace: boolean };
 
-/** After the block at `path`, or in its place when it's an empty line. */
+/** At `path`, or in the place of the empty line that's there. */
+export const getInsertTargetAt = (
+  editor: SlateEditor,
+  path: Path,
+): InsertTarget => ({
+  at: path,
+  replace: isEmptyParagraph(editor, editor.api.node(path)?.[0]),
+});
+
+/**
+ * After the block at `path`. A block that's the only one, and an empty line,
+ * is replaced instead.
+ */
 export const getInsertTarget = (
   editor: SlateEditor,
   path: Path,
-): InsertTarget =>
-  isEmptyParagraph(editor, editor.api.node(path)?.[0])
-    ? { at: path, replace: true }
-    : { at: PathApi.next(path), replace: false };
+): InsertTarget => {
+  const next = PathApi.next(path);
+  const isOnly = !PathApi.hasPrevious(path) && !editor.api.node(next);
+  const own = getInsertTargetAt(editor, path);
+  return isOnly && own.replace ? own : getInsertTargetAt(editor, next);
+};
 
 /**
  * Inserts a chosen block. `insert` is what the block's item does in the slash

@@ -17,11 +17,24 @@ const texts = (value: Value) =>
   value.map((node) => `${node.type}:${(node.children[0] as any).text}`);
 
 describe('block insert transforms', () => {
-  it('puts a block after another, or in the place of an empty line', () => {
-    const editor = createEditor([p('First'), p('')]);
+  it('puts a block right after another', () => {
+    const editor = createEditor([p('First'), p('Second')]);
 
     expect(getInsertTarget(editor, [0])).toEqual({ at: [1], replace: false });
-    expect(getInsertTarget(editor, [1])).toEqual({ at: [1], replace: true });
+    expect(getInsertTarget(editor, [1])).toEqual({ at: [2], replace: false });
+  });
+
+  it('puts a block in the place of the empty line that follows', () => {
+    const editor = createEditor([p('First'), p(''), p('Third')]);
+
+    expect(getInsertTarget(editor, [0])).toEqual({ at: [1], replace: true });
+    expect(getInsertTarget(editor, [1])).toEqual({ at: [2], replace: false });
+  });
+
+  it('puts a block in the place of an empty line on its own', () => {
+    const editor = createEditor([p('')]);
+
+    expect(getInsertTarget(editor, [0])).toEqual({ at: [0], replace: true });
   });
 
   it('inserts a block that replaces the line it starts from', () => {

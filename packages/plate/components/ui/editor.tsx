@@ -120,11 +120,11 @@ export const editorVariants = cva(
           size-full px-16 pt-4 pb-72 text-base
           sm:px-24
         `,
-        // Room for the insert point under the last block, which the editor
-        // would clip.
+        // Room for the + in the last block's gap, which is a bit taller: the
+        // editor would clip it.
         block: `
           px-6
-          has-[[data-block-insert=end]]:pb-9
+          has-[[data-block-insert=end]]:pb-2
         `,
         none: '',
         select: `

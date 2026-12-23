@@ -15,7 +15,10 @@ import { useEditorRef, useEditorSelector } from 'platejs/react';
 import { cn } from '../../lib/utils';
 import { findAccordionNodePath } from '../editor/plugins/accordion/find-path';
 import { ACCORDION_PANEL_CONTENT_KEY } from '../editor/plugins/accordion/types';
-import { getInsertTarget } from '../editor/plugins/block-insert/transforms';
+import {
+  getInsertTargetAt,
+  isEmptyParagraph,
+} from '../editor/plugins/block-insert/transforms';
 import { useTranslation } from '../editor/plugins/i18n';
 import { InsertPoint, type InsertPointProps } from './insert-point';
 
@@ -106,11 +109,78 @@ export function InsertBlockPoint({
       tone={tone}
       shown={shown}
       label={label}
-      getTarget={() =>
-        index > 0
-          ? getInsertTarget(editor, [...contentPath, index - 1])
-          : { at: [...contentPath, 0], replace: false }
-      }
+      getTarget={() => getInsertTargetAt(editor, [...contentPath, index])}
+    />
+  );
+}
+
+/** Whether the selection is inside the node at `path`. */
+export const useSelectionInside = (path: Path) => {
+  const key = path.join('.');
+  return useEditorSelector(
+    (editor) => {
+      const selection = editor.selection;
+      return (
+        !!selection &&
+        PathApi.isAncestor(path, selection.anchor.path) &&
+        PathApi.isAncestor(path, selection.focus.path)
+      );
+    },
+    // `key` stands for `path`.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [key],
+  );
+};
+
+/**
+ * The insert point at the end of a panel: after its last block or, when
+ * that's an empty line, above it, as the block chosen takes its place.
+ */
+export function EndInsertPoint({
+  panelPath,
+  index,
+  className,
+}: {
+  panelPath: Path;
+  index: number;
+  className?: string;
+}) {
+  const editor = useEditorRef();
+  const { t } = useTranslation();
+  const panelActive = useSelectionInside(panelPath);
+  const pointer = React.useContext(AccordionPointerContext);
+  const contentPath = [...panelPath, 1];
+  const key = insertPointKey(contentPath, index);
+  const panelId = (editor.api.node(panelPath)?.[0] as { id?: string })?.id;
+  const titlePath = [...panelPath, 0];
+  const title = editor.api.node(titlePath) && editor.api.string(titlePath);
+
+  // One block insert point at a time, and the pointer wins: the one under
+  // the pointer, grey over a panel, or else the one of the panel with the
+  // selection.
+  const shown = pointer.insert
+    ? pointer.insert === key
+    : pointer.panel
+      ? pointer.panel === panelId
+      : panelActive;
+
+  return (
+    <InsertBlockPoint
+      contentPath={contentPath}
+      index={index}
+      visible
+      className={className}
+      shown={shown ? 'always' : 'hover'}
+      // Grey, and blue while the panel holds the selection or it's hovered.
+      tone={panelActive || pointer.insert === key ? 'primary' : 'muted'}
+      label={t('plate.accordion.addBlockToPanel', {
+        defaultValue: 'Add a block to “{{title}}”',
+        title:
+          title ||
+          t('plate.accordion.untitledPanel', {
+            defaultValue: 'Untitled panel',
+          }),
+      })}
     />
   );
 }
@@ -119,7 +189,7 @@ function InnerBlock(props: PlateElementProps) {
   const { children, element } = props;
   const editor = useEditorRef();
   const { t } = useTranslation();
-  const { accordionActive, blockPath, contentPath, index, selected } =
+  const { accordionActive, blockPath, contentPath, index, selected, total } =
     useInnerBlockPosition(element);
 
   if (blockPath.length === 0) return <>{children}</>;
@@ -145,25 +215,29 @@ function InnerBlock(props: PlateElementProps) {
       data-accordion-block=""
       {...(selected ? { 'data-selected': 'true' } : {})}
     >
-      <InsertBlockPoint
-        contentPath={contentPath}
-        index={index}
-        visible={accordionActive}
-        label={
-          index === 0
-            ? t('plate.accordion.insertBlockAtTop', {
-                defaultValue: 'Insert a block at the top of “{{title}}”',
-                title: panelTitle,
-              })
-            : t('plate.accordion.insertBlockBetween', {
-                defaultValue:
-                  'Insert a block between block {{before}} and {{after}} of “{{title}}”',
-                before: index,
-                after: index + 1,
-                title: panelTitle,
-              })
-        }
-      />
+      {index === total - 1 && isEmptyParagraph(editor, element) ? (
+        <EndInsertPoint panelPath={contentPath.slice(0, -1)} index={index} />
+      ) : (
+        <InsertBlockPoint
+          contentPath={contentPath}
+          index={index}
+          visible={accordionActive}
+          label={
+            index === 0
+              ? t('plate.accordion.insertBlockAtTop', {
+                  defaultValue: 'Insert a block at the top of “{{title}}”',
+                  title: panelTitle,
+                })
+              : t('plate.accordion.insertBlockBetween', {
+                  defaultValue:
+                    'Insert a block between block {{before}} and {{after}} of “{{title}}”',
+                  before: index,
+                  after: index + 1,
+                  title: panelTitle,
+                })
+          }
+        />
+      )}
       <div className="relative">
         {children}
         {showPlaceholder && (
