@@ -4,8 +4,10 @@ import type {
   UseQuerystringResultsUtility,
 } from '@plone/types';
 import { useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import config from '@plone/registry';
 import { ListIcon } from '@plone/icons';
+import BlockPlaceholder from '../components/BlockPlaceholder';
 import ListingBlockView from './ListingBlockView';
 import { getPageSize, getPreviewSearch, getVisibleTotal } from './pagination';
 import { getQuerystring } from './querystring';
@@ -19,6 +21,7 @@ const noPreview: UseQuerystringResultsUtility = () => ({
 });
 
 const ListingEdit = (props: BlockEditProps) => {
+  const { t } = useTranslation();
   const data = props.data as ListingBlockFormData;
   // Blocks saved before Volto had block schemas keep the query in the block.
   const querystring = getQuerystring(data);
@@ -37,12 +40,13 @@ const ListingEdit = (props: BlockEditProps) => {
 
   if (!querystring?.query?.length) {
     return (
-      <div className="block-listing__placeholder">
-        <ListIcon className="block-listing__placeholder-icon" aria-hidden />
-        <p className="block-listing__placeholder-text">
-          Add criteria in the sidebar to choose the content to list
-        </p>
-      </div>
+      <BlockPlaceholder
+        block="listing"
+        icon={ListIcon}
+        label={t('blocks.listing.placeholder-label')}
+        title={t('blocks.listing.placeholder-title')}
+        hint={t('blocks.listing.placeholder-hint')}
+      />
     );
   }
 
