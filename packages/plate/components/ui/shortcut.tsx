@@ -29,7 +29,13 @@ export function ShortcutHint({
 }
 
 /** A key combination, with a `kbd` element for each key. */
-export function ShortcutKeys({ combo }: { combo: string }) {
+export function ShortcutKeys({
+  combo,
+  keyClassName,
+}: {
+  combo: string;
+  keyClassName?: string;
+}) {
   const isApple = useIsApple();
 
   return (
@@ -37,10 +43,13 @@ export function ShortcutKeys({ combo }: { combo: string }) {
       {getKeyLabels(combo, isApple).map((key) => (
         <kbd
           key={key}
-          className={`
-            inline-flex h-6 min-w-6 items-center justify-center rounded border bg-muted px-1.5
-            font-sans text-xs text-foreground
-          `}
+          className={cn(
+            `
+              inline-flex h-6 min-w-6 items-center justify-center rounded border bg-muted px-1.5
+              font-sans text-xs text-foreground
+            `,
+            keyClassName,
+          )}
         >
           {key}
         </kbd>

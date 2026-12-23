@@ -49,9 +49,9 @@ export function BlockShortcuts({ node }: { node: TElement }) {
           defaultValue: 'Keyboard shortcuts',
         })}
         className={`
-          inline-flex cursor-pointer items-center gap-2 rounded-full border border-quanta-silver
-          bg-quanta-air py-1.5 pr-2 pl-3.5 text-sm text-quanta-iron transition-colors
-          hover:border-quanta-sapphire hover:text-quanta-sapphire
+          inline-flex cursor-pointer items-center gap-2 rounded-full bg-quanta-arctic py-1.5 pr-2.5
+          pl-4 text-sm font-medium text-quanta-royal transition-colors
+          hover:bg-quanta-sky
           focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-quanta-cobalt
         `}
         onClick={() =>
@@ -59,8 +59,11 @@ export function BlockShortcuts({ node }: { node: TElement }) {
         }
       >
         <KeyboardIcon aria-hidden="true" className="size-4" />
-        {t('plate.shortcuts.title', { defaultValue: 'Keyboard shortcuts' })}
-        <ShortcutKeys combo={SHORTCUTS_HELP_COMBO} />
+        {t('plate.shortcuts.shortTitle', { defaultValue: 'Shortcuts' })}
+        <ShortcutKeys
+          combo={SHORTCUTS_HELP_COMBO}
+          keyClassName="border-quanta-azure bg-quanta-air text-current"
+        />
       </button>
     </div>
   );

@@ -190,6 +190,7 @@
     },
     "shortcuts": {
       "title": "Scorciatoie da tastiera",
+      "shortTitle": "Scorciatoie",
       "description": "Cosa puoi premere o digitare in questo editor.",
       "or": "o",
       "space": "poi spazio",
