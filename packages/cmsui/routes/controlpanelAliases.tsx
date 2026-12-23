@@ -16,7 +16,8 @@ import { requireAuthCookie } from '@plone/react-router';
 import { Button, Container, Link } from '@plone/quanta';
 import { Plug } from '@plone/layout/components/Pluggable';
 import { type ToastItem } from '@plone/layout/config/toast';
-import { ArrowleftIcon, LinkIcon } from '@plone/icons';
+import ToolbarBackButton from '@plone/layout/components/Toolbar/ToolbarBackButton/ToolbarBackButton';
+import { LinkIcon } from '@plone/icons';
 import { AliasesFilters } from '../components/Aliases/AliasesFilters';
 import {
   AliasesTable,
@@ -30,6 +31,8 @@ import {
 import { UploadAliasesModal } from '../components/Aliases/UploadAliasesModal';
 import {
   aliasTarget,
+  isPath,
+  isTarget,
   type Alias,
   type AliasesFilterValues,
   type CsvError,
@@ -144,8 +147,12 @@ type BackendError = {
   data?: { message?: string; csv_errors?: CsvError[] };
 };
 
-const isPath = (value: unknown): value is string =>
-  typeof value === 'string' && value.startsWith('/') && !value.startsWith('//');
+const INVALID_PATHS =
+  'The paths must start with a slash. The target can also be a full URL.';
+
+const errorMessage = (error: unknown) =>
+  (error as BackendError | undefined)?.data?.message ??
+  (error instanceof Error ? error.message : 'Request failed');
 
 export async function action({
   request,
@@ -163,14 +170,19 @@ export async function action({
       { status },
     );
 
-  const removeAliases = (paths: string[]) =>
-    cli.deleteAliases({
+  /** Removes them, and returns the ones the backend didn't find. */
+  const removeAliases = async (paths: string[]) => {
+    const { data: body } = await cli.deleteAliases({
       path: '',
       data: { items: paths.map((path) => ({ path })) },
     });
-  const addAlias = (path: string, target: string) =>
+    return (body as { failed?: string[] } | undefined)?.failed ?? [];
+  };
+  const addAlias = (path: string, target: string, datetime?: string) =>
     cli.createAliases({
-      data: { items: [{ path, 'redirect-to': target }] },
+      data: {
+        items: [{ path, 'redirect-to': target, ...(datetime && { datetime }) }],
+      },
     });
 
   try {
@@ -178,8 +190,8 @@ export async function action({
       case 'add': {
         const path = form.get('path');
         const target = form.get('target');
-        if (!isPath(path) || !isPath(target)) {
-          return failure('The paths must start with a slash.');
+        if (!isPath(path) || !isTarget(target)) {
+          return failure(INVALID_PATHS);
         }
         await addAlias(path, target);
         return { ok: true, intent } satisfies AliasesActionResult;
@@ -189,20 +201,35 @@ export async function action({
         const oldTarget = form.get('oldTarget');
         const path = form.get('path');
         const target = form.get('target');
+        const datetime = form.get('datetime')?.toString() || undefined;
         if (
           !isPath(oldPath) ||
-          !isPath(oldTarget) ||
+          !isTarget(oldTarget) ||
           !isPath(path) ||
-          !isPath(target)
+          !isTarget(target)
         ) {
-          return failure('The paths must start with a slash.');
+          return failure(INVALID_PATHS);
         }
-        await removeAliases([oldPath]);
-        try {
-          await addAlias(path, target);
-        } catch (error) {
-          await addAlias(oldPath, oldTarget).catch(() => undefined);
-          throw error;
+        if (path !== oldPath) {
+          // The old one only goes away once the new one is there.
+          await addAlias(path, target, datetime);
+          await removeAliases([oldPath]);
+        } else if (target !== oldTarget) {
+          // The backend refuses a path that is already an alias, so the old
+          // one has to go first.
+          await removeAliases([oldPath]);
+          try {
+            await addAlias(path, target, datetime);
+          } catch (error) {
+            try {
+              await addAlias(oldPath, oldTarget, datetime);
+            } catch {
+              return failure(
+                `${errorMessage(error)} The alternative URL ${oldPath} could not be restored: save it again with a valid target.`,
+              );
+            }
+            throw error;
+          }
         }
         return { ok: true, intent } satisfies AliasesActionResult;
       }
@@ -211,7 +238,10 @@ export async function action({
         if (paths.length === 0) {
           return failure('No alias selected.');
         }
-        await removeAliases(paths);
+        const failed = await removeAliases(paths);
+        if (failed.length > 0) {
+          return failure(failed.join(', '));
+        }
         return {
           ok: true,
           intent,
@@ -232,8 +262,7 @@ export async function action({
   } catch (error) {
     const { status, data: body } = (error ?? {}) as BackendError;
     return failure(
-      body?.message ??
-        (error instanceof Error ? error.message : 'Request failed'),
+      errorMessage(error),
       typeof status === 'number' ? status : 400,
       body?.csv_errors,
     );
@@ -245,7 +274,7 @@ const showToast = (item: ToastItem) =>
 
 type OpenModal =
   | { type: 'add' }
-  | { type: 'edit'; alias: AliasModalValues }
+  | { type: 'edit'; alias: AliasModalValues; datetime: string }
   | { type: 'upload' }
   | null;
 
@@ -287,8 +316,16 @@ export default function AliasesControlPanel() {
     setModal(next);
   };
 
-  const navigate = (next: Partial<AliasesSearch>) =>
-    setSearchParams(aliasesSearchParams({ ...search, ...next }));
+  const navigate = (
+    next: Partial<AliasesSearch>,
+    options?: { replace?: boolean },
+  ) => setSearchParams(aliasesSearchParams({ ...search, ...next }), options);
+  const isFiltered = Boolean(
+    search.query ||
+    search.manual ||
+    search.createdAfter ||
+    search.createdBefore,
+  );
 
   const submit = (values: Record<string, string | string[] | Blob>) => {
     const formData = new FormData();
@@ -311,9 +348,10 @@ export default function AliasesControlPanel() {
   return (
     <main className="route-aliases">
       <Plug pluggable="toolbar-top" id="button-back">
-        <Link aria-label={t('cmsui.urlManagement.back')} href="/@@controlpanel">
-          <ArrowleftIcon />
-        </Link>
+        <ToolbarBackButton
+          aria-label={t('cmsui.urlManagement.back')}
+          href="/@@controlpanel"
+        />
       </Plug>
       <Container
         width="default"
@@ -323,7 +361,7 @@ export default function AliasesControlPanel() {
         `}
       >
         <header className="mb-8 flex flex-wrap items-end justify-between gap-4">
-          <div className="flex flex-col gap-1">
+          <div className="flex flex-[1_1_320px] flex-col gap-1">
             <Link
               href="/@@controlpanel"
               className={`
@@ -340,15 +378,11 @@ export default function AliasesControlPanel() {
             >
               {t('cmsui.urlManagement.title')}
             </h1>
+            <p className="max-w-prose text-sm text-quanta-iron">
+              {t('cmsui.urlManagement.description')}
+            </p>
           </div>
           <div className="flex flex-wrap gap-2">
-            <Button
-              variant="primary"
-              accent
-              onPress={() => openModal({ type: 'add' })}
-            >
-              {t('cmsui.urlManagement.addAlias')}
-            </Button>
             {canUpload && (
               <Button
                 variant="neutral"
@@ -358,58 +392,54 @@ export default function AliasesControlPanel() {
                 {t('cmsui.urlManagement.bulkUpload')}
               </Button>
             )}
+            <Button
+              variant="primary"
+              accent
+              onPress={() => openModal({ type: 'add' })}
+            >
+              {t('cmsui.urlManagement.addAlias')}
+            </Button>
           </div>
         </header>
 
-        <div className="flex flex-col gap-12">
-          <section aria-labelledby="aliases-filters-title">
-            <h2
-              id="aliases-filters-title"
-              className="mb-4 text-lg font-semibold text-quanta-denim"
-            >
-              {t('cmsui.urlManagement.filters')}
-            </h2>
-            <AliasesFilters
-              key={JSON.stringify([
-                search.query,
-                search.manual,
-                search.createdBefore,
-                search.createdAfter,
-              ])}
-              values={search}
-              filterByDateRange={filterByDateRange}
-              onFilter={(values) => navigate({ ...values, page: 0 })}
-            />
-          </section>
-
-          <section aria-labelledby="aliases-list-title">
-            <h2
-              id="aliases-list-title"
-              className="mb-1 text-lg font-semibold text-quanta-denim"
-            >
-              {t('cmsui.urlManagement.existingAliases')}
-            </h2>
-            <p className="mb-4 text-sm text-quanta-pigeon">
-              {t('cmsui.urlManagement.existingAliasesHelp')}
-            </p>
-            <AliasesTable
-              key={`${search.page}-${search.pageSize}-${total}`}
-              aliases={aliases}
-              total={total}
-              page={search.page}
-              pageSize={search.pageSize}
-              onPageChange={(page) => navigate({ page })}
-              onPageSizeChange={(pageSize) => navigate({ pageSize, page: 0 })}
-              onEdit={(alias) =>
-                openModal({
-                  type: 'edit',
-                  alias: { path: alias.path, target: aliasTarget(alias) },
-                })
-              }
-              onRemove={(paths) => submit({ intent: 'remove', path: paths })}
-              isRemoving={busy && fetcher.formData?.get('intent') === 'remove'}
-            />
-          </section>
+        <div className="flex flex-col gap-4">
+          <AliasesFilters
+            values={search}
+            filterByDateRange={filterByDateRange}
+            onFilter={(values, options) =>
+              navigate({ ...values, page: 0 }, options)
+            }
+          />
+          <AliasesTable
+            key={`${search.page}-${search.pageSize}-${total}`}
+            aliases={aliases}
+            total={total}
+            page={search.page}
+            pageSize={search.pageSize}
+            onPageChange={(page) => navigate({ page })}
+            onPageSizeChange={(pageSize) => navigate({ pageSize, page: 0 })}
+            onEdit={(alias) =>
+              openModal({
+                type: 'edit',
+                alias: { path: alias.path, target: aliasTarget(alias) },
+                datetime: alias.datetime,
+              })
+            }
+            onRemove={(paths) => submit({ intent: 'remove', path: paths })}
+            isRemoving={busy && fetcher.formData?.get('intent') === 'remove'}
+            onClearFilters={
+              isFiltered
+                ? () =>
+                    navigate({
+                      query: '',
+                      manual: '',
+                      createdAfter: '',
+                      createdBefore: '',
+                      page: 0,
+                    })
+                : undefined
+            }
+          />
         </div>
       </Container>
 
@@ -427,6 +457,7 @@ export default function AliasesControlPanel() {
                   intent: 'edit',
                   oldPath: modal.alias.path,
                   oldTarget: modal.alias.target,
+                  datetime: modal.datetime,
                   ...values,
                 }
               : { intent: 'add', ...values },

@@ -10,7 +10,6 @@ i18next.use(initReactI18next).init({
   defaultNS: 'common',
   ns: ['common'],
   resources: { en: { common } },
-  interpolation: { escapeValue: false },
   initAsync: false,
 });
 
@@ -81,6 +80,25 @@ describe('AliasModal', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Save' }));
 
     expect(onSubmit).not.toHaveBeenCalled();
+  });
+
+  it('accepts a full URL as the target', () => {
+    const onSubmit = vi.fn();
+    render(
+      <AliasModal
+        isOpen
+        onOpenChange={vi.fn()}
+        alias={{ path: '/old', target: 'https://plone.org' }}
+        onSubmit={onSubmit}
+      />,
+    );
+
+    fireEvent.click(screen.getByRole('button', { name: 'Save' }));
+
+    expect(onSubmit).toHaveBeenCalledWith({
+      path: '/old',
+      target: 'https://plone.org',
+    });
   });
 
   it('shows the error of the backend', () => {

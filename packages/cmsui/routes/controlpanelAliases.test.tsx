@@ -266,27 +266,88 @@ describe('URL Management control panel route', () => {
       });
     });
 
-    it('edits an alias by removing it and adding the new one', async () => {
+    it.each(['new', '//example.com', 'ftp://example.com', 'https://'])(
+      'refuses the target %s',
+      async (target) => {
+        const client = makeClient();
+        const result = await callAction(client, [
+          ['intent', 'add'],
+          ['path', '/old'],
+          ['target', target],
+        ]);
+
+        expect(client.createAliases).not.toHaveBeenCalled();
+        expect(result).toMatchObject({ ok: false, status: 400 });
+      },
+    );
+
+    it('adds an alias to another site', async () => {
+      const client = makeClient();
+      const result = await callAction(client, [
+        ['intent', 'add'],
+        ['path', '/old'],
+        ['target', 'https://plone.org/news'],
+      ]);
+
+      expect(client.createAliases).toHaveBeenCalledWith({
+        data: {
+          items: [{ path: '/old', 'redirect-to': 'https://plone.org/news' }],
+        },
+      });
+      expect(result).toEqual({ ok: true, intent: 'add' });
+    });
+
+    it('adds the new alias before it removes the old one', async () => {
       const client = makeClient();
       const result = await callAction(client, [
         ['intent', 'edit'],
         ['oldPath', '/old'],
         ['oldTarget', '/'],
+        ['datetime', '2019-01-27T10:00:00'],
         ['path', '/renamed'],
         ['target', '/new'],
       ]);
 
+      expect(client.createAliases).toHaveBeenCalledWith({
+        data: {
+          items: [
+            {
+              path: '/renamed',
+              'redirect-to': '/new',
+              datetime: '2019-01-27T10:00:00',
+            },
+          ],
+        },
+      });
       expect(client.deleteAliases).toHaveBeenCalledWith({
         path: '',
         data: { items: [{ path: '/old' }] },
       });
-      expect(client.createAliases).toHaveBeenCalledWith({
-        data: { items: [{ path: '/renamed', 'redirect-to': '/new' }] },
-      });
+      expect(client.createAliases.mock.invocationCallOrder[0]).toBeLessThan(
+        client.deleteAliases.mock.invocationCallOrder[0],
+      );
       expect(result).toEqual({ ok: true, intent: 'edit' });
     });
 
-    it('puts the old alias back when the new one cannot be added', async () => {
+    it('keeps the old alias when the renamed one is refused', async () => {
+      const client = makeClient({
+        createAliases: vi
+          .fn()
+          .mockRejectedValue({ status: 400, data: { message: 'No target' } }),
+      });
+      const result = await callAction(client, [
+        ['intent', 'edit'],
+        ['oldPath', '/old'],
+        ['oldTarget', 'https://plone.org'],
+        ['path', '/renamed'],
+        ['target', '/missing'],
+      ]);
+
+      expect(client.deleteAliases).not.toHaveBeenCalled();
+      expect(result).toMatchObject({ ok: false, error: 'No target' });
+    });
+
+    it('puts the old alias back when its new target is refused', async () => {
       const createAliases = vi
         .fn()
         .mockRejectedValueOnce({ status: 400, data: { message: 'No target' } })
@@ -296,14 +357,78 @@ describe('URL Management control panel route', () => {
         ['intent', 'edit'],
         ['oldPath', '/old'],
         ['oldTarget', '/page'],
+        ['datetime', '2019-01-27T10:00:00'],
         ['path', '/old'],
         ['target', '/missing'],
       ]);
 
       expect(createAliases).toHaveBeenLastCalledWith({
-        data: { items: [{ path: '/old', 'redirect-to': '/page' }] },
+        data: {
+          items: [
+            {
+              path: '/old',
+              'redirect-to': '/page',
+              datetime: '2019-01-27T10:00:00',
+            },
+          ],
+        },
       });
       expect(result).toMatchObject({ ok: false, error: 'No target' });
+    });
+
+    it('says so when the old alias cannot be put back', async () => {
+      const client = makeClient({
+        createAliases: vi
+          .fn()
+          .mockRejectedValue({ status: 400, data: { message: 'No target.' } }),
+      });
+      const result = await callAction(client, [
+        ['intent', 'edit'],
+        ['oldPath', '/old'],
+        ['oldTarget', '/gone'],
+        ['path', '/old'],
+        ['target', '/missing'],
+      ]);
+
+      expect(result).toMatchObject({
+        ok: false,
+        error: expect.stringMatching(/^No target\. .*\/old could not be/),
+      });
+    });
+
+    it('does nothing when an edit changes nothing', async () => {
+      const client = makeClient();
+      const result = await callAction(client, [
+        ['intent', 'edit'],
+        ['oldPath', '/old'],
+        ['oldTarget', '/page'],
+        ['path', '/old'],
+        ['target', '/page'],
+      ]);
+
+      expect(client.deleteAliases).not.toHaveBeenCalled();
+      expect(client.createAliases).not.toHaveBeenCalled();
+      expect(result).toEqual({ ok: true, intent: 'edit' });
+    });
+
+    it('reports the aliases that could not be removed', async () => {
+      const client = makeClient({
+        deleteAliases: vi.fn().mockResolvedValue({
+          status: 200,
+          data: { type: 'error', failed: ['/home'] },
+        }),
+      });
+      const result = await callAction(client, [
+        ['intent', 'remove'],
+        ['path', '/old-page'],
+        ['path', '/home'],
+      ]);
+
+      expect(result).toMatchObject({
+        ok: false,
+        intent: 'remove',
+        error: '/home',
+      });
     });
 
     it('removes the selected aliases', async () => {

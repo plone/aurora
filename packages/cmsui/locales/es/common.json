@@ -1,7 +1,8 @@
 {
   "cmsui": {
     "controlpanelDescriptions": {
-      "addons": "Instala, actualiza y elimina complementos"
+      "addons": "Instala, actualiza y elimina complementos",
+      "aliases": "Gestiona las URL alternativas que redirigen al contenido del sitio"
     },
     "addons": {
       "title": "Complementos",
@@ -98,6 +99,72 @@
         "offset": "Omitir los primeros",
         "offsetDescription": "El listado empieza después de este número de resultados. Úsalo para continuar otro listado con la misma consulta.",
         "all": "Todos"
+      }
+    },
+    "urlManagement": {
+      "title": "Gestión de URLs",
+      "description": "Las URL alternativas redirigen desde una dirección que ya no existe a una página del sitio o a otro sitio.",
+      "back": "Volver a la configuración del sitio",
+      "addAlias": "Añadir URL alternativa",
+      "bulkUpload": "Carga masiva de archivos CSV",
+      "addAliasTitle": "Añadir URL alternativa",
+      "editAliasTitle": "Editar URL alternativa",
+      "aliasPath": "Ruta de la URL alternativa",
+      "aliasPathHelp": "Introduce la ruta absoluta en la que debe existir la URL alternativa. La ruta debe comenzar con '/'. Solo las URL que resulten en una página 404 no encontrada darán lugar a una redirección.",
+      "targetPath": "Ruta del destino",
+      "targetPathHelp": "Introduce la ruta absoluta del destino, o una URL completa para otro sitio. Una ruta debe existir o ser una URL alternativa existente del destino.",
+      "pathMustStartWithSlash": "La ruta debe comenzar con una barra.",
+      "targetInvalid": "Introduce una ruta que comience con una barra, o una URL completa.",
+      "filters": "Filtrar las URL alternativas",
+      "filterByPath": "Filtrar por ruta",
+      "pathPlaceholder": "/ejemplo",
+      "origin": "Origen",
+      "all": "Todas",
+      "manual": "Manual",
+      "automatic": "Automático",
+      "creationDate": "Creada",
+      "anyDate": "Cualquier fecha",
+      "createdAfter": "Creado después de",
+      "createdBefore": "Creado antes de",
+      "clear": "Borrar",
+      "apply": "Aplicar",
+      "existingAliases": "URL alternativas de este sitio",
+      "alias": "Alias",
+      "date": "Creada",
+      "redirectsTo": "redirige a",
+      "editAlias": "Editar {{path}}",
+      "empty": "No hay URL alternativas.",
+      "noMatches": "Ninguna URL alternativa coincide con los filtros.",
+      "clearFilters": "Quitar los filtros",
+      "selection": "URL alternativas seleccionadas",
+      "selectHint": "Selecciona las URL alternativas que quieras eliminar.",
+      "selected_one": "{{count}} seleccionada",
+      "selected_other": "{{count}} seleccionadas",
+      "clearSelection": "Anular la selección",
+      "removeSelected": "Eliminar seleccionados",
+      "removeTitle_one": "¿Eliminar esta URL alternativa?",
+      "removeTitle_other": "¿Eliminar {{count}} URL alternativas?",
+      "removeDescription": "Quien use una dirección antigua verá una página de «no encontrado».",
+      "remove": "Eliminar",
+      "removeFailed": "No se han podido eliminar las URL alternativas",
+      "shown": "{{first}}–{{last}} de {{total}}",
+      "pagination": "Páginas de URL alternativas",
+      "previousPage": "Página anterior",
+      "nextPage": "Página siguiente",
+      "page": "Página",
+      "show": "Mostrar",
+      "bulkUploadHelp": "Añade muchas URL alternativas a la vez cargando un archivo CSV. La primera columna debe ser la ruta desde la que redirigir; la segunda, la ruta a la que redirigir. Ambas rutas deben ser relativas al sitio Plone, comenzando con una barra (/). Una tercera columna opcional puede contener la fecha y la hora. Una cuarta columna opcional puede contener un valor booleano para marcar como una redirección manual (por defecto true).",
+      "example": "Ejemplo",
+      "dropCsv": "Suelta aquí un archivo CSV",
+      "chooseCsv": "Elegir un archivo CSV",
+      "upload": "Cargar",
+      "csvError": "Línea {{line}}: {{content}} – {{message}}",
+      "success": {
+        "add": "Alias añadido correctamente",
+        "edit": "Alias guardado correctamente",
+        "remove_one": "El alias ha sido eliminado",
+        "remove_other": "{{count}} alias han sido eliminados",
+        "upload": "Se han cargado los alias"
       }
     }
   }

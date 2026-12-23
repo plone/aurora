@@ -1,6 +1,7 @@
 import { useState, type FormEvent } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Button, Heading, ModalSheet, TextField } from '@plone/quanta';
+import { isTarget } from './types';
 
 export type AliasModalValues = { path: string; target: string };
 
@@ -66,6 +67,10 @@ function AliasForm({
     value && !value.startsWith('/')
       ? t('cmsui.urlManagement.pathMustStartWithSlash')
       : null;
+  const validateTarget = (value: string) =>
+    value && !isTarget(value.trim())
+      ? t('cmsui.urlManagement.targetInvalid')
+      : null;
 
   const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -91,7 +96,7 @@ function AliasForm({
         placeholder="/example"
         value={target}
         onChange={setTarget}
-        validate={validatePath}
+        validate={validateTarget}
         validationBehavior="native"
         isRequired
       />

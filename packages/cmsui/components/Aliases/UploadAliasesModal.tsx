@@ -102,6 +102,7 @@ export function UploadAliasesModal({
                       line: csvError.line_number,
                       content: csvError.line,
                       message: csvError.message,
+                      interpolation: { escapeValue: false },
                     })}
                   </li>
                 ))}

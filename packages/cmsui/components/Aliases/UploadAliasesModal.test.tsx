@@ -10,7 +10,6 @@ i18next.use(initReactI18next).init({
   defaultNS: 'common',
   ns: ['common'],
   resources: { en: { common } },
-  interpolation: { escapeValue: false },
   initAsync: false,
 });
 
@@ -57,7 +56,7 @@ describe('UploadAliasesModal', () => {
         csvErrors={[
           {
             line_number: 3,
-            line: 'badline',
+            line: '/a;/b',
             message: 'Each line must have 2 or more columns.',
           },
         ]}
@@ -67,7 +66,7 @@ describe('UploadAliasesModal', () => {
     const alert = screen.getByRole('alert');
     expect(alert).toHaveTextContent('Found 1 errors in CSV file.');
     expect(alert).toHaveTextContent(
-      'Line 3: badline – Each line must have 2 or more columns.',
+      'Line 3: /a;/b – Each line must have 2 or more columns.',
     );
   });
 });

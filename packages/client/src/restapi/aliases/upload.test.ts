@@ -1,3 +1,5 @@
+// Node.js's `fetch` doesn't send the `FormData` of jsdom as multipart.
+// @vitest-environment node
 import ploneClient from '../../client';
 import { setup, teardown } from '../../utils/test';
 import { afterEach, beforeEach, describe, expect, test } from 'vitest';

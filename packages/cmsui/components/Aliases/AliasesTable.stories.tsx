@@ -6,7 +6,8 @@ import type { Alias } from './types';
 
 const aliases: Alias[] = Array.from({ length: 23 }, (_, index) => ({
   path: `/old-section/page-${index + 1}`,
-  'redirect-to': index % 4 === 0 ? '' : `/news/article-${index + 1}`,
+  'redirect-to':
+    index % 4 === 0 ? '/https://plone.org' : `/news/article-${index + 1}`,
   datetime: new Date(Date.UTC(2026, 10, 30 - index, 9, 30)).toISOString(),
   manual: index % 3 !== 0,
 }));
@@ -62,4 +63,8 @@ export const Removing: Story = {
 
 export const Empty: Story = {
   args: { aliases: [], total: 0 },
+};
+
+export const NoMatches: Story = {
+  args: { aliases: [], total: 0, onClearFilters: fn() },
 };
