@@ -14,3 +14,5 @@ PLONE_TEST_ADDON=1 pnpm --filter @plone/aurora-dev start:prod
 ## What it registers
 
 - `objectListTest`: a block whose settings have an `object_list` field in each layout, `accordion` (`actions`) and `table` (`links`). It's restricted, so it never shows in the block chooser.
+- `enhancedTest`: a block whose fields all come from schema enhancers, its own and the one of its `cards` variation. It's restricted too.
+- A schema enhancer for the level 6 heading (`h6`), which adds a "Tone" style field.
