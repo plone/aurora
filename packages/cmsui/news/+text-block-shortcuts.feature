@@ -1,1 +1,1 @@
-Showed the editor's keyboard shortcuts in the sidebar when a text block is selected. @sneridagh
+Showed a few essential keyboard shortcuts in the sidebar when a text block is selected. @sneridagh

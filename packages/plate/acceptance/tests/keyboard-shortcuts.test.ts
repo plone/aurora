@@ -307,10 +307,15 @@ test('The sidebar shows the shortcuts of a text block', async ({ page }) => {
   const sidebar = page.getByRole('complementary', { name: 'Sidebar' });
   const shortcuts = sidebar.getByRole('region', { name: 'Keyboard shortcuts' });
 
-  await expect(
-    shortcuts.getByRole('heading', { name: 'Turn into' }),
-  ).toBeVisible();
-  await expect(shortcuts.getByText('Bold', { exact: true })).toBeVisible();
+  // Only the essential ones: the dialog has them all.
+  await expect(shortcuts.getByRole('term')).toHaveText([
+    'Insert a block',
+    'Bold',
+    'Italic',
+    'Link',
+    'Heading 2',
+    'Bulleted list',
+  ]);
 
   // The keys shown work, and the shortcuts follow the block.
   await page.keyboard.press('ControlOrMeta+Alt+2');

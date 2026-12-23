@@ -28,6 +28,18 @@ export function ShortcutHint({
   );
 }
 
+/** A key combination as text, for a list of shortcuts. */
+export function ShortcutKeysText({ combo }: { combo?: string }) {
+  const isApple = useIsApple();
+  if (!combo) return null;
+
+  return (
+    <kbd className="font-sans text-xs whitespace-nowrap">
+      {getKeyLabels(combo, isApple).join(isApple ? '' : '+')}
+    </kbd>
+  );
+}
+
 /** A key combination, with a `kbd` element for each key. */
 export function ShortcutKeys({ combo }: { combo: string }) {
   const isApple = useIsApple();

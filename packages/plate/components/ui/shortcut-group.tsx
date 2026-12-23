@@ -40,16 +40,14 @@ function RowKeys({ combos = [], typed }: ShortcutRow) {
 /** A titled group of shortcuts: what each one does, and its keys. */
 export function ShortcutGroupList({
   group,
-  heading: Heading = 'h3',
   className,
 }: {
   group: ShortcutGroup;
-  heading?: 'h3' | 'h4';
   className?: string;
 }) {
   return (
     <section className={className}>
-      <Heading className="mb-1 text-sm font-semibold">{group.label}</Heading>
+      <h3 className="mb-1 text-sm font-semibold">{group.label}</h3>
       <dl>
         {group.rows.map((row) => (
           <div
