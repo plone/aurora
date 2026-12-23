@@ -165,6 +165,24 @@ If you add a new releasable package, add it to the right group in that list.
 The script refuses to run when `@plone/aurora` depends on a package of the repository that isn't in the list.
 
 
+### Release the packages that depend on a new version
+
+A package that isn't in the release plan keeps the dependencies of its last published version.
+When one of them doesn't accept the version that the release publishes, a project gets two copies of that dependency.
+Two copies of `@plone/registry` are two configuration registries, and the app breaks.
+
+The packages declare their `@plone/*` dependencies with `workspace:^`, which pnpm publishes as a caret range, such as `^4.0.0-alpha.11`.
+A caret range accepts the later prereleases and minor versions, so usually no other package needs a release.
+
+Before it prints the plan, the `prereleaser` script reads the dependencies of the published version of each package that isn't in the plan from npm.
+If one of them rejects the version that a package of the plan is about to publish, for example after a new major version, the script lists the package and stops.
+Add a news fragment to it, or let the script write an `internal` one.
+
+```shell
+pnpm prereleaser --add-fragments
+```
+
+
 ### Run the releases
 
 To release the packages in the plan, run the following command.

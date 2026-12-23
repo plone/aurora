@@ -1,7 +1,14 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { act, fireEvent, render, screen } from '@testing-library/react';
+import {
+  act,
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+} from '@testing-library/react';
 import { atom } from 'jotai';
 import type { ReactNode } from 'react';
+import { useFormContext } from '@plone/helpers';
 import config from '@plone/registry';
 import ContentForm from './ContentForm';
 
@@ -37,8 +44,18 @@ vi.mock('@plone/icons/svg/chevron-right.svg?react', () => ({
   default: () => null,
 }));
 
+// Its button changes the title, as the title block does.
 vi.mock('../BlockEditor/BlocksEditor', () => ({
-  default: () => <div data-testid="blocks-editor" />,
+  default: function BlocksEditor() {
+    const form = useFormContext();
+    return (
+      <div data-testid="blocks-editor">
+        <button onClick={() => form.setFieldValue('title', 'New title')}>
+          Change title
+        </button>
+      </div>
+    );
+  },
 }));
 
 vi.mock('../Sidebar/Sidebar', () => ({
@@ -49,8 +66,17 @@ vi.mock('../Sidebar/Sidebar', () => ({
 
 // Renders the schema it receives, to check what reaches the fields.
 vi.mock('../Form/SchemaFieldsets', () => ({
-  default: ({ schema }: { schema: { properties: object } }) => (
-    <pre data-testid="fields">{JSON.stringify(schema.properties)}</pre>
+  default: ({
+    schema,
+  }: {
+    schema: { fieldsets: Array<{ id: string }>; properties: object };
+  }) => (
+    <>
+      <pre data-testid="fieldsets">
+        {JSON.stringify(schema.fieldsets.map((fieldset) => fieldset.id))}
+      </pre>
+      <pre data-testid="fields">{JSON.stringify(schema.properties)}</pre>
+    </>
   ),
 }));
 
@@ -60,8 +86,20 @@ const schema = {
   properties: {
     title: { title: 'Title', type: 'string' },
     description: { title: 'Description', type: 'string' },
+    blocks: { title: 'Blocks', type: 'dict' },
+    blocks_layout: { title: 'Blocks Layout', type: 'dict' },
   },
   required: [],
+} as any;
+
+// A type without the blocks behavior, such as File.
+const schemaWithoutBlocks = {
+  ...schema,
+  title: 'File',
+  properties: {
+    title: schema.properties.title,
+    description: schema.properties.description,
+  },
 } as any;
 
 const content = { '@id': '/en/page', '@type': 'Document', title: 'Page' };
@@ -97,6 +135,7 @@ describe('ContentForm', () => {
 
   afterEach(() => {
     showToast.mockReset();
+    fetcher.submit.mockReset();
   });
 
   it('renders the aside panels next to the form', () => {
@@ -128,6 +167,35 @@ describe('ContentForm', () => {
     expect(properties.description.placeholder).toBeUndefined();
   });
 
+  it('leaves out the blocks fields and their Layout fieldset', () => {
+    renderForm({
+      schema: {
+        ...schema,
+        fieldsets: [
+          ...schema.fieldsets,
+          {
+            id: 'layout',
+            title: 'Layout',
+            fields: ['blocks', 'blocks_layout'],
+          },
+        ],
+        properties: {
+          ...schema.properties,
+          blocks: { title: 'Blocks', widget: 'json' },
+          blocks_layout: { title: 'Blocks Layout', widget: 'json' },
+        },
+      },
+    });
+    showContentTab();
+
+    expect(JSON.parse(screen.getByTestId('fieldsets').textContent!)).toEqual([
+      'default',
+    ]);
+    const properties = JSON.parse(screen.getByTestId('fields').textContent!);
+    expect(properties).not.toHaveProperty('blocks');
+    expect(properties).not.toHaveProperty('blocks_layout');
+  });
+
   it('cancels to the content, or to cancelHref when given', () => {
     const { unmount } = renderForm();
     expect(screen.getByLabelText('cmsui.cancel')).toHaveAttribute(
@@ -141,6 +209,50 @@ describe('ContentForm', () => {
       'href',
       '/en/source',
     );
+  });
+
+  it('starts on the blocks editor when the type has blocks', () => {
+    renderForm();
+
+    expect(screen.getByTestId('blocks-editor')).toBeInTheDocument();
+    expect(
+      screen.getByRole('tab', { name: 'cmsui.blocksEditor.blocksTab' }),
+    ).toHaveAttribute('aria-selected', 'true');
+    expect(screen.getByLabelText('cmsui.toolbar.settings')).toBeInTheDocument();
+  });
+
+  it('shows only the fields when the type has no blocks', () => {
+    renderForm({
+      content: { '@id': '/en/file', '@type': 'File', title: 'File' },
+      schema: schemaWithoutBlocks,
+      asidePanels: { content: <p>Source fields</p> },
+    });
+
+    expect(screen.queryByRole('tab')).not.toBeInTheDocument();
+    expect(screen.queryByTestId('blocks-editor')).not.toBeInTheDocument();
+    expect(screen.getByTestId('fields')).toBeVisible();
+    expect(screen.getByText('Source fields')).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'File' })).toBeVisible();
+    // No block, so no block settings to show.
+    expect(
+      screen.queryByLabelText('cmsui.toolbar.settings'),
+    ).not.toBeInTheDocument();
+    expect(screen.getByLabelText('cmsui.save')).toBeInTheDocument();
+  });
+
+  it.each([
+    ['patch', 'only the changed fields', { title: 'New title' }],
+    ['post', 'all the fields', { ...content, title: 'New title' }],
+  ])('submits with %s %s', async (submitMethod, _, expected) => {
+    renderForm({ submitMethod });
+    fireEvent.click(screen.getByRole('button', { name: 'Change title' }));
+    fireEvent.click(screen.getByLabelText('cmsui.save'));
+
+    await waitFor(() => expect(fetcher.submit).toHaveBeenCalledTimes(1));
+    expect(fetcher.submit).toHaveBeenCalledWith(expected, {
+      method: submitMethod,
+      encType: 'application/json',
+    });
   });
 
   it('shows an error that belongs to no field as a toast', () => {

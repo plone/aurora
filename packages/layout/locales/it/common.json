@@ -13,7 +13,8 @@
           "register": "Registrati"
         },
         "searchWidget": {
-          "searchSite": "Cerca nel sito"
+          "searchSite": "Cerca nel sito",
+          "search": "Cerca"
         }
       },
       "navigation": {
@@ -79,6 +80,10 @@
       "preferences": "Preferenze",
       "siteSetup": "Configurazione del sito",
       "logout": "Disconnetti"
+    },
+    "widgets": {
+      "yes": "Sì",
+      "no": "No"
     }
   }
 }

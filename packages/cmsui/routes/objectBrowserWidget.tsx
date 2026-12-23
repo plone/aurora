@@ -27,7 +27,11 @@ export async function loader({
 
   const pathQuery = {
     query: query['path.query'] || path,
-    depth: Number(query['path.depth']) || undefined,
+    // A depth of 0 is the item at the path alone.
+    depth:
+      query['path.depth'] !== undefined && query['path.depth'] !== ''
+        ? Number(query['path.depth'])
+        : undefined,
   };
 
   delete query['path.depth'];

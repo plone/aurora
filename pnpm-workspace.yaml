@@ -4,8 +4,6 @@ packages:
   - 'apps/aurora'
   # exclude packages that are inside test directories
   - '!**/test/**'
-  # exclude Volto packages, leaving them as reference
-  - '!packages/volto*'
 
 publicHoistPattern:
   - '*eslint*'

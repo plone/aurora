@@ -62,7 +62,24 @@ describe('Icon', () => {
     expect(svg).toHaveAttribute('fill', 'currentColor');
     expect(svg).toHaveAttribute('pointer-events', 'none');
     expect(svg).toHaveClass('q', 'icon', 'my-icon');
-    expect(svg).not.toHaveAttribute('style');
+    expect(svg).not.toHaveStyle({ fill: 'currentColor' });
+  });
+
+  it('sets the display as an inline style, through a custom property', () => {
+    const { container } = render(
+      <>
+        <AddIcon />
+        <AddIcon style={{ display: 'block' }} />
+      </>,
+    );
+    const [plain, block] = container.querySelectorAll('svg');
+
+    // An inline style, so CSS resets that make every `svg` a block, such as
+    // Tailwind's preflight, don't break icons inline with text.
+    expect(plain.style.display).toBe(
+      'var(--quanta-icon-display, inline-block)',
+    );
+    expect(block.style.display).toBe('block');
   });
 
   it('sets an explicit color as an inline style', () => {

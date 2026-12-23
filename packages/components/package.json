@@ -8,7 +8,7 @@
     }
   ],
   "license": "MIT",
-  "version": "5.0.0-alpha.8",
+  "version": "5.0.0-alpha.10",
   "repository": {
     "type": "git",
     "url": "http://github.com/plone/aurora.git",
@@ -77,7 +77,7 @@
     "not dead"
   ],
   "dependencies": {
-    "@plone/icons": "workspace:*",
+    "@plone/icons": "workspace:^",
     "clsx": "^2.1.1",
     "react-aria": "catalog:",
     "react-aria-components": "catalog:"

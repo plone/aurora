@@ -43,7 +43,8 @@ const sidebar = tv({
     collapsed: {
       // Without padding when collapsed: its content must not show.
       true: 'md:w-0 md:overflow-hidden md:p-0 md:shadow-none',
-      false: 'md:w-[300px] md:p-8',
+      // The width of the column the edit form leaves for it (ContentForm).
+      false: 'md:w-[360px] md:p-7.5',
     },
     phoneOpen: {
       true: 'max-md:translate-y-0',

@@ -39,3 +39,40 @@ The rendering of a slot component is controlled by the presence or absence of a 
 You can register multiple slot components with the same name under the same slot, as long as they have different predicates or components.
 
 See {doc}`../how-to-guides/register-slots` for more information about registering slots.
+
+## Slots in the page body
+
+Most slots frame the page: Header, Content Area, Footer.
+The following slot renders inside the page body.
+
+(slots-below-title)=
+
+### `belowTitle`
+
+The `belowTitle` slot renders right after the page title of a page whose content is a Plate document, for example to show a byline.
+It renders only in the public view, not in the editor.
+Its components receive the `content` and `location` props, as the components of the other slots do.
+
+```tsx
+import { ContentTypeCondition } from '@plone/layout/helpers';
+import type { SlotComponentProps } from '@plone/layout/slots/SlotRenderer';
+
+const Byline = ({ content }: SlotComponentProps) => (
+  <p className="byline">{content.creators?.join(', ')}</p>
+);
+
+config.registerSlotComponent({
+  slot: 'belowTitle',
+  name: 'byline',
+  component: Byline,
+  predicates: [ContentTypeCondition(['News Item'])],
+});
+```
+
+When no component applies, the slot renders nothing.
+Use predicates to choose the pages that show a component: a component that returns `null` still leaves the slot's wrapper and its gap.
+The slot's wrapper, `.slate-below-title`, aligns its content with the title, and takes the gap below the title.
+Set `--block-below-title-spacing-before` to change the gap between the title and the slot.
+
+The slot is part of the Plate document, which `@plone/layout` renders.
+`@plone/plate` doesn't depend on `@plone/layout`, so the app passes a `renderSlot` function to `PlateRenderer`, and the title renders `renderSlot('belowTitle')`.

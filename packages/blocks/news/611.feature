@@ -1,0 +1,1 @@
+Added an `offset` to the Listing block, which skips the first results of its query and pages over the rest. A block limited to the latest items and a second block offset by as many show no item twice, as in Volto. @ericof

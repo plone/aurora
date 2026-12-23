@@ -32,7 +32,8 @@ packages/icons/
 
 ## Styles
 
-- No Tailwind and no stylesheet. `Icon` sets its size, its default `fill` and `pointer-events` as SVG presentation attributes, so it works in any theme and any CSS overrides them. Only an explicit `color` is an inline style.
+- No Tailwind and no stylesheet. `Icon` sets its size, its default `fill` and `pointer-events` as SVG presentation attributes, so it works in any theme and any CSS overrides them.
+- Only two inline styles: an explicit `color`, and `display: var(--quanta-icon-display, inline-block)`. `display` must be inline: CSS resets such as Tailwind's preflight (`svg { display: block }`) beat presentation attributes, and would break icons inline with text.
 - Sizes are `var(--quanta-icon-size-<size>, calc(var(--quanta-icon-size, 0.25rem) * <n>))`. Keep the `q`, `icon` and `icon-<size>` classes: themes and apps style them.
 - Don't add `tailwindcss` or `tailwind-variants` back, and don't make `Icon` depend on a CSS import.
 

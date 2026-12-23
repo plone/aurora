@@ -15,7 +15,15 @@ export function ImageSchema({
         title: 'Default',
         fields: [
           ...(formData.url
-            ? ['url', 'alt', 'blockWidth', 'align', 'size']
+            ? [
+                'url',
+                'alt',
+                'title',
+                'description',
+                'blockWidth',
+                'align',
+                'size',
+              ]
             : []),
         ],
       },
@@ -52,6 +60,15 @@ export function ImageSchema({
             Leave empty if the image is purely decorative.
           </>
         ),
+      },
+      title: {
+        title: 'Caption',
+        description: 'Shown below the image.',
+      },
+      description: {
+        title: 'Caption description',
+        description: 'Shown below the caption.',
+        widget: 'textarea',
       },
       blockWidth: {
         title: 'Block width',

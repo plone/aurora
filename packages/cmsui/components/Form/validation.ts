@@ -305,3 +305,20 @@ export const getServerValidationErrors = (
   const errors = parseServerValidationErrors(data?.message);
   return Object.keys(errors).length > 0 ? errors : undefined;
 };
+
+/**
+ * The message of a failed plone.restapi request, if the server refused the
+ * write as a conflict (a 409). Save actions return it to the form, which
+ * shows it, so the author keeps what they typed.
+ */
+export const getServerConflictError = (error: unknown): string | undefined => {
+  const { status, data } = (error ?? {}) as {
+    status?: number;
+    data?: { message?: unknown };
+  };
+  if (status !== 409) return undefined;
+  const message = data?.message;
+  return typeof message === 'string' && message.trim() !== ''
+    ? message
+    : 'The change conflicts with the current state of the content';
+};

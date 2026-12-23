@@ -137,7 +137,13 @@
       "viewModes": {
         "list": "elenco",
         "grid": "griglia"
-      }
+      },
+      "linkLabel": "URL del link",
+      "linkPlaceholder": "Digita un URL…",
+      "linkSubmit": "Usa questo link",
+      "linkInvalid": "Inserisci un URL o il percorso di un contenuto di questo sito",
+      "linkNotResolved": "Impossibile verificare il link. Riprova.",
+      "linkResolving": "Verifica del link…"
     },
     "translate": {
       "source": "Origine",
@@ -290,6 +296,59 @@
         "removeTitle": "Rimuovere {{title}}?",
         "removeDescription": "L'elemento viene rimosso dall'elenco. La modifica viene mantenuta quando salvi il modulo.",
         "columnActions": "Azioni"
+      },
+      "querystring": {
+        "whatToList": "Cosa elencare",
+        "empty": "L'elenco non mostra ancora nulla. Aggiungi un criterio per scegliere cosa elencare.",
+        "add": "Aggiungi un criterio",
+        "startFrom": "Oppure inizia da",
+        "starters": {
+          "here": "Elementi in questa pagina",
+          "news": "Ultime notizie",
+          "events": "Prossimi eventi"
+        },
+        "and": "e",
+        "criterion": "Criterio {{position}}",
+        "edit": "Modifica il criterio: {{criterion}}",
+        "remove": "Rimuovi criterio",
+        "missingValue": "Ancora nessun valore: aprilo per sceglierne uno, o rimuovilo.",
+        "field": "Elenca i contenuti se",
+        "fieldPlaceholder": "Cerca un campo…",
+        "operator": "Operatore",
+        "value": "Valore",
+        "valuePlaceholder": "Inserisci un valore…",
+        "thisPage": "questa pagina",
+        "from": "Da",
+        "to": "A",
+        "daysDescription": "Un numero di giorni a partire da oggi.",
+        "days_one": "{{count}} giorno",
+        "days_other": "{{count}} giorni",
+        "listDescription": "Digita un valore e premi Invio.",
+        "depth": "Profondità di ricerca",
+        "depthDescription": "1 elenca solo ciò che si trova direttamente all'interno. Lascia vuoto per elencare tutto ciò che sta sotto.",
+        "levels_one": "{{count}} livello di profondità",
+        "levels_other": "{{count}} livelli di profondità",
+        "done": "Fatto",
+        "counting": "Conteggio degli elementi…",
+        "matches_one": "{{count}} elemento corrisponde",
+        "matches_other": "{{count}} elementi corrispondono",
+        "pages_one": "{{count}} pagina",
+        "pages_other": "{{count}} pagine",
+        "noMatches": "Nessun elemento corrisponde.",
+        "noMatchesHint": "Allenta o rimuovi un criterio.",
+        "order": "Ordine",
+        "sortOn": "Ordina per",
+        "direction": "Direzione",
+        "ascending": "Crescente",
+        "descending": "Decrescente",
+        "oldestFirst": "Prima i meno recenti",
+        "newestFirst": "Prima i più recenti",
+        "howMany": "Quanti",
+        "batchSize": "Per pagina",
+        "limit": "Al massimo",
+        "offset": "Salta i primi",
+        "offsetDescription": "L'elenco inizia dopo questo numero di risultati. Usalo per continuare un altro elenco con la stessa query.",
+        "all": "Tutti"
       }
     },
     "saveFailed": "Impossibile salvare",
@@ -301,6 +360,44 @@
       "home": "Home",
       "breadcrumbs": "Briciole di pane",
       "newItem": "Nuovo {{type}}"
+    },
+    "linksToItem": {
+      "heading": "Link e riferimenti a \"{{title}}\"",
+      "description": "I contenuti che collegano questo elemento o vi fanno riferimento. Controllali prima di eliminarlo, per non lasciare link interrotti.",
+      "title": "Titolo",
+      "reviewState": "Stato di revisione",
+      "type": "Tipo",
+      "count_one": "{{count}} elemento",
+      "count_many": "{{count}} elementi",
+      "count_other": "{{count}} elementi",
+      "empty": "Nessun link o riferimento trovato.",
+      "emptyDescription": "Nessun altro contenuto collega questo elemento o vi fa riferimento.",
+      "noState": "Nessuno stato del workflow",
+      "states": {
+        "published": "Pubblicato",
+        "private": "Privato",
+        "pending": "In attesa di revisione",
+        "intranet": "Intranet",
+        "draft": "Bozza"
+      },
+      "relations": {
+        "isReferencing": {
+          "title": "Link nel testo",
+          "description": "Contenuti con un link a questo elemento nel testo."
+        },
+        "relatedItems": {
+          "title": "Contenuti correlati",
+          "description": "Contenuti che elencano questo elemento tra i correlati."
+        },
+        "preview_image_link": {
+          "title": "Immagine di anteprima",
+          "description": "Contenuti che usano questo elemento come immagine di anteprima."
+        },
+        "other": {
+          "title": "Campo \"{{relationship}}\"",
+          "description": "Contenuti che fanno riferimento a questo elemento in questo campo."
+        }
+      }
     }
   }
 }

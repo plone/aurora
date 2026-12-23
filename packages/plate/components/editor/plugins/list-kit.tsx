@@ -7,6 +7,7 @@ import { ListPlugin } from '@platejs/list/react';
 import { KEYS } from 'platejs';
 
 import { IndentKit } from './indent-kit';
+import { listShortcuts, todoListShortcuts } from './list-shortcuts';
 import { BlockList } from '../../ui/block-list';
 
 export const ListKit = [
@@ -32,5 +33,6 @@ export const ListKit = [
     render: {
       belowNodes: BlockList,
     },
+    shortcuts: { ...listShortcuts, ...todoListShortcuts },
   }),
 ];

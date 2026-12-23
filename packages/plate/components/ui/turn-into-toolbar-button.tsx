@@ -7,6 +7,7 @@ import { DropdownMenuItemIndicator } from '@radix-ui/react-dropdown-menu';
 import {
   CheckIcon,
   ChevronRightIcon,
+  Columns2Icon,
   Columns3Icon,
   FileCodeIcon,
   Heading2Icon,
@@ -29,8 +30,11 @@ import {
   DropdownMenuRadioItem,
   DropdownMenuTrigger,
 } from './dropdown-menu';
+import { GRID_KEY } from '../editor/plugins/grid/types';
 import { getBlockType, setBlockType } from '../editor/transforms';
 
+import { getBlockShortcutCombos } from '../editor/plugins/shortcut-keys';
+import { ShortcutHint } from './shortcut';
 import { ToolbarButton, ToolbarMenuGroup } from './toolbar';
 
 export const turnIntoItems = [
@@ -111,6 +115,11 @@ export const turnIntoItems = [
     label: '3 columns',
     value: 'action_three_columns',
   },
+  {
+    icon: <Columns2Icon />,
+    label: 'Grid',
+    value: GRID_KEY,
+  },
 ];
 
 export function TurnIntoToolbarButton(props: DropdownMenuProps) {
@@ -160,7 +169,7 @@ export function TurnIntoToolbarButton(props: DropdownMenuProps) {
             <DropdownMenuRadioItem
               key={itemValue}
               className={`
-                min-w-[180px] pl-2
+                min-w-[180px] pr-8 pl-2
                 *:first:[span]:hidden
               `}
               value={itemValue}
@@ -176,6 +185,10 @@ export function TurnIntoToolbarButton(props: DropdownMenuProps) {
               </span>
               {icon}
               {label}
+              <ShortcutHint
+                className="text-muted-foreground"
+                combo={getBlockShortcutCombos(editor, itemValue)[0]}
+              />
             </DropdownMenuRadioItem>
           ))}
         </ToolbarMenuGroup>

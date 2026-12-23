@@ -16,12 +16,11 @@ const Footer = (props: SlotComponentProps) => {
       section="footer"
       className={clsx(styles.footer, 'main-footer')}
     >
-      {/* TODO: i18n properly */}
-      <div className="footer-message">
-        The Plone® Open Source CMS/WCM is © 2000-2024 by the Plone Foundation
-        and friends. <br />
-        Distributed under the GNU GPL license.
-      </div>
+      {/* a11y: this order drives screen reader/tab order. Agave's grid
+          (publicui.css) repositions these visually by grid-area, so
+          reordering here without checking that CSS can break SC 1.3.2. */}
+      <Logo content={content} location={location} />
+
       <ul>
         {siteActions?.length
           ? siteActions.map((item) => (
@@ -34,7 +33,12 @@ const Footer = (props: SlotComponentProps) => {
           : null}
       </ul>
 
-      <Logo content={content} location={location} />
+      {/* TODO: i18n properly */}
+      <div className="footer-message">
+        The Plone® Open Source CMS/WCM is © 2000-2024 by the Plone Foundation
+        and friends. <br />
+        Distributed under the GNU GPL license.
+      </div>
 
       <a className="item powered-by" href="https://plone.org">
         Powered by Plone

@@ -1,9 +1,9 @@
-@layer custom {
-  .logo {
+@layer plone-layout.modules {
+  :where(.logo) {
     flex: 1 1 0;
     align-self: center;
 
-    img {
+    :where(img) {
       width: auto;
       max-width: 100%;
       max-height: 100px;

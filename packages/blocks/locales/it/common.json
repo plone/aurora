@@ -1,10 +1,33 @@
 {
   "blocks": {
+    "listing": {
+      "pagination": "Paginazione",
+      "previous": "Pagina precedente",
+      "next": "Pagina successiva",
+      "pageLabel": "Pagina",
+      "current": "Pagina corrente",
+      "placeholder-label": "Aggiungi un elenco",
+      "placeholder-title": "Aggiungi il tuo elenco",
+      "placeholder-hint": "Aggiungi i criteri nella barra laterale per scegliere i contenuti da elencare"
+    },
     "maps": {
-      "maps-block-input-placeholder": "Inserisci il codice di incorporamento della mappa",
+      "maps-block-input-placeholder": "Incolla il codice di incorporamento…",
       "embedded-map-block": "Blocco mappa incorporato",
-      "instructions": "Inserisci il codice di incorporamento fornito dal tuo provider di mappe. Deve contenere il codice <iframe>",
-      "code-error": "Errore nel codice di incorporamento, segui le istruzioni e riprova."
+      "instructions": "Trovi il codice in Google Maps > Menu > Condividi > Incorpora una mappa",
+      "code-error": "Errore nel codice di incorporamento, segui le istruzioni e riprova.",
+      "placeholder-label": "Aggiungi una mappa",
+      "placeholder-title": "Aggiungi la tua mappa di Google",
+      "embed-code-label": "Codice di incorporamento della mappa",
+      "embed-code-submit": "Usa questo codice di incorporamento"
+    },
+    "video": {
+      "placeholder-label": "Aggiungi un video",
+      "placeholder-title": "Aggiungi il tuo video",
+      "placeholder-hint": "YouTube, Vimeo o MP4",
+      "url-label": "URL del video",
+      "url-placeholder": "Inserisci l'URL di un video…",
+      "url-submit": "Usa questo URL del video",
+      "url-error": "Il blocco non può riprodurre questo URL come video. Controllalo e riprova."
     }
   }
 }

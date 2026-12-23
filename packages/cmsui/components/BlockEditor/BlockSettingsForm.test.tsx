@@ -56,7 +56,8 @@ describe('BlockSettingsForm', () => {
   it('renders fieldsets and fields from a plain schema', () => {
     render(<BlockSettingsForm schema={schema} formData={{ title: 'Hello' }} />);
 
-    expect(screen.getByText('Default')).toBeInTheDocument();
+    // The first fieldset shows its fields without a title.
+    expect(screen.queryByText('Default')).not.toBeInTheDocument();
     expect(valueOf('Title')).toBe('Hello');
     expect(screen.getByLabelText('Caption')).toBeInTheDocument();
     expect(screen.getByLabelText('First item label')).toBeInTheDocument();
@@ -68,6 +69,27 @@ describe('BlockSettingsForm', () => {
       'data-required',
       'false',
     );
+  });
+
+  it('shows the title of the fieldsets after the first', () => {
+    render(
+      <BlockSettingsForm
+        schema={{
+          ...schema,
+          fieldsets: [
+            { id: 'default', title: 'Default', fields: ['title'] },
+            { id: 'more', title: 'More', fields: ['settings.caption'] },
+            { id: 'empty', title: 'Empty', fields: [] },
+          ],
+        }}
+      />,
+    );
+
+    expect(screen.queryByText('Default')).not.toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'More' })).toBeInTheDocument();
+    expect(screen.getByLabelText('Caption')).toBeInTheDocument();
+    // A fieldset without fields shows nothing.
+    expect(screen.queryByText('Empty')).not.toBeInTheDocument();
   });
 
   it('supports function schemas and passes props/formData', () => {
@@ -219,5 +241,42 @@ describe('BlockSettingsForm', () => {
     );
 
     expect(valueOf('Title')).toBe('Typed');
+  });
+
+  it('validates the fields that the schema adds for the data', () => {
+    const ErrorWidget = (props: any) => (
+      <div data-testid={props.name}>
+        <button onClick={props.onBlur}>leave {props.name}</button>
+        {String(props.errorMessage ?? '')}
+      </div>
+    );
+    config.registerDefaultWidget(ErrorWidget as any);
+    const following = ({ formData }: any) => ({
+      fieldsets: [
+        {
+          id: 'default',
+          title: 'Default',
+          fields: formData.variation ? ['columns'] : [],
+        },
+      ],
+      properties: { columns: { title: 'Columns' } },
+      required: formData.variation ? ['columns'] : [],
+    });
+    try {
+      const { rerender } = render(
+        <BlockSettingsForm schema={following as any} formData={{}} />,
+      );
+      rerender(
+        <BlockSettingsForm
+          schema={following as any}
+          formData={{ variation: 'cards' }}
+        />,
+      );
+      expect(screen.getByTestId('columns')).not.toHaveTextContent(/required/i);
+      fireEvent.click(screen.getByText('leave columns'));
+      expect(screen.getByTestId('columns')).toHaveTextContent(/required/i);
+    } finally {
+      config.registerDefaultWidget(InputWidget);
+    }
   });
 });

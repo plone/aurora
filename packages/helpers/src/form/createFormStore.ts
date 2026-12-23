@@ -66,7 +66,9 @@ export type FormOptions<T> = {
   /** The values the form starts from, and compares with to tell if dirty. */
   initialValues: T;
   /**
-   * Validators by field path. They are fixed for the life of the form.
+   * Validators by field path. They are read when the form is created: to
+   * change them later, for example when the schema follows the values, use
+   * `setOptions`.
    *
    * A validator can also validate the fields inside its field, such as the
    * fields of the items of a list, by returning their errors by relative
@@ -119,6 +121,11 @@ export interface FormApi<T> {
   metaAtom(path: string): Atom<FieldMeta>;
   readonly stateAtom: Atom<FormState>;
   getValues(): T;
+  /**
+   * The top-level values that differ from the initial values, whole: a change
+   * deep inside a value, such as one block, returns that entire value.
+   */
+  getChangedValues(): Partial<T>;
   getFieldValue<P extends Path<T>>(path: P): PathValue<T, P>;
   setFieldValue<P extends Path<T>>(path: P, value: PathValue<T, P>): void;
   /** Replaces all the values, as a change made through the form. */
@@ -139,9 +146,15 @@ export interface FormApi<T> {
    */
   setServerErrors(errors: FieldErrorsInput): void;
   submit(): Promise<SubmitResult>;
-  /** Updates the callbacks (`onValuesChange`, `onSubmit`). */
+  /**
+   * Updates the callbacks (`onValuesChange`, `onSubmit`) and the
+   * `validators`. New validators replace all the previous ones, and the
+   * fields keep their state.
+   */
   setOptions(
-    options: Partial<Pick<FormOptions<T>, 'onValuesChange' | 'onSubmit'>>,
+    options: Partial<
+      Pick<FormOptions<T>, 'onValuesChange' | 'onSubmit' | 'validators'>
+    >,
   ): void;
 }
 
@@ -168,8 +181,8 @@ const stabilized = <V>(compute: (get: <A>(a: Atom<A>) => A) => V): Atom<V> => {
  */
 export function createFormStore<T>(initialOptions: FormOptions<T>): FormApi<T> {
   const options = { ...initialOptions };
-  const validators = initialOptions.validators ?? {};
   const store = createStore();
+  const validatorsAtom = atom(initialOptions.validators ?? {});
 
   const valuesAtom = atom(initialOptions.initialValues);
   const initialValuesAtom = atom(initialOptions.initialValues);
@@ -209,7 +222,7 @@ export function createFormStore<T>(initialOptions: FormOptions<T>): FormApi<T> {
   // the fields inside it. Shared by all the fields it reports on.
   const validationAtom = perPath((path) =>
     atom((get) => {
-      const validator = validators[path];
+      const validator = get(validatorsAtom)[path];
       if (!validator) return NO_ERRORS;
       return toFieldErrors(
         path,
@@ -220,7 +233,10 @@ export function createFormStore<T>(initialOptions: FormOptions<T>): FormApi<T> {
 
   // The paths of the validators that can report on a field: its own, and
   // those of the fields it is inside of (`a` and `a.2` for `a.2.title`).
-  const validatorPaths = (path: string) => {
+  const validatorPaths = (
+    path: string,
+    validators: Record<string, FieldValidator<T>>,
+  ) => {
     const segments = path.split('.');
     return segments
       .map((_, index) => segments.slice(0, index + 1).join('.'))
@@ -232,7 +248,7 @@ export function createFormStore<T>(initialOptions: FormOptions<T>): FormApi<T> {
       const value = get(fieldAtom(path));
       // Only a validated field depends on the other values.
       const allErrors = [
-        ...validatorPaths(path).flatMap(
+        ...validatorPaths(path, get(validatorsAtom)).flatMap(
           (validatorPath) => get(validationAtom(validatorPath))[path] ?? [],
         ),
         ...get(serverErrorAtom(path)),
@@ -257,6 +273,19 @@ export function createFormStore<T>(initialOptions: FormOptions<T>): FormApi<T> {
 
   const getValues = () => store.get(valuesAtom);
 
+  const getChangedValues = () => {
+    const initialValues = store.get(initialValuesAtom);
+    return Object.fromEntries(
+      Object.entries(getValues() ?? {}).filter(
+        ([name, value]) =>
+          !isDeepEqual(
+            value,
+            (initialValues as Record<string, unknown>)?.[name],
+          ),
+      ),
+    ) as Partial<T>;
+  };
+
   const setValues = (values: T) => {
     store.set(valuesAtom, values);
     options.onValuesChange?.(values);
@@ -265,7 +294,7 @@ export function createFormStore<T>(initialOptions: FormOptions<T>): FormApi<T> {
   const getErrors = () => {
     const values = getValues();
     const errors: FieldErrors = {};
-    for (const [path, validator] of Object.entries(validators)) {
+    for (const [path, validator] of Object.entries(store.get(validatorsAtom))) {
       const found = toFieldErrors(
         path,
         validator(getByPath(values, path), values),
@@ -290,6 +319,7 @@ export function createFormStore<T>(initialOptions: FormOptions<T>): FormApi<T> {
     metaAtom,
     stateAtom,
     getValues,
+    getChangedValues,
     getFieldValue: (path) => getByPath(getValues(), path) as any,
     setFieldValue: (path, value) => {
       // A server error is about the value that was sent: changing the field
@@ -338,6 +368,9 @@ export function createFormStore<T>(initialOptions: FormOptions<T>): FormApi<T> {
       if ('onValuesChange' in next)
         options.onValuesChange = next.onValuesChange;
       if ('onSubmit' in next) options.onSubmit = next.onSubmit;
+      if ('validators' in next) {
+        store.set(validatorsAtom, next.validators ?? {});
+      }
     },
   };
 }

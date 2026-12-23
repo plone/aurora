@@ -49,7 +49,8 @@
     "item": {
       "expired": "Expired",
       "scheduled": "Scheduled",
-      "more_options": "More options for {{title}}"
+      "more_options": "More options for {{title}}",
+      "type": "Content type: {{type}}"
     },
     "indexes": {
       "title": "Title",

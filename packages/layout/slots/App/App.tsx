@@ -14,11 +14,11 @@ const App = (props: AppProps) => {
 
   return (
     <div className={clsx(styles.app, 'app-slot')}>
-      <header id="header">
+      <header id="header" data-surface="header">
         <SlotRenderer name="header" content={content} location={location} />
       </header>
       <SlotRenderer name="main" content={content} location={location} />
-      <footer id="footer">
+      <footer id="footer" data-surface="footer">
         <SlotRenderer name="footer" content={content} location={location} />
       </footer>
     </div>

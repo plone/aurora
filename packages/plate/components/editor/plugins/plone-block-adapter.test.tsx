@@ -4,12 +4,23 @@ import { Plate, PlateContent, usePlateEditor } from 'platejs/react';
 import { describe, expect, it, vi } from 'vitest';
 
 import { PloneBlockAdapterPlugin } from './plone-block-adapter';
+import { PloneBlockAdapterRendererPlugin } from './plone-block-adapter-renderer';
+
+const { Variation, variations } = vi.hoisted(() => ({
+  Variation: ({ variation }: any) => <p>{variation?.title}</p>,
+  variations: [
+    { id: 'default', title: 'The default', isDefault: true },
+    { id: 'summary', title: 'The summary' },
+  ],
+}));
 
 vi.mock('@plone/registry', () => ({
   default: {
     blocks: {
       blocksConfig: {
         image: { edit: () => <img alt="Plone block content" /> },
+        listing: { view: Variation, variations },
+        editable: { edit: Variation, view: () => null, variations },
       },
     },
     settings: {},
@@ -51,5 +62,42 @@ describe('PloneBlockAdapterElement', () => {
     // of the void's text child and throws when it is not rendered.
     const text = (editorRef!.children[0] as any).children[0];
     expect(() => editorRef!.api.toDOMNode(text)).not.toThrow();
+  });
+});
+
+describe('the variation of a Plone block', () => {
+  const titleOf = (plugin: any, type: string, variation?: string) => {
+    function VariationEditor() {
+      const editor = usePlateEditor({
+        plugins: [plugin],
+        value: [
+          {
+            type: PLONE_BLOCK_TYPE,
+            '@type': type,
+            variation,
+            children: [{ text: '' }],
+          },
+        ],
+      });
+      return (
+        <Plate editor={editor}>
+          <PlateContent />
+        </Plate>
+      );
+    }
+    const { container, unmount } = render(<VariationEditor />);
+    const title = container.querySelector('p')?.textContent;
+    unmount();
+    return title;
+  };
+
+  it.each([
+    ['the edit in the editor', PloneBlockAdapterPlugin, 'editable'],
+    ['the view in the editor', PloneBlockAdapterPlugin, 'listing'],
+    ['the published view', PloneBlockAdapterRendererPlugin, 'listing'],
+  ])('is passed to %s', (_name, plugin, type) => {
+    expect(titleOf(plugin, type, 'summary')).toBe('The summary');
+    expect(titleOf(plugin, type)).toBe('The default');
+    expect(titleOf(plugin, type, 'unknown')).toBe('The default');
   });
 });

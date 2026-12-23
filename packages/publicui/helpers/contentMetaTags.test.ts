@@ -286,6 +286,77 @@ describe('getContentMetaTags', () => {
     });
   });
 
+  it('takes the Open Graph image from a preview_image_link list (Nick)', () => {
+    const tags = getContentMetaTags({
+      content: makeContent({
+        preview_image_link: [
+          {
+            '@id': '/images/bouganville.jpeg',
+            UID: 'b1c2d3',
+            title: 'Bouganville',
+            image_field: 'image',
+            image_scales: {
+              image: [
+                {
+                  download: '@@images/image-2400-abc.jpeg',
+                  width: 2400,
+                  height: 1600,
+                  scales: {
+                    large: {
+                      download: '@@images/image-800-abc.jpeg',
+                      width: 800,
+                      height: 533,
+                    },
+                  },
+                },
+              ],
+            },
+          },
+        ],
+      }),
+      site,
+      publicURL,
+    });
+    expect(find(tags, { property: 'og:image' })).toEqual([
+      {
+        property: 'og:image',
+        content:
+          'https://www.example.com/images/bouganville.jpeg/@@images/image-800-abc.jpeg',
+      },
+    ]);
+    expect(tags).toContainEqual({
+      property: 'og:image:width',
+      content: '800',
+    });
+  });
+
+  it('skips a preview_image_link list without image scales', () => {
+    const tags = getContentMetaTags({
+      content: makeContent({
+        preview_image_link: [
+          {
+            '@id': '/images/bouganville.jpeg',
+            UID: 'b1c2d3',
+            title: 'Bouganville',
+          },
+        ],
+      }),
+      site,
+      publicURL,
+    });
+    expect(find(tags, { property: 'og:image' })).toHaveLength(0);
+    expect(tags).toContainEqual({ name: 'twitter:card', content: 'summary' });
+  });
+
+  it('skips an empty preview_image_link list', () => {
+    const tags = getContentMetaTags({
+      content: makeContent({ preview_image_link: [] }),
+      site,
+      publicURL,
+    });
+    expect(find(tags, { property: 'og:image' })).toHaveLength(0);
+  });
+
   it('skips a preview_image_link without image scales', () => {
     const tags = getContentMetaTags({
       content: makeContent({

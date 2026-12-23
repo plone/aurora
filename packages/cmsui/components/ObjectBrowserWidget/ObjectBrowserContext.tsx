@@ -72,16 +72,18 @@ const useObjectBrowserInternal = (config: UseObjectBrowserConfig = {}) => {
   >(() => initializeSelectedKeys(value ?? defaultValue));
 
   // A controlled selection follows its value when it changes outside the
-  // browser (for example when another field's side effect sets it).
-  const valueIds = Array.isArray(value)
-    ? value.map((item: any) => (typeof item === 'string' ? item : item['@id']))
+  // browser (for example when another field's side effect sets it, or a
+  // block refreshes the titles of its items).
+  const valueKey = Array.isArray(value)
+    ? Array.from(initializeSelectedKeys(value))
+        .map((item) => `${item.id}\t${item.title}`)
+        .join('\n')
     : undefined;
-  const valueKey = valueIds?.join('\n');
   useEffect(() => {
     if (valueKey === undefined) return;
     setSelectedKeys((current) => {
       const currentKey = Array.from(current)
-        .map((item) => item.id)
+        .map((item) => `${item.id}\t${item.title}`)
         .join('\n');
       return currentKey === valueKey ? current : initializeSelectedKeys(value);
     });
@@ -140,6 +142,18 @@ const useObjectBrowserInternal = (config: UseObjectBrowserConfig = {}) => {
     },
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [selectedKeys, knownItems],
+  );
+
+  // Selects an item that doesn't come from the browser, such as the item or
+  // the external link of a URL typed in the widget. It keeps its id and title
+  // even when `selectedItemAttrs` leaves them out, so the link stays usable.
+  const selectItem = useCallback(
+    (item: Partial<Brain> & { '@id': string; title: string }) => {
+      setSelectedKeys(new Set([{ id: item['@id'], title: item.title }]));
+      const [filtered] = filterBrainAttributes([item as Brain]);
+      onChange?.([{ ...filtered, '@id': item['@id'], title: item.title }]);
+    },
+    [filterBrainAttributes, onChange],
   );
 
   const handleSearchInputChange = useCallback(
@@ -201,6 +215,7 @@ const useObjectBrowserInternal = (config: UseObjectBrowserConfig = {}) => {
     handleSelectionChange,
     handleRemove,
     handleSearchInputChange,
+    selectItem,
     loadData,
     reset,
     filterBrainAttributes,

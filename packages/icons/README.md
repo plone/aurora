@@ -129,6 +129,19 @@ It sets its size, its default fill (`currentColor`, so the icon takes the color 
 Presentation attributes are the weakest declarations in the cascade: any CSS rule overrides them, whatever its specificity or cascade layer.
 An explicit `color` prop is the exception: it's an inline style, so it wins.
 
+`Icon` also sets `display: var(--quanta-icon-display, inline-block)` as an inline style.
+It has to be inline: CSS resets, such as Tailwind's preflight, make every `svg` a block, which would break icons inline with text.
+To change the display of icons, set `--quanta-icon-display` from any CSS rule, on the icon or on an ancestor:
+
+```css
+.my-toolbar .icon {
+  --quanta-icon-display: block;
+}
+```
+
+In a Tailwind app, a display utility on an icon such as `hidden` or `block` doesn't win over the inline style.
+Use `[--quanta-icon-display:none]`, or the important modifier, as in `hidden!`.
+
 Each `size` is a multiple of `--quanta-icon-size`, which defaults to `0.25rem`:
 
 | `size` | Multiple | Default |
