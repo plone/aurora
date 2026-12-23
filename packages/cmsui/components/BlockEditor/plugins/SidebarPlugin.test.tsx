@@ -215,6 +215,43 @@ it('shows the fields of the selected variation and of the block enhancer', async
   }
 });
 
+it('shows and writes the fields that an enhancer adds to a Plate.js block', async () => {
+  const widgets = config.widgets as any;
+  const savedDefault = widgets.default;
+  widgets.default = ({ name, value, onChange }: any) => (
+    <input
+      aria-label={name}
+      value={value ?? ''}
+      onChange={(event) => onChange(event.target.value)}
+    />
+  );
+  const plateBlocksConfig = blocks.plateBlocksConfig as Record<string, any>;
+  blocks.plateBlocksConfig = {
+    ...plateBlocksConfig,
+    p: {
+      schemaEnhancer: ({ schema }: any) => {
+        schema.fieldsets[0].fields.push('kicker');
+        schema.properties.kicker = { title: 'Kicker' };
+        return schema;
+      },
+    },
+  };
+  try {
+    const editor = renderEditor([p('Some text')]);
+    await act(async () => editor.tf.select({ path: [0, 0], offset: 0 }));
+    await act(async () => {
+      fireEvent.change(within(sidebar).getByLabelText('kicker'), {
+        target: { value: 'News' },
+      });
+    });
+    expect(editor.children[0]).toMatchObject({ type: 'p', kicker: 'News' });
+    expect(sidebar).toHaveTextContent('Appearance');
+  } finally {
+    widgets.default = savedDefault;
+    blocks.plateBlocksConfig = plateBlocksConfig;
+  }
+});
+
 it('writes the Layout and Appearance fields other settings change', async () => {
   const widgets = config.widgets as any;
   const savedDefault = widgets.default;

@@ -136,7 +136,7 @@ A selection across blocks parents, such as two columns, still copies their conta
 ### The settings of inner blocks
 
 Inside a container, some settings of a block may not apply, such as the width of an image in a grid column, which the column sets.
-A container's `blocksConfig` adapts them, by block type:
+A container's `blocksConfig` adapts them, by block type, which is the `@type` of a Plone block or the element type of a Plate.js block:
 
 ```ts
 import { withoutFields } from '@plone/plate/components/editor/plugins/containers';

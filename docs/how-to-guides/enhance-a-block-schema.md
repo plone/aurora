@@ -60,9 +60,45 @@ Use `t` instead.
 The enhancer runs each time the block renders, in the editor and in the published page.
 Keep it fast, and don't change anything outside the schema.
 
+## Change a Plate.js block
+
+A Plate.js block, such as a paragraph or a heading, has its `schemaEnhancer` in `config.blocks.plateBlocksConfig`.
+The following example lets editors choose the tone of a paragraph.
+
+```ts
+const { plateBlocksConfig } = config.blocks;
+
+const addTone = ({ schema }: SchemaEnhancerArgs) => {
+  schema.fieldsets[0].fields.push('tone');
+  schema.properties.tone = {
+    title: 'Tone',
+    default: 'calm',
+    choices: [
+      ['calm', 'Calm'],
+      ['loud', 'Loud'],
+    ],
+    styleField: true,
+  };
+  return schema;
+};
+
+plateBlocksConfig.p = {
+  ...plateBlocksConfig.p,
+  schemaEnhancer: composeSchema(plateBlocksConfig.p?.schemaEnhancer, addTone),
+};
+```
+
+The enhancer gets the `schema` option of the block's plugin, or an empty schema if it has none, and the Plate.js element as `formData`.
+The editor and the published page both read it, so you set it once.
+Register the definitions of the style fields that you add, as {doc}`configure-style-fields` explains.
+
+The sidebar shows the fields for a block at the top level of the page.
+A block with its own settings form, such as the grid and the accordion, only shows the fields of the Layout and Appearance sections that an enhancer adds or changes.
+Its style fields are rendered in any case.
+
 ## The order of the enhancers
 
-The schema of a block goes through these steps:
+The schema of a Plone block goes through these steps:
 
 1.  The block's `blockSchema`, with the **Variation** field if the block has more than one variation.
 2.  The `schemaEnhancer` of the selected variation, or of the default one.
@@ -71,6 +107,8 @@ The schema of a block goes through these steps:
 4.  The Theme field, if the block offers one and doesn't have its own.
 5.  The enhancers of the container that the block is in, such as a grid.
     See {doc}`/conceptual-guides/block-containers`.
+
+A Plate.js block goes through the same steps, without the variations, and starts from its plugin's `schema` option.
 
 The block settings, the validation of their fields, and the style fields all use the result.
 A field that an enhancer adds with `styleField: true` is therefore rendered like one of the block's own.
