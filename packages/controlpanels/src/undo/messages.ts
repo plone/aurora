@@ -12,11 +12,11 @@ export const messages = defineMessages({
   },
   filter: {
     id: 'controlpanels.undo.filter',
-    defaultMessage: 'Filter transactions',
+    defaultMessage: 'User or path',
   },
   filterPlaceholder: {
     id: 'controlpanels.undo.filterPlaceholder',
-    defaultMessage: 'Filter by user or path',
+    defaultMessage: 'For example, admin or /news',
   },
   date: {
     id: 'controlpanels.undo.date',
@@ -65,10 +65,6 @@ export const messages = defineMessages({
   noMatches: {
     id: 'controlpanels.undo.noMatches',
     defaultMessage: 'No transactions match the filters.',
-  },
-  found: {
-    id: 'controlpanels.undo.found',
-    defaultMessage: 'Transactions found: {{count}}',
   },
   selected: {
     id: 'controlpanels.undo.selected',
@@ -127,5 +123,37 @@ export const messages = defineMessages({
   page: {
     id: 'controlpanels.undo.page',
     defaultMessage: 'Page',
+  },
+  siteSetup: {
+    id: 'controlpanels.undo.siteSetup',
+    defaultMessage: 'Site setup',
+  },
+  filters: {
+    id: 'controlpanels.undo.filters',
+    defaultMessage: 'Filters',
+  },
+  selection: {
+    id: 'controlpanels.undo.selection',
+    defaultMessage: 'Selection',
+  },
+  selectHint: {
+    id: 'controlpanels.undo.selectHint',
+    defaultMessage: 'Select transactions to undo them.',
+  },
+  undoSelected: {
+    id: 'controlpanels.undo.undoSelected',
+    defaultMessage: 'Undo selected',
+  },
+  clearSelection: {
+    id: 'controlpanels.undo.clearSelection',
+    defaultMessage: 'Clear selection',
+  },
+  clearFilters: {
+    id: 'controlpanels.undo.clearFilters',
+    defaultMessage: 'Clear filters',
+  },
+  shown: {
+    id: 'controlpanels.undo.shown',
+    defaultMessage: '{{first}}–{{last}} of {{total}}',
   },
 });

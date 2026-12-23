@@ -1,5 +1,7 @@
-import type { RestApiRequest } from '../../content-types/restapi/createRestApiDriver';
-import { errorMessage } from '../../content-types/restapi/dexterityTypes';
+import {
+  errorMessage,
+  type RestApiRequest,
+} from '../../shared/restapi/request';
 import type { UndoDriver } from '../driver';
 import type { Transaction } from '../types';
 

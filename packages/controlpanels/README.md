@@ -50,7 +50,7 @@ It reads and undoes them through an `UndoDriver`, which `UndoDriverProvider` pas
 ```tsx
 <ControlPanelsProvider navigate={navigate} t={t} notify={notify}>
   <UndoDriverProvider driver={driver}>
-    <UndoControlPanel />
+    <UndoControlPanel siteSetupHref="/controlpanel" />
   </UndoDriverProvider>
 </ControlPanelsProvider>
 ```
@@ -66,6 +66,7 @@ const driver = createRestApiUndoDriver((method, path, options) =>
 ```
 
 The outcome of an undo goes to `notify`: Aurora shows it in a toast.
+Dates follow the locale of React Aria's `I18nProvider`, or the browser's without one.
 
 ## Workflow state colors
 

@@ -1,6 +1,5 @@
 {
   "controlpanels": {
-    "back": "Indietro",
     "contentTypes": {
       "actionsFor": "Azioni per {{title}}",
       "add": "Aggiungi",
@@ -265,9 +264,10 @@
       "workflowStates": "Stati",
       "workflowsUnavailable": "Il backend di questo sito non indica ancora quale workflow usa un tipo."
     },
-    "siteSetup": "Configurazione del sito",
     "undo": {
       "cancel": "Indietro",
+      "clearFilters": "Rimuovi i filtri",
+      "clearSelection": "Deseleziona tutto",
       "columnWhat": "Cosa",
       "columnWhen": "Quando",
       "columnWho": "Chi",
@@ -278,9 +278,9 @@
       "date": "Data",
       "description": "Annulla le modifiche salvate nelle transazioni del sito. Una transazione si annulla per intero, e l'operazione può non riuscire se una transazione successiva ha modificato lo stesso contenuto.",
       "empty": "Nessuna transazione trovata.",
-      "filter": "Filtra le transazioni",
-      "filterPlaceholder": "Filtra per utente o percorso",
-      "found": "Transazioni trovate: {{count}}",
+      "filter": "Utente o percorso",
+      "filterPlaceholder": "Per esempio, admin o /news",
+      "filters": "Filtri",
       "loadError": "Non è stato possibile caricare le transazioni.",
       "loading": "Caricamento delle transazioni…",
       "nextPage": "Pagina successiva",
@@ -291,13 +291,18 @@
       "previousPage": "Pagina precedente",
       "retry": "Riprova",
       "selected": "{{count}} selezionate",
+      "selectHint": "Seleziona le transazioni da annullare.",
+      "selection": "Selezione",
+      "shown": "{{first}}–{{last}} di {{total}}",
+      "siteSetup": "Configurazione del sito",
       "title": "Annulla modifiche",
       "transactions": "Transazioni",
       "undo": "Annulla modifiche",
       "undoBadge": "Annullamento",
       "undoError": "Non è stato possibile annullare le transazioni",
       "undone": "Transazione annullata",
-      "undoneMany": "{{count}} transazioni annullate"
+      "undoneMany": "{{count}} transazioni annullate",
+      "undoSelected": "Annulla le selezionate"
     }
   }
 }

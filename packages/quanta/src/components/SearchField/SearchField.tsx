@@ -45,7 +45,7 @@ export function SearchField({
           aria-hidden
           className={`
             ml-2 text-quanta-pigeon
-            group-disabled:text-quanta-silver
+            group-disabled:text-quanta-smoke
             forced-colors:text-[ButtonText] forced-colors:group-disabled:text-[GrayText]
           `}
         />

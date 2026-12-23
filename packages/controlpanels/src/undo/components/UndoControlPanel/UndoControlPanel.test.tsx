@@ -9,7 +9,10 @@ import { ControlPanelsProvider } from '../../../provider/ControlPanelsProvider';
 import { UndoDriverProvider, type UndoDriver } from '../../driver';
 import { createMockUndoDriver } from '../../mock/createMockUndoDriver';
 import type { Transaction } from '../../types';
-import { UndoControlPanel } from './UndoControlPanel';
+import {
+  UndoControlPanel,
+  type UndoControlPanelProps,
+} from './UndoControlPanel';
 
 // Newest first: an undo, two requests, and Zope's own transactions.
 const TRANSACTIONS: Transaction[] = [
@@ -57,12 +60,13 @@ const TRANSACTIONS: Transaction[] = [
 
 function renderPanel(
   driver: UndoDriver = createMockUndoDriver({ transactions: TRANSACTIONS }),
+  props: UndoControlPanelProps = {},
 ) {
   const notify = vi.fn();
   const result = render(
     <ControlPanelsProvider notify={notify}>
       <UndoDriverProvider driver={driver}>
-        <UndoControlPanel />
+        <UndoControlPanel {...props} />
       </UndoDriverProvider>
     </ControlPanelsProvider>,
   );
@@ -76,22 +80,35 @@ const loaded = () =>
 // The first checkbox selects all the rows; the next ones, each row.
 const rowCheckbox = (index: number) =>
   screen.getAllByRole('checkbox')[index + 1];
-const undoButton = () => screen.getByRole('button', { name: 'Undo' });
+const undoButton = () => screen.getByRole('button', { name: 'Undo selected' });
 
 describe('UndoControlPanel', () => {
+  // The confirmation is a bottom sheet on narrow screens; jsdom has none.
+  beforeAll(() => {
+    vi.stubGlobal('matchMedia', (query: string) => ({
+      matches: false,
+      media: query,
+      addEventListener: () => {},
+      removeEventListener: () => {},
+    }));
+  });
+  afterAll(() => {
+    vi.unstubAllGlobals();
+  });
+
   // An open dialog hides whatever is added to the page afterwards.
   let unmount: (() => void) | undefined;
   afterEach(() => {
     unmount?.();
     unmount = undefined;
   });
-  const setup = (driver?: UndoDriver) => {
-    const result = renderPanel(driver);
+  const setup = (driver?: UndoDriver, props?: UndoControlPanelProps) => {
+    const result = renderPanel(driver, props);
     unmount = result.unmount;
     return result;
   };
 
-  it('shows the note with its path, or the path, or a dash', async () => {
+  it('shows the note with its path, or the path, or that there is none', async () => {
     setup();
     await loaded();
     // An undo: its badge and note, and the path it was made on below.
@@ -131,8 +148,38 @@ describe('UndoControlPanel', () => {
       screen.getByText('/Plone/POST_application_json_@login'),
     ).toBeInTheDocument();
     expect(screen.queryByText('editor')).not.toBeInTheDocument();
-    expect(screen.getByRole('status')).toHaveTextContent(
-      'Transactions found: 1',
+    expect(screen.getByText('1–1 of 1')).toBeInTheDocument();
+  });
+
+  it('clears the filters from the empty list', async () => {
+    setup();
+    await loaded();
+    fireEvent.change(screen.getByRole('searchbox'), {
+      target: { value: 'nothing like this' },
+    });
+    fireEvent.click(screen.getByRole('button', { name: 'Clear filters' }));
+    expect(await loaded()).toBeInTheDocument();
+    expect(screen.getByRole('searchbox')).toHaveValue('');
+  });
+
+  it('shows a page at a time, and only undoes what it shows', async () => {
+    setup(undefined, { pageSize: 2 });
+    await loaded();
+    expect(screen.getByText('1–2 of 5')).toBeInTheDocument();
+    fireEvent.click(rowCheckbox(1));
+    expect(screen.getByText('1 selected')).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'Page 3' }));
+    expect(screen.getByText('5–5 of 5')).toBeInTheDocument();
+    expect(screen.queryByText('1 selected')).not.toBeInTheDocument();
+  });
+
+  it('links to the site setup, when it knows where it is', async () => {
+    setup(undefined, { siteSetupHref: '/@@controlpanel' });
+    await loaded();
+    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('Undo');
+    expect(screen.getByRole('link', { name: 'Site setup' })).toHaveAttribute(
+      'href',
+      '/@@controlpanel',
     );
   });
 
@@ -142,12 +189,12 @@ describe('UndoControlPanel', () => {
     );
     const undoTransactions = vi.spyOn(driver, 'undoTransactions');
     await loaded();
-    expect(undoButton()).toBeDisabled();
+    expect(screen.queryByRole('button', { name: 'Undo selected' })).toBeNull();
     fireEvent.click(rowCheckbox(1));
     fireEvent.click(undoButton());
     expect(undoTransactions).not.toHaveBeenCalled();
 
-    const dialog = await screen.findByRole('alertdialog');
+    const dialog = await screen.findByRole('dialog');
     expect(
       within(dialog).getByRole('heading', { name: 'Undo this transaction?' }),
     ).toBeInTheDocument();
@@ -171,7 +218,9 @@ describe('UndoControlPanel', () => {
       'Undo /Plone/news/PATCH_application_json_',
     );
     expect(await loaded()).toBeInTheDocument();
-    expect(screen.getByText('0 selected')).toBeInTheDocument();
+    expect(
+      screen.getByText('Select transactions to undo them.'),
+    ).toBeInTheDocument();
   });
 
   it("warns before undoing Zope's own transactions", async () => {
@@ -180,7 +229,7 @@ describe('UndoControlPanel', () => {
     fireEvent.click(rowCheckbox(3));
     fireEvent.click(rowCheckbox(4));
     fireEvent.click(undoButton());
-    const dialog = await screen.findByRole('alertdialog');
+    const dialog = await screen.findByRole('dialog');
     expect(
       within(dialog).getByRole('heading', { name: 'Undo 2 transactions?' }),
     ).toBeInTheDocument();
@@ -193,10 +242,10 @@ describe('UndoControlPanel', () => {
     await loaded();
     fireEvent.click(rowCheckbox(1));
     fireEvent.click(undoButton());
-    const dialog = await screen.findByRole('alertdialog');
+    const dialog = await screen.findByRole('dialog');
     fireEvent.click(within(dialog).getByRole('button', { name: 'Cancel' }));
     await waitFor(() =>
-      expect(screen.queryByRole('alertdialog')).not.toBeInTheDocument(),
+      expect(screen.queryByRole('dialog')).not.toBeInTheDocument(),
     );
     expect(undoTransactions).not.toHaveBeenCalled();
   });
@@ -209,7 +258,7 @@ describe('UndoControlPanel', () => {
     await loaded();
     fireEvent.click(rowCheckbox(1));
     fireEvent.click(undoButton());
-    const dialog = await screen.findByRole('alertdialog');
+    const dialog = await screen.findByRole('dialog');
     fireEvent.click(within(dialog).getByRole('button', { name: 'Undo' }));
     await waitFor(() =>
       expect(notify).toHaveBeenCalledWith({
@@ -226,7 +275,7 @@ describe('UndoControlPanel', () => {
     expect(
       await screen.findByText('No transactions found.'),
     ).toBeInTheDocument();
-    expect(screen.queryByRole('button', { name: 'Undo' })).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Undo selected' })).toBeNull();
   });
 
   it('offers to try again when the transactions cannot be loaded', async () => {

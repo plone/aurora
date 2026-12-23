@@ -1,6 +1,5 @@
 {
   "controlpanels": {
-    "back": "Volver",
     "contentTypes": {
       "actionsFor": "Acciones para {{title}}",
       "add": "Añadir",
@@ -265,9 +264,10 @@
       "workflowStates": "Estados",
       "workflowsUnavailable": "El backend de este sitio aún no indica qué flujo de trabajo usa un tipo."
     },
-    "siteSetup": "Configuración del sitio",
     "undo": {
       "cancel": "Cancelar",
+      "clearFilters": "Borrar los filtros",
+      "clearSelection": "Borrar la selección",
       "columnWhat": "Qué",
       "columnWhen": "Cuándo",
       "columnWho": "Quién",
@@ -278,9 +278,9 @@
       "date": "Fecha",
       "description": "Deshaz los cambios guardados en las transacciones del sitio. Una transacción se deshace por completo, y puede fallar si una transacción posterior cambió el mismo contenido.",
       "empty": "No se ha encontrado ninguna transacción.",
-      "filter": "Filtrar transacciones",
-      "filterPlaceholder": "Filtrar por usuario o ruta",
-      "found": "Transacciones encontradas: {{count}}",
+      "filter": "Usuario o ruta",
+      "filterPlaceholder": "Por ejemplo, admin o /news",
+      "filters": "Filtros",
       "loadError": "No se pudieron cargar las transacciones.",
       "loading": "Cargando transacciones…",
       "nextPage": "Página siguiente",
@@ -291,13 +291,18 @@
       "previousPage": "Página anterior",
       "retry": "Reintentar",
       "selected": "{{count}} seleccionadas",
+      "selectHint": "Selecciona transacciones para deshacerlas.",
+      "selection": "Selección",
+      "shown": "{{first}}–{{last}} de {{total}}",
+      "siteSetup": "Configuración del sitio",
       "title": "Deshacer",
       "transactions": "Transacciones",
       "undo": "Deshacer",
       "undoBadge": "Deshacer",
       "undoError": "No se han podido deshacer las transacciones",
       "undone": "Transacción deshecha",
-      "undoneMany": "{{count}} transacciones deshechas"
+      "undoneMany": "{{count}} transacciones deshechas",
+      "undoSelected": "Deshacer las seleccionadas"
     }
   }
 }

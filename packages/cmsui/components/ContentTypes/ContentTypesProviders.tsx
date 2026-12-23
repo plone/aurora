@@ -4,29 +4,21 @@ import {
   type ContentTypesCapabilities,
 } from '@plone/controlpanels';
 import config from '@plone/registry';
-import ControlPanelsWrapper from '../ControlPanelsWrapper/ControlPanelsWrapper';
+import ControlPanelScreens from '../ControlPanel/ControlPanelScreens';
 import { createAuroraDriver } from './auroraDriver';
 
 /**
- * Connects the content types control panel to Aurora: React Router for
- * navigation, i18next for translations, the toast queue for notifications,
- * and the Aurora driver for data, with what the backend supports.
+ * Connects the content types control panel to Aurora (see
+ * `ControlPanelScreens`), with the Aurora driver for data and what the
+ * backend supports.
  */
 export default function ContentTypesProviders({
   capabilities,
   children,
-  title,
-  description,
-  tTitle,
-  tDescription,
 }: {
   /** From `contentTypesBackend`, in the route's loader. */
   capabilities?: ContentTypesCapabilities;
   children: ReactNode;
-  title?: string | ReactNode;
-  description?: string | ReactNode;
-  tTitle?: string;
-  tDescription?: string;
 }) {
   // Loaders return new objects, so compare what they say.
   const key = JSON.stringify(capabilities ?? null);
@@ -37,12 +29,7 @@ export default function ContentTypesProviders({
   );
 
   return (
-    <ControlPanelsWrapper
-      title={title}
-      description={description}
-      tTitle={tTitle}
-      tDescription={tDescription}
-    >
+    <ControlPanelScreens>
       <ContentTypesDriverProvider
         driver={driver}
         behaviorMetadata={config.settings.behaviorMetadata}
@@ -50,6 +37,6 @@ export default function ContentTypesProviders({
       >
         {children}
       </ContentTypesDriverProvider>
-    </ControlPanelsWrapper>
+    </ControlPanelScreens>
   );
 }

@@ -1,5 +1,5 @@
 import { createContext, useContext, useEffect, useMemo } from 'react';
-import type { ComponentType, DependencyList, ReactNode } from 'react';
+import type { ReactNode } from 'react';
 import { RouterProvider } from 'react-aria-components';
 import { fallbackTranslate, toTranslate } from './messages';
 import type { Translate, TranslateFunction } from './messages';
@@ -31,22 +31,6 @@ export type UseBlocker = (
   shouldBlock: (nextPath: string) => boolean,
 ) => NavigationBlocker;
 
-export interface PlugProps {
-  /** The name of the app's pluggable, e.g. `toolbar-top`. */
-  pluggable: string;
-  /** Identifies the plug in the pluggable: a later plug with the same id replaces it. */
-  id: string;
-  /** The plug renders again when one of them changes. */
-  dependencies?: DependencyList;
-  children?: ReactNode;
-}
-
-/**
- * Renders its children in a pluggable of the app, e.g. a button in a
- * toolbar, like the `Plug` of `@plone/layout`. Every app passes its own.
- */
-export type PlugComponent = ComponentType<PlugProps>;
-
 export interface ControlPanelsProviderProps {
   children?: ReactNode;
   /**
@@ -69,11 +53,6 @@ export interface ControlPanelsProviderProps {
    * Without it, only reloading and closing the page ask first.
    */
   useBlocker?: UseBlocker;
-  /**
-   * Puts content in the app's pluggables, e.g. its toolbar. Without it,
-   * `Plug` renders nothing, so the screens keep their own controls too.
-   */
-  Plug?: PlugComponent;
 }
 
 interface ControlPanelsContextValue {
@@ -81,7 +60,6 @@ interface ControlPanelsContextValue {
   notify: Notify;
   navigate: (path: string) => void;
   useBlocker: UseBlocker;
-  Plug?: PlugComponent;
 }
 
 const noop: Notify = () => {};
@@ -116,7 +94,6 @@ export function ControlPanelsProvider({
   t = fallbackTranslate,
   notify = noop,
   useBlocker = neverBlock,
-  Plug,
 }: ControlPanelsProviderProps) {
   const value = useMemo(
     () => ({
@@ -124,9 +101,8 @@ export function ControlPanelsProvider({
       notify,
       navigate: navigate ?? assignLocation,
       useBlocker,
-      Plug,
     }),
-    [t, notify, navigate, useBlocker, Plug],
+    [t, notify, navigate, useBlocker],
   );
   const content = (
     <ControlPanelsContext.Provider value={value}>
@@ -153,15 +129,6 @@ export function useNotify(): Notify {
 /** Navigates to a path of the app, e.g. after creating something. */
 export function useNavigate(): (path: string) => void {
   return useContext(ControlPanelsContext).navigate;
-}
-
-/**
- * Renders its children in a pluggable of the app, through the `Plug` the
- * provider got. Renders nothing when the app has none.
- */
-export function Plug(props: PlugProps) {
-  const AppPlug = useContext(ControlPanelsContext).Plug;
-  return AppPlug ? <AppPlug {...props} /> : null;
 }
 
 /**

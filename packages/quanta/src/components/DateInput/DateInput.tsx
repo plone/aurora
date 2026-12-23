@@ -17,13 +17,13 @@ const segmentStyles = tv({
   variants: {
     isPlaceholder: {
       true: `
-        text-quanta-pigeon italic
+        text-quanta-iron italic
         dark:text-zinc-400
       `,
     },
     isDisabled: {
       true: `
-        text-quanta-silver
+        text-quanta-smoke
         dark:text-zinc-600
         forced-colors:text-[GrayText]
       `,

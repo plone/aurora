@@ -3,99 +3,82 @@ import {
   useLocale,
   type DateValue,
   type Selection,
-  VisuallyHidden,
 } from 'react-aria-components';
 import {
+  Badge,
   Button,
   Cell,
   Column,
   DatePicker,
-  Dialog,
-  Heading,
-  Modal,
+  Link,
   Pagination,
   Row,
   SearchField,
   Table,
   TableBody,
   TableHeader,
-  Badge,
+  Toolbar,
 } from '@plone/quanta';
-
 import {
   useNotify,
   useTranslate,
 } from '../../../provider/ControlPanelsProvider';
-import { useDriverData } from '../../../content-types/useDriverData';
+import { useDriverData } from '../../../shared/useDriverData';
 import { useUndoDriver } from '../../driver';
 import { messages } from '../../messages';
-import type { Transaction } from '../../types';
+import { ConfirmUndoDialog } from './ConfirmUndoDialog';
 
 export interface UndoControlPanelProps {
   /** How many transactions a page shows. */
   pageSize?: number;
+  /** Where the site setup lives. Without it, there is no link to it. */
+  siteSetupHref?: string;
 }
 
 // Who made the transactions without a user.
 const ZOPE = 'Zope';
 
-/** Asks before the selected transactions are undone. */
-function ConfirmUndoDialog({
-  transactions,
-  isOpen,
+/** Always there, so that selecting a row doesn't move the list. */
+function SelectionBar({
+  count,
   isUndoing,
-  onConfirm,
-  onCancel,
+  onUndo,
+  onClear,
 }: {
-  transactions: Transaction[];
-  isOpen: boolean;
+  count: number;
   isUndoing: boolean;
-  onConfirm: () => void;
-  onCancel: () => void;
+  onUndo: () => void;
+  onClear: () => void;
 }) {
   const t = useTranslate();
-  const count = transactions.length;
+  const isActive = count > 0;
   return (
-    <Modal
-      isOpen={isOpen}
-      onOpenChange={(open) => !open && onCancel()}
-      isDismissable={!isUndoing}
+    <Toolbar
+      aria-label={t(messages.selection)}
+      className={`
+        box-border min-h-12 w-full gap-3 rounded-md px-3 py-2 text-sm
+        ${isActive ? 'bg-quanta-denim text-quanta-air' : 'bg-quanta-snow text-quanta-iron'}
+      `}
     >
-      <Dialog
-        role="alertdialog"
-        className="mx-auto flex w-full flex-col gap-4 p-8"
-      >
-        <Heading slot="title" className="text-xl font-semibold">
-          {count === 1
-            ? t(messages.confirmTitle)
-            : t(messages.confirmTitleMany, { count })}
-        </Heading>
-        <p className="text-sm">{t(messages.confirmDescription)}</p>
-        {transactions.some((transaction) => transaction.user === null) && (
-          <p
-            className={`
-              rounded-lg border border-quanta-flamingo bg-quanta-ballet px-3 py-2 text-[13px]
-              leading-[18px] text-quanta-wine
-            `}
-          >
-            {t(messages.confirmSystem)}
-          </p>
-        )}
-        <div className="flex justify-end gap-2">
-          <Button onPress={onCancel} isDisabled={isUndoing}>
-            {t(messages.cancel)}
-          </Button>
+      <span role="status">
+        {isActive ? t(messages.selected, { count }) : t(messages.selectHint)}
+      </span>
+      {isActive && (
+        <>
           <Button
+            size="S"
             variant="destructive"
-            accent
-            onPress={onConfirm}
             isPending={isUndoing}
+            onPress={onUndo}
           >
-            {t(messages.undo)}
+            {t(messages.undoSelected)}
           </Button>
-        </div>
-      </Dialog>
-    </Modal>
+          <Button size="S" isDisabled={isUndoing} onPress={onClear}>
+            {t(messages.clearSelection)}
+          </Button>
+        </>
+      )}
+    </Toolbar>
   );
 }
 
@@ -103,7 +86,10 @@ function ConfirmUndoDialog({
  * The Undo control panel: the site's transactions, newest first, filtered by
  * user, path or day, and undoing the ones selected on the page after asking.
  */
-export function UndoControlPanel({ pageSize = 20 }: UndoControlPanelProps) {
+export function UndoControlPanel({
+  pageSize = 20,
+  siteSetupHref,
+}: UndoControlPanelProps) {
   const t = useTranslate();
   const notify = useNotify();
   const driver = useUndoDriver();
@@ -158,7 +144,14 @@ export function UndoControlPanel({ pageSize = 20 }: UndoControlPanelProps) {
     setSelected(new Set());
   };
 
+  const clearFilters = () => {
+    setQuery('');
+    setDay(null);
+    showPage(0);
+  };
+
   const undo = async () => {
+    setConfirming(false);
     setIsUndoing(true);
     try {
       await driver.undoTransactions(selectedRows.map((row) => row.id));
@@ -179,46 +172,78 @@ export function UndoControlPanel({ pageSize = 20 }: UndoControlPanelProps) {
       });
     } finally {
       setIsUndoing(false);
-      setConfirming(false);
     }
   };
 
+  const isFiltered = Boolean(search || date);
+  const first = currentPage * pageSize + 1;
+
   return (
-    <div className="flex flex-col gap-6">
-      <div className="flex flex-wrap items-end gap-4">
-        <SearchField
-          aria-label={t(messages.filter)}
-          placeholder={t(messages.filterPlaceholder)}
-          value={query}
-          onChange={(value) => {
-            setQuery(value);
-            showPage(0);
-          }}
-          className="w-full max-w-md"
-          aria-controls="results"
-        />
-        <DatePicker
-          label={t(messages.date)}
-          value={day}
-          onChange={(value) => {
-            setDay(value);
-            showPage(0);
-          }}
-          aria-controls="results"
-        />
-      </div>
+    <div className="flex flex-col">
+      <header className="mb-8 flex flex-col gap-1">
+        {siteSetupHref && (
+          <Link
+            href={siteSetupHref}
+            className={`
+              self-start text-[13px] font-medium text-quanta-sapphire no-underline
+              hover:text-quanta-royal
+            `}
+          >
+            {t(messages.siteSetup)}
+          </Link>
+        )}
+        <h1
+          className={`documentFirstHeading text-[28px] leading-[34px] font-bold text-quanta-denim`}
+        >
+          {t(messages.title)}
+        </h1>
+        <p className="max-w-prose text-sm text-quanta-iron">
+          {t(messages.description)}
+        </p>
+      </header>
 
-      <VisuallyHidden aria-live="polite" aria-atomic="true">
-        {data ? t(messages.found, { count: shown.length }) : ''}
-      </VisuallyHidden>
-
-      <div id="results" role="region">
-        {error ? (
-          <div role="alert" className="flex items-center gap-3 text-sm">
-            <span>{t(messages.loadError)}</span>
-            <Button onPress={() => void reload()}>{t(messages.retry)}</Button>
+      {error ? (
+        <div role="alert" className="flex items-center gap-3 text-sm">
+          <span>{t(messages.loadError)}</span>
+          <Button onPress={() => void reload()}>{t(messages.retry)}</Button>
+        </div>
+      ) : (
+        <div className="flex flex-col gap-4">
+          <div
+            role="search"
+            aria-label={t(messages.filters)}
+            className="flex flex-wrap items-end gap-x-4 gap-y-3"
+          >
+            <SearchField
+              label={t(messages.filter)}
+              placeholder={t(messages.filterPlaceholder)}
+              value={query}
+              onChange={(value) => {
+                setQuery(value);
+                showPage(0);
+              }}
+              className={`
+                w-full
+                sm:max-w-xs
+              `}
+            />
+            <DatePicker
+              label={t(messages.date)}
+              value={day}
+              onChange={(value) => {
+                setDay(value);
+                showPage(0);
+              }}
+            />
           </div>
-        ) : (
+
+          <SelectionBar
+            count={selectedRows.length}
+            isUndoing={isUndoing}
+            onUndo={() => setConfirming(true)}
+            onClear={() => setSelected(new Set())}
+          />
+
           <Table
             aria-label={t(messages.transactions)}
             selectionMode="multiple"
@@ -228,106 +253,99 @@ export function UndoControlPanel({ pageSize = 20 }: UndoControlPanelProps) {
             className="max-h-none"
           >
             <TableHeader>
-              <Column id="what" resizable={false} isRowHeader>
+              <Column id="what" isRowHeader width="3fr" minWidth={260}>
                 {t(messages.columnWhat)}
               </Column>
-              <Column id="who" width={140}>
+              <Column id="who" width="1fr" minWidth={120}>
                 {t(messages.columnWho)}
               </Column>
-              <Column id="when" width={200}>
+              <Column id="when" width="1fr" minWidth={240}>
                 {t(messages.columnWhen)}
               </Column>
             </TableHeader>
             <TableBody
               items={pageRows}
               renderEmptyState={() => (
-                <div className="p-4 text-sm">
-                  {isLoading && !data
-                    ? t(messages.loading)
-                    : search || date
-                      ? t(messages.noMatches)
-                      : t(messages.empty)}
+                <div
+                  className={`
+                    flex flex-col items-center gap-3 px-4 py-10 text-quanta-iron not-italic
+                  `}
+                >
+                  <p>
+                    {isLoading && !data
+                      ? t(messages.loading)
+                      : isFiltered
+                        ? t(messages.noMatches)
+                        : t(messages.empty)}
+                  </p>
+                  {data && isFiltered && (
+                    <Button size="S" accent onPress={clearFilters}>
+                      {t(messages.clearFilters)}
+                    </Button>
+                  )}
                 </div>
               )}
             >
               {(row) => {
                 // The note, with the path it was made on below; or the path.
-                const title = row.note || row.path;
-                const detail = row.note ? row.path : '';
+                const title = row.note || row.path || t(messages.noDescription);
                 return (
-                  <Row id={row.id} textValue={title || row.time}>
+                  <Row id={row.id} textValue={title}>
                     <Cell>
-                      <span className="flex min-w-0 flex-col">
+                      <div className="flex min-w-0 flex-col">
                         <span className="flex min-w-0 items-center gap-2">
                           {row.isUndo && (
                             <Badge color="warning">
                               {t(messages.undoBadge)}
                             </Badge>
                           )}
-                          {title ? (
-                            <span className="truncate">{title}</span>
-                          ) : (
-                            <>
-                              <span aria-hidden="true">—</span>
-                              <VisuallyHidden>
-                                {t(messages.noDescription)}
-                              </VisuallyHidden>
-                            </>
-                          )}
+                          <span
+                            className="truncate leading-5 font-semibold text-quanta-denim"
+                            title={title}
+                          >
+                            {title}
+                          </span>
                         </span>
-                        {detail && (
-                          <span className="truncate font-mono text-xs text-quanta-pigeon">
-                            {detail}
+                        {row.note && row.path && (
+                          <span
+                            className="truncate text-[13px] leading-5 text-quanta-iron"
+                            title={row.path}
+                          >
+                            {row.path}
                           </span>
                         )}
-                      </span>
+                      </div>
                     </Cell>
                     <Cell>{row.user ?? ZOPE}</Cell>
                     <Cell>
-                      <span className="tabular-nums">
+                      <time dateTime={row.time} className="tabular-nums">
                         {formatTime(row.time)}
-                      </span>
+                      </time>
                     </Cell>
                   </Row>
                 );
               }}
             </TableBody>
           </Table>
-        )}
 
-        {shown.length > 0 && (
-          <div className="mt-6 flex flex-wrap items-center justify-between gap-4">
-            <div className="flex flex-wrap items-center gap-4">
-              <Button
-                variant="primary"
-                accent
-                isDisabled={selectedRows.length === 0}
-                isPending={isUndoing}
-                onPress={() => setConfirming(true)}
-              >
-                {t(messages.undo)}
-              </Button>
-              {/* <Plug
-                pluggable="toolbar-top"
-                id="undo-button"
-                dependencies={[selectedRows.length, isUndoing, t]}
-              >      
-                <button
-                  type="button"
-                  aria-label={t(messages.undo)}
-                  title={t(messages.undo)}
-                  className="primary"
-                  key={selectedRows.length}
-                  disabled={isUndoing || selectedRows.length === 0 || isUndoing}
-                  onClick={() => setConfirming(true)}
-                >
-                  <UndoIcon />
-                </button>
-              </Plug> */}
-              <span className="text-[13px] text-quanta-pigeon">
-                {t(messages.selected, { count: selectedRows.length })}
-              </span>
-            </div>
+          {/* Stays on the page, so that screen readers hear it change. */}
+          <div
+            className={`
+              flex flex-wrap items-center justify-between gap-x-6 gap-y-3 text-sm text-quanta-iron
+            `}
+          >
+            <p role="status">
+              {shown.length > 0 ? (
+                t(messages.shown, {
+                  first,
+                  last: first + pageRows.length - 1,
+                  total: shown.length,
+                })
+              ) : data && isFiltered ? (
+                // The table shows it too, but doesn't announce it.
+                <span className="sr-only">{t(messages.noMatches)}</span>
+              ) : null}
+            </p>
             <Pagination
               totalPages={totalPages}
               currentPage={currentPage}
@@ -338,13 +356,13 @@ export function UndoControlPanel({ pageSize = 20 }: UndoControlPanelProps) {
               pageLabel={t(messages.page)}
             />
           </div>
-        )}
-      </div>
+        </div>
+      )}
 
       <ConfirmUndoDialog
         transactions={selectedRows}
         isOpen={confirming}
-        isUndoing={isUndoing}
+        formatTime={formatTime}
         onCancel={() => setConfirming(false)}
         onConfirm={() => void undo()}
       />

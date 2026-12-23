@@ -1,6 +1,5 @@
 {
   "controlpanels": {
-    "back": "Back",
     "contentTypes": {
       "actionsFor": "Actions for {{title}}",
       "add": "Add",
@@ -265,9 +264,10 @@
       "workflowStates": "States",
       "workflowsUnavailable": "This site's backend doesn't tell which workflow a type uses yet."
     },
-    "siteSetup": "Site setup",
     "undo": {
       "cancel": "Cancel",
+      "clearFilters": "Clear filters",
+      "clearSelection": "Clear selection",
       "columnWhat": "What",
       "columnWhen": "When",
       "columnWho": "Who",
@@ -278,9 +278,9 @@
       "date": "Date",
       "description": "Revert the changes saved in the site's transactions. A transaction is undone as a whole, and undoing it can fail when a later transaction changed the same content.",
       "empty": "No transactions found.",
-      "filter": "Filter transactions",
-      "filterPlaceholder": "Filter by user or path",
-      "found": "Transactions found: {{count}}",
+      "filter": "User or path",
+      "filterPlaceholder": "For example, admin or /news",
+      "filters": "Filters",
       "loadError": "The transactions couldn't be loaded.",
       "loading": "Loading transactions…",
       "nextPage": "Next page",
@@ -291,13 +291,18 @@
       "previousPage": "Previous page",
       "retry": "Try again",
       "selected": "{{count}} selected",
+      "selectHint": "Select transactions to undo them.",
+      "selection": "Selection",
+      "shown": "{{first}}–{{last}} of {{total}}",
+      "siteSetup": "Site setup",
       "title": "Undo",
       "transactions": "Transactions",
       "undo": "Undo",
       "undoBadge": "Undo",
       "undoError": "The transactions couldn't be undone",
       "undone": "Transaction undone",
-      "undoneMany": "{{count}} transactions undone"
+      "undoneMany": "{{count}} transactions undone",
+      "undoSelected": "Undo selected"
     }
   }
 }

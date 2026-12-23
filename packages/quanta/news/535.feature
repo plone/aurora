@@ -1,1 +1,1 @@
-Added Badge component. @giuliaghisini
+Added the `Badge` component. @giuliaghisini
