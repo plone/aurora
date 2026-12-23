@@ -25,6 +25,7 @@ import {
   getThemeContainer,
   withoutLayoutAndAppearance,
 } from '@plone/plate/components/ui/layout-and-appearance';
+import { BlockShortcuts } from '@plone/plate/components/ui/block-shortcuts';
 import { PathApi } from 'platejs';
 import { isDeepEqual, PLONE_BLOCK_TYPE } from '@plone/helpers';
 import type { BlockConfigBase } from '@plone/types';
@@ -307,6 +308,7 @@ export function SidebarAfterEditable() {
         </React.Suspense>
       ) : null}
       <InnerBlockSettingsActions path={selectedBlock.path} />
+      <BlockShortcuts node={node} />
     </>,
     sidebar,
   );

@@ -38,6 +38,7 @@ import {
 } from '../editor/plugins/containers';
 import { createEmptyParagraph } from '../editor/plugins/containers/inner-blocks';
 import { useTranslation } from '../editor/plugins/i18n';
+import { BlockShortcuts } from './block-shortcuts';
 import { LayoutAndAppearance } from './layout-and-appearance';
 import { Button } from './button';
 import {
@@ -413,6 +414,7 @@ export function BlockSettingsHost() {
         />
         {block && <LayoutAndAppearance node={block as TElement} path={path} />}
         <InnerBlockSettingsActions path={path} />
+        {block && <BlockShortcuts node={block as TElement} />}
       </>
     );
   }

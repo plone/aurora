@@ -1,7 +1,10 @@
 import type { Page } from '@playwright/test';
 import { expect, test } from '../../../tooling/playwright/test';
 import { login } from '../../../tooling/playwright/login';
-import { selectPlateEditorText } from '../../../tooling/playwright/plate';
+import {
+  selectPlateEditorPoint,
+  selectPlateEditorText,
+} from '../../../tooling/playwright/plate';
 import { getEditorHandle } from '@platejs/playwright';
 
 import { createNativeBlocksPage, openInEditor } from '../fixtures/pages';
@@ -246,4 +249,70 @@ test('A button of the toolbar opens the shortcuts', async ({ page }) => {
     .click();
 
   await expect(dialogOf(page)).toBeVisible();
+});
+
+test('The sidebar shows the shortcuts of a text block', async ({ page }) => {
+  const editorHandle = await openWithSelection(page);
+  const sidebar = page.getByRole('complementary', { name: 'Sidebar' });
+  const shortcuts = sidebar.getByRole('region', { name: 'Keyboard shortcuts' });
+
+  await expect(
+    shortcuts.getByRole('heading', { name: 'Turn into' }),
+  ).toBeVisible();
+  await expect(shortcuts.getByText('Bold', { exact: true })).toBeVisible();
+
+  // The keys shown work, and the shortcuts follow the block.
+  await page.keyboard.press('ControlOrMeta+Alt+2');
+  await expect
+    .poll(async () => (await getBlock(page, editorHandle, 1))?.type)
+    .toBe('h2');
+  await expect(shortcuts).toBeVisible();
+
+  await shortcuts.getByRole('button', { name: 'All shortcuts' }).click();
+  await expect(dialogOf(page)).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(dialogOf(page)).toBeHidden();
+
+  // The title is not one of them.
+  await selectPlateEditorText(
+    page,
+    editorHandle,
+    { anchor: { path: [0, 0], offset: 0 }, focus: { path: [0, 0], offset: 6 } },
+    'Native',
+  );
+  await expect(shortcuts).toBeHidden();
+});
+
+test('The sidebar shows the shortcuts of a text block inside a grid', async ({
+  page,
+}) => {
+  await login(page);
+  const column = (id: string) => ({
+    type: 'grid_column',
+    id,
+    size: 1,
+    children: [{ type: 'p', children: [{ text: TEXT }] }],
+  });
+  const pageId = await createNativeBlocksPage(page, [], {
+    extra: [
+      {
+        type: 'grid',
+        id: 'shortcuts-grid',
+        gap: 'm',
+        stack: true,
+        children: [column('a'), column('b')],
+      },
+    ],
+  });
+  await openInEditor(page, pageId);
+  await selectPlateEditorPoint(page, await getEditorHandle(page), {
+    path: [1, 0, 0, 0],
+    offset: 0,
+  });
+
+  await expect(
+    page
+      .getByRole('complementary', { name: 'Sidebar' })
+      .getByRole('region', { name: 'Keyboard shortcuts' }),
+  ).toHaveCount(1);
 });

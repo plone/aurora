@@ -204,6 +204,7 @@
     },
     "shortcuts": {
       "title": "Keyboard shortcuts",
+      "showAll": "All shortcuts",
       "description": "What you can press or type in this editor.",
       "or": "or",
       "space": "then space",

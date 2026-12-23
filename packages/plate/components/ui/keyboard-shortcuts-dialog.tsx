@@ -1,12 +1,9 @@
-import * as React from 'react';
-
 import { BlockSelectionPlugin } from '@platejs/selection/react';
 import { useEditorRef, usePluginOption } from 'platejs/react';
 
 import {
   getShortcutGroups,
   KEYBOARD_SHORTCUTS_KEY,
-  type ShortcutRow,
 } from '../editor/plugins/keyboard-shortcuts';
 import { useTranslation } from '../editor/plugins/i18n';
 import { useIsApple } from '../../hooks/use-is-apple';
@@ -17,37 +14,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from './dialog';
-import { ShortcutKeys } from './shortcut';
-
-function RowKeys({ combos = [], typed }: ShortcutRow) {
-  const { t } = useTranslation();
-
-  if (typed) {
-    return (
-      <>
-        <code className="rounded bg-muted px-1.5 py-0.5 text-xs">
-          {typed.trimEnd()}
-        </code>
-        {typed.endsWith(' ') && (
-          <span className="text-xs text-muted-foreground">
-            {t('plate.shortcuts.space', { defaultValue: 'then space' })}
-          </span>
-        )}
-      </>
-    );
-  }
-
-  return combos.map((combo, index) => (
-    <React.Fragment key={combo}>
-      {index > 0 && (
-        <span className="text-xs text-muted-foreground">
-          {t('plate.shortcuts.or', { defaultValue: 'or' })}
-        </span>
-      )}
-      <ShortcutKeys combo={combo} />
-    </React.Fragment>
-  ));
-}
+import { ShortcutGroupList } from './shortcut-group';
 
 /** The shortcuts that work in this editor. */
 export function KeyboardShortcutsDialog() {
@@ -99,25 +66,11 @@ export function KeyboardShortcutsDialog() {
           `}
         >
           {getShortcutGroups(editor, t, isApple).map((group) => (
-            <section key={group.id} className="mb-6 break-inside-avoid">
-              <h3 className="mb-1 text-sm font-semibold">{group.label}</h3>
-              <dl>
-                {group.rows.map((row) => (
-                  <div
-                    key={row.id}
-                    className={`
-                      flex min-h-9 items-center justify-between gap-4 border-b border-muted py-1
-                      text-sm
-                    `}
-                  >
-                    <dt>{row.label}</dt>
-                    <dd className="flex flex-wrap items-center justify-end gap-1.5">
-                      <RowKeys {...row} />
-                    </dd>
-                  </div>
-                ))}
-              </dl>
-            </section>
+            <ShortcutGroupList
+              key={group.id}
+              group={group}
+              className="mb-6 break-inside-avoid"
+            />
           ))}
         </div>
       </DialogContent>
