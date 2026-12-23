@@ -1,0 +1,1 @@
+The "/" menu has the look and the sections of the block chooser: the most used blocks, the Plone blocks, the layout blocks and the text blocks. The arrow keys follow its columns, and the other blocks move to make room for the new one. @sneridagh

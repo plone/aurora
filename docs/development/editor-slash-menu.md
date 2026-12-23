@@ -15,9 +15,9 @@ The key design choice is that the slash menu is configured at editor composition
 
 ## Current architecture
 
-The block chooser, which opens from the `+` between blocks, offers the same items as the slash menu, so this configuration applies to both.
+The block chooser, which opens from the `+` between blocks, offers the same items as the slash menu, and looks the same, so this configuration applies to both.
 
-The chooser shows them in its own order:
+They show the items in these sections:
 
 1. "Most used": the items with `mostUsed: true`, with "Text" first.
    By default they are "Text", "Image", "Teaser", and "Grid".
@@ -25,6 +25,8 @@ The chooser shows them in its own order:
 3. The other groups, in the order of the menu.
    "Advanced blocks" is called "Layout" here.
 4. The `Text blocks` group.
+
+While filtering, the matches are in a single list, in the order of the menu configuration.
 
 To add a Plone block to "Most used", set `mostUsed` in its configuration:
 
@@ -241,26 +243,27 @@ Use this when:
 ### Use case: reorder groups or items
 
 `extendGroups` can also reorder the resolved menu.
+The `Blocks` group always shows first and the `Text blocks` group last, whatever their place in the menu.
+You can reorder the groups between them, and the items of any group.
 
-Example moving `Blocks` to the top:
+Example moving "Table" to the top of its group:
 
 ```ts
 const CustomSlashKit = createSlashKit({
   menu: {
-    extendGroups: (groups) => {
-      const blocks = groups.find((group) => group.group === 'Blocks');
-      const rest = groups.filter((group) => group.group !== 'Blocks');
-
-      return blocks ? [blocks, ...rest] : groups;
-    },
+    extendGroups: (groups) =>
+      groups.map((group) => ({
+        ...group,
+        items: [
+          ...group.items.filter((item) => item.value === 'table'),
+          ...group.items.filter((item) => item.value !== 'table'),
+        ],
+      })),
   },
 });
 ```
 
-Use this when:
-
-- one editor should emphasize project blocks over core text commands
-- you need an editorial workflow-specific ordering
+Use this when you need an ordering for a specific editorial workflow.
 
 ### Use case: replace the full menu with a static list
 

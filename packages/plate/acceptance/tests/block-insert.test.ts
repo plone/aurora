@@ -87,10 +87,12 @@ test('chooses a block with the keyboard, and undoes it in one step', async ({
   // The filter's text doesn't reach the page, nor do its keys.
   await page.keyboard.type('heading');
   await expect(page.getByText('Matching blocks')).toBeVisible();
+  await page.keyboard.press('ArrowRight');
   await page.keyboard.press('ArrowDown');
+  await page.keyboard.press('ArrowLeft');
   await page.keyboard.press('Enter');
 
-  // "Heading 4" is below "Heading 2", in the first of the two columns. The
+  // From "Heading 2" to 3, 5, and 4, which are in two columns. The
   // selection is in the new block, ready to type.
   await expect(page.locator('[data-slate-editor]').first()).toBeFocused();
   await page.keyboard.type('New');

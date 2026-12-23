@@ -2,15 +2,17 @@ import * as React from 'react';
 
 import { PlusIcon } from 'lucide-react';
 import { PathApi } from 'platejs';
-import { type PlateEditor, useEditorRef } from 'platejs/react';
+import { useEditorRef } from 'platejs/react';
 
 import { cn } from '../../lib/utils';
 import { prepareInsertAnimation } from '../editor/plugins/block-insert/animate-insertion';
+import { onceRendered } from '../editor/plugins/block-insert/once-rendered';
 import {
   insertChosenBlock,
   type InsertTarget,
 } from '../editor/plugins/block-insert/transforms';
 import { BlockChooser } from './block-chooser';
+import { blockMenuPopoverClass } from './block-menu-list';
 import { Popover, PopoverContent, PopoverTrigger } from './popover';
 
 /*
@@ -196,35 +198,6 @@ const KEEP_FROM_EDITOR = {
   onPaste: stopPropagation,
 };
 
-/**
- * Runs `callback` as soon as the block with the selection is rendered, before
- * it's painted. Slate can't take the focus earlier, and later, what's typed
- * right after a choice would be lost.
- */
-const onceRendered = (editor: PlateEditor, callback: () => void) => {
-  const root = editor.api.toDOMNode(editor);
-  if (!root) return;
-  const run = () => {
-    if (
-      editor.operations.length > 0 ||
-      !editor.selection ||
-      !editor.api.toDOMRange(editor.selection)
-    ) {
-      return;
-    }
-    observer.disconnect();
-    clearTimeout(timer);
-    callback();
-  };
-  const observer = new MutationObserver(run);
-  observer.observe(root, { childList: true, subtree: true });
-  // Text chosen for an empty line changes nothing in the page.
-  const timer = setTimeout(() => {
-    run();
-    observer.disconnect();
-  }, 100);
-};
-
 export function InsertPoint({ label, getTarget, ...props }: InsertPointProps) {
   const editor = useEditorRef();
   const [target, setTarget] = React.useState<InsertTarget>();
@@ -249,7 +222,7 @@ export function InsertPoint({ label, getTarget, ...props }: InsertPointProps) {
       />
       {target && (
         <PopoverContent
-          className="w-90 max-w-[calc(100vw-1rem)] rounded-lg border-quanta-smoke p-3 shadow-xl"
+          className={blockMenuPopoverClass}
           aria-label={label}
           collisionPadding={8}
           onCloseAutoFocus={(event) => {

@@ -1,3 +1,4 @@
+import type { Page } from '@playwright/test';
 import { expect, test } from '../../../tooling/playwright/test';
 import { login } from '../../../tooling/playwright/login';
 import { getEditorHandle } from '@platejs/playwright';
@@ -207,3 +208,92 @@ for (const { filter, label } of [
     );
   });
 }
+
+const openSlashMenu = async (page: Page) => {
+  await login(page);
+  const p = (text: string) => ({ type: 'p', children: [{ text }] });
+  const pageId = await createNativeBlocksPage(page, [], {
+    extra: [p(''), p('After')],
+  });
+  await openInEditor(page, pageId);
+  const editorHandle = await getEditorHandle(page);
+  await focusBlockStart(page, editorHandle, 1);
+  await page.keyboard.type('/');
+  await expect(page.getByRole('listbox')).toBeVisible();
+  return editorHandle;
+};
+
+test('Slash menu has the sections of the block chooser', async ({ page }) => {
+  await openSlashMenu(page);
+  const menu = page.getByRole('listbox');
+
+  await expect(menu.getByRole('group')).toHaveCount(4);
+  await expect(menu.getByRole('group').first()).toHaveAccessibleName(
+    'Most used',
+  );
+  for (const name of ['Image', 'Teaser', 'Video', 'Listing', 'Maps']) {
+    await expect(
+      menu.getByRole('option', { name, exact: true }),
+    ).toBeInViewport({ ratio: 1 });
+  }
+  await expect(menu.locator('[data-more-below]')).toBeVisible();
+});
+
+test('Slash menu follows the arrow keys across its columns', async ({
+  page,
+}) => {
+  const editorHandle = await openSlashMenu(page);
+  const active = page.locator('[role="option"][data-active-item]');
+
+  await expect(active).toHaveText('Text');
+  await page.keyboard.press('ArrowRight');
+  await expect(active).toHaveText('Image');
+  await page.keyboard.press('ArrowLeft');
+  await expect(active).toHaveText('Text');
+  await page.keyboard.press('ArrowDown');
+  await expect(active).toHaveText('Video');
+  await page.keyboard.press('ArrowRight');
+  await expect(active).toHaveText('Listing');
+  await page.keyboard.press('ArrowUp');
+  await page.keyboard.press('ArrowDown');
+  await page.keyboard.press('Enter');
+
+  await expect
+    .poll(async () => (await getValue(page, editorHandle))[1])
+    .toMatchObject({ type: 'ploneBlock' });
+});
+
+test('Slash menu puts the text blocks first while filtering', async ({
+  page,
+}) => {
+  const editorHandle = await openSlashMenu(page);
+  await page.keyboard.type('table');
+  await expect(page.getByRole('option')).toHaveText([
+    'Table',
+    'Table of contents',
+  ]);
+  await page.keyboard.press('Enter');
+
+  await expect
+    .poll(async () =>
+      (await getValue(page, editorHandle)).map(({ type }) => type),
+    )
+    .toContain('table');
+});
+
+test('Slash menu moves the blocks below as one goes in', async ({ page }) => {
+  await openSlashMenu(page);
+  const after = page.locator('[data-slate-editor] > .slate-p', {
+    hasText: 'After',
+  });
+  await after.evaluate((element) => {
+    const animate = element.animate.bind(element);
+    element.animate = (keyframes, options) => {
+      element.setAttribute('data-test-moved', '');
+      return animate(keyframes, options);
+    };
+  });
+  await page.getByRole('option', { name: 'Image', exact: true }).click();
+
+  await expect(after).toHaveAttribute('data-test-moved', '');
+});
