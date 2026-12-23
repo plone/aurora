@@ -22,6 +22,7 @@ import { DocxKit } from './plugins/docx-kit';
 import { ExitBreakKit } from './plugins/exit-break-kit';
 import { FloatingToolbarKit } from './plugins/floating-toolbar-kit';
 import { FontKit } from './plugins/font-kit';
+import { KeyboardShortcutsKit } from './plugins/keyboard-shortcuts-kit';
 import { LineHeightKit } from './plugins/line-height-kit';
 import { LegacyPastePlugin } from './plugins/legacy-paste-plugin';
 import { ListKit } from './plugins/list-kit';
@@ -94,6 +95,7 @@ export const createBlockEditorKit = ({
   // UI
   ...BlockInsertKit,
   ...BlockPlaceholderKit,
+  ...KeyboardShortcutsKit,
   ...FloatingToolbarKit,
 ];
 

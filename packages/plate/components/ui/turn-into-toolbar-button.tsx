@@ -33,6 +33,8 @@ import {
 import { GRID_KEY } from '../editor/plugins/grid/types';
 import { getBlockType, setBlockType } from '../editor/transforms';
 
+import { getBlockShortcutCombos } from '../editor/plugins/shortcut-keys';
+import { ShortcutHint } from './shortcut';
 import { ToolbarButton, ToolbarMenuGroup } from './toolbar';
 
 export const turnIntoItems = [
@@ -167,7 +169,7 @@ export function TurnIntoToolbarButton(props: DropdownMenuProps) {
             <DropdownMenuRadioItem
               key={itemValue}
               className={`
-                min-w-[180px] pl-2
+                min-w-[180px] pr-8 pl-2
                 *:first:[span]:hidden
               `}
               value={itemValue}
@@ -183,6 +185,10 @@ export function TurnIntoToolbarButton(props: DropdownMenuProps) {
               </span>
               {icon}
               {label}
+              <ShortcutHint
+                className="text-muted-foreground"
+                combo={getBlockShortcutCombos(editor, itemValue)[0]}
+              />
             </DropdownMenuRadioItem>
           ))}
         </ToolbarMenuGroup>
