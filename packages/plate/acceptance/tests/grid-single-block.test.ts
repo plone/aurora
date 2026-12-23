@@ -153,3 +153,43 @@ test('a column can be emptied to choose another block, with the keyboard', async
     .poll(() => columnsOf(page, editorHandle))
     .toEqual([['<image>'], ['']]);
 });
+
+test('a column can be cleared from its toolbar and its settings', async ({
+  page,
+}) => {
+  const { editorHandle } = await openPageWithGrid(page);
+  const toolbar = page.getByRole('toolbar', { name: 'Column 1 of 2' });
+  const clearInToolbar = toolbar.getByRole('button', { name: 'Clear column' });
+  const clearInSettings = page
+    .locator('[data-grid-column-settings]')
+    .getByRole('button', { name: 'Clear column' });
+
+  // There's nothing to clear yet.
+  await expect(toolbar).toBeVisible();
+  await expect(clearInToolbar).toHaveCount(0);
+
+  await choose(page, 1, 'Teaser');
+  await expect
+    .poll(() => columnsOf(page, editorHandle))
+    .toEqual([['<teaser>'], ['']]);
+  await clearInToolbar.click();
+  await expect(addButton(page, 1)).toBeVisible();
+  await expect(clearInToolbar).toHaveCount(0);
+  expect(await columnsOf(page, editorHandle)).toEqual([[''], ['']]);
+
+  await choose(page, 1, 'Text');
+  await page.keyboard.type('Some text');
+  await expect
+    .poll(() => columnsOf(page, editorHandle))
+    .toEqual([['Some text'], ['']]);
+  // Reaching the toolbar shows the settings of the column.
+  await clearInToolbar.focus();
+  await clearInSettings.click();
+  await expect(addButton(page, 1)).toBeVisible();
+  await expect(clearInSettings).toHaveCount(0);
+
+  await page.getByRole('button', { name: 'Undo' }).click();
+  await expect
+    .poll(() => columnsOf(page, editorHandle))
+    .toEqual([['Some text'], ['']]);
+});

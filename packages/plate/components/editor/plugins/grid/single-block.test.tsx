@@ -10,6 +10,7 @@ import { BaseBasicBlocksKit } from '../basic-blocks-base-kit';
 import { turnIntoGrid } from './editor-transforms';
 import { handleGridKeyDown } from './grid-editor-plugin';
 import { GridKit } from './grid-kit';
+import { clearColumn } from './column-actions';
 import { setGridColumnCount } from './transforms';
 import { isUnsetColumn, setTextColumn, syncTextColumn } from './unset-column';
 
@@ -260,6 +261,32 @@ describe('emptying a column', () => {
     caret(editor, [0, 0, 0]);
     handleGridKeyDown(editor, key('Backspace'));
     expect(outline(editor.children)).toEqual([[['<image>']]]);
+  });
+});
+
+describe('clearing a column', () => {
+  it.each([
+    ['a Plone block', [image()], ['<image>']],
+    ['text', [p('One'), p('Two')], ['One', 'Two']],
+  ])('empties a column with %s, and undo restores it', (_, blocks, before) => {
+    const editor = createEditor([grid([p('Other')], blocks as any)]);
+    caret(editor, [0, 0, 0]);
+    setTextColumn(editor, 'c1');
+    expect(clearColumn(editor, [0, 1])).toBe(true);
+    expect(outline(editor.children)).toEqual([[['Other'], ['']]]);
+    expect(isUnsetColumn(editor, editor.children[0].children[1])).toBe(true);
+    expect(editor.selection?.anchor.path.slice(0, 2)).toEqual([0, 1]);
+
+    editor.tf.undo();
+    expect(outline(editor.children)).toEqual([[['Other'], before]]);
+  });
+
+  it('goes back to choosing in a text column without text', () => {
+    const editor = createEditor([grid([p('')], [p('')])]);
+    caret(editor, [0, 0, 0]);
+    setTextColumn(editor, 'c0');
+    clearColumn(editor, [0, 0]);
+    expect(isUnsetColumn(editor, editor.children[0].children[0])).toBe(true);
   });
 });
 

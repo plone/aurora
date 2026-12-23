@@ -139,7 +139,6 @@ export const gridOptions = {
   ```
 
 - Once it has a Plone block, such as a Teaser, the column is full, and nothing else can be added.
-  To choose another block, delete the one it has, with {kbd}`Backspace` or {kbd}`Delete`.
 - With Text, the column holds text only: paragraphs, and the headings, lists, and quotes that `allowedBlocks` has.
   There, {kbd}`/` only offers those.
   A text column that's left empty shows the placeholder again.
@@ -148,6 +147,9 @@ export const gridOptions = {
   :alt: A grid with a Teaser block in the first column, and text in the second one. The slash menu is open in the text, and only offers text, headings, lists, and a blockquote.
   ```
 
+- To choose another block, use {guilabel}`Clear column`, in the toolbar at the top of the column or in the column's settings.
+  It empties the column, and the placeholder is back.
+  On a Plone block, {kbd}`Backspace` and {kbd}`Delete` do the same.
 - Blocks that don't fit in their column, such as an image pasted in a text column, go after the grid, and so do the blocks of the columns removed by lowering the column count.
 - Turning selected blocks into a grid gives each Plone block, and each run of text, a column of its own.
 
