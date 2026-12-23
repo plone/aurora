@@ -79,6 +79,25 @@ The selectors of the page frame and of the default theme have zero specificity, 
 A theme overrides them with any selector, in the `custom` layer, and doesn't need to win a specificity contest.
 {doc}`theming` explains how.
 
+(aurora-vs-volto-block-themes-label)=
+
+## Block themes
+
+If your Plone Volto site uses the block themes of volto-light-theme, its content works in Plone Aurora as it is.
+Both read the themes from `config.blocks.themes`, store the name of the chosen one in the block's `theme` field, and use the same `--theme-*` custom properties.
+Check the following when you move your configuration:
+
+- Every block offers a theme, unless its config sets `blockThemes: false`.
+  You don't need to add the field to each block with `defaultStylingSchema`.
+- All blocks share the themes of `config.blocks.themes`.
+  Plone Aurora ignores the `themes` and `defaultTheme` of a block's config.
+- The `default` theme has no colors of its own, so it follows the page and its color mode, instead of setting white.
+- A block inside a grid or an accordion always takes the container's theme, even if it stores another one.
+- Each block with a theme is a band of its own.
+  Plone Aurora doesn't group consecutive blocks with the same theme, nor add the `has--background-color--<name>` classes, so CSS that relies on them needs `data-style-theme="<name>"` instead.
+
+{ref}`configure-style-fields-block-themes-label` explains how to configure them.
+
 ## Tailwind CSS
 
 Plone Aurora ships with optional Tailwind CSS integration.

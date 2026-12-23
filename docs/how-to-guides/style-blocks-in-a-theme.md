@@ -213,6 +213,42 @@ Their defaults are GitHub's light theme.
 The framework styles also read the theme's general values, with Tailwind's defaults as fallbacks, so a theme without Tailwind can set them too.
 These include colors such as `--muted`, `--muted-foreground`, `--primary`, `--border`, `--accent` (a subtle hover fill), `--brand` (the site's brand color), and `--ring`, the spacing unit `--spacing`, the type scale such as `--text-sm` and `--text-sm--line-height`, font weights such as `--font-weight-bold`, the radii `--radius-sm` and `--radius-md`, and `--font-mono`.
 
+(style-blocks-in-a-theme-block-themes-label)=
+
+## Style the blocks with a block theme
+
+Every block offers a Theme, one of `config.blocks.themes`: see {ref}`configure-style-fields-block-themes-label`.
+A theme brings its own themes by setting that list from its add-on configuration, and points their values at its roles, so its skins and color modes recolor them:
+
+```ts
+// my-theme/index.ts
+config.blocks.themes = [
+  { name: 'default', label: 'Default', style: {} },
+  {
+    name: 'brand',
+    label: 'Brand',
+    style: {
+      '--theme-color': 'var(--brand)',
+      '--theme-foreground-color': 'var(--brand-foreground)',
+    },
+  },
+];
+```
+
+A block with a theme carries `data-surface="block"` and `data-style-theme="<name>"`, and `@plone/layout` paints it as a band, the whole width of the page.
+A theme's {file}`styles/content.css` targets a block theme by its name:
+
+```css
+/* my-theme/styles/content.css */
+:where(.content-area [data-style-theme='brand']) {
+  --block-spacing-after: calc(var(--spacing, 0.25rem) * 10);
+}
+```
+
+The accordion and the grid are painted the same way, around their panels or columns and their headline.
+The blocks inside them take their theme, and are not painted on their own: their lines, muted text, links, and buttons follow the container's theme.
+A block that paints its theme on a part of its own, such as a card, turns the band off on its element with `--block-theme-paint: transparent` and `--block-theme-spacing-before: 0`, and paints its part with `var(--background)`.
+
 ## Give code blocks dark colors
 
 This theme gives code blocks dark colors when the visitor prefers a dark color scheme, in both the Public UI and the editor.

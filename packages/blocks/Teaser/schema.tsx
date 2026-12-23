@@ -66,7 +66,7 @@ export function TeaserSchema({
       // (`center`). Volto's teasers store it in `styles.align`, which this
       // field reads too.
       align: {
-        title: 'Alignment',
+        title: 'Image position',
         widget: 'align',
         default: 'left',
         actions: ['left', 'right', 'center'],
