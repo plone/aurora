@@ -46,6 +46,8 @@ export type SlashMenuItem = {
   focusEditor?: boolean;
   keywords?: string[];
   label?: string;
+  /** Whether the block chooser offers it first, in "Most used". */
+  mostUsed?: boolean;
 };
 
 export type SlashMenuGroup = {
@@ -163,6 +165,7 @@ const createStaticGroups = (t: TranslateFunction): SlashMenuGroup[] => [
         icon: <PilcrowIcon />,
         keywords: ['paragraph'],
         label: t('plate.slashMenu.items.text', { defaultValue: 'Text' }),
+        mostUsed: true,
         value: KEYS.p,
       },
       {
@@ -360,6 +363,7 @@ const createRegistryBlockItems = (t: TranslateFunction): SlashMenuItem[] => {
       icon: renderBlockIcon(block.icon),
       keywords: [id, label?.toString()?.toLowerCase?.()].filter(Boolean),
       label,
+      mostUsed: block.mostUsed === true,
       value: `block_${id}`,
       onSelect: (editor: PlateEditor) => {
         insertSomersaultNativeBlock(editor, id);
@@ -406,6 +410,7 @@ export const getDefaultSlashMenuGroups = (
       icon: <Columns2Icon />,
       keywords: ['grid', 'columns', 'layout', 'row'],
       label: t('plate.slashMenu.items.grid', { defaultValue: 'Grid' }),
+      mostUsed: true,
       value: GRID_KEY,
       onSelect: (nextEditor: PlateEditor, value: string) => {
         insertBlock(nextEditor, value);

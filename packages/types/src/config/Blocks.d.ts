@@ -178,7 +178,7 @@ export interface BlockConfigBase {
     | boolean;
 
   /**
-   * A meta group `most used`, appearing at the top of the chooser
+   * Whether the block is in the "Most used" group, at the top of the chooser
    */
   mostUsed: boolean;
   /**

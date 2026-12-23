@@ -321,6 +321,27 @@ test('shows only the last insert point as blocks are added with Enter', async ({
     .toBeGreaterThan(before.y);
 });
 
+test('shows the Plone blocks without scrolling, and that there is more', async ({
+  page,
+}) => {
+  await openPage(page);
+  await page.locator('[data-block-insert="end"]').getByRole('button').click();
+
+  for (const name of ['Image', 'Teaser', 'Video', 'Listing', 'Maps']) {
+    await expect(
+      page.getByRole('option', { name, exact: true }),
+    ).toBeInViewport({ ratio: 1 });
+  }
+
+  const list = page.getByRole('listbox');
+  const last = page.getByRole('option').last();
+  await expect(last).not.toBeInViewport();
+  await expect(list).toHaveAttribute('data-more-below');
+  await last.scrollIntoViewIfNeeded();
+  await list.evaluate((element) => element.scrollTo(0, element.scrollHeight));
+  await expect(list).not.toHaveAttribute('data-more-below');
+});
+
 test('moves the last insert point down as a block goes in', async ({
   page,
 }) => {

@@ -17,6 +17,23 @@ The key design choice is that the slash menu is configured at editor composition
 
 The block chooser, which opens from the `+` between blocks, offers the same items as the slash menu, so this configuration applies to both.
 
+The chooser shows them in its own order:
+
+1. "Most used": the items with `mostUsed: true`, with "Text" first.
+   By default they are "Text", "Image", "Teaser", and "Grid".
+2. The `Blocks` group, with the Plone blocks.
+3. The other groups, in the order of the menu.
+   "Advanced blocks" is called "Layout" here.
+4. The `Text blocks` group.
+
+To add a Plone block to "Most used", set `mostUsed` in its configuration:
+
+```ts
+config.blocks.blocksConfig.listing.mostUsed = true;
+```
+
+For any other item, set `mostUsed` in `extendGroups`.
+
 The slash menu is split into three parts:
 
 - {file}`packages/plate/components/editor/plugins/slash-kit.tsx`

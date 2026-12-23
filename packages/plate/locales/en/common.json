@@ -191,7 +191,7 @@
       "filter": "Filter blocks",
       "close": "Close",
       "mostUsed": "Most used",
-      "all": "All blocks",
+      "layout": "Layout",
       "matching": "Matching blocks",
       "noMatch": "No block matches."
     }
