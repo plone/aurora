@@ -110,7 +110,13 @@
         "blockMoved": "Block moved to position {{position}} of {{total}}",
         "blockDuplicated": "Block duplicated",
         "levelSelected": "{{level}} selected"
-      }
+      },
+      "noSettings": "This block has no settings.",
+      "layout": "Layout",
+      "appearance": "Appearance",
+      "width": "Width",
+      "align": "Alignment",
+      "size": "Size"
     },
     "grid": {
       "label": "Grid",
@@ -140,7 +146,6 @@
       "gapLarge": "Large",
       "columnCount": "{{count}} columns",
       "columns": "Columns",
-      "layout": "Layout",
       "layoutName": "Widths {{ratio}}",
       "headline": "Headline",
       "optional": "Optional",
@@ -154,7 +159,6 @@
       "gridSettings": "Grid settings",
       "oneColumn": "1 column",
       "columnNumber": "Number of columns",
-      "appearance": "Appearance",
       "stackOnNarrow": "Stack the columns on narrow widths",
       "gridActions": "Grid actions",
       "columnN": "Column {{position}}",
@@ -166,8 +170,9 @@
       "column": "Column",
       "columnsMerged": "The content of columns {{from}} to {{last}} moved to column {{to}}",
       "innerImageNote": "Inside a grid, an image uses its column's width, so size and alignment aren't offered.",
-      "innerTeaserNote": "Inside a grid, a teaser shows its image above its text, so alignment isn't offered.",
-      "dragColumn": "Drag to reorder column {{position}}"
+      "innerTeaserNote": "Inside a grid, a teaser shows its image above its text, so the image position isn't offered.",
+      "dragColumn": "Drag to reorder column {{position}}",
+      "columnWidths": "Column widths"
     },
     "richtextEditor": {
       "undo": "Undo",
@@ -182,6 +187,19 @@
       "numberedList": "Numbered list",
       "outdent": "Outdent",
       "indent": "Indent"
+    },
+    "blockThemes": {
+      "theme": "Theme",
+      "default": "default",
+      "reset": "Reset to default",
+      "mixed": "Mixed",
+      "missing": "The theme “{{name}}” doesn't exist anymore. The block shows the default theme.",
+      "selectContainer": "Change it in the {{container}}",
+      "inheritedFrom": "from the {{container}}",
+      "previewTitle": "Block title",
+      "previewText": "This is how text looks with this theme.",
+      "previewLink": "A link",
+      "previewChosen": "{{theme}} · chosen"
     },
     "blockInsert": {
       "addAtEnd": "Add a block at the end of the page",

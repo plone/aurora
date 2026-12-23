@@ -110,7 +110,13 @@
         "blockMoved": "Blocco spostato alla posizione {{position}} di {{total}}",
         "blockDuplicated": "Blocco duplicato",
         "levelSelected": "{{level}} selezionato"
-      }
+      },
+      "noSettings": "Questo blocco non ha impostazioni.",
+      "layout": "Layout",
+      "appearance": "Aspetto",
+      "width": "Larghezza",
+      "align": "Allineamento",
+      "size": "Dimensione"
     },
     "grid": {
       "label": "Griglia",
@@ -140,7 +146,6 @@
       "gapLarge": "Grande",
       "columnCount": "{{count}} colonne",
       "columns": "Colonne",
-      "layout": "Disposizione",
       "layoutName": "Larghezze {{ratio}}",
       "headline": "Titolo",
       "optional": "Facoltativo",
@@ -154,7 +159,6 @@
       "gridSettings": "Impostazioni della griglia",
       "oneColumn": "1 colonna",
       "columnNumber": "Numero di colonne",
-      "appearance": "Aspetto",
       "stackOnNarrow": "Impila le colonne su larghezze ridotte",
       "gridActions": "Azioni della griglia",
       "columnN": "Colonna {{position}}",
@@ -166,8 +170,22 @@
       "column": "Colonna",
       "columnsMerged": "Il contenuto delle colonne da {{from}} a {{last}} è stato spostato nella colonna {{to}}",
       "innerImageNote": "In una griglia, un'immagine usa la larghezza della sua colonna, quindi dimensione e allineamento non sono disponibili.",
-      "innerTeaserNote": "In una griglia, un teaser mostra la sua immagine sopra il testo, quindi l'allineamento non è disponibile.",
-      "dragColumn": "Trascina per riordinare la colonna {{position}}"
+      "innerTeaserNote": "In una griglia, un teaser mostra la sua immagine sopra il testo, quindi la posizione dell'immagine non è disponibile.",
+      "dragColumn": "Trascina per riordinare la colonna {{position}}",
+      "columnWidths": "Larghezza delle colonne"
+    },
+    "blockThemes": {
+      "theme": "Tema",
+      "default": "predefinito",
+      "reset": "Ripristina il predefinito",
+      "mixed": "Misto",
+      "missing": "Il tema “{{name}}” non esiste più. Il blocco mostra il tema predefinito.",
+      "selectContainer": "Cambialo in {{container}}",
+      "inheritedFrom": "da {{container}}",
+      "previewTitle": "Titolo del blocco",
+      "previewText": "Così apparirà il testo con questo tema.",
+      "previewLink": "Un link",
+      "previewChosen": "{{theme}} · scelto"
     },
     "blockInsert": {
       "addAtEnd": "Aggiungi un blocco alla fine della pagina",

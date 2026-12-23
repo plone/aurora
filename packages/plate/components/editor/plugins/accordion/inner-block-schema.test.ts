@@ -1,10 +1,28 @@
-import { describe, expect, it } from 'vitest';
+import config from '@plone/registry';
+import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { createSlateEditor } from 'platejs';
 
 import { BaseBasicBlocksKit } from '../basic-blocks-base-kit';
 import { BaseAccordionKit } from './accordion-base-kit';
 import { BaseAccordionPlugin } from './accordion-plugin';
 import { enhanceInnerBlockSchema } from './inner-block-schema';
+
+// The accordion only gives its blocks a theme when it offers one.
+const blocks = config.blocks as unknown as Record<string, unknown>;
+const saved: Record<string, unknown> = {};
+
+beforeAll(() => {
+  for (const key of ['themes', 'plateBlocksConfig']) saved[key] = blocks[key];
+  blocks.themes = [
+    { name: 'default', label: 'Default', style: {} },
+    { name: 'grey', label: 'Grey', style: {} },
+  ];
+  blocks.plateBlocksConfig = { accordion: {} };
+});
+
+afterAll(() => {
+  Object.assign(blocks, saved);
+});
 
 const imageSchema = () => ({
   title: 'Image',
@@ -78,16 +96,15 @@ describe('settings of the blocks inside an accordion', () => {
     expect(schema.description).toContain("the panel's full width");
   });
 
-  it('keeps the background of teasers', () => {
-    const original = teaserSchema();
-    expect(
-      enhanceInnerBlockSchema(
-        createEditor(),
-        inPanel,
-        original as any,
-        'teaser',
-      ),
-    ).toBe(original);
+  it("leaves out the theme of every block: it takes the accordion's", () => {
+    const schema = enhanceInnerBlockSchema(
+      createEditor(),
+      inPanel,
+      teaserSchema() as any,
+      'teaser',
+    );
+    expect(schema.fieldsets[0].fields).toEqual(['href']);
+    expect(Object.keys(schema.properties)).toEqual(['href']);
   });
 
   it('keeps the schema of blocks outside an accordion', () => {
@@ -103,7 +120,12 @@ describe('settings of the blocks inside an accordion', () => {
   });
 
   it('keeps the schema of other blocks', () => {
-    const original = { ...teaserSchema(), title: 'Listing' };
+    const original = {
+      ...teaserSchema(),
+      fieldsets: [{ id: 'default', title: 'Default', fields: ['href'] }],
+      properties: { href: { title: 'Target' } },
+      title: 'Listing',
+    };
     expect(
       enhanceInnerBlockSchema(
         createEditor(),
