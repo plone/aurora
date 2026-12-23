@@ -22,22 +22,16 @@ const TEXT_BLOCKS: string[] = [
 ];
 
 /**
- * For a text block, such as the title or a paragraph: a pill that opens the
- * list of shortcuts, at the bottom of the host's settings container, or after
- * the settings if they are longer. Render it as a child of the container. It
- * renders nothing for other blocks, or in an editor without the list.
+ * A pill that opens the list of shortcuts, at the bottom of the host's
+ * settings container, or after the settings if they are longer. Render it as
+ * a child of the container. It renders nothing in an editor without the list.
  */
-export function BlockShortcuts({ node }: { node: TElement }) {
+export function ShortcutsPill() {
   const editor = useEditorRef();
   const isApple = useIsApple();
   const { t } = useTranslation();
 
-  if (
-    !editor.plugins[KEYBOARD_SHORTCUTS_KEY] ||
-    !TEXT_BLOCKS.some((key) => editor.getType(key) === node.type)
-  ) {
-    return null;
-  }
+  if (!editor.plugins[KEYBOARD_SHORTCUTS_KEY]) return null;
 
   return (
     // `top-full` moves it down as far as the container goes. Phones have no
@@ -73,4 +67,12 @@ export function BlockShortcuts({ node }: { node: TElement }) {
       </button>
     </div>
   );
+}
+
+/** The pill for a text block, such as the title or a paragraph, only. */
+export function BlockShortcuts({ node }: { node: TElement }) {
+  const editor = useEditorRef();
+  return TEXT_BLOCKS.some((key) => editor.getType(key) === node.type) ? (
+    <ShortcutsPill />
+  ) : null;
 }

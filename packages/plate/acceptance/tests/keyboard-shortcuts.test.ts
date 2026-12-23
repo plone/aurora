@@ -378,3 +378,24 @@ test('The pill shows for a text block inside a grid', async ({ page }) => {
   ).toBeVisible();
   await expect(pill).toBeHidden();
 });
+
+test('The pill shows on a new page, before anything is selected', async ({
+  page,
+}) => {
+  await login(page);
+  await page.goto('/@@add?type=Document');
+  const sidebar = page.getByRole('complementary', { name: 'Sidebar' });
+  const pill = sidebar.getByRole('button', { name: 'Keyboard shortcuts' });
+
+  await expect(pill).toHaveCount(1);
+  await expect(sidebar.getByRole('heading')).toHaveCount(0);
+  await pill.click();
+  await expect(dialogOf(page)).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(dialogOf(page)).toBeHidden();
+
+  // Still one, with the title's settings.
+  await page.locator('[data-slate-editor] h1').first().click();
+  await expect(sidebar.getByRole('heading', { name: 'title' })).toBeVisible();
+  await expect(pill).toHaveCount(1);
+});
