@@ -7,6 +7,7 @@ import CodeSVG from '@plone/icons/svg/code.svg?react';
 import DiscussionSVG from '@plone/icons/svg/discussion.svg?react';
 import EditSVG from '@plone/icons/svg/edit.svg?react';
 import ImageSVG from '@plone/icons/svg/image.svg?react';
+import LinkSVG from '@plone/icons/svg/link.svg?react';
 import LanguageSVG from '@plone/icons/svg/language.svg?react';
 import MailSVG from '@plone/icons/svg/mail.svg?react';
 import NavigationSVG from '@plone/icons/svg/navigation.svg?react';
@@ -24,6 +25,7 @@ import WorldSVG from '@plone/icons/svg/world.svg?react';
 export const controlPanelsIcons: Record<string, SVGReactComponent> = {
   default: SettingsSVG,
   addons: ArchiveSVG,
+  aliases: LinkSVG,
   'date-and-time': CalendarSVG,
   language: LanguageSVG,
   mail: MailSVG,
@@ -59,6 +61,12 @@ export const controlpanels: Controlpanel[] = [
     group: 'General',
     group_id: 'plone-general',
     title: 'Add-ons',
+  },
+  {
+    '@id': '/aliases',
+    group: 'General',
+    group_id: 'plone-general',
+    title: 'URL Management',
   },
 ];
 
