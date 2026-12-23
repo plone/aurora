@@ -151,10 +151,39 @@ const QuoteView = ({ data, variation }: BlockViewProps) => {
 
 Outside a block, `resolveBlockVariation(blockConfig, data)` from `@plone/helpers` returns the same variation.
 
-```{note}
-The block settings don't apply the `schemaEnhancer` of a variation yet.
-See [issue 571](https://github.com/plone/aurora/issues/571).
+## Give a variation its own settings
+
+A variation can change the settings of the block while it's selected, with a `schemaEnhancer`.
+It gets a copy of the block's schema and the data of the block, and returns the schema to use.
+
+```ts
+import type { SchemaEnhancerArgs } from '@plone/types';
+
+const cardsSchemaEnhancer = ({ schema }: SchemaEnhancerArgs) => {
+  schema.fieldsets[0].fields.push('columns');
+  schema.properties.columns = {
+    title: 'Columns',
+    type: 'integer',
+    default: 3,
+  };
+  return schema;
+};
+
+listing.variations = [
+  ...(listing.variations ?? []),
+  {
+    id: 'cards',
+    title: 'Cards',
+    template: CardsTemplate,
+    schemaEnhancer: cardsSchemaEnhancer,
+  },
+];
 ```
+
+The template finds the value in `data.columns`.
+The block keeps the value when an editor chooses another variation, but its settings don't show it.
+
+To change the settings whatever the variation is, see {doc}`enhance-a-block-schema`.
 
 ## Move a Listing variation from Volto
 

@@ -23,6 +23,7 @@ register-and-retrieve-utilities
 configure-style-fields
 couple-block-schema-fields
 add-a-block-variation
+enhance-a-block-schema
 validate-form-fields
 add-a-control-panel
 work-with-dates-in-widgets

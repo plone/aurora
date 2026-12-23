@@ -190,9 +190,11 @@ export interface BlockConfigBase {
    */
   sidebarTab: boolean | 0 | 1;
   /**
-   * A block can have an schema enhancer function with the signature: (schema) => schema
-   * It can be either be at block level (it's applied always), at a variation level
-   * or both. It's up to the developer to make them work nicely (not conflict) between them
+   * Changes the block's schema, `({ schema, formData, ... }) => schema`, in
+   * its settings and for its style fields. It can be at block level, where it
+   * always applies, at a variation level, where it applies first while the
+   * variation is selected, or both. To add one to a block that may have its
+   * own, compose them with `composeSchema`, of `@plone/helpers`.
    */
   schemaEnhancer?: (args: SchemaEnhancerArgs) => JSONSchema;
   /**
@@ -270,6 +272,11 @@ export type SchemaEnhancerArgs = {
   intl?: IntlShape;
   navRoot?: Content;
   contentType?: string;
+  /**
+   * Translates a message, in the editor of Plone Aurora, which gives it
+   * instead of `intl`. It isn't given on the server.
+   */
+  t?: (key: string, options?: Record<string, unknown>) => string;
 };
 
 export interface BlockExtension {

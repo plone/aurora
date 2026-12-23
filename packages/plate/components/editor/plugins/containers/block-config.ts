@@ -1,6 +1,6 @@
 import config from '@plone/registry';
-import { withVariationField } from '@plone/helpers';
-import type { BlockConfigBase } from '@plone/types';
+import { applySchemaEnhancer, withVariationField } from '@plone/helpers';
+import type { BlockConfigBase, BlocksFormData } from '@plone/types';
 import type { Path, SlateEditor } from 'platejs';
 
 import {
@@ -41,10 +41,12 @@ const getInContainer = (editor: SlateEditor | undefined, at?: Path) => {
  * The config of a Plone block, as it applies at a path. Its `blockSchema`
  * has the Variation field, if the block has more than one variation, and the
  * Theme field of the block themes, if the block offers one (see
- * `block-themes`), even when the block has no schema of its own. Inside a
- * container, the container's overrides apply: the schema goes through the
- * container's schema enhancers. Without an editor or `at`, it's the global
- * config, with those fields.
+ * `block-themes`), even when the block has no schema of its own. The
+ * `schemaEnhancer` of the selected variation and the block's own apply between
+ * the two, so they can change the Variation field, or add a Theme field of
+ * their own. Inside a container, the container's overrides apply: the schema
+ * goes through the container's schema enhancers. Without an editor or `at`,
+ * it's the global config, with those fields.
  */
 export const getBlockConfig = (
   editor: SlateEditor | undefined,
@@ -58,7 +60,11 @@ export const getBlockConfig = (
   const inContainer = getInContainer(editor, at);
   const { variations } = blockConfig;
   const hasVariations = !!variations && variations.length > 1;
-  if (!themed && !hasVariations && (!inContainer || !blockConfig.blockSchema)) {
+  const hasEnhancers =
+    !!blockConfig.schemaEnhancer ||
+    !!variations?.some((variation) => variation.schemaEnhancer);
+  const changed = themed || hasVariations || hasEnhancers;
+  if (!changed && (!inContainer || !blockConfig.blockSchema)) {
     return blockConfig;
   }
 
@@ -78,6 +84,21 @@ export const getBlockConfig = (
           variations,
           t?.('plate.blockSettings.variation', { defaultValue: 'Variation' }),
         );
+      }
+      if (hasEnhancers) {
+        const formData = (args?.formData ?? args?.data ?? {}) as BlocksFormData;
+        schema = applySchemaEnhancer({
+          // An enhancer may add its fields to the first fieldset.
+          schema: schema.fieldsets?.length
+            ? schema
+            : {
+                ...schema,
+                fieldsets: [{ id: 'default', title: 'Default', fields: [] }],
+              },
+          formData: { ...formData, '@type': blockType },
+          blocksConfig: { [blockType]: blockConfig },
+          t,
+        });
       }
       if (themed) schema = withThemeField(schema, { t });
       if (inContainer) {
