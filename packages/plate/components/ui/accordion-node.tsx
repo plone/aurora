@@ -8,7 +8,6 @@ import {
   ArrowUpIcon,
   ChevronDownIcon,
   CopyIcon,
-  PlusIcon,
   SlidersHorizontalIcon,
   Trash2Icon,
 } from 'lucide-react';
@@ -47,6 +46,7 @@ import {
   NO_POINTER,
   type AccordionPointer,
 } from './accordion-inner-block';
+import { InsertLine } from './insert-point';
 import { BlockSettingsTrigger, useSettingsTarget } from './block-settings';
 import { useTranslation } from '../editor/plugins/i18n';
 import { BlockInnerContainer } from './block-inner-container';
@@ -194,13 +194,6 @@ const useTabOutOfAccordion = (path: Path) => {
   };
 };
 
-/**
- * A mask for the line of the "+ Panel" insert point: a gap in its middle,
- * where its button is.
- */
-const INSERT_LINE_MASK =
-  '[--insert-line-mask:linear-gradient(to_right,#000_calc(50%-3rem),transparent_calc(50%-3rem),transparent_calc(50%+3rem),#000_calc(50%+3rem))]';
-
 function InsertPanelButton({
   accordionPath,
   index,
@@ -223,47 +216,17 @@ function InsertPanelButton({
   const editor = useEditorRef();
 
   return (
-    <div
-      contentEditable={false}
+    <InsertLine
       data-accordion-insert={`panel:${index}`}
-      className={cn(
-        `
-          group/insert relative flex h-6 items-center justify-center justify-self-stretch
-          select-none
-          before:absolute before:inset-x-0 before:top-1/2 before:border-t-2 before:border-primary
-          before:[mask-image:var(--insert-line-mask)] before:opacity-0 before:transition-opacity
-          hover:before:opacity-40
-          has-[button:focus-visible]:before:opacity-100 has-[button:hover]:before:opacity-100
-        `,
-        // The line stops short of the button, so it never shows through it
-        // while the button fades out.
-        INSERT_LINE_MASK,
-        className,
-      )}
-    >
-      <Button
-        type="button"
-        variant="outline"
-        size="sm"
-        className={cn(
-          'relative z-10 h-6 rounded-full px-2.5 text-xs',
-          // It fades in, and goes at once when the pointer leaves, so
-          // nothing shows through it while it fades out.
-          onHover &&
-            `
-              opacity-0 transition-none
-              group-hover/insert:opacity-100 group-hover/insert:transition-opacity
-            `,
-        )}
-        aria-label={label}
-        tabIndex={onHover ? -1 : undefined}
-        onMouseDown={keepSelection}
-        onClick={() => insertAccordionPanel(editor, accordionPath, index)}
-      >
-        <PlusIcon aria-hidden="true" />
-        {t('plate.accordion.panel', { defaultValue: 'Panel' })}
-      </Button>
-    </div>
+      className={cn('justify-self-stretch', className)}
+      shown={onHover ? 'hover' : 'always'}
+      tone={onHover ? 'primary' : 'muted'}
+      label={label}
+      // The one of the block insert points is a lone +.
+      text={t('plate.accordion.panel', { defaultValue: 'Panel' })}
+      buttonTabIndex={onHover ? -1 : undefined}
+      onClick={() => insertAccordionPanel(editor, accordionPath, index)}
+    />
   );
 }
 

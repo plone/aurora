@@ -42,13 +42,18 @@ const GROW = `
   motion-reduce:transition-none
 `;
 
-export type InsertPointProps = Omit<
+type InsertLineProps = Omit<
   React.ComponentProps<'div'>,
   'children' | 'onClick'
 > & {
   label: string;
-  /** Where the block goes, read when the chooser opens and on a choice. */
-  getTarget: () => InsertTarget | undefined;
+  /** What it adds, next to the +, when that isn't a block. */
+  text?: string;
+  onClick?: () => void;
+  /** Whether its chooser is open. */
+  open?: boolean;
+  /** Wraps the button, as with the trigger of a popover. */
+  wrapButton?: (button: React.ReactElement) => React.ReactNode;
   /**
    * `primary`: blue. `muted`: grey, and blue while hovered, for an insert
    * point that's always shown, such as the one under the last block.
@@ -65,6 +70,115 @@ export type InsertPointProps = Omit<
   /** The button's tab index: -1 keeps it out of the Tab order. */
   buttonTabIndex?: number;
 };
+
+export type InsertPointProps = Omit<
+  InsertLineProps,
+  'text' | 'onClick' | 'open' | 'wrapButton'
+> & {
+  /** Where the block goes, read when the chooser opens and on a choice. */
+  getTarget: () => InsertTarget | undefined;
+};
+
+/**
+ * The look of an insert point: the line and the + in its middle. It's also
+ * used on its own for what needs no choice, such as a panel of an accordion.
+ */
+export function InsertLine({
+  label,
+  text,
+  onClick,
+  open = false,
+  wrapButton,
+  tone = 'primary',
+  shown = 'hover',
+  className,
+  buttonClassName,
+  buttonTabIndex,
+  ...props
+}: InsertLineProps) {
+  const muted = tone === 'muted' && !open;
+  const line = cn(
+    'h-0.5 flex-1 scale-x-(--insert-shown) rounded-full',
+    GROW,
+    // After the +, which it grows from.
+    'delay-[calc(var(--insert-delay,0ms)*1.7)]',
+    muted
+      ? `
+        bg-quanta-silver
+        group-hover/insert-block:bg-quanta-sapphire
+      `
+      : 'bg-quanta-sapphire',
+  );
+  const button = (
+    <button
+      type="button"
+      tabIndex={buttonTabIndex}
+      className={cn(
+        'group/insert-button mx-2 h-7 min-w-7 shrink-0 cursor-pointer outline-none',
+        buttonClassName,
+      )}
+      aria-label={label}
+      onMouseDown={keepSelection}
+      onClick={onClick}
+    >
+      {/* The circle grows, not the button, which keeps its size. */}
+      <span
+        className={cn(
+          `
+            flex size-full scale-(--insert-shown) items-center justify-center rounded-full border-2
+            delay-(--insert-delay,0ms)
+            group-focus-visible/insert-button:ring-2 group-focus-visible/insert-button:ring-ring
+            group-focus-visible/insert-button:ring-offset-2
+          `,
+          text && 'gap-1 px-2.5 text-xs font-medium',
+          GROW,
+          open
+            ? 'border-quanta-sapphire bg-quanta-sapphire text-white'
+            : muted
+              ? `
+                border-quanta-pigeon bg-background text-quanta-pigeon
+                group-hover/insert-block:border-quanta-sapphire
+                group-hover/insert-block:text-quanta-sapphire
+              `
+              : 'border-quanta-sapphire bg-background text-quanta-sapphire',
+        )}
+      >
+        {/* Turned, the + is a cross: it closes the chooser. */}
+        <PlusIcon
+          aria-hidden="true"
+          className={cn(
+            `
+              size-3.5 transition-transform duration-200
+              motion-reduce:transition-none
+            `,
+            open && 'rotate-45',
+          )}
+          strokeWidth={3}
+        />
+        {text}
+      </span>
+    </button>
+  );
+
+  return (
+    <div
+      contentEditable={false}
+      data-shown={open ? 'always' : shown}
+      {...props}
+      className={cn(
+        'group/insert-block flex items-center select-none',
+        // It stays while the chooser is open, to show where the block goes.
+        open || shown === 'always' ? SHOWN : SHOWN_ON_HOVER,
+        shown === 'touch' && 'pointer-coarse:[--insert-shown:1]',
+        className,
+      )}
+    >
+      <span aria-hidden="true" className={cn(line, 'origin-right')} />
+      {wrapButton ? wrapButton(button) : button}
+      <span aria-hidden="true" className={cn(line, 'origin-left')} />
+    </div>
+  );
+}
 
 // The chooser is a React child of the editor, which would handle its keys,
 // clicks and pastes as its own.
@@ -101,106 +215,28 @@ const focusOnceRendered = (editor: PlateEditor, tries = 100) => {
   });
 };
 
-export function InsertPoint({
-  label,
-  getTarget,
-  tone = 'primary',
-  shown = 'hover',
-  className,
-  buttonClassName,
-  buttonTabIndex,
-  ...props
-}: InsertPointProps) {
+export function InsertPoint({ label, getTarget, ...props }: InsertPointProps) {
   const editor = useEditorRef();
   const [target, setTarget] = React.useState<InsertTarget>();
   // Whether a block was chosen: the focus then goes to it, not to the +.
   const chosen = React.useRef(false);
-  const open = !!target;
-  const muted = tone === 'muted' && !open;
-  const line = cn(
-    'h-0.5 flex-1 scale-x-(--insert-shown) rounded-full',
-    GROW,
-    // After the +, which it grows from.
-    'delay-[calc(var(--insert-delay,0ms)*1.7)]',
-    muted
-      ? `
-        bg-quanta-silver
-        group-hover/insert-block:bg-quanta-sapphire
-      `
-      : 'bg-quanta-sapphire',
-  );
 
   return (
     <Popover
-      open={open}
+      open={!!target}
       onOpenChange={(nextOpen) => {
         if (nextOpen) chosen.current = false;
         setTarget(nextOpen ? getTarget() : undefined);
       }}
     >
-      <div
-        contentEditable={false}
-        data-shown={open ? 'always' : shown}
+      <InsertLine
         {...props}
-        className={cn(
-          'group/insert-block flex items-center select-none',
-          // It stays while the chooser is open, to show where the block goes.
-          open || shown === 'always' ? SHOWN : SHOWN_ON_HOVER,
-          shown === 'touch' && 'pointer-coarse:[--insert-shown:1]',
-          className,
+        label={label}
+        open={!!target}
+        wrapButton={(button) => (
+          <PopoverTrigger asChild>{button}</PopoverTrigger>
         )}
-      >
-        <span aria-hidden="true" className={cn(line, 'origin-right')} />
-        <PopoverTrigger asChild>
-          <button
-            type="button"
-            tabIndex={buttonTabIndex}
-            className={cn(
-              'group/insert-button mx-2 size-7 shrink-0 cursor-pointer outline-none',
-              buttonClassName,
-            )}
-            aria-label={label}
-            onMouseDown={keepSelection}
-          >
-            {/* The circle grows, not the button, which keeps its size. */}
-            <span
-              className={cn(
-                `
-                  flex size-full scale-(--insert-shown) items-center justify-center rounded-full
-                  border-2 delay-(--insert-delay,0ms)
-                  group-focus-visible/insert-button:ring-2
-                  group-focus-visible/insert-button:ring-ring
-                  group-focus-visible/insert-button:ring-offset-2
-                `,
-                GROW,
-                open
-                  ? 'border-quanta-sapphire bg-quanta-sapphire text-white'
-                  : muted
-                    ? `
-                      border-quanta-pigeon bg-background text-quanta-pigeon
-                      group-hover/insert-block:border-quanta-sapphire
-                      group-hover/insert-block:text-quanta-sapphire
-                    `
-                    : 'border-quanta-sapphire bg-background text-quanta-sapphire',
-              )}
-            >
-              {/* Turned, the + is a cross: it closes the chooser. */}
-              <PlusIcon
-                aria-hidden="true"
-                className={cn(
-                  `
-                    size-3.5 transition-transform duration-200
-                    motion-reduce:transition-none
-                  `,
-                  open && 'rotate-45',
-                )}
-                strokeWidth={3}
-              />
-            </span>
-          </button>
-        </PopoverTrigger>
-        <span aria-hidden="true" className={cn(line, 'origin-left')} />
-      </div>
+      />
       {target && (
         <PopoverContent
           className="w-90 max-w-[calc(100vw-1rem)] rounded-lg border-quanta-smoke p-3 shadow-xl"
