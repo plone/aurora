@@ -93,7 +93,7 @@ test('The shortcuts of the lists toggle them', async ({ page }) => {
   await expect.poll(list).toBe('disc');
   await page.keyboard.press('ControlOrMeta+Shift+Digit9');
   await expect.poll(list).toBe('todo');
-  await page.keyboard.press('ControlOrMeta+Shift+Digit7');
+  await page.keyboard.press('ControlOrMeta+Alt+Digit7');
   await expect.poll(list).toBe('decimal');
   await page.keyboard.press('ControlOrMeta+Alt+Digit7');
   await expect.poll(list).toBeUndefined();
@@ -182,29 +182,80 @@ test('A shortcut opens the list of shortcuts, and Escape goes back to the text',
     .toBe('New');
 });
 
-test('Where "/" is Shift+7, its keys open the shortcuts, not a list', async ({
+// Windows reports the character; macOS, with Command, may report the digit.
+for (const { name, init } of [
+  { name: 'Windows', init: { key: '/', ctrlKey: true } },
+  { name: 'macOS', init: { key: '7', metaKey: true } },
+]) {
+  test(`Where "/" is Shift+7, its keys open the shortcuts, not a list, on ${name}`, async ({
+    page,
+  }) => {
+    const editorHandle = await openWithSelection(page);
+
+    await page.locator('[data-slate-editor]').evaluate(
+      (element, eventInit) =>
+        element.dispatchEvent(
+          new KeyboardEvent('keydown', {
+            code: 'Digit7',
+            shiftKey: true,
+            bubbles: true,
+            cancelable: true,
+            ...eventInit,
+          }),
+        ),
+      init,
+    );
+
+    await expect(dialogOf(page)).toBeVisible();
+    expect((await getBlock(page, editorHandle, 1))?.listStyleType).toBe(
+      undefined,
+    );
+  });
+}
+
+test('AltGr and a digit type a character, and are no shortcuts', async ({
   page,
 }) => {
   const editorHandle = await openWithSelection(page);
+  // Windows may send AltGr as Control and Alt.
+  const send = (key: string, digit: number, modifierAltGraph: boolean) =>
+    page.locator('[data-slate-editor]').evaluate(
+      (element, init) =>
+        element.dispatchEvent(
+          new KeyboardEvent('keydown', {
+            ...init,
+            ctrlKey: true,
+            altKey: true,
+            bubbles: true,
+            cancelable: true,
+          }),
+        ),
+      { key, code: `Digit${digit}`, modifierAltGraph },
+    );
+  const block = async () => {
+    const node = await getBlock(page, editorHandle, 1);
+    return [node?.type, node?.listStyleType];
+  };
 
-  // As a German or a Spanish keyboard sends it.
-  await page.locator('[data-slate-editor]').evaluate((element) =>
-    element.dispatchEvent(
-      new KeyboardEvent('keydown', {
-        key: '/',
-        code: 'Digit7',
-        ctrlKey: true,
-        shiftKey: true,
-        bubbles: true,
-        cancelable: true,
-      }),
-    ),
-  );
+  // In a Spanish keyboard, then in a German one. `dispatchEvent` returns
+  // whether the browser goes on to type the character.
+  for (const [key, digit] of [
+    ['@', 2],
+    ['#', 3],
+    ['{', 7],
+    ['[', 8],
+  ] as const) {
+    expect(await send(key, digit, true)).toBe(true);
+    expect(await block()).toEqual(['p', undefined]);
+  }
 
-  await expect(dialogOf(page)).toBeVisible();
-  expect((await getBlock(page, editorHandle, 1))?.listStyleType).toBe(
-    undefined,
-  );
+  // Control and Alt are.
+  await send('2', 2, false);
+  await expect.poll(block).toEqual(['h2', undefined]);
+  await send('}', 0, true);
+  expect(await block()).toEqual(['h2', undefined]);
+  await send('0', 0, false);
+  await expect.poll(block).toEqual(['p', undefined]);
 });
 
 test('The shortcuts open with a block selected, and from its menu', async ({

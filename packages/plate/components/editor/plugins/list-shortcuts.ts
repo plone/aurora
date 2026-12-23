@@ -3,15 +3,11 @@ import { ListPlugin } from '@platejs/list/react';
 import { KEYS } from 'platejs';
 import type { PlateEditor } from 'platejs/react';
 
-import { isShortcutsHelpEvent } from './keyboard-shortcuts';
+import { altShortcut } from './shortcut-keys';
 
 const toggle =
   (listStyleType: string) =>
-  ({ editor, event }: { editor: PlateEditor; event: KeyboardEvent }) => {
-    // "/" is Shift+7 on some keyboards, such as the German and the Spanish
-    // ones: there, these keys open the list of shortcuts.
-    if (isShortcutsHelpEvent(event)) return false;
-
+  ({ editor }: { editor: PlateEditor }) => {
     // The title, the cells of a code block or a Plone block can't be lists.
     const types = editor.getPlugin(ListPlugin).inject.targetPlugins ?? [];
     const blocks = editor.api.blocks({ mode: 'lowest' });
@@ -28,12 +24,13 @@ const toggle =
   };
 
 /**
- * The shortcuts of the lists, with the keys of Google Docs. The numbered list
- * has a second combination for the keyboards where "/" is Shift+7.
+ * The shortcuts of the lists, with the keys of Google Docs, except the
+ * numbered list. There it's Shift+7, which types "/" on many keyboards, such
+ * as the Spanish and the German ones: those keys open the list of shortcuts.
  */
 export const listShortcuts = {
   toggleNumbered: {
-    keys: ['mod+shift+7', 'mod+alt+7'],
+    ...altShortcut('mod+alt+7'),
     handler: toggle(ListStyleType.Decimal),
   },
   toggleBulleted: {

@@ -72,6 +72,20 @@ export const toAriaKeyShortcuts = (combos: Combo[], isApple: boolean) =>
     )
     .join(' ');
 
+/**
+ * Whether AltGr is pressed. Windows sends it as Control and Alt, and with it
+ * many keyboards type a character, such as "@" with 2 in a Spanish one: it's
+ * not a shortcut. With Command, it's the Option key of a Mac in some browsers.
+ */
+export const isAltGraphEvent = (event: KeyboardEvent) =>
+  !event.metaKey && !!event.getModifierState?.('AltGraph');
+
+/** A shortcut with Control and Alt, which leaves the keys of AltGr alone. */
+export const altShortcut = (keys: string) => ({
+  keys,
+  ignoreEventWhen: isAltGraphEvent,
+});
+
 /** Plate accepts a string, a list of strings, or a list of lists of keys. */
 const toCombos = (keys: unknown): Combo[] => {
   const combos = typeof keys === 'string' ? keys.split(',') : keys;

@@ -30,7 +30,7 @@ On Apple devices, use {kbd}`⌘` instead of {kbd}`Ctrl`, and {kbd}`⌥` instead 
 | Link | {kbd}`Ctrl+K` |
 | Text | {kbd}`Ctrl+Alt+0` |
 | Heading 2 to 6 | {kbd}`Ctrl+Alt+2` to {kbd}`Ctrl+Alt+6` |
-| Numbered list | {kbd}`Ctrl+Shift+7` or {kbd}`Ctrl+Alt+7` |
+| Numbered list | {kbd}`Ctrl+Alt+7` |
 | Bulleted list | {kbd}`Ctrl+Shift+8` |
 | To-do list | {kbd}`Ctrl+Shift+9` |
 | Code block | {kbd}`Ctrl+Alt+8` |
@@ -40,8 +40,8 @@ On Apple devices, use {kbd}`⌘` instead of {kbd}`Ctrl`, and {kbd}`⌥` instead 
 | Duplicate the selected blocks | {kbd}`Ctrl+D` |
 
 ```{note}
-In the keyboard layouts where {kbd}`/` is {kbd}`Shift+7`, such as the German and the Spanish ones, {kbd}`Ctrl+Shift+7` opens the list of shortcuts.
-Use {kbd}`Ctrl+Alt+7` for the numbered list.
+In the keyboard layouts where {kbd}`/` is {kbd}`Shift+7`, such as the Spanish and the German ones, press {kbd}`Ctrl+Shift+7` to open the list of shortcuts.
+These keys open it in every layout, so don't use them for a shortcut of your own.
 ```
 
 ## Show the shortcuts of an add-on

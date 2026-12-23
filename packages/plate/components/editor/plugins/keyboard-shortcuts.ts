@@ -16,15 +16,24 @@ export const SHORTCUTS_HELP_COMBO = 'mod+slash';
 /**
  * Whether the keys pressed open the list of shortcuts. It looks at the
  * character, not at the position of the key, which has another character in
- * other layouts: "/" is Shift+7 in some, and the key that types it in a US
- * keyboard is "-" in a German one, where Control and "-" zoom out.
+ * other layouts: the key that types "/" in a US keyboard is "-" in a German
+ * one, where Control and "-" zoom out.
+ *
+ * Many keyboards, such as the Spanish and the German ones, type "/" with
+ * Shift+7. With Command, macOS may report "7" for them, so these keys open
+ * the list in every layout, and no other shortcut may use them.
  */
 export const isShortcutsHelpEvent = (event: {
   key: string;
+  code: string;
   altKey: boolean;
   ctrlKey: boolean;
   metaKey: boolean;
-}) => event.key === '/' && (event.ctrlKey || event.metaKey) && !event.altKey;
+  shiftKey: boolean;
+}) =>
+  (event.ctrlKey || event.metaKey) &&
+  !event.altKey &&
+  (event.key === '/' || (event.shiftKey && event.code === 'Digit7'));
 
 export type ShortcutRow = {
   id: string;
