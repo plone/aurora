@@ -15,6 +15,8 @@ The key design choice is that the slash menu is configured at editor composition
 
 ## Current architecture
 
+The block chooser, which opens from the `+` between blocks, offers the same items as the slash menu, so this configuration applies to both.
+
 The slash menu is split into three parts:
 
 - {file}`packages/plate/components/editor/plugins/slash-kit.tsx`

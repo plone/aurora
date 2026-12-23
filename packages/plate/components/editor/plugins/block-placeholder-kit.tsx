@@ -7,7 +7,7 @@ export const BlockPlaceholderKit = [
       className:
         'before:absolute before:left-1/2 before:block before:w-full before:max-w-(--block-width) before:-translate-x-1/2 before:cursor-text before:text-muted-foreground/80 before:content-[attr(placeholder)]',
       placeholders: {
-        [KEYS.p]: 'Type something...',
+        [KEYS.p]: 'Type text, or / to insert a block',
       },
       query: ({ path }) => {
         return path.length === 1;

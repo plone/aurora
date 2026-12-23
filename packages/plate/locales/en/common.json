@@ -56,7 +56,6 @@
         "allExpanded": "All panels expanded",
         "allCollapsed": "All panels collapsed"
       },
-      "block": "Block",
       "blockActions": "Block actions",
       "moveUp": "Move up",
       "moveDown": "Move down",
@@ -86,7 +85,7 @@
       "anchorTaken": "Another panel already uses this anchor. Choose another one.",
       "panelActions": "Panel actions",
       "innerImageNote": "Inside an accordion, images always use the panel's full width, so size and alignment aren't offered.",
-      "textPlaceholder": "Type text, or / for other blocks",
+      "textPlaceholder": "Type text, or / to insert a block",
       "panelPlace": "“{{title}}”",
       "panelPositionActions": "Position",
       "lastPanel": "An accordion keeps at least one panel.",
@@ -183,6 +182,19 @@
       "numberedList": "Numbered list",
       "outdent": "Outdent",
       "indent": "Indent"
+    },
+    "blockInsert": {
+      "addAtEnd": "Add a block at the end of the page",
+      "insertAtTop": "Insert a block at the top of the page",
+      "insertBetween": "Insert a block between block {{before}} and {{after}}",
+      "addToColumn": "Add a block at the end of the column",
+      "replaceEmptyLine": "Choose a block for this empty line",
+      "filter": "Filter blocks",
+      "close": "Close",
+      "mostUsed": "Most used",
+      "all": "All blocks",
+      "matching": "Matching blocks",
+      "noMatch": "No block matches."
     }
   }
 }

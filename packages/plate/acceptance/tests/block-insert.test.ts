@@ -1,0 +1,299 @@
+import type { Locator, Page } from '@playwright/test';
+
+import { expect, test } from '../../../tooling/playwright/test';
+import { login } from '../../../tooling/playwright/login';
+import { getEditorHandle } from '@platejs/playwright';
+
+import {
+  getValue,
+  nodeText,
+  type EditorHandle,
+  type EditorNode,
+} from '../fixtures/editor';
+import { createNativeBlocksPage, openInEditor } from '../fixtures/pages';
+
+// The insert points of the top level of the page: a line with a + in the
+// middle of the gap between two blocks, and one at the end of the page.
+
+const paragraph = (text: string) => ({ type: 'p', children: [{ text }] });
+
+const kind = (block: EditorNode) =>
+  block.type === 'ploneBlock' ? String(block['@type']) : String(block.type);
+
+/** The circle of an insert point's +: it's the part that shows and hides. */
+const circle = (insertPoint: Locator) => insertPoint.locator('button > span');
+
+const summary = async (page: Page, editorHandle: EditorHandle) =>
+  (await getValue(page, editorHandle)).map(
+    (block) => `${kind(block)}:${nodeText(block)}`,
+  );
+
+async function openPage(page: Page) {
+  await login(page);
+  const pageId = await createNativeBlocksPage(page, [], {
+    extra: [paragraph('First'), paragraph('Second'), paragraph('')],
+  });
+  await openInEditor(page, pageId);
+  return getEditorHandle(page);
+}
+
+test('inserts a block between two blocks', async ({ page }) => {
+  const editorHandle = await openPage(page);
+  const insertPoint = page.locator('[data-block-insert="2"]');
+
+  await insertPoint.hover();
+  await page
+    .getByRole('button', { name: 'Insert a block between block 1 and 2' })
+    .click();
+  await page.getByRole('option', { name: 'Image', exact: true }).click();
+
+  await expect
+    .poll(async () =>
+      (await getValue(page, editorHandle)).map((block) => kind(block)),
+    )
+    .toEqual(['title', 'p', 'image', 'p', 'p']);
+});
+
+test('changes nothing in the page until a block is chosen', async ({
+  page,
+}) => {
+  const editorHandle = await openPage(page);
+  const before = await getValue(page, editorHandle);
+
+  await page.locator('[data-block-insert="1"]').hover();
+  await page
+    .getByRole('button', { name: 'Insert a block at the top of the page' })
+    .click();
+  const filter = page.getByPlaceholder('Filter blocks');
+  await expect(filter).toBeFocused();
+  expect(await getValue(page, editorHandle)).toEqual(before);
+
+  await page.keyboard.press('Escape');
+  await expect(filter).toHaveCount(0);
+  expect(await getValue(page, editorHandle)).toEqual(before);
+});
+
+test('chooses a block with the keyboard, and undoes it in one step', async ({
+  page,
+}) => {
+  const editorHandle = await openPage(page);
+  const before = await summary(page, editorHandle);
+
+  await page.locator('[data-block-insert="2"]').hover();
+  await page
+    .getByRole('button', { name: 'Insert a block between block 1 and 2' })
+    .click();
+  await expect(page.getByText('Most used')).toBeVisible();
+  // The filter's text doesn't reach the page, nor do its keys.
+  await page.keyboard.type('heading');
+  await expect(page.getByText('Matching blocks')).toBeVisible();
+  await page.keyboard.press('ArrowDown');
+  await page.keyboard.press('Enter');
+
+  // "Heading 4" is below "Heading 2", in the first of the two columns. The
+  // selection is in the new block, ready to type.
+  await expect(page.locator('[data-slate-editor]').first()).toBeFocused();
+  await page.keyboard.type('New');
+  await expect
+    .poll(() => summary(page, editorHandle))
+    .toEqual(['title:Native blocks', 'p:First', 'h4:New', 'p:Second', 'p:']);
+
+  await page.keyboard.press('ControlOrMeta+z');
+  await page.keyboard.press('ControlOrMeta+z');
+  await expect.poll(() => summary(page, editorHandle)).toEqual(before);
+});
+
+test('leaves no empty line around a table', async ({ page }) => {
+  const editorHandle = await openPage(page);
+
+  await page.locator('[data-block-insert="2"]').hover();
+  await page
+    .getByRole('button', { name: 'Insert a block between block 1 and 2' })
+    .click();
+  await page.getByRole('option', { name: 'Table', exact: true }).click();
+
+  await expect
+    .poll(async () =>
+      (await getValue(page, editorHandle)).map((block) => kind(block)),
+    )
+    .toEqual(['title', 'p', 'table', 'p', 'p']);
+});
+
+test('adds a block at the end in the empty last block', async ({ page }) => {
+  const editorHandle = await openPage(page);
+
+  await page
+    .getByRole('button', { name: 'Add a block at the end of the page' })
+    .click();
+  await page.getByRole('option', { name: 'Image', exact: true }).click();
+
+  // The empty block at the end becomes the image, and a new empty one
+  // follows it.
+  await expect
+    .poll(async () =>
+      (await getValue(page, editorHandle)).map((block) => kind(block)),
+    )
+    .toEqual(['title', 'p', 'p', 'image', 'p']);
+});
+
+test('shows an insert point without moving the blocks', async ({ page }) => {
+  await openPage(page);
+  const second = page.getByText('Second', { exact: true });
+  const before = await second.boundingBox();
+
+  const insertPoint = page.locator('[data-block-insert="2"]');
+  await expect(circle(insertPoint)).toHaveCSS('opacity', '0');
+  // Over the gap, away from the button.
+  await insertPoint.hover({ position: { x: 8, y: 4 } });
+  await expect(circle(insertPoint)).toHaveCSS('opacity', '1');
+
+  expect(await second.boundingBox()).toEqual(before);
+});
+
+test('inserts a block between two blocks of a grid column', async ({
+  page,
+}) => {
+  await login(page);
+  const pageId = await createNativeBlocksPage(page, [], {
+    extra: [
+      {
+        type: 'grid',
+        id: 'grid-insert',
+        children: [
+          {
+            type: 'grid_column',
+            id: 'grid-insert-left',
+            size: 1,
+            children: [paragraph('Left'), paragraph('Below')],
+          },
+          {
+            type: 'grid_column',
+            id: 'grid-insert-right',
+            size: 1,
+            children: [paragraph('Right')],
+          },
+        ],
+      },
+      paragraph(''),
+    ],
+  });
+  await openInEditor(page, pageId);
+  const editorHandle = await getEditorHandle(page);
+
+  const insertPoint = page
+    .getByRole('group', { name: 'Column 1 of 2' })
+    .locator('[data-block-insert="column:1"]');
+  await insertPoint.hover({ position: { x: 8, y: 4 } });
+  await insertPoint
+    .getByRole('button', { name: 'Insert a block between block 1 and 2' })
+    .click();
+  await page.getByRole('option', { name: 'Heading 2', exact: true }).click();
+
+  await expect
+    .poll(async () => {
+      const grid = (await getValue(page, editorHandle))[1];
+      return (grid.children as EditorNode[]).map((column) =>
+        (column.children as EditorNode[]).map((block) => kind(block)),
+      );
+    })
+    .toEqual([['p', 'h2', 'p'], ['p']]);
+});
+
+test('shows every insert point at the same width, in the gap', async ({
+  page,
+}) => {
+  await login(page);
+  const pageId = await createNativeBlocksPage(
+    page,
+    ['headings', 'table', 'blockquote', 'callout', 'hr', 'grid'],
+    {
+      extra: [
+        {
+          type: 'p',
+          indent: 1,
+          listStyleType: 'disc',
+          children: [{ text: 'Item' }],
+        },
+        paragraph(''),
+      ],
+    },
+  );
+  await openInEditor(page, pageId);
+  await expect(page.locator('[data-block-insert="end"]')).toBeVisible();
+
+  const points = await page
+    .locator('[data-block-insert]:not([data-block-insert^="column"])')
+    .evaluateAll((elements) =>
+      elements.map((element) => {
+        const { left, width, top } = element.getBoundingClientRect();
+        // The block's own content, without the gap after it.
+        const block = element.parentElement!;
+        const gapTop =
+          block.getBoundingClientRect().bottom -
+          parseFloat(getComputedStyle(block).paddingBottom);
+        return {
+          type: block.dataset.blockType,
+          left,
+          width,
+          inGap: top >= gapTop - 1,
+        };
+      }),
+    );
+
+  expect(points.length).toBeGreaterThan(8);
+  for (const point of points) {
+    expect(point.left).toBeCloseTo(points[0].left, 0);
+    expect(point.width).toBeCloseTo(points[0].width, 0);
+  }
+  // The separator has no gap: its insert point lies over its own room.
+  expect(
+    points.filter((point) => !point.inGap).map((point) => point.type),
+  ).toEqual(['hr']);
+});
+
+test('replaces an empty line between two blocks', async ({ page }) => {
+  await login(page);
+  const pageId = await createNativeBlocksPage(page, [], {
+    extra: [paragraph('First'), paragraph(''), paragraph('Second')],
+  });
+  await openInEditor(page, pageId);
+  const editorHandle = await getEditorHandle(page);
+
+  // Always shown, and the only one around the empty line.
+  const button = page.getByRole('button', {
+    name: 'Choose a block for this empty line',
+  });
+  await expect(page.locator('[data-block-insert="2"]')).toHaveCount(0);
+  await expect(circle(page.locator('[data-block-insert="3"]'))).toHaveCSS(
+    'opacity',
+    '1',
+  );
+  await button.click();
+  await page.getByRole('option', { name: 'Image', exact: true }).click();
+
+  await expect
+    .poll(async () =>
+      (await getValue(page, editorHandle)).map((block) => kind(block)),
+    )
+    .toEqual(['title', 'p', 'image', 'p']);
+});
+
+test.describe('on a touch screen', () => {
+  test.use({ hasTouch: true, isMobile: true });
+
+  test('shows the insert points around the selected block only', async ({
+    page,
+  }) => {
+    await openPage(page);
+    const insertPoint = page.locator('[data-block-insert="1"]');
+    await expect(circle(insertPoint)).toHaveCSS('opacity', '0');
+    await expect(insertPoint).toHaveCSS('pointer-events', 'none');
+
+    await page.getByText('First', { exact: true }).tap();
+    await expect(circle(insertPoint)).toHaveCSS('opacity', '1');
+    await insertPoint.getByRole('button').tap();
+    await expect(
+      page.getByRole('option', { name: 'Image', exact: true }),
+    ).toBeVisible();
+  });
+});

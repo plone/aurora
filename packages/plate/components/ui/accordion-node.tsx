@@ -43,7 +43,6 @@ import { usePlateHost } from '../editor/plate-host-context';
 import {
   AccordionPointerContext,
   InsertBlockPoint,
-  INSERT_LINE_MASK,
   insertPointKey,
   NO_POINTER,
   type AccordionPointer,
@@ -194,6 +193,13 @@ const useTabOutOfAccordion = (path: Path) => {
     }
   };
 };
+
+/**
+ * A mask for the line of the "+ Panel" insert point: a gap in its middle,
+ * where its button is.
+ */
+const INSERT_LINE_MASK =
+  '[--insert-line-mask:linear-gradient(to_right,#000_calc(50%-3rem),transparent_calc(50%-3rem),transparent_calc(50%+3rem),#000_calc(50%+3rem))]';
 
 function InsertPanelButton({
   accordionPath,
@@ -646,18 +652,17 @@ export function AccordionPanelContentElement(props: PlateElementProps) {
   const pointer = React.useContext(AccordionPointerContext);
   const endKey = insertPointKey([...panelPath, 1], element.children.length);
 
-  // One "+ Block" at a time, and the pointer wins: the one under the pointer,
-  // faint over a panel, or else the one of the panel with the selection.
+  // One block insert point at a time, and the pointer wins: the one under
+  // the pointer, grey over a panel, or else the one of the panel with the
+  // selection.
   const shown = pointer.insert
     ? pointer.insert === endKey
     : pointer.panel
       ? pointer.panel === panelId
       : panelActive;
-  const endPointClass = !shown
-    ? 'opacity-0'
-    : panelActive || pointer.insert === endKey
-      ? 'opacity-100'
-      : 'opacity-40';
+  // Grey, and blue while the panel holds the selection or it's hovered.
+  const endTone =
+    panelActive || pointer.insert === endKey ? 'primary' : 'muted';
 
   // Closed panels animate closed and stay findable, as in the published view.
   const panelKey = panelPath.join('.');
@@ -685,7 +690,8 @@ export function AccordionPanelContentElement(props: PlateElementProps) {
           index={element.children.length}
           visible
           className="h-9"
-          buttonClassName={cn(endPointClass, 'active:opacity-100')}
+          shown={shown ? 'always' : 'hover'}
+          tone={endTone}
           label={t('plate.accordion.addBlockToPanel', {
             defaultValue: 'Add a block to “{{title}}”',
             title:

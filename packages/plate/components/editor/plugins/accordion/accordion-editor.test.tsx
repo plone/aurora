@@ -462,7 +462,7 @@ describe('accordion editor view', () => {
     expect(screen.getByRole('button', { name: 'Expand all' })).toBeVisible();
   });
 
-  it('shows one "+ Block" at a time, the one under the pointer first', () => {
+  it('shows one block insert point at a time, the one under the pointer first', () => {
     const editor = createEditor([accordion(panel('a', 'A'), panel('b', 'B'))]);
     editor.tf.select(editor.api.start([0, 0, 1, 0]));
     const { container } = render(
@@ -472,15 +472,19 @@ describe('accordion editor view', () => {
     );
     const addToA = screen.getByRole('button', { name: 'Add a block to “A”' });
     const addToB = screen.getByRole('button', { name: 'Add a block to “B”' });
-    // The panel with the selection shows its own.
-    expect(addToA).toHaveClass('opacity-100');
-    expect(addToB).toHaveClass('opacity-0');
+    const pointOf = (button: HTMLElement) =>
+      button.closest('[data-accordion-insert]')!;
+    // The panel with the selection shows its own, in blue.
+    expect(pointOf(addToA)).toHaveAttribute('data-shown', 'always');
+    expect(addToA.firstChild).toHaveClass('border-quanta-sapphire');
+    expect(pointOf(addToB)).toHaveAttribute('data-shown', 'hover');
 
-    // The pointer over the other panel wins.
+    // The pointer over the other panel wins, and shows its own in grey.
     const panels = container.querySelectorAll('.block-accordion__panel');
     fireEvent.mouseOver(panels[1]);
-    expect(addToA).toHaveClass('opacity-0');
-    expect(addToB).toHaveClass('opacity-40');
+    expect(pointOf(addToA)).toHaveAttribute('data-shown', 'hover');
+    expect(pointOf(addToB)).toHaveAttribute('data-shown', 'always');
+    expect(addToB.firstChild).toHaveClass('border-quanta-pigeon');
 
     // And so does an insert point under the pointer.
     fireEvent.mouseOver(
@@ -488,11 +492,11 @@ describe('accordion editor view', () => {
         name: 'Insert a panel between panels 1 and 2',
       }),
     );
-    expect(addToA).toHaveClass('opacity-0');
-    expect(addToB).toHaveClass('opacity-0');
+    expect(pointOf(addToA)).toHaveAttribute('data-shown', 'hover');
+    expect(pointOf(addToB)).toHaveAttribute('data-shown', 'hover');
 
     fireEvent.mouseLeave(panels[0].closest('[data-exclusive]')!);
-    expect(addToA).toHaveClass('opacity-100');
+    expect(pointOf(addToA)).toHaveAttribute('data-shown', 'always');
   });
 
   it('moves the caret out of the accordion on Tab from its edge controls', () => {
