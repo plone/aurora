@@ -112,7 +112,7 @@ describe('the users and groups control panel route', () => {
     expect(error.init.status).toBe(403);
   });
 
-  it.each([undefined, 'memberships', 'nonsense'])(
+  it.each([undefined, 'nonsense'])(
     'goes to the users from the section %s',
     async (section) => {
       const response = await thrown(load(user(), section ? { section } : {}));

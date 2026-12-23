@@ -8,6 +8,7 @@ import {
 
 const USERS = '/@@controlpanel/users-groups/users';
 const GROUPS = '/@@controlpanel/users-groups/groups';
+const MEMBERSHIPS = '/@@controlpanel/users-groups/memberships';
 const PASSWORD = 'correct horse battery';
 
 test('As an anonymous visitor, I cannot open the users and groups control panel', async ({
@@ -382,6 +383,81 @@ test.describe('The users and groups control panel', () => {
     await expect(dialog).toHaveCount(0);
     await expect(page.getByRole('row', { name: /Ann Lee/ })).toHaveCount(0);
     await expect(page.getByRole('row', { name: /Bob Stone/ })).toHaveCount(0);
+  });
+
+  test('changes memberships in the grid with the keyboard', async ({
+    page,
+  }) => {
+    await page.goto(USERS);
+    await page.getByRole('tab', { name: 'Memberships' }).click();
+    await expect(page).toHaveURL(new RegExp(`${MEMBERSHIPS}$`));
+    await page.getByRole('searchbox', { name: 'Search groups' }).fill('news');
+    await expect(page).toHaveURL(/\?groups=news$/);
+
+    const ann = page.getByRole('checkbox', { name: 'Ann Lee, News team' });
+    const bob = page.getByRole('checkbox', { name: 'Bob Stone, News team' });
+    await expect(ann).toBeChecked();
+    await expect(bob).not.toBeChecked();
+    // Into the grid as a person would: a scripted focus() isn't the same.
+    await page.getByRole('switch').focus();
+    await page.keyboard.press('Tab');
+    // The row, its name, its first cell.
+    await page.keyboard.press('ArrowRight');
+    await page.keyboard.press('ArrowRight');
+    await expect(ann).toBeFocused();
+    await page.keyboard.press('ArrowDown');
+    await expect(bob).toBeFocused();
+    await page.keyboard.press('Space');
+    await expect(page.getByText('Bob Stone added to News team')).toBeAttached();
+    await expect(bob).toBeFocused();
+
+    // What Plone has, and the filters from the URL.
+    await page.reload();
+    await expect(bob).toBeChecked();
+    await expect(
+      page.getByRole('checkbox', { name: /, Reviewers$/ }),
+    ).toHaveCount(0);
+  });
+
+  test('removes all the listed users from a group', async ({ page }) => {
+    await page.goto(`${MEMBERSHIPS}?group=news-team`);
+    const ann = page.getByRole('checkbox', { name: 'Ann Lee, News team' });
+    await expect(ann).toBeChecked();
+    await expect(page.getByRole('checkbox', { name: /Bob Stone/ })).toHaveCount(
+      0,
+    );
+    await page.getByRole('button', { name: 'Actions for News team' }).click();
+    await page
+      .getByRole('menuitem', { name: 'Remove all listed users…' })
+      .click();
+    const dialog = page.getByRole('dialog', { name: 'Remove from group' });
+    await expect(dialog).toContainText('Will be changed: 1');
+    await dialog.getByRole('button', { name: 'Remove from group' }).click();
+    await expect(dialog).toHaveCount(0);
+    await expect(ann).toHaveCount(0);
+  });
+
+  test('keeps a Site Administrator in the group that makes them one', async ({
+    page,
+  }) => {
+    await createUser(page, {
+      username: 'sam',
+      fullname: 'Sam Hill',
+      password: PASSWORD,
+      groups: ['Site Administrators'],
+    });
+    await login(page, { username: 'sam', password: PASSWORD });
+    await page.goto(`${MEMBERSHIPS}?search=sam`);
+
+    const own = page.getByRole('checkbox', {
+      name: 'Sam Hill, Site Administrators',
+    });
+    await expect(own).toBeChecked();
+    await expect(own).toHaveAttribute('aria-disabled', 'true');
+    await expect(own).toHaveAccessibleDescription(/remove your own access/);
+    await expect(
+      page.getByRole('checkbox', { name: 'Sam Hill, Administrators' }),
+    ).toHaveAccessibleDescription(/gives the Manager role/);
   });
 
   test("takes over the URLs of Volto's control panels", async ({ page }) => {

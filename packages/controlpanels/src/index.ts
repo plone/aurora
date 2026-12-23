@@ -157,7 +157,6 @@ export type {
 export { UsersGroupsPanel } from './users-groups/components/UsersGroupsPanel/UsersGroupsPanel';
 export type { UsersGroupsPanelProps } from './users-groups/components/UsersGroupsPanel/UsersGroupsPanel';
 export {
-  USERS_GROUPS_AVAILABLE_SECTIONS,
   USERS_GROUPS_BASE_PATH,
   USERS_GROUPS_SECTIONS,
   USERS_GROUPS_SETTINGS_PATH,

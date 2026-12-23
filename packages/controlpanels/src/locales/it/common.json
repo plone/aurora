@@ -395,6 +395,30 @@
         "searchFirstHint": "Questo sito ha molti gruppi, quindi vengono elencati solo dopo una ricerca.",
         "shown": "Gruppi mostrati: {{number}}"
       },
+      "matrix": {
+        "addAll": "Aggiungi tutti gli utenti elencati…",
+        "addError": "Impossibile aggiungere {{name}} a {{group}}.",
+        "filterFirst": "Cerca utenti o scegli un gruppo",
+        "filterFirstHint": "Questo sito ha molti utenti o gruppi, quindi le appartenenze sono elencate solo dopo una ricerca.",
+        "groupsShown": "Gruppi mostrati: {{shown}} di {{number}}",
+        "manyGroups": "Sono mostrati solo i gruppi degli utenti elencati. Cerca i gruppi per vederne altri.",
+        "mode": "Mostra",
+        "modeGroups": "Appartenenze",
+        "modeRoles": "Ruoli",
+        "moreGroups": "Mostra altri gruppi",
+        "noGroups": "Nessun gruppo da mostrare",
+        "onlyTheirs": "Solo i gruppi degli utenti elencati",
+        "removeAll": "Rimuovi tutti gli utenti elencati…",
+        "removed": "{{name}} rimosso da {{group}}",
+        "removeError": "Impossibile rimuovere {{name}} da {{group}}.",
+        "roleDirect": "Assegnato all'utente.",
+        "rolesReadOnly": "I ruoli non si possono modificare qui: apri un utente per modificarli.",
+        "roleUnresolved": "Ha questo ruolo, assegnato o tramite un gruppo.",
+        "saving": "Salvataggio…",
+        "searchGroups": "Cerca gruppi",
+        "searchUsers": "Cerca utenti",
+        "via": "Membro tramite {{group}}: rimuovilo da lì."
+      },
       "notice": {
         "details": "Dettagli"
       },

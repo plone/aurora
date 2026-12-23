@@ -395,6 +395,30 @@
         "searchFirstHint": "This site has many groups, so they are listed only after a search.",
         "shown": "Groups shown: {{number}}"
       },
+      "matrix": {
+        "addAll": "Add all listed users…",
+        "addError": "{{name}} couldn't be added to {{group}}.",
+        "filterFirst": "Search users or choose a group",
+        "filterFirstHint": "This site has many users or groups, so memberships are only listed after a search.",
+        "groupsShown": "Groups shown: {{shown}} of {{number}}",
+        "manyGroups": "Only the groups of the listed users are shown. Search groups to see others.",
+        "mode": "Show",
+        "modeGroups": "Memberships",
+        "modeRoles": "Roles",
+        "moreGroups": "Show more groups",
+        "noGroups": "No groups to show",
+        "onlyTheirs": "Only the groups of the listed users",
+        "removeAll": "Remove all listed users…",
+        "removed": "{{name}} removed from {{group}}",
+        "removeError": "{{name}} couldn't be removed from {{group}}.",
+        "roleDirect": "Assigned to the user.",
+        "rolesReadOnly": "Roles can't be changed here: open a user to change them.",
+        "roleUnresolved": "They have this role, assigned or from a group.",
+        "saving": "Saving…",
+        "searchGroups": "Search groups",
+        "searchUsers": "Search users",
+        "via": "Member through {{group}}: remove them from there."
+      },
       "notice": {
         "details": "Details"
       },
