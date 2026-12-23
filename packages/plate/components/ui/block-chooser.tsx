@@ -157,6 +157,7 @@ export function BlockChooser({
 
   return (
     <Command
+      className="@container"
       label={filterLabel}
       filter={filterItem}
       value={highlighted}
@@ -208,14 +209,22 @@ export function BlockChooser({
           <XIcon aria-hidden="true" className="size-4" />
         </button>
       </div>
+      {/* The scrollbar is in the popover's padding, and shows only while the
+          pointer is over the list: the fade tells that there's more. The content
+          is as wide as the filter's row, also where scrollbars take no room. */}
       <Command.List
         ref={listRef}
         onScroll={update}
         data-more-below={hasMore || undefined}
         className={`
-          max-h-[min(32rem,calc(var(--radix-popover-content-available-height)-4.5rem))] scroll-pb-10
-          overflow-y-auto
+          -mr-2.75 max-h-[min(32rem,calc(var(--radix-popover-content-available-height)-4.5rem))]
+          scroll-pb-10 overflow-x-hidden overflow-y-auto
+          [scrollbar-color:transparent_transparent]
+          [scrollbar-gutter:stable]
+          [scrollbar-width:thin]
+          hover:[scrollbar-color:var(--color-quanta-silver)_transparent]
           data-more-below:mask-b-from-[calc(100%-2rem)]
+          *:[[cmdk-list-sizer]]:w-[100cqw]
         `}
       >
         <Command.Empty className="mx-1 my-2 text-sm text-quanta-pigeon">

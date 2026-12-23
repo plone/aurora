@@ -334,6 +334,13 @@ test('shows the Plone blocks without scrolling, and that there is more', async (
   }
 
   const list = page.getByRole('listbox');
+  // The list is as wide as the row of the filter, above it. The chooser may
+  // still be growing: these widths don't include its scale.
+  const widths = await list.evaluate((element) => [
+    element.querySelector<HTMLElement>('[role="group"]')!.offsetWidth,
+    (element.previousElementSibling as HTMLElement).offsetWidth,
+  ]);
+  expect(widths[0]).toBe(widths[1]);
   const last = page.getByRole('option').last();
   await expect(last).not.toBeInViewport();
   await expect(list).toHaveAttribute('data-more-below');
