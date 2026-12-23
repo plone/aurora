@@ -398,23 +398,34 @@ export function BlockSettingsHost() {
   const container = settingsContainer();
   if (!container) return null;
 
+  const innerBlockPath = innerBlockKey
+    ? innerBlockKey.split('.').map(Number)
+    : undefined;
+  const innerBlock = innerBlockPath
+    ? editor.api.node<TElement>(innerBlockPath)?.[0]
+    : undefined;
+
   let content: React.ReactNode = null;
   if (target?.type === PAGE_SETTINGS_TARGET) {
     content = <PageSettingsHint />;
   } else if (entry && getNodeSettings(editor, entry[0].type)?.component) {
-    content = <BlockSettingsForm node={entry[0]} path={entry[1]} />;
-  } else if (innerBlockKey) {
-    const path = innerBlockKey.split('.').map(Number);
-    const block = editor.api.node(path)?.[0];
+    // The caret in the text of a grid column shows the column's settings.
+    content = (
+      <>
+        <BlockSettingsForm node={entry[0]} path={entry[1]} />
+        {innerBlock && <BlockShortcuts node={innerBlock} />}
+      </>
+    );
+  } else if (innerBlock && innerBlockPath) {
     content = (
       <>
         <InnerBlockSettingsHeader
-          path={path}
-          blockLabel={getBlockLabel(editor, block)}
+          path={innerBlockPath}
+          blockLabel={getBlockLabel(editor, innerBlock)}
         />
-        {block && <LayoutAndAppearance node={block as TElement} path={path} />}
-        <InnerBlockSettingsActions path={path} />
-        {block && <BlockShortcuts node={block as TElement} />}
+        <LayoutAndAppearance node={innerBlock} path={innerBlockPath} />
+        <InnerBlockSettingsActions path={innerBlockPath} />
+        <BlockShortcuts node={innerBlock} />
       </>
     );
   }

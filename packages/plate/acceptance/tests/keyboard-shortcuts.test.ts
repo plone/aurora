@@ -310,9 +310,18 @@ test('The sidebar shows the shortcuts of a text block inside a grid', async ({
     offset: 0,
   });
 
+  // Below the settings of the column.
+  const sidebar = page.getByRole('complementary', { name: 'Sidebar' });
+  const shortcuts = sidebar.getByRole('region', { name: 'Keyboard shortcuts' });
   await expect(
-    page
-      .getByRole('complementary', { name: 'Sidebar' })
-      .getByRole('region', { name: 'Keyboard shortcuts' }),
-  ).toHaveCount(1);
+    sidebar.getByRole('heading', { name: 'Column 1 of 2' }),
+  ).toBeVisible();
+  await expect(shortcuts).toBeVisible();
+
+  // Not with the grid itself chosen.
+  await page.keyboard.press('Escape');
+  await expect(
+    sidebar.getByRole('heading', { name: 'Grid', exact: true }),
+  ).toBeVisible();
+  await expect(shortcuts).toBeHidden();
 });
