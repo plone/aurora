@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useLocation, useRouteLoaderData } from 'react-router';
 import { Button } from 'react-aria-components';
+import { useFocusWithin } from 'react-aria';
 import { MenuIcon } from '@plone/icons';
 import type { RootLoaderData } from '@plone/types';
 import SlotRenderer, { type SlotComponentProps } from '../SlotRenderer';
@@ -30,6 +31,7 @@ const Navigation = (props: SlotComponentProps) => {
   const open = openedOn === pathname;
   const toggleRef = useRef<HTMLButtonElement>(null);
   const panelRef = useRef<HTMLDivElement>(null);
+  const navRef = useRef<HTMLElement>(null);
 
   // Escape dismisses the open panel wherever focus is, the way an overlay
   // does; the listener exists only while it is open.
@@ -51,12 +53,20 @@ const Navigation = (props: SlotComponentProps) => {
     return () => document.removeEventListener('keydown', onKeyDown);
   }, [open]);
 
+  // Closes the panel once focus leaves the nav entirely.
+  const { focusWithinProps } = useFocusWithin({
+    isDisabled: !open,
+    onBlurWithin: () => setOpenedOn(null),
+  });
+
   return (
     <nav
       id="navigation"
       tabIndex={-1}
       aria-label="navigation"
       className={clsx(styles.navigation, 'navigation')}
+      ref={navRef}
+      {...focusWithinProps}
     >
       <Button
         ref={toggleRef}
