@@ -1,3 +1,4 @@
+import { hasBlocksData, PLONE_BLOCK_TYPE } from '@plone/helpers';
 import config from '@plone/registry';
 import type { Value } from '@plone/plate/components/editor';
 import { TITLE_BLOCK_TYPE } from '@plone/plate/components/editor/plugins/title';
@@ -25,6 +26,14 @@ const isPlateValue = (value: unknown): value is Value =>
   Array.isArray(value) &&
   value.length > 0 &&
   value.every((node) => isRecord(node) && Array.isArray(node.children));
+
+/**
+ * Whether the content type has blocks: a blocks field, such as the `blocks`
+ * of the `volto.blocks` behavior, in its schema. Like in Volto, the forms of a
+ * type without one have no blocks editor.
+ */
+export const schemaHasBlocks = (schema: SchemaWithBlocks): boolean =>
+  hasBlocksData((schema.properties ?? {}) as unknown as Content);
 
 /**
  * The value of the content's `main` region, if it has a non-empty one.
@@ -93,8 +102,37 @@ export const getConfigBlocksValue = (type: string): Value | undefined => {
   return structuredClone(value);
 };
 
+/**
+ * The path of the node where the cursor starts: the first node, in document
+ * order, whose type is `focus`, or a `ploneBlock` node whose block has the
+ * `@type` `focus`. Returns `undefined` when no node matches.
+ */
+export const getInitialFocusPath = (
+  value: Value,
+  focus: string,
+): number[] | undefined => {
+  const search = (nodes: unknown[], parent: number[]): number[] | undefined => {
+    for (const [index, node] of nodes.entries()) {
+      if (!isRecord(node)) continue;
+      const path = [...parent, index];
+      if (
+        node.type === focus ||
+        (node.type === PLONE_BLOCK_TYPE && node['@type'] === focus)
+      ) {
+        return path;
+      }
+      if (Array.isArray(node.children)) {
+        const found = search(node.children, path);
+        if (found) return found;
+      }
+    }
+    return undefined;
+  };
+  return search(value, []);
+};
+
 /** Writes the title into the document's first title node, if it is empty. */
-const withTitle = (value: Value, title: string): Value => {
+export const withTitle = (value: Value, title: string): Value => {
   if (!title) return value;
   let done = false;
   return value.map((node) => {

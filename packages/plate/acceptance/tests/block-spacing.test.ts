@@ -19,7 +19,7 @@ const BLOCKS: Record<string, string> = {
   title: '.slate-title',
   heading: '[data-block-type="h2"]',
   // The last paragraph of the headings section: no heading follows it.
-  paragraph: '[data-block-type="h4"] + [data-block-type="p"]',
+  paragraph: '[data-block-type="h6"] + [data-block-type="p"]',
   'before a heading': '.block:has(+ [data-block-type="h3"])',
   'before the separator': '.block:has(+ [data-block-type="hr"])',
   callout: '[data-block-type="callout"]',

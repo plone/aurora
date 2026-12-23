@@ -4,10 +4,12 @@ import type {
   UseQuerystringResultsUtility,
 } from '@plone/types';
 import { useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import config from '@plone/registry';
 import { ListIcon } from '@plone/icons';
+import BlockPlaceholder from '../components/BlockPlaceholder';
 import ListingBlockView from './ListingBlockView';
-import { getPageSize } from './pagination';
+import { getPageSize, getPreviewSearch, getVisibleTotal } from './pagination';
 import { getQuerystring } from './querystring';
 
 // Without the CMS UI's preview, the editor shows the items from the server.
@@ -19,6 +21,7 @@ const noPreview: UseQuerystringResultsUtility = () => ({
 });
 
 const ListingEdit = (props: BlockEditProps) => {
+  const { t } = useTranslation();
   const data = props.data as ListingBlockFormData;
   // Blocks saved before Volto had block schemas keep the query in the block.
   const querystring = getQuerystring(data);
@@ -32,21 +35,18 @@ const ListingEdit = (props: BlockEditProps) => {
   const [paged, setPaged] = useState({ queryKey, page: 1 });
   const page = paged.queryKey === queryKey ? paged.page : 1;
   const { items, total, loaded } = useQuerystringResults(
-    querystring && {
-      ...querystring,
-      b_size: pageSize,
-      b_start: page > 1 ? (page - 1) * pageSize : undefined,
-    },
+    querystring && getPreviewSearch(querystring, page),
   );
 
   if (!querystring?.query?.length) {
     return (
-      <div className="block-listing__placeholder">
-        <ListIcon className="block-listing__placeholder-icon" aria-hidden />
-        <p className="block-listing__placeholder-text">
-          Add criteria in the sidebar to choose the content to list
-        </p>
-      </div>
+      <BlockPlaceholder
+        block="listing"
+        icon={ListIcon}
+        label={t('blocks.listing.placeholder-label')}
+        title={t('blocks.listing.placeholder-title')}
+        hint={t('blocks.listing.placeholder-hint')}
+      />
     );
   }
 
@@ -56,7 +56,9 @@ const ListingEdit = (props: BlockEditProps) => {
       data={{
         ...data,
         items: loaded ? items : (data.items ?? []),
-        pagination: loaded ? { page, total, pageSize } : data.pagination,
+        pagination: loaded
+          ? { page, total: getVisibleTotal(total, querystring), pageSize }
+          : data.pagination,
       }}
       onPageChange={(next: number) => setPaged({ queryKey, page: next })}
       isEditMode

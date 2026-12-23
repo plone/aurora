@@ -96,6 +96,55 @@ test('a listing block saved by Volto lists the results of its query', async ({
   ).toHaveAttribute('href', '/volto-listing/first-child');
 });
 
+for (const [variation, summaries] of [
+  ['summary', 1],
+  // Aurora doesn't have it: the listing shows the default variation.
+  ['imageGallery', 0],
+] as const) {
+  test(`a listing block saved by Volto with the ${variation} variation`, async ({
+    page,
+  }) => {
+    await createContent(
+      page,
+      voltoListingPage('volto-listing-variation', {
+        variation,
+        querystring: {
+          query: [
+            {
+              i: 'portal_type',
+              o: 'plone.app.querystring.operation.selection.any',
+              v: ['News Item'],
+            },
+          ],
+        },
+      }),
+    );
+    await createContent(page, {
+      contentType: 'News Item',
+      contentId: 'listed',
+      contentTitle: 'Listed',
+    });
+    await setWorkflowSeven(page, {
+      path: 'listed',
+      review_state: 'publish',
+      expires: '2099-01-01T00:00:00',
+    });
+
+    // The server renders the items, too.
+    const html = await (
+      await page.request.get('/volto-listing-variation')
+    ).text();
+    expect(html).toContain('block-listing__item');
+    await page.goto('/volto-listing-variation');
+
+    const content = page.locator('[data-slate-editor]');
+    await expect(content.locator('.block-listing__item')).toHaveCount(1);
+    await expect(
+      content.locator('.block-listing__item[data-variation="summary"]'),
+    ).toHaveCount(summaries);
+  });
+}
+
 test('a listing block saved by Volto without criteria renders the page', async ({
   page,
 }) => {

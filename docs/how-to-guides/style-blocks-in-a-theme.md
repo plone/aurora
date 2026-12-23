@@ -106,13 +106,15 @@ Every block exposes the same kinds of hooks.
 
 Plone blocks render inside a `slate-ploneBlock` node, and their root has `block-<type>`.
 
-| Block   | Parts and variants                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               |
-| ------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Image   | `block-image__frame`, `block-image__link`. The root has `data-style-align` and the other style fields as `data-style-*`.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                         |
-| Video   | `block-video__wrapper` (with `data-align`), `block-video__figure`, `block-video__inner`, `block-video__invalid`.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 |
-| Teaser  | `block-teaser__item`, `block-teaser__image`, `block-teaser__content`, `block-teaser__title`, `block-teaser__description`.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        |
-| Listing | `block-listing__headline`, `block-listing__item` (with `data-variation="summary"` in the summary variation), `block-listing__image`, `block-listing__body`, `block-listing__title`, `block-listing__description`, `block-listing__empty`. The pages, the `Pagination` of `@plone/components`: `block-listing__pagination`, with a `pagination-item` for each page (the current one with `aria-current="page"`), `previous-page`, `next-page`, `ellipsis` for the gaps, and `disabled` for the arrow at either end. In the editor, a listing without criteria renders `block-listing__placeholder`, with `block-listing__placeholder-icon` and `block-listing__placeholder-text`. |
-| Maps    | `block-maps__frame`, `block-maps__iframe`.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       |
+| Block   | Parts and variants                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 |
+| ------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Image   | `block-image__frame`, `block-image__link`. The root has `data-style-align` and the other style fields as `data-style-*`.                                                                                                                                                                                                                                                                                                                                                                                           |
+| Video   | `block-video__wrapper` (with `data-align`), `block-video__figure`, `block-video__inner`, `block-video__invalid`.                                                                                                                                                                                                                                                                                                                                                                                                   |
+| Teaser  | `block-teaser__item`, `block-teaser__image`, `block-teaser__content`, `block-teaser__title`, `block-teaser__description`.                                                                                                                                                                                                                                                                                                                                                                                          |
+| Listing | `block-listing__headline`, `block-listing__item` (with `data-variation="summary"` in the summary variation), `block-listing__image`, `block-listing__body`, `block-listing__title`, `block-listing__description`, `block-listing__empty`. The pages, the `Pagination` of `@plone/components`: `block-listing__pagination`, with a `pagination-item` for each page (the current one with `aria-current="page"`), `previous-page`, `next-page`, `ellipsis` for the gaps, and `disabled` for the arrow at either end. |
+| Maps    | `block-maps__frame`, `block-maps__iframe`.                                                                                                                                                                                                                                                                                                                                                                                                                                                                         |
+
+In the editor, an empty listing, maps, teaser, or video block renders `block-<type>__placeholder`, with `block-<type>__placeholder-badge`, `block-<type>__placeholder-icon`, `block-<type>__placeholder-title`, `block-<type>__placeholder-actions`, and `block-<type>__placeholder-text`.
 
 ## Tokens
 
@@ -196,22 +198,61 @@ Their defaults are GitHub's light theme.
 
 ### Plone blocks
 
-| Token                                         | Default                    | What it sets                                                               |
-| --------------------------------------------- | -------------------------- | -------------------------------------------------------------------------- |
-| `--block-listing-pagination-gap`              | `var(--spacing)`           | The room between the listing's pages.                                      |
-| `--block-listing-pagination-spacing-before`   | `calc(var(--spacing) * 6)` | The room between the listing's items and its pages.                        |
-| `--block-listing-pagination-item-size`        | `2em`                      | The width and height of each page of a listing, a page number or an arrow. |
-| `--block-listing-pagination-item-radius`      | `var(--radius)`            | The corners of a page's hover background.                                  |
-| `--block-listing-pagination-hover-background` | `currentColor` at 8%       | The background of a page under the pointer.                                |
-| `--block-listing-pagination-icon-size`        | `1.25em`                   | The size of the arrows of the previous and next pages.                     |
-| `--block-listing-current-page-color`          | `currentColor` at 45%      | The current page of a listing, muted as it is not a link.                  |
-| `--block-listing-placeholder-background`      | `var(--muted)`             | The editor's box for a listing without criteria.                           |
-| `--block-listing-placeholder-border-color`    | `var(--border)`            | The dashed border of that box.                                             |
+| Token                                         | Default                                                        | What it sets                                                                              |
+| --------------------------------------------- | -------------------------------------------------------------- | ----------------------------------------------------------------------------------------- |
+| `--block-listing-pagination-gap`              | `var(--spacing)`                                               | The room between the listing's pages.                                                     |
+| `--block-listing-pagination-spacing-before`   | `calc(var(--spacing) * 6)`                                     | The room between the listing's items and its pages.                                       |
+| `--block-listing-pagination-item-size`        | `2em`                                                          | The width and height of each page of a listing, a page number or an arrow.                |
+| `--block-listing-pagination-item-radius`      | `var(--radius)`                                                | The corners of a page's hover background.                                                 |
+| `--block-listing-pagination-hover-background` | `currentColor` at 8%                                           | The background of a page under the pointer.                                               |
+| `--block-listing-pagination-icon-size`        | `1.25em`                                                       | The size of the arrows of the previous and next pages.                                    |
+| `--block-listing-current-page-color`          | `currentColor` at 45%                                          | The current page of a listing, muted as it is not a link.                                 |
+| `--block-<type>-placeholder-background`       | A Quanta color for each block                                  | The editor's box for an empty block. `<type>` is `listing`, `maps`, `teaser`, or `video`. |
+| `--block-<type>-placeholder-color`            | `var(--quanta-iron)`                                           | The title of that box.                                                                    |
+| `--block-<type>-placeholder-badge-background` | A Quanta color for each block                                  | The circle behind the block's icon.                                                       |
+| `--block-<type>-placeholder-badge-color`      | A Quanta color for each block                                  | The block's icon.                                                                         |
+| `--block-<type>-placeholder-hint-color`       | `var(--quanta-iron)`, or `var(--quanta-pigeon)` for the teaser | The hint under the title and the field.                                                   |
 
 ### Theme values
 
 The framework styles also read the theme's general values, with Tailwind's defaults as fallbacks, so a theme without Tailwind can set them too.
 These include colors such as `--muted`, `--muted-foreground`, `--primary`, `--border`, `--accent` (a subtle hover fill), `--brand` (the site's brand color), and `--ring`, the spacing unit `--spacing`, the type scale such as `--text-sm` and `--text-sm--line-height`, font weights such as `--font-weight-bold`, the radii `--radius-sm` and `--radius-md`, and `--font-mono`.
+
+(style-blocks-in-a-theme-block-themes-label)=
+
+## Style the blocks with a block theme
+
+Every block offers a Theme, one of `config.blocks.themes`: see {ref}`configure-style-fields-block-themes-label`.
+A theme brings its own themes by setting that list from its add-on configuration, and points their values at its roles, so its skins and color modes recolor them:
+
+```ts
+// my-theme/index.ts
+config.blocks.themes = [
+  { name: 'default', label: 'Default', style: {} },
+  {
+    name: 'brand',
+    label: 'Brand',
+    style: {
+      '--theme-color': 'var(--brand)',
+      '--theme-foreground-color': 'var(--brand-foreground)',
+    },
+  },
+];
+```
+
+A block with a theme carries `data-surface="block"` and `data-style-theme="<name>"`, and `@plone/layout` paints it as a band, the whole width of the page.
+A theme's {file}`styles/content.css` targets a block theme by its name:
+
+```css
+/* my-theme/styles/content.css */
+:where(.content-area [data-style-theme='brand']) {
+  --block-spacing-after: calc(var(--spacing, 0.25rem) * 10);
+}
+```
+
+The accordion and the grid are painted the same way, around their panels or columns and their headline.
+The blocks inside them take their theme, and are not painted on their own: their lines, muted text, links, and buttons follow the container's theme.
+A block that paints its theme on a part of its own, such as a card, turns the band off on its element with `--block-theme-paint: transparent` and `--block-theme-spacing-before: 0`, and paints its part with `var(--background)`.
 
 ## Give code blocks dark colors
 

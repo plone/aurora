@@ -330,8 +330,6 @@ export default tseslint.config(
       '**/build',
       '**/storybook-static/*',
       '**/.storybook/*',
-      'packages/volto/*',
-      'packages/volto-slate',
       '!**/.*',
       '**/dist',
       '**/*.config.ts',

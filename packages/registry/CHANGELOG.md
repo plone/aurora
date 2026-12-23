@@ -8,6 +8,12 @@
 
 <!-- towncrier release notes start -->
 
+## 4.0.0-alpha.12 (2026-12-10)
+
+### Feature
+
+- Added `config.setContentType`, which sets how a content type looks and behaves in one call: its view, icon, initial blocks, initial blocks focus, downloadable and viewable-in-browser links, forms, breadcrumbs and most-used flag. Each field writes the key that already holds it, and a field that is not given leaves its key alone, so a second call changes only what it names. @ericof [#591](https://github.com/plone/aurora/issues/591)
+
 ## 4.0.0-alpha.11 (2026-12-03)
 
 ### Feature

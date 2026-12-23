@@ -8,6 +8,20 @@
 
 <!-- towncrier release notes start -->
 
+## 1.0.0-alpha.37 (2026-12-10)
+
+### Feature
+
+- Added the `initialFocusPath` prop to `PlateEditor`, the path of the node where the cursor starts when the editor is created. @ericof [#591](https://github.com/plone/aurora/issues/591)
+
+## 1.0.0-alpha.36 (2026-12-09)
+
+### Bugfix
+
+- Display callouts without an icon. @iRohitSingh 
+- Fixed the new-line suggestion marker sitting higher than the suggested text next to it. @iFlameing 
+- Fixed the table of contents so h4, h5 and h6 entries are indented too. @iFlameing 
+
 ## 1.0.0-alpha.35 (2026-12-06)
 
 ### Feature

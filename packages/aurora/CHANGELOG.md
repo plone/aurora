@@ -8,6 +8,25 @@
 
 <!-- towncrier release notes start -->
 
+## 1.0.0-alpha.38 (2026-12-10)
+
+### Documentation
+
+- Added the how-to guide "Replace the forms of a content type", with an add form that fetches a video's metadata before it opens, and documented how the add and edit forms differ from Volto. @ericof [#569](https://github.com/plone/aurora/issues/569)
+- Added the how-to guide "Configure a content type with one call", the reference of `config.setContentType` in the configuration registry, and links to them from the guides on initial blocks and icons. @ericof [#591](https://github.com/plone/aurora/issues/591)
+
+## 1.0.0-alpha.37 (2026-12-10)
+
+### Breaking
+
+- Serve `/robots.txt` and the XML sitemaps from the REST API, as Volto does, instead of the backend's `robots.txt` and `sitemap.xml.gz` views, so that they work with Nick too. `/robots.txt` comes from the "robots.txt" setting of the Site control panel in `@site`, and the sitemaps from `@search`. The sitemaps are now `/sitemap1.xml.gz`, `/sitemap2.xml.gz`… instead of `/sitemap.xml.gz?page=N`, `/sitemap.xml` serves the index too, and "Expose sitemap.xml.gz" no longer turns the sitemaps off. @sneridagh 
+
+## 1.0.0-alpha.36 (2026-12-09)
+
+### Internal
+
+- Removed the `volto` and `volto-slate` reference packages from the repository, and their traces in the workspace, lint, docs and catalog build configuration. @sneridagh 
+
 ## 1.0.0-alpha.35 (2026-12-06)
 
 ### Feature

@@ -33,8 +33,6 @@ const OWNED: Record<string, string[]> = {
     'background-color',
   ],
   '.block-callout__body': ['display', 'gap', 'border-radius'],
-  // Its width follows the emoji's glyph.
-  '.block-callout__icon': ['height', 'font-family', 'font-size', 'user-select'],
 
   '.slate-toggle > .block-inner-container': ['position', 'padding-left'],
   '.block-toggle__icon': [
@@ -95,6 +93,9 @@ const OWNED: Record<string, string[]> = {
   ],
   '.block-toc__item[data-depth="2"]': ['padding-left'],
   '.block-toc__item[data-depth="3"]': ['padding-left'],
+  '.block-toc__item[data-depth="4"]': ['padding-left'],
+  '.block-toc__item[data-depth="5"]': ['padding-left'],
+  '.block-toc__item[data-depth="6"]': ['padding-left'],
 };
 
 /** The properties the content root's own rule sets. */

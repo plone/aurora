@@ -1,7 +1,7 @@
-import type { BlockViewProps, Brain, ListingBlockFormData } from '@plone/types';
-import config from '@plone/registry';
+import type { BlockViewProps, ListingBlockFormData } from '@plone/types';
 import { Pagination } from '@plone/components';
 import { useTranslation } from 'react-i18next';
+import DefaultTemplate from './DefaultTemplate';
 import { getPageHref, getPageSize } from './pagination';
 import { getQuerystring } from './querystring';
 
@@ -18,9 +18,9 @@ const ListingBlockView = (
 ) => {
   const data = props.data as ListingBlockFormData;
   const HeadlineTag = data.headlineTag || 'h2';
-  const ItemTitleTag = data.headlineTag === 'h2' ? 'h3' : 'h4';
+  const titleTag = data.headlineTag === 'h2' ? 'h3' : 'h4';
   const { t } = useTranslation();
-  const Link = config.getComponent('Link').component!;
+  const Template = props.variation?.template ?? DefaultTemplate;
   const pagination = data.pagination;
   // The page size the results were paged by, which the loader gives.
   const pageSize = pagination?.pageSize ?? getPageSize(getQuerystring(data));
@@ -30,67 +30,8 @@ const ListingBlockView = (
   const pagesAreLinks =
     !props.isEditMode && anchor && pagination?.pageKey && pagination.path;
 
-  // In the editor, the items aren't links, so a click doesn't leave the page.
-  const renderTitle = (item: Brain) =>
-    props.isEditMode ? (
-      item.title || item.id
-    ) : (
-      <Link href={item['@id']}>{item.title || item.id}</Link>
-    );
-
-  const getPreviewImageUrl = (item: Brain) => {
-    const imageField = item.image_field;
-    // Items without an image have an empty `image_field`, and may have
-    // `image_scales` all the same.
-    const imageScales = imageField
-      ? item.image_scales?.[imageField]?.[0]
-      : undefined;
-    const thumb = imageScales?.scales?.thumb?.download;
-    if (!imageScales || !thumb) {
-      return;
-    }
-    return `${imageScales.base_path || item['@id'] || ''}/${thumb}`;
-  };
-
   // Without a headline, the first item is the top of the listing.
-  const itemId = (index: number) =>
-    !data.headline && index === 0 && anchor ? anchor : undefined;
-
-  const renderDefault = (item: Brain, index: number) => {
-    return (
-      <div key={item['@id']} id={itemId(index)} className="block-listing__item">
-        <ItemTitleTag className="block-listing__title">
-          {renderTitle(item)}
-        </ItemTitleTag>
-        {item.description && (
-          <p className="block-listing__description">{item.description}</p>
-        )}
-      </div>
-    );
-  };
-
-  const renderSummary = (item: Brain, index: number) => {
-    const url = getPreviewImageUrl(item);
-
-    return (
-      <div
-        key={item['@id']}
-        id={itemId(index)}
-        className="block-listing__item"
-        data-variation="summary"
-      >
-        {url && <img className="block-listing__image" src={url} alt=""></img>}
-        <div className="block-listing__body">
-          <ItemTitleTag className="block-listing__title">
-            {renderTitle(item)}
-          </ItemTitleTag>
-          {item.description && (
-            <p className="block-listing__description">{item.description}</p>
-          )}
-        </div>
-      </div>
-    );
-  };
+  const itemsAnchor = !data.headline && anchor ? anchor : undefined;
 
   // The published page links to its pages, so they work without
   // JavaScript. The editor's preview pages with buttons.
@@ -138,15 +79,17 @@ const ListingBlockView = (
         ''
       )}
       {!data.items || data.items?.length === 0 ? (
-        <div id={itemId(0)} className="block-listing__empty">
+        <div id={itemsAnchor} className="block-listing__empty">
           {t('blocks.listing.no-results')}
         </div>
       ) : (
-        data.items.map((item, index) =>
-          data.variation === 'summary'
-            ? renderSummary(item, index)
-            : renderDefault(item, index),
-        )
+        <Template
+          items={data.items}
+          data={data}
+          titleTag={titleTag}
+          anchorId={itemsAnchor}
+          isEditMode={props.isEditMode}
+        />
       )}
       {renderPagination()}
     </>

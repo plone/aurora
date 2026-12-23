@@ -1,0 +1,1 @@
+Rebuilt the "Links and references" view (`@@links-to-item`): the breadcrumbs, and a section for each kind of relation, with a table of the content that links to the item or references it, its review state and its type. The toolbar has a back button, and the document title names the view. @ilariamassa96 @sneridagh

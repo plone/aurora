@@ -28,9 +28,10 @@ const appDir = path.resolve(
  *
  * - `ok`: a health check, which answers without the backend.
  * - `robots.txt`: the `PLONE_ROBOTSTXT` environment variable, or the
- *   backend's `robots.txt`.
- * - `sitemap.xml.gz` and `sitemap-index.xml`: the backend's XML sitemaps,
- *   when they are enabled in the Site control panel.
+ *   "robots.txt" setting of the Site control panel, from `@site`.
+ * - `sitemap-index.xml`, `sitemap.xml` and `sitemap.xml.gz`: the index of
+ *   the XML sitemaps, from `@search`. The root middleware serves the
+ *   sitemaps it lists, `sitemap1.xml.gz`, `sitemap2.xml.gz`…
  * - `site.webmanifest`: the web app manifest, with the site title and
  *   language. A `site.webmanifest` file in a `public` folder replaces it.
  * - `@reset-fetcher`: the route that resets a fetcher's data.
@@ -49,6 +50,9 @@ export function auroraRoutes(): RouteConfigEntry[] {
     }),
     route('sitemap-index.xml', path.join(appDir, 'sitemap.tsx'), {
       id: 'sitemap-index.xml',
+    }),
+    route('sitemap.xml', path.join(appDir, 'sitemap.tsx'), {
+      id: 'sitemap.xml',
     }),
     route('site.webmanifest', path.join(appDir, 'webmanifest.tsx'), {
       id: 'site.webmanifest',

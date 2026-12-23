@@ -306,6 +306,49 @@ test.describe('Listing block', () => {
     await expect(page).toHaveURL(new RegExp(`/@@edit/${PAGE_ID}$`));
   });
 
+  test('switches the variation, in the editor and the published view', async ({
+    page,
+    request,
+  }) => {
+    await login(page);
+    await setupListingBlockPage(page);
+
+    const editor = page.locator('[data-slate-editor]');
+    const items = editor.locator('.block-listing__item');
+    const summaries = editor.locator(
+      '.block-listing__item[data-variation="summary"]',
+    );
+    await expect(items.first()).toBeVisible();
+    await expect(summaries).toHaveCount(0);
+    const count = await items.count();
+
+    await editor.getByText('Latest News').click();
+    const variation = page
+      .locator('#sidebar')
+      .getByRole('button', { name: /Variation/ });
+    await expect(variation).toContainText('Default');
+    await variation.click();
+    await expect(page.getByRole('option')).toHaveText(['Default', 'Summary']);
+    await page.getByRole('option', { name: 'Summary' }).click();
+    await expect(variation).toContainText('Summary');
+    await expect(summaries).toHaveCount(count);
+
+    await page
+      .locator('#toolbar')
+      .getByRole('button', { name: /save/i })
+      .first()
+      .click();
+    // Not the edit form, whose URL ends the same: the page is saved.
+    await expect(page).toHaveURL(`/${PAGE_ID}`);
+    await expect(
+      page.locator('.block-listing__item[data-variation="summary"]'),
+    ).toHaveCount(count);
+
+    const content = await getJSON(request, `/${PAGE_ID}`);
+    const [listing] = findListingBlocks(content.blocks);
+    expect(listing.variation).toBe('summary');
+  });
+
   test('renders a listing saved by Volto, with several types and a depth', async ({
     page,
   }) => {
@@ -873,6 +916,80 @@ test.describe('Listing block', () => {
     await expect(navs.nth(1).locator('[aria-current="page"]')).toHaveText('2');
   });
 
+  test('continues another listing of the same query, with an offset', async ({
+    page,
+  }) => {
+    await login(page);
+    await createPagedFolder(page, 'offset-folder');
+    const listing = (id: string, headline: string, options: object) => ({
+      type: PLONE_BLOCK_TYPE,
+      '@type': 'listing',
+      id,
+      headline,
+      querystring: {
+        query: childrenOf('offset-folder'),
+        depth: 1,
+        sort_on: 'sortable_title',
+        ...options,
+      },
+      children: [{ text: '' }],
+    });
+    await createContent(page, {
+      contentType: 'Document',
+      contentId: 'offset-listings',
+      contentTitle: 'Offset Listings',
+      bodyModifier: (body) => ({
+        ...body,
+        blocks: {
+          main: {
+            '@type': 'plate',
+            value: [
+              { type: 'title', children: [{ text: 'Offset Listings' }] },
+              listing('featured', 'Featured', { limit: 1 }),
+              listing('rest', 'The rest', { offset: 1, b_size: 1 }),
+            ],
+          },
+        },
+        blocks_layout: { items: ['main'] },
+      }),
+    });
+
+    await page.goto('/offset-listings');
+    const items = page.locator('.block-listing__item');
+    // No item twice, and no page past the two results the offset leaves.
+    await expect(items).toHaveText(['Alpha', 'Beta']);
+    const pages = page.getByRole('navigation', { name: 'Pagination' });
+    await expect(pages.getByRole('link', { name: 'Page 2' })).toBeVisible();
+    await expect(pages.getByRole('link', { name: 'Page 3' })).toHaveCount(0);
+    await pages.getByRole('link', { name: 'Page 2' }).click();
+    await expect(items).toHaveText(['Alpha', 'Gamma']);
+
+    // The editor previews the same items, and counts only those.
+    await page.goto('/@@edit/offset-listings');
+    await waitForPlateEditorReady(page);
+    const editor = page.locator('[data-slate-editor]');
+    await expect(editor.locator('.block-listing__item')).toHaveText([
+      'Alpha',
+      'Beta',
+    ]);
+    await editor
+      .getByRole('heading', { name: 'The rest', exact: true })
+      .click();
+    await expect(
+      page.getByRole('status').filter({ hasText: 'items match' }),
+    ).toHaveText(/2 items match/);
+
+    // A larger offset skips more of the results.
+    await page.getByLabel('Skip the first').fill('2');
+    await expect(editor.locator('.block-listing__item')).toHaveText([
+      'Alpha',
+      'Gamma',
+    ]);
+    await expect(
+      page.getByRole('status').filter({ hasText: 'item matches' }),
+    ).toHaveText(/1 item matches/);
+  });
+
   test('styles the placeholder with the content styles, not Tailwind', async ({
     page,
   }) => {
@@ -895,7 +1012,7 @@ test.describe('Listing block', () => {
     await waitForPlateEditorReady(page);
 
     const placeholder = page.locator('.block-listing__placeholder');
-    await expect(placeholder).toHaveCSS('border-top-style', 'dashed');
+    await expect(placeholder).toHaveCSS('display', 'flex');
     await expect(placeholder).toHaveCSS('text-align', 'center');
     // A theme changes it with the block's tokens.
     await placeholder.evaluate((element) =>

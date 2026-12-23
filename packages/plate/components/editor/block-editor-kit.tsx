@@ -9,6 +9,7 @@ import { AutoformatKit } from './plugins/autoformat-kit';
 import { BasicBlocksKit } from './plugins/basic-blocks-kit';
 import { BasicMarksKit } from './plugins/basic-marks-kit';
 import { BlockMenuKit } from './plugins/block-menu-kit';
+import { BlockInsertKit } from './plugins/block-insert/block-insert-kit';
 import { BlockPlaceholderKit } from './plugins/block-placeholder-kit';
 import { CalloutKit } from './plugins/callout-kit';
 import { CodeBlockKit } from './plugins/code-block-kit';
@@ -21,6 +22,7 @@ import { DocxKit } from './plugins/docx-kit';
 import { ExitBreakKit } from './plugins/exit-break-kit';
 import { FloatingToolbarKit } from './plugins/floating-toolbar-kit';
 import { FontKit } from './plugins/font-kit';
+import { KeyboardShortcutsKit } from './plugins/keyboard-shortcuts-kit';
 import { LineHeightKit } from './plugins/line-height-kit';
 import { LegacyPastePlugin } from './plugins/legacy-paste-plugin';
 import { ListKit } from './plugins/list-kit';
@@ -91,7 +93,9 @@ export const createBlockEditorKit = ({
   ...BlockWidthKit,
 
   // UI
+  ...BlockInsertKit,
   ...BlockPlaceholderKit,
+  ...KeyboardShortcutsKit,
   ...FloatingToolbarKit,
 ];
 

@@ -123,7 +123,6 @@ exclude_patterns = [
 
 suppress_warnings = [
     # "toc.excluded",  # Suppress `WARNING: document isn't included in any toctree`
-    "toc.not_readable",  # Suppress `WARNING: toctree contains reference to nonexisting document 'news*'`
 ]
 
 # -- Options for HTML output -------------------------------------------------

@@ -8,6 +8,12 @@
 
 <!-- towncrier release notes start -->
 
+## 1.0.0-alpha.15 (2026-12-09)
+
+### Bugfix
+
+- Indented the h4, h5 and h6 entries of the table of contents with the spacing scale. @sneridagh 
+
 ## 1.0.0-alpha.14 (2026-12-06)
 
 ### Feature

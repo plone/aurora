@@ -43,14 +43,16 @@ export function SettingsSection({
   title,
   children,
   className,
+  ...props
 }: {
   title: string;
   children: React.ReactNode;
   className?: string;
-}) {
+} & Omit<React.HTMLAttributes<HTMLElement>, 'title' | 'children'>) {
   const headingId = React.useId();
   return (
     <section
+      {...props}
       aria-labelledby={headingId}
       className={cn(
         'flex flex-col gap-4 border-t border-quanta-silver pt-3.5',

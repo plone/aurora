@@ -8,6 +8,18 @@
 
 <!-- towncrier release notes start -->
 
+## 1.0.0-alpha.25 (2026-12-10)
+
+### Feature
+
+- The add, edit and translate routes render the new `AddForm`, `EditForm` and `TranslateForm` components, and a project can replace each of them per content type by registering a component under the same name, with the type as its dependency. `AddForm` takes `initialValues`, the field values a new item starts with. The forms and `ContentForm` have Storybook stories. When the server refuses a save with a conflict (409), the add, edit and translate actions return its message to the form, which shows it and keeps what the author typed. @ericof [#569](https://github.com/plone/aurora/issues/569)
+- The editor of a new item places the cursor where `config.blocks.initialBlocksFocus` says for its content type: in the first node of that type, or in the first Plone block with that `@type`. Without an entry, the cursor stays where it was. @ericof [#591](https://github.com/plone/aurora/issues/591)
+- The add, edit and translate forms of a content type without blocks, such as File, show only its fields: no blocks editor, no Blocks and Content switch, and no block settings sidebar. A new item or translation of such a type gets no `blocks` and `blocks_layout`. @ericof [#598](https://github.com/plone/aurora/issues/598)
+
+### Bugfix
+
+- The object browser reads the content type icons from the registry through `getContentIcon` of `@plone/helpers`, so the icons that add-ons register show there too. @ericof [#589](https://github.com/plone/aurora/issues/589)
+
 ## 1.0.0-alpha.24 (2026-12-06)
 
 ### Feature

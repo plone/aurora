@@ -21,6 +21,7 @@ const NO_VALUE = '--NOVALUE--';
 export function SelectWidget({
   name,
   value,
+  defaultValue,
   onChange,
   onBlur,
   label,
@@ -35,6 +36,7 @@ export function SelectWidget({
   choices,
   vocabulary,
   widgetOptions,
+  schema,
 }: SelectWidgetProps) {
   const { t } = useTranslation();
   const { options } = useChoices({
@@ -46,7 +48,8 @@ export function SelectWidget({
 
   // The content API can send the value of a choice as a term object, or as
   // another type than its token, such as `true` for the token `True`.
-  const term = termOption(value);
+  // A field that never had a value shows its default; an emptied one doesn't.
+  const term = termOption(value === undefined ? defaultValue : value);
   const stored = term?.value ?? null;
   const selected =
     stored === null
@@ -57,6 +60,10 @@ export function SelectWidget({
         )?.value ??
         stored);
 
+  // As in Volto, a field that always has a value, such as its default, leaves
+  // the empty option out with `noValueOption: false` in its schema.
+  const offersNoValue = !required && schema?.noValueOption !== false;
+
   const items = useMemo(() => {
     const list: SelectItemObject[] = [...options];
     // The stored value stays selected while the vocabulary loads, or when
@@ -65,14 +72,14 @@ export function SelectWidget({
       list.unshift({ value: selected, label: term?.label ?? selected });
     }
     // An optional field can be emptied.
-    if (!required) {
+    if (offersNoValue) {
       list.unshift({
         value: NO_VALUE,
         label: t('cmsui.widgets.select.noValue'),
       });
     }
     return list;
-  }, [options, selected, term?.label, required, t]);
+  }, [options, selected, term?.label, offersNoValue, t]);
 
   return (
     <Select

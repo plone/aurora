@@ -95,7 +95,12 @@
         "howMany": "Quantos",
         "batchSize": "Por página",
         "limit": "No máximo",
+        "offset": "Pular os primeiros",
+        "offsetDescription": "A listagem começa depois deste número de resultados. Use para continuar outra listagem com a mesma consulta.",
         "all": "Todos"
+      },
+      "richtext": {
+        "unsupported": "Este texto tem formatação que o editor não suporta: {{elements}}. O texto é mantido, mas editá-lo remove essa formatação."
       }
     }
   }

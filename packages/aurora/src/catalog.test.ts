@@ -35,8 +35,7 @@ describe('the catalog of Plone Aurora', () => {
     }
   });
 
-  it("doesn't have Volto or the private packages", () => {
-    expect(catalog).not.toHaveProperty('@plone/volto');
+  it("doesn't have the private packages", () => {
     expect(catalog).not.toHaveProperty('@plone/test-addon');
     expect(catalog).not.toHaveProperty('@plone/tooling');
   });

@@ -61,6 +61,15 @@ Plone Aurora ignores an entry in Plone Volto's shape, and a schema default witho
 Plone Aurora also uses the initial blocks when you edit an item that has no document yet.
 {doc}`/how-to-guides/set-initial-blocks` shows how to move your configuration.
 
+## Add and edit forms
+
+Plone Volto lets you replace the view of a content type in `config.views.contentTypesViews`.
+It has no such setting for the add and edit forms.
+To change them, you shadow its `Add` or `Edit` component, which serves every content type.
+Plone Aurora looks up the add, edit, and translate forms per content type in the component registry, under the names `AddForm`, `EditForm`, and `TranslateForm`.
+A registered form receives the data of the route's loader, and can render the default form with other props.
+{doc}`/how-to-guides/replace-the-forms-of-a-content-type` shows how.
+
 ## Styling
 
 Plone Aurora uses standards-based CSS for styling.
@@ -69,6 +78,25 @@ Although Vite can compile Sass, LESS, and other syntaxes, Plone Aurora favors pl
 The selectors of the page frame and of the default theme have zero specificity, because they are wrapped in `:where()`, and the framework's styles sit in cascade layers.
 A theme overrides them with any selector, in the `custom` layer, and doesn't need to win a specificity contest.
 {doc}`theming` explains how.
+
+(aurora-vs-volto-block-themes-label)=
+
+## Block themes
+
+If your Plone Volto site uses the block themes of volto-light-theme, its content works in Plone Aurora as it is.
+Both read the themes from `config.blocks.themes`, store the name of the chosen one in the block's `theme` field, and use the same `--theme-*` custom properties.
+Check the following when you move your configuration:
+
+- Every block offers a theme, unless its config sets `blockThemes: false`.
+  You don't need to add the field to each block with `defaultStylingSchema`.
+- All blocks share the themes of `config.blocks.themes`.
+  Plone Aurora ignores the `themes` and `defaultTheme` of a block's config.
+- The `default` theme has no colors of its own, so it follows the page and its color mode, instead of setting white.
+- A block inside a grid or an accordion always takes the container's theme, even if it stores another one.
+- Each block with a theme is a band of its own.
+  Plone Aurora doesn't group consecutive blocks with the same theme, nor add the `has--background-color--<name>` classes, so CSS that relies on them needs `data-style-theme="<name>"` instead.
+
+{ref}`configure-style-fields-block-themes-label` explains how to configure them.
 
 ## Tailwind CSS
 

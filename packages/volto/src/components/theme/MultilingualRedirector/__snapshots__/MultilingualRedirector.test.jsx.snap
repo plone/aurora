@@ -1,3 +1,0 @@
-// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
-
-exports[`MultilingualRedirector > renders a MultilingualRedirector component 1`] = `null`;

@@ -1,25 +1,27 @@
 import { flattenToAppURL } from '@plone/helpers';
 import { requireAuthCookie } from '@plone/react-router';
-import type { Content } from '@plone/types';
 import {
   data,
   redirect,
   useLoaderData,
-  useLocation,
-  useParams,
   type ActionFunctionArgs,
   type LoaderFunctionArgs,
   type RouterContextProvider,
 } from 'react-router';
-import { useTranslation } from 'react-i18next';
 import {
   ploneClientContext,
   ploneContentContext,
 } from '@plone/react-router/context';
-import ContentForm from '../components/ContentForm/ContentForm';
-import { breadcrumbTrail } from '../components/ContentForm/EditorBreadcrumbs';
-import { getServerValidationErrors } from '../components/Form/validation';
-import { getInitialBlocksValue } from '../components/BlockEditor/initialBlocks';
+import config from '@plone/registry';
+import AddForm from '../components/AddForm/AddForm';
+import {
+  getServerConflictError,
+  getServerValidationErrors,
+} from '../components/Form/validation';
+import {
+  getInitialBlocksValue,
+  schemaHasBlocks,
+} from '../components/BlockEditor/initialBlocks';
 
 export async function loader({
   params,
@@ -41,10 +43,20 @@ export async function loader({
   // The container's trail: the new item goes at its end.
   const container = context.get(ploneContentContext);
   const breadcrumbs = container?.['@components']?.breadcrumbs;
-  const initialBlocks = getInitialBlocksValue({ type: query.type, schema });
+  const initialBlocks = schemaHasBlocks(schema)
+    ? getInitialBlocksValue({ type: query.type, schema })
+    : undefined;
+  const initialBlocksFocus = config.blocks.initialBlocksFocus?.[query.type];
 
   return data(
-    flattenToAppURL({ schema, type: query.type, breadcrumbs, initialBlocks }),
+    flattenToAppURL({
+      schema,
+      type: query.type,
+      path,
+      breadcrumbs,
+      initialBlocks,
+      initialBlocksFocus,
+    }),
   );
 }
 
@@ -70,6 +82,9 @@ export async function action({
     // Validation errors go back to the form, on their fields.
     const errors = getServerValidationErrors(error);
     if (errors) return data({ errors }, { status: 400 });
+    // A refused write goes back to the form too, as a message.
+    const conflict = getServerConflictError(error);
+    if (conflict) return data({ error: conflict }, { status: 409 });
     throw error;
   }
 
@@ -79,33 +94,10 @@ export async function action({
 }
 
 export default function Add() {
-  const { schema, type, breadcrumbs, initialBlocks } =
-    useLoaderData<typeof loader>();
-  const { t } = useTranslation();
-  const location = useLocation();
-  const params = useParams();
-
-  const emptyContent = {
-    '@type': type,
-    title: '',
-    blocks: {},
-    blocks_layout: { items: [] },
-  } as unknown as Content;
-
-  return (
-    <ContentForm
-      // Remount the form, and with it its store, when adding in another
-      // container or another type.
-      key={`${location.pathname}${location.search}`}
-      content={emptyContent}
-      path={`/${params['*'] || ''}`}
-      schema={schema}
-      breadcrumbs={[
-        ...breadcrumbTrail(breadcrumbs, t('cmsui.editor.home')),
-        { '@id': '', title: t('cmsui.editor.newItem', { type: schema.title }) },
-      ]}
-      submitMethod="post"
-      initialBlocks={initialBlocks}
-    />
-  );
+  const data = useLoaderData<typeof loader>();
+  // A form registered for the type replaces the default one.
+  const Form =
+    config.getComponent({ name: 'AddForm', dependencies: [data.type] })
+      .component ?? AddForm;
+  return <Form {...data} />;
 }

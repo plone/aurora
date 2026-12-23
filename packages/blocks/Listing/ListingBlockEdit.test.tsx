@@ -4,6 +4,14 @@ import config from '@plone/registry';
 import type { BlockEditProps } from '@plone/types';
 import ListingBlockEdit from './ListingBlockEdit';
 
+// The visitor's anonymity, which the item links read from the root loader.
+// These tests render without the app's router, so the hook is mocked.
+const visitor = vi.hoisted(() => ({ anonymous: false }));
+
+vi.mock('@plone/layout/helpers/useIsAnonymous', () => ({
+  useIsAnonymous: () => visitor.anonymous,
+}));
+
 vi.mock('react-i18next', () => ({
   useTranslation: () => ({ t: (key: string) => key }),
 }));
@@ -36,9 +44,7 @@ describe('ListingBlockEdit', () => {
     render(<ListingBlockEdit {...(makeProps({}) as BlockEditProps)} />);
 
     expect(
-      screen.getByText(
-        'Add criteria in the sidebar to choose the content to list',
-      ),
+      screen.getByText('blocks.listing.placeholder-hint'),
     ).toBeInTheDocument();
   });
 
@@ -103,6 +109,48 @@ describe('ListingBlockEdit', () => {
     });
   });
 
+  it('previews the results after the offset, and pages only those', () => {
+    // 5 results, of which the offset skips 3: two pages of 1.
+    const useQuerystringResults = vi.fn().mockReturnValue({
+      items: [{ '@id': '/news', title: 'News' }],
+      total: 5,
+      loading: false,
+      loaded: true,
+    });
+    registerPreview(useQuerystringResults);
+
+    render(
+      <ListingBlockEdit
+        {...(makeProps({
+          querystring: { query, b_size: 1, offset: 3 },
+        }) as BlockEditProps)}
+      />,
+    );
+
+    expect(useQuerystringResults).toHaveBeenLastCalledWith({
+      query,
+      b_size: 1,
+      offset: 3,
+      b_start: 3,
+    });
+    expect(
+      screen.getByRole('button', { name: 'blocks.listing.pageLabel 2' }),
+    ).toBeInTheDocument();
+    expect(
+      screen.queryByRole('button', { name: 'blocks.listing.pageLabel 3' }),
+    ).toBeNull();
+
+    fireEvent.click(
+      screen.getByRole('button', { name: 'blocks.listing.pageLabel 2' }),
+    );
+    expect(useQuerystringResults).toHaveBeenLastCalledWith({
+      query,
+      b_size: 1,
+      offset: 3,
+      b_start: 4,
+    });
+  });
+
   it('shows the items from the server until the preview loads', () => {
     registerPreview(() => ({
       items: [],
@@ -146,11 +194,7 @@ describe('ListingBlockEdit', () => {
       expect.objectContaining({ query, sort_on: 'effective', b_size: 5 }),
     );
     expect(screen.getByText('News')).toBeInTheDocument();
-    expect(
-      screen.queryByText(
-        'Add criteria in the sidebar to choose the content to list',
-      ),
-    ).toBeNull();
+    expect(screen.queryByText('blocks.listing.placeholder-hint')).toBeNull();
   });
 
   it('works without the preview utility', () => {

@@ -255,6 +255,15 @@
 :where(.content-area .block-toc__item[data-depth='3']) {
   padding-left: var(--space-3xl);
 }
+:where(.content-area .block-toc__item[data-depth='4']) {
+  padding-left: calc(var(--space-3xl) + var(--space-l));
+}
+:where(.content-area .block-toc__item[data-depth='5']) {
+  padding-left: calc(var(--space-3xl) + var(--space-l) * 2);
+}
+:where(.content-area .block-toc__item[data-depth='6']) {
+  padding-left: calc(var(--space-3xl) + var(--space-l) * 3);
+}
 @media (hover: hover) {
   :where(.content-area .block-toc__item:hover),
   :where(.content-area .block-toggle__icon:hover) {

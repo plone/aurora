@@ -9,8 +9,8 @@ export function getQuerystring(
 ): QuerystringParameter | undefined {
   if (block.querystring) return block.querystring;
   if (!Array.isArray(block.query)) return undefined;
-  const { query, sort_on, sort_order, b_size, limit, depth } = block;
-  return { query, sort_on, sort_order, b_size, limit, depth };
+  const { query, sort_on, sort_order, b_size, limit, offset, depth } = block;
+  return { query, sort_on, sort_order, b_size, limit, offset, depth };
 }
 
 const LEGACY_KEYS = [
@@ -19,6 +19,7 @@ const LEGACY_KEYS = [
   'sort_order',
   'b_size',
   'limit',
+  'offset',
   'depth',
 ] as const;
 

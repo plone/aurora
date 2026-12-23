@@ -373,7 +373,12 @@
         "howMany": "How many",
         "batchSize": "Per page",
         "limit": "At most",
+        "offset": "Skip the first",
+        "offsetDescription": "The listing starts after this many results. Use it to continue another listing with the same query.",
         "all": "All"
+      },
+      "richtext": {
+        "unsupported": "This text has formatting that the editor does not support: {{elements}}. Its text is kept, but editing the text removes that formatting."
       }
     },
     "saveFailed": "Could not save",
@@ -385,6 +390,43 @@
       "home": "Home",
       "breadcrumbs": "Breadcrumbs",
       "newItem": "New {{type}}"
+    },
+    "linksToItem": {
+      "heading": "Links and references to \"{{title}}\"",
+      "description": "The content that links to this item or references it. Check it before you delete the item, so that you don't leave broken links behind.",
+      "title": "Title",
+      "reviewState": "Review state",
+      "type": "Type",
+      "count_one": "{{count}} item",
+      "count_other": "{{count}} items",
+      "empty": "No links or references found.",
+      "emptyDescription": "No other content links to this item or references it.",
+      "noState": "No workflow state",
+      "states": {
+        "published": "Published",
+        "private": "Private",
+        "pending": "Pending",
+        "intranet": "Intranet",
+        "draft": "Draft"
+      },
+      "relations": {
+        "isReferencing": {
+          "title": "Links in text",
+          "description": "Content with a link to this item in its text."
+        },
+        "relatedItems": {
+          "title": "Related items",
+          "description": "Content that lists this item as a related item."
+        },
+        "preview_image_link": {
+          "title": "Preview image",
+          "description": "Content that uses this item as its preview image."
+        },
+        "other": {
+          "title": "Field \"{{relationship}}\"",
+          "description": "Content that references this item in this field."
+        }
+      }
     }
   }
 }

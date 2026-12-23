@@ -17,7 +17,7 @@ Its data is described in the grid's block documentation, {file}`packages/plate/d
 
 ## Editing
 
-Editors insert a grid from the slash menu, under "Advanced blocks", or turn selected blocks into one.
+Editors insert a grid from the block chooser or the slash menu, where it is in "Most used", or turn selected blocks into one.
 A new grid has two equal columns, with the caret in the first one, and its settings open.
 
 - Each column holds blocks, as a small document: {kbd}`Enter` adds a block, and {kbd}`/` offers the blocks a column can hold.
@@ -26,7 +26,7 @@ A new grid has two equal columns, with the caret in the first one, and its setti
   {kbd}`Alt+Shift+←` and {kbd}`Alt+Shift+→` move the column that holds the caret.
 - A {guilabel}`+` in the gaps between columns, and at the outer edges, inserts a column there.
 - {kbd}`Esc` selects the level above: a block, its column, the grid, then the page.
-- The grid's settings set the column count, the layout, the headline, the gap, and whether the columns stack on narrow widths.
+- The grid's settings set its headline, then, in its {guilabel}`Columns` section, the column count, the column widths, the gap, and whether the columns stack on narrow widths, and, after them, in the {guilabel}`Appearance` section, the Theme.
 - A column's settings show a map of the grid, to go to another column, and group its actions: its position, adding a column before or after it, and duplicating or deleting it.
 - The settings are built with Quanta, so they look like the host's other settings.
 - Copying or cutting blocks inside a column copies the blocks only, without the grid around them.
@@ -51,11 +51,17 @@ The grid plugin takes these options.
     A Plone block is only offered when the editor has the Plone block adapter and the block is registered.
     Grids are never allowed inside a grid.
 
+`singleBlock`
+:   Whether each column holds either one Plone block, or text, as in Volto's grid.
+    The default is `false`: a column holds any number of the allowed blocks.
+    See {ref}`configure-grid-blocks-single-block-label`.
+
 `blocksConfig`
 :   Rules for the blocks inside a grid, by block type.
     Each entry has a `schemaEnhancer`, `(schema, { blockType, container, t }) => schema`, that adapts the block's settings inside a grid.
     An entry replaces the default rule of its block type, and the other defaults stay.
-    By default, images don't offer size or alignment, since the column sets their width.
+    The `*` entry applies to every block, before the block type's own.
+    By default, no block offers a Theme (`*`), since the blocks take the grid's, and images don't offer size or alignment, since the column sets their width.
 
 Set them from an add-on in both {file}`config/plate-editor.ts` and {file}`config/plate-renderer.ts`, so the editor and the published view agree.
 See {doc}`add-plate-plugins` for how these modules are loaded.
@@ -107,6 +113,49 @@ export const gridOptions = {
 };
 ```
 
+(configure-grid-blocks-single-block-label)=
+
+## Hold one block per column
+
+In Volto, each column of a grid holds a single block.
+Set `singleBlock` to get grids that work that way.
+
+```ts
+// my-addon/config/grid-options.ts
+export const gridOptions = {
+  singleBlock: true,
+};
+```
+
+- An empty column shows no text editor, only a placeholder with a {guilabel}`+` button in its center.
+  The button opens the block chooser, with the Plone blocks of `allowedBlocks`, and Text.
+
+  ```{image} /_static/how-to-guides/configure-grid-blocks/single-block-empty.png
+  :alt: A grid with two empty columns. Each one is covered by a gray placeholder with a big round plus button in its center.
+  ```
+
+  ```{image} /_static/how-to-guides/configure-grid-blocks/single-block-chooser.png
+  :alt: The block chooser, open below the plus button of the first column. It offers Text, Image, Teaser, Video, and Listing.
+  ```
+
+- Once it has a Plone block, such as a Teaser, the column is full, and nothing else can be added.
+- With Text, the column holds text only: paragraphs, and the headings, lists, and quotes that `allowedBlocks` has.
+  There, {kbd}`/` only offers those.
+  A text column that's left empty shows the placeholder again.
+
+  ```{image} /_static/how-to-guides/configure-grid-blocks/single-block-text.png
+  :alt: A grid with a Teaser block in the first column, and text in the second one. The slash menu is open in the text, and only offers text, headings, lists, and a blockquote.
+  ```
+
+- To choose another block, use {guilabel}`Clear column`, in the toolbar at the top of the column or in the column's settings.
+  It empties the column, and the placeholder is back.
+  On a Plone block, {kbd}`Backspace` and {kbd}`Delete` do the same.
+- Blocks that don't fit in their column, such as an image pasted in a text column, go after the grid, and so do the blocks of the columns removed by lowering the column count.
+- Turning selected blocks into a grid gives each Plone block, and each run of text, a column of its own.
+
+Set the option when you start a project.
+It isn't meant for sites that already have grids with more than one block in a column: when an editor changes such a grid, the blocks that don't fit move below it.
+
 ## Adapt a block to its column
 
 A block inside a grid can read where it sits with `useBlockContainer()`, from `@plone/helpers`, in the editor and in the published view.
@@ -127,8 +176,16 @@ const MyBlockView = (props) => {
 Grid columns also give the blocks inside them their share of the content width through `ColumnWidthContext`, which `useColumnWidth()` reads.
 The Image and Teaser blocks use it to set the image's `sizes`, so browsers load a file that fits the column.
 
+## Theme
+
+The grid offers a Theme in its settings, one of `config.blocks.themes`, like every block, and stores it in its `theme` field.
+The blocks inside its columns take the grid's theme, and don't offer a Theme of their own: their settings show the grid's, and lead to it.
+Their stored theme applies again when they move out of the grid.
+See {ref}`configure-style-fields-block-themes-label`.
+
 ## Style the grid
 
+With a theme, the grid is painted as a band, headline and columns included: see {ref}`style-blocks-in-a-theme-block-themes-label`.
 See the grid in {doc}`style-blocks-in-a-theme`.
 
 ## Use the grid outside Aurora

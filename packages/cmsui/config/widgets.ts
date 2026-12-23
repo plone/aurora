@@ -28,6 +28,8 @@ import {
 } from '../components/InputWidgets/InputWidgets';
 import { ObjectWidget } from '../components/ObjectWidget/ObjectWidget';
 import { ObjectListWidget } from '../components/ObjectListWidget/ObjectListWidget';
+import { RichTextWidget } from '../components/RichTextWidget/RichTextWidget';
+import { ThemeColorSwatchWidget } from '../components/ThemeColorSwatchWidget/ThemeColorSwatchWidget';
 
 export default function install(config: ConfigType) {
   config.registerDefaultWidget(TextWidget);
@@ -90,6 +92,11 @@ export default function install(config: ConfigType) {
     key: 'widget',
     definition: { image: ImageWidget },
   });
+  // The Theme of a block: one of `config.blocks.themes`.
+  config.registerWidget({
+    key: 'widget',
+    definition: { themeColorSwatch: ThemeColorSwatchWidget },
+  });
   config.registerWidget({
     key: 'factory',
     definition: {
@@ -99,12 +106,15 @@ export default function install(config: ConfigType) {
       // is for fields that store the URL of an image.
       File: FileWidget,
       Image: FileWidget,
+      // The HTML of a rich text field, such as the text of a page.
+      'Rich Text': RichTextWidget,
     },
   });
   config.registerWidget({
     key: 'widget',
     definition: {
       object_browser: ObjectBrowserWidget,
+      richtext: RichTextWidget,
     },
   });
   config.registerWidget({

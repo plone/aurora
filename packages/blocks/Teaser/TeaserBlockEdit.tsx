@@ -2,15 +2,14 @@ import { useCallback, type ComponentType } from 'react';
 import type { BlockEditProps } from '@plone/types';
 import { LinkIcon } from '@plone/icons';
 import config from '@plone/registry';
+import { getRelationTarget } from '@plone/helpers';
+import BlockPlaceholder from '../components/BlockPlaceholder';
 import TeaserBlockView from './TeaserBlockView';
 import { getTeaserTextsForTarget, TEASER_TARGET_ATTRS } from './utils';
 
-const asFirstItem = <T,>(value: T | T[] | undefined): T | undefined =>
-  Array.isArray(value) ? value[0] : value;
-
 const TeaserEdit = (props: BlockEditProps) => {
   const { data, setBlock } = props;
-  const href = asFirstItem(data.href as any);
+  const href = getRelationTarget(data.href as any);
   const ObjectBrowserWidget = config.getWidget('object_browser') as
     ComponentType<any> | undefined;
   const onTargetChange = useCallback(
@@ -37,31 +36,23 @@ const TeaserEdit = (props: BlockEditProps) => {
 
   if (!href) {
     return (
-      <div
-        className="block-teaser__placeholder"
-        role="group"
-        aria-label="Add a teaser"
+      <BlockPlaceholder
+        block="teaser"
+        icon={LinkIcon}
+        label="Add a teaser"
+        title="Add your teaser"
+        hint="Pick existing content, or paste a link to a page of this site or of another one"
       >
-        <div className="block-teaser__placeholder-badge">
-          <LinkIcon className="block-teaser__placeholder-icon" aria-hidden />
-        </div>
-        <p className="block-teaser__placeholder-title">Add your teaser</p>
         {ObjectBrowserWidget ? (
-          <div className="block-teaser__placeholder-actions">
-            <ObjectBrowserWidget
-              mode="single"
-              variant="placeholder"
-              allowExternals
-              onChange={onTargetChange}
-              selectedItemAttrs={[...TEASER_TARGET_ATTRS]}
-            />
-          </div>
+          <ObjectBrowserWidget
+            mode="single"
+            variant="placeholder"
+            allowExternals
+            onChange={onTargetChange}
+            selectedItemAttrs={[...TEASER_TARGET_ATTRS]}
+          />
         ) : null}
-        <p className="block-teaser__placeholder-text">
-          Pick existing content, or paste a link to a page of this site or of
-          another one
-        </p>
-      </div>
+      </BlockPlaceholder>
     );
   }
 

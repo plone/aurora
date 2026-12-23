@@ -1,9 +1,0 @@
-// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
-
-exports[`Renders 1`] = `
-<h1
-  className="documentFirstHeading"
->
-  test
-</h1>
-`;

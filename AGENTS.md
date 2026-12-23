@@ -13,11 +13,9 @@ This is a **pnpm monorepo** (`pnpm-workspace.yaml`) containing:
 
 The package manager is **pnpm**. Do not use `npm` or `yarn`.
 
-## Two Stacks in This Repo
+## The Plone Aurora Stack
 
-### Plone Aurora — the active stack
-
-Every package except `volto` and `volto-slate` belongs to the **Plone Aurora** stack, an API-first, React-based frontend for Plone RESTAPI contract (`plone.restapi`).
+Every package belongs to the **Plone Aurora** stack, an API-first, React-based frontend for Plone RESTAPI contract (`plone.restapi`).
 Plone Aurora is composed of focused packages that the `@plone/aurora` framework assembles, and that `apps/aurora` runs:
 
 | Layer                      | Packages                                                                                                                     |
@@ -30,12 +28,6 @@ Plone Aurora is composed of focused packages that the `@plone/aurora` framework 
 | Utilities and types        | `@plone/helpers`, `@plone/types`                                                                                             |
 | Theming                    | `@plone/theming`, `@plone/agave`, `@plone/components`, `@plone/quanta`, `@plone/icons`                                       |
 | Tooling                    | `@plone/tooling`, `@plone/scripts`, `@plone/devtools`, `tsconfig`                                                            |
-
-### Volto (Plone 6) — reference only
-
-`packages/volto` and `packages/volto-slate` are the stable Plone 6 frontend.
-They are present **for reference only** during Plone Aurora development and will be deleted once they are no longer useful.
-Do not make significant changes to these packages.
 
 ## Working in a Package
 
@@ -120,4 +112,3 @@ Before changing one, or creating a new one, read `docs/conceptual-guides/package
 
 - Read the package-level `AGENTS.md` before touching code in any package.
 - Prefer targeted, package-scoped validation over global runs when iterating.
-- Do not modify `volto` or `volto-slate` unless explicitly instructed — they are reference code.

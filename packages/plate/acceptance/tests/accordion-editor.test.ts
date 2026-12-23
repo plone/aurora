@@ -135,11 +135,12 @@ test('adds a panel between two panels from its insert point', async ({
   const insert = page.getByRole('button', {
     name: 'Insert a panel between panels 1 and 2',
   });
-  await expect(insert).toHaveCSS('opacity', '0');
+  const pill = insert.locator('> span');
+  await expect(pill).toHaveCSS('opacity', '0');
   await page
     .locator('[data-accordion-insert="panel:1"]')
     .hover({ position: { x: 40, y: 6 } });
-  await expect(insert).toHaveCSS('opacity', '1');
+  await expect(pill).toHaveCSS('opacity', '1');
   await insert.click();
   await page.keyboard.type('Prices');
 

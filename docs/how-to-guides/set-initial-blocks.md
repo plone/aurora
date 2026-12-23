@@ -85,6 +85,10 @@ The layout editor of Volto's content types control panel saves the blocks of a c
 Plone Aurora does not convert them, and ignores a default without a `main` region.
 To keep such a layout, write it in `config.blocks.initialBlocks`.
 
+`initialBlocksFocus` sets where the editor places the cursor when a new item starts: the type of a node, such as `title`, or the `@type` of a Plone block.
+Set it with `config.setContentType`, as {doc}`/how-to-guides/configure-a-content-type` shows.
+
 ```{seealso}
 {doc}`/conceptual-guides/unified-editor` explains how the editor stores a page, and why the initial blocks work this way.
+{doc}`/how-to-guides/configure-a-content-type` sets the initial blocks with the rest of a content type's configuration.
 ```

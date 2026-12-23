@@ -25,14 +25,15 @@ import {
 import { WidgetContextProvider } from '../Form/WidgetContext';
 import Sidebar, { sidebarAtom, useToggleSidebar } from '../Sidebar/Sidebar';
 import BlocksEditor from '../BlockEditor/BlocksEditor';
+import { schemaHasBlocks } from '../BlockEditor/initialBlocks';
 import { removeBlocksFields } from '../../helpers/contentSchema';
 import EditorBreadcrumbs, { type EditorBreadcrumb } from './EditorBreadcrumbs';
 
-interface Schema extends FieldsetsSchema {
+export interface Schema extends FieldsetsSchema {
   title: string;
 }
 
-interface ContentFormProps {
+export interface ContentFormProps {
   content: Content;
   /**
    * The path the form is about: the edited object, or the container a new
@@ -59,6 +60,11 @@ interface ContentFormProps {
    * `getInitialBlocksValue`.
    */
   initialBlocks?: Value;
+  /**
+   * Where the blocks editor places the cursor, from
+   * `config.blocks.initialBlocksFocus`.
+   */
+  initialBlocksFocus?: string;
 }
 
 export default function ContentForm({
@@ -72,6 +78,7 @@ export default function ContentForm({
   fieldPlaceholders,
   cancelHref,
   initialBlocks,
+  initialBlocksFocus,
 }: ContentFormProps) {
   const { t } = useTranslation();
   // The blocks are edited in the Blocks tab, not as raw JSON fields.
@@ -79,7 +86,12 @@ export default function ContentForm({
   const fetcher = useFetcher();
   const collapsed = useAtomValue(sidebarAtom);
   const toggleSidebar = useToggleSidebar();
-  const [selectedTab, setSelectedTab] = useState<Key>('blocks');
+  // A type without blocks is edited with its fields only: no blocks editor,
+  // and no sidebar, which only shows the settings of the selected block.
+  const withBlocks = schemaHasBlocks(typeSchema);
+  const [selectedTab, setSelectedTab] = useState<Key>(
+    withBlocks ? 'blocks' : 'content',
+  );
   const [selectedFieldset, setSelectedFieldset] = useState<Key>(
     () =>
       schema.fieldsets.find((fieldset) => fieldset.fields.length > 0)?.id ??
@@ -101,7 +113,11 @@ export default function ContentForm({
     initialValues: content,
     validators,
     onSubmit: (values) => {
-      fetcher.submit(values as unknown as SubmitTarget, {
+      // An edit sends only the fields that changed, so it does not write back
+      // the others, which someone else may have changed meanwhile. The backend
+      // replaces a field as a whole, so `blocks` goes with all its blocks.
+      const data = submitMethod === 'patch' ? form.getChangedValues() : values;
+      fetcher.submit(data as unknown as SubmitTarget, {
         method: submitMethod,
         encType: 'application/json',
       });
@@ -221,46 +237,67 @@ export default function ContentForm({
             `,
             {
               // The sidebar's width (Sidebar).
-              'grid-cols-[minmax(0,1fr)_360px]': !collapsed,
-              'grid-cols-[minmax(0,1fr)_0px]': collapsed,
+              'grid-cols-[minmax(0,1fr)_360px]': withBlocks && !collapsed,
+              'grid-cols-[minmax(0,1fr)_0px]': withBlocks && collapsed,
+              'grid-cols-[minmax(0,1fr)]': !withBlocks,
             },
           )}
         >
           <main className="mx-4 pt-8">
-            <Tabs selectedKey={selectedTab} onSelectionChange={setSelectedTab}>
-              {/* The edit header: the breadcrumbs, and the mode switch, which
+            {withBlocks ? (
+              <Tabs
+                selectedKey={selectedTab}
+                onSelectionChange={setSelectedTab}
+              >
+                {/* The edit header: the breadcrumbs, and the mode switch, which
                   spans the width under them on narrow screens. */}
-              <div className="flex flex-wrap items-center justify-between gap-4 px-3">
-                <EditorBreadcrumbs items={breadcrumbs} badge={badge} />
-                <TabList
-                  variant="segmented"
-                  aria-label={t('cmsui.blocksEditor.modeLabel')}
-                  className="max-md:w-full max-md:*:flex-1"
-                >
-                  <Tab id="blocks">
-                    <Thumbnails aria-hidden className="size-5" />
-                    {t('cmsui.blocksEditor.blocksTab')}
-                  </Tab>
-                  <Tab id="content">
-                    <Properties aria-hidden className="size-5" />
-                    {t('cmsui.blocksEditor.contentTab')}
-                  </Tab>
-                </TabList>
-              </div>
-              <TabPanel id="blocks" className="p-3">
-                {withAside(
-                  asidePanels?.blocks,
-                  <BlocksEditor initialValue={initialBlocks} />,
-                )}
-              </TabPanel>
-              <TabPanel id="content" className="p-3">
-                {/* In the Blocks view, the title block is the page's title. */}
-                <LiveTitle
-                  fallback={breadcrumbs[breadcrumbs.length - 1]?.title}
-                />
-                {withAside(asidePanels?.content, fieldsetsForm, true)}
-              </TabPanel>
-            </Tabs>
+                <div className="flex flex-wrap items-center justify-between gap-4 px-3">
+                  <EditorBreadcrumbs items={breadcrumbs} badge={badge} />
+                  <TabList
+                    variant="segmented"
+                    aria-label={t('cmsui.blocksEditor.modeLabel')}
+                    className="max-md:w-full max-md:*:flex-1"
+                  >
+                    <Tab id="blocks">
+                      <Thumbnails aria-hidden className="size-5" />
+                      {t('cmsui.blocksEditor.blocksTab')}
+                    </Tab>
+                    <Tab id="content">
+                      <Properties aria-hidden className="size-5" />
+                      {t('cmsui.blocksEditor.contentTab')}
+                    </Tab>
+                  </TabList>
+                </div>
+                <TabPanel id="blocks" className="p-3">
+                  {withAside(
+                    asidePanels?.blocks,
+                    <BlocksEditor
+                      initialValue={initialBlocks}
+                      initialBlocksFocus={initialBlocksFocus}
+                    />,
+                  )}
+                </TabPanel>
+                <TabPanel id="content" className="p-3">
+                  {/* In the Blocks view, the title block is the page's title. */}
+                  <LiveTitle
+                    fallback={breadcrumbs[breadcrumbs.length - 1]?.title}
+                  />
+                  {withAside(asidePanels?.content, fieldsetsForm, true)}
+                </TabPanel>
+              </Tabs>
+            ) : (
+              <>
+                <div className="flex flex-wrap items-center gap-4 px-3">
+                  <EditorBreadcrumbs items={breadcrumbs} badge={badge} />
+                </div>
+                <div className="p-3">
+                  <LiveTitle
+                    fallback={breadcrumbs[breadcrumbs.length - 1]?.title}
+                  />
+                  {withAside(asidePanels?.content, fieldsetsForm, true)}
+                </div>
+              </>
+            )}
             <Plug pluggable="toolbar-top" id="edit-save-button">
               <button
                 aria-label={t('cmsui.save')}
@@ -283,16 +320,18 @@ export default function ContentForm({
                 <Close />
               </Link>
             </Plug>
-            <Plug pluggable="toolbar-bottom" id="button-settings">
-              <button
-                aria-label={t('cmsui.toolbar.settings')}
-                onClick={toggleSidebar}
-              >
-                <Settings />
-              </button>
-            </Plug>
+            {withBlocks && (
+              <Plug pluggable="toolbar-bottom" id="button-settings">
+                <button
+                  aria-label={t('cmsui.toolbar.settings')}
+                  onClick={toggleSidebar}
+                >
+                  <Settings />
+                </button>
+              </Plug>
+            )}
           </main>
-          <Sidebar />
+          {withBlocks && <Sidebar />}
         </div>
       </WidgetContextProvider>
     </FormProvider>

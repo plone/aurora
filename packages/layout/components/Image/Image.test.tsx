@@ -108,3 +108,79 @@ describe('Image sizes', () => {
     expect(screen.getByAltText('Photo')).not.toHaveAttribute('sizes');
   });
 });
+
+describe('Image of a relation field', () => {
+  // The summary of the linked Image of a `preview_image_link` relation.
+  const linkedImage = {
+    '@id': '/images/a.jpg',
+    '@type': 'Image',
+    title: 'A',
+    image_field: 'image',
+    image_scales: {
+      image: [
+        {
+          base_path: '/images/a.jpg',
+          download: '@@images/image-1200.jpeg',
+          width: 1200,
+          height: 800,
+          scales: {
+            preview: {
+              download: '@@images/image-400.jpeg',
+              width: 400,
+              height: 266,
+            },
+          },
+        },
+      ],
+    },
+  };
+
+  const post = (preview_image_link: unknown) =>
+    ({ '@id': '/blog/post', title: 'Post', preview_image_link }) as any;
+
+  it.each([
+    ['one summary (plone.restapi)', linkedImage],
+    ['a list with one summary (Nick)', [linkedImage]],
+  ])('shows the linked image of %s', (_, value) => {
+    render(
+      <Image alt="Post" item={post(value)} imageField="preview_image_link" />,
+    );
+
+    const img = screen.getByAltText('Post');
+    expect(img).toHaveAttribute(
+      'src',
+      '/images/a.jpg/@@images/image-1200.jpeg',
+    );
+    expect(img).toHaveAttribute(
+      'srcset',
+      '/images/a.jpg/@@images/image-400.jpeg 400w',
+    );
+    expect(img).toHaveAttribute('width', '1200');
+  });
+
+  it('shows nothing for an empty list', () => {
+    const { container } = render(
+      <Image alt="Post" item={post([])} imageField="preview_image_link" />,
+    );
+
+    expect(container.querySelector('img')).toBeNull();
+  });
+
+  it.each([
+    ['one summary (plone.restapi)', linkedImage],
+    ['a list with one summary (Nick)', [linkedImage]],
+  ])('takes the relation value itself as the item: %s', (_, value) => {
+    render(<Image alt="A" item={value as any} />);
+
+    expect(screen.getByAltText('A')).toHaveAttribute(
+      'src',
+      '/images/a.jpg/@@images/image-1200.jpeg',
+    );
+  });
+
+  it('shows nothing for an empty list as the item', () => {
+    const { container } = render(<Image alt="A" item={[]} />);
+
+    expect(container.querySelector('img')).toBeNull();
+  });
+});

@@ -44,6 +44,8 @@ vi.mock('./ObjectBrowserContext', () => ({
 // Mock helpers
 vi.mock('@plone/helpers', () => ({
   flattenToAppURL: (url: string) => url,
+  // The registry has no icons in this test; a placeholder stands in for one.
+  getContentIcon: () => () => null,
 }));
 
 // Mock utils

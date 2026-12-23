@@ -7,13 +7,7 @@ import { globSync as glob } from 'glob';
 import semver from 'semver';
 
 const NEWS_GLOB = '**/news/*.{breaking,feature,bugfix,documentation,internal}';
-const IGNORE_GLOBS = [
-  '**/node_modules/**',
-  '_build/**',
-  'docs/**',
-  'packages/volto/**',
-  'packages/volto-slate/**',
-];
+const IGNORE_GLOBS = ['**/node_modules/**', '_build/**', 'docs/**'];
 
 const RELEASE_GROUPS = [
   {

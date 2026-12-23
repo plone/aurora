@@ -80,6 +80,10 @@
       "preferences": "Preferences",
       "siteSetup": "Site setup",
       "logout": "Log out"
+    },
+    "widgets": {
+      "yes": "Yes",
+      "no": "No"
     }
   }
 }

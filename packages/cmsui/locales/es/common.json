@@ -95,6 +95,8 @@
         "howMany": "Cuántos",
         "batchSize": "Por página",
         "limit": "Como máximo",
+        "offset": "Omitir los primeros",
+        "offsetDescription": "El listado empieza después de este número de resultados. Úsalo para continuar otro listado con la misma consulta.",
         "all": "Todos"
       }
     }

@@ -161,3 +161,5 @@ export default function install(config: ConfigType) {
   return config;
 }
 ```
+
+To set the icon of a content type together with the rest of its configuration, use `config.setContentType` with its `icon` field, as {doc}`/how-to-guides/configure-a-content-type` shows.

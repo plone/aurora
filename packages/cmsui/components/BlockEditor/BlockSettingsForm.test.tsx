@@ -242,4 +242,41 @@ describe('BlockSettingsForm', () => {
 
     expect(valueOf('Title')).toBe('Typed');
   });
+
+  it('validates the fields that the schema adds for the data', () => {
+    const ErrorWidget = (props: any) => (
+      <div data-testid={props.name}>
+        <button onClick={props.onBlur}>leave {props.name}</button>
+        {String(props.errorMessage ?? '')}
+      </div>
+    );
+    config.registerDefaultWidget(ErrorWidget as any);
+    const following = ({ formData }: any) => ({
+      fieldsets: [
+        {
+          id: 'default',
+          title: 'Default',
+          fields: formData.variation ? ['columns'] : [],
+        },
+      ],
+      properties: { columns: { title: 'Columns' } },
+      required: formData.variation ? ['columns'] : [],
+    });
+    try {
+      const { rerender } = render(
+        <BlockSettingsForm schema={following as any} formData={{}} />,
+      );
+      rerender(
+        <BlockSettingsForm
+          schema={following as any}
+          formData={{ variation: 'cards' }}
+        />,
+      );
+      expect(screen.getByTestId('columns')).not.toHaveTextContent(/required/i);
+      fireEvent.click(screen.getByText('leave columns'));
+      expect(screen.getByTestId('columns')).toHaveTextContent(/required/i);
+    } finally {
+      config.registerDefaultWidget(InputWidget);
+    }
+  });
 });
