@@ -3,6 +3,13 @@ import { Plugin } from 'release-it';
 const NPM_BASE_URL = 'https://www.npmjs.com';
 const NPM_PUBLIC_PATH = 'package';
 
+// Stages the package on npm instead of publishing it. Staging needs no
+// two-factor authentication, so a release of many packages asks for it only
+// once, in `pnpm prereleaser --approve`, which publishes the staged versions.
+//
+// A prerelease gets its identifier as the distribution tag. The `tag` option
+// of the plugin in `.release-it.json` overrides it: the tag of a staged
+// version can't change, and `dist-tag` doesn't work on it until it's approved.
 class PrePublishReleaseItPlugin extends Plugin {
   constructor(...args) {
     super(...args);
@@ -11,9 +18,7 @@ class PrePublishReleaseItPlugin extends Plugin {
       prePublishPrompt: {
         type: 'confirm',
         message: (context) =>
-          `Are you sure you want to publish ${context.npm.name}${
-            context.isPreRelease ? `@${context.preReleaseId}` : '@latest'
-          } to npm?`,
+          `Are you sure you want to stage ${context.npm.name}@${this.getTag()} on npm?`,
         default: true,
       },
     });
@@ -27,6 +32,11 @@ class PrePublishReleaseItPlugin extends Plugin {
     return 'plonePrePublish';
   }
 
+  getTag() {
+    const { isPreRelease, preReleaseId } = this.config.getContext();
+    return this.options.tag ?? (isPreRelease ? preReleaseId : 'latest');
+  }
+
   getPackageUrl() {
     const baseUrl = NPM_BASE_URL;
     const publicPath = NPM_PUBLIC_PATH;
@@ -34,8 +44,7 @@ class PrePublishReleaseItPlugin extends Plugin {
   }
 
   async beforeRelease() {
-    const context = this.config.getContext();
-    const tag = context.isPreRelease ? context.preReleaseId : 'latest';
+    const tag = this.getTag();
     const dryRunArg = this.config.isDryRun ? '--dry-run' : '';
     // This value could be set either on .release-it.json or passed via
     // command line with --no-plonePrePublish.publish
@@ -46,14 +55,14 @@ class PrePublishReleaseItPlugin extends Plugin {
         enabled: true,
         task: () =>
           this.exec(
-            `pnpm publish${tag ? ` --tag ${tag}` : ''}${dryRunArg ? ` ${dryRunArg}` : ''} --no-git-checks`,
+            `pnpm stage publish${tag ? ` --tag ${tag}` : ''}${dryRunArg ? ` ${dryRunArg}` : ''} --no-git-checks`,
             {
               options: { write: false },
             },
           ).then(() => {
-            this.setContext({ isReleased: true });
+            this.setContext({ isReleased: true, isStaged: true });
           }),
-        label: 'Publishing to npm...',
+        label: 'Staging on npm...',
         prompt: 'prePublishPrompt',
       });
     } else {
@@ -62,9 +71,14 @@ class PrePublishReleaseItPlugin extends Plugin {
   }
 
   afterRelease() {
-    const { isReleased } = this.getContext();
+    const { isReleased, isStaged } = this.getContext();
     if (isReleased) {
       this.log.log(`🔗 ${this.getPackageUrl()}`);
+    }
+    if (isStaged) {
+      this.log.log(
+        'The version is staged. Publish it with `pnpm prereleaser --approve`.',
+      );
     }
   }
 }

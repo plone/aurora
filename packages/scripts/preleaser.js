@@ -189,7 +189,7 @@ function runRelease(packageName) {
 
   if (result.status !== 0) {
     throw new Error(
-      `Release failed for ${packageName} with exit code ${result.status}`,
+      `Release failed for ${packageName} with exit code ${result.status}. The packages released before it are staged: publish them with \`pnpm prereleaser --approve\`.`,
     );
   }
 }
@@ -224,6 +224,103 @@ async function promptAndRelease(plannedReleases) {
   } finally {
     rl.close();
   }
+}
+
+// The staged versions of the packages of the repository, at their current
+// version. Reading them needs an npm login.
+function getStagedVersions(packageMetadata) {
+  const result = spawnSync('pnpm', ['stage', 'list', '--json'], {
+    encoding: 'utf8',
+  });
+  if (result.error) throw result.error;
+  if (result.status !== 0) {
+    throw new Error(
+      `Could not list the staged versions. Log in with \`npm login\`, then run \`pnpm prereleaser --approve\`.\n${(result.stderr || result.stdout).trim()}`,
+    );
+  }
+
+  return JSON.parse(result.stdout.trim() || '[]').filter((item) => {
+    const dir = packageMetadata.byName.get(item.packageName);
+    return dir && packageMetadata.byDir.get(dir).version === item.version;
+  });
+}
+
+// Publishes the staged versions. pnpm approves them in dependency order with
+// a single two-factor challenge, and skips a package when the approval of one
+// of its dependencies fails.
+async function approveStagedVersions(packageMetadata) {
+  const staged = getStagedVersions(packageMetadata);
+
+  if (staged.length === 0) {
+    console.log('\nNo staged versions to approve.');
+    return;
+  }
+
+  console.log('\nStaged versions');
+  console.log('===============\n');
+  staged.forEach((item) => {
+    console.log(
+      `- ${item.packageName}@${item.version} (${item.tag}), staged by ${item.actor}`,
+    );
+  });
+
+  const rl = readline.createInterface({ input, output });
+  let answer;
+  try {
+    answer = await rl.question('\nPublish all of them to npm? [Y/n] ');
+  } finally {
+    rl.close();
+  }
+  if (!['', 'y', 'yes'].includes(answer.trim().toLowerCase())) {
+    console.log(
+      'Nothing published. Run `pnpm prereleaser --approve` to publish them later.',
+    );
+    return;
+  }
+
+  const approval = spawnSync(
+    'pnpm',
+    ['stage', 'approve', ...staged.map((item) => item.id)],
+    { stdio: 'inherit' },
+  );
+  if (approval.error) throw approval.error;
+
+  const pending = new Set(
+    approval.status === 0
+      ? []
+      : getStagedVersions(packageMetadata).map((item) => item.id),
+  );
+  const failedTags = updatePrereleaseTags(
+    staged.filter((item) => !pending.has(item.id)),
+  );
+
+  const problems = [];
+  if (approval.status !== 0) {
+    problems.push(
+      'Not every staged version was published. Check the messages above, then run `pnpm prereleaser --approve` again.',
+    );
+  }
+  if (failedTags.length > 0) {
+    problems.push(
+      `Some distribution tags were not updated. Run:\n${failedTags.join('\n')}`,
+    );
+  }
+  if (problems.length > 0) throw new Error(problems.join('\n'));
+}
+
+// A prerelease staged as `latest` doesn't move the tag of its prerelease
+// identifier, such as `alpha`, which would keep pointing to an older version.
+// Returns the commands that failed.
+function updatePrereleaseTags(items) {
+  const failed = [];
+  for (const { packageName, version, tag } of items) {
+    const identifier = semver.prerelease(version)?.[0];
+    if (tag !== 'latest' || typeof identifier !== 'string') continue;
+    const args = ['dist-tag', 'add', `${packageName}@${version}`, identifier];
+    const result = spawnSync('pnpm', args, { stdio: 'inherit' });
+    if (result.status !== 0) failed.push(`pnpm ${args.join(' ')}`);
+  }
+  return failed;
 }
 
 function validateReleasePlan(packageMetadata) {
@@ -324,6 +421,7 @@ function findStaleDependents(packageMetadata, fragmentsByPackage) {
   const releasable = RELEASE_GROUPS.flatMap((group) => group.packages);
   const published = new Map();
   const stale = new Map();
+  const unpublished = new Set();
 
   let changed = true;
   while (changed) {
@@ -347,6 +445,7 @@ function findStaleDependents(packageMetadata, fragmentsByPackage) {
       );
       if (!published.has(name)) {
         published.set(name, getPublishedDependencies(name, version));
+        if (!published.get(name)) unpublished.add(`${name}@${version}`);
       }
       const dependencies = published.get(name) ?? {};
       const reasons = Object.entries(dependencies)
@@ -368,7 +467,7 @@ function findStaleDependents(packageMetadata, fragmentsByPackage) {
     }
   }
 
-  return stale;
+  return { stale, unpublished };
 }
 
 function addDependencyFragments(stale, packageMetadata) {
@@ -385,13 +484,29 @@ function addDependencyFragments(stale, packageMetadata) {
 
 async function main() {
   const shouldRelease = process.argv.includes('--release');
+  const shouldApprove = process.argv.includes('--approve');
   const shouldAddFragments = process.argv.includes('--add-fragments');
   const packageMetadata = getPackageMetadata();
 
   validateReleasePlan(packageMetadata);
 
+  if (shouldApprove) {
+    await approveStagedVersions(packageMetadata);
+    return;
+  }
+
   let fragmentsByPackage = collectNewsFragments(packageMetadata);
-  const stale = findStaleDependents(packageMetadata, fragmentsByPackage);
+  const { stale, unpublished } = findStaleDependents(
+    packageMetadata,
+    fragmentsByPackage,
+  );
+  // Without the published version there are no dependency ranges to check, so
+  // a stale dependent would go unnoticed.
+  if (unpublished.size > 0) {
+    const message = `These versions are not on npm, probably because they are staged and wait for approval: ${[...unpublished].join(', ')}. Publish them with \`pnpm prereleaser --approve\`.`;
+    if (shouldRelease) throw new Error(message);
+    console.warn(`${message}\n`);
+  }
   if (stale.size > 0) {
     console.log(
       'These packages must be released too: the dependency ranges of their published version reject a version that this release publishes.',
@@ -415,6 +530,8 @@ async function main() {
 
   if (shouldRelease) {
     await promptAndRelease(plannedReleases);
+    // `promptAndRelease` changed the versions, so read them again.
+    await approveStagedVersions(getPackageMetadata());
   }
 }
 

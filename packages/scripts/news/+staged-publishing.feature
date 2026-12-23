@@ -1,0 +1,1 @@
+The releases stage the packages on npm instead of publishing them, and `pnpm prereleaser --approve` publishes all the staged versions with a single two-factor authentication. `pnpm prereleaser --release` runs it after the last package. @sneridagh
