@@ -35,8 +35,8 @@ async function setupImageBlockPage(
     bodyModifier: (body) => ({
       ...body,
       blocks: {
-        __somersault__: {
-          '@type': '__somersault__',
+        main: {
+          '@type': 'plate',
           value: [
             {
               type: 'title',
@@ -59,7 +59,7 @@ async function setupImageBlockPage(
         },
       },
       blocks_layout: {
-        items: ['__somersault__'],
+        items: [],
       },
     }),
   });
@@ -80,10 +80,10 @@ test('Image block can select a pre-uploaded local image URL', async ({
     .getByRole('button', { name: 'Settings' })
     .click();
 
-  await page.getByText('Browse the site, drop an image, or use a URL').click();
+  await page.getByText('Add your image').click();
   await expect(page.locator('#sidebar form')).toHaveCount(1);
 
-  const urlInput = page.getByPlaceholder('Enter an image URL');
+  const urlInput = page.getByPlaceholder('Type a URL…');
   await urlInput.fill(`/${imageId}`);
   await urlInput.press('Enter');
 
@@ -102,10 +102,10 @@ test('Image block selection, arrows, enter, and sidebar lifecycle', async ({
     .locator('#toolbar')
     .getByRole('button', { name: 'Settings' })
     .click();
-  await page.getByText('Browse the site, drop an image, or use a URL').click();
+  await page.getByText('Add your image').click();
   await expect(page.locator('#sidebar form')).toHaveCount(1);
 
-  const urlInput = page.getByPlaceholder('Enter an image URL');
+  const urlInput = page.getByPlaceholder('Type a URL…');
   await urlInput.fill(`/${imageId}`);
   await urlInput.press('Enter');
   const image = page.locator(`img[src*="/${imageId}/@@images/image"]`).first();
@@ -148,10 +148,10 @@ test('Image block saves alt text in block data', async ({ page }) => {
     .getByRole('button', { name: 'Settings' })
     .click();
 
-  await page.getByText('Browse the site, drop an image, or use a URL').click();
+  await page.getByText('Add your image').click();
   await expect(page.locator('#sidebar form')).toHaveCount(1);
 
-  const urlInput = page.getByPlaceholder('Enter an image URL');
+  const urlInput = page.getByPlaceholder('Type a URL…');
   await urlInput.fill(`/${imageId}`);
   await urlInput.press('Enter');
 
@@ -191,12 +191,10 @@ test('Image block can upload an image using the upload button', async ({
     'image-block-upload-page',
     'halfdome-upload-image',
   );
-  await page
-    .locator('#toolbar')
-    .getByRole('button', { name: 'Settings' })
-    .click();
 
-  await page.getByText('Browse the site, drop an image, or use a URL').click();
+  // The sidebar starts open: the Settings button of the toolbar would close
+  // it, and hide the preview of the uploaded image.
+  await page.getByText('Add your image').click();
   await expect(page.locator('#sidebar form')).toHaveCount(1);
 
   await page
@@ -208,4 +206,37 @@ test('Image block can upload an image using the upload button', async ({
     page.locator('img[src*="/@@images/image/"]').first(),
   ).toBeVisible();
   await expect(page.getByText('Image upload failed')).toHaveCount(0);
+});
+
+test('An image uploaded with the upload button keeps its proportions', async ({
+  page,
+}) => {
+  await login(page);
+  await setupImageBlockPage(
+    page,
+    'image-block-upload-ratio-page',
+    'halfdome-upload-ratio-image',
+  );
+
+  // The button opens the file chooser, as a click of the user does.
+  const fileChooserPromise = page.waitForEvent('filechooser');
+  await page.getByRole('button', { name: 'Upload an image' }).click();
+  const fileChooser = await fileChooserPromise;
+  await fileChooser.setFiles(UPLOAD_FIXTURE_PATH);
+
+  // The image doesn't keep the height of the placeholder it replaces.
+  const image = page
+    .locator('.block-image__frame img[src*="/@@images/image"]')
+    .first();
+  await expect(image).toBeVisible();
+  await expect
+    .poll(() =>
+      image.evaluate((img: HTMLImageElement) => {
+        if (!img.complete || !img.naturalWidth || !img.clientHeight) return 0;
+        const natural = img.naturalWidth / img.naturalHeight;
+        const rendered = img.clientWidth / img.clientHeight;
+        return Math.round((rendered / natural) * 100) / 100;
+      }),
+    )
+    .toBe(1);
 });

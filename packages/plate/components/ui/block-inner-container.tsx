@@ -1,19 +1,16 @@
-import type { CSSProperties, PropsWithChildren } from 'react';
+import type { ComponentProps } from 'react';
 
 import clsx from 'clsx';
 
-type BlockInnerContainerProps = PropsWithChildren<{
-  className?: string;
-  style?: CSSProperties;
-}>;
+type BlockInnerContainerProps = ComponentProps<'div'>;
 
 export function BlockInnerContainer({
   children,
   className,
-  style,
+  ...props
 }: BlockInnerContainerProps) {
   return (
-    <div className={clsx('block-inner-container', className)} style={style}>
+    <div className={clsx('block-inner-container', className)} {...props}>
       {children}
     </div>
   );

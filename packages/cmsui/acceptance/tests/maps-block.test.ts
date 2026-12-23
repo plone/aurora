@@ -24,8 +24,8 @@ async function createMapsEditPage(
     bodyModifier: (body) => ({
       ...body,
       blocks: {
-        __somersault__: {
-          '@type': '__somersault__',
+        main: {
+          '@type': 'plate',
           value: [
             {
               type: 'title',
@@ -49,7 +49,7 @@ async function createMapsEditPage(
         },
       },
       blocks_layout: {
-        items: ['__somersault__'],
+        items: [],
       },
     }),
   });
@@ -68,8 +68,8 @@ async function createMapsViewPage(page: Parameters<typeof test>[0]['page']) {
     bodyModifier: (body) => ({
       ...body,
       blocks: {
-        __somersault__: {
-          '@type': '__somersault__',
+        main: {
+          '@type': 'plate',
           value: [
             {
               type: 'title',
@@ -94,7 +94,7 @@ async function createMapsViewPage(page: Parameters<typeof test>[0]['page']) {
         },
       },
       blocks_layout: {
-        items: ['__somersault__'],
+        items: [],
       },
     }),
   });
@@ -106,11 +106,9 @@ test('Maps block shows placeholder and embed instructions while empty', async ({
   await login(page);
   await createMapsEditPage(page);
 
-  await expect(page.getByPlaceholder('Enter map Embed Code')).toBeVisible();
+  await expect(page.getByPlaceholder('Paste the embed code…')).toBeVisible();
   await expect(
-    page.getByText(
-      /Please enter the Embed Code provided by your maps provider/i,
-    ),
+    page.getByText('Get the code in Google Maps > Menu > Share > Embed a map'),
   ).toBeVisible();
   await expect(
     page.locator('.block-maps__frame iframe.block-maps__iframe'),
@@ -121,7 +119,7 @@ test('Maps block shows an error for invalid embed code', async ({ page }) => {
   await login(page);
   await createMapsEditPage(page);
 
-  const input = page.getByPlaceholder('Enter map Embed Code');
+  const input = page.getByPlaceholder('Paste the embed code…');
   await input.fill('https://example.com/not-an-iframe');
   await input.press('Enter');
 
@@ -142,7 +140,7 @@ test('Maps block extracts iframe src and switches to iframe edit mode', async ({
   await createMapsEditPage(page);
   const editorHandle = await getEditorHandle(page);
 
-  const input = page.getByPlaceholder('Enter map Embed Code');
+  const input = page.getByPlaceholder('Paste the embed code…');
   await input.fill(MAP_EMBED_CODE);
   await input.press('Enter');
 

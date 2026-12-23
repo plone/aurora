@@ -8,6 +8,7 @@ This file applies only to `packages/plate` and its subdirectories.
 - It will eventually **replace `@plone/volto-slate`** in the Plone Aurora context.
 - It is consumed by `@plone/cmsui` to power the `add` and `edit` routes, and uses Edit components from `@plone/blocks` for individual block types.
 - Block migration utilities live under `migrations/`.
+- **It also runs in Volto,** through the volto-plate add-on. Follow `docs/conceptual-guides/packages-for-volto-and-aurora.md`: no framework imports, translations through the `t` and `language` props, catalogs in `locales/`.
 
 > [!WARNING]
 > This package is experimental. Breaking changes may occur without notice.
@@ -29,6 +30,7 @@ This file applies only to `packages/plate` and its subdirectories.
 - Follow Plate.js plugin and component conventions when adding new editor features.
 - If a block needs both an edit and a view component, the edit component lives in `@plone/blocks`; the renderer preset wires it up here.
 - Write migration tests for any data format changes.
+- A shadcn component that opens a Radix portal passes `container={usePortalContainer()}` (`hooks/use-portal-container.ts`), so it renders where react-aria's portal provider says: inside the theme scope in the Aurora Public UI, in `document.body` elsewhere.
 
 ## Validation
 

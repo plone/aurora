@@ -1,7 +1,22 @@
 {
   "cmsui": {
+    "back": "Back",
     "add": "Add",
     "edit": "Edit",
+    "manage_translations": {
+      "title": "Manage translations for \"{{title}}\"",
+      "back": "Back",
+      "language": "Language",
+      "path": "Path",
+      "tools": "Tools",
+      "no_translation": "No translation",
+      "link": "Link an existing {{language}} translation",
+      "unlink": "Unlink the {{language}} translation",
+      "create": "Create the {{language}} translation",
+      "linked": "Translation linked",
+      "unlinked": "Translation unlinked",
+      "failed": "Translation update failed"
+    },
     "save": "Save",
     "cancel": "Cancel",
     "recurrence": {
@@ -53,6 +68,55 @@
       "show_more_dates": "Show more dates"
     },
     "controlpanel": "Control Panel",
+    "siteSetup": "Site setup",
+    "siteSetupSearch": {
+      "label": "Find a setting",
+      "placeholder": "Find a setting",
+      "noResults": "No settings match “{{query}}”."
+    },
+    "siteOverview": {
+      "system": "System",
+      "upToDate": "Up to date",
+      "upgradeAvailable": "Upgrade available",
+      "upgrade": "A Plone upgrade is pending for this site.",
+      "runUpgrade": "Upgrade Plone",
+      "language": "Language",
+      "timezone": "Time zone",
+      "multilingual": "Multilingual",
+      "on": "On",
+      "off": "Off",
+      "debugMode": "Debug mode",
+      "copySystemInfo": "Copy system info",
+      "copied": "Copied",
+      "copyFailed": "Couldn't copy",
+      "addons": "Add-ons"
+    },
+    "controlpanelDescriptions": {
+      "addons": "Install, upgrade and remove add-ons",
+      "date-and-time": "Time zone and first day of the week",
+      "language": "Site languages and translation setup",
+      "mail": "Outgoing mail server and sender",
+      "navigation": "What the main menu shows",
+      "search": "What can be found, and how",
+      "site": "Site name, logo and indexing",
+      "socialmedia": "Sharing and social accounts",
+      "volto-settings": "Frontend-specific options",
+      "dexterity-types": "Types, fields and workflows",
+      "content-types": "Types, fields and workflows",
+      "discussion": "Comments and moderation",
+      "editing": "Editor, locking and versioning",
+      "imaging": "Image scales and quality",
+      "usergroup": "Member listing and many-users mode",
+      "security": "Registration, login and user folders"
+    },
+    "controlpanelGroups": {
+      "plone-general": "General",
+      "plone-content": "Content",
+      "plone-users": "Users",
+      "plone-security": "Security",
+      "plone-advanced": "Advanced",
+      "Products": "Add-on configuration"
+    },
     "objectbrowserwidget": {
       "openDialog": "Select content",
       "dialogTitle": "Select Content",
@@ -82,44 +146,110 @@
       "viewModes": {
         "list": "list",
         "grid": "grid"
-      }
+      },
+      "linkLabel": "Link URL",
+      "linkPlaceholder": "Type a URL…",
+      "linkSubmit": "Use this link",
+      "linkInvalid": "Enter a URL, or the path of an item of this site",
+      "linkNotResolved": "The link could not be looked up. Try again.",
+      "linkResolving": "Looking up the link…"
     },
-    "panelgroups": {
-      "general": "General",
-      "content": "Content",
-      "security": "Security",
-      "users": "Users",
-      "site": "Site Setup",
-      "addons": "Add-ons",
-      "maintenance": "Maintenance"
+    "translate": {
+      "source": "Source",
+      "view_source": "View source content",
+      "translatingTo": "Translating to {{language}}"
     },
-    "paneltitles": {
-      "addons": "Add-ons",
-      "database": "Database",
-      "contentRules": "Content Rules",
-      "undo": "Undo",
-      "urlmanagement": "URL Management",
-      "relations": "Relations",
-      "moderatecomments": "Moderate Comments",
-      "users": "Users",
-      "groupMembership": "Group Membership",
-      "groups": "Groups"
+    "addons": {
+      "title": "Add-ons",
+      "description": "Install, upgrade and uninstall the add-ons of this site. Only add-ons that are part of the build show up here.",
+      "docsLink": "Add a new add-on",
+      "installed": "Installed",
+      "available": "Available",
+      "empty": "No add-ons found.",
+      "noMatches": "No add-ons match your search.",
+      "install": "Install",
+      "uninstall": "Uninstall",
+      "upgrade": "Upgrade",
+      "upgradeAvailable": "Upgrade available",
+      "upgradeFromTo": "Upgrade {{from}} → {{to}}",
+      "actions": "Actions for {{title}}",
+      "uninstallTitle": "Uninstall {{title}}?",
+      "uninstallDescription": "Its settings and the content types it adds may be removed from the site.",
+      "cancel": "Cancel",
+      "searchLabel": "Find an add-on",
+      "searchPlaceholder": "Find an add-on",
+      "resultsCount_one": "{{count}} add-on found",
+      "resultsCount_other": "{{count}} add-ons found",
+      "actionError": "That didn't work."
+    },
+    "upgrade": {
+      "title": "Upgrade Plone site",
+      "description": "Run the upgrade steps of the site configuration after updating Plone.",
+      "docsLink": "Read the upgrade guide",
+      "versions": "Configuration versions",
+      "upToDate": "Your site is up to date.",
+      "outdated": "The site configuration is outdated and needs to be upgraded.",
+      "instanceVersion": "Current active configuration",
+      "fsVersion": "Latest available configuration",
+      "steps": "Upgrade steps",
+      "stepsDescription": "These upgrade steps will run. Some update the catalog or security settings, which can take a long time on large sites.",
+      "backup": "Make sure you have a backup of your site before you upgrade it.",
+      "dryRun": "Dry run",
+      "run": "Upgrade",
+      "report": "Upgrade report",
+      "done": "The upgrade finished. Your site is up to date.",
+      "dryRunDone": "Dry run finished. No changes were saved.",
+      "error": "The upgrade failed."
     },
     "blocksEditor": {
       "blocksTab": "Blocks",
-      "contentTab": "Content"
+      "contentTab": "Metadata",
+      "modeLabel": "Editor mode"
     },
     "sidebar": {
-      "label": "Sidebar"
+      "label": "Sidebar",
+      "close": "Close the sidebar"
     },
     "auth": {
       "username": "username",
+      "usernameOrEmail": "Username or email",
       "password": "password",
       "signIn": "Sign in",
       "signUp": "Sign up",
       "signInTo": "Sign in to {{site}}",
-      "forgotPassword": "Forgot password? Request a <a>new password</a>",
-      "returnToHome": "Return to home page"
+      "forgotPassword": "Forgot your password? Request a <a>new password</a>.",
+      "returnToHome": "Return to home page",
+      "resetPassword": {
+        "requestTitle": "Reset your password",
+        "requestDescription": "Enter your username and we will send you a link to set a new password.",
+        "requestDescriptionWithEmail": "Enter your username or email and we will send you a link to set a new password.",
+        "requestSubmit": "Request new password",
+        "requestSuccessTitle": "Check your inbox",
+        "requestSuccessBody": "If an account exists for that username, we have sent a message with instructions to reset your password.",
+        "requestSuccessBodyWithEmail": "If an account exists for that username or email, we have sent a message with instructions to reset your password.",
+        "setTitle": "Set a new password",
+        "setDescription": "Choose a new password for your account.",
+        "setSubmit": "Set new password",
+        "setSuccessTitle": "Password updated",
+        "setSuccessBody": "Your password has been set. You can now sign in with your new password.",
+        "setIdentifierHint": "Enter the username you used to request the reset.",
+        "setIdentifierHintWithEmail": "Enter the username or email you used to request the reset.",
+        "newPassword": "New password",
+        "confirmPassword": "Confirm new password",
+        "passwordHint": "Use at least {{min}} characters.",
+        "errors": {
+          "identifierRequired": "Please enter a username.",
+          "usernameNoEmail": "Please enter your username, not an email address.",
+          "invalidEmail": "Please enter a valid email address.",
+          "usernameTooShort": "Username must be at least {{min}} characters.",
+          "usernameNoSpaces": "Username cannot contain spaces.",
+          "passwordTooShort": "Password must be at least {{min}} characters.",
+          "passwordsDoNotMatch": "Passwords do not match.",
+          "passwordRejected": "Your new password was not accepted: {{message}}",
+          "setFailed": "We couldn't set your new password. Your reset link may be invalid or expired. Please request a new one.",
+          "serverError": "Something went wrong on our end. Please try again in a few moments."
+        }
+      }
     },
     "sharing": {
       "label": "Sharing for \"{{title}}\"",
@@ -173,7 +303,93 @@
         "dropZone": "Drop a file for {{label}}",
         "imageOnly": "Choose an image file.",
         "readError": "The file could not be read."
+      },
+      "objectList": {
+        "item": "Item",
+        "add": "Add {{item}}",
+        "addButton": "Add",
+        "untitled": "{{item}} {{position}}",
+        "empty": "Nothing added yet.",
+        "invalid": "Some fields of this item need attention.",
+        "actions": "Actions for {{title}}",
+        "moveUp": "Move up",
+        "moveDown": "Move down",
+        "duplicate": "Duplicate",
+        "remove": "Remove",
+        "edit": "Edit {{title}}",
+        "editTitle": "Edit {{item}}",
+        "save": "Save",
+        "cancel": "Cancel",
+        "removeTitle": "Remove {{title}}?",
+        "removeDescription": "The item is removed from the list. The change is kept when you save the form.",
+        "columnActions": "Actions"
+      },
+      "querystring": {
+        "whatToList": "What to list",
+        "empty": "The listing shows nothing yet. Add a criterion to choose what it lists.",
+        "add": "Add criteria",
+        "startFrom": "Or start from",
+        "starters": {
+          "here": "Items inside this page",
+          "news": "Latest news",
+          "events": "Upcoming events"
+        },
+        "and": "and",
+        "criterion": "Criterion {{position}}",
+        "edit": "Edit criterion: {{criterion}}",
+        "remove": "Remove criterion",
+        "missingValue": "No value yet: open it to choose one, or remove it.",
+        "field": "List content if",
+        "fieldPlaceholder": "Search field…",
+        "operator": "Operator",
+        "value": "Value",
+        "valuePlaceholder": "Enter a value…",
+        "thisPage": "this page",
+        "from": "From",
+        "to": "To",
+        "daysDescription": "A number of days from today.",
+        "days_one": "{{count}} day",
+        "days_other": "{{count}} days",
+        "listDescription": "Type a value, and press Enter.",
+        "depth": "Depth",
+        "depthDescription": "1 lists only what is directly inside. Leave it empty to list everything below.",
+        "levels_one": "{{count}} level deep",
+        "levels_other": "{{count}} levels deep",
+        "done": "Done",
+        "counting": "Counting items…",
+        "matches_one": "{{count}} item matches",
+        "matches_other": "{{count}} items match",
+        "pages_one": "{{count}} page",
+        "pages_other": "{{count}} pages",
+        "noMatches": "No items match.",
+        "noMatchesHint": "Loosen or remove a criterion.",
+        "order": "Order",
+        "sortOn": "Sort by",
+        "direction": "Direction",
+        "ascending": "Ascending",
+        "descending": "Descending",
+        "oldestFirst": "Oldest first",
+        "newestFirst": "Newest first",
+        "howMany": "How many",
+        "batchSize": "Per page",
+        "limit": "At most",
+        "offset": "Skip the first",
+        "offsetDescription": "The listing starts after this many results. Use it to continue another listing with the same query.",
+        "all": "All"
+      },
+      "richtext": {
+        "unsupported": "This text has formatting that the editor does not support: {{elements}}. Its text is kept, but editing the text removes that formatting."
       }
+    },
+    "saveFailed": "Could not save",
+    "form": {
+      "fieldsets": "Fieldsets",
+      "fieldsetHasErrors": "This fieldset has errors"
+    },
+    "editor": {
+      "home": "Home",
+      "breadcrumbs": "Breadcrumbs",
+      "newItem": "New {{type}}"
     }
   }
 }

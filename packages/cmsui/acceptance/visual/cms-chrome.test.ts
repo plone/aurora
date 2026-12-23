@@ -4,7 +4,7 @@ import { expect, test } from '../../../tooling/playwright/test';
 import { login } from '../../../tooling/playwright/login';
 import { createContent } from '../../../tooling/playwright/content';
 import { waitForPlateEditorReady } from '../../../tooling/playwright/plate';
-import { settle } from '../../../tooling/playwright/visual';
+import { pinImageSource, settle } from '../../../tooling/playwright/visual';
 
 // The CMS chrome (toolbar, sidebar, forms, control panels) around the editor.
 // It's the safety net for changes to the CSS cascade layers and the Tailwind
@@ -24,7 +24,7 @@ async function createPage(page: Page, value?: Record<string, unknown>[]) {
       bodyModifier: (body) => ({
         ...body,
         blocks: {
-          __somersault__: { '@type': '__somersault__', value },
+          main: { '@type': 'plate', value },
         },
       }),
     }),
@@ -56,7 +56,7 @@ test('Add form', async ({ page }) => {
 test('Edit form with the metadata fields', async ({ page }) => {
   await createPage(page);
   await openEditor(page);
-  await page.getByRole('tab', { name: 'Content' }).click();
+  await page.getByRole('tab', { name: 'Metadata' }).click();
   await settle(page);
 
   await expect(page).toHaveScreenshot('edit-form-metadata.png');
@@ -98,6 +98,11 @@ test('Edit form with the block settings sidebar', async ({ page }) => {
   }).toPass();
   await page.mouse.move(0, 0);
   await settle(page);
+  // The image in the editor and its preview in the sidebar have a `srcset`,
+  // and the candidate Chromium shows depends on timing. The editor has
+  // settled, so the images are the ones that stay.
+  await pinImageSource(page.locator(`img[src*="/${IMAGE_ID}/@@images/"]`));
+  await settle(page);
 
   await expect(page).toHaveScreenshot('edit-form-block-sidebar.png');
 });
@@ -116,9 +121,14 @@ test('Sharing form', async ({ page }) => {
 
 test('Control panels overview', async ({ page }) => {
   await login(page);
-  await page.goto('/controlpanel');
-  await expect(page.getByText('Control Panel').first()).toBeVisible();
+  await page.goto('/@@controlpanel');
+  await expect(page.getByRole('heading', { name: 'Site setup' })).toBeVisible();
   await settle(page);
 
-  await expect(page).toHaveScreenshot('controlpanels.png');
+  await expect(page).toHaveScreenshot('controlpanels.png', {
+    // The site overview lists the live versions of Plone, Aurora, the REST
+    // API and every add-on, which change with each release. Mask the values,
+    // which fill their grid column, so the mask doesn't change size with them.
+    mask: [page.locator('.siteoverview dd')],
+  });
 });

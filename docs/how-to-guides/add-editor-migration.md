@@ -1,15 +1,15 @@
 ---
 myst:
   html_meta:
-    "description": "How to add a migration that shapes content for the unified editor in Plone Aurora"
-    "property=og:description": "How to add a migration that shapes content for the unified editor in Plone Aurora"
-    "property=og:title": "Add an editor content migration"
-    "keywords": "Plone Aurora, editor, Plate.js, Somersault, migration, blocks, utilities, server"
+    'description': 'How to add a migration that shapes content for the unified editor in Plone Aurora'
+    'property=og:description': 'How to add a migration that shapes content for the unified editor in Plone Aurora'
+    'property=og:title': 'Add an editor content migration'
+    'keywords': 'Plone Aurora, editor, Plate.js, Somersault, migration, blocks, utilities, server'
 ---
 
 # Add an editor content migration
 
-The {doc}`unified editor <../conceptual-guides/unified-editor>` stores the whole page as a single Plate value under the `__somersault__` key.
+The {doc}`unified editor <../conceptual-guides/unified-editor>` stores the whole page as a single Plate value in the `main` region of the `blocks` field.
 When content authored with the classic editor is fetched, Plone Aurora assembles and normalizes that value on the server.
 This guide shows how to extend that process with your own migrations, for example to support a custom legacy block or to normalize a legacy text shape.
 
@@ -18,50 +18,56 @@ For the architecture behind the editor and where this process runs, see {doc}`..
 For the general utility API used here, see {doc}`register-and-retrieve-utilities`.
 ```
 
-## The two migration utility types
+## The migration utility types
 
-Building the editor value is a two-phase pipeline, and there is one migration type for each phase.
+Before anything else, the `contentMigration` utilities run over the whole content, in place.
+They upgrade content stored in an older shape.
+The built-in `contentMigrationSomersaultRegion` renames the `__somersault__` block of earlier Plone Aurora versions to the `main` region.
+Add one when a future change of the stored shape needs the same treatment.
+
+Then, building the editor value is a two-phase pipeline, and there is one migration type for each phase.
 Legacy content is stored as a **map of blocks** plus a separate **layout order** (`blocks_layout.items`), but the editor needs a **single flat, ordered list of nodes**.
 `migrateContent` runs the phases strictly in order:
 
-1. **Assembly** — all `somersaultBlockMigration` utilities run first, one pass per legacy block in `blocks_layout.items` order, producing the assembled `__somersault__` value (the flat node list).
+1. **Assembly** — all `somersaultBlockMigration` utilities run first, one pass per legacy block in `blocks_layout.items` order, producing the assembled `main` value (the flat node list).
 2. **Normalization** — only then do all `somersaultMigration` utilities run, each over that **entire assembled value**.
 
 So block migrations never see the final value, and value migrations never see individual blocks — a value migration always operates on the complete list already produced by the assembly phase.
 
 `somersaultBlockMigration` — the **assembly** phase
-:   Answers the question: _"given this stored block, what node(s) should appear in the editor, and where?"_
-    It runs once per legacy block, in `blocks_layout.items` order, and works at the **block boundary**: it receives one block (with its `blockId` and the full `content`) and returns the Plate node(s) that block becomes.
-    This is where the block map turns into an ordered node list.
+: Answers the question: _"given this stored block, what node(s) should appear in the editor, and where?"_
+It runs once per legacy block, in `blocks_layout.items` order, and works at the **block boundary**: it receives one block (with its `blockId` and the full `content`) and returns the Plate node(s) that block becomes.
+This is where the block map turns into an ordered node list.
 
 `somersaultMigration` — the **normalization** phase
-:   Answers the question: _"given nodes that are already in the tree, is their internal shape correct?"_
-    It runs once over the **whole assembled value**, ignores block boundaries, and fixes **cross-cutting** shapes that can appear inside any node — regardless of which block produced them.
-    The built-in ones convert legacy Slate shapes (bold, italic, strikethrough, links, lists, block widths) to Plate standards.
+: Answers the question: _"given nodes that are already in the tree, is their internal shape correct?"_
+It runs once over the **whole assembled value**, ignores block boundaries, and fixes **cross-cutting** shapes that can appear inside any node — regardless of which block produced them.
+The built-in ones convert legacy Slate shapes (bold, italic, strikethrough, links, lists, block widths) to Plate standards.
 
 ### Which one should I write?
 
 Use the phase distinction to decide:
 
-- Write a **block migration** when your concern is a **whole block** — a block type that has no representation in the editor yet, or one that should map to a native Plate node instead of a wrapped block. You need the block boundary (its `@type`, `blockId`, or content metadata) to do the job.
+- Write a **block migration** when your concern is a **whole block** — a block type that has no representation in the editor yet, or one that should map to a Plate.js node instead of a wrapped block. You need the block boundary (its `@type`, `blockId`, or content metadata) to do the job.
 - Write a **value migration** when your concern is a **shape inside nodes** that should be fixed **everywhere it occurs** — a legacy mark, an inline element, an attribute — independent of which block it came from. You only need the nodes, not the blocks.
 
 A rule of thumb: if you find yourself branching on `block['@type']`, you want a block migration. If you find yourself walking the node tree looking for a `type` or a property, you want a value migration.
 
-Both run server-side only. `migrateContent` is idempotent: if the content already has a `__somersault__` block, it is returned untouched.
+Both run server-side only. `migrateContent` is idempotent: if the content already has a `main` region, it is returned untouched.
 
 ### The default core pipeline
 
-The migrations Plone Aurora registers by default (in [`migrations.server.ts`](https://github.com/plone/aurora/blob/main/apps/aurora/app/config/server/migrations.server.ts)) are a good illustration of the two phases.
+The migrations Plone Aurora registers by default (in [`migrations.server.ts`](https://github.com/plone/aurora/blob/main/packages/aurora/src/app/config/server/migrations.server.ts) of `@plone/aurora`) are a good illustration of the two phases.
 They run in this registration order.
 
 **Assembly** — the `somersaultBlockMigration` utilities, offered every block in `blocks_layout.items` order:
 
-1. `somersaultBlockMigrationTitle` — turns the `title` block into a native `title` node, using the content's `title` metadata as its text.
+1. `somersaultBlockMigrationTitle` — turns the `title` block into a Plate.js `title` node, using the content's `title` metadata as its text.
 2. `somersaultBlockMigrationLegacyValue` — passes through the `value` array of a legacy text block (already Slate nodes) into the editor value.
-3. `somersaultBlockMigrationUnknown` — wraps any other registered block (image, listing, teaser, custom blocks) into a `ploneBlock` node, preserving its data and computing its `blockWidth`.
+3. `somersaultBlockMigrationVoltoCodeBlock` — turns the `codeBlock` block of the Volto add-on `@plonegovbr/volto-code-block` into a Plate.js `code_block` node, with one `code_line` per line of code, followed by its caption as paragraphs. It leaves the block alone when an add-on registers a `codeBlock` block in `blocksConfig`.
+4. `somersaultBlockMigrationUnknown` — wraps any other registered block (image, listing, teaser, custom blocks) into a `ploneBlock` node, preserving its data and computing its `blockWidth`.
 
-Because each block is offered to all three, and each returns `[]` when it does not apply, every block is handled by exactly one of them.
+Because each block is offered to all four, and each returns `[]` when it does not apply, every block is handled by exactly one of them.
 The result is the assembled `__somersault__` value.
 
 **Normalization** — the `somersaultMigration` utilities, each run over that whole assembled value, in order:
@@ -79,7 +85,7 @@ Your own migrations are appended to these chains, so by default they run after t
 ## Where to register migrations
 
 Migrations are registered from server-side configuration.
-The built-in ones live in [`app/config/server/migrations.server.ts`](https://github.com/plone/aurora/blob/main/apps/aurora/app/config/server/migrations.server.ts), which is installed from `app/config/server.server.ts`.
+The built-in ones live in [`src/app/config/server/migrations.server.ts`](https://github.com/plone/aurora/blob/main/packages/aurora/src/app/config/server/migrations.server.ts) of `@plone/aurora`, which is installed from `src/app/config/server.server.ts`.
 You can add your own there, if you are working in Plone Aurora core, or register them from an add-on's server-side configuration.
 
 Because utilities registered later under the same `name` override earlier ones, an add-on can also replace a built-in migration by reusing its `name`.
@@ -95,7 +101,7 @@ The utility method receives:
 - `blockId` — the block's key in `blocks`.
 - `content` — the full content object, useful for reading metadata.
 
-For example, to convert a legacy `description` block into a native Plate paragraph:
+For example, to convert a legacy `description` block into a Plate.js paragraph:
 
 ```ts
 import config from '@plone/registry';
@@ -121,7 +127,7 @@ config.registerUtility({
 ```{note}
 Registered Plone blocks do not need a dedicated block migration.
 The built-in `somersaultBlockMigrationUnknown` already wraps any block present in `blocksConfig` into a `ploneBlock` node, preserving its data.
-Write a block migration only for legacy shapes that are not registered blocks, or when you need to produce a native Plate node instead of a wrapped block.
+Write a block migration only for legacy shapes that are not registered blocks, or when you need to produce a Plate.js node instead of a wrapped block.
 ```
 
 ## Add a `somersaultMigration`

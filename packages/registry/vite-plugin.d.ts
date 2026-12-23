@@ -1,4 +1,13 @@
-import { ConfigType } from './dist';
+export function applyViteExtenders(
+  config: Record<string, unknown>,
+  env: { command: string; mode: string; isSsrBuild?: boolean },
+  files: string[],
+  load?: (file: string) => Promise<unknown>,
+): Promise<Record<string, unknown>>;
+
+export function stylesAliases(
+  ploneDir: string,
+): Array<{ find: RegExp; replacement: string }>;
 
 export function PloneRegistryVitePlugin(): {
   name: string;
@@ -18,9 +27,3 @@ export function PloneRegistryVitePlugin(): {
     };
   };
 };
-
-declare module '@plone/registry/addons-loader' {
-  export default function applyAddonConfiguration(
-    config: ConfigType,
-  ): ConfigType;
-}

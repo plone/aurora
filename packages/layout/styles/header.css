@@ -1,4 +1,127 @@
-#header {
+/* Every selector is wrapped in `:where()`: zero specificity. Precedence
+   comes from the layer and, within this file, from source order: base
+   rules before their state rules and container queries. These rules win
+   over the slots' own CSS Modules whatever order the sheets load in,
+   because the modules sit in the nested `plone-layout.modules` layer, which
+   the rules directly in `plone-layout` beat. */
+:where(#header) {
+  /* The header is a surface (`data-surface="header"`): a theme gives it its
+     own colours by setting --background and --foreground on it, and the
+     frame paints it with them. Without a theme it inherits the page's. */
+  background-color: var(--background);
+  color: var(--foreground);
   container-name: header;
   container-type: inline-size;
+
+  /* Above 48rem the navigation panel's wrapper and the header tools'
+     collapsible group stay out of the layout, so the list and the tools sit
+     in the row as before, and the panel's own copy of the tools is hidden. */
+  :where(.navigation-panel),
+  :where(.header-tools-collapsible) {
+    display: contents;
+  }
+
+  :where(.navigation-panel-tools) {
+    display: none;
+  }
+
+  /* Below 48rem the desktop row no longer fits: the navigation column takes
+     the whole width, the logo collapses and the language switcher lands on
+     top of the last nav items. `#header` declares itself the `header`
+     container (above); this is the rule that uses it. The nav slot keeps
+     only its toggle in the row, hugging the tools column; the item list
+     becomes a full-width panel dropped from the header row while the toggle
+     holds it open. */
+  @container header (max-width: 48rem) {
+    /* Scoped to the logo-nav-tools row: the breadcrumbs section is a
+       `section-header` too, and its list is that container's second child,
+       so an unscoped `> :nth-child(2)` rule would push the breadcrumbs to
+       the right edge on phones. */
+    :where(.header-logo-nav-tools-wrapper .section-inner-container) {
+      position: relative;
+      /* The middle track's floor is its content (the menu toggle). With
+         `minmax(0, 1fr)` a logo wider than the leftover collapses it to 0px
+         and the toggle overflows onto the logo. */
+      grid-template-columns: minmax(0, auto) minmax(min-content, 1fr) auto;
+
+      > :where(:nth-child(2)) {
+        /* navigation slot */
+        justify-self: end;
+      }
+    }
+
+    :where(.navigation) {
+      :where(.navigation-toggle) {
+        display: inline-flex;
+      }
+
+      :where(.navigation-panel) {
+        position: absolute;
+        z-index: 10;
+        top: 100%;
+        right: 0;
+        left: 0;
+        display: none;
+        flex-direction: column;
+        padding: 0.5rem 0;
+        border-bottom: 1px solid var(--border);
+        /* The header's colour over the page's (`--popover` keeps the page's
+           value on the header): a translucent header, glass, stays tinted,
+           while the page under the panel doesn't show through. The panel
+           drops out of the header's box, so the header's backdrop filter
+           doesn't reach it. */
+        background:
+          linear-gradient(var(--background), var(--background)), var(--popover);
+        box-shadow: 0 8px 24px -8px
+          color-mix(in oklab, var(--foreground) 40%, transparent);
+
+        &:where([data-open]) {
+          display: flex;
+        }
+      }
+
+      :where(ul) {
+        flex-direction: column;
+
+        :where(li a) {
+          /* Same inline inset the theme gives the inner container, so the
+             items line up with the logo above them. */
+          display: block;
+          padding: 0.75rem calc(var(--spacing, 0.25rem) * 6);
+          margin-left: 0;
+        }
+      }
+
+      /* The account tools and the language switcher, moved here from the
+         header row. */
+      :where(.navigation-panel-tools) {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        padding: 0.75rem calc(var(--spacing, 0.25rem) * 6) 0.25rem;
+        border-top: 1px solid var(--border);
+        margin-top: 0.5rem;
+        gap: 0.75rem;
+
+        /* Drop the spacing the tools carry for the header row. */
+        > :where(*) {
+          margin: 0;
+        }
+      }
+    }
+
+    /* The header row keeps only the search icon of the tools: the account
+       tools and the language switcher are in the navigation panel, and the
+       search field gives way to the search page's own. */
+    :where(.header-tools-collapsible),
+    :where(.searchwidget .react-aria-TextField) {
+      display: none;
+    }
+  }
+}
+
+/* The room on both sides of the page, set by the theme with `--gutter` */
+:where(#header .section) {
+  padding-inline: var(--gutter);
 }

@@ -1,7 +1,7 @@
 # `@plone/quanta`
 
 [![NPM](https://img.shields.io/npm/v/@plone/quanta.svg)](https://www.npmjs.com/package/@plone/quanta)
-[![Build Status](https://app.readthedocs.org/projects/plone-quanta/badge/?version=latest)](https://plone-quanta.readthedocs.io/latest/)
+[![Build Status](https://app.readthedocs.org/projects/plone-quanta/badge/?version=latest)](https://plone-quanta.readthedocs.io/)
 
 The Quanta design system components for Plone Aurora.
 
@@ -15,7 +15,7 @@ Icons come from the [`@plone/icons`](../icons/README.md) package.
 
 You can find the self-documented Storybook in:
 
-https://plone-quanta.readthedocs.io/latest/
+https://plone-quanta.readthedocs.io/
 
 ## Installation
 
@@ -45,19 +45,21 @@ The pickers `SizePicker`, `AlignPicker` and `WidthPicker` are exported from the 
 ## Tailwind requirement
 
 The Quanta components are styled with Tailwind utility classes, so the consuming app must build Tailwind CSS and scan this package for the classes it uses.
-Add the package's `dist` folder as a Tailwind source, and enable the `tailwindcss-react-aria-components` and `tailwindcss-animate` plugins, as `@plone/cmsui` does in `styles/cmsui.css`:
+
+In Plone Aurora, `@plone/registry` adds this package to the Tailwind sources of every add-on that depends on it, so there's nothing to add.
+
+In another app, add the package as a Tailwind source, and enable the `tailwindcss-react-aria-components` and `tailwindcss-animate` plugins:
 
 ```css
 @plugin 'tailwindcss-react-aria-components';
 @plugin 'tailwindcss-animate';
 
 @source '../node_modules/@plone/quanta/dist';
-@source '../node_modules/@plone/icons/dist';
 ```
 
-Adjust the `@source` paths so they're relative to your CSS file.
+Adjust the `@source` path so it's relative to your CSS file, and points to where your package manager installs the package.
 
-Consumers must also import `@plone/icons/icons.css` for the base `Icon` styles (see below), so that icon sizes from the `@source '@plone/icons'` scan and the base rules both apply.
+`@plone/icons` needs neither a Tailwind source nor a stylesheet: `Icon` sizes itself with SVG attributes.
 
 ## Styles
 

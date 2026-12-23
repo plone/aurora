@@ -24,10 +24,12 @@ Name the route paths after their kind, following the Plone conventions.
 -   Resources, the routes that only return data or handle an action for the UI, use a single `@` prefix, like the Plone REST API endpoints.
     Examples are `@search`, `@objectBrowserWidget`, or the `@delete` action of the Contents view.
     Resources that belong to one view can be nested in its path, like `/@@contents/@delete`, so they don't collide with the resources of other add-ons.
+-   Resources on well-known paths keep their conventional names: the health check `ok`, `robots.txt`, `sitemap-index.xml`, `sitemap.xml`, and `sitemap.xml.gz`, which `@plone/aurora` provides.
 
-The root middleware doesn't load the Plone content, site, and user for resource routes, the routes whose path has a segment that starts with a single `@`, since they don't render a page.
+The root middleware doesn't load the Plone content, site, and user for resource routes, the routes whose path has a segment that starts with a single `@`, and for the routes on well-known paths, since they don't render a page.
 Their loaders and actions must not read `ploneContentContext`, `ploneSiteContext`, or `ploneUserContext`, because these are not set.
 Use the Plone client from `ploneClientContext` to request what they need.
+Import these contexts from `@plone/react-router/context`.
 
 ## Route definition
 
@@ -153,6 +155,59 @@ config.registerRoute({
   ],
 });
 ```
+
+(content-resources)=
+
+## Answer a resource below a content path
+
+Some resources take the path of a content item in front of them, like the Plone REST API endpoints do, for example `/news/@blocks-schema`.
+React Router only allows a wildcard (`*`) at the end of a route path, so you can't register such a route.
+Instead, register a `contentResource` utility named after the resource.
+
+The root middleware checks every request for a path segment that starts with a single `@` and names a registered `contentResource` utility.
+The segment must come after at least one segment of content path.
+The first segment that matches is the resource.
+The middleware calls its utility with the following arguments, and answers the request with the `Response` that the utility returns, before it fetches the content.
+
+`request`
+:   The request.
+
+`path`
+:   The content path in front of the resource, for example `/news`.
+
+`subpath`
+:   What follows the resource, without its leading slash, for example `teaser` for `/news/@blocks-schema/teaser`.
+    It is `undefined` when nothing follows the resource.
+
+Requests that don't match continue as usual.
+
+Register the utility in your add-on's server configuration, {file}`config/server.ts`, so that its code isn't included in the browser bundle.
+
+```{code-block} ts
+:caption: packages/\<add-on-name>/config/server.ts
+import type { ConfigType } from '@plone/registry';
+
+export default function install(config: ConfigType) {
+  config.registerUtility({
+    type: 'contentResource',
+    name: '@related-items',
+    method: async ({ request, path, subpath }) => {
+      // Fetch what the resource needs for the content at `path`.
+      return Response.json({ path, subpath });
+    },
+  });
+
+  return config;
+}
+```
+
+The middleware only handles the resource below a content path.
+For the resource without a content path, like `/@related-items`, register a regular resource route that calls the same code.
+The `@blocks-schema` endpoint of `@plone/cmsui` follows this pattern.
+It registers routes for `/@blocks-schema` and `/@blocks-schema/:blockId` in {file}`config/routes.ts`, and a `contentResource` utility for `/<path>/@blocks-schema` in {file}`config/server.ts`.
+
+The utility runs before the content is fetched, so the content, site, and user contexts are not set.
+The utility must authenticate the request and request what it needs itself.
 
 ## Define a Plone Aurora core add-on route
 

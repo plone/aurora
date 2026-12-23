@@ -1,0 +1,24 @@
+/* The skip links render before `.app-slot`, outside the theme's tokens, so
+   they keep the Quanta palette, like the toolbar. Zero specificity in the
+   nested `plone-layout.modules` layer, like layout's other CSS Modules. */
+@layer plone-layout.modules {
+  :where(.skiplinks) {
+    position: absolute;
+    top: -100%;
+  }
+
+  :where(.skiplink) {
+    display: inline-block;
+    color: var(--quanta-sapphire);
+
+    &:where(:focus) {
+      position: fixed;
+      z-index: 9999;
+      top: 10px;
+      left: 10px;
+      padding: 10px;
+      background: var(--quanta-snow, #f3f5f7);
+      outline: 3px solid var(--quanta-royal);
+    }
+  }
+}

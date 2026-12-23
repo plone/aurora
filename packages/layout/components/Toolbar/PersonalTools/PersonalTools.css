@@ -1,0 +1,57 @@
+.personal-tools-menu {
+  .personal-tools-avatar-section {
+    header {
+      margin: 0;
+    }
+  }
+  .personal-tools-avatar {
+    display: flex;
+    height: 200px;
+    align-items: center;
+    justify-content: center;
+    background: var(--quanta-smoke);
+
+    svg {
+      width: 72px;
+      height: 72px;
+    }
+  }
+
+  .personal-tools-portrait {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .personal-tools-identity {
+    display: grid;
+    align-items: center;
+    padding: 0 1rem;
+    margin-bottom: 0.75rem;
+    color: var(--quanta-pigeon);
+    grid-template-columns: 1fr auto;
+
+    .react-aria-Header {
+      margin-bottom: 0;
+    }
+  }
+
+  .personal-tools-profile {
+    margin-right: -1rem;
+    margin-left: -1rem;
+
+    &[role='menuitem'] {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 1rem;
+      background: var(--quanta-sapphire);
+      color: var(--quanta-snow);
+      text-decoration: none;
+      &[data-hovered='true'] {
+        background: var(--quanta-royal);
+      }
+    }
+  }
+}

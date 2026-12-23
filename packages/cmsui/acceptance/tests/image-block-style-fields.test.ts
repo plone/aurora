@@ -45,8 +45,8 @@ async function createImagePage(
     bodyModifier: (body) => ({
       ...body,
       blocks: {
-        __somersault__: {
-          '@type': '__somersault__',
+        main: {
+          '@type': 'plate',
           value: [
             { type: 'title', children: [{ text: 'Styled image page' }] },
             { type: 'p', children: [{ text: 'Text before image' }] },
@@ -112,8 +112,12 @@ async function widthRatio(page: Page) {
     });
 }
 
+// The image's own settings, and its Layout: the Theme, in its Appearance,
+// has radios of the same names.
 function radio(page: Page, name: string) {
-  return page.getByRole('radio', { name, exact: true });
+  return page
+    .locator('#sidebar form, #sidebar [data-block-settings-section="layout"]')
+    .getByRole('radio', { name, exact: true });
 }
 
 // Ensure the block's settings sidebar is open. Selecting is idempotent: it only

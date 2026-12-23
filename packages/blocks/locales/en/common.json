@@ -1,13 +1,34 @@
 {
   "blocks": {
     "listing": {
-      "no-results": "No results."
+      "no-results": "No results.",
+      "pagination": "Pagination",
+      "previous": "Previous page",
+      "next": "Next page",
+      "pageLabel": "Page",
+      "current": "Current page",
+      "placeholder-label": "Add a listing",
+      "placeholder-title": "Add your listing",
+      "placeholder-hint": "Add criteria in the sidebar to choose the content to list"
     },
     "maps": {
-      "maps-block-input-placeholder": "Enter map Embed Code",
+      "maps-block-input-placeholder": "Paste the embed code…",
       "embedded-map-block": "Embedded Map Block",
-      "instructions": "Please enter the Embed Code provided by your maps provider. It should contain the <iframe> code on it",
-      "code-error": "Embed code error, please follow the instructions and try again."
+      "instructions": "Get the code in Google Maps > Menu > Share > Embed a map",
+      "code-error": "Embed code error, please follow the instructions and try again.",
+      "placeholder-label": "Add a map",
+      "placeholder-title": "Add your Google Map",
+      "embed-code-label": "Embed code of the map",
+      "embed-code-submit": "Use this embed code"
+    },
+    "video": {
+      "placeholder-label": "Add a video",
+      "placeholder-title": "Add your video",
+      "placeholder-hint": "YouTube, Vimeo or MP4",
+      "url-label": "Video URL",
+      "url-placeholder": "Type a video URL…",
+      "url-submit": "Use this video URL",
+      "url-error": "This is not a video URL that the block can play. Check it and try again."
     }
   }
 }

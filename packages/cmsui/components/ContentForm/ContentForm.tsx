@@ -1,12 +1,16 @@
 import Checkbox from '@plone/icons/svg/checkbox.svg?react';
 import Close from '@plone/icons/svg/close.svg?react';
+import Properties from '@plone/icons/svg/properties.svg?react';
 import Settings from '@plone/icons/svg/settings.svg?react';
-import { Tabs, Link } from '@plone/quanta';
-import { FormProvider, useFormStore } from '@plone/helpers';
+import Thumbnails from '@plone/icons/svg/thumbnails.svg?react';
+import { Link, Tab, TabList, TabPanel, Tabs } from '@plone/quanta';
+import { FormProvider, useFieldValue, useFormStore } from '@plone/helpers';
 import { Plug } from '@plone/layout/components/Pluggable';
+import config from '@plone/registry';
+import type { Value } from '@plone/plate/components/editor';
 import type { Content } from '@plone/types';
 import clsx from 'clsx';
-import { useAtom } from 'jotai';
+import { useAtomValue } from 'jotai';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import type { ReactNode } from 'react';
 import type { Key } from 'react-aria-components';
@@ -19,14 +23,16 @@ import {
   focusField,
 } from '../Form/validation';
 import { WidgetContextProvider } from '../Form/WidgetContext';
-import Sidebar, { sidebarAtom } from '../Sidebar/Sidebar';
+import Sidebar, { sidebarAtom, useToggleSidebar } from '../Sidebar/Sidebar';
 import BlocksEditor from '../BlockEditor/BlocksEditor';
+import { schemaHasBlocks } from '../BlockEditor/initialBlocks';
+import EditorBreadcrumbs, { type EditorBreadcrumb } from './EditorBreadcrumbs';
 
-interface Schema extends FieldsetsSchema {
+export interface Schema extends FieldsetsSchema {
   title: string;
 }
 
-interface ContentFormProps {
+export interface ContentFormProps {
   content: Content;
   /**
    * The path the form is about: the edited object, or the container a new
@@ -34,21 +40,63 @@ interface ContentFormProps {
    */
   path: string;
   schema: Schema;
-  heading: ReactNode;
+  /**
+   * The trail to the item, ending with the item itself: its title, or a name
+   * such as "New Page" when it doesn't exist yet. See `breadcrumbTrail`.
+   */
+  breadcrumbs: EditorBreadcrumb[];
+  /** Shown after the breadcrumbs, eg. that the item is a translation. */
+  badge?: ReactNode;
   submitMethod: 'post' | 'patch';
+  /** Per-tab sticky panels rendered left of the form (eg. translation source). */
+  asidePanels?: { header?: ReactNode; blocks?: ReactNode; content?: ReactNode };
+  /** Placeholder text per field name (eg. the source values of a translation). */
+  fieldPlaceholders?: Record<string, string>;
+  /** Where Cancel goes, when not the content itself (eg. a translation's source). */
+  cancelHref?: string;
+  /**
+   * The blocks editor's value when the `main` region is empty, from
+   * `getInitialBlocksValue`.
+   */
+  initialBlocks?: Value;
+  /**
+   * Where the blocks editor places the cursor, from
+   * `config.blocks.initialBlocksFocus`.
+   */
+  initialBlocksFocus?: string;
 }
 
 export default function ContentForm({
   content,
   path,
   schema,
-  heading,
+  breadcrumbs,
+  badge,
   submitMethod,
+  asidePanels,
+  fieldPlaceholders,
+  cancelHref,
+  initialBlocks,
+  initialBlocksFocus,
 }: ContentFormProps) {
   const { t } = useTranslation();
   const fetcher = useFetcher();
-  const [collapsed, setCollapsed] = useAtom(sidebarAtom);
-  const [selectedTab, setSelectedTab] = useState<Key>('blocks');
+  const collapsed = useAtomValue(sidebarAtom);
+  const toggleSidebar = useToggleSidebar();
+  // A type without blocks is edited with its fields only: no blocks editor,
+  // and no sidebar, which only shows the settings of the selected block.
+  const withBlocks = schemaHasBlocks(schema);
+  const [selectedTab, setSelectedTab] = useState<Key>(
+    withBlocks ? 'blocks' : 'content',
+  );
+  const [selectedFieldset, setSelectedFieldset] = useState<Key>(
+    () =>
+      schema.fieldsets.find((fieldset) => fieldset.fields.length > 0)?.id ??
+      'default',
+  );
+  // Without a `cancelHref`, Cancel goes back to the edited object or, on
+  // add, to the container: a new object has no `@id` yet.
+  const cancelTarget = cancelHref ?? (content['@id'] || path);
   const validators = useMemo(
     () => buildSchemaValidators<Content>(schema, { t }),
     [schema, t],
@@ -62,7 +110,11 @@ export default function ContentForm({
     initialValues: content,
     validators,
     onSubmit: (values) => {
-      fetcher.submit(values as unknown as SubmitTarget, {
+      // An edit sends only the fields that changed, so it does not write back
+      // the others, which someone else may have changed meanwhile. The backend
+      // replaces a field as a whole, so `blocks` goes with all its blocks.
+      const data = submitMethod === 'patch' ? form.getChangedValues() : values;
+      fetcher.submit(data as unknown as SubmitTarget, {
         method: submitMethod,
         encType: 'application/json',
       });
@@ -75,19 +127,96 @@ export default function ContentForm({
       const field = firstInvalidField(schema, errors);
       if (!field) return;
       setSelectedTab('content');
+      // The field may be in another fieldset's tab, which can't take focus.
+      const name = field.split('.')[0];
+      const fieldset = schema.fieldsets.find((candidate) =>
+        candidate.fields.includes(name),
+      );
+      if (fieldset) setSelectedFieldset(fieldset.id);
       focusField(field);
     },
     [schema],
   );
 
-  // The save action returns the server's validation errors, by field.
+  // The save action returns the server's validation errors, by field, or an
+  // `error` message that belongs to no field (eg. a conflict).
   useEffect(() => {
-    const errors = (fetcher.data as { errors?: Record<string, string[]> })
-      ?.errors;
+    const { errors, error } = (fetcher.data ?? {}) as {
+      errors?: Record<string, string[]>;
+      error?: string;
+    };
+    if (error) {
+      config.getUtility({ name: 'show', type: 'toast' }).method({
+        title: t('cmsui.saveFailed'),
+        description: error,
+        className: 'error',
+      });
+    }
     if (!errors) return;
     form.setServerErrors(errors);
     showErrors(errors);
-  }, [fetcher.data, form, showErrors]);
+  }, [fetcher.data, form, showErrors, t]);
+
+  // Non-reserved schema keys reach the widget, so a placeholder set on the
+  // field's schema property is rendered by any widget that supports it.
+  const fieldsSchema = useMemo(
+    () =>
+      fieldPlaceholders
+        ? {
+            ...schema,
+            properties: Object.fromEntries(
+              Object.entries(schema.properties).map(([name, property]) => [
+                name,
+                fieldPlaceholders[name]
+                  ? { ...property, placeholder: fieldPlaceholders[name] }
+                  : property,
+              ]),
+            ),
+          }
+        : schema,
+    [schema, fieldPlaceholders],
+  );
+
+  const fieldsetsForm = (
+    <form>
+      <SchemaFieldsets
+        schema={fieldsSchema}
+        layout="tabs"
+        selectedKey={selectedFieldset}
+        onSelectionChange={setSelectedFieldset}
+      />
+    </form>
+  );
+
+  // The aside's header spans both columns, so the aside and the body start
+  // level; px-6 mirrors the blocks editor's own gutters, padBody pads bodies
+  // that lack them.
+  const withAside = (panel: ReactNode, body: ReactNode, padBody = false) =>
+    asidePanels ? (
+      <div
+        className={`
+          grid grid-cols-1 gap-x-8 pt-4
+          lg:grid-cols-2 lg:grid-rows-[auto_1fr]
+        `}
+      >
+        <div
+          className={`
+            mb-4 px-6
+            lg:col-span-2
+          `}
+        >
+          {asidePanels.header}
+        </div>
+        <aside className="sticky top-0 max-h-screen self-start overflow-y-auto px-6">
+          {panel}
+        </aside>
+        <div className={padBody ? 'flex flex-col px-6' : 'flex flex-col'}>
+          {body}
+        </div>
+      </div>
+    ) : (
+      body
+    );
 
   return (
     <FormProvider form={form}>
@@ -101,37 +230,71 @@ export default function ContentForm({
             `
               grid grid-rows-[minmax(100vh,auto)] transition-[grid-template-columns] duration-200
               ease-linear
+              max-md:grid-cols-[minmax(0,1fr)]
             `,
             {
-              'grid-cols-[1fr_300px]': !collapsed,
-              'grid-cols-[1fr_0px]': collapsed,
+              // The sidebar's width (Sidebar).
+              'grid-cols-[minmax(0,1fr)_360px]': withBlocks && !collapsed,
+              'grid-cols-[minmax(0,1fr)_0px]': withBlocks && collapsed,
+              'grid-cols-[minmax(0,1fr)]': !withBlocks,
             },
           )}
         >
           <main className="mx-4 pt-8">
-            <Tabs
-              selectedKey={selectedTab}
-              onSelectionChange={setSelectedTab}
-              tabs={[
-                {
-                  id: 'blocks',
-                  title: t('cmsui.blocksEditor.blocksTab'),
-                  content: <BlocksEditor />,
-                },
-                {
-                  id: 'content',
-                  title: t('cmsui.blocksEditor.contentTab'),
-                  content: (
-                    <div className="flex flex-col">
-                      <h1 className="mb-4 text-2xl font-bold">{heading}</h1>
-                      <form>
-                        <SchemaFieldsets schema={schema} />
-                      </form>
-                    </div>
-                  ),
-                },
-              ]}
-            />
+            {withBlocks ? (
+              <Tabs
+                selectedKey={selectedTab}
+                onSelectionChange={setSelectedTab}
+              >
+                {/* The edit header: the breadcrumbs, and the mode switch, which
+                  spans the width under them on narrow screens. */}
+                <div className="flex flex-wrap items-center justify-between gap-4 px-3">
+                  <EditorBreadcrumbs items={breadcrumbs} badge={badge} />
+                  <TabList
+                    variant="segmented"
+                    aria-label={t('cmsui.blocksEditor.modeLabel')}
+                    className="max-md:w-full max-md:*:flex-1"
+                  >
+                    <Tab id="blocks">
+                      <Thumbnails aria-hidden className="size-5" />
+                      {t('cmsui.blocksEditor.blocksTab')}
+                    </Tab>
+                    <Tab id="content">
+                      <Properties aria-hidden className="size-5" />
+                      {t('cmsui.blocksEditor.contentTab')}
+                    </Tab>
+                  </TabList>
+                </div>
+                <TabPanel id="blocks" className="p-3">
+                  {withAside(
+                    asidePanels?.blocks,
+                    <BlocksEditor
+                      initialValue={initialBlocks}
+                      initialBlocksFocus={initialBlocksFocus}
+                    />,
+                  )}
+                </TabPanel>
+                <TabPanel id="content" className="p-3">
+                  {/* In the Blocks view, the title block is the page's title. */}
+                  <LiveTitle
+                    fallback={breadcrumbs[breadcrumbs.length - 1]?.title}
+                  />
+                  {withAside(asidePanels?.content, fieldsetsForm, true)}
+                </TabPanel>
+              </Tabs>
+            ) : (
+              <>
+                <div className="flex flex-wrap items-center gap-4 px-3">
+                  <EditorBreadcrumbs items={breadcrumbs} badge={badge} />
+                </div>
+                <div className="p-3">
+                  <LiveTitle
+                    fallback={breadcrumbs[breadcrumbs.length - 1]?.title}
+                  />
+                  {withAside(asidePanels?.content, fieldsetsForm, true)}
+                </div>
+              </>
+            )}
             <Plug pluggable="toolbar-top" id="edit-save-button">
               <button
                 aria-label={t('cmsui.save')}
@@ -148,24 +311,36 @@ export default function ContentForm({
             <Plug
               pluggable="toolbar-top"
               id="button-cancel"
-              dependencies={[content['@id']] as any}
+              dependencies={[cancelTarget] as any}
             >
-              <Link aria-label={t('cmsui.cancel')} href={content['@id']}>
+              <Link aria-label={t('cmsui.cancel')} href={cancelTarget}>
                 <Close />
               </Link>
             </Plug>
-            <Plug pluggable="toolbar-bottom" id="button-settings">
-              <button
-                aria-label={t('cmsui.toolbar.settings')}
-                onClick={() => setCollapsed((state) => !state)}
-              >
-                <Settings />
-              </button>
-            </Plug>
+            {withBlocks && (
+              <Plug pluggable="toolbar-bottom" id="button-settings">
+                <button
+                  aria-label={t('cmsui.toolbar.settings')}
+                  onClick={toggleSidebar}
+                >
+                  <Settings />
+                </button>
+              </Plug>
+            )}
           </main>
-          <Sidebar />
+          {withBlocks && <Sidebar />}
         </div>
       </WidgetContextProvider>
     </FormProvider>
+  );
+}
+
+/** The title the editor is typing, as the Metadata view's heading. */
+function LiveTitle({ fallback }: { fallback?: string }) {
+  const title = useFieldValue<string>('title');
+  return (
+    <h1 className="mt-2 mb-2 px-0.5 text-2xl font-bold">
+      {title?.trim() || fallback}
+    </h1>
   );
 }

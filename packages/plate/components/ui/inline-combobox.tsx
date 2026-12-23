@@ -232,17 +232,32 @@ const InlineComboboxInput = React.forwardRef<
           {value || '\u200B'}
         </span>
 
-        <Combobox
-          ref={ref}
-          className={cn(
-            'absolute top-0 left-0 size-full bg-transparent outline-none',
-            className,
-          )}
-          value={value}
-          autoSelect
-          {...inputProps}
-          {...props}
-        />
+        {/*
+         * The input sits inside the editor, so slate-react (0.147 and later)
+         * maps the DOM selection of the focused input to the combobox element
+         * and puts it back on the editor's text: the browser then drops what
+         * is typed. An editable island without Slate text is one that
+         * slate-dom leaves alone, as it does for nested editors. The input
+         * itself is not editable content, so Slate never handles its events.
+         */}
+        <span
+          contentEditable
+          suppressContentEditableWarning
+          className="absolute top-0 left-0 size-full outline-none"
+        >
+          <Combobox
+            ref={ref}
+            className={cn(
+              'absolute top-0 left-0 size-full bg-transparent outline-none',
+              className,
+            )}
+            value={value}
+            autoSelect
+            contentEditable={false}
+            {...inputProps}
+            {...props}
+          />
+        </span>
       </span>
     </>
   );

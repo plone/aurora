@@ -1,9 +1,9 @@
 import SlotRenderer, { type SlotComponentProps } from '../SlotRenderer';
 import { useRouteLoaderData } from 'react-router';
-import type { RootLoader } from '@plone/aurora/app/root';
+import type { RootLoaderData } from '@plone/types';
 
 const HeaderTools = (props: SlotComponentProps) => {
-  const rootData = useRouteLoaderData<RootLoader>('root');
+  const rootData = useRouteLoaderData<RootLoaderData>('root');
 
   if (!rootData) {
     return null;
@@ -14,24 +14,27 @@ const HeaderTools = (props: SlotComponentProps) => {
 
   return (
     <>
-      {isAuthenticated ? (
+      {/* Below 48rem these move into the navigation panel (header.css). */}
+      <div className="header-tools-collapsible">
+        {isAuthenticated ? (
+          <SlotRenderer
+            name="authenticatedTools"
+            content={content}
+            location={location}
+          />
+        ) : (
+          <SlotRenderer
+            name="anonymousTools"
+            content={content}
+            location={location}
+          />
+        )}
         <SlotRenderer
-          name="authenticatedTools"
+          name="languageSwitcher"
           content={content}
           location={location}
         />
-      ) : (
-        <SlotRenderer
-          name="anonymousTools"
-          content={content}
-          location={location}
-        />
-      )}
-      <SlotRenderer
-        name="languageSwitcher"
-        content={content}
-        location={location}
-      />
+      </div>
       <SlotRenderer name="searchWidget" content={content} location={location} />
     </>
   );

@@ -1,0 +1,16 @@
+/* The focus ring of the page frame and the content, drawn with the
+   contract's --ring, --ring-width and --ring-offset. Zero specificity.
+
+   It sits in `plone-layout`: above `plone-components`, whose basic Link
+   styles remove the outline of every react-aria link, and below
+   `utilities`, so the `outline-none` and `ring-*` of shadcn and Tailwind
+   components win: one indicator, not two. A theme restyles it from
+   `custom`. Overlays (menus, popovers) keep their own focus styles.
+   `[tabindex='-1']` skips elements focused by script, such as
+   `<main id="main">` after a skip link. */
+:where(
+  :is(#header, #footer, .content-area) :focus-visible:not([tabindex='-1'])
+) {
+  outline: var(--ring-width) solid var(--ring);
+  outline-offset: var(--ring-offset);
+}

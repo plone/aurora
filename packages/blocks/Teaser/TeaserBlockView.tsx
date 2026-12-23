@@ -1,20 +1,35 @@
 import type { BlockViewProps } from '@plone/types';
-import { Link } from '@plone/components';
+import config from '@plone/registry';
 import Image from '@plone/layout/components/Image/Image';
+import {
+  getItemHref,
+  getRelationTarget,
+  useColumnWidth,
+  type LinkableItem,
+} from '@plone/helpers';
+import { useIsAnonymous } from '@plone/layout/helpers/useIsAnonymous';
+import { getTeaserBlockSizes, getTeaserImageField } from './utils';
 
 type TeaserViewProps = BlockViewProps & {
   isEditMode?: boolean;
 };
 
-const asFirstItem = <T,>(value: T | T[] | undefined): T | undefined =>
-  Array.isArray(value) ? value[0] : value;
-
 const TeaserBlockView = (props: TeaserViewProps) => {
   const { data } = props;
-  const href = asFirstItem(data.href as any);
-  const image = asFirstItem(data.preview_image as any);
+  const Link = config.getComponent('Link').component!;
+  const isAnonymous = useIsAnonymous();
+  const columnWidth = useColumnWidth();
+  const getSizes =
+    config.blocks.blocksConfig.teaser?.getSizes ?? getTeaserBlockSizes;
+  const sizes = getSizes({ data, columnWidth });
+  const href = getRelationTarget(data.href as any);
+  const image = getRelationTarget(data.preview_image as any);
   const link =
-    typeof href === 'string' ? href : (href as any)?.['@id'] || undefined;
+    typeof href === 'string'
+      ? href
+      : (href as any)?.['@id']
+        ? getItemHref(href as LinkableItem, isAnonymous)
+        : undefined;
   const title =
     data.title || (href as any)?.title || (href as any)?.Title || '';
   const description =
@@ -29,10 +44,11 @@ const TeaserBlockView = (props: TeaserViewProps) => {
           item={image || href}
           alt={title}
           imageField={
-            image ? (image as any).image_field : (href as any)?.image_field
+            image ? (image as any).image_field : getTeaserImageField(href)
           }
           loading="lazy"
           responsive={true}
+          sizes={sizes}
         />
       </div>
       <div className="block-teaser__content">

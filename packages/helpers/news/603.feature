@@ -1,0 +1,1 @@
+Added `getRelationTarget` and `getRelationImage`, which read the target and the image of a `Relation Choice` field such as `preview_image_link` in both serializations: one summary (plone.restapi) or a list with one summary (Nick). @sneridagh

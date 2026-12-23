@@ -21,6 +21,43 @@ export interface ListingBlockFormData extends BaseBlockFormData {
   headlineTag?: 'h2' | 'h3';
   querystring?: QuerystringParameter;
   items?: Brain[];
+  /** The page of the results in `items`, given with them. */
+  pagination?: ListingPagination;
+}
+
+/** The props of the `template` of a Listing block's variation. */
+export interface ListingTemplateProps {
+  /** The results to show, at least one. */
+  items: Brain[];
+  /** The data of the block, with the settings a variation adds. */
+  data: ListingBlockFormData;
+  /** The heading level of the items' titles, below the headline's. */
+  titleTag: 'h3' | 'h4';
+  /**
+   * The `id` for the first item, which the links to the other pages of the
+   * listing point to. Without it, the headline has it, or there are no pages.
+   */
+  anchorId?: string;
+  /** Whether it's in the editor, where the items aren't links. */
+  isEditMode?: boolean;
+}
+
+export interface ListingPagination {
+  /** The current page, starting from 1. */
+  page: number;
+  /** The number of results of the query, in all pages. */
+  total: number;
+  /** The number of items in a page, the one the results were paged by. */
+  pageSize?: number;
+  /**
+   * The URL parameter with the page, the path and query string of the page
+   * the listing is in, and the id of the listing, to link to its pages.
+   * Without them, as in the editor, the pages aren't links.
+   */
+  pageKey?: string;
+  path?: string;
+  search?: string;
+  blockId?: string;
 }
 
 // This type must be removed once each block will have been properly typed

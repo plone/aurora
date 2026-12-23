@@ -1,0 +1,29 @@
+{
+  "plugins": {
+    "../scripts/prepublish.js": {}
+  },
+  "hooks": {
+    "after:bump": [
+      "uvx towncrier build --draft --yes --version ${version} > .changelog.draft",
+      "uvx towncrier build --yes --version ${version}"
+    ],
+    "after:release": "rm .changelog.draft"
+  },
+  "npm": {
+    "publish": false
+  },
+  "git": {
+    "commitArgs": ["--no-verify"],
+    "changelog": "uvx towncrier build --draft --yes --version 0.0.0",
+    "requireUpstream": false,
+    "requireCleanWorkingDir": false,
+    "commitMessage": "Release @plone/skin-tuner ${version}",
+    "tagName": "plone-skin-tuner-${version}",
+    "tagAnnotation": "Release @plone/skin-tuner ${version}"
+  },
+  "github": {
+    "release": true,
+    "releaseName": "@plone/skin-tuner ${version}",
+    "releaseNotes": "cat .changelog.draft"
+  }
+}

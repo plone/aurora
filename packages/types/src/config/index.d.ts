@@ -5,6 +5,8 @@ import type { WidgetsConfig } from './Widgets';
 import type { SlotsConfig } from './Slots';
 import type { UtilitiesConfig } from './Utilities';
 
+export * from './ContentType';
+
 // eslint-disable-next-line @typescript-eslint/no-unsafe-function-type
 export type AddonReducersConfig = Record<string, Function>;
 
@@ -59,7 +61,7 @@ export type ReactRouterRouteEntry =
 
 export type ComponentsConfig = Record<
   string,
-  { component: React.ComponentType }
+  { component: React.ComponentType<any> }
 >;
 
 export interface ExperimentalConfig {
@@ -90,6 +92,7 @@ export {
   WidgetsConfig,
 };
 export * from './Blocks';
+export * from './Components';
 export * from './Settings';
 export * from './Slots';
 export * from './Utilities';
