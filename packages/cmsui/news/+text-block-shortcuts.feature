@@ -1,1 +1,1 @@
-Showed a few essential keyboard shortcuts in the sidebar when a text block is selected. @sneridagh
+Added a button that opens the list of keyboard shortcuts to the bottom of the sidebar when a text block is selected. @sneridagh

@@ -1,4 +1,4 @@
-import type { Page } from '@playwright/test';
+import type { Locator, Page } from '@playwright/test';
 import { expect, test } from '../../../tooling/playwright/test';
 import { login } from '../../../tooling/playwright/login';
 import {
@@ -302,46 +302,40 @@ test('A button of the toolbar opens the shortcuts', async ({ page }) => {
   await expect(dialogOf(page)).toBeVisible();
 });
 
-test('The sidebar shows the shortcuts of a text block', async ({ page }) => {
+test('A pill at the bottom of the sidebar opens the shortcuts', async ({
+  page,
+}) => {
   const editorHandle = await openWithSelection(page);
   const sidebar = page.getByRole('complementary', { name: 'Sidebar' });
-  const shortcuts = sidebar.getByRole('region', { name: 'Keyboard shortcuts' });
+  const pill = sidebar.getByRole('button', { name: 'Keyboard shortcuts' });
 
-  // Only the essential ones: the dialog has them all.
-  await expect(shortcuts.getByRole('term')).toHaveText([
-    'Insert a block',
-    'Bold',
-    'Italic',
-    'Link',
-    'Heading 2',
-    'Bulleted list',
-  ]);
+  await expect(pill).toBeVisible();
+  await expect(pill).toHaveAttribute(
+    'aria-keyshortcuts',
+    /^(Meta|Control)\+\/$/,
+  );
+  const bottomOf = async (locator: Locator) => {
+    const box = (await locator.boundingBox())!;
+    return box.y + box.height;
+  };
+  expect((await bottomOf(sidebar)) - (await bottomOf(pill))).toBeLessThan(40);
 
-  // The keys shown work, and the shortcuts follow the block.
-  await page.keyboard.press('ControlOrMeta+Alt+2');
-  await expect
-    .poll(async () => (await getBlock(page, editorHandle, 1))?.type)
-    .toBe('h2');
-  await expect(shortcuts).toBeVisible();
-
-  await shortcuts.getByRole('button', { name: 'All shortcuts' }).click();
+  await pill.click();
   await expect(dialogOf(page)).toBeVisible();
   await page.keyboard.press('Escape');
   await expect(dialogOf(page)).toBeHidden();
 
-  // The title is not one of them.
+  // The title is not a text block.
   await selectPlateEditorText(
     page,
     editorHandle,
     { anchor: { path: [0, 0], offset: 0 }, focus: { path: [0, 0], offset: 6 } },
     'Native',
   );
-  await expect(shortcuts).toBeHidden();
+  await expect(pill).toBeHidden();
 });
 
-test('The sidebar shows the shortcuts of a text block inside a grid', async ({
-  page,
-}) => {
+test('The pill shows for a text block inside a grid', async ({ page }) => {
   await login(page);
   const column = (id: string) => ({
     type: 'grid_column',
@@ -366,18 +360,18 @@ test('The sidebar shows the shortcuts of a text block inside a grid', async ({
     offset: 0,
   });
 
-  // Below the settings of the column.
+  // With the settings of the column.
   const sidebar = page.getByRole('complementary', { name: 'Sidebar' });
-  const shortcuts = sidebar.getByRole('region', { name: 'Keyboard shortcuts' });
+  const pill = sidebar.getByRole('button', { name: 'Keyboard shortcuts' });
   await expect(
     sidebar.getByRole('heading', { name: 'Column 1 of 2' }),
   ).toBeVisible();
-  await expect(shortcuts).toBeVisible();
+  await expect(pill).toBeVisible();
 
   // Not with the grid itself chosen.
   await page.keyboard.press('Escape');
   await expect(
     sidebar.getByRole('heading', { name: 'Grid', exact: true }),
   ).toBeVisible();
-  await expect(shortcuts).toBeHidden();
+  await expect(pill).toBeHidden();
 });

@@ -12,7 +12,7 @@ myst:
 Press {kbd}`Ctrl+/`, or {kbd}`⌘/` on Apple devices, in the editor to open the list of the shortcuts that work in it.
 The keyboard button of the toolbar and the menu of a block open it too.
 
-When you are in a text block, such as a paragraph or a heading, the sidebar shows a few essential shortcuts, and a button that opens the list.
+So does the button at the bottom of the sidebar, when you are in a text block, such as a paragraph or a heading.
 
 The tooltips of the toolbar, the slash menu, the {guilabel}`Turn into` menu, and the menu of a block show the shortcut next to each action that has one.
 

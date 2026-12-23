@@ -409,13 +409,7 @@ export function BlockSettingsHost() {
   if (target?.type === PAGE_SETTINGS_TARGET) {
     content = <PageSettingsHint />;
   } else if (entry && getNodeSettings(editor, entry[0].type)?.component) {
-    // The caret in the text of a grid column shows the column's settings.
-    content = (
-      <>
-        <BlockSettingsForm node={entry[0]} path={entry[1]} />
-        {innerBlock && <BlockShortcuts node={innerBlock} />}
-      </>
-    );
+    content = <BlockSettingsForm node={entry[0]} path={entry[1]} />;
   } else if (innerBlock && innerBlockPath) {
     content = (
       <>
@@ -425,13 +419,19 @@ export function BlockSettingsHost() {
         />
         <LayoutAndAppearance node={innerBlock} path={innerBlockPath} />
         <InnerBlockSettingsActions path={innerBlockPath} />
-        <BlockShortcuts node={innerBlock} />
       </>
     );
   }
   if (!content) return null;
 
-  return createPortal(<div data-block-settings="">{content}</div>, container);
+  return createPortal(
+    <>
+      <div data-block-settings="">{content}</div>
+      {/* Also with the settings of a grid column, which show for its text. */}
+      {innerBlock && <BlockShortcuts node={innerBlock} />}
+    </>,
+    container,
+  );
 }
 
 /**
