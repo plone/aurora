@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { csvBlob, readCsvFile } from '../csv';
 import type { RestApiRequest } from '../../shared/restapi/request';
 import { createUsersGroupsRestApiDriver } from './createRestApiDriver';
 import type { GroupResponse, UserResponse } from './usersGroupsService';
@@ -917,10 +918,114 @@ describe('createUsersGroupsRestApiDriver: deleting and resetting', () => {
     expect(driver.resetPasswords).toBeUndefined();
     expect(driver.exportUsersCsv).toBeUndefined();
     expect(driver.importUsersCsv).toBeUndefined();
-    expect(
-      createUsersGroupsRestApiDriver(fakeRequest({}).request, BACKEND)
-        .exportUsersCsv,
-    ).toBeUndefined();
+  });
+});
+
+describe('CSV files', () => {
+  it('exports what Plone answers', async () => {
+    const send = vi.fn(async () => 'id,username\r\nann,ann\r\n');
+    const driver = createUsersGroupsRestApiDriver(
+      send as unknown as RestApiRequest,
+      BACKEND,
+    );
+    const file = await driver.exportUsersCsv?.();
+    expect(await readCsvFile(file as Blob)).toBe('id,username\r\nann,ann\r\n');
+    expect(send).toHaveBeenCalledWith('get', '/@users', {
+      headers: { Accept: 'text/csv' },
+    });
+  });
+
+  const file = () =>
+    csvBlob(
+      'username,email,roles,groups\n' +
+        'ann,ann@x.org,"Member,Editor","news,press"\n' +
+        'bob,bob@x.org,,news\n' +
+        'cat,cat@x.org,,\n',
+    );
+  const run = (routes: Record<string, Handler>) => {
+    const fake = fakeRequest(routes);
+    const driver = createUsersGroupsRestApiDriver(fake.request, BACKEND);
+    return { fake, answer: driver.importUsersCsv?.(file()) };
+  };
+  const answered = {
+    items: [{ id: 'ann' }, { error: { message: 'In use' } }, { id: 'cat' }],
+  };
+
+  it('creates the users without their groups, and then adds them', async () => {
+    const { fake, answer } = run({
+      'post /@users': answered,
+      'patch /@groups/news': {},
+      'patch /@groups/press': () => {
+        throw refused(400, 'No');
+      },
+    });
+    expect(await answer).toEqual({
+      rows: [
+        { line: 2, userId: 'ann' },
+        { line: 3, error: 'In use' },
+        { line: 4, userId: 'cat' },
+      ],
+      validationErrors: [],
+      groups: {
+        succeeded: ['news'],
+        failed: [{ id: 'press', status: 400, details: 'No' }],
+        skipped: [],
+      },
+    });
+    const sent = fake.dataOf('post /@users')[0] as FormData;
+    const upload = sent.get('file') as File;
+    expect(upload.type).toBe('text/csv');
+    expect(await readCsvFile(upload)).toBe(
+      'username,email,roles\r\nann,ann@x.org,"Member,Editor"\r\n' +
+        'bob,bob@x.org,\r\ncat,cat@x.org,\r\n',
+    );
+    // Only the ones that were created.
+    expect(fake.dataOf('patch /@groups/news')).toEqual([
+      { users: { ann: true } },
+    ]);
+  });
+
+  it('reads the rows of a 400: the status is only the last one', async () => {
+    const { answer } = run({
+      'post /@users': () => {
+        throw { status: 400, data: answered };
+      },
+      'patch /@groups/news': {},
+      'patch /@groups/press': {},
+    });
+    expect((await answer)?.rows.map(({ userId }) => userId)).toEqual([
+      'ann',
+      undefined,
+      'cat',
+    ]);
+  });
+
+  it('says why Plone refused the file', async () => {
+    const problem = { field: 'email', message: 'Email is required.' };
+    const { fake, answer } = run({
+      'post /@users': () => {
+        throw { status: 400, data: { error: { errors: [problem, problem] } } };
+      },
+    });
+    expect(await answer).toMatchObject({
+      rows: [],
+      validationErrors: [
+        { line: null, column: 'email', message: 'Email is required.' },
+      ],
+    });
+    expect(fake.keys()).toEqual(['post /@users']);
+  });
+
+  it('fails when Plone refuses the request', async () => {
+    const { answer } = run({
+      'post /@users': () => {
+        throw refused(401, 'Too many roles specified.');
+      },
+    });
+    await expect(answer).rejects.toMatchObject({
+      status: 401,
+      message: 'Too many roles specified.',
+    });
   });
 });
 

@@ -19,6 +19,7 @@ export function restApiRequest(cli: PloneClient): RestApiRequest {
         config: cli.config,
         data: options?.data,
         params: options?.params,
+        headers: options?.headers,
       })
     ).data;
 }

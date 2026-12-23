@@ -1,4 +1,4 @@
-import { useCallback, useMemo, useRef, useState } from 'react';
+import { useCallback, useId, useMemo, useRef, useState } from 'react';
 import {
   Button,
   Cell,
@@ -26,6 +26,7 @@ import {
 import { useDebouncedValue } from '../../../shared/useDebouncedValue';
 import { useDriverData } from '../../../shared/useDriverData';
 import { useMediaQuery } from '../../../shared/useMediaQuery';
+import { download } from '../../download';
 import { useUsersGroupsDriver } from '../../driver';
 import { toFailure } from '../../failure';
 import { messages } from '../../messages';
@@ -50,6 +51,7 @@ import {
   type UsersBulkKind,
 } from '../BulkActions/UsersBulkDialog';
 import { useSelection } from '../BulkActions/useSelection';
+import { CsvImportDialog } from '../CsvImportDialog/CsvImportDialog';
 import { DeleteUserDialog } from '../DeleteUserDialog/DeleteUserDialog';
 import { RoleBadge } from '../RoleBadge/RoleBadge';
 import { UserSheet } from '../UserSheet/UserSheet';
@@ -186,6 +188,9 @@ function Users({
 
   const hrefOf = (id: string) => usersGroupsHref(basePath, 'users', id);
   const [isAdding, setIsAdding] = useState(false);
+  const [isImporting, setIsImporting] = useState(false);
+  const [isExporting, setIsExporting] = useState(false);
+  const exportHelpId = useId();
   const [toDelete, setToDelete] = useState<UserSummary>();
   const close = () => navigate(usersGroupsHref(basePath, 'users'));
 
@@ -234,6 +239,22 @@ function Users({
       }
     },
     onDelete: setToDelete,
+  };
+
+  const onExport = async () => {
+    setIsExporting(true);
+    try {
+      const file = await driver.exportUsersCsv?.();
+      if (file) download(file, 'users.csv');
+    } catch (reason) {
+      notify({
+        title: t(messages.csvExportError),
+        description: t(toFailure(reason).message),
+        variant: 'error',
+      });
+    } finally {
+      setIsExporting(false);
+    }
   };
 
   const clear = () => {
@@ -295,14 +316,33 @@ function Users({
             </SelectItem>
           ))}
         </Select>
-        <Button
-          variant="primary"
-          accent
-          className="ms-auto"
-          onPress={() => setIsAdding(true)}
-        >
-          {t(messages.userAdd)}
-        </Button>
+        <div className="ms-auto flex flex-wrap gap-2">
+          {driver.exportUsersCsv && (
+            <Button
+              isPending={isExporting}
+              aria-describedby={exportHelpId}
+              onPress={() => void onExport()}
+            >
+              {t(messages.csvExport)}
+            </Button>
+          )}
+          {driver.importUsersCsv && (
+            <Button onPress={() => setIsImporting(true)}>
+              {t(messages.csvImport)}
+            </Button>
+          )}
+          <Button variant="primary" accent onPress={() => setIsAdding(true)}>
+            {t(messages.userAdd)}
+          </Button>
+        </div>
+        {driver.exportUsersCsv && (
+          <p
+            id={exportHelpId}
+            className="m-0 w-full text-end text-xs text-quanta-pigeon"
+          >
+            {t(messages.csvExportHelp)}
+          </p>
+        )}
       </div>
 
       {searchFirst && (
@@ -425,6 +465,14 @@ function Users({
           void reload();
           restoreFocus(id);
         }}
+      />
+      <CsvImportDialog
+        isOpen={isImporting}
+        onClose={() => setIsImporting(false)}
+        viewer={viewer}
+        settings={settings}
+        roles={roles}
+        onImported={() => void reload()}
       />
       <AddUserDialog
         isOpen={isAdding}

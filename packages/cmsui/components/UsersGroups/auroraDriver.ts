@@ -1,6 +1,7 @@
 import {
   NO_USERS_GROUPS_CAPABILITIES,
   withQuery,
+  type ImportResult,
   type UsersGroupsCapabilities,
   type UsersGroupsDriver,
 } from '@plone/controlpanels';
@@ -76,6 +77,24 @@ export function createUsersGroupsAuroraDriver(
           },
           resetPasswords: (ids: string[]) =>
             request(`${API}/@reset-passwords`, { ids }),
+        }
+      : {}),
+
+    // As JSON, like everything else: the route takes no other forms.
+    ...(capabilities.csvExport
+      ? {
+          exportUsersCsv: async () => {
+            const { csv } = await request<{ csv: string }>(
+              `${API}/@export-users`,
+            );
+            return new Blob([csv], { type: 'text/csv;charset=utf-8' });
+          },
+        }
+      : {}),
+    ...(capabilities.csvImport
+      ? {
+          importUsersCsv: async (file: Blob): Promise<ImportResult> =>
+            request(`${API}/@import-users`, { csv: await file.text() }),
         }
       : {}),
 

@@ -63,6 +63,25 @@ describe('the users and groups Aurora driver', () => {
     ]);
   });
 
+  it('sends and gets CSV files as JSON, when the backend has them', async () => {
+    expect(driver.exportUsersCsv).toBeUndefined();
+    expect(driver.importUsersCsv).toBeUndefined();
+    const withCsv = createUsersGroupsAuroraDriver({
+      ...NO_USERS_GROUPS_CAPABILITIES,
+      csvExport: true,
+      csvImport: true,
+    });
+    const fetchMock = answer({ csv: 'id\nann\n' });
+    const file = await withCsv.exportUsersCsv?.();
+    expect(file?.type).toMatch(/^text\/csv/);
+    expect(file?.size).toBe(7);
+    await withCsv.importUsersCsv?.({ text: async () => 'a,b' } as Blob);
+    expect(fetchMock.mock.calls[1]).toMatchObject([
+      '/@users-groups/@import-users',
+      { method: 'POST', body: '{"csv":"a,b"}' },
+    ]);
+  });
+
   it('fails with the message and the status of the answer', async () => {
     answer({ message: 'Not allowed' }, { status: 403 });
     await expect(driver.listRoles()).rejects.toMatchObject({

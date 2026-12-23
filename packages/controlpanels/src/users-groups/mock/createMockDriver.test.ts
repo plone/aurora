@@ -223,20 +223,20 @@ describe('the mock driver', () => {
     expect((await driver.getUser('anna')).fullname).toBe('Anna Rossi');
   });
 
-  it('has every capability but exactRoles and CSV by default, and can turn them off', () => {
+  it('has every capability but exactRoles by default, and can turn them off', () => {
     const driver = createUsersGroupsMockDriver();
     expect(driver.capabilities).toEqual({
       passwordReset: true,
       setPassword: true,
       localRolesCleanup: true,
       exactRoles: false,
-      csvExport: false,
-      csvImport: false,
+      csvExport: true,
+      csvImport: true,
       nestedGroups: true,
     });
     expect(driver.resetPassword).toBeDefined();
     const basic = createUsersGroupsMockDriver({
-      capabilities: { passwordReset: false },
+      capabilities: { passwordReset: false, csvExport: false },
     });
     expect(basic.capabilities.passwordReset).toBe(false);
     expect(basic.resetPassword).toBeUndefined();

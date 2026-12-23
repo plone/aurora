@@ -4,6 +4,7 @@ import { isPseudoRole, splitRoles } from '../roles';
 import type {
   BulkFailure,
   BulkResult,
+  CsvProblem,
   GroupChanges,
   GroupNode,
   GroupRef,
@@ -44,9 +45,8 @@ export function toUsersGroupsCapabilities(
     localRolesCleanup: true,
     nestedGroups: true,
     exactRoles: backend.directRoles,
-    // PR 8.
-    csvExport: false,
-    csvImport: false,
+    csvExport: true,
+    csvImport: true,
   };
 }
 
@@ -62,6 +62,29 @@ export interface UserResponse {
     items: Array<{ id: string; title: string }>;
   };
   [property: string]: unknown;
+}
+
+/** The answer of `POST @users` with a file: a user or an error for each row. */
+export interface UsersImportResponse {
+  items: Array<{ id?: string; error?: { message?: string } }>;
+}
+
+/** The answer when a row lacks something: then Plone creates no user. */
+interface UsersRefusedResponse {
+  error: { errors: Array<{ field?: string; message: string }> };
+}
+
+/** Each problem once: Plone doesn't say in which row it is. */
+export function toCsvProblems(body: unknown): CsvProblem[] | undefined {
+  const errors = (body as UsersRefusedResponse | undefined)?.error?.errors;
+  if (!Array.isArray(errors)) return undefined;
+  const seen = new Map(errors.map((error) => [error.message, error]));
+  return [...seen.values()].map(({ field, message }) => ({
+    line: null,
+    column: field,
+    message,
+    blocking: true,
+  }));
 }
 
 export interface UsersListResponse {

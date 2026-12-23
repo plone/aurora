@@ -8,12 +8,23 @@
 export type RestApiRequest = <T = unknown>(
   method: 'get' | 'post' | 'patch' | 'put' | 'delete',
   path: string,
-  options?: { data?: unknown; params?: Record<string, string> },
+  options?: {
+    /** Sent as JSON, but a `FormData`, which is sent as it is. */
+    data?: unknown;
+    params?: Record<string, string>;
+    headers?: Record<string, string>;
+  },
 ) => Promise<T>;
 
 /** The status of a failed request, from what a `RestApiRequest` rejects with. */
 export function statusOf(error: unknown): number | undefined {
   return Number((error as { status?: number })?.status) || undefined;
+}
+
+/** The body of a failed request, as `@plone/client` (`data`) or superagent (`response.body`) give it. */
+export function bodyOf(error: unknown): unknown {
+  const failure = error as { data?: unknown; response?: { body?: unknown } };
+  return failure?.data ?? failure?.response?.body;
 }
 
 /**
@@ -31,12 +42,9 @@ function withoutQuery(text: string): string {
  * strings are left out of it: they may hold searches or emails.
  */
 export function errorMessage(error: unknown, fallback: string): string {
-  const failure = error as {
-    data?: { message?: string; error?: { message?: string } };
-    response?: { body?: { message?: string; error?: { message?: string } } };
-    message?: string;
-  };
-  const body = failure?.data ?? failure?.response?.body;
+  const failure = error as { message?: string };
+  const body = bodyOf(error) as
+    { message?: string; error?: { message?: string } } | undefined;
   return withoutQuery(
     body?.message || body?.error?.message || failure?.message || fallback,
   );
@@ -45,7 +53,7 @@ export function errorMessage(error: unknown, fallback: string): string {
 /**
  * Wraps an app's request so it fails with plone.restapi's message and the
  * status: rejects with an `Error` whose `message` is `errorMessage(error,
- * fallback)` and whose `status` is `statusOf(error)`. The fallback is
+ * fallback)`, whose `status` is `statusOf(error)` and whose `data` is the body. The fallback is
  * `GET /path failed (404)` (method, path, status) without the query string of `path`, which may
  * hold searches or emails, so they never reach an error shown or copied in
  * the UI.
@@ -69,7 +77,7 @@ export function wrapRequest(send: RestApiRequest): RestApiRequest {
             }`,
           ),
         ),
-        { status },
+        { status, data: bodyOf(error) },
       );
     });
 }

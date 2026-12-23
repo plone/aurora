@@ -1,4 +1,5 @@
 import type { UsersGroupsDriver } from '../driver';
+import { csvBlob, formatCsv, parseCsv, readCsvFile } from '../csv';
 import { buildGroupIndex } from '../groupGraph';
 import {
   groupRolesToSave,
@@ -13,6 +14,7 @@ import type {
   GroupDetails,
   GroupNode,
   PrincipalRef,
+  ImportResult,
   RoleInfo,
   UpdateGroupResult,
   UserDetails,
@@ -23,6 +25,7 @@ import {
   groupNotSaved,
   toBulkFailure,
   toBulkResult,
+  toCsvProblems,
   toGroupNode,
   toGroupPage,
   toGroupSummary,
@@ -37,9 +40,11 @@ import {
   type UserResponse,
   type UserSchemaResponse,
   type UsersGroupsBackend,
+  type UsersImportResponse,
   type UsersListResponse,
 } from './usersGroupsService';
 import {
+  bodyOf,
   statusOf,
   withQuery,
   wrapRequest,
@@ -134,7 +139,6 @@ export function createUsersGroupsRestApiDriver(
     return new Map(settled.succeeded.map(({ value }) => groupInfoOf(value)));
   }
 
-  /** `known`: the groups, already loaded (a bulk change loads them once). */
   /** The user with all their groups. */
   async function readUser(id: string): Promise<UserResponse> {
     const path = userPath(id);
@@ -152,6 +156,7 @@ export function createUsersGroupsRestApiDriver(
     return user;
   }
 
+  /** `known`: the groups, already loaded (a bulk change loads them once). */
   async function getUser(id: string, known?: GroupInfo): Promise<UserDetails> {
     const user = await readUser(id);
     return toUserDetails(user, known ?? (await groupInfo(userGroupIds(user))));
@@ -195,6 +200,67 @@ export function createUsersGroupsRestApiDriver(
 
   const patchMembers = (groupId: string, users: Record<string, boolean>) =>
     request('patch', groupPath(groupId), { data: { users } });
+
+  async function exportUsersCsv(): Promise<Blob> {
+    const text = await request<unknown>('get', '/@users', {
+      headers: { Accept: 'text/csv' },
+    });
+    if (typeof text !== 'string') throw new Error('No CSV file received');
+    return csvBlob(text);
+  }
+
+  async function importUsersCsv(file: Blob): Promise<ImportResult> {
+    const [header, ...rows] = parseCsv(await readCsvFile(file));
+    const groupsAt = header?.cells.indexOf('groups') ?? -1;
+    // `POST @users` ignores the groups, so they are added afterwards.
+    const form = new FormData();
+    form.append(
+      'file',
+      csvBlob(
+        formatCsv(
+          (header ? [header, ...rows] : []).map(({ cells }) =>
+            cells.filter((_, i) => i !== groupsAt),
+          ),
+        ),
+      ),
+      'users.csv',
+    );
+    let answer: UsersImportResponse;
+    try {
+      answer = await request('post', '/@users', { data: form });
+    } catch (error) {
+      // The status is the last row's: the others may have been created.
+      const body = bodyOf(error);
+      const validationErrors = toCsvProblems(body);
+      if (validationErrors) {
+        return {
+          rows: [],
+          validationErrors,
+          groups: { succeeded: [], failed: [], skipped: [] },
+        };
+      }
+      if (!Array.isArray((body as UsersImportResponse)?.items)) throw error;
+      answer = body as UsersImportResponse;
+    }
+
+    const members = new Map<string, Record<string, boolean>>();
+    const results = rows.map(({ line, cells }, i) => {
+      const { id, error } = answer.items[i] ?? {};
+      if (!id) return { line, error: error?.message ?? '' };
+      const groups = (groupsAt < 0 ? '' : (cells[groupsAt] ?? '')).split(',');
+      for (const group of groups.map((name) => name.trim()).filter(Boolean)) {
+        members.set(group, { ...members.get(group), [id]: true });
+      }
+      return { line, userId: id };
+    });
+    return {
+      rows: results,
+      validationErrors: [],
+      groups: await bulk([...members.keys()], (group) =>
+        patchMembers(group, members.get(group) ?? {}),
+      ),
+    };
+  }
 
   /** Every group with all its members: the listing, completing the groups it cut. */
   async function listGroupsComplete(): Promise<GroupResponse[]> {
@@ -642,6 +708,8 @@ export function createUsersGroupsRestApiDriver(
     };
     driver.resetPasswords = (ids) => bulk(ids, reset);
   }
+  if (capabilities.csvExport) driver.exportUsersCsv = exportUsersCsv;
+  if (capabilities.csvImport) driver.importUsersCsv = importUsersCsv;
 
   return driver;
 }

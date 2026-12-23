@@ -1,3 +1,4 @@
+import { readFile } from 'node:fs/promises';
 import type { Page } from '@playwright/test';
 import { expect, test } from '../../../tooling/playwright/test';
 import { login } from '../../../tooling/playwright/login';
@@ -458,6 +459,54 @@ test.describe('The users and groups control panel', () => {
     await expect(
       page.getByRole('checkbox', { name: 'Sam Hill, Administrators' }),
     ).toHaveAccessibleDescription(/gives the Manager role/);
+  });
+
+  test('exports users, and imports a file with problems', async ({ page }) => {
+    await page.goto(USERS);
+    const downloading = page.waitForEvent('download');
+    await page.getByRole('button', { name: 'Export CSV' }).click();
+    const file = await (await downloading).path();
+    const exported = await readFile(file, 'utf-8');
+    expect(exported).toMatch(/^id,username,fullname,email,roles,groups/);
+    expect(exported).toContain('ann,ann,Ann Lee');
+
+    await page.getByRole('button', { name: 'Import users…' }).click();
+    const dialog = page.getByRole('dialog', { name: 'Import users' });
+    const choosing = page.waitForEvent('filechooser');
+    await dialog.getByRole('button', { name: 'Choose a file' }).click();
+    // The exported users are there already. The last new one Plone refuses,
+    // because of the password.
+    await (
+      await choosing
+    ).setFiles({
+      name: 'new.csv',
+      mimeType: 'text/csv',
+      buffer: Buffer.from(
+        `username,fullname,email,password,roles,groups
+ann,Ann Lee,ann@example.com,${PASSWORD},,
+eve,Eve Müller,eve@example.com,${PASSWORD},"Editor, Member","AuthenticatedUsers, news-team"
+dan,Dan Hall,dan@example.com,short,Member,
+`,
+      ),
+    });
+    await expect(dialog).toContainText(
+      'To import: 2. Left out because of a problem: 1.',
+    );
+    await expect(dialog.getByRole('row', { name: /Ann Lee/ })).toContainText(
+      'The site already has this user',
+    );
+    await dialog.getByRole('button', { name: 'Import: 2' }).click();
+    await expect(dialog).toContainText('Users created: 1. Not created: 1.');
+    await expect(dialog).toContainText(/Line 4, dan: .*8 characters/);
+    await dialog.getByRole('button', { name: 'Close' }).click();
+
+    // The group's role is still only the group's.
+    const eve = page.getByRole('row', { name: /Eve Müller/ });
+    await expect(eve).toContainText('News team');
+    await expect(
+      eve.getByRole('button', { name: 'Editor. Inherited from News team' }),
+    ).toBeVisible();
+    await expect(page.getByRole('row', { name: /Dan Hall/ })).toHaveCount(0);
   });
 
   test("takes over the URLs of Volto's control panels", async ({ page }) => {
