@@ -84,6 +84,13 @@ function Confirmation({
         {t(messages.userDeleteTitle, { name: user.name })}
       </Heading>
       <p className="m-0 text-sm">{t(messages.userDeleteExplanation)}</p>
+      {user.name !== user.id && (
+        <ul className="m-0 list-disc ps-5 text-sm wrap-anywhere">
+          <li>
+            {t(messages.bulkNameWithId, { name: user.name, id: user.id })}
+          </li>
+        </ul>
+      )}
       <DeleteUserOptions
         settings={settings}
         value={options}
@@ -96,7 +103,7 @@ function Confirmation({
         </Notice>
       )}
       <div className="flex justify-end gap-2">
-        <Button onPress={onClose} isDisabled={isDeleting}>
+        <Button autoFocus onPress={onClose} isDisabled={isDeleting}>
           {t(messages.userCancel)}
         </Button>
         <Button

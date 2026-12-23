@@ -25,6 +25,7 @@ const meta = {
     roles: mockData.roles,
     onClose: action('close'),
     onImported: action('imported'),
+    onShowUsers: action('showUsers'),
   },
 } satisfies Meta<typeof CsvImportDialog>;
 
@@ -54,7 +55,7 @@ const choose = async (text: string) => {
 const importRows = async () => {
   const button = await find(() =>
     [...document.querySelectorAll('button')].find((item) =>
-      /^Import: [1-9]/.test(item.textContent ?? ''),
+      /^Create [1-9]/.test(item.textContent ?? ''),
     ),
   );
   await fireEvent.click(button);

@@ -1,6 +1,7 @@
 import { parseCsv, readCsvFile } from './csv';
 import {
   importReport,
+  mergeReports,
   planImport,
   toImportFile,
   type ImportContext,
@@ -183,13 +184,14 @@ describe('toImportFile', () => {
 
 it('importReport tells the failed rows and the missing groups apart', () => {
   const { rows } = plan(
-    'username,email,groups\nann,a@x.org,"press,admins"\nbob,b@x.org,press\ncat,c@x.org,',
+    'username,email,groups\nann,a@x.org,"press,admins"\nbob,b@x.org,press\ncat,c@x.org,\ndan,d@x.org,',
   );
   const report = importReport(rows, {
     rows: [
       { line: 2, userId: 'ann' },
       { line: 3, error: 'In use' },
       { line: 4, userId: 'cat' },
+      { line: 5, error: '' },
     ],
     validationErrors: [],
     groups: {
@@ -199,8 +201,18 @@ it('importReport tells the failed rows and the missing groups apart', () => {
     },
   });
   expect(report).toEqual({
-    created: 2,
+    created: ['ann', 'cat'],
     failed: [{ row: rows[1], error: 'In use' }],
+    waiting: [rows[3]],
     missingGroups: [{ row: rows[0], groups: ['press'] }],
   });
+
+  expect(
+    mergeReports(report, {
+      created: ['dan'],
+      failed: [],
+      waiting: [],
+      missingGroups: [],
+    }),
+  ).toEqual({ ...report, created: ['ann', 'cat', 'dan'], waiting: [] });
 });

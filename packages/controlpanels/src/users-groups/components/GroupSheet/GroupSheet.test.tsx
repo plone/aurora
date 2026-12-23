@@ -141,15 +141,16 @@ describe('the Groups tab', () => {
     const { driver, notify } = renderPanel('groups');
     fireEvent.click(await screen.findByRole('button', { name: 'Add group' }));
     await screen.findByRole('dialog', { name: 'Add group' });
-    expect(button('Add')).toBeDisabled();
+    expect(button('Create group')).toBeDisabled();
     setText('Title', 'Web team');
-    setText('Id', 'web-team');
+    // Suggested from the title.
+    expect(field('Group id')).toHaveValue('web-team');
     fireEvent.click(role('Reviewer'));
-    press('Add');
+    press('Create group');
     await sheet('Web team');
     expect(path()).toBe('/base/groups/web-team');
     expect(notify).toHaveBeenCalledWith(
-      expect.objectContaining({ title: 'Web team added' }),
+      expect.objectContaining({ title: 'Web team created' }),
     );
     expect(await driver.getGroup('web-team')).toMatchObject({
       title: 'Web team',
@@ -158,15 +159,41 @@ describe('the Groups tab', () => {
     });
   });
 
-  it('keeps what was typed when the id is taken', async () => {
+  it('says when the id is taken', async () => {
     renderPanel('groups');
     fireEvent.click(await screen.findByRole('button', { name: 'Add group' }));
     await screen.findByRole('dialog', { name: 'Add group' });
     setText('Title', 'Editors again');
-    setText('Id', 'Editors');
-    press('Add');
+    setText('Group id', 'Editors');
+    await screen.findByText('A group with this id already exists.');
+    expect(button('Create group')).toBeDisabled();
+    // An id of one's own isn't replaced by a suggestion.
+    setText('Group id', 'editors-2');
+    setText('Title', 'More editors');
+    expect(field('Group id')).toHaveValue('editors-2');
+    expect(button('Create group')).toBeEnabled();
+  });
+
+  it('keeps what was typed when Plone refuses it', async () => {
+    const driver = createUsersGroupsMockDriver();
+    driver.createGroup = () =>
+      Promise.reject(Object.assign(new Error('No'), { status: 400 }));
+    renderPanel('groups', { driver });
+    fireEvent.click(await screen.findByRole('button', { name: 'Add group' }));
+    await screen.findByRole('dialog', { name: 'Add group' });
+    setText('Title', 'Web team');
+    press('Create group');
     await screen.findByText(/The group couldn't be added/);
-    expect(field('Title')).toHaveValue('Editors again');
+    expect(field('Title')).toHaveValue('Web team');
+  });
+
+  it('filters by a role, also through another group', async () => {
+    renderPanel('groups');
+    await screen.findByRole('row', { name: /Newsroom/ });
+    fireEvent.click(screen.getByRole('button', { name: /Role/ }));
+    fireEvent.click(await screen.findByRole('option', { name: 'Editor' }));
+    expect(screen.getByRole('row', { name: /Newsroom/ })).toBeInTheDocument();
+    expect(screen.queryByRole('row', { name: /^.*Reviewers/ })).toBeNull();
   });
 });
 
@@ -249,7 +276,7 @@ describe('the group sheet', () => {
   it('removes a member group', async () => {
     const { driver } = renderPanel('groups/Editors');
     const dialog = await sheet('Editors');
-    expect(dialog.getByText('Group, members: 1')).toBeInTheDocument();
+    expect(dialog.getByText('Group · 1 member')).toBeInTheDocument();
     press('Remove Press office');
     await waitFor(() =>
       expect(
@@ -312,7 +339,7 @@ describe('the group sheet', () => {
     await sheet('Administrators');
     expect(button('Remove Marco Bianchi')).toBeDisabled();
     expect(role('Manager')).toBeDisabled();
-    expect(button('Delete group')).toBeDisabled();
+    expect(button('Delete group…')).toBeDisabled();
   });
 
   it('keeps a Manager group from a Site Administrator', async () => {
@@ -327,16 +354,16 @@ describe('the group sheet', () => {
     expect(field('Title')).toBeEnabled();
     expect(role('Reviewer')).toBeDisabled();
     expect(screen.queryByRole('combobox')).toBeNull();
-    expect(button('Delete group')).toBeDisabled();
+    expect(button('Delete group…')).toBeDisabled();
   });
 
   it('shows the logged-in users read-only', async () => {
     renderPanel('groups/AuthenticatedUsers');
     const dialog = await sheet('Logged-in users');
-    expect(field('Title')).toBeDisabled();
+    expect(field('Title')).toHaveAttribute('readonly');
     expect(dialog.queryByRole('checkbox')).toBeNull();
     expect(dialog.queryByRole('heading', { name: 'Members' })).toBeNull();
-    expect(dialog.queryByRole('button', { name: 'Delete group' })).toBeNull();
+    expect(dialog.queryByRole('button', { name: /^Delete group/ })).toBeNull();
   });
 
   it('shows more of a long list of members', async () => {
@@ -355,20 +382,18 @@ describe('the group sheet', () => {
     renderPanel('groups/Newsroom', { driver });
     const dialog = await sheet('Newsroom');
     expect(dialog.getAllByRole('listitem')).toHaveLength(5);
-    press('Show more members');
+    press('Show more');
     await waitFor(() =>
       expect(dialog.getAllByRole('listitem').length).toBeGreaterThan(5),
     );
-    expect(
-      screen.queryByRole('button', { name: 'Show more members' }),
-    ).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Show more' })).toBeNull();
   });
 
   it('deletes the group, also with unsaved changes', async () => {
     const { driver } = renderPanel('groups/Editors');
     await sheet('Editors');
     setText('Title', 'Writers');
-    press('Delete group');
+    press('Delete group…');
     const question = await screen.findByRole('alertdialog');
     fireEvent.click(
       within(question).getByRole('button', { name: 'Delete group' }),

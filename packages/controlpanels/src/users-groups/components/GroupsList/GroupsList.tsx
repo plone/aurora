@@ -11,11 +11,13 @@ import {
   MenuTrigger,
   Row,
   SearchField,
+  Select,
+  SelectItem,
   Table,
   TableBody,
   TableHeader,
 } from '@plone/quanta';
-import { MoreoptionsIcon } from '@plone/icons';
+import { LockIcon, MoreoptionsIcon } from '@plone/icons';
 import {
   useNavigate,
   useTranslate,
@@ -25,21 +27,20 @@ import { useDriverData } from '../../../shared/useDriverData';
 import { useMediaQuery } from '../../../shared/useMediaQuery';
 import { planGroupsDeletion } from '../../bulk';
 import { useUsersGroupsDriver } from '../../driver';
-import { toFailure } from '../../failure';
 import { groupRoleAssignments, groupTitle } from '../../groupForm';
 import { buildGroupIndex, type GroupIndex } from '../../groupGraph';
-import { messages } from '../../messages';
+import { REASON_MESSAGES, counted, messages } from '../../messages';
 import { usersGroupsHref } from '../../paths';
-import { groupAccess, viewerFrom, wouldLockOut } from '../../permissions';
+import { groupAccess, wouldLockOut } from '../../permissions';
 import type {
   GroupSummary,
-  RoleAssignment,
   RoleInfo,
   UsersGroupsSettings,
   Viewer,
 } from '../../types';
 import { useRestoreFocus } from '../../useRestoreFocus';
 import { useRoleTitle } from '../../useRoleTitle';
+import { loadViewer } from '../../viewer';
 import { AddGroupDialog } from '../AddGroupDialog/AddGroupDialog';
 import { BulkDialog } from '../BulkActions/BulkDialog';
 import { OutcomeNotice } from '../BulkActions/OutcomeNotice';
@@ -48,8 +49,16 @@ import { useBulkOutcome } from '../BulkActions/useBulkOutcome';
 import { useSelection } from '../BulkActions/useSelection';
 import { DeleteGroupDialog } from '../DeleteGroupDialog/DeleteGroupDialog';
 import { GroupSheet } from '../GroupSheet/GroupSheet';
-import { Notice } from '../Notice/Notice';
+import {
+  Filters,
+  LoadError,
+  Loading,
+  NARROW,
+  ReasonedMenuItem,
+  SearchFirst,
+} from '../ListParts/ListParts';
 import { RoleBadge } from '../RoleBadge/RoleBadge';
+import { StatusChip } from '../StatusChip/StatusChip';
 import {
   arrangeGroups,
   type GroupRow,
@@ -58,7 +67,10 @@ import {
 } from './groupsTable';
 
 const PAGE = 25;
-const NARROW = '(max-width: 640px)';
+/** With many groups, a shorter search would find too many. */
+const SHORTEST_SEARCH = 2;
+/** The Select's key for "no filter": never a role id. */
+const ANY = '@any';
 
 interface Setup {
   settings: UsersGroupsSettings;
@@ -74,25 +86,17 @@ interface GroupsPage {
   search: string;
 }
 
-function LoadError({ error, onRetry }: { error: Error; onRetry: () => void }) {
-  const t = useTranslate();
-  const { message, details } = toFailure(error);
-  return (
-    <div className="flex flex-col items-start gap-3">
-      <Notice variant="error" details={[details]}>
-        {t(messages.groupsLoadError)} {t(message)}
-      </Notice>
-      <Button onPress={onRetry}>{t(messages.usersRetry)}</Button>
-    </div>
-  );
-}
-
 export interface GroupsListProps {
   viewer: Viewer;
   /** Where the control panel lives. */
   basePath: string;
+  /** The app's users and groups settings form. */
+  settingsHref: string;
   /** The group whose sheet is open, from the URL. */
   openId?: string;
+  /** Whether the dialog that adds a group is open: its button is in the panel's header. */
+  isAdding: boolean;
+  onAddingChange: (isAdding: boolean) => void;
 }
 
 /**
@@ -102,7 +106,6 @@ export interface GroupsListProps {
  * over the list.
  */
 export function GroupsList(props: GroupsListProps) {
-  const t = useTranslate();
   const driver = useUsersGroupsDriver();
   const load = useCallback(async (): Promise<Setup> => {
     const [settings, roles] = await Promise.all([
@@ -113,14 +116,16 @@ export function GroupsList(props: GroupsListProps) {
   }, [driver]);
   const { data, error, reload } = useDriverData(load);
 
-  if (error) return <LoadError error={error} onRetry={() => void reload()} />;
-  if (!data) {
+  if (error) {
     return (
-      <p role="status" className="text-sm">
-        {t(messages.groupsLoading)}
-      </p>
+      <LoadError
+        message={messages.groupsLoadError}
+        error={error}
+        onRetry={() => void reload()}
+      />
     );
   }
+  if (!data) return <Loading label={messages.groupsLoading} />;
   return <Groups setup={data} {...props} />;
 }
 
@@ -128,7 +133,10 @@ function Groups({
   setup,
   viewer,
   basePath,
+  settingsHref,
   openId,
+  isAdding,
+  onAddingChange,
 }: GroupsListProps & { setup: Setup }) {
   const t = useTranslate();
   const navigate = useNavigate();
@@ -138,7 +146,12 @@ function Groups({
   const roleTitle = useRoleTitle(roles);
 
   const [searchText, setSearchText] = useState('');
-  const search = useDebouncedValue(searchText.trim());
+  const [role, setRole] = useState<string>();
+  // On a small screen, the checkboxes only show up when asked for.
+  const [isSelecting, setIsSelecting] = useState(false);
+  const typed = useDebouncedValue(searchText.trim());
+  const search =
+    settings.manyGroups && typed.length < SHORTEST_SEARCH ? '' : typed;
   const searchFirst = settings.manyGroups && !search;
   const [sort, setSort] = useState<GroupsSort>({
     column: 'title',
@@ -155,8 +168,7 @@ function Groups({
     const [page, graph, current] = await Promise.all([
       driver.searchGroups({ search: search || undefined, limit }),
       driver.listGroupGraph(),
-      // Plone's own `admin` is outside the site: not found, and in no group.
-      driver.getUser(viewer.id).then(viewerFrom, () => viewer),
+      loadViewer(driver, viewer, { manyUsers: settings.manyUsers }),
     ]);
     return {
       ...page,
@@ -164,7 +176,7 @@ function Groups({
       viewer: current,
       search,
     };
-  }, [driver, searchFirst, search, limit, viewer]);
+  }, [driver, searchFirst, search, limit, viewer, settings.manyUsers]);
   const { data, error, isLoading, reload } = useDriverData(load);
   const current = data?.viewer ?? viewer;
 
@@ -183,8 +195,9 @@ function Groups({
         }),
         sort,
         roleTitle,
+        role,
       ),
-    [data, sort, roleTitle, t],
+    [data, sort, roleTitle, role, t],
   );
   // A failed "Load more" keeps the groups it had; a failed search doesn't
   // show the ones of the search before.
@@ -192,7 +205,6 @@ function Groups({
 
   const hrefOf = (id: string) => usersGroupsHref(basePath, 'groups', id);
   const close = () => navigate(usersGroupsHref(basePath, 'groups'));
-  const [isAdding, setIsAdding] = useState(false);
   const [toDelete, setToDelete] = useState<GroupRow>();
   const list = useRef<HTMLDivElement>(null);
   const restoreFocus = useRestoreFocus(list, hrefOf);
@@ -215,29 +227,86 @@ function Groups({
     selection.selected.map(({ id, name }) => [id, name]),
   );
 
+  const index = data?.index ?? {};
   const actions: GroupActions = {
+    dependencies: [current, index, roles, bulk.outcome],
     hrefOf,
-    canDelete: (group) => {
-      const index = data?.index ?? {};
+    isProtected: (group) =>
+      groupAccess(current, group, index).reason === 'protectedGroup',
+    whyNoMembers: (group) => {
+      const { members, reason } = groupAccess(current, group, index);
+      if (members) return undefined;
+      return t(
+        reason && reason !== 'protectedGroup'
+          ? REASON_MESSAGES[reason]
+          : messages.groupMembersManagerOnly,
+      );
+    },
+    whyNoDelete: (group) => {
+      const access = groupAccess(current, group, index);
+      if (!access.delete) {
+        return t(
+          access.reason && access.reason !== 'protectedGroup'
+            ? REASON_MESSAGES[access.reason]
+            : messages.groupDeleteManagerOnly,
+        );
+      }
+      const check = wouldLockOut(
+        current,
+        { kind: 'deleteGroups', ids: [group.id] },
+        index,
+      );
+      return check.blocked ? t(REASON_MESSAGES[check.reason]) : undefined;
+    },
+    marksOf: (group) => {
+      const mark = bulk.markOf(group.id);
       return (
-        groupAccess(current, group, index).delete &&
-        !wouldLockOut(current, { kind: 'deleteGroups', ids: [group.id] }, index)
-          .blocked
+        <>
+          {groupAccess(current, group, index).reason === 'protectedGroup' && (
+            <StatusChip icon={LockIcon}>
+              {t(messages.usersProtected)}
+            </StatusChip>
+          )}
+          {mark === 'failed' && (
+            <StatusChip color="red">{t(messages.bulkNotUpdated)}</StatusChip>
+          )}
+          {mark === 'skipped' && (
+            <StatusChip>{t(messages.bulkSkippedMark)}</StatusChip>
+          )}
+        </>
       );
     },
     onDelete: setToDelete,
   };
 
   const empty = isLoading ? (
-    <p className="p-4 text-sm">{t(messages.groupsLoading)}</p>
+    <Loading label={messages.groupsLoading} />
   ) : (
     <div className="flex flex-col items-center gap-3 p-4 text-sm">
-      <span>{t(messages.groupsNoMatches)}</span>
-      {searchText && (
-        <Button onPress={() => setSearchText('')}>
-          {t(messages.usersClear)}
-        </Button>
-      )}
+      <span>
+        {t(
+          search && role
+            ? messages.groupsNoMatchesBoth
+            : search
+              ? messages.groupsNoMatchesSearch
+              : role
+                ? messages.groupsNoMatchesFilters
+                : messages.groupsNoMatches,
+          { search, filters: role ? roleTitle(role) : '' },
+        )}
+      </span>
+      <span className="flex flex-wrap justify-center gap-2">
+        {searchText && (
+          <Button size="S" accent onPress={() => setSearchText('')}>
+            {t(messages.usersClearSearch)}
+          </Button>
+        )}
+        {role && (
+          <Button size="S" onPress={() => setRole(undefined)}>
+            {t(messages.usersClearFilters)}
+          </Button>
+        )}
+      </span>
     </div>
   );
 
@@ -252,32 +321,59 @@ function Groups({
       <div className="flex flex-wrap items-end gap-3">
         <SearchField
           label={t(messages.groupsSearch)}
+          placeholder={t(
+            // Then Plone searches, and only by id.
+            settings.manyGroups
+              ? messages.groupsSearchById
+              : messages.groupsSearchPlaceholder,
+          )}
           value={searchText}
           onChange={setSearchText}
-          className="w-full max-w-sm"
+          // The only way in. Under an open sheet it would steal the focus.
+          autoFocus={settings.manyGroups && !openId}
+          className={isNarrow ? 'w-full' : 'w-full max-w-xs'}
         />
-        <Button
-          variant="primary"
-          accent
-          className="ms-auto"
-          onPress={() => setIsAdding(true)}
-        >
-          {t(messages.groupAdd)}
-        </Button>
+        <Filters isNarrow={isNarrow} count={role ? 1 : 0}>
+          <Select
+            label={t(messages.usersFilterRole)}
+            value={role ?? ANY}
+            onChange={(key) => setRole(key === ANY ? undefined : String(key))}
+          >
+            <SelectItem id={ANY}>{t(messages.usersAllRoles)}</SelectItem>
+            {roles.map(({ id }) => (
+              <SelectItem key={id} id={id}>
+                {roleTitle(id)}
+              </SelectItem>
+            ))}
+          </Select>
+        </Filters>
+        {isNarrow && showGroups && (
+          <Button
+            className="min-h-11"
+            onPress={() => {
+              setIsSelecting(!isSelecting);
+              if (isSelecting) selection.select([]);
+            }}
+          >
+            {t(isSelecting ? messages.bulkStop : messages.bulkStart)}
+          </Button>
+        )}
       </div>
 
       {searchFirst && (
-        <div className="flex flex-col items-center gap-1 px-4 py-10 text-center text-sm">
-          <p className="m-0 text-base font-semibold">
-            {t(messages.groupsSearchFirst)}
-          </p>
-          <p className="m-0 text-quanta-pigeon">
-            {t(messages.groupsSearchFirstHint)}
-          </p>
-        </div>
+        <SearchFirst
+          title={t(messages.groupsSearchFirst)}
+          settingsHref={settingsHref}
+        >
+          {t(messages.groupsSearchFirstHint)}
+        </SearchFirst>
       )}
       {error && !searchFirst && (
-        <LoadError error={error} onRetry={() => void reload()} />
+        <LoadError
+          message={messages.groupsLoadError}
+          error={error}
+          onRetry={() => void reload()}
+        />
       )}
       {bulk.outcome && (
         <OutcomeNotice
@@ -290,9 +386,11 @@ function Groups({
           }}
         />
       )}
-      {showGroups && (
+      {showGroups && (!isNarrow || isSelecting) && (
         <SelectionBar
           count={selection.selected.length}
+          idle={t(messages.bulkIdleGroups)}
+          isNarrow={isNarrow}
           onClear={() => {
             selection.select([]);
             restoreFocus('');
@@ -303,7 +401,7 @@ function Groups({
             isDisabled={bulk.isRunning}
             onPress={() => setIsDeletingSelected(true)}
           >
-            {t(messages.bulkDeleteGroups)}
+            {t(messages.bulkOpen, { action: t(messages.bulkDeleteGroups) })}
           </Button>
         </SelectionBar>
       )}
@@ -314,7 +412,7 @@ function Groups({
             roleTitle={roleTitle}
             empty={empty}
             actions={actions}
-            selection={selection}
+            selection={isSelecting ? selection : undefined}
           />
         ) : (
           <GroupsTable
@@ -333,13 +431,21 @@ function Groups({
         <p role="status" className="m-0 text-quanta-pigeon">
           {showGroups && !isLoading && (
             <>
-              {t(messages.groupsShown, { number: rows.length })}
-              {data?.mayHaveMore && <>. {t(messages.usersMayHaveMore)}</>}
+              {data?.mayHaveMore
+                ? t(messages.groupsMayHaveMore, { number: rows.length })
+                : t(
+                    counted(rows.length, {
+                      one: messages.groupsShownOne,
+                      other: messages.groupsShown,
+                    }),
+                    { number: rows.length },
+                  )}
             </>
           )}
         </p>
         {showGroups && data?.search === search && data.mayHaveMore && (
           <Button
+            accent
             isPending={isLoading}
             onPress={() => setMore({ search, limit: limit + PAGE })}
           >
@@ -351,8 +457,10 @@ function Groups({
       <GroupSheet
         id={openId}
         viewer={viewer}
+        settings={settings}
         roles={roles}
         onClose={close}
+        groupHref={hrefOf}
         onSaved={() => void reload()}
         onDeleted={() => {
           close();
@@ -383,11 +491,11 @@ function Groups({
       />
       <AddGroupDialog
         isOpen={isAdding}
-        onClose={() => setIsAdding(false)}
+        onClose={() => onAddingChange(false)}
         viewer={viewer}
         roles={roles}
         onCreated={(id) => {
-          setIsAdding(false);
+          onAddingChange(false);
           void reload();
           navigate(hrefOf(id));
         }}
@@ -397,8 +505,15 @@ function Groups({
 }
 
 interface GroupActions {
+  /** What the rows show besides the group: the table keeps them otherwise. */
+  dependencies: readonly unknown[];
   hrefOf: (id: string) => string;
-  canDelete: (group: GroupRow) => boolean;
+  isProtected: (group: GroupRow) => boolean;
+  /** `undefined` when it can be done. */
+  whyNoMembers: (group: GroupRow) => string | undefined;
+  whyNoDelete: (group: GroupRow) => string | undefined;
+  /** What sets the row apart, next to the title. */
+  marksOf: (group: GroupRow) => ReactNode;
   onDelete: (group: GroupRow) => void;
 }
 
@@ -417,18 +532,27 @@ const COLUMNS = [
   ['roles', messages.usersColumnRoles],
 ] as const;
 
-function Roles({
-  assignments,
+function GroupRoles({
+  group,
   roleTitle,
   showSource,
 }: {
-  assignments: RoleAssignment[];
+  group: GroupRow;
   roleTitle: (id: string) => string;
   showSource?: boolean;
 }) {
+  const t = useTranslate();
+  if (group.isSpecial) {
+    return (
+      <span className="text-quanta-pigeon">
+        {t(messages.groupsRolesNotReported)}
+      </span>
+    );
+  }
+  if (!group.assignments.length) return <>—</>;
   return (
     <span className="flex flex-wrap gap-1">
-      {assignments.map((assignment) => (
+      {group.assignments.map((assignment) => (
         <RoleBadge
           key={assignment.role}
           assignment={assignment}
@@ -485,30 +609,42 @@ function GroupsTable({
           {t(messages.usersColumnActions)}
         </Column>
       </TableHeader>
-      <TableBody items={groups} renderEmptyState={() => empty}>
+      <TableBody
+        items={groups}
+        dependencies={actions.dependencies}
+        renderEmptyState={() => empty}
+      >
         {(group) => (
           <Row
             id={group.id}
             href={actions.hrefOf(group.id)}
             textValue={group.name}
           >
-            <Cell>
-              <div className="flex flex-col">
-                <span className="truncate font-medium">{group.name}</span>
+            <Cell className="py-2 whitespace-normal">
+              <div className="flex flex-col gap-0.5 wrap-anywhere">
+                <span className="flex flex-wrap items-center gap-x-2 gap-y-1">
+                  <span className="font-medium">{group.name}</span>
+                  {actions.marksOf(group)}
+                </span>
                 {group.id !== group.name && (
-                  <span className="truncate text-xs text-quanta-pigeon">
+                  <span className="font-mono text-xs opacity-70">
                     {group.id}
                   </span>
                 )}
               </div>
             </Cell>
-            <Cell>{group.email}</Cell>
-            <Cell>{group.isSpecial ? '' : group.memberCount}</Cell>
+            <Cell>{group.email || '—'}</Cell>
+            <Cell className="tabular-nums">
+              {group.isSpecial ? t(messages.groupsEveryone) : group.memberCount}
+            </Cell>
             <Cell className="py-2 whitespace-normal">
-              <Roles assignments={group.assignments} roleTitle={roleTitle} />
+              <GroupRoles group={group} roleTitle={roleTitle} />
             </Cell>
             <Cell>
-              <GroupMenu group={group} actions={actions} />
+              {/* Plone manages it: there's only its sheet, by its row. */}
+              {!group.isSpecial && (
+                <GroupMenu group={group} actions={actions} />
+              )}
             </Cell>
           </Row>
         )}
@@ -534,14 +670,26 @@ function GroupMenu({
       <Menu
         aria-label={label}
         onAction={(key) => key === 'delete' && actions.onDelete(group)}
-        // The sheet says why.
-        disabledKeys={actions.canDelete(group) ? [] : ['delete']}
       >
         <MenuItem id="edit" href={actions.hrefOf(group.id)}>
-          {t(messages.usersEdit)}
+          {t(
+            actions.isProtected(group)
+              ? messages.usersView
+              : messages.usersEdit,
+          )}
         </MenuItem>
+        <ReasonedMenuItem
+          id="members"
+          href={actions.hrefOf(group.id)}
+          label={t(messages.groupsManageMembers)}
+          reason={actions.whyNoMembers(group)}
+        />
         <MenuSeparator />
-        <MenuItem id="delete">{t(messages.groupDelete)}</MenuItem>
+        <ReasonedMenuItem
+          id="delete"
+          label={t(messages.usersDelete)}
+          reason={actions.whyNoDelete(group)}
+        />
       </Menu>
     </MenuTrigger>
   );
@@ -554,7 +702,10 @@ function GroupCards({
   empty,
   actions,
   selection,
-}: GroupsProps) {
+}: Omit<GroupsProps, 'selection'> & {
+  /** Left out until selecting is turned on. */
+  selection?: GroupsProps['selection'];
+}) {
   const t = useTranslate();
   if (!groups.length) return <>{empty}</>;
   return (
@@ -566,15 +717,16 @@ function GroupCards({
         <li
           key={group.id}
           className={`
-            flex min-h-11 flex-col gap-2 rounded-md border border-solid border-quanta-smoke p-4
+            flex min-h-11 flex-col gap-2 rounded-md border border-solid border-quanta-silver p-4
             text-sm
           `}
         >
           <span className="flex flex-col wrap-anywhere">
-            <span className="flex items-center gap-3">
-              {!group.isSpecial && (
+            <span className="-my-2 flex items-center gap-3">
+              {selection && !group.isSpecial && (
                 <Checkbox
                   aria-label={t(messages.bulkSelect, { name: group.name })}
+                  className="-me-5 min-h-11 min-w-11"
                   isSelected={selection.keys.has(group.id)}
                   onChange={(isSelected) =>
                     selection.toggle(group.id, isSelected)
@@ -587,9 +739,10 @@ function GroupCards({
               >
                 {group.name}
               </Link>
+              {actions.marksOf(group)}
             </span>
             {group.id !== group.name && (
-              <span className="text-xs text-quanta-pigeon">{group.id}</span>
+              <span className="font-mono text-xs opacity-70">{group.id}</span>
             )}
             {group.email && <span>{group.email}</span>}
           </span>
@@ -598,11 +751,7 @@ function GroupCards({
               {t(messages.groupsColumnMembers)}: {group.memberCount}
             </span>
           )}
-          <Roles
-            assignments={group.assignments}
-            roleTitle={roleTitle}
-            showSource
-          />
+          <GroupRoles group={group} roleTitle={roleTitle} showSource />
         </li>
       ))}
     </ul>

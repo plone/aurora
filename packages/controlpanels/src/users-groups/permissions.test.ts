@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { buildGroupIndex } from './groupGraph';
 import {
+  afterChange,
   assignableRoles,
   assignableRolesAtCreation,
   bulkExclusions,
@@ -602,5 +603,72 @@ describe('wouldLockOut', () => {
         index,
       ),
     ).toEqual({ blocked: false });
+  });
+});
+
+describe('the last Manager of the site', () => {
+  // The viewer is Plone's own admin, outside the site.
+  const withManagers = (...siteManagers: Viewer[]): Viewer => ({
+    ...manager,
+    siteManagers,
+  });
+  const ann: Viewer = { id: 'ann', roles: ['Manager'], groups: [] };
+  const mia: Viewer = {
+    id: 'mia',
+    roles: ['Manager'],
+    groups: ['Administrators'],
+  };
+  const lastManager = { blocked: true, reason: 'lastManager' };
+  const deletion = (...ids: string[]) => ({
+    kind: 'deleteUsers' as const,
+    ids,
+  });
+
+  it("can't be deleted, nor lose the role", () => {
+    const viewer = withManagers(ann);
+    expect(wouldLockOut(viewer, deletion('ann'), index)).toEqual(lastManager);
+    expect(
+      wouldLockOut(
+        viewer,
+        { kind: 'userRoles', userId: 'ann', roles: { Manager: false } },
+        index,
+      ),
+    ).toEqual(lastManager);
+    expect(userAccess(viewer, { id: 'ann', roles: ['Manager'] })).toMatchObject(
+      { edit: true, delete: false, reason: 'lastManager' },
+    );
+  });
+
+  it("can't lose the group that gives the role", () => {
+    const viewer = withManagers(mia);
+    for (const change of [
+      {
+        kind: 'members' as const,
+        groupId: 'Administrators',
+        principals: { mia: false },
+      },
+      { kind: 'deleteGroups' as const, ids: ['Administrators'] },
+    ]) {
+      expect(wouldLockOut(viewer, change, index)).toEqual(lastManager);
+    }
+  });
+
+  it('is only protected while there is no other one', () => {
+    const viewer = withManagers(ann, mia);
+    expect(wouldLockOut(viewer, deletion('ann'), index).blocked).toBe(false);
+    expect(wouldLockOut(viewer, deletion('ann', 'mia'), index)).toEqual(
+      lastManager,
+    );
+    expect(
+      wouldLockOut(
+        afterChange(viewer, deletion('ann'), index),
+        deletion('mia'),
+        index,
+      ),
+    ).toEqual(lastManager);
+  });
+
+  it("doesn't block anything when the Managers aren't known", () => {
+    expect(wouldLockOut(manager, deletion('ann'), index).blocked).toBe(false);
   });
 });

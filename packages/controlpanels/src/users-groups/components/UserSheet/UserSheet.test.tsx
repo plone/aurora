@@ -123,7 +123,7 @@ describe('the user sheet', () => {
     setText('Location', 'Bologna');
     fireEvent.click(role('Contributor'));
     expect(
-      screen.getByText('Unsaved changes: Profile, Roles'),
+      screen.getByText('Unsaved changes in Profile, Roles'),
     ).toBeInTheDocument();
     press('Save');
 
@@ -149,10 +149,10 @@ describe('the user sheet', () => {
     expect(role('Editor')).toBeChecked();
     expect(role('Editor')).toBeDisabled();
     expect(role('Editor')).toHaveAccessibleDescription(
-      'Inherited from Editors',
+      /^Inherited from Editors\./,
     );
     fireEvent.click(role('Contributor'));
-    press('Remove from Editors');
+    press('Remove Editors');
     press('Save');
     await waitFor(() => expect(notify).toHaveBeenCalled());
 
@@ -167,16 +167,20 @@ describe('the user sheet', () => {
   it('adds to a group, and can undo it', async () => {
     const { driver, notify } = renderPanel('users/anna');
     const picker = await screen.findByRole('combobox', {
-      name: /Add to a group/,
+      name: /Add to group/,
     });
     act(() => picker.focus());
     fireEvent.change(picker, { target: { value: 'site' } });
     fireEvent.click(
       await screen.findByRole('option', { name: 'Site Administrators' }),
     );
-    expect(screen.getByText('Added when you save')).toBeInTheDocument();
-    press('Undo the change to Site Administrators');
-    expect(screen.queryByText('Added when you save')).toBeNull();
+    expect(screen.getByText('Site Administrators · new')).toBeInTheDocument();
+    press('Remove Site Administrators · new');
+    expect(screen.queryByText('Site Administrators · new')).toBeNull();
+    press('Remove Editors');
+    expect(screen.getByText('Removed when you save')).toBeInTheDocument();
+    press('Undo the change to Editors');
+    expect(screen.queryByText('Removed when you save')).toBeNull();
     expect(screen.queryByRole('button', { name: 'Save' })).toBeNull();
     expect(notify).not.toHaveBeenCalled();
     expect((await driver.getUser('anna')).groups).toHaveLength(1);
@@ -184,15 +188,19 @@ describe('the user sheet', () => {
 
   it('says through which groups the user is in a group', async () => {
     renderPanel('users/bob');
-    const groups = await screen.findByRole('list', { name: 'Groups' });
+    const groups = await screen.findByRole('list', {
+      name: 'Through other groups',
+    });
+    expect(
+      screen.getByRole('button', { name: 'Remove Newsroom' }),
+    ).toBeInTheDocument();
     expect(
       within(groups)
         .getAllByRole('listitem')
         .map((item) => item.textContent),
     ).toEqual([
-      'NewsroomRemove',
-      'EditorsThrough Newsroom → Press office',
-      'Press officeThrough Newsroom',
+      'Editorsvia Press office → Newsroom',
+      'Press officevia Newsroom',
     ]);
   });
 
@@ -204,7 +212,7 @@ describe('the user sheet', () => {
     const { notify } = renderPanel('users/anna', { driver });
     await screen.findByRole('textbox', { name: 'Full name' });
     setText('Location', 'Bologna');
-    press('Remove from Editors');
+    press('Remove Editors');
     press('Save');
 
     const alert = await screen.findByRole('alert');
@@ -214,7 +222,7 @@ describe('the user sheet', () => {
     expect(alert).toHaveTextContent('Refused by Plone');
     expect(notify).not.toHaveBeenCalled();
     // The groups were saved.
-    expect(screen.getByText('Unsaved changes: Profile')).toBeInTheDocument();
+    expect(screen.getByText('Unsaved changes in Profile')).toBeInTheDocument();
     expect(screen.getByRole('textbox', { name: 'Location' })).toHaveValue(
       'Bologna',
     );
@@ -227,8 +235,9 @@ describe('the user sheet', () => {
     press('Close');
     const question = await screen.findByRole('alertdialog');
     expect(question).toHaveTextContent(
-      'Your changes to Anna Rossi will be lost: Profile.',
+      "You changed Anna Rossi but didn't save.",
     );
+    expect(question).toHaveTextContent('Location: Bologna');
     expect(path()).toBe('/base/users/anna');
     press('Keep editing', within(question));
     await waitFor(() => expect(screen.queryByRole('alertdialog')).toBeNull());
@@ -250,22 +259,18 @@ describe('the user sheet', () => {
   it('shows a Manager to a Site Administrator, without changing them', async () => {
     renderPanel('users/marco', { viewer: SITE_ADMIN });
     const dialog = await sheet('Marco Bianchi');
-    expect(
-      (
-        await within(dialog).findAllByText(
-          'This user is a Manager. Only Managers can change them.',
-        )
-      ).length,
-    ).toBeGreaterThan(0);
-    expect(screen.getByRole('textbox', { name: 'Email' })).toBeDisabled();
+    await within(dialog).findByText('Read-only for you');
+    expect(screen.getByRole('textbox', { name: 'Email' })).toHaveAttribute(
+      'readonly',
+    );
     screen
       .getAllByRole('checkbox')
       .forEach((checkbox) => expect(checkbox).toBeDisabled());
     expect(screen.queryByRole('combobox')).toBeNull();
     expect(
-      screen.getByRole('button', { name: 'Send a password reset link' }),
+      screen.getByRole('button', { name: 'Send password reset link' }),
     ).toBeDisabled();
-    expect(screen.getByRole('button', { name: 'Delete user' })).toBeDisabled();
+    expect(screen.getByRole('button', { name: 'Delete user…' })).toBeDisabled();
   });
 
   it("doesn't let administrators lock themselves out", async () => {
@@ -274,23 +279,25 @@ describe('the user sheet', () => {
       viewer: { id: 'marco', roles: ['Manager'], groups: ['Administrators'] },
     });
     await sheet('Marco Bianchi');
+    await screen.findByText('This is your account');
     expect(
-      await screen.findByRole('button', { name: 'Remove from Administrators' }),
-    ).toBeDisabled();
+      screen.getAllByText('This would remove your own access to Site setup.')
+        .length,
+    ).toBeGreaterThan(0);
     expect(
-      screen.getByText(
-        'This would remove your own access to this control panel.',
-      ),
+      screen.queryByRole('button', { name: 'Remove Administrators' }),
+    ).toBeNull();
+    expect(screen.getByRole('button', { name: 'Delete user…' })).toBeDisabled();
+    expect(
+      screen.getByText("You can't delete your own account."),
     ).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'Delete user' })).toBeDisabled();
-    expect(screen.getByText("You can't delete yourself.")).toBeInTheDocument();
   });
 
   it('sends a password reset link', async () => {
     const { driver, notify } = renderPanel('users/anna');
     const resetPassword = vi.spyOn(driver, 'resetPassword');
     await screen.findByRole('textbox', { name: 'Full name' });
-    press('Send a password reset link');
+    press('Send password reset link');
     await waitFor(() => expect(notify).toHaveBeenCalled());
     expect(resetPassword).toHaveBeenCalledWith('anna');
   });
@@ -301,10 +308,10 @@ describe('the user sheet', () => {
     await screen.findByRole('textbox', { name: 'Full name' });
     // Unsaved changes don't matter anymore.
     setText('Location', 'Bologna');
-    press('Delete user');
+    press('Delete user…');
     const dialog = within(await screen.findByRole('alertdialog'));
     expect(
-      dialog.getByRole('checkbox', { name: 'Also remove local roles' }),
+      dialog.getByRole('checkbox', { name: 'Also remove their local roles' }),
     ).toBeChecked();
     expect(dialog.getAllByRole('checkbox')).toHaveLength(1);
     press('Delete user', dialog);
@@ -321,7 +328,7 @@ describe('the user sheet', () => {
   it('says when the user is not there', async () => {
     renderPanel('users/nobody');
     expect(await screen.findByRole('alert')).toHaveTextContent(
-      "The user couldn't be loaded. Not found: it may have been deleted.",
+      /The user couldn't be loaded\.\s*Not found: it may have been deleted\./,
     );
   });
 });
@@ -331,20 +338,20 @@ describe('the Add user dialog', () => {
     const app = renderPanel('users', options);
     fireEvent.click(await screen.findByRole('button', { name: 'Add user' }));
     await sheet('Add user');
-    await screen.findByRole('combobox', { name: /Add to a group/ });
+    await screen.findByRole('combobox', { name: /Add to group/ });
     return app;
   }
-  const add = () => press('Add');
+  const add = () => press('Create user');
 
-  it('adds a user who gets a link, and opens their sheet', async () => {
-    const { driver } = await open();
+  it('adds a user who gets a link, and shows them first', async () => {
+    const { driver, notify } = await open();
     const createUser = vi.spyOn(driver, 'createUser');
-    expect(screen.getByRole('button', { name: 'Add' })).toBeDisabled();
+    expect(screen.getByRole('button', { name: 'Create user' })).toBeDisabled();
     setText('Full name', 'Mia Wolf');
     setText('Email', 'mia@example.com');
     setText('Username', 'mia');
     add();
-    await waitFor(() => expect(path()).toBe('/base/users/mia'));
+    await waitFor(() => expect(createUser).toHaveBeenCalled());
     expect(createUser).toHaveBeenCalledWith({
       username: 'mia',
       email: 'mia@example.com',
@@ -354,7 +361,13 @@ describe('the Add user dialog', () => {
       groups: [],
       properties: {},
     });
-    await sheet('Mia Wolf');
+    await waitFor(() =>
+      expect(screen.getAllByRole('row')[1]).toHaveTextContent('Mia WolfNew'),
+    );
+    expect(notify).toHaveBeenCalledWith({
+      title: 'Mia Wolf created',
+      variant: 'success',
+    });
   });
 
   it('sets a password', async () => {
@@ -365,13 +378,15 @@ describe('the Add user dialog', () => {
     fireEvent.click(
       screen.getByRole('radio', { name: 'Set the password now' }),
     );
-    expect(screen.getByRole('button', { name: 'Add' })).toBeDisabled();
-    fireEvent.change(
-      screen.getByLabelText(/^Password/, { selector: 'input' }),
-      {
-        target: { value: 'a long password' },
-      },
-    );
+    expect(screen.getByRole('button', { name: 'Create user' })).toBeDisabled();
+    const setPassword = (label: RegExp, value: string) =>
+      fireEvent.change(screen.getByLabelText(label, { selector: 'input' }), {
+        target: { value },
+      });
+    setPassword(/^Password/, 'a long password');
+    setPassword(/^Confirm password/, 'another password');
+    expect(screen.getByRole('button', { name: 'Create user' })).toBeDisabled();
+    setPassword(/^Confirm password/, 'a long password');
     add();
     await waitFor(() => expect(createUser).toHaveBeenCalled());
     expect(createUser.mock.calls[0][0]).toMatchObject({
@@ -388,20 +403,31 @@ describe('the Add user dialog', () => {
     await open({ driver: mockDriver({ data: { settings } }) });
     expect(screen.queryByRole('textbox', { name: 'Username' })).toBeNull();
     setText('Email', 'mia@example.com');
-    expect(screen.getByRole('button', { name: 'Add' })).toBeEnabled();
+    expect(screen.getByRole('button', { name: 'Create user' })).toBeEnabled();
   });
 
   it('keeps what was typed when Plone refuses it', async () => {
+    const driver = mockDriver();
+    driver.createUser = () =>
+      Promise.reject(Object.assign(new Error('No'), { status: 400 }));
+    await open({ driver });
+    setText('Email', 'mia@example.com');
+    setText('Username', 'mia');
+    add();
+    expect(await screen.findByRole('alert')).toHaveTextContent(
+      /The user couldn't be added\.\s*Plone refused the change\./,
+    );
+    expect(screen.getByRole('textbox', { name: 'Username' })).toHaveValue(
+      'mia',
+    );
+  });
+
+  it('says when the username is taken', async () => {
     await open();
     setText('Email', 'anna@example.com');
     setText('Username', 'anna');
-    add();
-    expect(await screen.findByRole('alert')).toHaveTextContent(
-      "The user couldn't be added. Plone refused the change.",
-    );
-    expect(screen.getByRole('textbox', { name: 'Username' })).toHaveValue(
-      'anna',
-    );
+    await screen.findByText('This username is already taken.');
+    expect(screen.getByRole('button', { name: 'Create user' })).toBeDisabled();
   });
 
   it('says which groups the new user is not in', async () => {
@@ -419,11 +445,7 @@ describe('the Add user dialog', () => {
     setText('Email', 'mia@example.com');
     setText('Username', 'mia');
     add();
-    await waitFor(() =>
-      expect(notify).toHaveBeenCalledWith({
-        title: 'mia was added, but not to these groups: Editors',
-        variant: 'error',
-      }),
-    );
+    await screen.findByText('User created. Not added to: Editors');
+    expect(notify).not.toHaveBeenCalled();
   });
 });

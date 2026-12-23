@@ -32,6 +32,7 @@ const meta = {
         {
           isChecked: true,
           isLocked: true,
+          isInherited: true,
           note: 'Member through Press office: remove them from there.',
         },
         { isChecked: true },

@@ -13,7 +13,7 @@ import { useUsersGroupsDriver } from '../../driver';
 import { toFailure } from '../../failure';
 import { buildGroupIndex, type GroupIndex } from '../../groupGraph';
 import { REASON_MESSAGES, messages } from '../../messages';
-import { assignableRoles, canAddToGroup, viewerFrom } from '../../permissions';
+import { assignableRoles, canAddToGroup } from '../../permissions';
 import type {
   RoleInfo,
   UserSummary,
@@ -21,10 +21,12 @@ import type {
   Viewer,
 } from '../../types';
 import { useRoleTitle } from '../../useRoleTitle';
+import { loadViewer } from '../../viewer';
 import {
   DELETE_USER_DEFAULTS,
   DeleteUserOptions,
 } from '../DeleteUserDialog/DeleteUserOptions';
+import { Loading } from '../ListParts/ListParts';
 import { Notice } from '../Notice/Notice';
 import { userTitle } from '../UsersList/usersTable';
 import { BulkDialog } from './BulkDialog';
@@ -40,7 +42,7 @@ export interface UsersBulkDialogProps {
   /** The selected users. */
   users: UserSummary[];
   viewer: Viewer;
-  settings: Pick<UsersGroupsSettings, 'userFolders'>;
+  settings: Pick<UsersGroupsSettings, 'userFolders' | 'manyUsers'>;
   roles: RoleInfo[];
   isRunning: boolean;
   onClose: () => void;
@@ -48,6 +50,7 @@ export interface UsersBulkDialogProps {
     action: UsersBulkAction,
     plan: BulkPlan,
     names: Record<string, string>,
+    target?: string,
   ) => void;
 }
 
@@ -76,15 +79,15 @@ function Choice({
   // The graph also says what would lock the viewer out.
   const needsIndex = !!kind && !['resetPassword', 'deleteUsers'].includes(kind);
   const isOpen = !!kind;
+  const { manyUsers } = settings;
   const load = useCallback(async () => {
     if (!isOpen) return undefined;
     const [graph, current] = await Promise.all([
       needsIndex ? driver.listGroupGraph() : [],
-      // As they are now. Plone's own `admin` is outside the site: not found.
-      driver.getUser(viewer.id).then(viewerFrom, () => viewer),
+      loadViewer(driver, viewer, { manyUsers }),
     ]);
     return { index: buildGroupIndex(graph), current };
-  }, [driver, isOpen, needsIndex, viewer]);
+  }, [driver, isOpen, needsIndex, viewer, manyUsers]);
   const { data, error, isLoading, reload } = useDriverData(load);
   const index = data?.index;
 
@@ -105,6 +108,13 @@ function Choice({
   const names = Object.fromEntries(
     users.map((user) => [user.id, userTitle(user)]),
   );
+  const roleTitle = useRoleTitle(roles);
+  const target =
+    groupId !== undefined
+      ? (index?.[groupId]?.title ?? groupId)
+      : role !== undefined
+        ? roleTitle(role)
+        : undefined;
   const failure = error && toFailure(error);
 
   return (
@@ -112,9 +122,10 @@ function Choice({
       kind={kind}
       plan={plan}
       names={names}
+      target={target}
       isRunning={isRunning}
       onClose={onClose}
-      onConfirm={() => action && plan && onRun(action, plan, names)}
+      onConfirm={() => action && plan && onRun(action, plan, names, target)}
     >
       {failure && (
         <div className="flex flex-col items-start gap-3">
@@ -126,11 +137,7 @@ function Choice({
           </Button>
         </div>
       )}
-      {!index && !failure && (
-        <p role="status" className="m-0 text-sm">
-          {t(messages.groupsLoading)}
-        </p>
-      )}
+      {!index && !failure && <Loading label={messages.groupsLoading} />}
       {index && (kind === 'addToGroup' || kind === 'removeFromGroup') && (
         <GroupChoice
           index={index}

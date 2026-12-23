@@ -9,7 +9,8 @@ export const messages = defineMessages({
   },
   panelDescription: {
     id: 'controlpanels.usersGroups.panel.description',
-    defaultMessage: 'Who can use the site, and what they can do.',
+    defaultMessage:
+      'Manage who can sign in, what they can do and which groups they belong to.',
   },
   panelSettings: {
     id: 'controlpanels.usersGroups.panel.settings',
@@ -33,7 +34,7 @@ export const messages = defineMessages({
   },
   usersSearch: {
     id: 'controlpanels.usersGroups.users.search',
-    defaultMessage: 'Search by name, username or email',
+    defaultMessage: 'Search',
   },
   usersFilterGroup: {
     id: 'controlpanels.usersGroups.users.filterGroup',
@@ -41,7 +42,7 @@ export const messages = defineMessages({
   },
   usersAllGroups: {
     id: 'controlpanels.usersGroups.users.allGroups',
-    defaultMessage: 'All groups',
+    defaultMessage: 'Any group',
   },
   usersFilterRole: {
     id: 'controlpanels.usersGroups.users.filterRole',
@@ -49,7 +50,7 @@ export const messages = defineMessages({
   },
   usersAllRoles: {
     id: 'controlpanels.usersGroups.users.allRoles',
-    defaultMessage: 'All roles',
+    defaultMessage: 'Any role',
   },
   usersColumnName: {
     id: 'controlpanels.usersGroups.users.columnName',
@@ -69,7 +70,7 @@ export const messages = defineMessages({
   },
   usersMoreGroups: {
     id: 'controlpanels.usersGroups.users.moreGroups',
-    defaultMessage: '+{{number}} more',
+    defaultMessage: '+{{number}}',
   },
   usersLoading: {
     id: 'controlpanels.usersGroups.users.loading',
@@ -90,24 +91,20 @@ export const messages = defineMessages({
   usersSearchFirstHint: {
     id: 'controlpanels.usersGroups.users.searchFirstHint',
     defaultMessage:
-      'This site has many users, so they are only listed after a search.',
+      "This site has many users, so they aren't listed until you search. Type at least 2 characters of a name, username or email, or choose a group.",
   },
   usersNoMatches: {
     id: 'controlpanels.usersGroups.users.noMatches',
     defaultMessage: 'No users match.',
   },
-  usersClear: {
-    id: 'controlpanels.usersGroups.users.clear',
-    defaultMessage: 'Clear search and filters',
-  },
   usersShown: {
     id: 'controlpanels.usersGroups.users.shown',
-    defaultMessage: 'Users shown: {{number}}',
+    defaultMessage: '{{number}} users',
   },
   usersMayHaveMore: {
     id: 'controlpanels.usersGroups.users.mayHaveMore',
     defaultMessage:
-      'There are more users. Sorting and the role filter only cover the ones loaded.',
+      'Showing the first {{number}} users. Sorting and the role filter only cover these: refine the search to narrow them down.',
   },
   usersLoadMore: {
     id: 'controlpanels.usersGroups.users.loadMore',
@@ -129,6 +126,67 @@ export const messages = defineMessages({
   usersEdit: {
     id: 'controlpanels.usersGroups.users.edit',
     defaultMessage: 'Edit',
+  },
+  usersSearchPlaceholder: {
+    id: 'controlpanels.usersGroups.users.searchPlaceholder',
+    defaultMessage: 'Name, username or email',
+  },
+  usersFilters: {
+    id: 'controlpanels.usersGroups.users.filters',
+    defaultMessage: 'Filters',
+  },
+  usersFiltersCount: {
+    id: 'controlpanels.usersGroups.users.filtersCount',
+    defaultMessage: 'Filters · {{number}}',
+  },
+  usersFiltersShow: {
+    id: 'controlpanels.usersGroups.users.filtersShow',
+    defaultMessage: 'Show results',
+  },
+  usersProtected: {
+    id: 'controlpanels.usersGroups.users.protected',
+    defaultMessage: 'Protected',
+  },
+  usersNew: {
+    id: 'controlpanels.usersGroups.users.new',
+    defaultMessage: 'New',
+  },
+  usersView: {
+    id: 'controlpanels.usersGroups.users.view',
+    defaultMessage: 'View',
+  },
+  usersChangeInSettings: {
+    id: 'controlpanels.usersGroups.users.changeInSettings',
+    defaultMessage: 'Change this in Settings',
+  },
+  usersNoMatchesSearch: {
+    id: 'controlpanels.usersGroups.users.noMatchesSearch',
+    defaultMessage: 'No users match "{{search}}".',
+  },
+  usersNoMatchesFilters: {
+    id: 'controlpanels.usersGroups.users.noMatchesFilters',
+    defaultMessage: 'No users match these filters: {{filters}}.',
+  },
+  usersNoMatchesBoth: {
+    id: 'controlpanels.usersGroups.users.noMatchesBoth',
+    defaultMessage:
+      'No users match "{{search}}" with these filters: {{filters}}.',
+  },
+  usersClearSearch: {
+    id: 'controlpanels.usersGroups.users.clearSearch',
+    defaultMessage: 'Clear search',
+  },
+  usersClearFilters: {
+    id: 'controlpanels.usersGroups.users.clearFilters',
+    defaultMessage: 'Clear filters',
+  },
+  usersShownOne: {
+    id: 'controlpanels.usersGroups.users.shownOne',
+    defaultMessage: '{{number}} user',
+  },
+  usersDelete: {
+    id: 'controlpanels.usersGroups.users.delete',
+    defaultMessage: 'Delete…',
   },
   userAdd: {
     id: 'controlpanels.usersGroups.user.add',
@@ -182,30 +240,18 @@ export const messages = defineMessages({
     id: 'controlpanels.usersGroups.user.noGroups',
     defaultMessage: 'Not in any group.',
   },
-  userThroughGroups: {
-    id: 'controlpanels.usersGroups.user.throughGroups',
-    defaultMessage: 'Through {{groups}}',
-  },
   userGroupAdd: {
     id: 'controlpanels.usersGroups.user.groupAdd',
-    defaultMessage: 'Add to a group',
+    defaultMessage: 'Add to group',
   },
   userGroupSearch: {
     id: 'controlpanels.usersGroups.user.groupSearch',
-    defaultMessage: 'Search groups',
+    defaultMessage: 'Find a group',
   },
   userGroupsLimited: {
     id: 'controlpanels.usersGroups.user.groupsLimited',
     defaultMessage:
       'Only the first {{number}} groups are listed. Type to find others.',
-  },
-  userGroupRemove: {
-    id: 'controlpanels.usersGroups.user.groupRemove',
-    defaultMessage: 'Remove',
-  },
-  userGroupRemoveNamed: {
-    id: 'controlpanels.usersGroups.user.groupRemoveNamed',
-    defaultMessage: 'Remove from {{group}}',
   },
   userGroupUndo: {
     id: 'controlpanels.usersGroups.user.groupUndo',
@@ -214,10 +260,6 @@ export const messages = defineMessages({
   userGroupUndoNamed: {
     id: 'controlpanels.usersGroups.user.groupUndoNamed',
     defaultMessage: 'Undo the change to {{group}}',
-  },
-  userGroupToAdd: {
-    id: 'controlpanels.usersGroups.user.groupToAdd',
-    defaultMessage: 'Added when you save',
   },
   userGroupToRemove: {
     id: 'controlpanels.usersGroups.user.groupToRemove',
@@ -229,7 +271,8 @@ export const messages = defineMessages({
   },
   userPasswordHelp: {
     id: 'controlpanels.usersGroups.user.passwordHelp',
-    defaultMessage: 'Sends an email with a link to choose a new password.',
+    defaultMessage:
+      'Sends an email with a link to choose a new password. The current password keeps working until then.',
   },
   userPasswordNoEmail: {
     id: 'controlpanels.usersGroups.user.passwordNoEmail',
@@ -237,7 +280,7 @@ export const messages = defineMessages({
   },
   userPasswordSend: {
     id: 'controlpanels.usersGroups.user.passwordSend',
-    defaultMessage: 'Send a password reset link',
+    defaultMessage: 'Send password reset link',
   },
   userPasswordSent: {
     id: 'controlpanels.usersGroups.user.passwordSent',
@@ -246,10 +289,6 @@ export const messages = defineMessages({
   userPasswordError: {
     id: 'controlpanels.usersGroups.user.passwordError',
     defaultMessage: "The link couldn't be sent to {{name}}",
-  },
-  userDangerZone: {
-    id: 'controlpanels.usersGroups.user.dangerZone',
-    defaultMessage: 'Danger zone',
   },
   userDelete: {
     id: 'controlpanels.usersGroups.user.delete',
@@ -261,16 +300,16 @@ export const messages = defineMessages({
   },
   userDeleteExplanation: {
     id: 'controlpanels.usersGroups.user.deleteExplanation',
-    defaultMessage: "The user can't log in anymore. This can't be undone.",
+    defaultMessage:
+      "The account and its group memberships are removed. The content they created is kept. This can't be undone.",
   },
   userDeleteLocalRoles: {
     id: 'controlpanels.usersGroups.user.deleteLocalRoles',
-    defaultMessage: 'Also remove local roles',
+    defaultMessage: 'Also remove their local roles',
   },
   userDeleteLocalRolesHelp: {
     id: 'controlpanels.usersGroups.user.deleteLocalRolesHelp',
-    defaultMessage:
-      'Otherwise, a future user with the same username gets them back.',
+    defaultMessage: "So a future user with the same id doesn't get them.",
   },
   userDeleteFolder: {
     id: 'controlpanels.usersGroups.user.deleteFolder',
@@ -314,15 +353,16 @@ export const messages = defineMessages({
   },
   userUnsaved: {
     id: 'controlpanels.usersGroups.user.unsaved',
-    defaultMessage: 'Unsaved changes: {{sections}}',
+    defaultMessage: 'Unsaved changes in {{sections}}',
   },
   userLeaveTitle: {
     id: 'controlpanels.usersGroups.user.leaveTitle',
-    defaultMessage: 'Leave without saving?',
+    defaultMessage: 'Discard unsaved changes?',
   },
   userLeaveDescription: {
     id: 'controlpanels.usersGroups.user.leaveDescription',
-    defaultMessage: 'Your changes to {{name}} will be lost: {{sections}}.',
+    defaultMessage:
+      "You changed {{name}} but didn't save. If you leave now, these changes are lost:",
   },
   userKeepEditing: {
     id: 'controlpanels.usersGroups.user.keepEditing',
@@ -342,11 +382,12 @@ export const messages = defineMessages({
   },
   userPasswordLink: {
     id: 'controlpanels.usersGroups.user.passwordLink',
-    defaultMessage: 'Send a link',
+    defaultMessage: 'Send a link to set the password',
   },
   userPasswordLinkHelp: {
     id: 'controlpanels.usersGroups.user.passwordLinkHelp',
-    defaultMessage: 'They get an email with a link to choose their password.',
+    defaultMessage:
+      'They get an email and choose their own password. Recommended.',
   },
   userPasswordNow: {
     id: 'controlpanels.usersGroups.user.passwordNow',
@@ -354,11 +395,11 @@ export const messages = defineMessages({
   },
   userCreate: {
     id: 'controlpanels.usersGroups.user.create',
-    defaultMessage: 'Add',
+    defaultMessage: 'Create user',
   },
   userCreated: {
     id: 'controlpanels.usersGroups.user.created',
-    defaultMessage: '{{name}} added',
+    defaultMessage: '{{name}} created',
   },
   userCreateError: {
     id: 'controlpanels.usersGroups.user.createError',
@@ -366,11 +407,152 @@ export const messages = defineMessages({
   },
   userCreatedGroupsError: {
     id: 'controlpanels.usersGroups.user.createdGroupsError',
-    defaultMessage: '{{name}} was added, but not to these groups: {{groups}}',
+    defaultMessage:
+      "{{name}} was created, but Plone didn't add them to these groups. Try again in their sheet, or ask a Manager.",
+  },
+  userUnsavedMark: {
+    id: 'controlpanels.usersGroups.user.unsavedMark',
+    defaultMessage: 'Unsaved changes',
+  },
+  userChange: {
+    id: 'controlpanels.usersGroups.user.change',
+    defaultMessage: '{{field}}: {{value}}',
+  },
+  userChangeRemoved: {
+    id: 'controlpanels.usersGroups.user.changeRemoved',
+    defaultMessage: '{{field}}: removed',
+  },
+  userChangeGroupAdded: {
+    id: 'controlpanels.usersGroups.user.changeGroupAdded',
+    defaultMessage: 'Added to group: {{group}}',
+  },
+  userChangeGroupRemoved: {
+    id: 'controlpanels.usersGroups.user.changeGroupRemoved',
+    defaultMessage: 'Removed from group: {{group}}',
+  },
+  userChangeRoleAdded: {
+    id: 'controlpanels.usersGroups.user.changeRoleAdded',
+    defaultMessage: 'Role added: {{role}}',
+  },
+  userChangeRoleRemoved: {
+    id: 'controlpanels.usersGroups.user.changeRoleRemoved',
+    defaultMessage: 'Role removed: {{role}}',
+  },
+  userYou: {
+    id: 'controlpanels.usersGroups.user.you',
+    defaultMessage: 'You',
+  },
+  userGroupNew: {
+    id: 'controlpanels.usersGroups.user.groupNew',
+    defaultMessage: '{{group}} · new',
+  },
+  userNestedGroups: {
+    id: 'controlpanels.usersGroups.user.nestedGroups',
+    defaultMessage: 'Through other groups',
+  },
+  userNestedGroupsHelp: {
+    id: 'controlpanels.usersGroups.user.nestedGroupsHelp',
+    defaultMessage: 'Change these in the groups themselves.',
+  },
+  userReadOnly: {
+    id: 'controlpanels.usersGroups.user.readOnly',
+    defaultMessage: 'Read-only for you',
+  },
+  userReadOnlyManager: {
+    id: 'controlpanels.usersGroups.user.readOnlyManager',
+    defaultMessage:
+      '{{name}} has the Manager role. As a Site Administrator you can view this account, but not change it, reset its password or delete it. Ask a Manager if something needs to change.',
+  },
+  userOwnAccount: {
+    id: 'controlpanels.usersGroups.user.ownAccount',
+    defaultMessage: 'This is your account',
+  },
+  userOwnAccountHelp: {
+    id: 'controlpanels.usersGroups.user.ownAccountHelp',
+    defaultMessage:
+      'Changes that would lock you out of Site setup are blocked. Another Manager can make them.',
+  },
+  userUsernameFixed: {
+    id: 'controlpanels.usersGroups.user.usernameFixed',
+    defaultMessage: "Usernames can't be changed.",
+  },
+  userPasswordAtOnce: {
+    id: 'controlpanels.usersGroups.user.passwordAtOnce',
+    defaultMessage: 'Sent right away, not with Save.',
+  },
+  userPasswordManagerOnly: {
+    id: 'controlpanels.usersGroups.user.passwordManagerOnly',
+    defaultMessage: 'Only Managers can send a password reset to a Manager.',
+  },
+  userDeleteManagerOnly: {
+    id: 'controlpanels.usersGroups.user.deleteManagerOnly',
+    defaultMessage: 'Only Managers can delete a Manager.',
+  },
+  userDeleteHelp: {
+    id: 'controlpanels.usersGroups.user.deleteHelp',
+    defaultMessage:
+      'Removes the account and its group memberships. The content they created is kept.',
+  },
+  userDeleteOpen: {
+    id: 'controlpanels.usersGroups.user.deleteOpen',
+    defaultMessage: 'Delete user…',
+  },
+  userCreatedGroupsTitle: {
+    id: 'controlpanels.usersGroups.user.createdGroupsTitle',
+    defaultMessage: 'User created. Not added to: {{groups}}',
+  },
+  userCreatedOpen: {
+    id: 'controlpanels.usersGroups.user.createdOpen',
+    defaultMessage: 'Open {{name}}',
+  },
+  userAddHelp: {
+    id: 'controlpanels.usersGroups.user.addHelp',
+    defaultMessage: 'The new user can sign in as soon as the account exists.',
+  },
+  userEmailLogin: {
+    id: 'controlpanels.usersGroups.user.emailLogin',
+    defaultMessage: 'Used to sign in.',
+  },
+  userUsernameTaken: {
+    id: 'controlpanels.usersGroups.user.usernameTaken',
+    defaultMessage: 'This username is already taken.',
+  },
+  userPasswordNowHelp: {
+    id: 'controlpanels.usersGroups.user.passwordNowHelp',
+    defaultMessage: 'You choose it and share it with them yourself.',
+  },
+  userPasswordLength: {
+    id: 'controlpanels.usersGroups.user.passwordLength',
+    defaultMessage: 'At least {{number}} characters.',
+  },
+  userPasswordConfirm: {
+    id: 'controlpanels.usersGroups.user.passwordConfirm',
+    defaultMessage: 'Confirm password',
+  },
+  userPasswordMismatch: {
+    id: 'controlpanels.usersGroups.user.passwordMismatch',
+    defaultMessage: "The passwords don't match.",
+  },
+  userRolesAtCreation: {
+    id: 'controlpanels.usersGroups.user.rolesAtCreation',
+    defaultMessage:
+      'At creation Plone accepts only the roles you hold, plus Member.',
+  },
+  userGroupsGiveRoles: {
+    id: 'controlpanels.usersGroups.user.groupsGiveRoles',
+    defaultMessage: 'They will also get the roles of these groups: {{roles}}.',
+  },
+  userRoleFromGroup: {
+    id: 'controlpanels.usersGroups.user.roleFromGroup',
+    defaultMessage: '{{role}} (from {{group}})',
+  },
+  userRequiredMark: {
+    id: 'controlpanels.usersGroups.user.requiredMark',
+    defaultMessage: 'Required',
   },
   groupsSearch: {
     id: 'controlpanels.usersGroups.groups.search',
-    defaultMessage: 'Search by title or id',
+    defaultMessage: 'Search',
   },
   groupsColumnTitle: {
     id: 'controlpanels.usersGroups.groups.columnTitle',
@@ -395,7 +577,7 @@ export const messages = defineMessages({
   groupsSearchFirstHint: {
     id: 'controlpanels.usersGroups.groups.searchFirstHint',
     defaultMessage:
-      'This site has many groups, so they are listed only after a search.',
+      "This site has many groups, so they aren't listed until you search. Type at least 2 characters of a group's id.",
   },
   groupsNoMatches: {
     id: 'controlpanels.usersGroups.groups.noMatches',
@@ -403,11 +585,53 @@ export const messages = defineMessages({
   },
   groupsShown: {
     id: 'controlpanels.usersGroups.groups.shown',
-    defaultMessage: 'Groups shown: {{number}}',
+    defaultMessage: '{{number}} groups',
   },
   groupsLoggedIn: {
     id: 'controlpanels.usersGroups.groups.loggedIn',
     defaultMessage: 'Logged-in users',
+  },
+  groupsManageMembers: {
+    id: 'controlpanels.usersGroups.groups.manageMembers',
+    defaultMessage: 'Manage members',
+  },
+  groupsEveryone: {
+    id: 'controlpanels.usersGroups.groups.everyone',
+    defaultMessage: 'Everyone who signs in',
+  },
+  groupsRolesNotReported: {
+    id: 'controlpanels.usersGroups.groups.rolesNotReported',
+    defaultMessage: 'Not reported by Plone',
+  },
+  groupsSearchPlaceholder: {
+    id: 'controlpanels.usersGroups.groups.searchPlaceholder',
+    defaultMessage: 'Group name or id',
+  },
+  groupsSearchById: {
+    id: 'controlpanels.usersGroups.groups.searchById',
+    defaultMessage: 'Search by group id',
+  },
+  groupsNoMatchesSearch: {
+    id: 'controlpanels.usersGroups.groups.noMatchesSearch',
+    defaultMessage: 'No groups match "{{search}}".',
+  },
+  groupsNoMatchesFilters: {
+    id: 'controlpanels.usersGroups.groups.noMatchesFilters',
+    defaultMessage: 'No groups match these filters: {{filters}}.',
+  },
+  groupsNoMatchesBoth: {
+    id: 'controlpanels.usersGroups.groups.noMatchesBoth',
+    defaultMessage:
+      'No groups match "{{search}}" with these filters: {{filters}}.',
+  },
+  groupsShownOne: {
+    id: 'controlpanels.usersGroups.groups.shownOne',
+    defaultMessage: '{{number}} group',
+  },
+  groupsMayHaveMore: {
+    id: 'controlpanels.usersGroups.groups.mayHaveMore',
+    defaultMessage:
+      'Showing the first {{number}} groups. Sorting and the role filter only cover these: refine the search to narrow them down.',
   },
   groupAdd: {
     id: 'controlpanels.usersGroups.group.add',
@@ -431,11 +655,11 @@ export const messages = defineMessages({
   },
   groupId: {
     id: 'controlpanels.usersGroups.group.id',
-    defaultMessage: 'Id',
+    defaultMessage: 'Group id',
   },
   groupIdHelp: {
     id: 'controlpanels.usersGroups.group.idHelp',
-    defaultMessage: "It can't be changed later.",
+    defaultMessage: "Suggested from the title. Can't be changed later.",
   },
   groupDescription: {
     id: 'controlpanels.usersGroups.group.description',
@@ -451,7 +675,7 @@ export const messages = defineMessages({
   },
   groupMemberOfCount: {
     id: 'controlpanels.usersGroups.group.memberCount',
-    defaultMessage: 'Group, members: {{number}}',
+    defaultMessage: 'Group · {{number}} members',
   },
   groupMemberGroup: {
     id: 'controlpanels.usersGroups.group.memberGroup',
@@ -459,15 +683,16 @@ export const messages = defineMessages({
   },
   groupMembersNow: {
     id: 'controlpanels.usersGroups.group.membersNow',
-    defaultMessage: 'Members are added and removed at once, without saving.',
+    defaultMessage:
+      'Adding or removing members is saved right away, not with Save.',
   },
   groupMembersMore: {
     id: 'controlpanels.usersGroups.group.membersMore',
-    defaultMessage: 'Show more members',
+    defaultMessage: 'Show more',
   },
   groupMembersShown: {
     id: 'controlpanels.usersGroups.group.membersShown',
-    defaultMessage: 'Showing {{shown}} of {{number}} members',
+    defaultMessage: 'Showing {{shown}} of {{number}}',
   },
   groupMemberAdd: {
     id: 'controlpanels.usersGroups.group.memberAdd',
@@ -552,17 +777,106 @@ export const messages = defineMessages({
   },
   groupCreated: {
     id: 'controlpanels.usersGroups.group.created',
-    defaultMessage: '{{name}} added',
+    defaultMessage: '{{name}} created',
   },
   groupCreateError: {
     id: 'controlpanels.usersGroups.group.createError',
     defaultMessage: "The group couldn't be added.",
   },
+  groupCreate: {
+    id: 'controlpanels.usersGroups.group.create',
+    defaultMessage: 'Create group',
+  },
+  groupAddHelp: {
+    id: 'controlpanels.usersGroups.group.addHelp',
+    defaultMessage: 'Members of a group get its roles everywhere on the site.',
+  },
+  groupIdFixed: {
+    id: 'controlpanels.usersGroups.group.idFixed',
+    defaultMessage: "Set when the group was created. Can't be changed.",
+  },
+  groupIdTaken: {
+    id: 'controlpanels.usersGroups.group.idTaken',
+    defaultMessage: 'A group with this id already exists.',
+  },
+  groupRolesHelp: {
+    id: 'controlpanels.usersGroups.group.rolesHelp',
+    defaultMessage: 'Every member of {{name}} gets these roles.',
+  },
+  groupMembersCount: {
+    id: 'controlpanels.usersGroups.group.membersCount',
+    defaultMessage: '{{number}} members',
+  },
+  groupMembersCountOne: {
+    id: 'controlpanels.usersGroups.group.membersCountOne',
+    defaultMessage: '{{number}} member',
+  },
+  groupMembersFilter: {
+    id: 'controlpanels.usersGroups.group.membersFilter',
+    defaultMessage: 'Filter members',
+  },
+  groupMembersFilterNone: {
+    id: 'controlpanels.usersGroups.group.membersFilterNone',
+    defaultMessage: 'No members match "{{search}}".',
+  },
+  groupMembersFilterLoaded: {
+    id: 'controlpanels.usersGroups.group.membersFilterLoaded',
+    defaultMessage: 'The filter only covers the members shown so far.',
+  },
+  groupMemberOfCountOne: {
+    id: 'controlpanels.usersGroups.group.memberCountOne',
+    defaultMessage: 'Group · {{number}} member',
+  },
+  groupMemberJustAdded: {
+    id: 'controlpanels.usersGroups.group.memberJustAdded',
+    defaultMessage: 'Added',
+  },
+  groupMemberRemoving: {
+    id: 'controlpanels.usersGroups.group.memberRemoving',
+    defaultMessage: 'Removing…',
+  },
+  groupPickGroups: {
+    id: 'controlpanels.usersGroups.group.pickGroups',
+    defaultMessage: 'Groups',
+  },
+  groupPickUsers: {
+    id: 'controlpanels.usersGroups.group.pickUsers',
+    defaultMessage: 'Users',
+  },
+  groupEmailNeeded: {
+    id: 'controlpanels.usersGroups.group.emailNeeded',
+    defaultMessage:
+      "Enter an email: a group's email can't be removed yet, only changed.",
+  },
+  groupCantSaveEmail: {
+    id: 'controlpanels.usersGroups.group.cantSaveEmail',
+    defaultMessage: "Can't save: enter the group's email again.",
+  },
+  groupCantSaveTitle: {
+    id: 'controlpanels.usersGroups.group.cantSaveTitle',
+    defaultMessage: "Can't save: enter the group's title.",
+  },
+  groupDeleteHelp: {
+    id: 'controlpanels.usersGroups.group.deleteHelp',
+    defaultMessage:
+      'Members keep their accounts but lose the roles they got from {{name}}.',
+  },
+  groupDeleteOpen: {
+    id: 'controlpanels.usersGroups.group.deleteOpen',
+    defaultMessage: 'Delete group…',
+  },
+  groupDeleteManagerOnly: {
+    id: 'controlpanels.usersGroups.group.deleteManagerOnly',
+    defaultMessage: 'Only Managers can delete a group with Manager.',
+  },
+  groupMembersManagerOnly: {
+    id: 'controlpanels.usersGroups.group.membersManagerOnly',
+    defaultMessage: 'Grants Manager: only Managers can change its members.',
+  },
   noticeDetails: {
     id: 'controlpanels.usersGroups.notice.details',
     defaultMessage: 'Details',
   },
-
   roleInheritedFrom: {
     id: 'controlpanels.usersGroups.roleBadge.inheritedFrom',
     defaultMessage: 'Inherited from {{groups}}',
@@ -571,7 +885,14 @@ export const messages = defineMessages({
     id: 'controlpanels.usersGroups.roleBadge.sourceNotReported',
     defaultMessage: 'Inherited, source not reported',
   },
-
+  roleVia: {
+    id: 'controlpanels.usersGroups.roleBadge.via',
+    defaultMessage: 'via {{groups}}',
+  },
+  roleNoSource: {
+    id: 'controlpanels.usersGroups.roleBadge.noSource',
+    defaultMessage: 'inherited, source not reported',
+  },
   roleManager: {
     id: 'controlpanels.usersGroups.role.manager',
     defaultMessage: 'Manager',
@@ -600,7 +921,6 @@ export const messages = defineMessages({
     id: 'controlpanels.usersGroups.role.member',
     defaultMessage: 'Member',
   },
-
   reasonNoAccess: {
     id: 'controlpanels.usersGroups.reason.noAccess',
     defaultMessage: 'You need the Manager or Site Administrator role.',
@@ -612,7 +932,7 @@ export const messages = defineMessages({
   reasonRoleNotHeld: {
     id: 'controlpanels.usersGroups.reason.roleNotHeld',
     defaultMessage:
-      'When adding a user, you can only give roles you have yourself.',
+      "You don't hold them, and Plone doesn't accept them when creating a user. Add them in the user's sheet afterwards.",
   },
   reasonSourceNotReported: {
     id: 'controlpanels.usersGroups.reason.sourceNotReported',
@@ -661,13 +981,21 @@ export const messages = defineMessages({
   },
   reasonSelf: {
     id: 'controlpanels.usersGroups.reason.self',
-    defaultMessage: "You can't delete yourself.",
+    defaultMessage: "You can't delete your own account.",
   },
   reasonOwnAccess: {
     id: 'controlpanels.usersGroups.reason.ownAccess',
-    defaultMessage: 'This would remove your own access to this control panel.',
+    defaultMessage: 'This would remove your own access to Site setup.',
   },
-
+  reasonLastManager: {
+    id: 'controlpanels.usersGroups.reason.lastManager',
+    defaultMessage: 'The site would have no Manager left.',
+  },
+  reasonInheritedRole: {
+    id: 'controlpanels.usersGroups.reason.inheritedRole',
+    defaultMessage:
+      "Inherited from {{groups}}. It may also be assigned directly: Plone can't tell yet, so it stays as it is when you save.",
+  },
   failureBadRequest: {
     id: 'controlpanels.usersGroups.failure.badRequest',
     defaultMessage: 'Plone refused the change.',
@@ -701,7 +1029,6 @@ export const messages = defineMessages({
     defaultMessage:
       "The site couldn't be reached. Check the connection and retry.",
   },
-
   failureNotApplied: {
     id: 'controlpanels.usersGroups.failure.notApplied',
     defaultMessage: "Plone answered OK but didn't apply the change.",
@@ -716,7 +1043,6 @@ export const messages = defineMessages({
     defaultMessage:
       "The user was created, but couldn't be read again. Reload to see them.",
   },
-
   skipProtected: {
     id: 'controlpanels.usersGroups.skip.protected',
     defaultMessage: 'Only Managers can change them.',
@@ -741,13 +1067,17 @@ export const messages = defineMessages({
     id: 'controlpanels.usersGroups.skip.noEmail',
     defaultMessage: 'No email address.',
   },
+  skipLastManager: {
+    id: 'controlpanels.usersGroups.skip.lastManager',
+    defaultMessage: 'The last Manager on this site.',
+  },
   bulkSelection: {
     id: 'controlpanels.usersGroups.bulk.selection',
     defaultMessage: 'Selection',
   },
   bulkSelected: {
     id: 'controlpanels.usersGroups.bulk.selected',
-    defaultMessage: 'Selected: {{number}}',
+    defaultMessage: '{{number}} selected',
   },
   bulkSelect: {
     id: 'controlpanels.usersGroups.bulk.select',
@@ -755,7 +1085,7 @@ export const messages = defineMessages({
   },
   bulkClear: {
     id: 'controlpanels.usersGroups.bulk.clear',
-    defaultMessage: 'Clear selection',
+    defaultMessage: 'Clear',
   },
   bulkAddToGroup: {
     id: 'controlpanels.usersGroups.bulk.addToGroup',
@@ -793,13 +1123,9 @@ export const messages = defineMessages({
     id: 'controlpanels.usersGroups.bulk.role',
     defaultMessage: 'Role',
   },
-  bulkAffected: {
-    id: 'controlpanels.usersGroups.bulk.affected',
-    defaultMessage: 'Will be changed: {{number}}',
-  },
   bulkSkipped: {
     id: 'controlpanels.usersGroups.bulk.skipped',
-    defaultMessage: 'Left out: {{number}}',
+    defaultMessage: '{{number}} skipped:',
   },
   bulkResetExplanation: {
     id: 'controlpanels.usersGroups.bulk.resetExplanation',
@@ -808,25 +1134,22 @@ export const messages = defineMessages({
   },
   bulkDeleteUsersExplanation: {
     id: 'controlpanels.usersGroups.bulk.deleteUsersExplanation',
-    defaultMessage: "This can't be undone.",
+    defaultMessage:
+      "Their accounts and group memberships are removed. The content they created is kept. This can't be undone.",
   },
   bulkDeleteGroupsExplanation: {
     id: 'controlpanels.usersGroups.bulk.deleteGroupsExplanation',
     defaultMessage:
       "Their members aren't deleted, but they lose the roles these groups give them. This can't be undone.",
   },
-  bulkDone: {
-    id: 'controlpanels.usersGroups.bulk.done',
-    defaultMessage: '{{action}}: {{number}} done',
-  },
   bulkOutcome: {
     id: 'controlpanels.usersGroups.bulk.outcome',
     defaultMessage:
-      '{{action}}: {{succeeded}} done, {{failed}} failed, {{skipped}} left out',
+      '{{succeeded}} updated, {{skipped}} skipped, {{failed}} failed',
   },
   bulkRetry: {
     id: 'controlpanels.usersGroups.bulk.retry',
-    defaultMessage: 'Retry failed',
+    defaultMessage: 'Retry failed ({{number}})',
   },
   bulkCopy: {
     id: 'controlpanels.usersGroups.bulk.copy',
@@ -844,13 +1167,256 @@ export const messages = defineMessages({
     id: 'controlpanels.usersGroups.bulk.dismiss',
     defaultMessage: 'Dismiss',
   },
+  bulkTitleAddToGroup: {
+    id: 'controlpanels.usersGroups.bulk.titleAddToGroup',
+    defaultMessage: 'Add {{number}} users to {{target}}?',
+  },
+  bulkTitleAddToGroupOne: {
+    id: 'controlpanels.usersGroups.bulk.titleAddToGroupOne',
+    defaultMessage: 'Add {{number}} user to {{target}}?',
+  },
+  bulkConfirmAddToGroup: {
+    id: 'controlpanels.usersGroups.bulk.confirmAddToGroup',
+    defaultMessage: 'Add {{number}} users',
+  },
+  bulkConfirmAddToGroupOne: {
+    id: 'controlpanels.usersGroups.bulk.confirmAddToGroupOne',
+    defaultMessage: 'Add {{number}} user',
+  },
+  bulkDoneAddToGroup: {
+    id: 'controlpanels.usersGroups.bulk.doneAddToGroup',
+    defaultMessage: '{{number}} users added to {{target}}',
+  },
+  bulkDoneAddToGroupOne: {
+    id: 'controlpanels.usersGroups.bulk.doneAddToGroupOne',
+    defaultMessage: '{{number}} user added to {{target}}',
+  },
+  bulkTitleRemoveFromGroup: {
+    id: 'controlpanels.usersGroups.bulk.titleRemoveFromGroup',
+    defaultMessage: 'Remove {{number}} users from {{target}}?',
+  },
+  bulkTitleRemoveFromGroupOne: {
+    id: 'controlpanels.usersGroups.bulk.titleRemoveFromGroupOne',
+    defaultMessage: 'Remove {{number}} user from {{target}}?',
+  },
+  bulkConfirmRemoveFromGroup: {
+    id: 'controlpanels.usersGroups.bulk.confirmRemoveFromGroup',
+    defaultMessage: 'Remove {{number}} users',
+  },
+  bulkConfirmRemoveFromGroupOne: {
+    id: 'controlpanels.usersGroups.bulk.confirmRemoveFromGroupOne',
+    defaultMessage: 'Remove {{number}} user',
+  },
+  bulkDoneRemoveFromGroup: {
+    id: 'controlpanels.usersGroups.bulk.doneRemoveFromGroup',
+    defaultMessage: '{{number}} users removed from {{target}}',
+  },
+  bulkDoneRemoveFromGroupOne: {
+    id: 'controlpanels.usersGroups.bulk.doneRemoveFromGroupOne',
+    defaultMessage: '{{number}} user removed from {{target}}',
+  },
+  bulkTitleAddRole: {
+    id: 'controlpanels.usersGroups.bulk.titleAddRole',
+    defaultMessage: 'Assign {{target}} to {{number}} users?',
+  },
+  bulkTitleAddRoleOne: {
+    id: 'controlpanels.usersGroups.bulk.titleAddRoleOne',
+    defaultMessage: 'Assign {{target}} to {{number}} user?',
+  },
+  bulkConfirmAddRole: {
+    id: 'controlpanels.usersGroups.bulk.confirmAddRole',
+    defaultMessage: 'Assign to {{number}} users',
+  },
+  bulkConfirmAddRoleOne: {
+    id: 'controlpanels.usersGroups.bulk.confirmAddRoleOne',
+    defaultMessage: 'Assign to {{number}} user',
+  },
+  bulkDoneAddRole: {
+    id: 'controlpanels.usersGroups.bulk.doneAddRole',
+    defaultMessage: '{{target}} assigned to {{number}} users',
+  },
+  bulkDoneAddRoleOne: {
+    id: 'controlpanels.usersGroups.bulk.doneAddRoleOne',
+    defaultMessage: '{{target}} assigned to {{number}} user',
+  },
+  bulkTitleRemoveRole: {
+    id: 'controlpanels.usersGroups.bulk.titleRemoveRole',
+    defaultMessage: 'Remove {{target}} from {{number}} users?',
+  },
+  bulkTitleRemoveRoleOne: {
+    id: 'controlpanels.usersGroups.bulk.titleRemoveRoleOne',
+    defaultMessage: 'Remove {{target}} from {{number}} user?',
+  },
+  bulkConfirmRemoveRole: {
+    id: 'controlpanels.usersGroups.bulk.confirmRemoveRole',
+    defaultMessage: 'Remove from {{number}} users',
+  },
+  bulkConfirmRemoveRoleOne: {
+    id: 'controlpanels.usersGroups.bulk.confirmRemoveRoleOne',
+    defaultMessage: 'Remove from {{number}} user',
+  },
+  bulkDoneRemoveRole: {
+    id: 'controlpanels.usersGroups.bulk.doneRemoveRole',
+    defaultMessage: '{{target}} removed from {{number}} users',
+  },
+  bulkDoneRemoveRoleOne: {
+    id: 'controlpanels.usersGroups.bulk.doneRemoveRoleOne',
+    defaultMessage: '{{target}} removed from {{number}} user',
+  },
+  bulkTitleResetPassword: {
+    id: 'controlpanels.usersGroups.bulk.titleResetPassword',
+    defaultMessage: 'Send a password reset to {{number}} users?',
+  },
+  bulkTitleResetPasswordOne: {
+    id: 'controlpanels.usersGroups.bulk.titleResetPasswordOne',
+    defaultMessage: 'Send a password reset to {{number}} user?',
+  },
+  bulkConfirmResetPassword: {
+    id: 'controlpanels.usersGroups.bulk.confirmResetPassword',
+    defaultMessage: 'Send to {{number}} users',
+  },
+  bulkConfirmResetPasswordOne: {
+    id: 'controlpanels.usersGroups.bulk.confirmResetPasswordOne',
+    defaultMessage: 'Send to {{number}} user',
+  },
+  bulkDoneResetPassword: {
+    id: 'controlpanels.usersGroups.bulk.doneResetPassword',
+    defaultMessage: 'Password reset sent to {{number}} users',
+  },
+  bulkDoneResetPasswordOne: {
+    id: 'controlpanels.usersGroups.bulk.doneResetPasswordOne',
+    defaultMessage: 'Password reset sent to {{number}} user',
+  },
+  bulkTitleDeleteUsers: {
+    id: 'controlpanels.usersGroups.bulk.titleDeleteUsers',
+    defaultMessage: 'Delete {{number}} users?',
+  },
+  bulkTitleDeleteUsersOne: {
+    id: 'controlpanels.usersGroups.bulk.titleDeleteUsersOne',
+    defaultMessage: 'Delete {{number}} user?',
+  },
+  bulkConfirmDeleteUsers: {
+    id: 'controlpanels.usersGroups.bulk.confirmDeleteUsers',
+    defaultMessage: 'Delete {{number}} users',
+  },
+  bulkConfirmDeleteUsersOne: {
+    id: 'controlpanels.usersGroups.bulk.confirmDeleteUsersOne',
+    defaultMessage: 'Delete {{number}} user',
+  },
+  bulkDoneDeleteUsers: {
+    id: 'controlpanels.usersGroups.bulk.doneDeleteUsers',
+    defaultMessage: '{{number}} users deleted',
+  },
+  bulkDoneDeleteUsersOne: {
+    id: 'controlpanels.usersGroups.bulk.doneDeleteUsersOne',
+    defaultMessage: '{{number}} user deleted',
+  },
+  bulkTitleDeleteGroups: {
+    id: 'controlpanels.usersGroups.bulk.titleDeleteGroups',
+    defaultMessage: 'Delete {{number}} groups?',
+  },
+  bulkTitleDeleteGroupsOne: {
+    id: 'controlpanels.usersGroups.bulk.titleDeleteGroupsOne',
+    defaultMessage: 'Delete {{number}} group?',
+  },
+  bulkConfirmDeleteGroups: {
+    id: 'controlpanels.usersGroups.bulk.confirmDeleteGroups',
+    defaultMessage: 'Delete {{number}} groups',
+  },
+  bulkConfirmDeleteGroupsOne: {
+    id: 'controlpanels.usersGroups.bulk.confirmDeleteGroupsOne',
+    defaultMessage: 'Delete {{number}} group',
+  },
+  bulkDoneDeleteGroups: {
+    id: 'controlpanels.usersGroups.bulk.doneDeleteGroups',
+    defaultMessage: '{{number}} groups deleted',
+  },
+  bulkDoneDeleteGroupsOne: {
+    id: 'controlpanels.usersGroups.bulk.doneDeleteGroupsOne',
+    defaultMessage: '{{number}} group deleted',
+  },
+  bulkOutcomeSent: {
+    id: 'controlpanels.usersGroups.bulk.outcomeSent',
+    defaultMessage:
+      '{{succeeded}} sent, {{skipped}} skipped, {{failed}} failed',
+  },
+  bulkOutcomeDeleted: {
+    id: 'controlpanels.usersGroups.bulk.outcomeDeleted',
+    defaultMessage:
+      '{{succeeded}} deleted, {{skipped}} skipped, {{failed}} failed',
+  },
+  bulkOutcomeHelp: {
+    id: 'controlpanels.usersGroups.bulk.outcomeHelp',
+    defaultMessage: '{{action}}. The ones below were not changed.',
+  },
+  bulkOutcomeTarget: {
+    id: 'controlpanels.usersGroups.bulk.outcomeTarget',
+    defaultMessage: '{{action}}: {{target}}',
+  },
+  bulkFailedItem: {
+    id: 'controlpanels.usersGroups.bulk.failedItem',
+    defaultMessage: 'failed. {{reason}}',
+  },
+  bulkSkippedItem: {
+    id: 'controlpanels.usersGroups.bulk.skippedItem',
+    defaultMessage: 'skipped, not sent. {{reason}}',
+  },
+  bulkNotDeleted: {
+    id: 'controlpanels.usersGroups.bulk.notDeleted',
+    defaultMessage: "{{number}} can't be deleted:",
+  },
+  bulkAndMore: {
+    id: 'controlpanels.usersGroups.bulk.andMore',
+    defaultMessage: 'and {{number}} more',
+  },
+  bulkNameWithId: {
+    id: 'controlpanels.usersGroups.bulk.nameWithId',
+    defaultMessage: '{{name}} ({{id}})',
+  },
+  bulkNotUpdated: {
+    id: 'controlpanels.usersGroups.bulk.notUpdated',
+    defaultMessage: 'Not updated',
+  },
+  bulkSkippedMark: {
+    id: 'controlpanels.usersGroups.bulk.skippedMark',
+    defaultMessage: 'Skipped',
+  },
+  bulkIdleUsers: {
+    id: 'controlpanels.usersGroups.bulk.idleUsers',
+    defaultMessage: 'Select users to act on several at once.',
+  },
+  bulkIdleGroups: {
+    id: 'controlpanels.usersGroups.bulk.idleGroups',
+    defaultMessage: 'Select groups to act on several at once.',
+  },
+  bulkMore: {
+    id: 'controlpanels.usersGroups.bulk.more',
+    defaultMessage: 'More…',
+  },
+  bulkOpen: {
+    id: 'controlpanels.usersGroups.bulk.open',
+    defaultMessage: '{{action}}…',
+  },
+  bulkProtected: {
+    id: 'controlpanels.usersGroups.bulk.protected',
+    defaultMessage:
+      '{{names}}: you can\'t change them. Bulk actions skip them and report them as "Skipped".',
+  },
+  bulkStart: {
+    id: 'controlpanels.usersGroups.bulk.start',
+    defaultMessage: 'Select',
+  },
+  bulkStop: {
+    id: 'controlpanels.usersGroups.bulk.stop',
+    defaultMessage: 'Done',
+  },
   matrixMode: {
     id: 'controlpanels.usersGroups.matrix.mode',
     defaultMessage: 'Show',
   },
   matrixModeGroups: {
     id: 'controlpanels.usersGroups.matrix.modeGroups',
-    defaultMessage: 'Memberships',
+    defaultMessage: 'Membership',
   },
   matrixModeRoles: {
     id: 'controlpanels.usersGroups.matrix.modeRoles',
@@ -866,7 +1432,7 @@ export const messages = defineMessages({
   },
   matrixOnlyTheirs: {
     id: 'controlpanels.usersGroups.matrix.onlyTheirs',
-    defaultMessage: 'Only the groups of the listed users',
+    defaultMessage: 'Show groups of listed users',
   },
   matrixFilterFirst: {
     id: 'controlpanels.usersGroups.matrix.filterFirst',
@@ -875,7 +1441,7 @@ export const messages = defineMessages({
   matrixFilterFirstHint: {
     id: 'controlpanels.usersGroups.matrix.filterFirstHint',
     defaultMessage:
-      'This site has many users or groups, so memberships are only listed after a search.',
+      "This site has many users or groups, so memberships aren't listed until you search. Type at least 2 characters of a name, username or email, or choose a group.",
   },
   matrixManyGroups: {
     id: 'controlpanels.usersGroups.matrix.manyGroups',
@@ -884,7 +1450,7 @@ export const messages = defineMessages({
   },
   matrixRolesReadOnly: {
     id: 'controlpanels.usersGroups.matrix.rolesReadOnly',
-    defaultMessage: "Roles can't be changed here: open a user to change them.",
+    defaultMessage: 'Not assigned.',
   },
   matrixRoleUnresolved: {
     id: 'controlpanels.usersGroups.matrix.roleUnresolved',
@@ -926,13 +1492,143 @@ export const messages = defineMessages({
     id: 'controlpanels.usersGroups.matrix.noGroups',
     defaultMessage: 'No groups to show',
   },
-  matrixGroupsShown: {
-    id: 'controlpanels.usersGroups.matrix.groupsShown',
-    defaultMessage: 'Groups shown: {{shown}} of {{number}}',
-  },
   matrixMoreGroups: {
     id: 'controlpanels.usersGroups.matrix.moreGroups',
-    defaultMessage: 'Show more groups',
+    defaultMessage: 'Show more groups ({{number}})',
+  },
+  matrixSearchUsersPlaceholder: {
+    id: 'controlpanels.usersGroups.matrix.searchUsersPlaceholder',
+    defaultMessage: 'Name or email',
+  },
+  matrixSearchGroupsPlaceholder: {
+    id: 'controlpanels.usersGroups.matrix.searchGroupsPlaceholder',
+    defaultMessage: 'Group name',
+  },
+  matrixFilterByGroup: {
+    id: 'controlpanels.usersGroups.matrix.filterByGroup',
+    defaultMessage: 'Filter users by group',
+  },
+  matrixAllUsers: {
+    id: 'controlpanels.usersGroups.matrix.allUsers',
+    defaultMessage: 'All users',
+  },
+  matrixTypeToFind: {
+    id: 'controlpanels.usersGroups.matrix.typeToFind',
+    defaultMessage: 'Type to find a group: there are too many to list.',
+  },
+  matrixSize: {
+    id: 'controlpanels.usersGroups.matrix.size',
+    defaultMessage: '{{users}} users × {{groups}} groups',
+  },
+  matrixSizeRoles: {
+    id: 'controlpanels.usersGroups.matrix.sizeRoles',
+    defaultMessage: '{{users}} users × {{roles}} roles · read-only',
+  },
+  matrixKeys: {
+    id: 'controlpanels.usersGroups.matrix.keys',
+    defaultMessage: 'Arrows move · Space toggles · Changes save right away',
+  },
+  matrixColumnListed: {
+    id: 'controlpanels.usersGroups.matrix.columnListed',
+    defaultMessage: '{{group}} · {{number}} users listed',
+  },
+  matrixOpenGroup: {
+    id: 'controlpanels.usersGroups.matrix.openGroup',
+    defaultMessage: 'Open group',
+  },
+  matrixCellLocked: {
+    id: 'controlpanels.usersGroups.matrix.cellLocked',
+    defaultMessage: '{{row}} in {{column}}: not a member, locked.',
+  },
+  matrixCellLockedMember: {
+    id: 'controlpanels.usersGroups.matrix.cellLockedMember',
+    defaultMessage: '{{row}} in {{column}}: member, locked.',
+  },
+  matrixCell: {
+    id: 'controlpanels.usersGroups.matrix.cell',
+    defaultMessage: '{{row}} · {{column}}:',
+  },
+  matrixLegend: {
+    id: 'controlpanels.usersGroups.matrix.legend',
+    defaultMessage: 'Legend',
+  },
+  matrixLegendMember: {
+    id: 'controlpanels.usersGroups.matrix.legendMember',
+    defaultMessage: 'Member',
+  },
+  matrixLegendNotMember: {
+    id: 'controlpanels.usersGroups.matrix.legendNotMember',
+    defaultMessage: 'Not a member',
+  },
+  matrixLegendNested: {
+    id: 'controlpanels.usersGroups.matrix.legendNested',
+    defaultMessage: 'Member through another group',
+  },
+  matrixLegendLocked: {
+    id: 'controlpanels.usersGroups.matrix.legendLocked',
+    defaultMessage: 'Locked, reason below the table',
+  },
+  matrixLegendSaving: {
+    id: 'controlpanels.usersGroups.matrix.legendSaving',
+    defaultMessage: 'Saving',
+  },
+  matrixLegendFailed: {
+    id: 'controlpanels.usersGroups.matrix.legendFailed',
+    defaultMessage: 'Not saved',
+  },
+  matrixLegendDirect: {
+    id: 'controlpanels.usersGroups.matrix.legendDirect',
+    defaultMessage: 'Direct',
+  },
+  matrixLegendInherited: {
+    id: 'controlpanels.usersGroups.matrix.legendInherited',
+    defaultMessage: 'Inherited from a group (maybe also direct)',
+  },
+  matrixLegendNotAssigned: {
+    id: 'controlpanels.usersGroups.matrix.legendNotAssigned',
+    defaultMessage: 'Not assigned',
+  },
+  matrixFailed: {
+    id: 'controlpanels.usersGroups.matrix.failed',
+    defaultMessage: "{{number}} changes weren't saved",
+  },
+  matrixFailedOne: {
+    id: 'controlpanels.usersGroups.matrix.failedOne',
+    defaultMessage: "{{number}} change wasn't saved",
+  },
+  matrixFailedHelp: {
+    id: 'controlpanels.usersGroups.matrix.failedHelp',
+    defaultMessage: 'These are back as they were.',
+  },
+  matrixRolesTitle: {
+    id: 'controlpanels.usersGroups.matrix.rolesTitle',
+    defaultMessage: 'Roles are read-only here for now',
+  },
+  matrixRolesHelp: {
+    id: 'controlpanels.usersGroups.matrix.rolesHelp',
+    defaultMessage:
+      "This site can't yet tell a role given directly from the same role coming from a group, so changing roles in bulk could remove access by mistake. Change a user's roles in their sheet.",
+  },
+  matrixMoreUsers: {
+    id: 'controlpanels.usersGroups.matrix.moreUsers',
+    defaultMessage: 'Show more users',
+  },
+  matrixAddHelp: {
+    id: 'controlpanels.usersGroups.matrix.addHelp',
+    defaultMessage: 'They will get these roles: {{roles}}.',
+  },
+  matrixRemoveHelp: {
+    id: 'controlpanels.usersGroups.matrix.removeHelp',
+    defaultMessage:
+      'They lose these roles unless they have them another way: {{roles}}.',
+  },
+  matrixChooseUser: {
+    id: 'controlpanels.usersGroups.matrix.chooseUser',
+    defaultMessage: 'Choose a user to see their groups and roles.',
+  },
+  matrixChooseOther: {
+    id: 'controlpanels.usersGroups.matrix.chooseOther',
+    defaultMessage: 'Choose another user',
   },
   csvExport: {
     id: 'controlpanels.usersGroups.csv.export',
@@ -958,7 +1654,7 @@ export const messages = defineMessages({
   csvIntro: {
     id: 'controlpanels.usersGroups.csv.intro',
     defaultMessage:
-      'Choose a CSV file with one user in each row. You can check them before anything is changed.',
+      "Create many users at once from a CSV file. You'll check every row before anything is created.",
   },
   csvRequired: {
     id: 'controlpanels.usersGroups.csv.required',
@@ -976,11 +1672,11 @@ export const messages = defineMessages({
   },
   csvTemplate: {
     id: 'controlpanels.usersGroups.csv.template',
-    defaultMessage: 'Download a template',
+    defaultMessage: 'Download a template CSV',
   },
   csvChoose: {
     id: 'controlpanels.usersGroups.csv.choose',
-    defaultMessage: 'Choose a file',
+    defaultMessage: 'Choose file…',
   },
   csvChooseOther: {
     id: 'controlpanels.usersGroups.csv.chooseOther',
@@ -1002,32 +1698,22 @@ export const messages = defineMessages({
     id: 'controlpanels.usersGroups.csv.missingColumn',
     defaultMessage: 'The file has no column "{{column}}".',
   },
-  csvPreview: {
-    id: 'controlpanels.usersGroups.csv.preview',
-    defaultMessage:
-      'To import: {{ready}}. Left out because of a problem: {{blocked}}.',
-  },
   csvCleaned: {
     id: 'controlpanels.usersGroups.csv.cleaned',
     defaultMessage:
-      'Roles and groups that users only get from their groups are left out of the list: they get them anyway.',
+      'From an export? Roles and groups that users only get from their groups are left out: they come with the group.',
   },
   csvIgnoredColumns: {
     id: 'controlpanels.usersGroups.csv.ignoredColumns',
     defaultMessage: 'These columns are ignored: {{columns}}.',
   },
-  csvRowsShown: {
-    id: 'controlpanels.usersGroups.csv.rowsShown',
-    defaultMessage:
-      'Rows shown: {{number}} of {{total}}. The ones with problems come first.',
-  },
   csvColumnLine: {
     id: 'controlpanels.usersGroups.csv.columnLine',
-    defaultMessage: 'Line',
+    defaultMessage: 'Row',
   },
   csvColumnCheck: {
     id: 'controlpanels.usersGroups.csv.columnCheck',
-    defaultMessage: 'Check',
+    defaultMessage: 'Status',
   },
   csvReady: {
     id: 'controlpanels.usersGroups.csv.ready',
@@ -1035,7 +1721,7 @@ export const messages = defineMessages({
   },
   csvBlocked: {
     id: 'controlpanels.usersGroups.csv.blocked',
-    defaultMessage: "Won't be imported",
+    defaultMessage: 'Error',
   },
   csvTooManyCells: {
     id: 'controlpanels.usersGroups.csv.tooManyCells',
@@ -1055,7 +1741,7 @@ export const messages = defineMessages({
   },
   csvDuplicate: {
     id: 'controlpanels.usersGroups.csv.duplicate',
-    defaultMessage: 'The same user as in line {{line}}',
+    defaultMessage: 'The same user as in row {{line}}',
   },
   csvExists: {
     id: 'controlpanels.usersGroups.csv.exists',
@@ -1083,7 +1769,7 @@ export const messages = defineMessages({
   },
   csvConfirm: {
     id: 'controlpanels.usersGroups.csv.confirm',
-    defaultMessage: 'Import: {{number}}',
+    defaultMessage: 'Create {{number}} users',
   },
   csvImporting: {
     id: 'controlpanels.usersGroups.csv.importing',
@@ -1104,23 +1790,132 @@ export const messages = defineMessages({
   },
   csvResult: {
     id: 'controlpanels.usersGroups.csv.result',
-    defaultMessage: 'Users created: {{created}}. Not created: {{failed}}.',
-  },
-  csvFailedRows: {
-    id: 'controlpanels.usersGroups.csv.failedRows',
-    defaultMessage: 'Not created',
+    defaultMessage:
+      '{{created}} created, {{failed}} failed, {{waiting}} not imported',
   },
   csvMissingGroups: {
     id: 'controlpanels.usersGroups.csv.missingGroups',
-    defaultMessage: 'Created, but not added to all their groups',
+    defaultMessage: "Some of the created users weren't added to every group",
   },
   csvRowName: {
     id: 'controlpanels.usersGroups.csv.rowName',
-    defaultMessage: 'Line {{line}}, {{name}}',
+    defaultMessage: 'Row {{line}} ({{name}})',
   },
   csvClose: {
     id: 'controlpanels.usersGroups.csv.close',
     defaultMessage: 'Close',
+  },
+  csvStep: {
+    id: 'controlpanels.usersGroups.csv.step',
+    defaultMessage: 'Step {{step}} of 3',
+  },
+  csvDrop: {
+    id: 'controlpanels.usersGroups.csv.drop',
+    defaultMessage: 'Drop a CSV file here',
+  },
+  csvOr: {
+    id: 'controlpanels.usersGroups.csv.or',
+    defaultMessage: 'or',
+  },
+  csvCheckTitle: {
+    id: 'controlpanels.usersGroups.csv.checkTitle',
+    defaultMessage: 'Check the rows',
+  },
+  csvRowCount: {
+    id: 'controlpanels.usersGroups.csv.rowCount',
+    defaultMessage: '{{number}} rows',
+  },
+  csvRowCountOne: {
+    id: 'controlpanels.usersGroups.csv.rowCountOne',
+    defaultMessage: '{{number}} row',
+  },
+  csvAllReady: {
+    id: 'controlpanels.usersGroups.csv.allReady',
+    defaultMessage: 'Rows ready: {{ready}}',
+  },
+  csvSomeReady: {
+    id: 'controlpanels.usersGroups.csv.someReady',
+    defaultMessage: 'Rows ready: {{ready}}. Left out: {{blocked}}',
+  },
+  csvPreviewHelp: {
+    id: 'controlpanels.usersGroups.csv.previewHelp',
+    defaultMessage:
+      'Rows with an error are not imported: fix them in the file and import them later. Rows with a warning are imported without the part named.',
+  },
+  csvShow: {
+    id: 'controlpanels.usersGroups.csv.show',
+    defaultMessage: 'Rows to show',
+  },
+  csvShowAll: {
+    id: 'controlpanels.usersGroups.csv.showAll',
+    defaultMessage: 'All {{number}}',
+  },
+  csvShowProblems: {
+    id: 'controlpanels.usersGroups.csv.showProblems',
+    defaultMessage: 'Problems {{number}}',
+  },
+  csvMoreRows: {
+    id: 'controlpanels.usersGroups.csv.moreRows',
+    defaultMessage: 'Show more rows ({{number}})',
+  },
+  csvWarning: {
+    id: 'controlpanels.usersGroups.csv.warning',
+    defaultMessage: 'Warning',
+  },
+  csvChecked: {
+    id: 'controlpanels.usersGroups.csv.checked',
+    defaultMessage:
+      'Checked here: required fields, email format, duplicates in the file, roles and groups you can assign.',
+  },
+  csvCheckedMany: {
+    id: 'controlpanels.usersGroups.csv.checkedMany',
+    defaultMessage:
+      'Usernames already on the site are only found when importing.',
+  },
+  csvBack: {
+    id: 'controlpanels.usersGroups.csv.back',
+    defaultMessage: 'Back',
+  },
+  csvConfirmOne: {
+    id: 'controlpanels.usersGroups.csv.confirmOne',
+    defaultMessage: 'Create {{number}} user',
+  },
+  csvResultAll: {
+    id: 'controlpanels.usersGroups.csv.resultAll',
+    defaultMessage: '{{number}} users created',
+  },
+  csvResultAllOne: {
+    id: 'controlpanels.usersGroups.csv.resultAllOne',
+    defaultMessage: '{{number}} user created',
+  },
+  csvResultPartial: {
+    id: 'controlpanels.usersGroups.csv.resultPartial',
+    defaultMessage: 'Not every user was created',
+  },
+  csvStopped: {
+    id: 'controlpanels.usersGroups.csv.stopped',
+    defaultMessage:
+      'The import stopped there. Rows not imported yet: {{rows}}.',
+  },
+  csvRetry: {
+    id: 'controlpanels.usersGroups.csv.retry',
+    defaultMessage: 'Retry remaining rows ({{number}})',
+  },
+  csvNotAddedTo: {
+    id: 'controlpanels.usersGroups.csv.notAddedTo',
+    defaultMessage: 'not added to {{groups}}',
+  },
+  csvDownloadRest: {
+    id: 'controlpanels.usersGroups.csv.downloadRest',
+    defaultMessage: 'Download the rows not created (CSV)',
+  },
+  csvShowNew: {
+    id: 'controlpanels.usersGroups.csv.showNew',
+    defaultMessage: 'Show the {{number}} new users',
+  },
+  csvShowNewOne: {
+    id: 'controlpanels.usersGroups.csv.showNewOne',
+    defaultMessage: 'Show the new user',
   },
 });
 
@@ -1141,6 +1936,7 @@ export const REASON_MESSAGES: Record<AccessReason, Message> = {
   emailNotRemovable: messages.reasonEmailNotRemovable,
   self: messages.reasonSelf,
   ownAccess: messages.reasonOwnAccess,
+  lastManager: messages.reasonLastManager,
 };
 
 /** Why the panel left an item out of a bulk change. */
@@ -1148,6 +1944,7 @@ export const SKIP_REASON_MESSAGES: Record<SkipReason, Message> = {
   protected: messages.skipProtected,
   self: messages.skipSelf,
   ownAccess: messages.skipOwnAccess,
+  lastManager: messages.skipLastManager,
   unchanged: messages.skipUnchanged,
   inherited: messages.skipInherited,
   noEmail: messages.skipNoEmail,
@@ -1189,3 +1986,13 @@ export function failureMessage(
   if (status >= 500) return messages.failureServer;
   return messages.failureOther;
 }
+
+/** A text for one, and for any other number. */
+export interface Counted {
+  one: Message;
+  other: Message;
+}
+
+/** The message for a number of things, shown as `{{number}}`. */
+export const counted = (number: number, { one, other }: Counted): Message =>
+  number === 1 ? one : other;

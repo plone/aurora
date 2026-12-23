@@ -76,4 +76,13 @@ describe('arrangeUsers', () => {
     ).toEqual(['bob']);
     expect(users).toEqual(before);
   });
+
+  it('puts the new users first', () => {
+    expect(
+      ids({
+        sort: { column: 'name', direction: 'ascending' },
+        first: ['zed', 'bob'],
+      }),
+    ).toEqual(['bob', 'zed', 'anna']);
+  });
 });

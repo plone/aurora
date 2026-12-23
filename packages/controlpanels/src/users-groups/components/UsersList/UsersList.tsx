@@ -1,4 +1,11 @@
-import { useCallback, useId, useMemo, useRef, useState } from 'react';
+import {
+  useCallback,
+  useId,
+  useMemo,
+  useRef,
+  useState,
+  type ReactNode,
+} from 'react';
 import {
   Button,
   Cell,
@@ -17,7 +24,7 @@ import {
   TableBody,
   TableHeader,
 } from '@plone/quanta';
-import { MoreoptionsIcon } from '@plone/icons';
+import { LockIcon, MoreoptionsIcon } from '@plone/icons';
 import {
   useNavigate,
   useNotify,
@@ -29,7 +36,7 @@ import { useMediaQuery } from '../../../shared/useMediaQuery';
 import { download } from '../../download';
 import { useUsersGroupsDriver } from '../../driver';
 import { toFailure } from '../../failure';
-import { messages } from '../../messages';
+import { REASON_MESSAGES, counted, messages } from '../../messages';
 import { usersGroupsHref } from '../../paths';
 import { userAccess } from '../../permissions';
 import type {
@@ -42,8 +49,10 @@ import type {
 } from '../../types';
 import { useRestoreFocus } from '../../useRestoreFocus';
 import { useRoleTitle } from '../../useRoleTitle';
+import { useViewer } from '../../useViewer';
 import { AddUserDialog } from '../AddUserDialog/AddUserDialog';
-import { BULK_LABELS, OutcomeNotice } from '../BulkActions/OutcomeNotice';
+import { OutcomeNotice } from '../BulkActions/OutcomeNotice';
+import { BULK_LABELS } from '../BulkActions/bulkTexts';
 import { SelectionBar } from '../BulkActions/SelectionBar';
 import { useBulkOutcome } from '../BulkActions/useBulkOutcome';
 import {
@@ -53,7 +62,19 @@ import {
 import { useSelection } from '../BulkActions/useSelection';
 import { CsvImportDialog } from '../CsvImportDialog/CsvImportDialog';
 import { DeleteUserDialog } from '../DeleteUserDialog/DeleteUserDialog';
+import { GroupFilter } from '../GroupFilter/GroupFilter';
+import {
+  Filters,
+  LoadError,
+  Loading,
+  NARROW,
+  ReasonedMenuItem,
+  SearchFirst,
+} from '../ListParts/ListParts';
+import { LockedReason } from '../LockedReason/LockedReason';
+import { Notice } from '../Notice/Notice';
 import { RoleBadge } from '../RoleBadge/RoleBadge';
+import { StatusChip } from '../StatusChip/StatusChip';
 import { UserSheet } from '../UserSheet/UserSheet';
 import {
   arrangeUsers,
@@ -65,10 +86,11 @@ import {
 const PAGE = 25;
 /** Every group, for the filter: only without "many groups". */
 const ALL_GROUPS = 10_000;
-const GROUPS_SHOWN = 3;
+const GROUPS_SHOWN = 2;
+/** With many users, a shorter search would find too many. */
+const SHORTEST_SEARCH = 2;
 /** The Select's key for "no filter": never a group or role id. */
 const ANY = '@any';
-const NARROW = '(max-width: 640px)';
 
 interface Setup {
   settings: UsersGroupsSettings;
@@ -82,32 +104,26 @@ interface UsersPage extends PrincipalPage<UserSummary> {
   query: string;
 }
 
-function LoadError({ onRetry }: { onRetry: () => void }) {
-  const t = useTranslate();
-  return (
-    <div role="alert" className="flex items-center gap-3 text-sm">
-      <span>{t(messages.usersLoadError)}</span>
-      <Button onPress={onRetry}>{t(messages.usersRetry)}</Button>
-    </div>
-  );
-}
-
 export interface UsersListProps {
   viewer: Viewer;
   /** Where the control panel lives. */
   basePath: string;
+  /** The app's users and groups settings form. */
+  settingsHref: string;
   /** The user whose sheet is open, from the URL. */
   openId?: string;
+  /** Whether the dialog that adds a user is open: its button is in the panel's header. */
+  isAdding: boolean;
+  onAddingChange: (isAdding: boolean) => void;
 }
 
 /**
  * The Users tab: every user, with search, filters by group and role, and
  * where each role comes from. With "many users", nothing is listed (or asked
- * of the backend) before a search. A user's sheet opens over the list, which
+ * of the backend) before a search or a group is chosen. A user's sheet opens over the list, which
  * stays as it was.
  */
 export function UsersList(props: UsersListProps) {
-  const t = useTranslate();
   const driver = useUsersGroupsDriver();
   const load = useCallback(async (): Promise<Setup> => {
     const [settings, roles] = await Promise.all([
@@ -125,22 +141,27 @@ export function UsersList(props: UsersListProps) {
   }, [driver]);
   const { data, error, reload } = useDriverData(load);
 
-  if (error) return <LoadError onRetry={() => void reload()} />;
-  if (!data) {
+  if (error) {
     return (
-      <p role="status" className="text-sm">
-        {t(messages.usersLoading)}
-      </p>
+      <LoadError
+        message={messages.usersLoadError}
+        error={error}
+        onRetry={() => void reload()}
+      />
     );
   }
+  if (!data) return <Loading label={messages.usersLoading} />;
   return <Users setup={data} {...props} />;
 }
 
 function Users({
   setup,
-  viewer,
+  viewer: loggedIn,
   basePath,
+  settingsHref,
   openId,
+  isAdding,
+  onAddingChange,
 }: UsersListProps & { setup: Setup }) {
   const t = useTranslate();
   const notify = useNotify();
@@ -148,6 +169,7 @@ function Users({
   const driver = useUsersGroupsDriver();
   const isNarrow = useMediaQuery(NARROW);
   const { settings, roles, groups } = setup;
+  const [viewer, reloadViewer] = useViewer(loggedIn, settings);
 
   const [searchText, setSearchText] = useState('');
   const [group, setGroup] = useState<string>();
@@ -156,8 +178,21 @@ function Users({
     column: 'name',
     direction: 'ascending',
   });
-  const search = useDebouncedValue(searchText.trim());
-  const searchFirst = settings.manyUsers && !search;
+  /** Counts how often the filters were cleared, to empty the group's field too. */
+  const [clears, setClears] = useState(0);
+  // On a small screen, the checkboxes only show up when asked for.
+  const [isSelecting, setIsSelecting] = useState(false);
+  const typed = useDebouncedValue(searchText.trim());
+  const search =
+    settings.manyUsers && typed.length < SHORTEST_SEARCH ? '' : typed;
+  const searchFirst = settings.manyUsers && !search && !group;
+  // The users just added are shown first, wherever they would be.
+  const [createdIds, setCreatedIds] = useState<string[]>([]);
+  const [incomplete, setIncomplete] = useState<{
+    id: string;
+    name: string;
+    notAddedTo: string;
+  }>();
 
   // "Load more" counts for the search and group it was pressed on.
   const query = JSON.stringify([search, group]);
@@ -171,15 +206,31 @@ function Users({
       groups: group ? [group] : undefined,
       limit,
     });
+    const missing = createdIds
+      .filter((id) => !page.items.some((user) => user.id === id))
+      .slice(0, PAGE);
+    const created = await Promise.all(
+      missing.map((id) => driver.getUser(id).catch(() => undefined)),
+    );
+    page.items = [...created.filter((user) => !!user), ...page.items];
     return { ...page, query };
-  }, [driver, searchFirst, search, group, limit, query]);
-  const { data, error, isLoading, reload } = useDriverData(load);
+  }, [driver, searchFirst, search, group, limit, query, createdIds]);
+  const { data, error, isLoading, reload: reloadUsers } = useDriverData(load);
+  const reload = async () => {
+    await Promise.all([reloadUsers(), reloadViewer()]);
+  };
 
   const roleTitle = useRoleTitle(roles);
 
   const users = useMemo(
-    () => arrangeUsers(data?.items ?? [], { role, sort, roleTitle }),
-    [data?.items, role, sort, roleTitle],
+    () =>
+      arrangeUsers(data?.items ?? [], {
+        role,
+        sort,
+        roleTitle,
+        first: createdIds,
+      }),
+    [data?.items, role, sort, roleTitle, createdIds],
   );
   // A failed "Load more" keeps the users it had; a failed search doesn't show
   // the ones of the search before.
@@ -187,7 +238,6 @@ function Users({
   const unresolved = users.some((user) => !user.rolesResolved);
 
   const hrefOf = (id: string) => usersGroupsHref(basePath, 'users', id);
-  const [isAdding, setIsAdding] = useState(false);
   const [isImporting, setIsImporting] = useState(false);
   const [isExporting, setIsExporting] = useState(false);
   const exportHelpId = useId();
@@ -206,22 +256,61 @@ function Users({
     void reload();
     restoreFocus('');
   });
-  const bulkKinds: UsersBulkKind[] = [
-    'addToGroup',
-    'removeFromGroup',
-    'addRole',
-    'removeRole',
-    ...(driver.resetPasswords ? (['resetPassword'] as const) : []),
-    'deleteUsers',
-  ];
+  // Bulk actions skip them, but they count as selected.
+  const protectedNames = selection.selected
+    .filter((user) => !userAccess(viewer, user).edit)
+    .map(userTitle);
+  const protectedId = useId();
 
   const actions: UserActions = {
+    dependencies: [viewer, roles, createdIds, bulk.outcome],
     hrefOf,
-    canReset: (user) =>
-      !!driver.resetPassword &&
-      !!user.email &&
-      userAccess(viewer, user).credentials,
-    canDelete: (user) => userAccess(viewer, user).delete,
+    canEdit: (user) => userAccess(viewer, user).edit,
+    hasReset: !!driver.resetPassword,
+    whyNoReset: (user) => {
+      const { credentials, reason } = userAccess(viewer, user);
+      if (!credentials) {
+        return t(
+          reason && reason !== 'protectedUser'
+            ? REASON_MESSAGES[reason]
+            : messages.userPasswordManagerOnly,
+        );
+      }
+      return user.email ? undefined : t(messages.userPasswordNoEmail);
+    },
+    whyNoDelete: (user) => {
+      const access = userAccess(viewer, user);
+      if (access.delete) return undefined;
+      return t(
+        access.reason && access.reason !== 'protectedUser'
+          ? REASON_MESSAGES[access.reason]
+          : messages.userDeleteManagerOnly,
+      );
+    },
+    marksOf: (user) => {
+      const mark = bulk.markOf(user.id);
+      return (
+        <>
+          {createdIds.includes(user.id) && (
+            <StatusChip color="blue">{t(messages.usersNew)}</StatusChip>
+          )}
+          {user.id === viewer.id && (
+            <StatusChip>{t(messages.userYou)}</StatusChip>
+          )}
+          {userAccess(viewer, user).reason === 'protectedUser' && (
+            <StatusChip icon={LockIcon}>
+              {t(messages.usersProtected)}
+            </StatusChip>
+          )}
+          {mark === 'failed' && (
+            <StatusChip color="red">{t(messages.bulkNotUpdated)}</StatusChip>
+          )}
+          {mark === 'skipped' && (
+            <StatusChip>{t(messages.bulkSkippedMark)}</StatusChip>
+          )}
+        </>
+      );
+    },
     onReset: async (user) => {
       const name = userTitle(user);
       try {
@@ -257,20 +346,45 @@ function Users({
     }
   };
 
-  const clear = () => {
-    setSearchText('');
-    setGroup(undefined);
-    setRole(undefined);
-  };
-
+  const filters = [
+    group && (groups?.find(({ id }) => id === group)?.title ?? group),
+    role && roleTitle(role),
+  ].filter((title): title is string => !!title);
   const empty = isLoading ? (
-    <p className="p-4 text-sm">{t(messages.usersLoading)}</p>
+    <Loading label={messages.usersLoading} />
   ) : (
     <div className="flex flex-col items-center gap-3 p-4 text-sm">
-      <span>{t(messages.usersNoMatches)}</span>
-      {(searchText || group || role) && (
-        <Button onPress={clear}>{t(messages.usersClear)}</Button>
-      )}
+      <span>
+        {t(
+          search && filters.length
+            ? messages.usersNoMatchesBoth
+            : search
+              ? messages.usersNoMatchesSearch
+              : filters.length
+                ? messages.usersNoMatchesFilters
+                : messages.usersNoMatches,
+          { search, filters: filters.join(', ') },
+        )}
+      </span>
+      <span className="flex flex-wrap justify-center gap-2">
+        {searchText && (
+          <Button size="S" accent onPress={() => setSearchText('')}>
+            {t(messages.usersClearSearch)}
+          </Button>
+        )}
+        {filters.length > 0 && (
+          <Button
+            size="S"
+            onPress={() => {
+              setGroup(undefined);
+              setRole(undefined);
+              setClears(clears + 1);
+            }}
+          >
+            {t(messages.usersClearFilters)}
+          </Button>
+        )}
+      </span>
     </div>
   );
 
@@ -285,40 +399,49 @@ function Users({
       <div className="flex flex-wrap items-end gap-3">
         <SearchField
           label={t(messages.usersSearch)}
+          placeholder={t(messages.usersSearchPlaceholder)}
           value={searchText}
           onChange={setSearchText}
-          className="w-full max-w-sm"
+          // The only way in. Under an open sheet it would steal the focus.
+          autoFocus={settings.manyUsers && !openId}
+          className={isNarrow ? 'w-full' : 'w-full max-w-xs'}
         />
-        {groups && (
+        <Filters isNarrow={isNarrow} count={filters.length}>
+          <GroupFilter
+            // Clearing the filters also clears what was typed.
+            key={clears}
+            value={group}
+            onChange={setGroup}
+            groups={groups}
+          />
           <Select
-            label={t(messages.usersFilterGroup)}
-            value={group ?? ANY}
-            onChange={(key) => setGroup(key === ANY ? undefined : String(key))}
+            label={t(messages.usersFilterRole)}
+            value={role ?? ANY}
+            onChange={(key) => setRole(key === ANY ? undefined : String(key))}
           >
-            {[{ id: ANY, title: t(messages.usersAllGroups) }, ...groups].map(
-              ({ id, title }) => (
-                <SelectItem key={id} id={id}>
-                  {title}
-                </SelectItem>
-              ),
-            )}
+            <SelectItem id={ANY}>{t(messages.usersAllRoles)}</SelectItem>
+            {roles.map(({ id }) => (
+              <SelectItem key={id} id={id}>
+                {roleTitle(id)}
+              </SelectItem>
+            ))}
           </Select>
+        </Filters>
+        {isNarrow && showUsers && (
+          <Button
+            className="min-h-11"
+            onPress={() => {
+              setIsSelecting(!isSelecting);
+              if (isSelecting) selection.select([]);
+            }}
+          >
+            {t(isSelecting ? messages.bulkStop : messages.bulkStart)}
+          </Button>
         )}
-        <Select
-          label={t(messages.usersFilterRole)}
-          value={role ?? ANY}
-          onChange={(key) => setRole(key === ANY ? undefined : String(key))}
-        >
-          <SelectItem id={ANY}>{t(messages.usersAllRoles)}</SelectItem>
-          {roles.map(({ id }) => (
-            <SelectItem key={id} id={id}>
-              {roleTitle(id)}
-            </SelectItem>
-          ))}
-        </Select>
         <div className="ms-auto flex flex-wrap gap-2">
           {driver.exportUsersCsv && (
             <Button
+              accent
               isPending={isExporting}
               aria-describedby={exportHelpId}
               onPress={() => void onExport()}
@@ -327,13 +450,10 @@ function Users({
             </Button>
           )}
           {driver.importUsersCsv && (
-            <Button onPress={() => setIsImporting(true)}>
+            <Button accent onPress={() => setIsImporting(true)}>
               {t(messages.csvImport)}
             </Button>
           )}
-          <Button variant="primary" accent onPress={() => setIsAdding(true)}>
-            {t(messages.userAdd)}
-          </Button>
         </div>
         {driver.exportUsersCsv && (
           <p
@@ -346,16 +466,43 @@ function Users({
       </div>
 
       {searchFirst && (
-        <div className="flex flex-col items-center gap-1 px-4 py-10 text-center text-sm">
-          <p className="m-0 text-base font-semibold">
-            {t(messages.usersSearchFirst)}
-          </p>
-          <p className="m-0 text-quanta-pigeon">
-            {t(messages.usersSearchFirstHint)}
-          </p>
-        </div>
+        <SearchFirst
+          title={t(messages.usersSearchFirst)}
+          settingsHref={settingsHref}
+        >
+          {t(messages.usersSearchFirstHint)}
+        </SearchFirst>
       )}
-      {error && !searchFirst && <LoadError onRetry={() => void reload()} />}
+      {error && !searchFirst && (
+        <LoadError
+          message={messages.usersLoadError}
+          error={error}
+          onRetry={() => void reload()}
+        />
+      )}
+      {incomplete && (
+        <Notice
+          variant="warning"
+          title={t(messages.userCreatedGroupsTitle, {
+            groups: incomplete.notAddedTo,
+          })}
+          onDismiss={() => {
+            setIncomplete(undefined);
+            restoreFocus('');
+          }}
+          actions={
+            <Button
+              size="S"
+              accent
+              onPress={() => navigate(hrefOf(incomplete.id))}
+            >
+              {t(messages.userCreatedOpen, { name: incomplete.name })}
+            </Button>
+          }
+        >
+          {t(messages.userCreatedGroupsError, { name: incomplete.name })}
+        </Notice>
+      )}
       {showUsers && unresolved && (
         <p className="m-0 text-sm text-quanta-pigeon">
           {t(messages.usersRolesUnresolved)}
@@ -372,25 +519,61 @@ function Users({
           }}
         />
       )}
-      {showUsers && (
+      {showUsers && (!isNarrow || isSelecting) && (
         <SelectionBar
           count={selection.selected.length}
+          idle={t(messages.bulkIdleUsers)}
+          isNarrow={isNarrow}
           onClear={() => {
             selection.select([]);
             restoreFocus('');
           }}
         >
-          {bulkKinds.map((kind) => (
+          {(isNarrow ? BULK_MAIN_NARROW : BULK_MAIN).map((kind) => (
             <Button
               key={kind}
               size="S"
               isDisabled={bulk.isRunning}
               onPress={() => setBulkKind(kind)}
             >
-              {t(BULK_LABELS[kind])}
+              {t(messages.bulkOpen, { action: t(BULK_LABELS[kind]) })}
             </Button>
           ))}
+          <MenuTrigger>
+            <Button size="S" isDisabled={bulk.isRunning}>
+              {t(messages.bulkMore)}
+            </Button>
+            <Menu
+              aria-label={t(messages.bulkMore)}
+              onAction={(key) => setBulkKind(key as UsersBulkKind)}
+            >
+              {isNarrow && (
+                <MenuItem id="removeFromGroup">
+                  {t(messages.bulkOpen, {
+                    action: t(messages.bulkRemoveFromGroup),
+                  })}
+                </MenuItem>
+              )}
+              <MenuItem id="removeRole">
+                {t(messages.bulkOpen, { action: t(messages.bulkRemoveRole) })}
+              </MenuItem>
+              {driver.resetPasswords && (
+                <MenuItem id="resetPassword">
+                  {t(messages.bulkResetPassword)}
+                </MenuItem>
+              )}
+              <MenuSeparator />
+              <MenuItem id="deleteUsers">
+                {t(messages.bulkOpen, { action: t(messages.bulkDeleteUsers) })}
+              </MenuItem>
+            </Menu>
+          </MenuTrigger>
         </SelectionBar>
+      )}
+      {showUsers && protectedNames.length > 0 && (
+        <LockedReason id={protectedId}>
+          {t(messages.bulkProtected, { names: protectedNames.join(', ') })}
+        </LockedReason>
       )}
       {showUsers &&
         (isNarrow ? (
@@ -399,7 +582,7 @@ function Users({
             roleTitle={roleTitle}
             empty={empty}
             actions={actions}
-            selection={selection}
+            selection={isSelecting ? selection : undefined}
           />
         ) : (
           <UsersTable
@@ -410,6 +593,7 @@ function Users({
             empty={empty}
             actions={actions}
             selection={selection}
+            describedBy={protectedNames.length ? protectedId : undefined}
           />
         ))}
 
@@ -418,13 +602,21 @@ function Users({
         <p role="status" className="m-0 text-quanta-pigeon">
           {showUsers && !isLoading && (
             <>
-              {t(messages.usersShown, { number: users.length })}
-              {data?.mayHaveMore && <>. {t(messages.usersMayHaveMore)}</>}
+              {data?.mayHaveMore
+                ? t(messages.usersMayHaveMore, { number: users.length })
+                : t(
+                    counted(users.length, {
+                      one: messages.usersShownOne,
+                      other: messages.usersShown,
+                    }),
+                    { number: users.length },
+                  )}
             </>
           )}
         </p>
         {showUsers && data?.query === query && data.mayHaveMore && (
           <Button
+            accent
             isPending={isLoading}
             onPress={() => setMore({ query, limit: limit + PAGE })}
           >
@@ -435,9 +627,10 @@ function Users({
 
       <UserSheet
         id={openId}
-        viewer={viewer}
+        viewer={loggedIn}
         settings={settings}
         roles={roles}
+        groupHref={(id) => usersGroupsHref(basePath, 'groups', id)}
         onClose={close}
         onSaved={() => void reload()}
         onDeleted={() => {
@@ -449,7 +642,7 @@ function Users({
       <UsersBulkDialog
         kind={bulkKind}
         users={selection.selected}
-        viewer={viewer}
+        viewer={loggedIn}
         settings={settings}
         roles={roles}
         isRunning={bulk.isRunning}
@@ -472,28 +665,47 @@ function Users({
         viewer={viewer}
         settings={settings}
         roles={roles}
+        onShowUsers={(ids) => {
+          setIsImporting(false);
+          // They would hide some.
+          setRole(undefined);
+          setCreatedIds(ids);
+        }}
         onImported={() => void reload()}
       />
       <AddUserDialog
         isOpen={isAdding}
-        onClose={() => setIsAdding(false)}
+        onClose={() => onAddingChange(false)}
         viewer={viewer}
         settings={settings}
         roles={roles}
-        onCreated={(id) => {
-          setIsAdding(false);
-          void reload();
-          navigate(hrefOf(id));
+        onCreated={(user) => {
+          onAddingChange(false);
+          setCreatedIds([user.id]);
+          const { id, name, notAddedTo } = user;
+          setIncomplete(notAddedTo ? { id, name, notAddedTo } : undefined);
         }}
       />
     </div>
   );
 }
 
+const BULK_MAIN = ['addToGroup', 'removeFromGroup', 'addRole'] as const;
+/** On a small screen the bar covers the list, so it has fewer. */
+const BULK_MAIN_NARROW = ['addToGroup', 'addRole'] as const;
+
 interface UserActions {
+  /** What the rows show besides the user: the table keeps them otherwise. */
+  dependencies: readonly unknown[];
   hrefOf: (id: string) => string;
-  canReset: (user: UserSummary) => boolean;
-  canDelete: (user: UserSummary) => boolean;
+  canEdit: (user: UserSummary) => boolean;
+  /** Whether the site can send password resets. */
+  hasReset: boolean;
+  /** `undefined` when it can be done. */
+  whyNoReset: (user: UserSummary) => string | undefined;
+  whyNoDelete: (user: UserSummary) => string | undefined;
+  /** What sets the row apart, next to the name. */
+  marksOf: (user: UserSummary) => ReactNode;
   onReset: (user: UserSummary) => void;
   onDelete: (user: UserSummary) => void;
 }
@@ -501,7 +713,7 @@ interface UserActions {
 interface UsersProps {
   users: UserSummary[];
   roleTitle: (id: string) => string;
-  empty: React.ReactNode;
+  empty: ReactNode;
   actions: UserActions;
   selection: ReturnType<typeof useSelection<UserSummary>>;
 }
@@ -510,6 +722,7 @@ interface UsersProps {
 function GroupTitles({ groups }: { groups: GroupRef[] }) {
   const t = useTranslate();
   const rest = groups.length - GROUPS_SHOWN;
+  if (!groups.length) return <>—</>;
   return (
     <span>
       {groups
@@ -541,11 +754,17 @@ function UsersTable({
   onSortChange,
   actions,
   selection,
-}: UsersProps & { sort: UsersSort; onSortChange: (sort: UsersSort) => void }) {
+  describedBy,
+}: UsersProps & {
+  sort: UsersSort;
+  onSortChange: (sort: UsersSort) => void;
+  describedBy?: string;
+}) {
   const t = useTranslate();
   return (
     <Table
       aria-label={t(messages.sectionUsers)}
+      aria-describedby={describedBy}
       selectionMode="multiple"
       selectionBehavior="toggle"
       selectedKeys={selection.keys}
@@ -571,24 +790,31 @@ function UsersTable({
           {t(messages.usersColumnActions)}
         </Column>
       </TableHeader>
-      <TableBody items={users} renderEmptyState={() => empty}>
+      <TableBody
+        items={users}
+        dependencies={actions.dependencies}
+        renderEmptyState={() => empty}
+      >
         {(user) => (
           <Row
             id={user.id}
             href={actions.hrefOf(user.id)}
             textValue={userTitle(user)}
           >
-            <Cell>
-              <div className="flex flex-col">
-                <span className="truncate font-medium">{userTitle(user)}</span>
+            <Cell className="py-2 whitespace-normal">
+              <div className="flex flex-col gap-0.5 wrap-anywhere">
+                <span className="flex flex-wrap items-center gap-x-2 gap-y-1">
+                  <span className="font-medium">{userTitle(user)}</span>
+                  {actions.marksOf(user)}
+                </span>
                 {user.fullname && (
-                  <span className="truncate text-xs text-quanta-pigeon">
+                  <span className="font-mono text-xs opacity-70">
                     {user.username}
                   </span>
                 )}
               </div>
             </Cell>
-            <Cell>{user.email}</Cell>
+            <Cell>{user.email || '—'}</Cell>
             <Cell className="py-2 whitespace-normal">
               <GroupTitles groups={user.groups} />
             </Cell>
@@ -633,18 +859,23 @@ function UserMenu({
           if (key === 'reset') actions.onReset(user);
           if (key === 'delete') actions.onDelete(user);
         }}
-        // The sheet says why.
-        disabledKeys={[
-          ...(actions.canReset(user) ? [] : ['reset']),
-          ...(actions.canDelete(user) ? [] : ['delete']),
-        ]}
       >
         <MenuItem id="edit" href={actions.hrefOf(user.id)}>
-          {t(messages.usersEdit)}
+          {t(actions.canEdit(user) ? messages.usersEdit : messages.usersView)}
         </MenuItem>
-        <MenuItem id="reset">{t(messages.userPasswordSend)}</MenuItem>
+        {actions.hasReset && (
+          <ReasonedMenuItem
+            id="reset"
+            label={t(messages.bulkResetPassword)}
+            reason={actions.whyNoReset(user)}
+          />
+        )}
         <MenuSeparator />
-        <MenuItem id="delete">{t(messages.userDelete)}</MenuItem>
+        <ReasonedMenuItem
+          id="delete"
+          label={t(messages.usersDelete)}
+          reason={actions.whyNoDelete(user)}
+        />
       </Menu>
     </MenuTrigger>
   );
@@ -657,7 +888,10 @@ function UserCards({
   empty,
   actions,
   selection,
-}: UsersProps) {
+}: Omit<UsersProps, 'selection'> & {
+  /** Left out until selecting is turned on. */
+  selection?: UsersProps['selection'];
+}) {
   const t = useTranslate();
   if (!users.length) return <>{empty}</>;
   return (
@@ -669,26 +903,32 @@ function UserCards({
         <li
           key={user.id}
           className={`
-            flex min-h-11 flex-col gap-2 rounded-md border border-solid border-quanta-smoke p-4
+            flex min-h-11 flex-col gap-2 rounded-md border border-solid border-quanta-silver p-4
             text-sm
           `}
         >
           <span className="flex flex-col wrap-anywhere">
-            <span className="flex items-center gap-3">
-              <Checkbox
-                aria-label={t(messages.bulkSelect, { name: userTitle(user) })}
-                isSelected={selection.keys.has(user.id)}
-                onChange={(isSelected) => selection.toggle(user.id, isSelected)}
-              />
+            <span className="-my-2 flex items-center gap-3">
+              {selection && (
+                <Checkbox
+                  aria-label={t(messages.bulkSelect, { name: userTitle(user) })}
+                  className="-me-5 min-h-11 min-w-11"
+                  isSelected={selection.keys.has(user.id)}
+                  onChange={(isSelected) =>
+                    selection.toggle(user.id, isSelected)
+                  }
+                />
+              )}
               <Link
                 href={actions.hrefOf(user.id)}
                 className="inline-flex min-h-11 items-center text-base font-medium"
               >
                 {userTitle(user)}
               </Link>
+              {actions.marksOf(user)}
             </span>
             {user.fullname && (
-              <span className="text-xs text-quanta-pigeon">
+              <span className="font-mono text-xs opacity-70">
                 {user.username}
               </span>
             )}

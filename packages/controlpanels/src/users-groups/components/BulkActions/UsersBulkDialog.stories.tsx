@@ -40,7 +40,7 @@ const meta = {
       user('marco', 'Marco Bianchi', 'Manager'),
     ],
     viewer: { id: 'sara', roles: ['Site Administrator'], groups: [] },
-    settings: { userFolders: true },
+    settings: { userFolders: true, manyUsers: false },
     roles: mockData.roles,
     isRunning: false,
     onClose: action('close'),

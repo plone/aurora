@@ -13,6 +13,7 @@ import {
   Link,
   Menu,
   MenuItem,
+  MenuSection,
   MenuTrigger,
   Row,
   Spinner,
@@ -21,7 +22,10 @@ import {
   TableHeader,
   Tooltip,
 } from '@plone/quanta';
-import { CheckboxIcon, ChevrondownIcon } from '@plone/icons';
+import { ChevrondownIcon, LockIcon } from '@plone/icons';
+import { useTranslate } from '../../../provider/ControlPanelsProvider';
+import { messages } from '../../messages';
+import { CellBox } from './CellBox';
 
 export interface GridRow {
   id: string;
@@ -33,6 +37,8 @@ export interface GridRow {
 export interface GridAction {
   id: string;
   label: string;
+  /** Goes there. Always possible. */
+  href?: string;
 }
 
 export interface GridColumn {
@@ -42,14 +48,20 @@ export interface GridColumn {
   actions?: GridAction[];
   /** The menu's name, e.g. "Actions for Editors". */
   actionsLabel?: string;
+  /** What the actions are for, on top of them. */
+  actionsTitle?: string;
 }
 
 export interface GridCell {
   isChecked: boolean;
   isLocked?: boolean;
+  /** It comes from another group. */
+  isInherited?: boolean;
   status?: 'saving' | 'failed';
   /** Why it's locked or failed, or that it's being saved. */
   note?: string;
+  /** Where to change it instead. */
+  link?: { href: string; label: string };
 }
 
 export interface PermissionGridProps {
@@ -133,7 +145,7 @@ export function PermissionGrid({
                   {row.title}
                 </Link>
                 {row.subtitle && (
-                  <span className="block text-xs text-quanta-pigeon">
+                  <span className="block font-mono text-xs opacity-70">
                     {row.subtitle}
                   </span>
                 )}
@@ -144,7 +156,9 @@ export function PermissionGrid({
                   <Cell key={column.id} className="px-0">
                     <GridCheckbox
                       cell={cell}
-                      hasPadlock={cell.isLocked && !isReadOnly}
+                      hasPadlock={
+                        cell.isLocked && !cell.isInherited && !isReadOnly
+                      }
                       label={`${row.title}, ${column.title}`}
                       noteId={`${noteId}-${y}-${x}`}
                       onFocus={() => line.current?.show(row.id, column.id)}
@@ -159,13 +173,19 @@ export function PermissionGrid({
           ))}
         </TableBody>
       </Table>
-      <NoteLine handle={line} rows={rows} columns={columns} cells={cells} />
+      <NoteLine
+        handle={line}
+        rows={rows}
+        columns={columns}
+        cells={cells}
+        isReadOnly={isReadOnly}
+      />
     </div>
   );
 }
 
 function GridCheckbox({
-  cell: { isChecked, isLocked, status, note },
+  cell: { isChecked, isLocked, isInherited, status, note },
   hasPadlock,
   label,
   noteId,
@@ -202,37 +222,23 @@ function GridCheckbox({
           ${isLocked ? 'cursor-default' : 'cursor-pointer'}
         `}
       >
-        <span
-          aria-hidden
-          className={`
-            box-border flex size-4.5 shrink-0 items-center justify-center rounded-[3px] border
-            border-solid
-            ${
-              isChecked
-                ? isLocked
-                  ? `
-                    border-quanta-pigeon bg-quanta-pigeon
-                    forced-colors:bg-[GrayText]
-                  `
-                  : `
-                    border-quanta-sapphire bg-quanta-sapphire
-                    forced-colors:bg-[Highlight]
-                  `
+        <CellBox
+          state={
+            status === 'failed'
+              ? isChecked
+                ? 'failedOn'
+                : 'failedOff'
+              : isInherited
+                ? 'inherited'
                 : isLocked
-                  ? 'border-quanta-silver bg-quanta-snow'
-                  : 'border-quanta-dolphin bg-quanta-air'
-            }
-          `}
-        >
-          {isChecked && (
-            <CheckboxIcon
-              className={`
-                size-3.5 text-quanta-air
-                forced-colors:text-[HighlightText]
-              `}
-            />
-          )}
-        </span>
+                  ? isChecked
+                    ? 'lockedOn'
+                    : 'lockedOff'
+                  : isChecked
+                    ? 'on'
+                    : 'off'
+          }
+        />
         {isSaving ? (
           <Spinner size="xs" isDecorative />
         ) : status === 'failed' ? (
@@ -240,7 +246,7 @@ function GridCheckbox({
             !
           </span>
         ) : hasPadlock ? (
-          <Padlock />
+          <LockIcon aria-hidden className="size-3.5 text-quanta-iron" />
         ) : null}
       </button>
       {note && (
@@ -251,20 +257,6 @@ function GridCheckbox({
     </>
   );
 }
-
-const Padlock = () => (
-  <svg
-    aria-hidden
-    viewBox="0 0 24 24"
-    fill="currentColor"
-    className="size-3.5 text-quanta-pigeon"
-  >
-    <path
-      fillRule="evenodd"
-      d="M7 10V8a5 5 0 0 1 10 0v2h1a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1v-9a1 1 0 0 1 1-1h1Zm2 0h6V8a3 3 0 0 0-6 0v2Z"
-    />
-  </svg>
-);
 
 function ColumnMenu({
   column,
@@ -298,11 +290,24 @@ function ColumnMenu({
       </TooltipTrigger>
       <Menu
         aria-label={column.actionsLabel}
-        items={actions}
-        disabledKeys={isDisabled ? actions.map(({ id }) => id) : []}
         onAction={(key) => onAction(String(key))}
       >
-        {(action) => <MenuItem id={action.id}>{action.label}</MenuItem>}
+        <MenuSection title={column.actionsTitle}>
+          {actions
+            .filter(({ href }) => !href)
+            .map((action) => (
+              <MenuItem key={action.id} id={action.id} isDisabled={isDisabled}>
+                {action.label}
+              </MenuItem>
+            ))}
+        </MenuSection>
+        {actions
+          .filter(({ href }) => href)
+          .map((action) => (
+            <MenuItem key={action.id} id={action.id} href={action.href}>
+              {action.label}
+            </MenuItem>
+          ))}
       </Menu>
     </MenuTrigger>
   );
@@ -322,7 +327,8 @@ function NoteLine({
   rows,
   columns,
   cells,
-}: Pick<PermissionGridProps, 'rows' | 'columns' | 'cells'> & {
+  isReadOnly,
+}: Pick<PermissionGridProps, 'rows' | 'columns' | 'cells' | 'isReadOnly'> & {
   /** Not `ref`: React 18 doesn't pass it as a prop. */
   handle: Ref<NoteLineHandle>;
 }) {
@@ -334,17 +340,24 @@ function NoteLine({
   );
   const y = rows.findIndex(({ id }) => id === focused?.[0]);
   const x = columns.findIndex(({ id }) => id === focused?.[1]);
-  const note = cells[y]?.[x]?.note;
+  const t = useTranslate();
+  const cell = cells[y]?.[x];
+  if (!cell?.note) return <p className="m-0 min-h-10" />;
+  const names = { row: rows[y].title, column: columns[x].title };
   return (
-    <p aria-hidden className="m-0 min-h-5 text-sm text-quanta-iron">
-      {note && (
-        <>
-          <strong className="font-medium">
-            {rows[y].title}, {columns[x].title}:
-          </strong>{' '}
-          {note}
-        </>
-      )}
+    <p className="m-0 min-h-10 rounded-md bg-quanta-snow px-3 py-2.5 text-xs text-quanta-iron">
+      <strong className="font-semibold">
+        {t(
+          isReadOnly || !cell.isLocked
+            ? messages.matrixCell
+            : cell.isChecked
+              ? messages.matrixCellLockedMember
+              : messages.matrixCellLocked,
+          names,
+        )}
+      </strong>{' '}
+      {cell.note}{' '}
+      {cell.link && <Link href={cell.link.href}>{cell.link.label}</Link>}
     </p>
   );
 }

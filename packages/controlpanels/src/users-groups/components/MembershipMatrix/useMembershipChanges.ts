@@ -70,5 +70,20 @@ export function useMembershipChanges({
     );
   };
 
-  return { changes, change, version };
+  const failed = changes.filter(({ status }) => status === 'failed');
+
+  return {
+    changes,
+    change,
+    version,
+    failed,
+    retryFailed: () =>
+      failed.forEach(({ userId, groupId, isMember }) =>
+        change(userId, groupId, isMember),
+      ),
+    dismissFailed: () =>
+      setChanges((current) =>
+        current.filter(({ status }) => status !== 'failed'),
+      ),
+  };
 }

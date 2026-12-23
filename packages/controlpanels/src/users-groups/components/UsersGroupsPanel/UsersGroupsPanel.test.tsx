@@ -93,7 +93,7 @@ describe('UsersGroupsPanel', () => {
     renderPanel();
     await row('Anna Rossi');
     searchFor('paolo');
-    expect(await row('Paolo Ferrari')).toHaveTextContent('+23 more');
+    expect(await row('Paolo Ferrari')).toHaveTextContent('+24');
   });
 
   it('shows only the answer of the last search', async () => {
@@ -190,7 +190,7 @@ describe('UsersGroupsPanel', () => {
       'unknown',
     );
     expect(screen.getByText(/This site has many groups/)).toBeInTheDocument();
-    expect(screen.queryByRole('button', { name: /All groups/ })).toBeNull();
+    expect(screen.queryByRole('button', { name: /Any group/ })).toBeNull();
     expect(searchGroups).not.toHaveBeenCalled();
   });
 
@@ -199,7 +199,7 @@ describe('UsersGroupsPanel', () => {
     await row('Anna Rossi');
     searchFor('nobody at all');
     fireEvent.click(
-      await screen.findByRole('button', { name: 'Clear search and filters' }),
+      await screen.findByRole('button', { name: 'Clear search' }),
     );
     await row('Anna Rossi');
   });

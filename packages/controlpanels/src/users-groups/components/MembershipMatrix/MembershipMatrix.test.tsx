@@ -69,14 +69,24 @@ describe('MembershipMatrix', () => {
     const driver = createUsersGroupsMockDriver();
     driver.changeMembers = () =>
       Promise.reject(Object.assign(new Error('No'), { status: 500 }));
+    const { changeMembers } = createUsersGroupsMockDriver();
     const { notify } = renderMatrix(driver);
     const alice = await cell('Alice Verdi, Newsroom');
     fireEvent.click(alice);
-    await waitFor(() => expect(notify).toHaveBeenCalled());
+    const notice = await screen.findByRole('alert');
+    expect(notice).toHaveTextContent("1 change wasn't saved");
+    expect(notice).toHaveTextContent(
+      "Alice Verdi couldn't be added to Newsroom",
+    );
+    expect(notify).not.toHaveBeenCalled();
     expect(alice).not.toBeChecked();
     expect(alice).toHaveAccessibleDescription(
       /Alice Verdi couldn't be added to Newsroom/,
     );
+
+    driver.changeMembers = changeMembers;
+    fireEvent.click(within(notice).getByRole('button', { name: 'Try again' }));
+    await waitFor(() => expect(screen.queryByRole('alert')).toBeNull());
   });
 
   it('sends the changes of a group one after the other', async () => {
@@ -126,12 +136,13 @@ describe('MembershipMatrix', () => {
     fireEvent.click(
       await screen.findByRole('menuitem', { name: 'Add all listed users…' }),
     );
-    const dialog = await screen.findByRole('dialog', { name: 'Add to group' });
-    expect(dialog).toHaveTextContent('Newsroom');
-    expect(dialog).toHaveTextContent('Will be changed:');
+    const dialog = await screen.findByRole('dialog', {
+      name: /^Add \d+ users? to Newsroom\?$/,
+    });
+    expect(dialog).toHaveTextContent('They will get these roles: Contributor');
     expect(changeMembers).not.toHaveBeenCalled();
     fireEvent.click(
-      within(dialog).getByRole('button', { name: 'Add to group' }),
+      within(dialog).getByRole('button', { name: /^Add \d+ users?$/ }),
     );
     await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
     expect(changeMembers).toHaveBeenCalledTimes(1);

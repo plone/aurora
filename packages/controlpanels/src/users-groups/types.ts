@@ -11,6 +11,12 @@ export interface Viewer {
   roles: string[];
   /** All the groups the viewer is in, also through other groups. */
   groups: string[];
+  /**
+   * The site's Managers, for a viewer who isn't one of its users (Plone's own
+   * `admin`): only they could take the last one away. Left out when it isn't
+   * known. The screens fill it in.
+   */
+  siteManagers?: Viewer[];
 }
 
 export interface UsersGroupsSettings {
@@ -199,6 +205,8 @@ export type SkipReason =
   | 'self'
   /** The viewer would lose their own access. */
   | 'ownAccess'
+  /** The site would have no Manager left. */
+  | 'lastManager'
   /** Already as asked. */
   | 'unchanged'
   /** The role or membership to take away comes from another group. */

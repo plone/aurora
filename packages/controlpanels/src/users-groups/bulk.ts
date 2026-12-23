@@ -1,6 +1,7 @@
 import type { UsersGroupsDriver } from './driver';
 import { membershipsOf, type GroupIndex } from './groupGraph';
 import {
+  afterChange,
   bulkExclusions,
   groupAccess,
   wouldLockOut,
@@ -66,13 +67,21 @@ export function planUsers(
       users,
     ).map(({ id, reason }) => [id, reason]),
   );
-  const locksOut = (change: AccessChange) =>
-    wouldLockOut(viewer, change, index).blocked;
+  // Together with the ones before: they may be the last two Managers.
+  let current = viewer;
+  const lockOut = (change: AccessChange): SkipReason | undefined => {
+    const check = wouldLockOut(current, change, index);
+    if (check.blocked) return check.reason;
+    current = afterChange(current, change, index);
+    return undefined;
+  };
 
   return plan(users, (user) => {
     const reason = excluded.get(user.id);
     if (reason) return reason;
     switch (action.kind) {
+      case 'deleteUsers':
+        return lockOut({ kind: 'deleteUsers', ids: [user.id] });
       case 'resetPassword':
         return user.email ? undefined : 'noEmail';
       case 'addToGroup':
@@ -87,13 +96,11 @@ export function planUsers(
         ).find(({ id }) => id === groupId);
         if (!membership) return 'unchanged';
         if (membership.nested) return 'inherited';
-        return locksOut({
+        return lockOut({
           kind: 'memberships',
           userId: user.id,
           groups: { [groupId]: false },
-        })
-          ? 'ownAccess'
-          : undefined;
+        });
       }
       case 'addRole':
         return user.roles.some(({ role }) => role === action.role)
@@ -104,13 +111,11 @@ export function planUsers(
         if (!held) return 'unchanged';
         // Unresolved, nothing tells where it comes from: the driver finds out.
         if (user.rolesResolved && !held.direct) return 'inherited';
-        return locksOut({
+        return lockOut({
           kind: 'userRoles',
           userId: user.id,
           roles: { [action.role]: false },
-        })
-          ? 'ownAccess'
-          : undefined;
+        });
       }
     }
   });
@@ -127,7 +132,8 @@ export function planGroupsDeletion(
     if (!groupAccess(viewer, group, index).delete) return 'protected';
     // Together with the ones before: two groups may give the same access.
     const change = { kind: 'deleteGroups' as const, ids: [...ids, group.id] };
-    if (wouldLockOut(viewer, change, index).blocked) return 'ownAccess';
+    const check = wouldLockOut(viewer, change, index);
+    if (check.blocked) return check.reason;
     ids.push(group.id);
     return undefined;
   });

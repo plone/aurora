@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
-import { Button, Sheet, TextField } from '@plone/quanta';
+import { Button, Sheet, TextAreaField, TextField } from '@plone/quanta';
+import { GroupIcon } from '@plone/icons';
 import {
   useNotify,
   useTranslate,
@@ -9,17 +10,24 @@ import { useUsersGroupsDriver } from '../../driver';
 import { toFailure } from '../../failure';
 import { groupRoleOptions, groupTitle, intendedRoles } from '../../groupForm';
 import { buildGroupIndex, type GroupIndex } from '../../groupGraph';
-import { REASON_MESSAGES, messages } from '../../messages';
+import { REASON_MESSAGES, counted, messages } from '../../messages';
 import {
   groupAccess,
   groupChangesCheck,
-  viewerFrom,
   wouldLockOut,
 } from '../../permissions';
-import type { GroupChanges, GroupDetails, RoleInfo, Viewer } from '../../types';
+import type {
+  GroupChanges,
+  GroupDetails,
+  RoleInfo,
+  UsersGroupsSettings,
+  Viewer,
+} from '../../types';
 import { withEdit } from '../../userForm';
 import { useRoleTitle } from '../../useRoleTitle';
+import { loadViewer } from '../../viewer';
 import { DeleteGroupDialog } from '../DeleteGroupDialog/DeleteGroupDialog';
+import { LockedReason } from '../LockedReason/LockedReason';
 import { Notice } from '../Notice/Notice';
 import { RolesField } from '../RolesField/RolesField';
 import {
@@ -38,7 +46,10 @@ export interface GroupSheetProps {
   /** The group to show. The sheet is open while there is one. */
   id: string | undefined;
   viewer: Viewer;
+  settings: Pick<UsersGroupsSettings, 'manyUsers'>;
   roles: RoleInfo[];
+  /** A group's sheet. */
+  groupHref?: (id: string) => string;
   /** Goes back to the list: with unsaved changes the app holds it back. */
   onClose: () => void;
   /** Called after a change was saved. */
@@ -82,6 +93,7 @@ function SheetBody({
   id,
   onClosed,
   viewer,
+  settings: { manyUsers },
   ...props
 }: GroupSheetProps & { id: string }) {
   const t = useTranslate();
@@ -91,11 +103,10 @@ function SheetBody({
     const [group, graph, current] = await Promise.all([
       driver.getGroup(id, { membersLimit }),
       driver.listGroupGraph(),
-      // Plone's own `admin` is outside the site: not found, and in no group.
-      driver.getUser(viewer.id).then(viewerFrom, () => viewer),
+      loadViewer(driver, viewer, { manyUsers }),
     ]);
     return { group, index: buildGroupIndex(graph), viewer: current };
-  }, [driver, id, membersLimit, viewer]);
+  }, [driver, id, membersLimit, viewer, manyUsers]);
   const { data, error, isLoading, reload } = useDriverData(load);
   useOnClosed(onClosed, id);
 
@@ -103,7 +114,19 @@ function SheetBody({
   return (
     <SheetFrame
       title={name}
-      subtitle={data?.group.id}
+      subtitle={
+        data &&
+        (data.group.isSpecial
+          ? data.group.id
+          : `${data.group.id} · ${t(
+              counted(data.group.memberCount, {
+                one: messages.groupMembersCountOne,
+                other: messages.groupMembersCount,
+              }),
+              { number: data.group.memberCount },
+            )}`)
+      }
+      icon={GroupIcon}
       onClose={props.onClose}
       error={error}
       errorMessage={messages.groupLoadError}
@@ -135,9 +158,10 @@ function GroupForm({
   isLoading,
   onLoadMore,
   roles,
+  groupHref,
   onSaved,
   onDeleted,
-}: Omit<GroupSheetProps, 'id' | 'onClosed' | 'viewer'> & {
+}: Omit<GroupSheetProps, 'id' | 'onClosed' | 'viewer' | 'settings'> & {
   data: GroupData;
   name: string;
   reload: () => Promise<void>;
@@ -255,7 +279,27 @@ function GroupForm({
     }
   };
 
-  const isDisabled = !access.properties || isSaving;
+  const field = { isReadOnly: !access.properties, isDisabled: isSaving };
+  const changes = [
+    ...(
+      [
+        ['title', messages.groupTitle],
+        ['description', messages.groupDescription],
+        ['email', messages.userEmail],
+      ] as const
+    ).flatMap(([property, label]) => {
+      const value = properties[property];
+      if (value === undefined) return [];
+      return value.trim()
+        ? t(messages.userChange, { field: t(label), value })
+        : t(messages.userChangeRemoved, { field: t(label) });
+    }),
+    ...Object.entries(roleEdits).map(([role, isOn]) =>
+      t(isOn ? messages.userChangeRoleAdded : messages.userChangeRoleRemoved, {
+        role: roleTitle(role),
+      }),
+    ),
+  ];
   const deleteReason =
     access.reason && !access.delete
       ? access.reason
@@ -265,32 +309,43 @@ function GroupForm({
 
   return (
     <>
-      {access.reason && <Notice>{t(REASON_MESSAGES[access.reason])}</Notice>}
+      {access.reason && (
+        <Notice variant="neutral">{t(REASON_MESSAGES[access.reason])}</Notice>
+      )}
 
-      <SheetSection title={t(messages.groupProperties)}>
+      <SheetSection
+        title={t(messages.groupProperties)}
+        isDirty={Object.keys(properties).length > 0}
+      >
         <TextField
           label={t(messages.groupTitle)}
           value={group.isSpecial ? name : values.title}
           onChange={setProperty('title')}
-          isDisabled={isDisabled}
+          {...field}
           isRequired
           isInvalid={isTitleMissing}
           errorMessage={t(messages.userRequired)}
         />
         <TextField
+          label={t(messages.groupId)}
+          description={group.isSpecial ? undefined : t(messages.groupIdFixed)}
+          value={group.id}
+          isReadOnly
+        />
+        <TextAreaField
           label={t(messages.groupDescription)}
           value={values.description}
           onChange={setProperty('description')}
-          isDisabled={isDisabled}
+          {...field}
         />
         <TextField
           label={t(messages.userEmail)}
           type="email"
           value={values.email}
           onChange={setProperty('email')}
-          isDisabled={isDisabled}
+          {...field}
           isInvalid={emailCheck.blocked}
-          errorMessage={t(messages.reasonEmailNotRemovable)}
+          errorMessage={t(messages.groupEmailNeeded)}
           description={
             group.email && access.properties && !emailCheck.blocked
               ? t(messages.reasonEmailNotRemovable)
@@ -299,38 +354,50 @@ function GroupForm({
         />
       </SheetSection>
 
-      <SheetSection title={t(messages.userRoles)}>
+      <SheetSection
+        title={t(messages.userRoles)}
+        isDirty={Object.keys(roleEdits).length > 0}
+      >
         {group.isSpecial ? (
-          <p className="m-0 text-sm text-quanta-pigeon">
+          <Notice variant="neutral">
             {t(messages.reasonRolesNotReported)}
-          </p>
+          </Notice>
         ) : (
-          <RolesField
-            options={groupRoleOptions({
-              groupId: group.id,
-              roles,
-              edits: roleEdits,
-              viewer,
-              index,
-            })}
-            roleTitle={roleTitle}
-            isDisabled={!access.roles || isSaving}
-            onChange={(role, isSelected) =>
-              setRoleEdits((edits) =>
-                withEdit(
-                  edits,
-                  role,
-                  isSelected,
-                  !!index[group.id]?.ownRoles.includes(role),
-                ),
-              )
-            }
-          />
+          <>
+            <p className="m-0 text-sm text-quanta-iron">
+              {t(messages.groupRolesHelp, { name })}
+            </p>
+            <RolesField
+              groupHref={groupHref}
+              options={groupRoleOptions({
+                groupId: group.id,
+                roles,
+                edits: roleEdits,
+                viewer,
+                index,
+              })}
+              roleTitle={roleTitle}
+              isDisabled={!access.roles || isSaving}
+              onChange={(role, isSelected) =>
+                setRoleEdits((edits) =>
+                  withEdit(
+                    edits,
+                    role,
+                    isSelected,
+                    !!index[group.id]?.ownRoles.includes(role),
+                  ),
+                )
+              }
+            />
+          </>
         )}
       </SheetSection>
 
       {!group.isSpecial && (
-        <SheetSection title={t(messages.groupMembers)}>
+        <SheetSection
+          title={t(messages.groupMembers)}
+          count={group.memberCount}
+        >
           <MembersField
             group={group}
             name={name}
@@ -348,20 +415,25 @@ function GroupForm({
       )}
 
       {!group.isSpecial && (
-        <SheetSection title={t(messages.userDangerZone)}>
-          {deleteReason && (
-            <p className="m-0 text-sm text-quanta-pigeon">
-              {t(REASON_MESSAGES[deleteReason])}
-            </p>
-          )}
+        <SheetSection title={t(messages.groupDelete)}>
+          <p className="m-0 text-sm text-quanta-iron">
+            {t(messages.groupDeleteHelp, { name })}
+          </p>
           <Button
             variant="destructive"
             className="self-start"
             isDisabled={!!deleteReason}
             onPress={() => setIsDeleteOpen(true)}
           >
-            {t(messages.groupDelete)}
+            {t(messages.groupDeleteOpen)}
           </Button>
+          {deleteReason && (
+            <LockedReason>
+              {deleteReason === 'protectedGroup'
+                ? t(messages.groupDeleteManagerOnly)
+                : t(REASON_MESSAGES[deleteReason])}
+            </LockedReason>
+          )}
         </SheetSection>
       )}
 
@@ -370,13 +442,18 @@ function GroupForm({
         problems={problems}
         isSaving={isSaving}
         isInvalid={isTitleMissing || emailCheck.blocked}
+        invalidReason={t(
+          isTitleMissing
+            ? messages.groupCantSaveTitle
+            : messages.groupCantSaveEmail,
+        )}
         onDiscard={discard}
         onSave={() => void onSave()}
       />
       <LeaveDialog
         isDirty={isDirty}
         name={name}
-        sections={sections}
+        changes={changes}
         onDiscard={discard}
       />
       <DeleteGroupDialog

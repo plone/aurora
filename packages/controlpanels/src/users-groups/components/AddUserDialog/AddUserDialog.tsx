@@ -1,6 +1,10 @@
 import { useCallback, useState, type FormEvent } from 'react';
 import { Form } from 'react-aria-components';
 import {
+  Accordion,
+  AccordionItem,
+  AccordionItemTrigger,
+  AccordionPanel,
   Button,
   Dialog,
   Heading,
@@ -13,11 +17,14 @@ import {
   useNotify,
   useTranslate,
 } from '../../../provider/ControlPanelsProvider';
+import { useDebouncedValue } from '../../../shared/useDebouncedValue';
 import { useDriverData } from '../../../shared/useDriverData';
 import { useUsersGroupsDriver } from '../../driver';
 import { toFailure, type Failure } from '../../failure';
 import { buildGroupIndex } from '../../groupGraph';
+import { isPseudoRole } from '../../constants';
 import { messages } from '../../messages';
+import { isManager } from '../../permissions';
 import type { RoleInfo, UsersGroupsSettings, Viewer } from '../../types';
 import {
   fieldKind,
@@ -28,9 +35,16 @@ import {
 } from '../../userForm';
 import { useRoleTitle } from '../../useRoleTitle';
 import { GroupsField } from '../GroupsField/GroupsField';
+import { RequiredMark } from '../ListParts/RequiredMark';
 import { Notice } from '../Notice/Notice';
 import { RolesField } from '../RolesField/RolesField';
-import { UserSchemaFields } from '../UserSchemaFields/UserSchemaFields';
+import {
+  FIELDS_GRID,
+  UserSchemaFields,
+} from '../UserSchemaFields/UserSchemaFields';
+
+/** Plone's own rule. */
+const PASSWORD_LENGTH = 8;
 
 export interface AddUserDialogProps {
   isOpen: boolean;
@@ -38,8 +52,8 @@ export interface AddUserDialogProps {
   viewer: Viewer;
   settings: UsersGroupsSettings;
   roles: RoleInfo[];
-  /** Called with the new user's id. */
-  onCreated: (id: string) => void;
+  /** `notAddedTo` names the groups Plone didn't add them to. */
+  onCreated: (user: { id: string; name: string; notAddedTo?: string }) => void;
 }
 
 /**
@@ -89,10 +103,23 @@ function AddUserForm({
   const [username, setUsername] = useState('');
   const [passwordMode, setPasswordMode] = useState<'link' | 'now'>('link');
   const [password, setPassword] = useState('');
+  const [confirmation, setConfirmation] = useState('');
   const [selected, setSelected] = useState(['Member']);
   const [groups, setGroups] = useState<Record<string, boolean>>({});
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [failure, setFailure] = useState<Failure>();
+
+  // Plone's search answers for a username nobody has, without an error.
+  const wanted = useDebouncedValue(username.trim());
+  const checkUsername = useCallback(async () => {
+    if (!wanted) return undefined;
+    const { items } = await driver.searchUsers({ search: wanted, limit: 25 });
+    return items.some((user) => [user.id, user.username].includes(wanted))
+      ? wanted
+      : undefined;
+  }, [driver, wanted]);
+  const { data: taken } = useDriverData(checkUsername);
+  const isTaken = taken !== undefined && taken === username.trim();
 
   const setValue = (name: string, value: unknown) =>
     setValues((current) => ({ ...current, [name]: value }));
@@ -101,11 +128,22 @@ function AddUserForm({
   const fields = data ? profileFields(data.schema) : [];
   const required = fields.filter((field) => field.required && fieldKind(field));
   const optional = fields.filter((field) => !required.includes(field));
+  const derived = Object.keys(groups).flatMap((id) =>
+    (data?.index[id]?.roles ?? [])
+      .filter((role) => role !== 'Member' && !isPseudoRole(role))
+      .map((role) =>
+        t(messages.userRoleFromGroup, {
+          role: roleTitle(role),
+          group: data?.index[id]?.title ?? id,
+        }),
+      ),
+  );
   const isValid =
     !!data &&
     text('email') !== '' &&
-    (settings.useEmailAsLogin || username.trim() !== '') &&
-    (passwordMode === 'link' || password !== '') &&
+    (settings.useEmailAsLogin || (username.trim() !== '' && !isTaken)) &&
+    (passwordMode === 'link' ||
+      (password.length >= PASSWORD_LENGTH && password === confirmation)) &&
     missingFields(required, values).length === 0;
 
   const onSubmit = async (event: FormEvent<HTMLFormElement>) => {
@@ -132,24 +170,22 @@ function AddUserForm({
         ),
       });
       const name = user.fullname || user.username;
-      if (memberships.failed.length) {
-        notify({
-          title: t(messages.userCreatedGroupsError, {
-            name,
-            groups: memberships.failed
-              .map(({ id }) => data?.index[id]?.title ?? id)
-              .join(', '),
-          }),
-          variant: 'error',
-        });
-      } else {
+      const notAddedTo = memberships.failed
+        .map(({ id }) => data?.index[id]?.title ?? id)
+        .join(', ');
+      // Otherwise the list says what's missing, and keeps saying it.
+      if (!notAddedTo) {
         notify({
           title: t(messages.userCreated, { name }),
           description: warning && t(messages.warningNotReread),
           variant: 'success',
         });
       }
-      onCreated(user.id);
+      onCreated({
+        id: user.id,
+        name,
+        ...(notAddedTo ? { notAddedTo } : {}),
+      });
     } catch (reason) {
       setFailure(toFailure(reason));
       setIsSubmitting(false);
@@ -161,6 +197,9 @@ function AddUserForm({
       <Heading slot="title" className="m-0 text-xl font-semibold">
         {t(messages.userAdd)}
       </Heading>
+      <p className="m-0 -mt-4 text-sm text-quanta-iron">
+        {t(messages.userAddHelp)}
+      </p>
       {error && (
         <div className="flex flex-col items-start gap-3">
           <Notice variant="error" details={[toFailure(error).details]}>
@@ -175,17 +214,15 @@ function AddUserForm({
       <section className="flex flex-col gap-4">
         <h3 className={legend}>{t(messages.userAccount)}</h3>
         <TextField
-          label={t(messages.userFullname)}
-          value={String(values.fullname ?? '')}
-          onChange={(value) => setValue('fullname', value)}
-          autoFocus
-        />
-        <TextField
           label={t(messages.userEmail)}
           type="email"
+          description={
+            settings.useEmailAsLogin ? t(messages.userEmailLogin) : undefined
+          }
           value={String(values.email ?? '')}
           onChange={(value) => setValue('email', value)}
           isRequired
+          autoFocus
         />
         {!settings.useEmailAsLogin && (
           <TextField
@@ -195,13 +232,43 @@ function AddUserForm({
             onChange={setUsername}
             autoComplete="off"
             isRequired
+            isInvalid={isTaken}
+            errorMessage={t(messages.userUsernameTaken)}
           />
         )}
+        <TextField
+          label={t(messages.userFullname)}
+          value={String(values.fullname ?? '')}
+          onChange={(value) => setValue('fullname', value)}
+        />
         <UserSchemaFields
           fields={required}
           values={values}
           onChange={setValue}
         />
+        {optional.length > 0 && (
+          <Accordion>
+            <AccordionItem id="more">
+              <AccordionItemTrigger>
+                {t(messages.userMoreFields)}
+              </AccordionItemTrigger>
+              <AccordionPanel>
+                <div
+                  className={`
+                    ${FIELDS_GRID}
+                    pt-2
+                  `}
+                >
+                  <UserSchemaFields
+                    fields={optional}
+                    values={values}
+                    onChange={setValue}
+                  />
+                </div>
+              </AccordionPanel>
+            </AccordionItem>
+          </Accordion>
+        )}
       </section>
 
       {canSetPassword && (
@@ -215,23 +282,49 @@ function AddUserForm({
             <Radio value="link" description={t(messages.userPasswordLinkHelp)}>
               {t(messages.userPasswordLink)}
             </Radio>
-            <Radio value="now">{t(messages.userPasswordNow)}</Radio>
+            <Radio value="now" description={t(messages.userPasswordNowHelp)}>
+              {t(messages.userPasswordNow)}
+            </Radio>
           </RadioGroup>
           {passwordMode === 'now' && (
-            <TextField
-              label={t(messages.userPassword)}
-              type="password"
-              autoComplete="new-password"
-              value={password}
-              onChange={setPassword}
-              isRequired
-            />
+            <div className={FIELDS_GRID}>
+              <TextField
+                label={t(messages.userPassword)}
+                type="password"
+                autoComplete="new-password"
+                description={t(messages.userPasswordLength, {
+                  number: PASSWORD_LENGTH,
+                })}
+                value={password}
+                onChange={setPassword}
+                isRequired
+              />
+              <TextField
+                label={t(messages.userPasswordConfirm)}
+                type="password"
+                autoComplete="new-password"
+                value={confirmation}
+                onChange={setConfirmation}
+                isRequired
+                // Not while it's still being typed.
+                isInvalid={
+                  confirmation.length >= password.length &&
+                  confirmation !== password
+                }
+                errorMessage={t(messages.userPasswordMismatch)}
+              />
+            </div>
           )}
         </section>
       )}
 
       <section className="flex flex-col gap-4">
         <h3 className={legend}>{t(messages.userRoles)}</h3>
+        {!isManager(viewer) && (
+          <p className="m-0 text-sm text-quanta-iron">
+            {t(messages.userRolesAtCreation)}
+          </p>
+        )}
         <RolesField
           options={newUserRoleOptions(viewer, roles, selected)}
           roleTitle={roleTitle}
@@ -259,22 +352,11 @@ function AddUserForm({
             index={data.index}
             viewer={viewer}
           />
+          <p role="status" className="m-0 text-xs text-quanta-pigeon">
+            {derived.length > 0 &&
+              t(messages.userGroupsGiveRoles, { roles: derived.join(', ') })}
+          </p>
         </section>
-      )}
-
-      {optional.length > 0 && (
-        <details>
-          <summary className="cursor-pointer text-sm font-medium">
-            {t(messages.userMoreFields)}
-          </summary>
-          <div className="mt-4 flex flex-col gap-4">
-            <UserSchemaFields
-              fields={optional}
-              values={values}
-              onChange={setValue}
-            />
-          </div>
-        </details>
       )}
 
       {failure && (
@@ -282,7 +364,8 @@ function AddUserForm({
           {t(messages.userCreateError)} {t(failure.message)}
         </Notice>
       )}
-      <div className="flex justify-end gap-2">
+      <div className="flex flex-wrap items-center justify-end gap-2">
+        <RequiredMark />
         <Button onPress={onClose} isDisabled={isSubmitting}>
           {t(messages.userCancel)}
         </Button>

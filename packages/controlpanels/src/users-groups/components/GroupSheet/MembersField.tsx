@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Button } from '@plone/quanta';
+import { Button, SearchField } from '@plone/quanta';
 import { GroupIcon, UserIcon } from '@plone/icons';
 import {
   useNotify,
@@ -8,11 +8,16 @@ import {
 import { useUsersGroupsDriver } from '../../driver';
 import { toFailure } from '../../failure';
 import type { GroupIndex } from '../../groupGraph';
-import { REASON_MESSAGES, messages } from '../../messages';
+import { REASON_MESSAGES, counted, messages } from '../../messages';
 import { wouldLockOut } from '../../permissions';
 import type { GroupDetails, PrincipalRef, Viewer } from '../../types';
+import { LockedReason } from '../LockedReason/LockedReason';
 import { Notice } from '../Notice/Notice';
+import { StatusChip } from '../StatusChip/StatusChip';
 import { PrincipalPicker } from './PrincipalPicker';
+
+/** More than fit at a glance. */
+const FILTER_FROM = 8;
 
 const keyOf = ({ type, id }: PrincipalRef) => `${type}:${id}`;
 
@@ -49,6 +54,9 @@ export function MembersField({
   const driver = useUsersGroupsDriver();
   const { nestedGroups } = driver.capabilities;
   const [pending, setPending] = useState<string[]>([]);
+  // Since the sheet was opened.
+  const [added, setAdded] = useState<string[]>([]);
+  const [filter, setFilter] = useState('');
   const [problem, setProblem] = useState<{ text: string; details: string }>();
 
   const change = async (principal: PrincipalRef, isMember: boolean) => {
@@ -57,6 +65,9 @@ export function MembersField({
     setProblem(undefined);
     try {
       await driver.changeMembers(group.id, { [principal.id]: isMember });
+      setAdded((current) =>
+        isMember ? [...current, key] : current.filter((item) => item !== key),
+      );
       await onChanged();
       notify({
         title: t(
@@ -79,13 +90,19 @@ export function MembersField({
     }
   };
 
+  const needle = filter.trim().toLowerCase();
+  const members = [...group.members]
+    // Groups first: each stands for many.
+    .sort((a, b) => Number(b.type === 'group') - Number(a.type === 'group'))
+    .filter(({ id, title }) =>
+      [id, title].some((text) => text.toLowerCase().includes(needle)),
+    );
+
   return (
     <div className="flex flex-col gap-3">
       {!isReadOnly && (
         <>
-          <p className="m-0 text-sm text-quanta-pigeon">
-            {t(messages.groupMembersNow)}
-          </p>
+          <Notice>{t(messages.groupMembersNow)}</Notice>
           <PrincipalPicker
             groupId={group.id}
             index={index}
@@ -100,16 +117,30 @@ export function MembersField({
           {problem.text}
         </Notice>
       )}
-      {group.members.length === 0 ? (
-        <p className="m-0 text-sm text-quanta-pigeon">
-          {t(messages.groupNoMembers)}
+      {(group.members.length > FILTER_FROM || needle) && (
+        <SearchField
+          label={t(messages.groupMembersFilter)}
+          description={
+            group.mayHaveMoreMembers
+              ? t(messages.groupMembersFilterLoaded)
+              : undefined
+          }
+          value={filter}
+          onChange={setFilter}
+        />
+      )}
+      {members.length === 0 ? (
+        <p role="status" className="m-0 text-sm text-quanta-pigeon">
+          {needle
+            ? t(messages.groupMembersFilterNone, { search: filter.trim() })
+            : t(messages.groupNoMembers)}
         </p>
       ) : (
         <ul
           aria-label={t(messages.groupMembers)}
           className="m-0 flex list-none flex-col p-0 text-sm"
         >
-          {group.members.map((member) => {
+          {members.map((member) => {
             const isGroup = member.type === 'group';
             const Icon = isGroup ? GroupIcon : UserIcon;
             const count = index[member.id]?.memberCount;
@@ -122,10 +153,12 @@ export function MembersField({
               },
               index,
             );
+            const isRemoving = pending.includes(keyOf(member));
             const canRemove = !isReadOnly && (!isGroup || nestedGroups);
             return (
               <li
                 key={keyOf(member)}
+                aria-busy={isRemoving}
                 className={`
                   flex min-h-11 items-center justify-between gap-3 border-0 border-b border-solid
                   border-quanta-smoke py-1
@@ -134,28 +167,49 @@ export function MembersField({
                 <span className="flex items-center gap-2">
                   <Icon size="sm" aria-hidden className="shrink-0" />
                   <span className="flex flex-col wrap-anywhere">
-                    <span>{member.title}</span>
+                    <span className="flex flex-wrap items-center gap-2">
+                      <span className="font-medium">{member.title}</span>
+                      {isGroup && (
+                        <StatusChip>
+                          {count === undefined
+                            ? t(messages.groupMemberGroup)
+                            : t(
+                                counted(count, {
+                                  one: messages.groupMemberOfCountOne,
+                                  other: messages.groupMemberOfCount,
+                                }),
+                                { number: count },
+                              )}
+                        </StatusChip>
+                      )}
+                      {isRemoving ? (
+                        <StatusChip color="yellow">
+                          {t(messages.groupMemberRemoving)}
+                        </StatusChip>
+                      ) : (
+                        added.includes(keyOf(member)) && (
+                          <StatusChip color="green">
+                            {t(messages.groupMemberJustAdded)}
+                          </StatusChip>
+                        )
+                      )}
+                    </span>
                     {member.title !== member.id && (
-                      <span className="text-xs text-quanta-pigeon">
+                      <span className="font-mono text-xs opacity-70">
                         {member.id}
                       </span>
                     )}
-                    {isGroup && (
-                      <span className="text-xs text-quanta-pigeon">
-                        {count === undefined
-                          ? t(messages.groupMemberGroup)
-                          : t(messages.groupMemberOfCount, { number: count })}
-                      </span>
-                    )}
                     {canRemove && lockOut.blocked && (
-                      <span className="text-xs text-quanta-pigeon">
+                      <LockedReason>
                         {t(REASON_MESSAGES[lockOut.reason])}
-                      </span>
+                      </LockedReason>
                     )}
                   </span>
                 </span>
                 {canRemove && (
                   <Button
+                    size="S"
+                    className="max-sm:min-h-11"
                     aria-label={t(messages.groupMemberRemoveNamed, {
                       name: member.title,
                     })}
@@ -181,7 +235,7 @@ export function MembersField({
               number: group.memberCount,
             })}
           </span>
-          <Button isPending={isLoading} onPress={onLoadMore}>
+          <Button accent isPending={isLoading} onPress={onLoadMore}>
             {t(messages.groupMembersMore)}
           </Button>
         </div>

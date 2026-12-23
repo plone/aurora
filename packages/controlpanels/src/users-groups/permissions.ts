@@ -40,7 +40,8 @@ export type AccessReason =
   | 'sourceNotReported'
   | 'emailNotRemovable'
   | 'self'
-  | 'ownAccess';
+  | 'ownAccess'
+  | 'lastManager';
 
 /** Whether the viewer is a Manager. */
 export function isManager(viewer: Pick<Viewer, 'roles'>): boolean {
@@ -157,6 +158,14 @@ export function userAccess(
   if (target.id === viewer.id) {
     return { edit: true, credentials: true, delete: false, reason: 'self' };
   }
+  if (leavesNoManager(viewer, { kind: 'deleteUsers', ids: [target.id] }, {})) {
+    return {
+      edit: true,
+      credentials: true,
+      delete: false,
+      reason: 'lastManager',
+    };
+  }
   return { edit: true, credentials: true, delete: true };
 }
 
@@ -186,7 +195,12 @@ export function bulkExclusions(
         : action === 'roles'
           ? access.edit
           : access.credentials;
-    if (!allowed) skipped.push({ id: target.id, reason: 'protected' });
+    if (!allowed) {
+      skipped.push({
+        id: target.id,
+        reason: access.reason === 'lastManager' ? 'lastManager' : 'protected',
+      });
+    }
   }
   return skipped;
 }
@@ -294,15 +308,58 @@ export type AccessChange =
   | { kind: 'deleteGroups'; ids: string[] };
 
 export type LockOutCheck =
-  { blocked: false } | { blocked: true; reason: 'self' | 'ownAccess' };
+  | { blocked: false }
+  | { blocked: true; reason: 'self' | 'ownAccess' | 'lastManager' };
+
+/** Whether each of the site's Managers would stop being one. */
+function leavesNoManager(
+  { siteManagers = [] }: Viewer,
+  change: AccessChange,
+  index: GroupIndex,
+): boolean {
+  return (
+    siteManagers.length > 0 &&
+    siteManagers.every((manager) => losesAccess(manager, change, index).blocked)
+  );
+}
+
+/** The viewer after a change, as far as `siteManagers` goes: to check the next one before the users are read again. */
+export function afterChange(
+  viewer: Viewer,
+  change: AccessChange,
+  index: GroupIndex,
+): Viewer {
+  if (!viewer.siteManagers) return viewer;
+  return {
+    ...viewer,
+    siteManagers: viewer.siteManagers.filter(
+      (manager) => !losesAccess(manager, change, index).blocked,
+    ),
+  };
+}
 
 /**
- * Whether a change would take the viewer's own access to the control panel
- * away. Always blocked, never to confirm. Conservative: it assumes the worst
+ * Whether a change would take away the viewer's own access to the control
+ * panel, or the site's last Manager. Always blocked, never to confirm.
+ */
+export function wouldLockOut(
+  viewer: Viewer,
+  change: AccessChange,
+  index: GroupIndex,
+): LockOutCheck {
+  const own = losesAccess(viewer, change, index);
+  if (own.blocked) return own;
+  return leavesNoManager(viewer, change, index)
+    ? { blocked: true, reason: 'lastManager' }
+    : own;
+}
+
+/**
+ * Whether a change would take someone's admin roles away. Conservative: it assumes the worst
  * about where an admin role comes from, so it may block a change that would
  * have been fine, never the other way round.
  */
-export function wouldLockOut(
+function losesAccess(
   viewer: Viewer,
   change: AccessChange,
   index: GroupIndex,
