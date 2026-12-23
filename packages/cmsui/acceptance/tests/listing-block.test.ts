@@ -1012,7 +1012,7 @@ test.describe('Listing block', () => {
     await waitForPlateEditorReady(page);
 
     const placeholder = page.locator('.block-listing__placeholder');
-    await expect(placeholder).toHaveCSS('border-top-style', 'dashed');
+    await expect(placeholder).toHaveCSS('display', 'flex');
     await expect(placeholder).toHaveCSS('text-align', 'center');
     // A theme changes it with the block's tokens.
     await placeholder.evaluate((element) =>
