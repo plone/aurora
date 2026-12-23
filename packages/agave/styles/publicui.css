@@ -306,6 +306,9 @@
     padding-block: 0;
     text-align: start;
 
+    /* a11y: grid-area reorders these visually away from the DOM/tab
+       order set in MainFooter.tsx. Keep each item's grid-area in sync
+       with that order's intended reading sequence (SC 1.3.2). */
     > :where(.section-inner-container) {
       align-items: center;
       gap: 0 var(--space-2xl);

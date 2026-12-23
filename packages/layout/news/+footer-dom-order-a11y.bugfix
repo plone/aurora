@@ -1,0 +1,1 @@
+Reordered the main footer's markup to logo, links, message, powered-by, matching the visual order Agave's grid already placed them in, so the screen reader and tab order follow the same sequence. @Wagner3UB
