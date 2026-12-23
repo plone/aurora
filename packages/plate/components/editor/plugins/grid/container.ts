@@ -18,6 +18,7 @@ export const getGridContainerSpec = (
     type: GRID_KEY,
     blocksParent: GRID_COLUMN_KEY,
     allowedBlocks: options.allowedBlocks,
+    singleBlock: options.singleBlock,
     nestable: false,
     whenDisallowed: 'unwrap',
     // The project's rules replace the defaults, block type by block type.

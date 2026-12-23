@@ -19,8 +19,9 @@ export type GridConfig = PluginConfig<typeof GRID_KEY, GridPluginOptions>;
  *
  * Configure it with `GridPlugin.configure({ options })`: the most columns a
  * grid can have (`maxColumns`), the layouts for each column count
- * (`layouts`), the blocks a column can hold (`allowedBlocks`) and overrides
- * for the blocks inside it (`blocksConfig`).
+ * (`layouts`), the blocks a column can hold (`allowedBlocks`), whether it
+ * holds only one Plone block or text (`singleBlock`), and overrides for the
+ * blocks inside it (`blocksConfig`).
  */
 export const BaseGridPlugin = createTSlatePlugin<GridConfig>({
   key: GRID_KEY,

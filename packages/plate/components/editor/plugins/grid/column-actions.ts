@@ -2,6 +2,7 @@ import { PathApi, type Path, type SlateEditor, type TElement } from 'platejs';
 
 import { announce } from '../../../../lib/announce';
 import { showUndoToast } from '../../../../lib/undo-toast';
+import { createEmptyParagraph, getBlocksParentContent } from '../containers';
 import { getTranslation } from '../i18n';
 import {
   duplicateGridColumn,
@@ -9,6 +10,7 @@ import {
   moveGridColumn,
   removeGridColumn,
 } from './transforms';
+import { setTextColumn } from './unset-column';
 
 /*
  * The column actions of the editor's controls and keyboard: each one is a
@@ -121,5 +123,35 @@ export const deleteColumn = (editor: SlateEditor, columnPath: Path) => {
     t('plate.grid.columnDeleted', { defaultValue: 'Column deleted' }),
   );
   say(editor, 'columnDeleted', 'Column deleted');
+  return true;
+};
+
+/**
+ * Empties a column of a grid with `singleBlock`, to choose another block for
+ * it, and offers to undo it. The caret goes to the column.
+ */
+export const clearColumn = (editor: SlateEditor, columnPath: Path) => {
+  const column = editor.api.node<TElement>(columnPath)?.[0];
+  if (!column) return false;
+  const hadContent =
+    getBlocksParentContent(editor, column.children) !== 'empty';
+  editor.tf.withoutNormalizing(() => {
+    editor.tf.replaceNodes(createEmptyParagraph(), {
+      at: columnPath,
+      children: true,
+    });
+  });
+  editor.tf.select(editor.api.start(columnPath));
+  setTextColumn(editor, null);
+  editor.tf.focus();
+  // A text column without any text has nothing to bring back.
+  if (hadContent) {
+    const { t } = getTranslation(editor);
+    showUndoToast(
+      editor,
+      t('plate.grid.columnCleared', { defaultValue: 'Column cleared' }),
+    );
+  }
+  say(editor, 'columnCleared', 'Column cleared');
   return true;
 };
