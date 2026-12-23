@@ -439,7 +439,7 @@ config.blocks.blocksConfig.separator.blockThemes = false;
 config.blocks.plateBlocksConfig.hr.blockThemes = false;
 ```
 
-`@plone/blocks` turns it off for the title, the separator (`hr`), and the columns of a column group, whose group has the theme.
+`@plone/blocks` turns it off for the title and the separator (`hr`).
 A Plate.js block that isn't listed in `config.blocks.plateBlocksConfig` has no Theme, and neither has a Plate.js block nested in another block, such as a paragraph in a table cell.
 
 ### Blocks inside a container

@@ -221,14 +221,6 @@ export default function install(config: ConfigType) {
     table: {
       category: 'common',
     },
-    column_group: {
-      category: 'layout',
-    },
-    column: {
-      category: 'layout',
-      // A column is a part of its column group, which has the theme.
-      blockThemes: false,
-    },
     accordion: {
       category: 'layout',
     },

@@ -31,6 +31,23 @@ It is usually better and quicker to move your items into new locations and copy 
 
 ## Upgrading to Plone Aurora
 
+### The "3 columns" block is replaced by the grid
+
+These steps apply when you upgrade from Plone Aurora 1.0.0-alpha.38 or earlier to 1.0.0-alpha.39 or later.
+
+```{versionremoved} 1.0.0-alpha.39
+The "3 columns" Plate.js block: the `column_group` and `column` nodes, `ColumnKit` and `BaseColumnKit`, the `action_three_columns` items of the slash menu, the insert menu and Turn into, the `column_group` and `column` entries of `config.blocks.plateBlocksConfig`, and the `block-column_group__*` and `block-column__content` contract classes.
+```
+
+The grid block replaces it.
+It holds 1 to 4 columns of blocks, with layout presets, column actions and settings.
+See {doc}`../how-to-guides/configure-grid-blocks`.
+
+Existing `column_group` content isn't migrated.
+Its text stays, but it renders without the column layout.
+To keep the layout, insert a grid with the same number of columns, and move each column's blocks into it.
+If your add-on filters the slash menu by `action_three_columns`, filter by `grid` instead, and move theme styles for the column classes to the grid's, listed in {doc}`../how-to-guides/style-blocks-in-a-theme`.
+
 (upgrade-guide-icons-without-tailwind)=
 
 ### `@plone/icons` needs no Tailwind and no stylesheet

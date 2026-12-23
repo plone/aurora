@@ -49,7 +49,7 @@ describe('migrateLegacyListingQuery', () => {
   it('migrates listings nested in other nodes', () => {
     const [group] = migrateLegacyListingQuery([
       {
-        type: 'column_group',
+        type: 'grid',
         children: [{ children: [{ '@type': 'listing', query }] }],
       },
     ]) as any[];
