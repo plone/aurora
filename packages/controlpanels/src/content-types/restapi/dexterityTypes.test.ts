@@ -1,5 +1,4 @@
 import {
-  errorMessage,
   toContentTypeSettings,
   toContentTypeSummary,
   toDexterityTypePatch,
@@ -48,15 +47,6 @@ describe('toContentTypeSummary', () => {
     expect(
       toContentTypeSummary({ '@id': '', id: 'Link', title: 'Link' }).count,
     ).toBe(0);
-  });
-});
-
-describe('errorMessage', () => {
-  it('prefers the message the content API sends', () => {
-    expect(
-      errorMessage({ data: { message: 'Type already exists' } }, 'Failed'),
-    ).toBe('Type already exists');
-    expect(errorMessage({}, 'Failed')).toBe('Failed');
   });
 });
 

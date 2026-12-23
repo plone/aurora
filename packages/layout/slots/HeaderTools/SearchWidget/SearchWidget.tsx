@@ -40,7 +40,10 @@ const SearchWidget = (props: SlotComponentProps) => {
           <input type="hidden" name="path" value={languageRoot} />
         )}
       </TextField>
-      <Button type="submit">
+      <Button
+        type="submit"
+        aria-label={t('layout.slots.headertools.searchWidget.search')}
+      >
         <Search />
       </Button>
     </Form>

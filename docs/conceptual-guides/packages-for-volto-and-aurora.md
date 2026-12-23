@@ -59,6 +59,7 @@ The plone.restapi part is shared: `createRestApiDriver(request, backend)` takes 
 A driver also says what its backend can do, with `capabilities`.
 The screens hide or disable what the backend can't do yet, so they work with the released plone.restapi and gain features as new services land.
 `detectRestApi` finds out which services the backend has.
+It is shared by all the package's control panels: the app detects once and keeps the answer (Aurora for a minute per backend, Volto for the session), and each panel derives its capabilities from it.
 
 (translations)=
 

@@ -71,9 +71,9 @@
 .toolbar-region > button:focus-visible,
 .toolbar-region > a:focus-visible,
 .toolbar-button:focus-visible {
-  outline: 2px solid
-    var(--plone-toolbar-button-focus-outline, var(--quanta-royal));
-  outline-offset: 2px;
+  outline: 3px solid
+    var(--plone-toolbar-button-focus-outline, var(--quanta-cobalt));
+  outline-offset: 3px;
 }
 
 .toolbar-region > button:hover,

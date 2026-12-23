@@ -1,4 +1,4 @@
-import { type ReactNode, useEffect, useState } from 'react';
+import { type ReactNode, useEffect, useRef, useState } from 'react';
 import { VisuallyHidden } from 'react-aria';
 import {
   DropIndicator,
@@ -31,6 +31,8 @@ import {
   CopyIcon,
   CutIcon,
   BinIcon,
+  RowafterIcon,
+  RowbeforeIcon,
 } from '@plone/icons';
 import type { ArrayElement, Brain } from '@plone/types';
 
@@ -54,6 +56,31 @@ type ContentsColumn = {
   isRowHeader: boolean;
   width: number | '1fr';
 };
+
+/**
+ * Screen readers don't hear the column header when the focus is on a cell,
+ * because the whole row is interactive for drag and drop: describe each cell
+ * by its header. React Aria doesn't pass `aria-describedby` on to the cells,
+ * so it's set on the elements, with the id that React Aria gives the headers.
+ * A header that holds a control, like the drag, selection and actions ones,
+ * is not a label: its cells are left alone.
+ */
+function describeCellsByColumnHeaders(table: HTMLTableElement | null) {
+  const headers = table?.tHead?.rows[0]?.cells;
+  if (!table || !headers) return;
+  for (const body of table.tBodies) {
+    for (const row of body.rows) {
+      for (const cell of row.cells) {
+        const header = headers[cell.cellIndex];
+        if (header?.id && !header.querySelector('button, input')) {
+          cell.setAttribute('aria-describedby', header.id);
+        } else {
+          cell.removeAttribute('aria-describedby');
+        }
+      }
+    }
+  }
+}
 
 type ContentsRow = {
   id: string;
@@ -192,8 +219,27 @@ export function ContentsTable({
     );
   };
 
-  const moveToBottom = (item: Item) => orderItem(item.id, 'bottom');
-  const moveToTop = (item: Item) => orderItem(item.id, 'top');
+  // The item moved to the top or bottom, until the listing reloads: then a
+  // toast tells sighted and screen reader users where it went, and the row
+  // is highlighted for a while.
+  const pendingMove = useRef<{
+    item: Item;
+    position: 'top' | 'bottom';
+  } | null>(null);
+  const [movedItemId, setMovedItemId] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (!movedItemId) return;
+    const timeout = setTimeout(() => setMovedItemId(null), 3000);
+    return () => clearTimeout(timeout);
+  }, [movedItemId]);
+
+  const moveTo = (item: Item, position: 'top' | 'bottom') => {
+    pendingMove.current = { item, position };
+    return orderItem(item.id, position);
+  };
+  const moveToBottom = (item: Item) => moveTo(item, 'bottom');
+  const moveToTop = (item: Item) => moveTo(item, 'top');
 
   /********* CLIPBOARD ************* */
   type ClipboardType = {
@@ -331,6 +377,18 @@ export function ContentsTable({
     } else if (fetcher.state == 'idle') {
       // La richiesta è terminata.
       const data = fetcher.data;
+
+      if (pendingMove.current) {
+        const { item, position } = pendingMove.current;
+        pendingMove.current = null;
+        showToast({
+          title: t(`contents.actions.moved_to_${position}`, {
+            title: item.title,
+          }),
+          icon: position === 'top' ? <RowbeforeIcon /> : <RowafterIcon />,
+        });
+        setMovedItemId(item['@id']);
+      }
 
       // Show toast for copy+paste and cut+paste
       showClipboardActionToast(data, {
@@ -525,6 +583,20 @@ export function ContentsTable({
     navigate(`${path}${querystring}`);
   };
 
+  const tableSectionRef = useRef<HTMLElement>(null);
+  // React Aria renders the rows after this component, and the rows and the
+  // columns change: describe the cells whenever the table changes.
+  useEffect(() => {
+    const section = tableSectionRef.current;
+    if (!section) return;
+    const describe = () =>
+      describeCellsByColumnHeaders(section.querySelector('table'));
+    describe();
+    const observer = new MutationObserver(describe);
+    observer.observe(section, { childList: true, subtree: true });
+    return () => observer.disconnect();
+  }, []);
+
   return (
     <ContentsDropZone>
       <Container
@@ -599,7 +671,7 @@ export function ContentsTable({
               />
             </div>
           </Topbar>
-          <section className="contents-table">
+          <section className="contents-table" ref={tableSectionRef}>
             {/* Screen readers hear how many items match, also when the filter
                 changes. It counts every match, not only this page's. */}
             <VisuallyHidden>
@@ -610,7 +682,6 @@ export function ContentsTable({
             {rows?.length > 0 ? (
               <>
                 <Table
-                  className="max-h-none overflow-visible rounded-none border-0"
                   aria-label={t('contents.results.contents_of', { title })}
                   selectionMode={!isMobileScreenSize ? 'multiple' : undefined}
                   selectedKeys={[...selected].map((s) => s['@id'])}
@@ -620,9 +691,6 @@ export function ContentsTable({
                   <TableHeader
                     columns={[...columns]}
                     dragColumnWidth={42}
-                    className={`
-                      static rounded-none border-b-quanta-smoke bg-quanta-air backdrop-blur-none
-                    `}
                     dragColumnHeader={
                       <MenuTrigger placement="bottom start">
                         <TooltipTrigger>
@@ -649,15 +717,6 @@ export function ContentsTable({
                         isRowHeader={column.isRowHeader}
                         width={column.width}
                         minWidth={column.id === '_actions' ? 54 : 120}
-                        className={`
-                          h-15 text-xs leading-[18px] font-medium text-quanta-sapphire
-                          ${
-                            // The header wrapper adds px-2, the body cells
-                            // px-3: px-1 lines the header button up with
-                            // the row buttons.
-                            column.id === '_actions' ? 'px-1' : ''
-                          }
-                        `}
                       >
                         {column.name}
                       </Column>
@@ -668,26 +727,17 @@ export function ContentsTable({
                       <Row
                         columns={[...columns]}
                         textValue={row.textValue}
-                        className={`
-                          text-quanta-space
-                          selected:bg-quanta-arctic selected:text-quanta-space
-                          selected:hover:bg-quanta-arctic
-                          dragging:opacity-50
-                          [&_[slot=drag]]:text-quanta-dolphin
-                          [&_[slot=drag]_svg]:size-4.5
-                          [&_[slot=drag][data-disabled]]:text-quanta-silver
-                        `}
+                        className={
+                          row.id === movedItemId
+                            ? `
+                              bg-quanta-banana
+                              forced-colors:outline-2 forced-colors:-outline-offset-2
+                              forced-colors:outline-[Highlight] forced-colors:outline-solid
+                            `
+                            : undefined
+                        }
                       >
-                        {(column) => (
-                          <Cell
-                            className={`
-                              h-15 px-3 py-0
-                              [--selected-border:var(--color-quanta-smoke)]
-                            `}
-                          >
-                            {row[column.id]}
-                          </Cell>
-                        )}
+                        {(column) => <Cell>{row[column.id]}</Cell>}
                       </Row>
                     )}
                   </TableBody>

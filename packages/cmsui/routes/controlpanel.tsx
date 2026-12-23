@@ -27,7 +27,7 @@ import {
   getServerValidationErrors,
 } from '../components/Form/validation';
 import { WidgetContextProvider } from '../components/Form/WidgetContext';
-import Back from '@plone/icons/svg/arrow-left.svg?react';
+import ToolbarBackButton from '@plone/layout/components/Toolbar/ToolbarBackButton/ToolbarBackButton';
 import Checkbox from '@plone/icons/svg/checkbox.svg?react';
 import config from '@plone/registry';
 
@@ -197,9 +197,7 @@ function ControlPanelForm({
         {/* The toolbar shows its plugs in render order: save first, as in
           the edit form, then back. */}
         <Plug pluggable="toolbar-top" id="button-back">
-          <Link aria-label="back" href="/@@controlpanel">
-            <Back />
-          </Link>
+          <ToolbarBackButton href="/@@controlpanel" />
         </Plug>
       </WidgetContextProvider>
     </FormProvider>

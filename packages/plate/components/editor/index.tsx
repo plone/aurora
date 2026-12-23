@@ -10,6 +10,8 @@ import {
 } from 'platejs/react';
 
 import { Editor, EditorContainer, EditorView } from '../ui/editor';
+import { EditorToaster } from '../ui/editor-toaster';
+import { PlateHostProvider } from './plate-host-context';
 import {
   I18nPlugin,
   defaultLanguage,
@@ -17,6 +19,8 @@ import {
   translationFromIntl,
   type TranslateFunction,
 } from './plugins/i18n';
+import { NotifyPlugin, type PlateNotify } from './plugins/notify';
+import { RendererSlotsContext, type RenderSlot } from './renderer-slots';
 
 export function PlateEditor(props: {
   editorConfig: Parameters<typeof usePlateEditor>[0];
@@ -39,6 +43,30 @@ export function PlateEditor(props: {
   intl?: any;
   children?: ReactNode;
   className?: string;
+  /**
+   * Shows the editor's notifications, such as "Panel deleted" with an Undo
+   * action, with the host's own toasts. Returns a function that closes the
+   * notification, when the host can. Without it, the editor shows them with
+   * sonner, in a `Toaster` it renders.
+   */
+  notify?: PlateNotify;
+  /**
+   * Whether the editor renders a sonner `Toaster` for its notifications, when
+   * there is no `notify`. Pass `false` when the host already renders one.
+   * @default true
+   */
+  toaster?: boolean;
+  /**
+   * The element where block settings render, such as the host's sidebar.
+   * Without it, settings open in a popover next to the block.
+   */
+  settingsContainer?: () => HTMLElement | null;
+  /**
+   * The path of the node where the cursor starts when the editor is created,
+   * and where the editor takes the focus. Without it, the editor does not take
+   * the focus.
+   */
+  initialFocusPath?: number[];
   onChange: (options: {
     editor: TPlateEditor<Value, AnyPluginConfig>;
     value: TElement[];
@@ -52,6 +80,11 @@ export function PlateEditor(props: {
   const t = props.t ?? legacy?.t ?? fallbackTranslate;
   const language = props.language ?? legacy?.language ?? defaultLanguage;
 
+  const host = useMemo(
+    () => ({ settingsContainer: props.settingsContainer }),
+    [props.settingsContainer],
+  );
+
   const editor = usePlateEditor({
     // Normalize the loaded value so plugin invariants hold from the start
     // (e.g. the trailing paragraph from `TrailingBlockPlugin`, container
@@ -62,6 +95,7 @@ export function PlateEditor(props: {
     plugins: [
       ...(props.editorConfig?.plugins ?? []),
       I18nPlugin.configure({ options: { t, language } }),
+      NotifyPlugin.configure({ options: { notify: props.notify } }),
     ],
     value: props.value,
   });
@@ -71,6 +105,20 @@ export function PlateEditor(props: {
     editor?.setOption(I18nPlugin, 't', t);
     editor?.setOption(I18nPlugin, 'language', language);
   }, [editor, t, language]);
+
+  useEffect(() => {
+    editor?.setOption(NotifyPlugin, 'notify', props.notify);
+  }, [editor, props.notify]);
+
+  // Places the cursor where the host asks, once, for the editor it created.
+  useEffect(() => {
+    if (!editor || !props.initialFocusPath) return;
+    const point = editor.api.start(props.initialFocusPath);
+    if (point) editor.tf.select(point);
+    editor.tf.focus();
+    // Only for the editor that was created with the path.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [editor]);
 
   // Normalizing the loaded value (block width defaults, trailing paragraph...)
   // happens before Plate mounts and does not trigger `onChange`. Report it, so
@@ -85,28 +133,32 @@ export function PlateEditor(props: {
   }, [editor]);
 
   return (
-    <Plate
-      editor={editor}
-      onChange={(options) => {
-        props.onChange?.(options);
-      }}
-    >
-      {/* Provides editor context */}
-      <EditorContainer className="">
-        {/* Styles the editor area */}
-        <Editor
-          className={props.className}
-          variant="block"
-          placeholder="Type text..."
-        />
-      </EditorContainer>
-      {props.children}
-    </Plate>
+    <PlateHostProvider value={host}>
+      <Plate
+        editor={editor}
+        onChange={(options) => {
+          props.onChange?.(options);
+        }}
+      >
+        {/* Provides editor context */}
+        <EditorContainer className="">
+          {/* Styles the editor area */}
+          <Editor
+            className={props.className}
+            variant="block"
+            placeholder="Type text..."
+          />
+        </EditorContainer>
+        {props.children}
+        {!props.notify && props.toaster !== false && <EditorToaster />}
+      </Plate>
+    </PlateHostProvider>
   );
 }
 
 export type { Value } from 'platejs';
 export { ElementApi, type Path } from 'platejs';
+export type { PlateNotification, PlateNotify } from './plugins/notify';
 export {
   PlateController,
   createPlatePlugin,
@@ -114,17 +166,43 @@ export {
   useEditorSelector,
 } from 'platejs/react';
 export { BlockSelectionPlugin };
+export {
+  RendererSlotsContext,
+  useRendererSlot,
+  type RenderSlot,
+} from './renderer-slots';
+export { getClosestPloneBlockEntry } from './plugins/plone-block-adapter';
+export {
+  enhanceInnerBlockSchema,
+  getBlockConfig,
+  getBlockContainer,
+  getBlockLabel,
+  type BlockContainerSpec,
+} from './plugins/containers';
+export {
+  getNodeSettings,
+  getSettingsTarget,
+  setSettingsTarget,
+  type NodeSettingsDeclaration,
+  type SettingsTarget,
+} from './plugins/block-settings';
+export { usePlateHost, type PlateHostContextValue } from './plate-host-context';
 
 export function PlateRenderer(
   props: Omit<
     PlateViewProps & {
       editorConfig: Parameters<typeof usePlateEditor>[0];
       value: Value;
+      /**
+       * Renders the components registered for a slot, such as `belowTitle`,
+       * which the title renders below the page title.
+       */
+      renderSlot?: RenderSlot;
     },
     'editor'
   >,
 ) {
-  const { editorConfig, ...rest } = props;
+  const { editorConfig, renderSlot, ...rest } = props;
 
   const editor = usePlateEditor({
     ...editorConfig,
@@ -132,13 +210,15 @@ export function PlateRenderer(
   }) as unknown as TPlateEditor<Value, AnyPluginConfig>;
 
   return (
-    <Plate editor={editor} readOnly>
-      <EditorView
-        {...rest}
-        editor={editor as unknown as SlateEditor}
-        className={props.className}
-      />
-    </Plate>
+    <RendererSlotsContext.Provider value={renderSlot}>
+      <Plate editor={editor} readOnly>
+        <EditorView
+          {...rest}
+          editor={editor as unknown as SlateEditor}
+          className={props.className}
+        />
+      </Plate>
+    </RendererSlotsContext.Provider>
   );
 }
 

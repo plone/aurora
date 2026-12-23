@@ -1,10 +1,11 @@
 /*
  * Tailwind for the CMSUI Storybook. Tailwind finds the classes of this package
- * by itself, but not the ones of the Quanta components and icons it renders.
- * Only the Storybook needs these paths into `node_modules`: in an app,
- * `@plone/registry` adds these sources.
+ * by itself, but not the ones of the Quanta components, icons and Plate
+ * editors it renders. Only the Storybook needs these paths into
+ * `node_modules`: in an app, `@plone/registry` adds these sources.
  */
 @import '../../theming/styles/tailwind.css';
 
 @source '../node_modules/@plone/quanta/dist';
 @source '../node_modules/@plone/icons/dist';
+@source '../node_modules/@plone/plate/components';

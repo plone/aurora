@@ -38,7 +38,7 @@ import type {
   VersioningPolicy,
   WorkflowInfo,
 } from '../../types';
-import { useDriverData } from '../../useDriverData';
+import { useDriverData } from '../../../shared/useDriverData';
 import { AddContentTypeDialog } from '../AddContentTypeDialog/AddContentTypeDialog';
 import { DeleteContentTypesDialog } from '../DeleteContentTypesDialog/DeleteContentTypesDialog';
 import { ChangeWorkflowDialog } from '../WorkflowTab/ChangeWorkflowDialog';
@@ -299,7 +299,7 @@ export function ContentTypesList({
           className="max-h-none"
         >
           <TableHeader>
-            <Column id="type" isRowHeader>
+            <Column id="type" isRowHeader resizable={false}>
               {t(messages.columnType)}
             </Column>
             {capabilities.workflows ? (

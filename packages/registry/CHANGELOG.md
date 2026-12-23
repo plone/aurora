@@ -8,6 +8,24 @@
 
 <!-- towncrier release notes start -->
 
+## 4.0.0-alpha.12 (2026-12-10)
+
+### Feature
+
+- Added `config.setContentType`, which sets how a content type looks and behaves in one call: its view, icon, initial blocks, initial blocks focus, downloadable and viewable-in-browser links, forms, breadcrumbs and most-used flag. Each field writes the key that already holds it, and a field that is not given leaves its key alone, so a second call changes only what it names. @ericof [#591](https://github.com/plone/aurora/issues/591)
+
+## 4.0.0-alpha.11 (2026-12-03)
+
+### Feature
+
+- Added the `public` folders of the add-ons to the Vite plugin, as in Volto: their files are served at the root of the site in development, and copied to the client build. An add-on that loads later overrides the file of an earlier one, and the app's own `public` folder overrides them all. @sneridagh 
+- The add-on styles loader aggregates each add-on's `styles/tokens.css` into `.plone/tokens.css`, which the Public UI and CMSUI loaders import first, in the `theme` cascade layer, before the content styles. Themes set their token values there instead of in `styles/content.css`. @sneridagh 
+
+### Bugfix
+
+- The add-on styles loader emits Tailwind `@source` lines only when the stylesheet chain of that UI imports Tailwind, so a Public UI build without a Tailwind theme no longer ships build-machine paths in its CSS. It also detects add-ons that list `tailwindcss` in `peerDependencies`, and follows the `style` condition of a package's `exports` map when it walks the chain. The sources are scoped to code files and skip tests and stories, so editing a README, a news fragment or a test no longer changes the utilities in the production CSS. @deodorhunter 
+- The add-on styles loader writes every `@import` before the first `@source`, so add-on stylesheets after a Tailwind add-on are no longer dropped in an app without a Tailwind theme. @deodorhunter 
+
 ## 4.0.0-alpha.10 (2026-12-01)
 
 ### Breaking

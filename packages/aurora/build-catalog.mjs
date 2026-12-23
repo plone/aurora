@@ -16,9 +16,6 @@ import path from 'node:path';
 const packageDir = import.meta.dirname;
 const repoRoot = path.resolve(packageDir, '../..');
 
-// Packages of this repository that aren't part of Plone Aurora.
-const SKIP = new Set(['@plone/volto', '@plone/volto-slate']);
-
 function readJson(file) {
   return JSON.parse(fs.readFileSync(file, 'utf-8'));
 }
@@ -31,7 +28,7 @@ export function buildCatalog(root = repoRoot) {
     const packageJsonPath = path.join(packagesDir, dir, 'package.json');
     if (!fs.existsSync(packageJsonPath)) continue;
     const { name, version, private: isPrivate } = readJson(packageJsonPath);
-    if (isPrivate || SKIP.has(name) || !name.startsWith('@plone/')) continue;
+    if (isPrivate || !name.startsWith('@plone/')) continue;
     // The exact version, as `@plone/aurora` depends on them once published.
     catalog[name] = version;
   }

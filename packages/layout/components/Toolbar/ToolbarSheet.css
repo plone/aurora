@@ -15,6 +15,10 @@
   box-sizing: border-box;
   outline: none;
   overflow-y: auto;
+  &.p-6 {
+    padding-right: 0;
+    padding-left: 0;
+  }
 }
 .toolbar-mobile-sheet-content {
   padding-bottom: env(safe-area-inset-bottom, 0px);

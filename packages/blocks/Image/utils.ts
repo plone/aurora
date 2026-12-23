@@ -1,11 +1,17 @@
-import { flattenToAppURL, isInternalURL } from '@plone/helpers';
+import {
+  flattenToAppURL,
+  getStyleFieldValue,
+  isInternalURL,
+} from '@plone/helpers';
 import type {
+  BlockGetSizesArgs,
   BlocksFormData,
   Brain,
   ContainedItem,
   Content,
   RelatedItem,
 } from '@plone/types';
+import { getContainerImageSizes } from '../helpers/imageSizes';
 
 type ImageItem = Content | Brain | ContainedItem | RelatedItem;
 
@@ -66,4 +72,42 @@ export function getImageBlockHref(data: BlocksFormData): string | undefined {
     typeof first === 'string' ? first : (first as { '@id'?: string })['@id'];
 
   return url ? flattenToAppURL(url) : undefined;
+}
+
+/**
+ * The share of the block width each image size takes. They match the
+ * `--block-size-small`, `--block-size-medium` and `--block-size-large`
+ * defaults of `config.blocks.sizes`.
+ */
+const IMAGE_SIZE_SHARES: Record<string, number> = {
+  s: 0.25,
+  m: 0.5,
+  l: 1,
+};
+
+/**
+ * A floated image is capped at this share of the block width, as
+ * `--block-float-max-size` does in the block's styles.
+ */
+const FLOATED_MAX_SHARE = 0.66;
+
+/**
+ * Build the `sizes` attribute for the image block's image, from its block
+ * width, size and alignment, and the column it renders in.
+ */
+export function getImageBlockSizes({
+  data,
+  columnWidth = 1,
+}: BlockGetSizesArgs): string {
+  const record = data as Record<string, unknown>;
+  const blockWidth = getStyleFieldValue(record, 'blockWidth') ?? 'default';
+  const size = getStyleFieldValue(record, 'size') ?? 'l';
+  const align = getStyleFieldValue(record, 'align') ?? 'center';
+
+  let share = IMAGE_SIZE_SHARES[size] ?? 1;
+  if (align === 'left' || align === 'right') {
+    share = Math.min(share, FLOATED_MAX_SHARE);
+  }
+
+  return getContainerImageSizes({ blockWidth, share: share * columnWidth });
 }

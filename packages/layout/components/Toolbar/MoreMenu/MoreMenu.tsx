@@ -116,7 +116,11 @@ export function MoreMenu({
       placement="right top"
       onMenuOpen={() => setView('main')}
     >
-      <Menu className="more-menu" aria-label={label} onAction={perform}>
+      <Menu
+        className="toolbar-menu more-menu"
+        aria-label={label}
+        onAction={perform}
+      >
         <MenuSection key={view}>
           <Header>
             {t('layout.moreMenu.pageSettings', {
@@ -142,6 +146,7 @@ export function MoreMenu({
                     <span className="more-menu-value">
                       {workflow.state.title}
                     </span>
+
                     <ChevrondownIcon />
                   </MenuItem>
                   <Popover

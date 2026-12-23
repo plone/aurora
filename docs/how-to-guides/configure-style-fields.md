@@ -1,16 +1,19 @@
 ---
 myst:
   html_meta:
-    "description": "Configure schema-driven style fields in Plone Aurora"
-    "property=og:description": "Configure schema-driven style fields in Plone Aurora"
-    "property=og:title": "Configure style fields"
-    "keywords": "Plone Aurora, style fields, theme, blocks, Plate"
+    'description': 'Configure schema-driven style fields in Plone Aurora'
+    'property=og:description': 'Configure schema-driven style fields in Plone Aurora'
+    'property=og:title': 'Configure style fields'
+    'keywords': 'Plone Aurora, style fields, theme, blocks, Plate'
 ---
 
 # Configure style fields
 
 This guide explains how to configure Plone blocks styles based on fields in the block schema in Plone Aurora.
-It focuses on a `theme` field, because that is the common case for the new style field system.
+It uses a `theme` field as its example, because that is the common case for the new style field system.
+
+Every block already offers a Theme, from `config.blocks.themes`.
+To change the themes, or to turn the Theme off for a block, see {ref}`configure-style-fields-block-themes-label`.
 
 Use this model when you want a block to store a semantic ID, such as `default` or `sand`, and resolve that ID to a runtime style object later.
 
@@ -110,15 +113,14 @@ config.blocks.themes = [
   {
     name: 'default',
     label: 'Default',
-    style: {
-      '--theme-color': 'white',
-    },
+    style: {},
   },
   {
     name: 'sand',
     label: 'Sand',
     style: {
       '--theme-color': 'wheat',
+      '--theme-foreground-color': '#2b2111',
     },
   },
   {
@@ -126,6 +128,7 @@ config.blocks.themes = [
     label: 'Night',
     style: {
       '--theme-color': '#111',
+      '--theme-foreground-color': '#fff',
     },
   },
 ];
@@ -134,13 +137,13 @@ config.blocks.themes = [
 Each item has:
 
 `name`
-:   the literal stored in the block data
+: the literal stored in the block data
 
 `label`
-:   the human-readable label
+: the human-readable label
 
 `style`
-:   the inline style object injected at runtime
+: the inline style object injected at runtime
 
 ## Use the field in block data
 
@@ -231,15 +234,14 @@ config.blocks.themes = [
   {
     name: 'default',
     label: 'Default',
-    style: {
-      '--theme-color': 'white',
-    },
+    style: {},
   },
   {
     name: 'sand',
     label: 'Sand',
     style: {
       '--theme-color': 'wheat',
+      '--theme-foreground-color': '#2b2111',
     },
   },
 ];
@@ -315,8 +317,229 @@ That `sand` value is resolved at runtime to:
 ```ts
 {
   '--theme-color': 'wheat',
+  '--theme-foreground-color': '#2b2111',
 }
 ```
+
+(configure-style-fields-block-themes-label)=
+
+## Block themes
+
+Every block in Plone Aurora offers a Theme, which gives it its own colors:
+
+- the Plone blocks of `config.blocks.blocksConfig`;
+- the Plate.js blocks of `config.blocks.plateBlocksConfig`, such as paragraphs, headings, and tables;
+- the containers, the accordion and the grid.
+
+Every block has settings in the sidebar, even a paragraph, in the same order:
+
+1. The block's own settings: its first fieldset, then its other fieldsets.
+2. {guilabel}`Layout`: its width, its alignment, and its size.
+3. {guilabel}`Appearance`: its Theme.
+
+Layout and Appearance hold the fields every block may have, whatever its own settings are.
+They're always open, and a block shows only the ones its schema has.
+A block without any of these settings says so.
+The Plate.js blocks with a toolbar, such as paragraphs and headings, also have their Theme in the editor toolbar, as a shortcut: a button with the color and the name of the current theme, which opens a short list of the themes.
+With several blocks selected, it sets the theme of all of them.
+
+The themes come from `config.blocks.themes`, and only from there: a block has no list of its own.
+`@plone/blocks` sets two, and the first one is the default:
+
+```ts
+config.blocks.themes = [
+  { name: 'default', label: 'Default', style: {} },
+  {
+    name: 'grey',
+    label: 'Grey',
+    style: {
+      '--theme-color': 'var(--secondary)',
+      '--theme-foreground-color': 'var(--secondary-foreground)',
+      '--theme-high-contrast-color': 'var(--popover)',
+    },
+  },
+];
+```
+
+`default` has no style, so a block without a theme follows the page, its skin, and its color mode.
+`grey` points at the roles, so a skin recolors it.
+
+An add-on replaces the list, or adds to it, after `@plone/blocks` is installed:
+
+```ts
+config.blocks.themes = [
+  ...config.blocks.themes,
+  {
+    name: 'primary',
+    label: 'Primary',
+    style: {
+      '--theme-color': 'var(--primary)',
+      '--theme-foreground-color': 'var(--primary-foreground)',
+    },
+  },
+];
+```
+
+With fewer than two themes, no block offers a Theme.
+
+### How a block stores its theme
+
+The block stores the name of its theme in its `theme` field, at the top level of its data:
+
+```ts
+{ '@type': 'teaser', href: [], theme: 'grey' }
+{ type: 'p', theme: 'grey', children: [{ text: 'Opening hours' }] }
+```
+
+Only a theme that an editor chose is saved.
+Choosing the default theme removes the stored one.
+A block without one shows the default theme, so adding block themes to a site, or changing the default, doesn't change its content.
+A theme that the site no longer has shows the default, and the block keeps the name.
+
+The Theme field is a style field, and an Appearance field: it's added to the properties of the block's schema, so the style fields apply it, but to none of its fieldsets.
+The sidebar renders it in the Appearance section, the same for every block, with `LayoutAndAppearance` from `@plone/plate/components/ui/layout-and-appearance`:
+
+```ts
+theme: {
+  title: 'Theme',
+  widget: 'themeColorSwatch',
+  default: 'default',
+  choices: [
+    ['default', 'Default'],
+    ['grey', 'Grey'],
+  ],
+  styleField: { storeDefault: false },
+}
+```
+
+A block whose schema has its own `theme` field keeps it.
+If the field has no `styleField`, it gets `{ storeDefault: false }`, so the block is painted with its theme.
+Set `styleField: false` for a `theme` field that isn't a style field.
+Wherever the schema lists it, the sidebar takes it out of the fieldset and renders it in the Appearance section.
+The same goes for the fields of the Layout section, `blockWidth`, `align`, and `size`: the image block lists them in its {guilabel}`Default` fieldset, and the sidebar renders them in Layout.
+A `size` field is only a Layout field if its widget is `size`.
+With another widget, it stays in its fieldset.
+`withoutLayoutAndAppearance` from `@plone/plate/components/ui/layout-and-appearance` gives a schema without them in its fieldsets, for the form of the block's own settings, and drops a fieldset they leave empty.
+These fields stay in the schema's properties, so the style fields apply them.
+`styleField: { storeDefault: false }` tells the style fields not to store the default in the data; the default applies either way.
+The picker shows each theme as a swatch with its own colors, and marks the default.
+Hovering a swatch, or reaching it with the keyboard, shows a preview of a block with that theme: a title, some text and a link.
+On a touch screen, the preview of the chosen theme is below the swatches.
+It offers {guilabel}`Reset to default` while the block stores another theme, and says when the stored theme no longer exists.
+The CMSUI's `themeColorSwatch` widget renders the same picker, for a form outside the block settings that lists the field.
+The registry's `theme` style field definitions, registered by `@plone/blocks`, return `config.blocks.themes`.
+Without them, as in Volto, the style fields of `@plone/plate` read `config.blocks.themes` directly.
+
+### Turn the Theme off for a block
+
+Set `blockThemes: false` in the block's config:
+
+```ts
+config.blocks.blocksConfig.separator.blockThemes = false;
+config.blocks.plateBlocksConfig.hr.blockThemes = false;
+```
+
+`@plone/blocks` turns it off for the title, the separator (`hr`), and the columns of a column group, whose group has the theme.
+A Plate.js block that isn't listed in `config.blocks.plateBlocksConfig` has no Theme, and neither has a Plate.js block nested in another block, such as a paragraph in a table cell.
+
+### Blocks inside a container
+
+A block inside a container, such as an accordion or a grid, takes the container's theme.
+It doesn't offer a Theme of its own, and a theme it stored, for example before it was moved into the container, isn't applied there.
+It applies again when the block moves out.
+Its settings show the theme it takes instead, with a button that selects the container, where the theme is changed.
+
+The container's rules for its inner blocks remove the field with `withContainerTheme` from `@plone/plate/components/editor/plugins/block-themes`.
+A container of an add-on does the same in its `blocksConfig`:
+
+```ts
+import { withContainerTheme } from '@plone/plate/components/editor/plugins/block-themes';
+
+blocksConfig: {
+  '*': {
+    schemaEnhancer: withContainerTheme,
+  },
+},
+```
+
+A container that has no Theme, for example because its config sets `blockThemes: false`, has none to give.
+The blocks inside it offer their own, and apply it.
+
+### Block themes color the whole block
+
+The `theme` field and the custom properties of a theme have the same names as in volto-light-theme, so content moves between Volto and Aurora as it is.
+{ref}`aurora-vs-volto-block-themes-label` lists what to check when you migrate.
+
+A theme that sets both `--theme-color` and `--theme-foreground-color` colors the whole block:
+
+- The block gets `data-surface="block"`, and is painted with the theme.
+- The blocks and components inside it follow the theme: lines, muted text, cards, links, buttons, and the focus ring.
+
+| Property                                                  | Required        | For                                                                        |
+| --------------------------------------------------------- | --------------- | -------------------------------------------------------------------------- |
+| `--theme-color`                                           | Yes             | The background.                                                            |
+| `--theme-foreground-color`                                | Yes             | The text.                                                                  |
+| `--theme-low-contrast-foreground-color`                   | No              | The muted text.                                                            |
+| `--theme-high-contrast-color`                             | No              | What sits on the theme, such as a teaser's card.                           |
+| `--theme-accent-color`, `--theme-accent-foreground-color` | No, Aurora only | Links, buttons, and the focus ring. Without them, they use the text color. |
+
+A theme without both required properties, such as a `default` with an empty `style` or a preset that only sets colors, does nothing in Aurora.
+The style fields set the optional properties that a preset leaves out to `initial`, so a nested block theme doesn't inherit the outer theme's.
+
+The values may point at the page's roles and brand, and at any other token.
+Point them at the roles, and a skin or a color mode recolors the blocks that use the theme.
+
+The values must never point at `--background`, `--foreground`, `--card`, `--card-foreground`, `--border`, `--input`, `--muted`, or `--muted-foreground`.
+On the block they are the theme's own values, and the reference would be a cycle.
+The style fields warn in the browser console about such a theme.
+{ref}`theming-block-themes-label` explains how block themes work.
+
+## Native Plate blocks
+
+A Plate.js block, such as the grid, has no entry in `config.blocks.blocksConfig`.
+It declares its settings in its plugin options instead, so it works in any editor that installs `@plone/plate`:
+
+`schema`
+: The block's settings schema, or a function that returns it, as for a Plone block's `blockSchema`.
+The function also gets the plugin's options, as `options`.
+Fields marked with `styleField` are style fields.
+
+`styleDefinitions`
+: Optional definitions for the block's style fields, by field name, as lists of style definitions, or a function of the plugin's options that returns them.
+They come first.
+Without them, the registry's `styleFieldDefinition` utility of the same name provides the definitions.
+
+```ts
+const themes = [
+  { name: 'default', label: 'Default', style: {} },
+  { name: 'sand', label: 'Sand', style: { '--theme-color': 'wheat' } },
+];
+
+const CardPlugin = createSlatePlugin({
+  key: 'card',
+  node: { isElement: true },
+  options: {
+    schema: () => ({
+      title: 'Card',
+      fieldsets: [{ id: 'default', title: 'Default', fields: ['theme'] }],
+      properties: {
+        theme: { title: 'Background', default: 'default', styleField: true },
+      },
+      required: [],
+    }),
+    styleDefinitions: { theme: themes },
+  },
+});
+```
+
+The block then gets the same CSS custom properties and `data-style-*` attributes as a Plone block, in the editor and in the published view.
+Native blocks get their defaults at any depth, for example inside an accordion panel.
+A block that brings its own definitions works without any site configuration, and a site can take over later by registering a `styleFieldDefinition` utility, without changing saved content.
+
+The definitions get the data of the container the block is in, as `container`, so they can depend on it.
+
+To change the schema of a Plate.js block that you don't own, set a `schemaEnhancer` in its `config.blocks.plateBlocksConfig` entry.
+See {doc}`enhance-a-block-schema`.
 
 ## Summary
 
@@ -330,4 +553,6 @@ For generic style-backed fields:
 
 For registry-backed Plone blocks with editor width controls, define `blockWidth` in the block schema and mark it with `styleField`.
 For registry-backed Plone blocks that need a default width without editor controls, set `defaultBlockWidth` in `config.blocks.blocksConfig`.
-For Plate.js blocks, keep using the existing `blockWidth` configuration in `plateBlocksConfig`.
+For Plate-native blocks, keep using the existing `blockWidth` configuration in `plateBlocksConfig`, and declare other style fields in the plugin's `schema` option.
+
+Every block offers a Theme from `config.blocks.themes`, without any of these steps: see {ref}`configure-style-fields-block-themes-label`.
