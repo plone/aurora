@@ -58,6 +58,38 @@ describe('createFormStore', () => {
     expect(form.store.get(form.stateAtom).isDirty).toBe(false);
   });
 
+  it('returns only the top-level values that changed, whole', () => {
+    const form = createFormStore<Values>({
+      initialValues: { ...initialValues, settings: { caption: 'A caption' } },
+    });
+    expect(form.getChangedValues()).toEqual({});
+
+    form.setFieldValue('settings.caption', 'Another caption');
+    form.setFieldValue('title', 'Changed');
+    expect(form.getChangedValues()).toEqual({
+      title: 'Changed',
+      settings: { caption: 'Another caption' },
+    });
+
+    // An equal value is not a change, even if it is another object.
+    form.setFieldValue('settings', { caption: 'A caption' });
+    form.setFieldValue('title', 'Hello');
+    expect(form.getChangedValues()).toEqual({});
+  });
+
+  it('returns cleared and added values as changed', () => {
+    const form = createFormStore<Record<string, unknown>>({
+      initialValues: { effective: '2026-12-23T00:00:00' },
+    });
+    form.setFieldValue('effective', null);
+    form.setFieldValue('changeNote', 'A note');
+
+    expect(form.getChangedValues()).toEqual({
+      effective: null,
+      changeNote: 'A note',
+    });
+  });
+
   it('shows errors only once the field is touched or the form submitted', async () => {
     const form = createFormStore<Values>({
       initialValues: { title: '', description: '' },

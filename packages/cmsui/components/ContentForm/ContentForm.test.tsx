@@ -1,7 +1,14 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { act, fireEvent, render, screen } from '@testing-library/react';
+import {
+  act,
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+} from '@testing-library/react';
 import { atom } from 'jotai';
 import type { ReactNode } from 'react';
+import { useFormContext } from '@plone/helpers';
 import config from '@plone/registry';
 import ContentForm from './ContentForm';
 
@@ -37,8 +44,18 @@ vi.mock('@plone/icons/svg/chevron-right.svg?react', () => ({
   default: () => null,
 }));
 
+// Its button changes the title, as the title block does.
 vi.mock('../BlockEditor/BlocksEditor', () => ({
-  default: () => <div data-testid="blocks-editor" />,
+  default: function BlocksEditor() {
+    const form = useFormContext();
+    return (
+      <div data-testid="blocks-editor">
+        <button onClick={() => form.setFieldValue('title', 'New title')}>
+          Change title
+        </button>
+      </div>
+    );
+  },
 }));
 
 vi.mock('../Sidebar/Sidebar', () => ({
@@ -109,6 +126,7 @@ describe('ContentForm', () => {
 
   afterEach(() => {
     showToast.mockReset();
+    fetcher.submit.mockReset();
   });
 
   it('renders the aside panels next to the form', () => {
@@ -182,6 +200,21 @@ describe('ContentForm', () => {
       screen.queryByLabelText('cmsui.toolbar.settings'),
     ).not.toBeInTheDocument();
     expect(screen.getByLabelText('cmsui.save')).toBeInTheDocument();
+  });
+
+  it.each([
+    ['patch', 'only the changed fields', { title: 'New title' }],
+    ['post', 'all the fields', { ...content, title: 'New title' }],
+  ])('submits with %s %s', async (submitMethod, _, expected) => {
+    renderForm({ submitMethod });
+    fireEvent.click(screen.getByRole('button', { name: 'Change title' }));
+    fireEvent.click(screen.getByLabelText('cmsui.save'));
+
+    await waitFor(() => expect(fetcher.submit).toHaveBeenCalledTimes(1));
+    expect(fetcher.submit).toHaveBeenCalledWith(expected, {
+      method: submitMethod,
+      encType: 'application/json',
+    });
   });
 
   it('shows an error that belongs to no field as a toast', () => {
