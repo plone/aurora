@@ -9,14 +9,20 @@ import {
 } from '../editor/plugins/keyboard-shortcuts';
 import { useTranslation } from '../editor/plugins/i18n';
 import { toAriaKeyShortcuts } from '../editor/plugins/shortcut-keys';
+import { TITLE_BLOCK_TYPE } from '../editor/plugins/title';
 import { useIsApple } from '../../hooks/use-is-apple';
 import { ShortcutKeys } from './shortcut';
 
-/** The blocks the marks format, and that turn into each other. */
-const TEXT_BLOCKS: string[] = [KEYS.p, ...KEYS.heading, KEYS.blockquote];
+/** The blocks to write in. The title is the first one of a new page. */
+const TEXT_BLOCKS: string[] = [
+  TITLE_BLOCK_TYPE,
+  KEYS.p,
+  ...KEYS.heading,
+  KEYS.blockquote,
+];
 
 /**
- * For a text block, such as a paragraph or a heading: a pill that opens the
+ * For a text block, such as the title or a paragraph: a pill that opens the
  * list of shortcuts, at the bottom of the host's settings container, or after
  * the settings if they are longer. Render it as a child of the container. It
  * renders nothing for other blocks, or in an editor without the list.

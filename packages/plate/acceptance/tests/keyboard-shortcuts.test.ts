@@ -325,14 +325,17 @@ test('A pill at the bottom of the sidebar opens the shortcuts', async ({
   await page.keyboard.press('Escape');
   await expect(dialogOf(page)).toBeHidden();
 
-  // The title is not a text block.
+  // Also with the title, the first block of a new page.
   await selectPlateEditorText(
     page,
     editorHandle,
     { anchor: { path: [0, 0], offset: 0 }, focus: { path: [0, 0], offset: 6 } },
     'Native',
   );
-  await expect(pill).toBeHidden();
+  await expect(
+    sidebar.getByRole('heading', { name: 'title', exact: true }),
+  ).toBeVisible();
+  await expect(pill).toBeVisible();
 });
 
 test('The pill shows for a text block inside a grid', async ({ page }) => {
