@@ -119,6 +119,11 @@ export interface FormApi<T> {
   metaAtom(path: string): Atom<FieldMeta>;
   readonly stateAtom: Atom<FormState>;
   getValues(): T;
+  /**
+   * The top-level values that differ from the initial values, whole: a change
+   * deep inside a value, such as one block, returns that entire value.
+   */
+  getChangedValues(): Partial<T>;
   getFieldValue<P extends Path<T>>(path: P): PathValue<T, P>;
   setFieldValue<P extends Path<T>>(path: P, value: PathValue<T, P>): void;
   /** Replaces all the values, as a change made through the form. */
@@ -257,6 +262,19 @@ export function createFormStore<T>(initialOptions: FormOptions<T>): FormApi<T> {
 
   const getValues = () => store.get(valuesAtom);
 
+  const getChangedValues = () => {
+    const initialValues = store.get(initialValuesAtom);
+    return Object.fromEntries(
+      Object.entries(getValues() ?? {}).filter(
+        ([name, value]) =>
+          !isDeepEqual(
+            value,
+            (initialValues as Record<string, unknown>)?.[name],
+          ),
+      ),
+    ) as Partial<T>;
+  };
+
   const setValues = (values: T) => {
     store.set(valuesAtom, values);
     options.onValuesChange?.(values);
@@ -290,6 +308,7 @@ export function createFormStore<T>(initialOptions: FormOptions<T>): FormApi<T> {
     metaAtom,
     stateAtom,
     getValues,
+    getChangedValues,
     getFieldValue: (path) => getByPath(getValues(), path) as any,
     setFieldValue: (path, value) => {
       // A server error is about the value that was sent: changing the field
