@@ -2,6 +2,7 @@ import { useCallback, useMemo, useRef, useState, type ReactNode } from 'react';
 import {
   Button,
   Cell,
+  Checkbox,
   Column,
   Link,
   Menu,
@@ -22,13 +23,14 @@ import {
 import { useDebouncedValue } from '../../../shared/useDebouncedValue';
 import { useDriverData } from '../../../shared/useDriverData';
 import { useMediaQuery } from '../../../shared/useMediaQuery';
+import { planGroupsDeletion } from '../../bulk';
 import { useUsersGroupsDriver } from '../../driver';
 import { toFailure } from '../../failure';
 import { groupRoleAssignments, groupTitle } from '../../groupForm';
 import { buildGroupIndex, type GroupIndex } from '../../groupGraph';
 import { messages } from '../../messages';
 import { usersGroupsHref } from '../../paths';
-import { groupAccess, wouldLockOut } from '../../permissions';
+import { groupAccess, viewerFrom, wouldLockOut } from '../../permissions';
 import type {
   GroupSummary,
   RoleAssignment,
@@ -39,6 +41,11 @@ import type {
 import { useRestoreFocus } from '../../useRestoreFocus';
 import { useRoleTitle } from '../../useRoleTitle';
 import { AddGroupDialog } from '../AddGroupDialog/AddGroupDialog';
+import { BulkDialog } from '../BulkActions/BulkDialog';
+import { OutcomeNotice } from '../BulkActions/OutcomeNotice';
+import { SelectionBar } from '../BulkActions/SelectionBar';
+import { useBulkOutcome } from '../BulkActions/useBulkOutcome';
+import { useSelection } from '../BulkActions/useSelection';
 import { DeleteGroupDialog } from '../DeleteGroupDialog/DeleteGroupDialog';
 import { GroupSheet } from '../GroupSheet/GroupSheet';
 import { Notice } from '../Notice/Notice';
@@ -62,6 +69,8 @@ interface GroupsPage {
   items: GroupSummary[];
   mayHaveMore: boolean;
   index: GroupIndex;
+  /** The viewer as they are now: changes to groups may change them. */
+  viewer: Viewer;
   search: string;
 }
 
@@ -141,15 +150,23 @@ function Groups({
 
   const load = useCallback(async (): Promise<GroupsPage> => {
     if (searchFirst) {
-      return { items: [], mayHaveMore: false, index: {}, search };
+      return { items: [], mayHaveMore: false, index: {}, viewer, search };
     }
-    const [page, graph] = await Promise.all([
+    const [page, graph, current] = await Promise.all([
       driver.searchGroups({ search: search || undefined, limit }),
       driver.listGroupGraph(),
+      // Plone's own `admin` is outside the site: not found, and in no group.
+      driver.getUser(viewer.id).then(viewerFrom, () => viewer),
     ]);
-    return { ...page, index: buildGroupIndex(graph), search };
-  }, [driver, searchFirst, search, limit]);
+    return {
+      ...page,
+      index: buildGroupIndex(graph),
+      viewer: current,
+      search,
+    };
+  }, [driver, searchFirst, search, limit, viewer]);
   const { data, error, isLoading, reload } = useDriverData(load);
+  const current = data?.viewer ?? viewer;
 
   const rows = useMemo(
     () =>
@@ -180,13 +197,31 @@ function Groups({
   const list = useRef<HTMLDivElement>(null);
   const restoreFocus = useRestoreFocus(list, hrefOf);
 
+  const selection = useSelection(rows, (group) => !group.isSpecial);
+  const [isDeletingSelected, setIsDeletingSelected] = useState(false);
+  const bulk = useBulkOutcome((failedIds) => {
+    setIsDeletingSelected(false);
+    // The ones that failed stay selected.
+    selection.select(failedIds);
+    void reload();
+    restoreFocus('');
+  });
+  const deletion = planGroupsDeletion(
+    selection.selected,
+    current,
+    data?.index ?? {},
+  );
+  const selectedNames = Object.fromEntries(
+    selection.selected.map(({ id, name }) => [id, name]),
+  );
+
   const actions: GroupActions = {
     hrefOf,
     canDelete: (group) => {
       const index = data?.index ?? {};
       return (
-        groupAccess(viewer, group, index).delete &&
-        !wouldLockOut(viewer, { kind: 'deleteGroups', ids: [group.id] }, index)
+        groupAccess(current, group, index).delete &&
+        !wouldLockOut(current, { kind: 'deleteGroups', ids: [group.id] }, index)
           .blocked
       );
     },
@@ -244,6 +279,34 @@ function Groups({
       {error && !searchFirst && (
         <LoadError error={error} onRetry={() => void reload()} />
       )}
+      {bulk.outcome && (
+        <OutcomeNotice
+          outcome={bulk.outcome}
+          isRetrying={bulk.isRunning}
+          onRetry={bulk.retry}
+          onDismiss={() => {
+            bulk.dismiss();
+            restoreFocus('');
+          }}
+        />
+      )}
+      {showGroups && (
+        <SelectionBar
+          count={selection.selected.length}
+          onClear={() => {
+            selection.select([]);
+            restoreFocus('');
+          }}
+        >
+          <Button
+            size="S"
+            isDisabled={bulk.isRunning}
+            onPress={() => setIsDeletingSelected(true)}
+          >
+            {t(messages.bulkDeleteGroups)}
+          </Button>
+        </SelectionBar>
+      )}
       {showGroups &&
         (isNarrow ? (
           <GroupCards
@@ -251,6 +314,7 @@ function Groups({
             roleTitle={roleTitle}
             empty={empty}
             actions={actions}
+            selection={selection}
           />
         ) : (
           <GroupsTable
@@ -260,6 +324,7 @@ function Groups({
             onSortChange={setSort}
             empty={empty}
             actions={actions}
+            selection={selection}
           />
         ))}
 
@@ -295,6 +360,18 @@ function Groups({
         }}
         onClosed={restoreFocus}
       />
+      <BulkDialog
+        kind={isDeletingSelected ? 'deleteGroups' : undefined}
+        plan={deletion}
+        names={selectedNames}
+        isRunning={bulk.isRunning}
+        onClose={() => setIsDeletingSelected(false)}
+        onConfirm={() =>
+          void bulk.run({ kind: 'deleteGroups' }, deletion, selectedNames)
+        }
+      >
+        <p className="m-0 text-sm">{t(messages.bulkDeleteGroupsExplanation)}</p>
+      </BulkDialog>
       <DeleteGroupDialog
         group={toDelete}
         onClose={() => setToDelete(undefined)}
@@ -330,6 +407,7 @@ interface GroupsProps {
   roleTitle: (id: string) => string;
   empty: ReactNode;
   actions: GroupActions;
+  selection: ReturnType<typeof useSelection<GroupRow>>;
 }
 
 const COLUMNS = [
@@ -369,6 +447,7 @@ function GroupsTable({
   sort,
   onSortChange,
   actions,
+  selection,
 }: GroupsProps & {
   sort: GroupsSort;
   onSortChange: (sort: GroupsSort) => void;
@@ -377,6 +456,14 @@ function GroupsTable({
   return (
     <Table
       aria-label={t(messages.sectionGroups)}
+      selectionMode="multiple"
+      selectionBehavior="toggle"
+      selectedKeys={selection.keys}
+      onSelectionChange={selection.onChange}
+      disabledKeys={groups
+        .filter((group) => group.isSpecial)
+        .map(({ id }) => id)}
+      disabledBehavior="selection"
       sortDescriptor={sort}
       onSortChange={({ column, direction }) =>
         onSortChange({ column: column as GroupsColumn, direction })
@@ -461,7 +548,13 @@ function GroupMenu({
 }
 
 /** The groups on a small screen, where a table doesn't fit. */
-function GroupCards({ groups, roleTitle, empty, actions }: GroupsProps) {
+function GroupCards({
+  groups,
+  roleTitle,
+  empty,
+  actions,
+  selection,
+}: GroupsProps) {
   const t = useTranslate();
   if (!groups.length) return <>{empty}</>;
   return (
@@ -478,12 +571,23 @@ function GroupCards({ groups, roleTitle, empty, actions }: GroupsProps) {
           `}
         >
           <span className="flex flex-col wrap-anywhere">
-            <Link
-              href={actions.hrefOf(group.id)}
-              className="inline-flex min-h-11 items-center text-base font-medium"
-            >
-              {group.name}
-            </Link>
+            <span className="flex items-center gap-3">
+              {!group.isSpecial && (
+                <Checkbox
+                  aria-label={t(messages.bulkSelect, { name: group.name })}
+                  isSelected={selection.keys.has(group.id)}
+                  onChange={(isSelected) =>
+                    selection.toggle(group.id, isSelected)
+                  }
+                />
+              )}
+              <Link
+                href={actions.hrefOf(group.id)}
+                className="inline-flex min-h-11 items-center text-base font-medium"
+              >
+                {group.name}
+              </Link>
+            </span>
             {group.id !== group.name && (
               <span className="text-xs text-quanta-pigeon">{group.id}</span>
             )}

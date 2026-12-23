@@ -305,6 +305,33 @@
       "undoSelected": "Undo selected"
     },
     "usersGroups": {
+      "bulk": {
+        "addRole": "Assign role",
+        "addToGroup": "Add to group",
+        "affected": "Will be changed: {{number}}",
+        "clear": "Clear selection",
+        "copied": "Error details copied",
+        "copy": "Copy error details",
+        "copyError": "The error details couldn't be copied",
+        "deleteGroups": "Delete groups",
+        "deleteGroupsExplanation": "Their members aren't deleted, but they lose the roles these groups give them. This can't be undone.",
+        "deleteUsers": "Delete users",
+        "deleteUsersExplanation": "This can't be undone.",
+        "dismiss": "Dismiss",
+        "done": "{{action}}: {{number}} done",
+        "group": "Group",
+        "outcome": "{{action}}: {{succeeded}} done, {{failed}} failed, {{skipped}} left out",
+        "removeFromGroup": "Remove from group",
+        "removeRole": "Remove role",
+        "resetExplanation": "Each of them gets an email with a link to choose a new password.",
+        "resetPassword": "Send password reset",
+        "retry": "Retry failed",
+        "role": "Role",
+        "select": "Select {{name}}",
+        "selected": "Selected: {{number}}",
+        "selection": "Selection",
+        "skipped": "Left out: {{number}}"
+      },
       "failure": {
         "badRequest": "Plone refused the change.",
         "conflict": "Someone else changed it at the same time. Retry.",
@@ -413,8 +440,12 @@
         "users": "Users"
       },
       "skip": {
-        "protected": "Skipped: only Managers can change it.",
-        "self": "Skipped: it's you."
+        "inherited": "It comes from another group.",
+        "noEmail": "No email address.",
+        "ownAccess": "You would lose your own access.",
+        "protected": "Only Managers can change them.",
+        "self": "It's you.",
+        "unchanged": "Nothing to change."
       },
       "user": {
         "account": "Account",

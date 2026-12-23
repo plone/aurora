@@ -565,6 +565,18 @@ describe('createUsersGroupsRestApiDriver: changing roles', () => {
     expect(quiet.calls).toEqual([]);
   });
 
+  it("reports a role it can't take away because a group gives it", async () => {
+    const fake = fakeRequest({ ...annaRoutes, ...SETTINGS });
+    const result = await createUsersGroupsRestApiDriver(
+      fake.request,
+      BACKEND,
+    ).setUsersRoles(['anna'], { Editor: false });
+    expect(result.succeeded).toEqual([]);
+    expect(result.failed).toEqual([
+      { id: 'anna', details: '', kind: 'notApplied' },
+    ]);
+  });
+
   it('changes the roles of many users, four at a time, reporting each failure', async () => {
     const ids = ['u1', 'u2', 'u3', 'u4', 'u5', 'u6', 'u7'];
     const rows: Record<string, Handler> = { ...SETTINGS, 'get /@groups': [] };

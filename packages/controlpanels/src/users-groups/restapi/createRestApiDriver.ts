@@ -157,21 +157,31 @@ export function createUsersGroupsRestApiDriver(
     return toUserDetails(user, known ?? (await groupInfo(userGroupIds(user))));
   }
 
-  /** Reads the user again and patches their roles safely. */
+  /**
+   * Reads the user again and patches their roles safely. The answer is
+   * whether all of `roles` could be applied: a role that comes from a group
+   * can't be taken off the user.
+   */
   async function patchUser(
     id: string,
     properties: Record<string, unknown> | undefined,
     roles: Record<string, boolean> | undefined,
     known?: GroupInfo,
-  ): Promise<void> {
+  ): Promise<boolean> {
     const body: Record<string, unknown> = { ...properties };
+    let isApplied = true;
     if (roles && Object.keys(roles).length > 0) {
       const user = await getUser(id, known);
       const patch = rolePatch(user.roles, roles, capabilities.exactRoles);
       if (Object.keys(patch).length > 0) body.roles = patch;
+      isApplied = !user.roles.some(
+        ({ role, direct }) => roles[role] === false && !direct,
+      );
     }
-    if (Object.keys(body).length === 0) return;
-    await request('patch', userPath(id), { data: body });
+    if (Object.keys(body).length > 0) {
+      await request('patch', userPath(id), { data: body });
+    }
+    return isApplied;
   }
 
   const bulk = async (
@@ -371,7 +381,22 @@ export function createUsersGroupsRestApiDriver(
         ids.length > 1 && !(await settings()).manyGroups
           ? new Map((await listGroups()).map(groupInfoOf))
           : undefined;
-      return bulk(ids, (id) => patchUser(id, undefined, roles, known));
+      const unapplied = new Set<string>();
+      const result = await bulk(ids, async (id) => {
+        if (!(await patchUser(id, undefined, roles, known))) unapplied.add(id);
+      });
+      return {
+        ...result,
+        succeeded: result.succeeded.filter((id) => !unapplied.has(id)),
+        failed: [
+          ...result.failed,
+          ...[...unapplied].map((id): BulkFailure => ({
+            id,
+            details: '',
+            kind: 'notApplied',
+          })),
+        ],
+      };
     },
 
     async deleteUsers(ids, options = {}) {

@@ -2,6 +2,7 @@ import { useCallback, useMemo, useRef, useState } from 'react';
 import {
   Button,
   Cell,
+  Checkbox,
   Column,
   Link,
   Menu,
@@ -41,6 +42,14 @@ import type {
 import { useRestoreFocus } from '../../useRestoreFocus';
 import { useRoleTitle } from '../../useRoleTitle';
 import { AddUserDialog } from '../AddUserDialog/AddUserDialog';
+import { BULK_LABELS, OutcomeNotice } from '../BulkActions/OutcomeNotice';
+import { SelectionBar } from '../BulkActions/SelectionBar';
+import { useBulkOutcome } from '../BulkActions/useBulkOutcome';
+import {
+  UsersBulkDialog,
+  type UsersBulkKind,
+} from '../BulkActions/UsersBulkDialog';
+import { useSelection } from '../BulkActions/useSelection';
 import { DeleteUserDialog } from '../DeleteUserDialog/DeleteUserDialog';
 import { RoleBadge } from '../RoleBadge/RoleBadge';
 import { UserSheet } from '../UserSheet/UserSheet';
@@ -183,6 +192,24 @@ function Users({
   const list = useRef<HTMLDivElement>(null);
   const restoreFocus = useRestoreFocus(list, hrefOf);
 
+  const selection = useSelection(users);
+  const [bulkKind, setBulkKind] = useState<UsersBulkKind>();
+  const bulk = useBulkOutcome((failedIds) => {
+    setBulkKind(undefined);
+    // The ones that failed stay selected, to try something else.
+    selection.select(failedIds);
+    void reload();
+    restoreFocus('');
+  });
+  const bulkKinds: UsersBulkKind[] = [
+    'addToGroup',
+    'removeFromGroup',
+    'addRole',
+    'removeRole',
+    ...(driver.resetPasswords ? (['resetPassword'] as const) : []),
+    'deleteUsers',
+  ];
+
   const actions: UserActions = {
     hrefOf,
     canReset: (user) =>
@@ -294,6 +321,37 @@ function Users({
           {t(messages.usersRolesUnresolved)}
         </p>
       )}
+      {bulk.outcome && (
+        <OutcomeNotice
+          outcome={bulk.outcome}
+          isRetrying={bulk.isRunning}
+          onRetry={bulk.retry}
+          onDismiss={() => {
+            bulk.dismiss();
+            restoreFocus('');
+          }}
+        />
+      )}
+      {showUsers && (
+        <SelectionBar
+          count={selection.selected.length}
+          onClear={() => {
+            selection.select([]);
+            restoreFocus('');
+          }}
+        >
+          {bulkKinds.map((kind) => (
+            <Button
+              key={kind}
+              size="S"
+              isDisabled={bulk.isRunning}
+              onPress={() => setBulkKind(kind)}
+            >
+              {t(BULK_LABELS[kind])}
+            </Button>
+          ))}
+        </SelectionBar>
+      )}
       {showUsers &&
         (isNarrow ? (
           <UserCards
@@ -301,6 +359,7 @@ function Users({
             roleTitle={roleTitle}
             empty={empty}
             actions={actions}
+            selection={selection}
           />
         ) : (
           <UsersTable
@@ -310,6 +369,7 @@ function Users({
             onSortChange={setSort}
             empty={empty}
             actions={actions}
+            selection={selection}
           />
         ))}
 
@@ -345,6 +405,16 @@ function Users({
           void reload();
         }}
         onClosed={restoreFocus}
+      />
+      <UsersBulkDialog
+        kind={bulkKind}
+        users={selection.selected}
+        viewer={viewer}
+        settings={settings}
+        roles={roles}
+        isRunning={bulk.isRunning}
+        onClose={() => setBulkKind(undefined)}
+        onRun={(...change) => void bulk.run(...change)}
       />
       <DeleteUserDialog
         user={toDelete && { id: toDelete.id, name: userTitle(toDelete) }}
@@ -385,6 +455,7 @@ interface UsersProps {
   roleTitle: (id: string) => string;
   empty: React.ReactNode;
   actions: UserActions;
+  selection: ReturnType<typeof useSelection<UserSummary>>;
 }
 
 /** The first groups by title, and how many more there are. */
@@ -421,11 +492,16 @@ function UsersTable({
   sort,
   onSortChange,
   actions,
+  selection,
 }: UsersProps & { sort: UsersSort; onSortChange: (sort: UsersSort) => void }) {
   const t = useTranslate();
   return (
     <Table
       aria-label={t(messages.sectionUsers)}
+      selectionMode="multiple"
+      selectionBehavior="toggle"
+      selectedKeys={selection.keys}
+      onSelectionChange={selection.onChange}
       sortDescriptor={sort}
       onSortChange={({ column, direction }) =>
         onSortChange({ column: column as UsersColumn, direction })
@@ -527,7 +603,13 @@ function UserMenu({
 }
 
 /** The users on a small screen, where a table doesn't fit. */
-function UserCards({ users, roleTitle, empty, actions }: UsersProps) {
+function UserCards({
+  users,
+  roleTitle,
+  empty,
+  actions,
+  selection,
+}: UsersProps) {
   const t = useTranslate();
   if (!users.length) return <>{empty}</>;
   return (
@@ -544,12 +626,19 @@ function UserCards({ users, roleTitle, empty, actions }: UsersProps) {
           `}
         >
           <span className="flex flex-col wrap-anywhere">
-            <Link
-              href={actions.hrefOf(user.id)}
-              className="inline-flex min-h-11 items-center text-base font-medium"
-            >
-              {userTitle(user)}
-            </Link>
+            <span className="flex items-center gap-3">
+              <Checkbox
+                aria-label={t(messages.bulkSelect, { name: userTitle(user) })}
+                isSelected={selection.keys.has(user.id)}
+                onChange={(isSelected) => selection.toggle(user.id, isSelected)}
+              />
+              <Link
+                href={actions.hrefOf(user.id)}
+                className="inline-flex min-h-11 items-center text-base font-medium"
+              >
+                {userTitle(user)}
+              </Link>
+            </span>
             {user.fullname && (
               <span className="text-xs text-quanta-pigeon">
                 {user.username}

@@ -337,6 +337,53 @@ test.describe('The users and groups control panel', () => {
     expect(status).toBe(400);
   });
 
+  test('changes several users at once', async ({ page }) => {
+    await page.goto(USERS);
+    const select = (name: RegExp) =>
+      page.getByRole('row', { name }).getByRole('checkbox').press('Space');
+
+    // Ann has the role from her group already: she is left out.
+    await select(/Ann Lee/);
+    await select(/Bob Stone/);
+    await page.getByRole('button', { name: 'Assign role' }).click();
+    let dialog = page.getByRole('dialog', { name: 'Assign role' });
+    await dialog.getByRole('button', { name: /Role/ }).first().click();
+    await page.getByRole('option', { name: 'Editor' }).click();
+    await expect(dialog).toContainText('Will be changed: 1');
+    await dialog.getByRole('button', { name: 'Assign role' }).click();
+    await expect(dialog).toHaveCount(0);
+    await expect(
+      page.getByText('Assign role: 1 done, 0 failed, 1 left out'),
+    ).toBeVisible();
+    await expect(page.getByRole('row', { name: /Bob Stone/ })).toContainText(
+      'Editor',
+    );
+
+    await select(/Bob Stone/);
+    await page.getByRole('button', { name: 'Add to group' }).press('Enter');
+    dialog = page.getByRole('dialog', { name: 'Add to group' });
+    await dialog.getByRole('combobox', { name: /Group/ }).fill('news');
+    await page.getByRole('option', { name: 'News team' }).click();
+    await dialog.getByRole('button', { name: 'Add to group' }).click();
+    await expect(dialog).toHaveCount(0);
+    await expect(page.getByRole('row', { name: /Bob Stone/ })).toContainText(
+      'News team',
+    );
+
+    await select(/Ann Lee/);
+    await select(/Bob Stone/);
+    await page.getByRole('button', { name: 'Delete users' }).press('Enter');
+    // Exactly: the toast is an alertdialog too, "Delete users: 2 done".
+    dialog = page.getByRole('alertdialog', {
+      name: 'Delete users',
+      exact: true,
+    });
+    await dialog.getByRole('button', { name: 'Delete users' }).click();
+    await expect(dialog).toHaveCount(0);
+    await expect(page.getByRole('row', { name: /Ann Lee/ })).toHaveCount(0);
+    await expect(page.getByRole('row', { name: /Bob Stone/ })).toHaveCount(0);
+  });
+
   test("takes over the URLs of Volto's control panels", async ({ page }) => {
     await page.goto('/@@controlpanel/users');
 
