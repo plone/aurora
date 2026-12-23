@@ -6,6 +6,7 @@ import { SlashPlugin } from '@platejs/slash-command/react';
 import { type TComboboxInputElement, ElementApi } from 'platejs';
 import { PlateElement } from 'platejs/react';
 import { useTranslation } from '../editor/plugins/i18n';
+import { getBlockShortcutCombos } from '../editor/plugins/shortcut-keys';
 import { TITLE_BLOCK_TYPE } from '../editor/plugins/title';
 import {
   resolveSlashMenuGroups,
@@ -26,6 +27,7 @@ import {
   InlineComboboxInput,
   InlineComboboxItem,
 } from './inline-combobox';
+import { ShortcutHint } from './shortcut';
 
 export function SlashInputElement(
   props: PlateElementProps<TComboboxInputElement>,
@@ -106,7 +108,15 @@ export function SlashInputElement(
               </InlineComboboxGroupLabel>
 
               {items.map(
-                ({ focusEditor, icon, keywords, label, value, onSelect }) => (
+                ({
+                  focusEditor,
+                  icon,
+                  keywords,
+                  label,
+                  shortcut,
+                  value,
+                  onSelect,
+                }) => (
                   <InlineComboboxItem
                     key={value}
                     value={value}
@@ -118,6 +128,12 @@ export function SlashInputElement(
                   >
                     <div className="mr-2 text-muted-foreground">{icon}</div>
                     {label ?? value}
+                    <ShortcutHint
+                      className="text-muted-foreground"
+                      combo={
+                        shortcut ?? getBlockShortcutCombos(editor, value)[0]
+                      }
+                    />
                   </InlineComboboxItem>
                 ),
               )}

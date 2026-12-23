@@ -187,6 +187,48 @@
       "previewText": "Così apparirà il testo con questo tema.",
       "previewLink": "Un link",
       "previewChosen": "{{theme}} · scelto"
+    },
+    "shortcuts": {
+      "title": "Scorciatoie da tastiera",
+      "description": "Cosa puoi premere o digitare in questo editor.",
+      "or": "o",
+      "space": "poi spazio",
+      "groups": {
+        "general": "Generale",
+        "text": "Testo",
+        "turnInto": "Trasforma in",
+        "blocks": "Righe e blocchi",
+        "typed": "Digita per formattare",
+        "more": "Altro"
+      },
+      "undo": "Annulla",
+      "redo": "Ripeti",
+      "insertBlock": "Inserisci un blocco",
+      "bold": "Grassetto",
+      "italic": "Corsivo",
+      "underline": "Sottolineato",
+      "strikethrough": "Barrato",
+      "code": "Codice",
+      "highlight": "Evidenziato",
+      "subscript": "Pedice",
+      "superscript": "Apice",
+      "link": "Link",
+      "text": "Testo",
+      "heading": "Titolo {{level}}",
+      "numberedList": "Elenco numerato",
+      "bulletedList": "Elenco puntato",
+      "todoList": "Elenco di cose da fare",
+      "quote": "Citazione",
+      "codeBlock": "Blocco di codice",
+      "divider": "Separatore",
+      "indent": "Aumenta rientro",
+      "outdent": "Riduci rientro",
+      "lineBreak": "Interruzione di riga",
+      "newBelow": "Nuovo blocco sotto",
+      "newAbove": "Nuovo blocco sopra",
+      "selectBlock": "Seleziona il blocco",
+      "duplicate": "Duplica i blocchi selezionati",
+      "delete": "Elimina i blocchi selezionati"
     }
   }
 }

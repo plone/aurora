@@ -21,9 +21,20 @@ import {
   ContextMenuSubTrigger,
   ContextMenuTrigger,
 } from './context-menu';
+import { useTranslation } from '../editor/plugins/i18n';
+import {
+  KEYBOARD_SHORTCUTS_KEY,
+  SHORTCUTS_HELP_COMBO,
+} from '../editor/plugins/keyboard-shortcuts';
+import {
+  getBlockShortcutCombos,
+  toAriaKeyShortcuts,
+} from '../editor/plugins/shortcut-keys';
+import { ShortcutHint } from './shortcut';
+import { useIsApple } from '../../hooks/use-is-apple';
 import { useIsTouchDevice } from '../../hooks/use-is-touch-device';
 
-type Value = 'askAI' | null;
+type Value = 'askAI' | 'shortcuts' | null;
 
 const SLATE_FRAGMENT = 'application/x-slate-fragment';
 
@@ -74,10 +85,32 @@ async function pasteBlocks(editor: SlateEditor) {
   pasteSelectedBlocks(editor, { clipboardData: data } as ClipboardEvent);
 }
 
+/** A menu item that shows the keys that do the same. */
+function ShortcutItem({
+  children,
+  combo,
+  ...props
+}: React.ComponentProps<typeof ContextMenuItem> & { combo?: string }) {
+  const isApple = useIsApple();
+
+  return (
+    <ContextMenuItem
+      {...props}
+      {...(combo
+        ? { 'aria-keyshortcuts': toAriaKeyShortcuts([combo], isApple) }
+        : {})}
+    >
+      {children}
+      <ShortcutHint className="text-muted-foreground" combo={combo} />
+    </ContextMenuItem>
+  );
+}
+
 export function BlockContextMenu({ children }: { children: React.ReactNode }) {
   const { api, editor } = useEditorPlugin(BlockMenuPlugin);
   const [value, setValue] = React.useState<Value>(null);
   const isTouch = useIsTouchDevice();
+  const { t } = useTranslation();
   const [readOnly] = usePlateState('readOnly');
   const openId = usePluginOption(BlockMenuPlugin, 'openId');
   const isOpen = openId === BLOCK_CONTEXT_MENU_ID;
@@ -155,6 +188,9 @@ export function BlockContextMenu({ children }: { children: React.ReactNode }) {
             if (value === 'askAI') {
               editor.getApi(AIChatPlugin).aiChat.show();
             }
+            if (value === 'shortcuts') {
+              editor.setOption({ key: KEYBOARD_SHORTCUTS_KEY }, 'open', true);
+            }
 
             setValue(null);
           }}
@@ -172,7 +208,8 @@ export function BlockContextMenu({ children }: { children: React.ReactNode }) {
           )}
 
           <ContextMenuGroup>
-            <ContextMenuItem
+            <ShortcutItem
+              combo="mod+x"
               onClick={() => {
                 if (!copyBlocks(editor)) return;
                 editor
@@ -182,17 +219,21 @@ export function BlockContextMenu({ children }: { children: React.ReactNode }) {
               }}
             >
               Cut
-            </ContextMenuItem>
-            <ContextMenuItem onClick={() => copyBlocks(editor)}>
+            </ShortcutItem>
+            <ShortcutItem combo="mod+c" onClick={() => copyBlocks(editor)}>
               Copy
-            </ContextMenuItem>
-            <ContextMenuItem onClick={() => void pasteBlocks(editor)}>
+            </ShortcutItem>
+            <ShortcutItem
+              combo="mod+v"
+              onClick={() => void pasteBlocks(editor)}
+            >
               Paste
-            </ContextMenuItem>
+            </ShortcutItem>
           </ContextMenuGroup>
 
           <ContextMenuGroup>
-            <ContextMenuItem
+            <ShortcutItem
+              combo="mod+d"
               onClick={() => {
                 editor
                   .getTransforms(BlockSelectionPlugin)
@@ -200,9 +241,9 @@ export function BlockContextMenu({ children }: { children: React.ReactNode }) {
               }}
             >
               Duplicate
-              {/* <ContextMenuShortcut>⌘ + D</ContextMenuShortcut> */}
-            </ContextMenuItem>
-            <ContextMenuItem
+            </ShortcutItem>
+            <ShortcutItem
+              combo="backspace"
               onClick={() => {
                 editor
                   .getTransforms(BlockSelectionPlugin)
@@ -211,34 +252,53 @@ export function BlockContextMenu({ children }: { children: React.ReactNode }) {
               }}
             >
               Delete
-            </ContextMenuItem>
+            </ShortcutItem>
             <ContextMenuSub>
               <ContextMenuSubTrigger>Turn into</ContextMenuSubTrigger>
               <ContextMenuSubContent className="w-48">
-                <ContextMenuItem onClick={() => handleTurnInto(KEYS.p)}>
+                <ShortcutItem
+                  combo={getBlockShortcutCombos(editor, KEYS.p)[0]}
+                  onClick={() => handleTurnInto(KEYS.p)}
+                >
                   Paragraph
-                </ContextMenuItem>
+                </ShortcutItem>
 
-                <ContextMenuItem onClick={() => handleTurnInto(KEYS.h2)}>
+                <ShortcutItem
+                  combo={getBlockShortcutCombos(editor, KEYS.h2)[0]}
+                  onClick={() => handleTurnInto(KEYS.h2)}
+                >
                   Heading 2
-                </ContextMenuItem>
-                <ContextMenuItem onClick={() => handleTurnInto(KEYS.h3)}>
+                </ShortcutItem>
+                <ShortcutItem
+                  combo={getBlockShortcutCombos(editor, KEYS.h3)[0]}
+                  onClick={() => handleTurnInto(KEYS.h3)}
+                >
                   Heading 3
-                </ContextMenuItem>
-                <ContextMenuItem onClick={() => handleTurnInto(KEYS.h4)}>
+                </ShortcutItem>
+                <ShortcutItem
+                  combo={getBlockShortcutCombos(editor, KEYS.h4)[0]}
+                  onClick={() => handleTurnInto(KEYS.h4)}
+                >
                   Heading 4
-                </ContextMenuItem>
-                <ContextMenuItem onClick={() => handleTurnInto(KEYS.h5)}>
+                </ShortcutItem>
+                <ShortcutItem
+                  combo={getBlockShortcutCombos(editor, KEYS.h5)[0]}
+                  onClick={() => handleTurnInto(KEYS.h5)}
+                >
                   Heading 5
-                </ContextMenuItem>
-                <ContextMenuItem onClick={() => handleTurnInto(KEYS.h6)}>
+                </ShortcutItem>
+                <ShortcutItem
+                  combo={getBlockShortcutCombos(editor, KEYS.h6)[0]}
+                  onClick={() => handleTurnInto(KEYS.h6)}
+                >
                   Heading 6
-                </ContextMenuItem>
-                <ContextMenuItem
+                </ShortcutItem>
+                <ShortcutItem
+                  combo={getBlockShortcutCombos(editor, KEYS.blockquote)[0]}
                   onClick={() => handleTurnInto(KEYS.blockquote)}
                 >
                   Blockquote
-                </ContextMenuItem>
+                </ShortcutItem>
               </ContextMenuSubContent>
             </ContextMenuSub>
           </ContextMenuGroup>
@@ -277,6 +337,19 @@ export function BlockContextMenu({ children }: { children: React.ReactNode }) {
               </ContextMenuSubContent>
             </ContextMenuSub>
           </ContextMenuGroup>
+
+          {!!editor.plugins[KEYBOARD_SHORTCUTS_KEY] && (
+            <ContextMenuGroup>
+              <ShortcutItem
+                combo={SHORTCUTS_HELP_COMBO}
+                onClick={() => setValue('shortcuts')}
+              >
+                {t('plate.shortcuts.title', {
+                  defaultValue: 'Keyboard shortcuts',
+                })}
+              </ShortcutItem>
+            </ContextMenuGroup>
+          )}
         </ContextMenuContent>
       )}
     </ContextMenu>

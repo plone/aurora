@@ -46,6 +46,11 @@ export type SlashMenuItem = {
   focusEditor?: boolean;
   keywords?: string[];
   label?: string;
+  /**
+   * The keys that do the same, such as `mod+alt+9`, shown next to the label.
+   * Defaults to the shortcut of the plugin whose key is `value`.
+   */
+  shortcut?: string;
 };
 
 export type SlashMenuGroup = {

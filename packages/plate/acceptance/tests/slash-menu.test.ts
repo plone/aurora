@@ -198,7 +198,9 @@ for (const { filter, label } of [
 
     await page.keyboard.type(filter);
     await expect(combobox).toHaveValue(filter);
-    await expect(page.getByRole('option')).toHaveText([label]);
+    // The name, without the hint of the shortcut.
+    await expect(page.getByRole('option')).toHaveCount(1);
+    await expect(page.getByRole('option')).toHaveAccessibleName(label);
 
     await page.keyboard.press('Enter');
     await expect(page.getByRole('combobox')).toHaveCount(0);

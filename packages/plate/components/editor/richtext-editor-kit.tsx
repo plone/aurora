@@ -26,6 +26,8 @@ import { H2Element, H3Element, H4Element } from '../ui/heading-node';
 import { LinkFloatingToolbar } from '../ui/link-toolbar';
 import { ParagraphElement } from '../ui/paragraph-node';
 import { RichTextToolbarButtons } from '../ui/richtext-toolbar-buttons';
+import { KeyboardShortcutsKit } from './plugins/keyboard-shortcuts-kit';
+import { listShortcuts } from './plugins/list-shortcuts';
 
 /** A link in the text editor: the URL is edited in the floating toolbar. */
 function TextLinkElement(props: PlateElementProps<TLinkElement>) {
@@ -112,7 +114,9 @@ export const RichTextEditorKit = [
     ],
     inject: { targetPlugins: textBlocks },
     render: { belowNodes: BlockList },
+    shortcuts: listShortcuts,
   }),
+  ...KeyboardShortcutsKit,
   createPlatePlugin({
     key: 'richtext-toolbar',
     render: {

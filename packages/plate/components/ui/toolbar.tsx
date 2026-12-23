@@ -11,7 +11,10 @@ import {
   DropdownMenuSeparator,
 } from './dropdown-menu';
 import { Separator } from './separator';
+import { ShortcutHint } from './shortcut';
 import { Tooltip, TooltipTrigger } from './tooltip';
+import { toAriaKeyShortcuts } from '../editor/plugins/shortcut-keys';
+import { useIsApple } from '../../hooks/use-is-apple';
 import { cn } from '../../lib/utils';
 
 export const Toolbar = React.forwardRef<
@@ -338,6 +341,11 @@ export function ToolbarGroup({
 }
 
 type TooltipProps<T extends React.ElementType> = {
+  /**
+   * The key combinations that do the same as the button, such as `mod+b`.
+   * The tooltip shows the first one.
+   */
+  shortcut?: string[];
   tooltip?: React.ReactNode;
   tooltipContentProps?: Omit<
     React.ComponentPropsWithoutRef<typeof TooltipContent>,
@@ -355,6 +363,7 @@ function withTooltip<T extends React.ElementType>(Component: T) {
   const ComponentWithTooltip = React.forwardRef<any, TooltipProps<T>>(
     function ExtendComponent(
       {
+        shortcut,
         tooltip,
         tooltipContentProps,
         tooltipProps,
@@ -364,6 +373,7 @@ function withTooltip<T extends React.ElementType>(Component: T) {
       ref,
     ) {
       const [mounted, setMounted] = React.useState(false);
+      const isApple = useIsApple();
 
       React.useEffect(() => {
         setMounted(true);
@@ -379,6 +389,9 @@ function withTooltip<T extends React.ElementType>(Component: T) {
         <ComponentAny
           {...(props as React.ComponentPropsWithoutRef<T>)}
           aria-label={ariaLabel}
+          {...(shortcut?.length
+            ? { 'aria-keyshortcuts': toAriaKeyShortcuts(shortcut, isApple) }
+            : {})}
           ref={ref as any}
         />
       );
@@ -390,7 +403,10 @@ function withTooltip<T extends React.ElementType>(Component: T) {
               {component}
             </TooltipTrigger>
 
-            <TooltipContent {...tooltipContentProps}>{tooltip}</TooltipContent>
+            <TooltipContent {...tooltipContentProps}>
+              {tooltip}
+              <ShortcutHint combo={shortcut?.[0]} className="pl-2 opacity-80" />
+            </TooltipContent>
           </Tooltip>
         );
       }
