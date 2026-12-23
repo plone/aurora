@@ -144,19 +144,6 @@ test('The buttons of the toolbar show and announce their shortcuts', async ({
   );
 });
 
-test('The slash menu shows the shortcuts of its blocks', async ({ page }) => {
-  await openWithSelection(page);
-  await page.keyboard.press('ArrowRight');
-  await page.keyboard.press('Enter');
-  await page.keyboard.type('/');
-
-  await expect(
-    page
-      .getByRole('option', { name: 'Heading 2', exact: true })
-      .locator('[data-slot="shortcut-hint"]'),
-  ).toHaveText(/^(⌘⌥2|Ctrl\+Alt\+2)$/);
-});
-
 test('A shortcut opens the list of shortcuts, and Escape goes back to the text', async ({
   page,
 }) => {

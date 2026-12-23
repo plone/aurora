@@ -14,7 +14,6 @@ import {
   onceRendered,
 } from '../editor/plugins/block-insert/once-rendered';
 import { useTranslation } from '../editor/plugins/i18n';
-import { getBlockShortcutCombos } from '../editor/plugins/shortcut-keys';
 import {
   blockMenuClass,
   blockMenuHeadingClass,
@@ -35,7 +34,6 @@ import {
   InlineComboboxInput,
   InlineComboboxItem,
 } from './inline-combobox';
-import { ShortcutHint } from './shortcut';
 
 export function SlashInputElement(
   props: PlateElementProps<TComboboxInputElement>,
@@ -156,17 +154,7 @@ function SlashMenu({
                         }}
                       >
                         <span aria-hidden="true">{item.icon}</span>
-                        {/* Below the label: the columns are narrow. */}
-                        <span className="flex min-w-0 flex-col">
-                          {item.label ?? item.value}
-                          <ShortcutHint
-                            className="ml-0 pl-0 text-[0.625rem] leading-3 text-quanta-pigeon"
-                            combo={
-                              item.shortcut ??
-                              getBlockShortcutCombos(editor, item.value)[0]
-                            }
-                          />
-                        </span>
+                        {item.label ?? item.value}
                       </InlineComboboxItem>
                     ))}
                   </div>

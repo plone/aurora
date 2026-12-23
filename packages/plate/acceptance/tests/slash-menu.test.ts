@@ -199,9 +199,7 @@ for (const { filter, label } of [
 
     await page.keyboard.type(filter);
     await expect(combobox).toHaveValue(filter);
-    // The name, without the hint of the shortcut.
-    await expect(page.getByRole('option')).toHaveCount(1);
-    await expect(page.getByRole('option')).toHaveAccessibleName(label);
+    await expect(page.getByRole('option')).toHaveText([label]);
 
     await page.keyboard.press('Enter');
     await expect(page.getByRole('combobox')).toHaveCount(0);
@@ -248,19 +246,19 @@ test('Slash menu goes through every block with the arrow keys', async ({
   const active = page.locator('[role="option"][data-active-item]');
 
   // The first of the most used is highlighted, and down doesn't skip the rest.
-  await expect(active).toHaveAccessibleName('Text');
+  await expect(active).toHaveText('Text');
   await page.keyboard.press('ArrowUp');
-  await expect(active).toHaveAccessibleName('Text');
+  await expect(active).toHaveText('Text');
   for (const name of ['Image', 'Teaser', 'Grid', 'Video', 'Listing', 'Maps']) {
     await page.keyboard.press('ArrowDown');
-    await expect(active).toHaveAccessibleName(name);
+    await expect(active).toHaveText(name);
   }
   await page.keyboard.press('ArrowUp');
-  await expect(active).toHaveAccessibleName('Listing');
+  await expect(active).toHaveText('Listing');
   await page.keyboard.press('ArrowRight');
-  await expect(active).toHaveAccessibleName('Maps');
+  await expect(active).toHaveText('Maps');
   await page.keyboard.press('ArrowLeft');
-  await expect(active).toHaveAccessibleName('Listing');
+  await expect(active).toHaveText('Listing');
   // What a screen reader announces
   await expect(page.getByRole('combobox')).toHaveAttribute(
     'aria-activedescendant',
