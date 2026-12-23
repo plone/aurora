@@ -110,6 +110,25 @@ export function withVariationField<
   };
 }
 
+type SchemaEnhancer = NonNullable<BlockConfigBase['schemaEnhancer']>;
+
+/**
+ * Composes schema enhancers into one that applies them in order, each to the
+ * schema the previous one returns, as in Volto. Add-ons that enhance the same
+ * block compose theirs with the one that is already there, which may be
+ * `undefined`. The enhancers get a copy of the schema, so they can change it.
+ */
+export function composeSchema(
+  ...enhancers: Array<SchemaEnhancer | null | undefined>
+): SchemaEnhancer {
+  return ({ schema, ...args }) =>
+    enhancers.reduce<JSONSchema>(
+      (current, enhancer) =>
+        enhancer ? enhancer({ ...args, schema: current }) || current : current,
+      cloneSchema(schema),
+    );
+}
+
 /**
  * Applies the schema enhancers of a block to its schema, like its settings
  * form does: the enhancer of the selected variation (or of the default one,
@@ -120,35 +139,18 @@ export function applySchemaEnhancer({
   schema,
   formData,
   blocksConfig,
-  intl,
-  navRoot,
-  contentType,
+  ...args
 }: {
   schema: JSONSchema;
   formData: BlocksFormData;
   blocksConfig: Partial<Record<string, BlockConfigBase>>;
-  intl?: SchemaEnhancerArgs['intl'];
-  navRoot?: Content;
-  contentType?: string;
-}): JSONSchema {
+} & Omit<SchemaEnhancerArgs, 'schema' | 'formData'>): JSONSchema {
   const blockConfig = blocksConfig[formData['@type']];
-  const variations = blockConfig?.variations ?? [];
-  const args = { formData, intl, navRoot, contentType };
+  const enhancers = [
+    resolveBlockVariation(blockConfig, formData)?.schemaEnhancer,
+    blockConfig?.schemaEnhancer,
+  ].filter((enhancer) => !!enhancer);
+  if (!enhancers.length) return schema;
 
-  let enhanced = schema;
-  if (variations.length > 0) {
-    const variation = resolveBlockVariation(blockConfig, formData);
-    enhanced = variation?.schemaEnhancer
-      ? variation.schemaEnhancer({ schema: cloneSchema(schema), ...args })
-      : cloneSchema(schema);
-  }
-
-  if (blockConfig?.schemaEnhancer) {
-    enhanced = blockConfig.schemaEnhancer({
-      schema: enhanced === schema ? cloneSchema(schema) : enhanced,
-      ...args,
-    });
-  }
-
-  return enhanced || schema;
+  return composeSchema(...enhancers)({ schema, formData, ...args });
 }

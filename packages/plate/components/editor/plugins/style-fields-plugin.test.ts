@@ -249,6 +249,41 @@ describe('style fields of Plone blocks in a container', () => {
     ).toEqual({ theme: 'sand' });
   });
 
+  it('renders and stores the style fields that a schema enhancer adds', () => {
+    const teaserConfig = (blocks.blocksConfig as any).teaser;
+    (blocks.blocksConfig as any).teaser = {
+      ...teaserConfig,
+      blockSchema: { ...teaserSchema(), fieldsets: [], properties: {} },
+      variations: [
+        {
+          id: 'colored',
+          title: 'Colored',
+          schemaEnhancer: () => {
+            const schema = teaserSchema() as any;
+            schema.properties.theme.default = 'sand';
+            return schema;
+          },
+        },
+      ],
+    };
+    try {
+      const plain = { ...teaser, theme: undefined };
+      const editor = editorWith([plain, { ...plain, variation: 'colored' }]);
+      editor.tf.normalize({ force: true });
+      expect(
+        editor.children.map(
+          (node) => getElementStyleFields(editor, node as any).values.theme,
+        ),
+      ).toEqual([undefined, 'sand']);
+      expect(editor.children.map((node) => node.theme)).toEqual([
+        undefined,
+        'sand',
+      ]);
+    } finally {
+      (blocks.blocksConfig as any).teaser = teaserConfig;
+    }
+  });
+
   it('prefers the definitions in the block config to the registry', () => {
     const own = [{ name: 'plain', label: 'Plain', style: undefined }];
     const teaserConfig = (blocks.blocksConfig as any).teaser;

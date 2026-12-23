@@ -159,6 +159,9 @@ A `schemaEnhancer` gets the block's settings schema, and the block type, the con
 The `*` entry applies to every block first, then the block's own entry.
 `withoutFields()` removes fields, and sets the schema's `description`, which the settings show as a note above the fields.
 
+The container's enhancers apply last, after the `schemaEnhancer` of the selected variation and the block's own.
+They have a different signature from those: see {doc}`/how-to-guides/enhance-a-block-schema`.
+
 `getBlockConfig(editor, blockType, { at })` returns the config of a Plone block as it applies at a path, with the container's enhancers in its `blockSchema`.
 Aurora's sidebar uses it for the settings of Plone blocks.
 

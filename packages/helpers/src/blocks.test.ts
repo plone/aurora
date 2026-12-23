@@ -2,6 +2,7 @@ import { describe, expect, it, vi } from 'vitest';
 import type { BlockConfigBase, JSONSchema } from '@plone/types';
 import {
   applySchemaEnhancer,
+  composeSchema,
   isBlockRestricted,
   resolveBlockVariation,
   withVariationField,
@@ -211,5 +212,41 @@ describe('withVariationField', () => {
     expect(result.fieldsets.map(({ fields }) => fields)).toEqual([
       ['variation'],
     ]);
+  });
+});
+
+describe('composeSchema', () => {
+  it('applies the enhancers in order, to a copy', () => {
+    const original = schema();
+    const enhancer = composeSchema(
+      undefined,
+      addField('first'),
+      composeSchema(addField('second'), addField('third')),
+    );
+    const args = { formData: { '@type': 'image' }, contentType: 'Document' };
+    expect(
+      enhancer({ schema: original, ...args } as any).fieldsets[0].fields,
+    ).toEqual(['url', 'first', 'second', 'third']);
+    expect(original).toEqual(schema());
+  });
+
+  it('gives each one the same arguments', () => {
+    const first = vi.fn(({ schema }) => schema);
+    const second = vi.fn(({ schema }) => schema);
+    const t = (key: string) => key;
+    composeSchema(first, second)({ schema: schema(), contentType: 'Event', t });
+    for (const enhancer of [first, second]) {
+      expect(enhancer).toHaveBeenCalledWith({
+        schema: schema(),
+        contentType: 'Event',
+        t,
+      });
+    }
+  });
+
+  it('keeps the schema when an enhancer returns nothing', () => {
+    expect(
+      composeSchema((() => undefined) as any)({ schema: schema() }),
+    ).toEqual(schema());
   });
 });

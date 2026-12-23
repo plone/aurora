@@ -7,7 +7,7 @@ import {
   type PluginConfig,
   type Value,
 } from 'platejs';
-import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { BaseBasicBlocksKit } from '../basic-blocks-base-kit';
 import {
@@ -286,6 +286,77 @@ describe('settings of the blocks inside a container', () => {
       expect(properties.variation.default).toBe('default');
     }
     expect(resolve('bare').fieldsets[0].fields).toEqual(['variation']);
+  });
+
+  describe('with schema enhancers', () => {
+    const addField =
+      (name: string) =>
+      ({ schema: s }: any) => {
+        s.fieldsets[0].fields.push(name);
+        s.properties[name] = { title: name };
+        return s;
+      };
+    const fieldsOf = (type: string, formData = {}, at?: number[]) =>
+      (
+        getBlockConfig(
+          createEditor([image(), box(image())], {}, enhancers),
+          type,
+          {
+            at,
+          },
+        )?.blockSchema as any
+      )({ formData }).fieldsets[0].fields;
+
+    beforeEach(() => {
+      blocks.blocksConfig = {
+        image: {
+          id: 'image',
+          title: 'Image',
+          blockSchema: schema,
+          schemaEnhancer: addField('credit'),
+          variations: [
+            { id: 'default', title: 'Default', isDefault: true },
+            { id: 'zoom', title: 'Zoom', schemaEnhancer: addField('level') },
+          ],
+        },
+        bare: { id: 'bare', title: 'Bare', schemaEnhancer: addField('own') },
+      };
+    });
+
+    it("applies the selected variation's, then the block's", () => {
+      const own = schema().fieldsets[0].fields;
+      expect(fieldsOf('image')).toEqual(['variation', ...own, 'credit']);
+      expect(fieldsOf('image', { variation: 'zoom' })).toEqual([
+        'variation',
+        ...own,
+        'level',
+        'credit',
+      ]);
+    });
+
+    it("applies the container's after them", () => {
+      expect(fieldsOf('image', {}, [1, 0, 0])).toEqual([
+        'variation',
+        'url',
+        'credit',
+      ]);
+    });
+
+    it('gives a block without a schema its fields', () => {
+      expect(fieldsOf('bare')).toEqual(['own']);
+    });
+
+    it('gives them the data and a translate function', () => {
+      const schemaEnhancer = vi.fn(({ schema: s }) => s);
+      (blocks.blocksConfig as any).bare.schemaEnhancer = schemaEnhancer;
+      fieldsOf('bare', { caption: 'Hi' });
+      expect(schemaEnhancer).toHaveBeenCalledWith(
+        expect.objectContaining({
+          formData: { '@type': 'bare', caption: 'Hi' },
+          t: expect.any(Function),
+        }),
+      );
+    });
   });
 
   it('returns the global config without a location', () => {

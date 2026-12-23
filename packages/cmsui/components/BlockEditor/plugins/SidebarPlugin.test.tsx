@@ -172,6 +172,49 @@ it("follows the theme of the block's container", async () => {
   expect(inherited()).toHaveTextContent('Grey');
 });
 
+it('shows the fields of the selected variation and of the block enhancer', async () => {
+  const widgets = config.widgets as any;
+  const savedDefault = widgets.default;
+  widgets.default = ({ name }: any) => <input aria-label={name} />;
+  const addField =
+    (name: string) =>
+    ({ schema }: any) => {
+      schema.fieldsets[0].fields.push(name);
+      schema.properties[name] = { title: name };
+      return schema;
+    };
+  const blocksConfig = blocks.blocksConfig as Record<string, any>;
+  blocks.blocksConfig = {
+    ...blocksConfig,
+    linked: {
+      ...blocksConfig.linked,
+      schemaEnhancer: addField('credit'),
+      variations: [
+        { id: 'default', title: 'Default', isDefault: true },
+        { id: 'cards', title: 'Cards', schemaEnhancer: addField('columns') },
+      ],
+    },
+  };
+  try {
+    const editor = renderEditor([
+      { type: 'ploneBlock', '@type': 'linked', children: [{ text: '' }] },
+      p(''),
+    ]);
+    await act(async () => editor.tf.select({ path: [0, 0], offset: 0 }));
+    expect(within(sidebar).getByLabelText('credit')).toBeInTheDocument();
+    expect(within(sidebar).queryByLabelText('columns')).toBeNull();
+
+    await act(async () =>
+      editor.tf.setNodes({ variation: 'cards' } as any, { at: [0] }),
+    );
+    expect(within(sidebar).getByLabelText('columns')).toBeInTheDocument();
+    expect(within(sidebar).getByLabelText('credit')).toBeInTheDocument();
+  } finally {
+    widgets.default = savedDefault;
+    blocks.blocksConfig = blocksConfig;
+  }
+});
+
 it('writes the Layout and Appearance fields other settings change', async () => {
   const widgets = config.widgets as any;
   const savedDefault = widgets.default;

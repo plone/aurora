@@ -292,6 +292,24 @@ describe('createFormStore', () => {
     });
   });
 
+  it('replaces the validators, and keeps the state of the fields', () => {
+    const required = (value: unknown) => (value ? null : 'Required');
+    const form = createFormStore<Values>({
+      initialValues,
+      validators: { description: required },
+    });
+    form.touch('description');
+    const errors = () => form.store.get(form.metaAtom('description')).errors;
+    expect(errors()).toEqual(['Required']);
+
+    form.setOptions({ validators: {} });
+    expect(errors()).toEqual([]);
+    expect(form.getErrors()).toEqual({});
+
+    form.setOptions({ validators: { description: required } });
+    expect(errors()).toEqual(['Required']);
+  });
+
   it('counts the submit attempts', async () => {
     const form = createFormStore<Values>({
       initialValues,
