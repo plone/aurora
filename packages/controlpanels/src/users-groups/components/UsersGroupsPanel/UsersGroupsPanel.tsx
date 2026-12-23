@@ -11,6 +11,7 @@ import {
 } from '../../paths';
 import { canAdminister } from '../../permissions';
 import type { Viewer } from '../../types';
+import { GroupsList } from '../GroupsList/GroupsList';
 import { UsersList } from '../UsersList/UsersList';
 
 export interface UsersGroupsPanelProps {
@@ -47,6 +48,7 @@ export function UsersGroupsPanel({
   const current = USERS_GROUPS_AVAILABLE_SECTIONS.includes(section)
     ? section
     : 'users';
+  const openId = current === section ? id : undefined;
 
   return (
     <div className="flex flex-col gap-6">
@@ -73,11 +75,10 @@ export function UsersGroupsPanel({
             ))}
           </TabList>
           <TabPanel id="users" className="px-0">
-            <UsersList
-              viewer={viewer}
-              basePath={basePath}
-              openId={current === section ? id : undefined}
-            />
+            <UsersList viewer={viewer} basePath={basePath} openId={openId} />
+          </TabPanel>
+          <TabPanel id="groups" className="px-0">
+            <GroupsList viewer={viewer} basePath={basePath} openId={openId} />
           </TabPanel>
         </Tabs>
       ) : (

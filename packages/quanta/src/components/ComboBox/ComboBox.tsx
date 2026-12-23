@@ -64,6 +64,8 @@ export interface ComboBoxProps<
   placeholder?: string;
   items?: Iterable<T>;
   children: React.ReactNode | ((item: T) => React.ReactNode);
+  /** What the list shows without options, e.g. while they load. Default "No results found". */
+  renderEmptyState?: () => React.ReactNode;
 }
 
 /**
@@ -78,6 +80,7 @@ export function ComboBox<T, M extends 'single' | 'multiple' = 'single'>({
   placeholder,
   items,
   children,
+  renderEmptyState,
   ...props
 }: ComboBoxProps<T, M>) {
   return (
@@ -130,7 +133,19 @@ export function ComboBox<T, M extends 'single' | 'multiple' = 'single'>({
           <FieldError>{errorMessage}</FieldError>
           {description && <Description>{description}</Description>}
           <Popover className="min-w-(--trigger-width)">
-            <ComboBoxListBox items={items}>{children}</ComboBoxListBox>
+            <ComboBoxListBox
+              items={items}
+              renderEmptyState={
+                renderEmptyState &&
+                (() => (
+                  <div className="px-3 py-2 text-sm text-quanta-pigeon">
+                    {renderEmptyState()}
+                  </div>
+                ))
+              }
+            >
+              {children}
+            </ComboBoxListBox>
           </Popover>
         </>
       )}

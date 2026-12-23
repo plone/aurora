@@ -1,23 +1,6 @@
+import { useCallback, useEffect, useMemo, useState } from 'react';
+import { Button, Sheet, TextField } from '@plone/quanta';
 import {
-  useCallback,
-  useEffect,
-  useId,
-  useMemo,
-  useRef,
-  useState,
-  type ReactNode,
-} from 'react';
-import {
-  Button,
-  Dialog,
-  Heading,
-  Modal,
-  Sheet,
-  TextField,
-} from '@plone/quanta';
-import { CloseIcon } from '@plone/icons';
-import {
-  useNavigationBlocker,
   useNotify,
   useTranslate,
 } from '../../../provider/ControlPanelsProvider';
@@ -51,6 +34,14 @@ import { DeleteUserDialog } from '../DeleteUserDialog/DeleteUserDialog';
 import { GroupsField } from '../GroupsField/GroupsField';
 import { Notice } from '../Notice/Notice';
 import { RolesField } from '../RolesField/RolesField';
+import {
+  LeaveDialog,
+  SaveBar,
+  SheetFrame,
+  SheetSection,
+  useOnClosed,
+  type Problems,
+} from '../SheetParts/SheetParts';
 import { UserSchemaFields } from '../UserSchemaFields/UserSchemaFields';
 
 export interface UserSheetProps {
@@ -102,7 +93,6 @@ function SheetBody({
   onClosed,
   ...props
 }: UserSheetProps & { id: string }) {
-  const t = useTranslate();
   const driver = useUsersGroupsDriver();
   const load = useCallback(async (): Promise<UserData> => {
     const [user, schema, graph] = await Promise.all([
@@ -114,66 +104,22 @@ function SheetBody({
   }, [driver, id]);
   const { data, error, isLoading, reload } = useDriverData(load);
 
-  // Nothing takes the focus here: `Sheet` moves it to the dialog, named after
-  // the title, once it has slid in. Earlier, it would stop it halfway.
-  const closed = useRef(onClosed);
-  useEffect(() => {
-    closed.current = onClosed;
-  });
-  useEffect(() => () => closed.current?.(id), [id]);
+  useOnClosed(onClosed, id);
 
   const name = data?.user.fullname || data?.user.username || id;
-  const failure = error && toFailure(error);
   return (
-    <div className="flex min-h-full flex-col gap-6">
-      <header className="flex items-start justify-between gap-4">
-        <div className="flex flex-col gap-1 wrap-anywhere">
-          <Heading slot="title" className="m-0 text-xl font-semibold">
-            {name}
-          </Heading>
-          {data && data.user.username !== name && (
-            <span className="text-sm text-quanta-pigeon">
-              {data.user.username}
-            </span>
-          )}
-        </div>
-        <Button
-          variant="icon"
-          aria-label={t(messages.userClose)}
-          onPress={props.onClose}
-        >
-          <CloseIcon size="sm" aria-hidden />
-        </Button>
-      </header>
-      {failure ? (
-        <div className="flex flex-col items-start gap-3">
-          <Notice variant="error" details={[failure.details]}>
-            {t(messages.userLoadError)} {t(failure.message)}
-          </Notice>
-          <Button isPending={isLoading} onPress={() => void reload()}>
-            {t(messages.usersRetry)}
-          </Button>
-        </div>
-      ) : data ? (
-        <UserForm data={data} name={name} reload={reload} {...props} />
-      ) : (
-        <p role="status" className="m-0 text-sm">
-          {t(messages.userLoading)}
-        </p>
-      )}
-    </div>
-  );
-}
-
-function Section({ title, children }: { title: string; children: ReactNode }) {
-  const id = useId();
-  return (
-    <section aria-labelledby={id} className="flex flex-col gap-4">
-      <h3 id={id} className="m-0 text-base font-semibold">
-        {title}
-      </h3>
-      {children}
-    </section>
+    <SheetFrame
+      title={name}
+      subtitle={data?.user.username}
+      onClose={props.onClose}
+      error={error}
+      errorMessage={messages.userLoadError}
+      loadingMessage={messages.userLoading}
+      isLoading={isLoading}
+      onRetry={() => void reload()}
+    >
+      {data && <UserForm data={data} name={name} reload={reload} {...props} />}
+    </SheetFrame>
   );
 }
 
@@ -204,10 +150,7 @@ function UserForm({
   const [isSaving, setIsSaving] = useState(false);
   const [isResetting, setIsResetting] = useState(false);
   const [isDeleteOpen, setIsDeleteOpen] = useState(false);
-  const [problems, setProblems] = useState<{
-    texts: string[];
-    details: string[];
-  }>();
+  const [problems, setProblems] = useState<Problems>();
 
   // Your own roles and groups may have changed since the panel opened, and
   // what would lock you out depends on them.
@@ -338,7 +281,7 @@ function UserForm({
         <Notice>{t(REASON_MESSAGES[access.reason])}</Notice>
       )}
 
-      <Section title={t(messages.userProfile)}>
+      <SheetSection title={t(messages.userProfile)}>
         <TextField
           label={t(messages.userFullname)}
           value={String(values.fullname ?? '')}
@@ -362,9 +305,9 @@ function UserForm({
           isDisabled={isDisabled}
           missing={missing}
         />
-      </Section>
+      </SheetSection>
 
-      <Section title={t(messages.userRoles)}>
+      <SheetSection title={t(messages.userRoles)}>
         <RolesField
           options={roleOptions({
             roles,
@@ -386,9 +329,9 @@ function UserForm({
             )
           }
         />
-      </Section>
+      </SheetSection>
 
-      <Section title={t(messages.userGroups)}>
+      <SheetSection title={t(messages.userGroups)}>
         <GroupsField
           groups={user.groups
             .map((group) => group.id)
@@ -409,10 +352,10 @@ function UserForm({
           userId={user.id}
           isDisabled={isDisabled}
         />
-      </Section>
+      </SheetSection>
 
       {driver.resetPassword && (
-        <Section title={t(messages.userPassword)}>
+        <SheetSection title={t(messages.userPassword)}>
           <p className="m-0 text-sm text-quanta-pigeon">
             {access.credentials || !access.reason
               ? t(
@@ -430,10 +373,10 @@ function UserForm({
           >
             {t(messages.userPasswordSend)}
           </Button>
-        </Section>
+        </SheetSection>
       )}
 
-      <Section title={t(messages.userDangerZone)}>
+      <SheetSection title={t(messages.userDangerZone)}>
         {!access.delete && access.reason && (
           <p className="m-0 text-sm text-quanta-pigeon">
             {t(REASON_MESSAGES[access.reason])}
@@ -447,45 +390,16 @@ function UserForm({
         >
           {t(messages.userDelete)}
         </Button>
-      </Section>
+      </SheetSection>
 
-      {(isDirty || problems) && (
-        <div
-          className={`
-            sticky -bottom-6 z-10 -mx-6 mt-auto -mb-6 flex flex-col gap-3 border-0 border-t
-            border-solid border-quanta-smoke bg-quanta-air px-6 py-4 text-sm
-          `}
-        >
-          {problems && (
-            <Notice variant="error" details={problems.details}>
-              {problems.texts.map((text) => (
-                <p key={text} className="m-0">
-                  {text}
-                </p>
-              ))}
-            </Notice>
-          )}
-          {isDirty && (
-            <div className="flex flex-wrap items-center justify-between gap-3">
-              <span role="status">{t(messages.userUnsaved, { sections })}</span>
-              <div className="flex gap-2">
-                <Button onPress={discard} isDisabled={isSaving}>
-                  {t(messages.userDiscard)}
-                </Button>
-                <Button
-                  variant="primary"
-                  accent
-                  isDisabled={missing.length > 0}
-                  isPending={isSaving}
-                  onPress={() => void onSave()}
-                >
-                  {t(messages.userSave)}
-                </Button>
-              </div>
-            </div>
-          )}
-        </div>
-      )}
+      <SaveBar
+        sections={sections}
+        problems={problems}
+        isSaving={isSaving}
+        isInvalid={missing.length > 0}
+        onDiscard={discard}
+        onSave={() => void onSave()}
+      />
 
       <LeaveDialog
         isDirty={isDirty}
@@ -504,52 +418,5 @@ function UserForm({
         }}
       />
     </>
-  );
-}
-
-/** Asks before a navigation that would lose the changes: Escape, a click outside and the back button are navigations too. */
-function LeaveDialog({
-  isDirty,
-  name,
-  sections,
-  onDiscard,
-}: {
-  isDirty: boolean;
-  name: string;
-  sections: string;
-  onDiscard: () => void;
-}) {
-  const t = useTranslate();
-  const blocker = useNavigationBlocker(isDirty);
-  return (
-    <Modal
-      isOpen={blocker.isBlocked}
-      onOpenChange={(isOpen) => !isOpen && blocker.cancel()}
-      isDismissable
-    >
-      <Dialog role="alertdialog" className="flex w-full flex-col gap-4 p-8">
-        <Heading slot="title" className="m-0 text-xl font-semibold">
-          {t(messages.userLeaveTitle)}
-        </Heading>
-        <p className="m-0 text-sm">
-          {t(messages.userLeaveDescription, { name, sections })}
-        </p>
-        <div className="flex justify-end gap-2">
-          <Button onPress={blocker.cancel}>
-            {t(messages.userKeepEditing)}
-          </Button>
-          <Button
-            variant="destructive"
-            accent
-            onPress={() => {
-              onDiscard();
-              blocker.proceed();
-            }}
-          >
-            {t(messages.userDiscardChanges)}
-          </Button>
-        </div>
-      </Dialog>
-    </Modal>
   );
 }

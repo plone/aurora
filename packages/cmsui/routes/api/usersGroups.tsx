@@ -8,7 +8,9 @@ import { ploneClientContext } from '@plone/react-router/context';
 import { requireAuthCookie } from '@plone/react-router';
 import {
   errorMessage,
+  type GroupChanges,
   type MembershipChanges,
+  type NewGroup,
   type NewUser,
   type UserChanges,
   type UsersGroupsDriver,
@@ -109,6 +111,9 @@ const areIds = (value: unknown): value is string[] =>
 const areSwitches = (value: unknown): value is Record<string, boolean> =>
   isObject(value) &&
   Object.values(value).every((on) => typeof on === 'boolean');
+/** Whether these keys are text, or left out. */
+const areTexts = (value: Record<string, unknown>, keys: string[]) =>
+  keys.every((key) => ['string', 'undefined'].includes(typeof value[key]));
 
 type Body = Record<string, unknown>;
 
@@ -145,6 +150,27 @@ const CHANGES: Record<
       : undefined,
   '@reset-password': (driver, { id }) =>
     isId(id) ? driver.resetPassword?.(id) : undefined,
+  '@create-group': (driver, { group }) =>
+    isObject(group) &&
+    isId(group.id) &&
+    typeof group.title === 'string' &&
+    areTexts(group, ['description', 'email']) &&
+    areIds(group.roles)
+      ? driver.createGroup(group as unknown as NewGroup)
+      : undefined,
+  '@update-group': (driver, { id, changes }) =>
+    isId(id) &&
+    isObject(changes) &&
+    areTexts(changes, ['title', 'description', 'email']) &&
+    (changes.roles === undefined || areIds(changes.roles))
+      ? driver.updateGroup(id, changes as GroupChanges)
+      : undefined,
+  '@delete-groups': (driver, { ids }) =>
+    areIds(ids) ? driver.deleteGroups(ids) : undefined,
+  '@change-members': (driver, { id, changes }) =>
+    isId(id) && areSwitches(changes)
+      ? driver.changeMembers(id, changes as MembershipChanges)
+      : undefined,
 };
 
 /**

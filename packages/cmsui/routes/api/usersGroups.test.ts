@@ -25,6 +25,10 @@ const driver = {
   changeMemberships: vi.fn(),
   deleteUsers: vi.fn(),
   resetPassword: vi.fn(),
+  createGroup: vi.fn(),
+  updateGroup: vi.fn(),
+  deleteGroups: vi.fn(),
+  changeMembers: vi.fn(),
 };
 
 async function get(splat: string, query = '') {
@@ -149,6 +153,20 @@ describe('the changes of the @users-groups resource route', () => {
 
     await post('@reset-password', { id: 'ann' });
     expect(driver.resetPassword).toHaveBeenCalledWith('ann');
+
+    const group = { id: 'news', title: 'News', roles: ['Editor'] };
+    await post('@create-group', { group });
+    expect(driver.createGroup).toHaveBeenCalledWith(group);
+
+    const groupChanges = { title: 'Press', roles: [] };
+    await post('@update-group', { id: 'news', changes: groupChanges });
+    expect(driver.updateGroup).toHaveBeenCalledWith('news', groupChanges);
+
+    await post('@change-members', { id: 'news', changes: { ann: true } });
+    expect(driver.changeMembers).toHaveBeenCalledWith('news', { ann: true });
+
+    await post('@delete-groups', { ids: ['news'] });
+    expect(driver.deleteGroups).toHaveBeenCalledWith(['news']);
   });
 
   it.each([
@@ -158,6 +176,11 @@ describe('the changes of the @users-groups resource route', () => {
     ['@change-memberships', { id: 'ann', changes: ['a'] }],
     ['@delete-users', { ids: 'ann' }],
     ['@reset-password', null],
+    ['@create-group', { group: { id: '', title: 'News', roles: [] } }],
+    ['@update-group', { id: 'news', changes: { roles: { Editor: true } } }],
+    ['@update-group', { id: 'news', changes: { email: null } }],
+    ['@change-members', { id: 'news', changes: { ann: 1 } }],
+    ['@delete-groups', { ids: [''] }],
   ])('refuses a wrong body for %s', async (path, body) => {
     expect((await post(path, body)).init?.status).toBe(400);
     Object.values(driver).forEach((method) =>
