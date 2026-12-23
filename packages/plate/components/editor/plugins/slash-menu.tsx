@@ -122,6 +122,23 @@ const insertSomersaultNativeBlock = (
   });
 };
 
+/**
+ * Sorts blocks as `config.blocks.blocksOrder` lists them. The ones it doesn't
+ * list go last, in the order they had. It has the types of the blocks, so the
+ * order is the same in every language.
+ */
+export const sortByBlocksOrder = <T,>(
+  blocks: T[],
+  getValue: (block: T) => string,
+): T[] => {
+  const order: string[] = config?.blocks?.blocksOrder ?? [];
+  const getPlace = (block: T) => {
+    const place = order.indexOf(getValue(block).replace(/^block_/, ''));
+    return place === -1 ? order.length : place;
+  };
+  return [...blocks].sort((a, b) => getPlace(a) - getPlace(b));
+};
+
 const addGroupItem = (
   groups: SlashMenuGroup[],
   groupName: SlashMenuGroup['group'],
@@ -442,7 +459,10 @@ export const getDefaultSlashMenuGroups = (
     ];
   }
 
-  return groups;
+  return groups.map((group) => ({
+    ...group,
+    items: sortByBlocksOrder(group.items, ({ value }) => value),
+  }));
 };
 
 const LIST_ITEMS = new Set<string>([KEYS.ul, KEYS.ol, KEYS.listTodo]);

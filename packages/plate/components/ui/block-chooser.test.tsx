@@ -42,7 +42,7 @@ const groups = () =>
   });
 
 describe('BlockChooser', () => {
-  const { blocksConfig } = config.blocks;
+  const { blocksConfig, blocksOrder } = config.blocks;
 
   beforeEach(() => {
     Element.prototype.scrollIntoView ??= vi.fn();
@@ -58,10 +58,12 @@ describe('BlockChooser', () => {
       video: block('video'),
       image: block('image', { mostUsed: true }),
     } as any;
+    config.blocks.blocksOrder = ['p', 'image', 'grid'];
   });
 
   afterEach(() => {
     config.blocks.blocksConfig = blocksConfig;
+    config.blocks.blocksOrder = blocksOrder;
     vi.unstubAllGlobals();
   });
 
@@ -91,6 +93,65 @@ describe('BlockChooser', () => {
     });
 
     expect(groups()[0]).toEqual(['Most used', ['Table']]);
+  });
+
+  it('sorts each section as `config.blocks.blocksOrder`', () => {
+    config.blocks.blocksConfig = {
+      video: block('video'),
+      custom: block('custom'),
+      image: block('image', { mostUsed: true }),
+      maps: block('maps'),
+    } as any;
+    config.blocks.blocksOrder = ['grid', 'image', 'p', 'maps', 'h3'];
+    renderChooser();
+    const [mostUsed, blocks, , text] = groups();
+
+    expect(mostUsed[1]).toEqual(['Grid', 'image', 'Text']);
+    // The ones it doesn't list go last, in the order they had.
+    expect(blocks[1]).toEqual(['maps', 'video', 'custom']);
+    expect(text[1].slice(0, 3)).toEqual([
+      'Heading 3',
+      'Heading 2',
+      'Heading 4',
+    ]);
+  });
+
+  it('goes through every block with the arrow keys, and skips none', () => {
+    renderChooser();
+    const input = screen.getByRole('combobox');
+    const options = screen.getAllByRole('option');
+    const highlighted = () =>
+      options.findIndex((option) => option.dataset.selected === 'true');
+    const press = (key: string) => {
+      fireEvent.keyDown(input, { key });
+      return highlighted();
+    };
+
+    expect(highlighted()).toBe(0);
+    const seen = options.slice(1).map(() => press('ArrowDown'));
+    expect(seen).toEqual(options.slice(1).map((_, index) => index + 1));
+    // It stops at the end.
+    expect(press('ArrowDown')).toBe(options.length - 1);
+    expect(press('ArrowUp')).toBe(options.length - 2);
+    expect(press('ArrowRight')).toBe(options.length - 1);
+    expect(press('ArrowLeft')).toBe(options.length - 2);
+  });
+
+  it('leaves left and right to the text of the filter', () => {
+    renderChooser();
+    const input = screen.getByRole('combobox');
+    fireEvent.change(input, { target: { value: 'heading' } });
+    const highlighted = () =>
+      screen
+        .getAllByRole('option')
+        .find((option) => option.dataset.selected === 'true')?.textContent;
+
+    expect(highlighted()).toBe('Heading 2');
+    // `fireEvent` returns false when the key's default is prevented.
+    expect(fireEvent.keyDown(input, { key: 'ArrowRight' })).toBe(true);
+    expect(highlighted()).toBe('Heading 2');
+    fireEvent.keyDown(input, { key: 'ArrowDown' });
+    expect(highlighted()).toBe('Heading 3');
   });
 
   it('shows the matches in one list while filtering', () => {

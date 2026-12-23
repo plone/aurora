@@ -54,6 +54,24 @@ test('inserts a block between two blocks', async ({ page }) => {
     .toEqual(['title', 'p', 'image', 'p', 'p']);
 });
 
+test('puts the caret in the quote it inserts', async ({ page }) => {
+  const editorHandle = await openPage(page);
+  const insertPoint = page.locator('[data-block-insert="2"]');
+  await insertPoint.hover();
+  await insertPoint.getByRole('button').click();
+  await page.getByRole('option', { name: 'Blockquote', exact: true }).click();
+  await expect(page.locator('[data-slate-editor]').first()).toBeFocused();
+  await page.keyboard.type('Quoted');
+
+  await expect
+    .poll(async () => (await getValue(page, editorHandle)).slice(1, 4))
+    .toMatchObject([
+      paragraph('First'),
+      { type: 'blockquote', children: [paragraph('Quoted')] },
+      paragraph('Second'),
+    ]);
+});
+
 test('changes nothing in the page until a block is chosen', async ({
   page,
 }) => {
@@ -87,13 +105,12 @@ test('chooses a block with the keyboard, and undoes it in one step', async ({
   // The filter's text doesn't reach the page, nor do its keys.
   await page.keyboard.type('heading');
   await expect(page.getByText('Matching blocks')).toBeVisible();
-  await page.keyboard.press('ArrowRight');
   await page.keyboard.press('ArrowDown');
-  await page.keyboard.press('ArrowLeft');
+  await page.keyboard.press('ArrowDown');
   await page.keyboard.press('Enter');
 
-  // From "Heading 2" to 3, 5, and 4, which are in two columns. The
-  // selection is in the new block, ready to type.
+  // From "Heading 2" to 3 and 4, in the order of the list. The selection is in
+  // the new block, ready to type.
   await expect(page.locator('[data-slate-editor]').first()).toBeFocused();
   await page.keyboard.type('New');
   await expect

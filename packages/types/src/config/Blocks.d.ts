@@ -8,6 +8,13 @@ export interface BlocksConfig {
   blocksConfig: BlocksConfigData;
   plateBlocksConfig: PlateBlocksConfigData;
   groupBlocksOrder: Array<{ id: string; title: string }>;
+  /**
+   * The order of the blocks in the block chooser and the "/" menu of Plone
+   * Aurora, inside each of their sections. It has the types of the blocks:
+   * the ids of `blocksConfig`, and the types of the Plate.js blocks, such as
+   * `p` or `grid`. The blocks it doesn't list go last.
+   */
+  blocksOrder?: string[];
   requiredBlocks: string[];
   /**
    * The blocks a new item starts with, by content type.

@@ -135,6 +135,40 @@ export default function install(config: ConfigType) {
     ListingBlockInfo as unknown as BlockConfigBase;
   config.blocks.blocksConfig.maps = MapsBlockInfo as unknown as BlockConfigBase;
 
+  // The order of the blocks in the block chooser and the "/" menu, inside each
+  // of their sections. It doesn't depend on the language, as an alphabetical
+  // one would. The blocks that aren't here go last.
+  config.blocks.blocksOrder = [
+    // Most used
+    'p',
+    'image',
+    'teaser',
+    'grid',
+    // Blocks
+    'video',
+    'listing',
+    'maps',
+    // Layout
+    'accordion',
+    'action_three_columns',
+    'toc',
+    // Text blocks
+    'title',
+    'h2',
+    'h3',
+    'h4',
+    'h5',
+    'h6',
+    'disc',
+    'decimal',
+    'todo',
+    'blockquote',
+    'table',
+    'code_block',
+    'callout',
+    'toggle',
+  ];
+
   const plateBlocksConfig = {
     p: {
       category: 'text',

@@ -1,11 +1,10 @@
 import * as React from 'react';
 
-import { KEYS } from 'platejs';
-
 import type { TranslateFunction } from '../editor/plugins/i18n';
-import type {
-  SlashMenuGroup,
-  SlashMenuItem,
+import {
+  sortByBlocksOrder,
+  type SlashMenuGroup,
+  type SlashMenuItem,
 } from '../editor/plugins/slash-menu';
 
 /*
@@ -75,11 +74,10 @@ export const getBlockMenuSections = (
   const sorted = [...blocks].sort(
     (a, b) => getPlace(a.group) - getPlace(b.group),
   );
-  const isText = ({ item }: BlockMenuItem) => item.value === KEYS.p;
-  const mostUsed = sorted
-    .filter(({ item }) => item.mostUsed)
-    // Text always comes first.
-    .sort((a, b) => Number(isText(b)) - Number(isText(a)));
+  const mostUsed = sortByBlocksOrder(
+    sorted.filter(({ item }) => item.mostUsed),
+    ({ item }) => item.value,
+  );
   const rest = sorted.filter((block) => !mostUsed.includes(block));
 
   return [
@@ -96,27 +94,18 @@ export const getBlockMenuSections = (
   ].filter((section) => section.blocks.length > 0);
 };
 
-const DIRECTIONS = {
-  ArrowDown: 'down',
-  ArrowUp: 'up',
-  ArrowLeft: 'left',
-  ArrowRight: 'right',
-} as const;
-
 /**
- * The item that an arrow key goes to, from the highlighted one. The lists'
- * own keys follow the document's order, and the items are in columns. Left
- * and right also move the caret in the filter's text: they go to another
- * item only from the end of the text.
+ * The item that an arrow key goes to, from the highlighted one. Up and down go
+ * through every item in the list's order, which is the one screen readers
+ * read, and never skip any, although the items are in columns. Left and right
+ * do too, but only without a text in the filter: they move the caret in it.
  */
 export const getItemForKey = (
   event: React.KeyboardEvent,
   items: HTMLElement[],
   current: HTMLElement | undefined,
 ) => {
-  const direction = DIRECTIONS[event.key as keyof typeof DIRECTIONS];
   if (
-    !direction ||
     !current ||
     event.altKey ||
     event.ctrlKey ||
@@ -125,47 +114,20 @@ export const getItemForKey = (
   ) {
     return undefined;
   }
-  const from = current.getBoundingClientRect();
-  const down = (item: HTMLElement) =>
-    item.getBoundingClientRect().top - from.top;
-  const right = (item: HTMLElement) =>
-    item.getBoundingClientRect().left - from.left;
-  const nearest = (among: HTMLElement[], by: (item: HTMLElement) => number) =>
-    among.length > 0
-      ? among.reduce((best, item) =>
-          Math.abs(by(item)) < Math.abs(by(best)) ? item : best,
-        )
-      : undefined;
+  const isRtl = () => getComputedStyle(current).direction === 'rtl';
+  const isEmpty =
+    !(event.target instanceof HTMLInputElement) || event.target.value === '';
 
-  if (direction === 'left' || direction === 'right') {
-    const input = event.target;
-    if (
-      input instanceof HTMLInputElement &&
-      (input.selectionStart !== input.value.length ||
-        input.selectionEnd !== input.value.length)
-    ) {
-      return undefined;
-    }
-    const sign = direction === 'right' ? 1 : -1;
-    return nearest(
-      items.filter(
-        (item) => Math.abs(down(item)) < 1 && right(item) * sign > 1,
-      ),
-      right,
-    );
-  }
+  let step = 0;
+  if (event.key === 'ArrowDown') step = 1;
+  else if (event.key === 'ArrowUp') step = -1;
+  else if (event.key === 'ArrowRight' && isEmpty) step = isRtl() ? -1 : 1;
+  else if (event.key === 'ArrowLeft' && isEmpty) step = isRtl() ? 1 : -1;
 
-  const sign = direction === 'down' ? 1 : -1;
-  const closest = nearest(
-    items.filter((item) => down(item) * sign > 1),
-    down,
-  );
-  if (!closest) return undefined;
-  // The rows don't all have the same columns: the nearest one.
-  return nearest(
-    items.filter((item) => Math.abs(down(item) - down(closest)) < 1),
-    right,
-  );
+  if (!step) return undefined;
+  const next = items[items.indexOf(current) + step];
+  // Up and down stop at the ends, in both lists.
+  return next ?? (event.key.match(/Up|Down/) ? current : undefined);
 };
 
 /** The props of the list, which tell whether it has more to show below. */
