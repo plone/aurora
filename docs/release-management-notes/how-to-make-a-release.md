@@ -175,7 +175,7 @@ The packages are released in dependency order, so each package is released after
 `@plone/aurora` also publishes the pnpm catalog that projects load from it: the versions of {file}`catalog.json`, and the current versions of the `@plone/*` packages.
 Release it after the other packages, so its catalog has their new versions.
 
-This order is defined in `RELEASE_GROUPS` in {file}`packages/scripts/preleaser.js`.
+This order is defined in `RELEASE_GROUPS` in {file}`packages/scripts/prereleaser.js`.
 If you add a new releasable package, add it to the right group in that list.
 The script refuses to run when `@plone/aurora` depends on a package of the repository that isn't in the list.
 

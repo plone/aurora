@@ -516,7 +516,7 @@ async function main() {
     }
     if (!shouldAddFragments) {
       throw new Error(
-        'Add a news fragment to each of them, or run the preleaser with --add-fragments to write one.',
+        'Add a news fragment to each of them, or run the prereleaser with --add-fragments to write one.',
       );
     }
     addDependencyFragments(stale, packageMetadata);

@@ -14,7 +14,7 @@ Key scripts:
 
 | Script | Purpose |
 |---|---|
-| `preleaser.js` | Release plan, releases, and approval of the staged npm versions |
+| `prereleaser.js` | Release plan, releases, and approval of the staged npm versions |
 | `finalreleasechangelog.py` | Changelog finalization |
 | `corepackagebump.js` | Bumps core package versions |
 | `backportpr.js` | Backport PR tooling |
