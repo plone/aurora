@@ -8,6 +8,13 @@
 
 <!-- towncrier release notes start -->
 
+## 1.0.0-alpha.28 (2026-12-24)
+
+### Bugfix
+
+- Fixed the `Image` component for relation fields such as `preview_image_link`: it now shows the linked image as `imageField` of a content item, or given as `item`, in both serializations, one summary (plone.restapi) or a list with one summary (Nick). @sneridagh [#603](https://github.com/plone/aurora/issues/603)
+- Reordered the main footer's markup to logo, links, message, powered-by, matching the visual order Agave's grid already placed them in, so the screen reader and tab order follow the same sequence. @Wagner3UB 
+
 ## 1.0.0-alpha.27 (2026-12-10)
 
 ### Feature
