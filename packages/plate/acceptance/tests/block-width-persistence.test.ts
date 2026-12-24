@@ -219,7 +219,7 @@ test.describe('Plone blocks', () => {
   }
 
   const image = (page: Page) =>
-    page.locator('img[src*="/width-image/@@images/image"]').first();
+    page.locator('img[src*="/width-image/@@images/"]').first();
 
   test('Image from the slash menu stores its default width', async ({
     page,
