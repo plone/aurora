@@ -207,7 +207,39 @@
         "code_block": "Código",
         "hr": "Separador",
         "table": "Tabla",
-        "toc": "Índice"
+        "toc": "Índice",
+        "a": "Enlace"
+      },
+      "properties": {
+        "type": "Tipo",
+        "align": "Alineación",
+        "blockWidth": "Ancho",
+        "indent": "Sangría",
+        "listStyleType": "Lista",
+        "listStart": "Inicio de la lista",
+        "url": "Enlace",
+        "bold": "Negrita",
+        "italic": "Cursiva",
+        "underline": "Subrayado",
+        "strikethrough": "Tachado",
+        "code": "Código",
+        "color": "Color del texto",
+        "backgroundColor": "Color de fondo"
+      },
+      "values": {
+        "left": "Izquierda",
+        "center": "Centro",
+        "right": "Derecha",
+        "justify": "Justificado",
+        "start": "Izquierda",
+        "end": "Derecha",
+        "default": "Predeterminado",
+        "narrow": "Estrecho",
+        "layout": "Amplio",
+        "full": "Ancho completo",
+        "disc": "Con viñetas",
+        "decimal": "Numerada",
+        "todo": "Tareas"
       },
       "diff": {
         "heading": "Revisar los cambios en \"{{title}}\"",
@@ -234,7 +266,8 @@
         "same": "Sin diferencias",
         "sameDescription": "Las dos versiones tienen los mismos campos y el mismo contenido.",
         "oneVersion": "Todavía no hay nada que comparar",
-        "oneVersionDescription": "Este elemento solo tiene una versión. Edítelo para tener otra."
+        "oneVersionDescription": "Este elemento solo tiene una versión. Edítelo para tener otra.",
+        "notInVersion": "No está en esta versión"
       }
     }
   }

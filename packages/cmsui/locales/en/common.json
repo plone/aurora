@@ -307,7 +307,39 @@
         "code_block": "Code",
         "hr": "Divider",
         "table": "Table",
-        "toc": "Table of contents"
+        "toc": "Table of contents",
+        "a": "Link"
+      },
+      "properties": {
+        "type": "Type",
+        "align": "Alignment",
+        "blockWidth": "Width",
+        "indent": "Indentation",
+        "listStyleType": "List",
+        "listStart": "List start",
+        "url": "Link",
+        "bold": "Bold",
+        "italic": "Italic",
+        "underline": "Underline",
+        "strikethrough": "Strikethrough",
+        "code": "Code",
+        "color": "Text color",
+        "backgroundColor": "Background color"
+      },
+      "values": {
+        "left": "Left",
+        "center": "Center",
+        "right": "Right",
+        "justify": "Justified",
+        "start": "Left",
+        "end": "Right",
+        "default": "Default",
+        "narrow": "Narrow",
+        "layout": "Wide",
+        "full": "Full width",
+        "disc": "Bulleted",
+        "decimal": "Numbered",
+        "todo": "To-do"
       },
       "diff": {
         "heading": "Review changes to \"{{title}}\"",
@@ -333,7 +365,8 @@
         "same": "No differences",
         "sameDescription": "Both versions have the same fields and content.",
         "oneVersion": "Nothing to compare yet",
-        "oneVersionDescription": "This item has only one version. Edit it to get another one."
+        "oneVersionDescription": "This item has only one version. Edit it to get another one.",
+        "notInVersion": "Not in this version"
       }
     },
     "toolbar": {

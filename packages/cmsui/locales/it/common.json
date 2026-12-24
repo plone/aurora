@@ -297,7 +297,39 @@
         "code_block": "Codice",
         "hr": "Separatore",
         "table": "Tabella",
-        "toc": "Indice"
+        "toc": "Indice",
+        "a": "Collegamento"
+      },
+      "properties": {
+        "type": "Tipo",
+        "align": "Allineamento",
+        "blockWidth": "Larghezza",
+        "indent": "Rientro",
+        "listStyleType": "Elenco",
+        "listStart": "Inizio elenco",
+        "url": "Collegamento",
+        "bold": "Grassetto",
+        "italic": "Corsivo",
+        "underline": "Sottolineato",
+        "strikethrough": "Barrato",
+        "code": "Codice",
+        "color": "Colore del testo",
+        "backgroundColor": "Colore di sfondo"
+      },
+      "values": {
+        "left": "Sinistra",
+        "center": "Centro",
+        "right": "Destra",
+        "justify": "Giustificato",
+        "start": "Sinistra",
+        "end": "Destra",
+        "default": "Predefinita",
+        "narrow": "Stretta",
+        "layout": "Ampia",
+        "full": "Larghezza piena",
+        "disc": "Puntato",
+        "decimal": "Numerato",
+        "todo": "Attività"
       },
       "diff": {
         "heading": "Rivedi le modifiche a \"{{title}}\"",
@@ -324,7 +356,8 @@
         "same": "Nessuna differenza",
         "sameDescription": "Le due versioni hanno gli stessi campi e lo stesso contenuto.",
         "oneVersion": "Ancora niente da confrontare",
-        "oneVersionDescription": "Questo elemento ha una sola versione. Modificalo per averne un'altra."
+        "oneVersionDescription": "Questo elemento ha una sola versione. Modificalo per averne un'altra.",
+        "notInVersion": "Non in questa versione"
       }
     },
     "toolbar": {

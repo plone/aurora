@@ -11,7 +11,6 @@ export default function (config) {
         '@plone/cmsui > @platejs/link/react',
         '@plone/cmsui > class-variance-authority',
         '@plone/cmsui > clsx',
-        '@plone/cmsui > diff',
         '@plone/cmsui > jotai',
         '@plone/cmsui > jotai-optics',
         '@plone/cmsui > jwt-decode',

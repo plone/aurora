@@ -1,6 +1,11 @@
-import { diffArrays, diffWordsWithSpace } from 'diff';
-import { applySchemaEnhancer, PLONE_BLOCK_TYPE } from '@plone/helpers';
-import { PLATE_TYPE, SOMERSAULT_KEY } from '@plone/plate/constants';
+import { applySchemaEnhancer } from '@plone/helpers';
+import {
+  diffText,
+  type DiffPart,
+  type DescribeDiff,
+} from '@plone/plate/components/diff';
+import type { Value } from '@plone/plate/components/editor';
+import { MAIN_REGION } from '@plone/plate/constants';
 import type {
   BlockConfigBase,
   BlocksFormData,
@@ -8,17 +13,14 @@ import type {
   FieldSchema,
 } from '@plone/types';
 
-/** A piece of text that both versions have, or only one of them. */
-export type DiffPart = { value: string; added?: boolean; removed?: boolean };
-
-/** A field, or a piece of the page, that isn't the same in both versions. */
+/** A field that isn't the same in both versions. */
 export type Change = {
   key: string;
   label: string;
   kind: 'added' | 'removed' | 'changed';
   /**
-   * The text of both versions, empty for a piece without any. Not set when
-   * the text is the same, and the formatting or the settings changed.
+   * The text of both versions. Not set when the text is the same, and only
+   * its formatting changed.
    */
   parts?: DiffPart[];
 };
@@ -38,34 +40,11 @@ export type CompareOptions = {
 
 type Data = Record<string, unknown>;
 
-/** A block or an element of the page, as the comparison sees it. */
-type Piece = {
-  id?: string;
-  type: string;
-  label: string;
-  text: string;
-  /** Everything it has, to find the changes that don't show in the text. */
-  raw: string;
-};
-
 const isRecord = (value: unknown): value is Data =>
   typeof value === 'object' && value !== null && !Array.isArray(value);
 
-/** JSON with sorted keys, so that the order of the keys doesn't matter. */
-function stableJSON(value: unknown): string {
-  return (
-    JSON.stringify(value, (_key, item) =>
-      isRecord(item)
-        ? Object.fromEntries(
-            Object.entries(item).sort(([a], [b]) => (a < b ? -1 : 1)),
-          )
-        : item,
-    ) ?? ''
-  );
-}
-
 // The page's title and description are fields too, so they are listed there.
-const FIELD_PIECES = ['title', 'description'];
+const FIELD_NODES = ['title', 'description'];
 
 // They say nothing about the content: they aren't shown as fields. The change
 // note is in the list of the changes.
@@ -77,8 +56,6 @@ const SKIPPED_FIELDS = [
 ];
 
 const INTERNAL_KEYS = ['@type', 'type', 'id', '@uid', 'key', 'children'];
-
-const INLINE_TYPES = ['a', 'link', 'mention', 'inline_equation', 'date'];
 
 const ENTITIES: Record<string, string> = {
   amp: '&',
@@ -108,34 +85,6 @@ export function htmlToText(html: string): string {
     .map((line) => line.trim())
     .filter(Boolean)
     .join('\n');
-}
-
-function linkTarget(node: Data): string {
-  const url = node.url ?? (isRecord(node.data) ? node.data.url : undefined);
-  return typeof url === 'string' ? url : '';
-}
-
-/** The text of a Plate or Slate node, with the targets of its links. */
-function nodeText(node: unknown): string {
-  if (!isRecord(node)) return '';
-  if (typeof node.text === 'string') return node.text;
-  const children = Array.isArray(node.children) ? node.children : [];
-  let text = '';
-  let previousIsBlock = false;
-  for (const child of children) {
-    const isBlock =
-      isRecord(child) &&
-      typeof child.text !== 'string' &&
-      !INLINE_TYPES.includes(String(child.type));
-    if (text && (isBlock || previousIsBlock)) text += '\n';
-    text += nodeText(child);
-    previousIsBlock = isBlock;
-  }
-  if (!text && typeof node.value === 'string') return node.value;
-  const target = linkTarget(node);
-  return target && INLINE_TYPES.includes(String(node.type))
-    ? `${text} (${target})`
-    : text;
 }
 
 const humanize = (key: string) => {
@@ -191,98 +140,6 @@ function settingTitles(
   }
 }
 
-/** The settings of a block, one per line. */
-function settingsText(data: Data, options: CompareOptions): string {
-  const titles = settingTitles(data, options.blocksConfig);
-  return Object.entries(data)
-    .filter(([key]) => !INTERNAL_KEYS.includes(key))
-    .map(([key, value]) => {
-      const text =
-        typeof value === 'boolean'
-          ? options.t(value ? 'cmsui.history.yes' : 'cmsui.history.no')
-          : valueText(value);
-      const title = titles[key]?.title;
-      return text
-        ? `${typeof title === 'string' ? title : humanize(key)}: ${text}`
-        : '';
-    })
-    .filter(Boolean)
-    .join('\n');
-}
-
-function blockPiece(
-  data: Data,
-  options: CompareOptions,
-  id = typeof data.id === 'string' ? data.id : undefined,
-): Piece {
-  const type = String(data['@type'] ?? '');
-  const isText = type === 'slate' || type === 'text';
-  const title = options.blocksConfig[type]?.title;
-  return {
-    id,
-    type,
-    label: isText
-      ? options.t('cmsui.history.elements.p')
-      : title || humanize(type),
-    text:
-      isText && Array.isArray(data.value)
-        ? nodeText({ children: data.value })
-        : settingsText(data, options),
-    raw: stableJSON({ ...data, id: undefined }),
-  };
-}
-
-function nodePieces(value: unknown[], options: CompareOptions): Piece[] {
-  return value.filter(isRecord).flatMap((node): Piece[] => {
-    const type = String(node.type ?? 'p');
-    if (FIELD_PIECES.includes(type)) return [];
-    if (type === PLONE_BLOCK_TYPE) {
-      return FIELD_PIECES.includes(String(node['@type']))
-        ? []
-        : [blockPiece(node, options)];
-    }
-    const text = nodeText(node);
-    return [
-      {
-        id: typeof node.id === 'string' ? node.id : undefined,
-        type,
-        label: options.t(`cmsui.history.elements.${type}`, {
-          defaultValue: humanize(type),
-        }),
-        text: text || settingsText(node, options),
-        raw: stableJSON({ ...node, id: undefined }),
-      },
-    ];
-  });
-}
-
-/** The blocks and elements of a version's page, in their order. */
-function contentPieces(content: Content, options: CompareOptions): Piece[] {
-  const blocks = (content.blocks ?? {}) as Record<string, unknown>;
-  const items = content.blocks_layout?.items;
-  const ids = Array.isArray(items) ? items.map(String) : [];
-  // The region with the document may not be in the layout.
-  const documents = Object.keys(blocks).filter((id) => {
-    const block = blocks[id];
-    return (
-      isRecord(block) &&
-      [PLATE_TYPE, SOMERSAULT_KEY].includes(String(block['@type'])) &&
-      Array.isArray(block.value)
-    );
-  });
-  // A page with a document only shows the document.
-  return (documents.length > 0 ? documents : ids).flatMap((id) => {
-    const block = blocks[id];
-    if (!isRecord(block)) return [];
-    if (documents.length > 0) {
-      return nodePieces(block.value as unknown[], options);
-    }
-    return FIELD_PIECES.includes(String(block['@type']))
-      ? []
-      : [blockPiece(block, options, id)];
-  });
-}
-
 /** The text of a field's value, as the comparison shows it. */
 export function fieldText(
   value: unknown,
@@ -329,13 +186,7 @@ function changeOf(
     key,
     label,
     kind: !base ? 'added' : !compare ? 'removed' : 'changed',
-    parts: diffWordsWithSpace(base, compare).map(
-      ({ value, added, removed }) => ({
-        value,
-        ...(added && { added }),
-        ...(removed && { removed }),
-      }),
-    ),
+    parts: diffText(base, compare),
   };
 }
 
@@ -369,89 +220,84 @@ export function compareFields(
   });
 }
 
-/**
- * Changes of the page, in its order. A piece that moved shows as removed
- * from its old position and added in its new one.
- */
-export function compareContent(
-  base: Content,
-  compare: Content,
-  options: CompareOptions,
-): Change[] {
-  const same = (a: Piece, b: Piece) =>
-    a.raw === b.raw ||
-    (a.id !== undefined && a.id === b.id) ||
-    (a.text !== '' && a.text === b.text);
-  const from = contentPieces(base, options);
-  const to = contentPieces(compare, options);
-  const changes: Change[] = [];
-  let fromIndex = 0;
-  let toIndex = 0;
-
-  const parts = diffArrays(from, to, { comparator: same });
-  for (let index = 0; index < parts.length; index++) {
-    const part = parts[index];
-    if (!part.added && !part.removed) {
-      for (let i = 0; i < part.count; i++) {
-        const [a, b] = [from[fromIndex++], to[toIndex++]];
-        const key = `content-${fromIndex}-${toIndex}`;
-        if (a.text !== b.text) {
-          changes.push(changeOf(key, b.label, a.text, b.text));
-        } else if (a.raw !== b.raw && a.type === b.type) {
-          changes.push({ key, label: b.label, kind: 'changed' });
-        } else if (a.label !== b.label && a.id !== undefined && a.id === b.id) {
-          // For example, a paragraph that became a heading.
-          changes.push({
-            key,
-            label: `${a.label} → ${b.label}`,
-            kind: 'changed',
-          });
-        }
-      }
-      continue;
-    }
-    // The pieces replaced at a position: those of the same type are compared
-    // in pairs, the rest were removed or added.
-    const next = parts[index + 1];
-    const isReplaced = next && Boolean(next.added) !== Boolean(part.added);
-    const pair = isReplaced && (next.added || next.removed);
-    const removedCount = part.removed ? part.count : pair ? next.count : 0;
-    const addedCount = part.added ? part.count : pair ? next.count : 0;
-    if (pair) index++;
-    const removed = from.slice(fromIndex, fromIndex + removedCount);
-    const added = to.slice(toIndex, toIndex + addedCount);
-    const length = Math.max(removed.length, added.length);
-    for (let i = 0; i < length; i++) {
-      const [a, b] = [removed[i], added[i]];
-      const key = `content-${fromIndex + i}-${toIndex + i}-replaced`;
-      if (a && b && a.type === b.type) {
-        changes.push(changeOf(key, b.label, a.text, b.text));
-        continue;
-      }
-      // An empty paragraph is only space between the others.
-      if (a && !isEmptyParagraph(a)) {
-        changes.push(pieceChange(`${key}-removed`, a, 'removed'));
-      }
-      if (b && !isEmptyParagraph(b)) {
-        changes.push(pieceChange(`${key}-added`, b, 'added'));
-      }
-    }
-    fromIndex += removedCount;
-    toIndex += addedCount;
-  }
-  return changes;
+/** The Plate document of a version, without what is also a field. */
+export function documentOf(content: Content): Value {
+  const region = content.blocks?.[MAIN_REGION] as { value?: Value } | undefined;
+  return (region?.value ?? []).filter(
+    (node) => !FIELD_NODES.includes(String(node['@type'] ?? node.type)),
+  );
 }
 
-const isEmptyParagraph = ({ type, text }: Piece) =>
-  ['p', 'slate', 'text'].includes(type) && !text.trim();
+// Their values are names, and not something that the user wrote.
+const NAMED_VALUES = ['align', 'blockWidth', 'listStyleType', 'textAlign'];
 
-const pieceChange = (
-  key: string,
-  piece: Piece,
-  kind: 'added' | 'removed',
-): Change => ({
-  key,
-  label: piece.label,
-  kind,
-  parts: piece.text ? [{ value: piece.text, [kind]: true }] : [],
-});
+/** Names the changes in a Plate document. */
+export function describeChanges(options: CompareOptions): DescribeDiff {
+  const { t, blocksConfig } = options;
+
+  const elementName = (type: string) =>
+    t(`cmsui.history.elements.${type}`, { defaultValue: humanize(type) });
+
+  const propertyValue = (key: string, value: unknown): string => {
+    if (typeof value === 'boolean') {
+      return t(value ? 'cmsui.history.yes' : 'cmsui.history.no');
+    }
+    const text = valueText(value);
+    if (!text) return t('cmsui.history.diff.noValue');
+    if (key === 'type') return elementName(text);
+    return NAMED_VALUES.includes(key)
+      ? t(`cmsui.history.values.${text}`, { defaultValue: humanize(text) })
+      : text;
+  };
+
+  return (node, operation) => {
+    const data = node as Data;
+    const isText = typeof data.text === 'string';
+    const blockType = data['@type'];
+    const { type } = operation;
+    const title = t(
+      `cmsui.history.diff.${
+        { insert: 'added', delete: 'removed', update: 'changed' }[type]
+      }`,
+    );
+    if (type !== 'update' && isText) return { title };
+    const name =
+      typeof blockType === 'string'
+        ? blocksConfig[blockType]?.title || humanize(blockType)
+        : isText
+          ? undefined
+          : elementName(String(data.type));
+    if (operation.type !== 'update') return { title, name };
+
+    const { properties, newProperties } = operation;
+    const titles =
+      typeof blockType === 'string' ? settingTitles(data, blocksConfig) : {};
+    return {
+      title,
+      // Another type is one of the changes.
+      name: 'type' in newProperties ? undefined : name,
+      properties: [
+        ...new Set([...Object.keys(properties), ...Object.keys(newProperties)]),
+      ].map((key) => {
+        const label = titles[key]?.title;
+        // A mark that a text doesn't have is off.
+        const [from, to] = [properties[key], newProperties[key]].map(
+          (value, index, values) =>
+            value === undefined && typeof values[1 - index] === 'boolean'
+              ? false
+              : value,
+        );
+        return {
+          label:
+            typeof label === 'string'
+              ? label
+              : t(`cmsui.history.properties.${key}`, {
+                  defaultValue: humanize(key),
+                }),
+          from: propertyValue(key, from),
+          to: propertyValue(key, to),
+        };
+      }),
+    };
+  };
+}

@@ -1,8 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import type { Content } from '@plone/types';
 import {
-  compareContent,
   compareFields,
+  describeChanges,
+  documentOf,
   htmlToText,
   type CompareOptions,
 } from './compareVersions';
@@ -35,10 +36,6 @@ const options: CompareOptions = {
 
 const fields = (base: object, compare: object) =>
   compareFields(base as Content, compare as Content, options);
-const content = (base: Content, compare: Content) =>
-  compareContent(base, compare, options);
-const summary = (changes: ReturnType<typeof content>) =>
-  changes.map(({ label, kind }) => `${label}: ${kind}`);
 
 describe('compareFields', () => {
   it('marks the words that changed', () => {
@@ -108,125 +105,66 @@ describe('htmlToText', () => {
   });
 });
 
-describe('compareContent', () => {
-  const a = node('a', 'p', 'First');
-  const b = node('b', 'p', 'Second');
-
-  it('has no changes for the same content, whatever the order of the keys', () => {
-    expect(
-      content(
-        page({}, [a, b]),
-        page({}, [a, { children: [{ text: 'Second' }], type: 'p', id: 'b' }]),
-      ),
-    ).toEqual([]);
-  });
-
-  it('finds changed, added and removed elements', () => {
-    const quote = node('q', 'blockquote', 'A quote');
-    expect(
-      summary(
-        content(
-          page({}, [a, b, node('c', 'h2', 'Gone')]),
-          page({}, [node('a', 'p', 'First one'), quote, b]),
-        ),
-      ),
-    ).toEqual(['p: changed', 'blockquote: added', 'h2: removed']);
-  });
-
-  it('compares the elements replaced at the same position', () => {
-    // Without the same ids, as after a conversion.
-    const changes = content(
-      page({}, [node('1', 'p', 'Our old office'), a]),
-      page({}, [node('2', 'p', 'Our new office'), a]),
-    );
-    expect(summary(changes)).toEqual(['p: changed']);
-    expect(changes[0].parts).toContainEqual({ value: 'new', added: true });
-  });
-
-  it('shows an element that moved as removed and added', () => {
-    expect(summary(content(page({}, [a, b]), page({}, [b, a]))).sort()).toEqual(
-      ['p: added', 'p: removed'],
-    );
-  });
-
-  it('tells when only the formatting or the type changed', () => {
-    const bold = { ...a, children: [{ text: 'First', bold: true }] };
-    expect(content(page({}, [a]), page({}, [bold]))).toMatchObject([
-      { label: 'p', kind: 'changed' },
+describe('documentOf', () => {
+  it('leaves out the title and the description', () => {
+    const title = { '@type': 'title', ...node('t', 'ploneBlock', '') };
+    const a = node('a', 'p', 'First');
+    expect(documentOf(page({}, [node('d', 'title', 'A'), title, a]))).toEqual([
+      a,
     ]);
-    const [change] = content(
-      page({}, [a]),
-      page({}, [node('a', 'h2', 'First')]),
-    );
-    expect(change).toMatchObject({ label: 'p → h2', kind: 'changed' });
-    expect(change.parts).toBeUndefined();
+    expect(documentOf({} as Content)).toEqual([]);
   });
+});
 
-  it('shows the target of a link', () => {
-    const link = (url: string) => ({
-      id: 'l',
-      type: 'p',
-      children: [
-        { text: 'See ' },
-        { type: 'a', url, children: [{ text: 'this' }] },
-        { text: '.' },
-      ],
-    });
-    const [change] = content(page({}, [link('/a')]), page({}, [link('/b')]));
-    const base = change.parts?.filter((part) => !part.added);
-    expect(base?.map(({ value }) => value).join('')).toBe('See this (/a).');
-  });
+describe('describeChanges', () => {
+  const describeNode = describeChanges(options);
+  const update = (
+    properties: Record<string, unknown>,
+    newProperties: Record<string, unknown>,
+  ) => ({ type: 'update' as const, properties, newProperties });
 
-  it('leaves out the title, the description and empty paragraphs', () => {
+  it('names what was added and removed', () => {
     expect(
-      content(
-        page({}, [node('t', 'title', 'A'), a]),
-        page({}, [node('t', 'title', 'B'), a, node('e', 'p', '')]),
-      ),
-    ).toEqual([]);
+      describeNode(node('a', 'blockquote', 'Hi') as any, { type: 'insert' }),
+    ).toEqual({ title: 'added', name: 'blockquote' });
+    expect(describeNode({ text: 'Hi' }, { type: 'delete' })).toEqual({
+      title: 'removed',
+    });
+  });
+
+  it('names a change of the formatting', () => {
+    expect(
+      describeNode({ text: 'Hi' }, update({ bold: undefined }, { bold: true })),
+    ).toEqual({
+      title: 'changed',
+      name: undefined,
+      properties: [{ label: 'bold', from: 'no', to: 'yes' }],
+    });
+    expect(
+      describeNode(
+        node('a', 'h2', 'Hi') as any,
+        update({ type: 'p' }, { type: 'h2', align: 'center' }),
+      ).properties,
+    ).toEqual([
+      { label: 'type', from: 'p', to: 'h2' },
+      { label: 'align', from: 'noValue', to: 'center' },
+    ]);
   });
 
   it('shows the settings of a block with their titles', () => {
-    const block = (data: object) => ({
-      id: 'v',
-      type: 'ploneBlock',
-      children: [{ text: '' }],
-      ...data,
+    const block = (type: string) =>
+      ({ ...node('v', 'ploneBlock', ''), '@type': type }) as any;
+    expect(
+      describeNode(block('video'), update({ url: 'a' }, { url: 'b' })),
+    ).toEqual({
+      title: 'changed',
+      name: 'Video',
+      properties: [{ label: 'Video URL', from: 'a', to: 'b' }],
     });
-    const text = (parts?: { value: string; removed?: boolean }[]) =>
-      parts
-        ?.filter((part) => !part.removed)
-        .map(({ value }) => value)
-        .join('');
-    const [video] = content(
-      page({}, [block({ '@type': 'video', url: 'a' })]),
-      page({}, [block({ '@type': 'video', url: 'b', openInNewTab: true })]),
-    );
-    expect(video.label).toBe('Video');
-    expect(text(video.parts)).toBe('Video URL: b\nOpen In New Tab: yes');
-
-    const [broken] = content(
-      page({}, []),
-      page({}, [block({ '@type': 'broken', size: 'l' })]),
-    );
-    expect(text(broken.parts)).toBe('Size: l');
-  });
-
-  it('compares classic blocks, also with the document they became', () => {
-    const classic = (text: string) =>
-      ({
-        blocks: {
-          t: { '@type': 'title' },
-          s: {
-            '@type': 'slate',
-            value: [{ type: 'p', children: [{ text }] }],
-          },
-        },
-        blocks_layout: { items: ['t', 's'] },
-      }) as unknown as Content;
-    expect(content(classic('First'), page({}, [a]))).toEqual([]);
-    expect(summary(content(classic('First'), classic('Other')))).toEqual([
-      'p: changed',
-    ]);
+    // Its schema only works in the editor.
+    expect(
+      describeNode(block('broken'), update({ size: 'l' }, { size: 's' }))
+        .properties,
+    ).toEqual([{ label: 'size', from: 'l', to: 's' }]);
   });
 });

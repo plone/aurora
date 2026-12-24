@@ -23,6 +23,7 @@ export default function (config) {
         '@plone/plate > @platejs/combobox/react',
         '@plone/plate > @platejs/comment',
         '@plone/plate > @platejs/comment/react',
+        '@plone/plate > @platejs/diff',
         '@plone/plate > @platejs/dnd',
         '@plone/plate > @platejs/docx',
         '@plone/plate > @platejs/emoji/react',

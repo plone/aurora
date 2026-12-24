@@ -1,4 +1,4 @@
-import { useId, useMemo } from 'react';
+import { useId, useMemo, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import {
   Badge,
@@ -13,11 +13,18 @@ import config from '@plone/registry';
 import type { Content } from '@plone/types';
 import type { EditorBreadcrumb } from '../ContentForm/EditorBreadcrumbs';
 import {
-  compareContent,
+  diffValues,
+  hasChanges,
+  PlateDiff,
+  type DiffPart,
+} from '@plone/plate/components/diff';
+import somersaultRendererConfig from '@plone/plate/config/presets/somersault-renderer';
+import {
   compareFields,
+  describeChanges,
+  documentOf,
   type Change,
   type CompareOptions,
-  type DiffPart,
   type VersionSchema,
 } from './compareVersions';
 import { actorName, type VersionEntry } from './history';
@@ -144,17 +151,8 @@ function ChangeItem({ change, view }: { change: Change; view: DiffView }) {
   );
 }
 
-function ChangeList({
-  title,
-  changes,
-  view,
-}: {
-  title: string;
-  changes: Change[];
-  view: DiffView;
-}) {
+function Section({ title, children }: { title: string; children: ReactNode }) {
   const id = useId();
-  if (changes.length === 0) return null;
   return (
     <section aria-labelledby={id} className="flex flex-col">
       <h2
@@ -166,11 +164,7 @@ function ChangeList({
       >
         {title}
       </h2>
-      <ul className="m-0 flex list-none flex-col p-0">
-        {changes.map((change) => (
-          <ChangeItem key={change.key} change={change} view={view} />
-        ))}
-      </ul>
+      {children}
     </section>
   );
 }
@@ -198,7 +192,7 @@ function EmptyState({
   );
 }
 
-/** What changed between two versions of a content, field by field. */
+/** What changed between two versions of a content: its fields and its page. */
 export function ReviewChanges({
   title,
   versions,
@@ -213,21 +207,39 @@ export function ReviewChanges({
   const formatDate = useFormatDate();
   const viewLabelId = useId();
 
-  const changes = useMemo(() => {
-    if (!comparison) return { fields: [], content: [] };
-    const options: CompareOptions = {
+  const options = useMemo(
+    (): CompareOptions => ({
       schema,
       blocksConfig: (config.blocks?.blocksConfig ??
         {}) as CompareOptions['blocksConfig'],
       formatDate,
       t: (key, args) => t(key, args ?? {}) as string,
-    };
-    const { baseContent, compareContent: content } = comparison;
-    return {
-      fields: compareFields(baseContent, content, options),
-      content: compareContent(baseContent, content, options),
-    };
-  }, [comparison, schema, formatDate, t]);
+    }),
+    [schema, formatDate, t],
+  );
+  const fields = useMemo(
+    () =>
+      comparison
+        ? compareFields(
+            comparison.baseContent,
+            comparison.compareContent,
+            options,
+          )
+        : [],
+    [comparison, options],
+  );
+  const page = useMemo(
+    () =>
+      comparison
+        ? diffValues(
+            documentOf(comparison.baseContent),
+            documentOf(comparison.compareContent),
+            somersaultRendererConfig,
+          )
+        : [],
+    [comparison],
+  );
+  const describe = useMemo(() => describeChanges(options), [options]);
 
   const items = versions.map((entry, index) => ({
     id: entry.version,
@@ -266,7 +278,8 @@ export function ReviewChanges({
     </Select>
   );
 
-  const count = changes.fields.length + changes.content.length;
+  const pageCount = page.filter(hasChanges).length;
+  const count = fields.length + pageCount;
 
   return (
     <div className="review-changes flex flex-col gap-8">
@@ -336,16 +349,38 @@ export function ReviewChanges({
             />
           ) : (
             <>
-              <ChangeList
-                title={t('cmsui.history.diff.fields')}
-                changes={changes.fields}
-                view={view}
-              />
-              <ChangeList
-                title={t('cmsui.history.diff.content')}
-                changes={changes.content}
-                view={view}
-              />
+              {fields.length > 0 && (
+                <Section title={t('cmsui.history.diff.fields')}>
+                  <ul className="m-0 flex list-none flex-col p-0">
+                    {fields.map((change) => (
+                      <ChangeItem
+                        key={change.key}
+                        change={change}
+                        view={view}
+                      />
+                    ))}
+                  </ul>
+                </Section>
+              )}
+              {pageCount > 0 && (
+                <Section title={t('cmsui.history.diff.content')}>
+                  <div className="pt-4">
+                    <PlateDiff
+                      // The renderer only reads its value once.
+                      key={`${comparison.base}-${comparison.compare}`}
+                      value={page}
+                      editorConfig={somersaultRendererConfig}
+                      view={view}
+                      describe={describe}
+                      sideLabels={{
+                        base: t('cmsui.history.diff.base'),
+                        compare: t('cmsui.history.diff.compare'),
+                      }}
+                      emptyLabel={t('cmsui.history.diff.notInVersion')}
+                    />
+                  </div>
+                </Section>
+              )}
             </>
           )}
         </>

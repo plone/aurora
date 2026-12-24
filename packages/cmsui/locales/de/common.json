@@ -259,7 +259,39 @@
         "code_block": "Code",
         "hr": "Trennlinie",
         "table": "Tabelle",
-        "toc": "Inhaltsverzeichnis"
+        "toc": "Inhaltsverzeichnis",
+        "a": "Link"
+      },
+      "properties": {
+        "type": "Typ",
+        "align": "Ausrichtung",
+        "blockWidth": "Breite",
+        "indent": "Einzug",
+        "listStyleType": "Liste",
+        "listStart": "Listenbeginn",
+        "url": "Link",
+        "bold": "Fett",
+        "italic": "Kursiv",
+        "underline": "Unterstrichen",
+        "strikethrough": "Durchgestrichen",
+        "code": "Code",
+        "color": "Textfarbe",
+        "backgroundColor": "Hintergrundfarbe"
+      },
+      "values": {
+        "left": "Links",
+        "center": "Zentriert",
+        "right": "Rechts",
+        "justify": "Blocksatz",
+        "start": "Links",
+        "end": "Rechts",
+        "default": "Standard",
+        "narrow": "Schmal",
+        "layout": "Breit",
+        "full": "Volle Breite",
+        "disc": "Aufzählung",
+        "decimal": "Nummeriert",
+        "todo": "Aufgaben"
       },
       "diff": {
         "heading": "Änderungen an \"{{title}}\" ansehen",
@@ -285,7 +317,8 @@
         "same": "Keine Unterschiede",
         "sameDescription": "Beide Versionen haben dieselben Felder und denselben Inhalt.",
         "oneVersion": "Noch nichts zu vergleichen",
-        "oneVersionDescription": "Dieser Inhalt hat nur eine Version. Bearbeiten Sie ihn, um eine weitere zu erhalten."
+        "oneVersionDescription": "Dieser Inhalt hat nur eine Version. Bearbeiten Sie ihn, um eine weitere zu erhalten.",
+        "notInVersion": "Nicht in dieser Version"
       }
     },
     "toolbar": {

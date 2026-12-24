@@ -210,7 +210,39 @@
         "code_block": "Código",
         "hr": "Separador",
         "table": "Tabela",
-        "toc": "Sumário"
+        "toc": "Sumário",
+        "a": "Link"
+      },
+      "properties": {
+        "type": "Tipo",
+        "align": "Alinhamento",
+        "blockWidth": "Largura",
+        "indent": "Recuo",
+        "listStyleType": "Lista",
+        "listStart": "Início da lista",
+        "url": "Link",
+        "bold": "Negrito",
+        "italic": "Itálico",
+        "underline": "Sublinhado",
+        "strikethrough": "Tachado",
+        "code": "Código",
+        "color": "Cor do texto",
+        "backgroundColor": "Cor de fundo"
+      },
+      "values": {
+        "left": "Esquerda",
+        "center": "Centro",
+        "right": "Direita",
+        "justify": "Justificado",
+        "start": "Esquerda",
+        "end": "Direita",
+        "default": "Padrão",
+        "narrow": "Estreita",
+        "layout": "Larga",
+        "full": "Largura total",
+        "disc": "Com marcadores",
+        "decimal": "Numerada",
+        "todo": "Tarefas"
       },
       "diff": {
         "heading": "Revisar alterações em \"{{title}}\"",
@@ -237,7 +269,8 @@
         "same": "Sem diferenças",
         "sameDescription": "As duas versões têm os mesmos campos e o mesmo conteúdo.",
         "oneVersion": "Ainda não há o que comparar",
-        "oneVersionDescription": "Este item tem apenas uma versão. Edite-o para ter outra."
+        "oneVersionDescription": "Este item tem apenas uma versão. Edite-o para ter outra.",
+        "notInVersion": "Não está nesta versão"
       }
     }
   }

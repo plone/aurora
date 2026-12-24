@@ -203,4 +203,53 @@ test.describe('History route', () => {
     await page.goto('/@@diff/my-page?base=1&compare=1');
     await expect(page.getByText('No differences')).toBeVisible();
   });
+
+  test('shows the changes in the page itself', async ({ page }) => {
+    const save = async (nodes: unknown[]) => {
+      const response = await page.request.patch(`${apiURL}/my-page`, {
+        headers: {
+          Accept: 'application/json',
+          'Content-Type': 'application/json',
+          Authorization: authHeader,
+        },
+        data: {
+          blocks: { main: { '@type': 'plate', value: nodes } },
+          blocks_layout: { items: ['main'] },
+        },
+      });
+      expect(response.ok()).toBeTruthy();
+    };
+    await save([
+      { id: 'a', type: 'p', children: [{ text: 'A small team in Bonn.' }] },
+      { id: 'b', type: 'h2', children: [{ text: 'Contact' }] },
+    ]);
+    await save([
+      {
+        id: 'a',
+        type: 'p',
+        children: [
+          { text: 'A growing team in ' },
+          { text: 'Bonn', bold: true },
+          { text: '.' },
+        ],
+      },
+      { id: 'b', type: 'h3', children: [{ text: 'Contact' }] },
+    ]);
+
+    await page.goto('/@@diff/my-page?base=1&compare=2&view=unified');
+
+    const content = page.getByRole('region', { name: 'Content' });
+    await expect(content.locator('del')).toContainText('small');
+    await expect(content.locator('ins')).toContainText('growing');
+    await expect(content.locator('mark')).toHaveAttribute(
+      'title',
+      'Changed, Bold: No → Yes',
+    );
+    await expect(
+      content.getByText('Type: Heading 2 → Heading 3'),
+    ).toBeVisible();
+    await expect(
+      content.getByRole('heading', { name: 'Contact', level: 3 }),
+    ).toBeVisible();
+  });
 });

@@ -207,7 +207,39 @@
         "code_block": "Codi",
         "hr": "Separador",
         "table": "Taula",
-        "toc": "Taula de continguts"
+        "toc": "Taula de continguts",
+        "a": "Enllaç"
+      },
+      "properties": {
+        "type": "Tipus",
+        "align": "Alineació",
+        "blockWidth": "Amplada",
+        "indent": "Sagnat",
+        "listStyleType": "Llista",
+        "listStart": "Inici de la llista",
+        "url": "Enllaç",
+        "bold": "Negreta",
+        "italic": "Cursiva",
+        "underline": "Subratllat",
+        "strikethrough": "Ratllat",
+        "code": "Codi",
+        "color": "Color del text",
+        "backgroundColor": "Color de fons"
+      },
+      "values": {
+        "left": "Esquerra",
+        "center": "Centre",
+        "right": "Dreta",
+        "justify": "Justificat",
+        "start": "Esquerra",
+        "end": "Dreta",
+        "default": "Per defecte",
+        "narrow": "Estreta",
+        "layout": "Ampla",
+        "full": "Amplada completa",
+        "disc": "Amb pics",
+        "decimal": "Numerada",
+        "todo": "Tasques"
       },
       "diff": {
         "heading": "Revisa els canvis a \"{{title}}\"",
@@ -234,7 +266,8 @@
         "same": "Sense diferències",
         "sameDescription": "Les dues versions tenen els mateixos camps i el mateix contingut.",
         "oneVersion": "Encara no hi ha res a comparar",
-        "oneVersionDescription": "Aquest element només té una versió. Editeu-lo per tenir-ne una altra."
+        "oneVersionDescription": "Aquest element només té una versió. Editeu-lo per tenir-ne una altra.",
+        "notInVersion": "No és en aquesta versió"
       }
     }
   }
