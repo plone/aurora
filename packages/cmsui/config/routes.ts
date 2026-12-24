@@ -178,6 +178,20 @@ export default function install(config: ConfigType) {
             file: '@plone/cmsui/routes/dexterityTypesRedirect.tsx',
           },
           {
+            // The list stays mounted when a user's or group's id opens.
+            type: 'route',
+            path: 'users-groups/:section?/:id?',
+            file: '@plone/cmsui/routes/usersGroups.tsx',
+          },
+          ...['users/:id?', 'groups/:id?', 'usergroupmembership'].map(
+            (path) => ({
+              type: 'route' as const,
+              path,
+              file: '@plone/cmsui/routes/usersGroupsRedirect.tsx',
+              options: { id: `${path.split('/')[0]}-controlpanel-redirect` },
+            }),
+          ),
+          {
             type: 'route',
             path: 'addons',
             file: '@plone/cmsui/routes/controlpanelAddons.tsx',
@@ -293,6 +307,17 @@ export default function install(config: ConfigType) {
     type: 'route',
     path: '@transactions',
     file: '@plone/cmsui/routes/api/transactions.tsx',
+  });
+  config.registerRoute({
+    type: 'prefix',
+    path: '@users-groups',
+    children: [
+      {
+        type: 'route',
+        path: '*',
+        file: '@plone/cmsui/routes/api/usersGroups.tsx',
+      },
+    ],
   });
   config.registerRoute({
     type: 'prefix',

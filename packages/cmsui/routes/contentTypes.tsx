@@ -12,7 +12,7 @@ import { Container } from '@plone/quanta';
 import toastStylesheet from '@plone/components/src/styles/basic/Toast.css?url';
 import ToolbarBackButton from '@plone/layout/components/Toolbar/ToolbarBackButton/ToolbarBackButton';
 import ContentTypesProviders from '../components/ContentTypes/ContentTypesProviders';
-import { contentTypesBackend } from '../helpers/contentTypesBackend';
+import { restApiBackend } from '../helpers/restApiBackend';
 import { CONTENT_TYPES_PATH } from '../helpers/contentTypesPath';
 
 export const links: LinksFunction = () => [
@@ -24,7 +24,7 @@ export async function loader({
   context,
 }: LoaderFunctionArgs<RouterContextProvider>) {
   await requireAuthCookie(request);
-  const backend = await contentTypesBackend(context.get(ploneClientContext));
+  const backend = await restApiBackend(context.get(ploneClientContext));
   return { capabilities: toCapabilities(backend) };
 }
 

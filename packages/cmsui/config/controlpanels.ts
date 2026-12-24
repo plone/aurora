@@ -6,6 +6,7 @@ import CalendarSVG from '@plone/icons/svg/calendar.svg?react';
 import CodeSVG from '@plone/icons/svg/code.svg?react';
 import DiscussionSVG from '@plone/icons/svg/discussion.svg?react';
 import EditSVG from '@plone/icons/svg/edit.svg?react';
+import GroupSVG from '@plone/icons/svg/group.svg?react';
 import ImageSVG from '@plone/icons/svg/image.svg?react';
 import LinkSVG from '@plone/icons/svg/link.svg?react';
 import LanguageSVG from '@plone/icons/svg/language.svg?react';
@@ -41,6 +42,7 @@ export const controlPanelsIcons: Record<string, SVGReactComponent> = {
   editing: EditSVG,
   imaging: ImageSVG,
   markup: CodeSVG,
+  'users-groups': GroupSVG,
   usergroup: UserSVG,
   security: SecuritySVG,
   undo: UndoSVG,
@@ -75,6 +77,12 @@ export const controlpanels: Controlpanel[] = [
     group: 'General',
     group_id: 'plone-general',
     title: 'Undo',
+  },
+  {
+    '@id': '/users-groups',
+    group: 'Users',
+    group_id: 'plone-users',
+    title: 'Users and groups',
   },
 ];
 
