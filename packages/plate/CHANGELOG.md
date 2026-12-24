@@ -8,6 +8,13 @@
 
 <!-- towncrier release notes start -->
 
+## 1.0.0-alpha.39 (2026-12-24)
+
+### Feature
+
+- Added `PlateDiff`, which shows what changed between two versions of a Plate document in the document itself, with `@platejs/diff`. @sneridagh [#120](https://github.com/plone/aurora/issues/120)
+- Added the Catalan, German, Spanish and Brazilian Portuguese translations, and completed the Italian ones. @sneridagh 
+
 ## 1.0.0-alpha.38 (2026-12-24)
 
 ### Feature
