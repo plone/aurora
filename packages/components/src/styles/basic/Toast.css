@@ -3,8 +3,11 @@
   --toast-fg: #fff;
 
   position: fixed;
+  /* In front of modals and sheets, which are at 20. */
+  z-index: 30;
 
-  bottom: 8px;
+  /* `--toast-offset`: the height of a bar at the bottom of the screen. */
+  bottom: calc(8px + var(--toast-offset, 0px));
   left: 50%;
 
   display: flex;

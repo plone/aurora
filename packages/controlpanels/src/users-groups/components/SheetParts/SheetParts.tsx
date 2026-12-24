@@ -12,6 +12,7 @@ import {
   useTranslate,
 } from '../../../provider/ControlPanelsProvider';
 import type { Message } from '../../../provider/messages';
+import { useToastOffset } from '../../../shared/useToastOffset';
 import { toFailure } from '../../failure';
 import { messages } from '../../messages';
 import { LockedReason } from '../LockedReason/LockedReason';
@@ -198,9 +199,11 @@ export function SaveBar({
   onSave: () => void;
 }) {
   const t = useTranslate();
+  const ref = useToastOffset();
   if (!sections && !problems) return null;
   return (
     <div
+      ref={ref}
       className={`
         sticky -bottom-6 z-10 -mx-6 mt-auto -mb-6 flex flex-col gap-3 border-0 border-t border-solid
         border-quanta-smoke bg-quanta-cream px-6 py-3 text-sm

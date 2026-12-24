@@ -148,6 +148,45 @@ test.describe('The users and groups control panel', () => {
     ).toBeChecked();
   });
 
+  test('shows its notifications in front of an open sheet', async ({
+    page,
+  }) => {
+    await page.goto(`${GROUPS}/news-team`);
+    const sheet = await openedSheet(page, 'News team');
+    const toasts = page.getByRole('region', { name: /notification/ });
+    const isInFront = () =>
+      toasts.evaluate((region) => {
+        const { x, y, width, height } = region.getBoundingClientRect();
+        return [0.1, 0.5, 0.9].every((part) =>
+          region.contains(
+            document.elementFromPoint(x + width * part, y + height / 2),
+          ),
+        );
+      });
+
+    // A phone, where the sheet covers the whole screen.
+    await page.setViewportSize({ width: 390, height: 844 });
+    await sheet.getByRole('button', { name: 'Remove Ann Lee' }).press('Enter');
+    await expect(toasts).toBeVisible();
+    await expect.poll(isInFront).toBe(true);
+
+    // And above the bar with the Save button.
+    await sheet.getByRole('textbox', { name: 'Description' }).fill('Writers');
+    const save = sheet.getByRole('button', { name: 'Save' });
+    await expect(save).toBeVisible();
+    await expect
+      .poll(async () => {
+        const toast = (await toasts.boundingBox())!;
+        return toast.y + toast.height <= (await save.boundingBox())!.y;
+      })
+      .toBe(true);
+
+    // Closing the toast leaves the sheet open.
+    await toasts.getByRole('button', { name: 'Close' }).click();
+    await expect(toasts).toHaveCount(0);
+    await expect(sheet).toBeVisible();
+  });
+
   test('asks before losing changes', async ({ page }) => {
     await page.goto(USERS);
     await page.getByRole('rowheader', { name: /Ann Lee/ }).click();
