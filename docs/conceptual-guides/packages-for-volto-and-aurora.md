@@ -11,7 +11,8 @@ myst:
 
 Some packages are meant to run unchanged in both Plone Aurora and Volto.
 `@plone/plate`, the editor, works in Volto through the volto-plate add-on.
-`@plone/controlpanels`, the content types control panel, works in Volto core.
+`@plone/controlpanels` has control panels with screens of their own, such as content types, and users and groups.
+Its content types control panel works in Volto core.
 
 The two apps differ in almost everything a UI touches: routing, translations, data fetching, styles and build.
 A package works in both when it touches none of them directly, and each app connects it to its own.

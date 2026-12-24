@@ -327,6 +327,37 @@ export function importReport(
   return report;
 }
 
+const EMAIL = /[^\s@"'<>(),;:]+@[^\s@"'<>(),;:]+/g;
+const escapeRegExp = (text: string) =>
+  text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+
+/**
+ * What "Copy error details" copies: the lines of the file and Plone's
+ * messages, without the names and emails of the users.
+ */
+export function importErrorReport(failed: ImportReport['failed']): string {
+  return failed
+    .map(({ row, error }) => {
+      const names = [row.username, row.email, row.fullname]
+        .filter((name): name is string => Boolean(name))
+        // A name inside another one goes last.
+        .sort((a, b) => b.length - a.length)
+        .map(escapeRegExp);
+      const text = names.length
+        ? error.replace(
+            // Only whole names: "ann" isn't part of "cannot".
+            new RegExp(
+              `(?<![\\p{L}\\p{N}])(?:${names.join('|')})(?![\\p{L}\\p{N}])`,
+              'giu',
+            ),
+            '[user]',
+          )
+        : error;
+      return `line ${row.line}: ${text.replace(EMAIL, '[email]')}`;
+    })
+    .join('\n');
+}
+
 /** The report of an import and of the one that tried its waiting rows again. */
 export const mergeReports = (
   before: ImportReport,

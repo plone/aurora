@@ -1,5 +1,6 @@
 import { parseCsv, readCsvFile } from './csv';
 import {
+  importErrorReport,
   importReport,
   mergeReports,
   planImport,
@@ -215,4 +216,22 @@ it('importReport tells the failed rows and the missing groups apart', () => {
       missingGroups: [],
     }),
   ).toEqual({ ...report, created: ['ann', 'cat', 'dan'], waiting: [] });
+});
+
+it('importErrorReport has no names or emails, also inside the messages', () => {
+  const { rows } = plan(
+    'username,email,fullname\nann,ann@x.org,Ann (Lee)\nzoé,Zoe@x.org,\nbob,b@x.org,',
+  );
+  const report = importErrorReport([
+    { row: rows[0], error: "User ann, ann@x.org, Ann (Lee) can't: cannot" },
+    { row: rows[1], error: 'zoé: zoe@x.org is used by other@y.org.' },
+    { row: rows[2], error: 'The username is already in use.' },
+  ]);
+  expect(report).toBe(
+    [
+      "line 2: User [user], [user], [user] can't: cannot",
+      'line 3: [user]: [user] is used by [email]',
+      'line 4: The username is already in use.',
+    ].join('\n'),
+  );
 });
