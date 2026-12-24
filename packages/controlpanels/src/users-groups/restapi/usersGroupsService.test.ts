@@ -36,14 +36,14 @@ const info = new Map(
 );
 
 describe('toUsersGroupsCapabilities', () => {
-  it('turns everything Plone offers on, and CSV off', () => {
+  it('turns everything Plone offers on', () => {
     expect(toUsersGroupsCapabilities({ directRoles: false })).toEqual({
       passwordReset: true,
       setPassword: true,
       localRolesCleanup: true,
       exactRoles: false,
-      csvExport: false,
-      csvImport: false,
+      csvExport: true,
+      csvImport: true,
       nestedGroups: true,
     });
   });

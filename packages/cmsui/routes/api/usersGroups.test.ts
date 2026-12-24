@@ -27,6 +27,8 @@ const driver = {
   resetPassword: vi.fn(),
   resetPasswords: vi.fn(),
   setUsersRoles: vi.fn(),
+  exportUsersCsv: vi.fn(),
+  importUsersCsv: vi.fn(),
   createGroup: vi.fn(),
   updateGroup: vi.fn(),
   deleteGroups: vi.fn(),
@@ -73,6 +75,21 @@ beforeEach(() => {
 afterEach(() => vi.resetAllMocks());
 
 describe('the @users-groups resource route', () => {
+  it('exports the users as a CSV text', async () => {
+    driver.exportUsersCsv.mockResolvedValue(new Blob(['id\nann\n']));
+    expect((await get('@export-users')).data).toEqual({ csv: 'id\nann\n' });
+  });
+
+  it('imports a CSV text', async () => {
+    const answer = await post('@import-users', { csv: 'username\nann\n' });
+    expect(answer.data).toBe('answer');
+    const file = driver.importUsersCsv.mock.calls[0][0] as Blob;
+    expect(await file.text()).toBe('username\nann\n');
+    expect(await post('@import-users', { csv: 1 })).toMatchObject({
+      init: { status: 400 },
+    });
+  });
+
   it.each([
     ['@settings', driver.getSettings],
     ['@roles', driver.listRoles],

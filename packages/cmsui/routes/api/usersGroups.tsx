@@ -62,6 +62,10 @@ function read(
       return driver.getUserSchema();
     case '@group-graph':
       return driver.listGroupGraph();
+    case '@export-users':
+      return driver
+        .exportUsersCsv?.()
+        .then(async (file) => ({ csv: await file.text() }));
     case 'users':
       return id
         ? driver.getUser(id)
@@ -85,6 +89,7 @@ function read(
  * - `GET /@users-groups/groups/{id}[?members=]`: `getGroup`
  * - `GET /@users-groups/@settings`, `@roles`, `@user-schema` and
  *   `@group-graph`
+ * - `GET /@users-groups/@export-users`: `exportUsersCsv`, as `{ csv }`
  */
 export async function loader({
   params,
@@ -155,6 +160,10 @@ const CHANGES: Record<
   '@set-users-roles': (driver, { ids, roles }) =>
     areIds(ids) && areSwitches(roles)
       ? driver.setUsersRoles(ids, roles)
+      : undefined,
+  '@import-users': (driver, { csv }) =>
+    isId(csv)
+      ? driver.importUsersCsv?.(new Blob([csv], { type: 'text/csv' }))
       : undefined,
   '@create-group': (driver, { group }) =>
     isObject(group) &&

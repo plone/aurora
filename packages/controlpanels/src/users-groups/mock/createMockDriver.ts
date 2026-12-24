@@ -3,6 +3,7 @@ import {
   type UsersGroupsCapabilities,
   type UsersGroupsDriver,
 } from '../driver';
+import { csvBlob, formatCsv, parseCsv, readCsvFile } from '../csv';
 import { AUTHENTICATED_USERS, buildGroupIndex } from '../groupGraph';
 import { groupRolesToSave, rolePatch } from '../roles';
 import {
@@ -19,6 +20,8 @@ import {
 import type {
   BulkResult,
   GroupDetails,
+  ImportResult,
+  NewUser,
   PrincipalRef,
   RoleInfo,
   UserDetails,
@@ -59,7 +62,7 @@ export interface UsersGroupsMockData {
 export interface UsersGroupsMockOptions {
   /** Replaces parts of the default data. */
   data?: Partial<UsersGroupsMockData>;
-  /** Over the defaults: every capability on except `exactRoles`, `csvExport`, `csvImport`. */
+  /** Over the defaults: every capability on except `exactRoles`. */
   capabilities?: Partial<UsersGroupsCapabilities>;
   /** Milliseconds every call waits. */
   latency?: number;
@@ -104,6 +107,8 @@ const DEFAULT_CAPABILITIES: UsersGroupsCapabilities = {
   passwordReset: true,
   setPassword: true,
   localRolesCleanup: true,
+  csvExport: true,
+  csvImport: true,
   nestedGroups: true,
 };
 
@@ -287,6 +292,105 @@ export function createUsersGroupsMockDriver(
     return result;
   }
 
+  /** `POST @users`, without the groups. */
+  function addUser(input: Omit<NewUser, 'groups'>): string {
+    const id =
+      input.username ||
+      (data.settings.useEmailAsLogin ? input.email : '') ||
+      input.email.split('@')[0];
+    if (userById(id)) throw fail(400, 'The username is already in use.');
+    data.users.push({
+      id,
+      username: id,
+      fullname: input.fullname ?? '',
+      email: input.email,
+      roles: input.roles.length ? [...input.roles] : ['Member'],
+      properties: input.properties,
+    });
+    return id;
+  }
+
+  const refuseRolesAtCreation = (roles: readonly string[]) => {
+    if (
+      siteAdmin &&
+      roles.some((role) => role !== 'Site Administrator' && role !== 'Member')
+    ) {
+      throw fail(401, 'Too many roles specified.');
+    }
+  };
+
+  function exportNow() {
+    return formatCsv([
+      ['id', 'username', 'fullname', 'email', 'roles', 'groups'],
+      ...data.users.map((user) => [
+        user.id,
+        user.username,
+        user.fullname,
+        user.email,
+        effectiveRoles(user).join(', '),
+        [AUTHENTICATED_USERS, ...groupsOf(user.id).sort()]
+          .slice(0, 25)
+          .join(', '),
+      ]),
+    ]);
+  }
+
+  function importNow(text: string): ImportResult {
+    const [header, ...records] = parseCsv(text);
+    const names = header?.cells ?? [];
+    const rows = records.map(({ line, cells }) => ({
+      line,
+      values: Object.fromEntries(names.map((name, i) => [name, cells[i]])),
+    }));
+    const listOf = (value = '') =>
+      value
+        .split(',')
+        .map((item) => item.trim())
+        .filter(Boolean);
+    const result: ImportResult = {
+      rows: [],
+      validationErrors: [],
+      groups: { succeeded: [], failed: [], skipped: [] },
+    };
+    if (rows.some(({ values }) => !values.email)) {
+      result.validationErrors.push({
+        line: null,
+        column: 'email',
+        message: "Property 'Email' is required.",
+        blocking: true,
+      });
+      return result;
+    }
+    // Like Plone: a refused role stops the whole file.
+    rows.forEach(({ values }) => refuseRolesAtCreation(listOf(values.roles)));
+    const members = new Map<string, string[]>();
+    for (const { line, values } of rows) {
+      const { username, email, fullname, roles, groups } = values;
+      try {
+        const userId = addUser({
+          username,
+          email,
+          fullname,
+          roles: listOf(roles),
+          sendPasswordReset: false,
+        });
+        for (const group of listOf(groups)) {
+          members.set(group, [...(members.get(group) ?? []), userId]);
+        }
+        result.rows.push({ line, userId });
+      } catch (error) {
+        result.rows.push({ line, error: (error as Error).message });
+      }
+    }
+    result.groups = bulk([...members.keys()], (group) =>
+      changeMembersNow(
+        group,
+        Object.fromEntries((members.get(group) ?? []).map((id) => [id, true])),
+      ),
+    );
+    return result;
+  }
+
   const refuseManagerAssignment = (roles: readonly string[]) => {
     if (siteAdmin && roles.includes('Manager')) {
       throw fail(
@@ -341,27 +445,8 @@ export function createUsersGroupsMockDriver(
     getUser: call((id) => detailsOf(requireUser(id))),
 
     createUser: call((input) => {
-      const id =
-        input.username ||
-        (data.settings.useEmailAsLogin ? input.email : '') ||
-        input.email.split('@')[0];
-      if (userById(id)) throw fail(400, 'The username is already in use.');
-      if (
-        siteAdmin &&
-        input.roles.some(
-          (role) => role !== 'Site Administrator' && role !== 'Member',
-        )
-      ) {
-        throw fail(401, 'Too many roles specified.');
-      }
-      data.users.push({
-        id,
-        username: id,
-        fullname: input.fullname ?? '',
-        email: input.email,
-        roles: input.roles.length ? [...input.roles] : ['Member'],
-        properties: input.properties,
-      });
+      refuseRolesAtCreation(input.roles);
+      const id = addUser(input);
       // `POST @users` ignores `groups`: they're added one by one afterwards.
       const memberships = bulk(input.groups, (group) =>
         changeMembersNow(group, { [id]: true }),
@@ -403,6 +488,24 @@ export function createUsersGroupsMockDriver(
           resetPasswords: call((ids: string[]) =>
             bulk(ids, (id) => requireUser(id)),
           ),
+        }
+      : {}),
+
+    // Files can't be copied like the other answers.
+    ...(capabilities.csvExport
+      ? {
+          exportUsersCsv: async () => {
+            await delay();
+            return csvBlob(exportNow());
+          },
+        }
+      : {}),
+    ...(capabilities.csvImport
+      ? {
+          importUsersCsv: async (file: Blob) => {
+            await delay();
+            return importNow(await readCsvFile(file));
+          },
         }
       : {}),
 

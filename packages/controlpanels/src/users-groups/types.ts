@@ -247,7 +247,7 @@ export interface CreateUserResult {
   warning?: { kind: 'notReread'; status?: number; details: string };
 }
 
-/** PR 8 (declared now with `importUsersCsv`). */
+/** A user in a CSV file to import. */
 export interface CsvUserRow {
   line: number;
   username?: string;
@@ -258,6 +258,7 @@ export interface CsvUserRow {
   properties: Record<string, string>;
 }
 
+/** Why Plone refused a file. */
 export interface CsvProblem {
   line: number | null;
   column?: string;
@@ -266,7 +267,10 @@ export interface CsvProblem {
 }
 
 export interface ImportResult {
+  /** One for each user of the file, in its order. Empty when Plone refused the whole file. */
   rows: Array<{ line: number; userId?: string; error?: string }>;
+  /** Why Plone refused the whole file: then no user was created. */
   validationErrors: CsvProblem[];
+  /** By group: whether the new users could be added to it. */
   groups: BulkResult;
 }

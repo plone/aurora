@@ -934,6 +934,194 @@ export const messages = defineMessages({
     id: 'controlpanels.usersGroups.matrix.moreGroups',
     defaultMessage: 'Show more groups',
   },
+  csvExport: {
+    id: 'controlpanels.usersGroups.csv.export',
+    defaultMessage: 'Export CSV',
+  },
+  csvExportHelp: {
+    id: 'controlpanels.usersGroups.csv.exportHelp',
+    defaultMessage:
+      'The exported file has the roles and groups users really have, also through other groups, with at most 25 groups for each user.',
+  },
+  csvExportError: {
+    id: 'controlpanels.usersGroups.csv.exportError',
+    defaultMessage: "The users couldn't be exported.",
+  },
+  csvImport: {
+    id: 'controlpanels.usersGroups.csv.import',
+    defaultMessage: 'Import users…',
+  },
+  csvImportTitle: {
+    id: 'controlpanels.usersGroups.csv.importTitle',
+    defaultMessage: 'Import users',
+  },
+  csvIntro: {
+    id: 'controlpanels.usersGroups.csv.intro',
+    defaultMessage:
+      'Choose a CSV file with one user in each row. You can check them before anything is changed.',
+  },
+  csvRequired: {
+    id: 'controlpanels.usersGroups.csv.required',
+    defaultMessage: 'Columns the file needs: {{columns}}.',
+  },
+  csvOptional: {
+    id: 'controlpanels.usersGroups.csv.optional',
+    defaultMessage:
+      'It can also have: {{columns}}. Separate several roles or groups with commas.',
+  },
+  csvPasswordHelp: {
+    id: 'controlpanels.usersGroups.csv.passwordHelp',
+    defaultMessage:
+      'Users without a password in the file get an email with a link to choose one.',
+  },
+  csvTemplate: {
+    id: 'controlpanels.usersGroups.csv.template',
+    defaultMessage: 'Download a template',
+  },
+  csvChoose: {
+    id: 'controlpanels.usersGroups.csv.choose',
+    defaultMessage: 'Choose a file',
+  },
+  csvChooseOther: {
+    id: 'controlpanels.usersGroups.csv.chooseOther',
+    defaultMessage: 'Choose another file',
+  },
+  csvReading: {
+    id: 'controlpanels.usersGroups.csv.reading',
+    defaultMessage: 'Checking the file…',
+  },
+  csvReadError: {
+    id: 'controlpanels.usersGroups.csv.readError',
+    defaultMessage: "The file couldn't be read.",
+  },
+  csvNoRows: {
+    id: 'controlpanels.usersGroups.csv.noRows',
+    defaultMessage: 'The file has no users.',
+  },
+  csvMissingColumn: {
+    id: 'controlpanels.usersGroups.csv.missingColumn',
+    defaultMessage: 'The file has no column "{{column}}".',
+  },
+  csvPreview: {
+    id: 'controlpanels.usersGroups.csv.preview',
+    defaultMessage:
+      'To import: {{ready}}. Left out because of a problem: {{blocked}}.',
+  },
+  csvCleaned: {
+    id: 'controlpanels.usersGroups.csv.cleaned',
+    defaultMessage:
+      'Roles and groups that users only get from their groups are left out of the list: they get them anyway.',
+  },
+  csvIgnoredColumns: {
+    id: 'controlpanels.usersGroups.csv.ignoredColumns',
+    defaultMessage: 'These columns are ignored: {{columns}}.',
+  },
+  csvRowsShown: {
+    id: 'controlpanels.usersGroups.csv.rowsShown',
+    defaultMessage:
+      'Rows shown: {{number}} of {{total}}. The ones with problems come first.',
+  },
+  csvColumnLine: {
+    id: 'controlpanels.usersGroups.csv.columnLine',
+    defaultMessage: 'Line',
+  },
+  csvColumnCheck: {
+    id: 'controlpanels.usersGroups.csv.columnCheck',
+    defaultMessage: 'Check',
+  },
+  csvReady: {
+    id: 'controlpanels.usersGroups.csv.ready',
+    defaultMessage: 'Ready',
+  },
+  csvBlocked: {
+    id: 'controlpanels.usersGroups.csv.blocked',
+    defaultMessage: "Won't be imported",
+  },
+  csvTooManyCells: {
+    id: 'controlpanels.usersGroups.csv.tooManyCells',
+    defaultMessage: 'More cells than columns',
+  },
+  csvNoUsername: {
+    id: 'controlpanels.usersGroups.csv.noUsername',
+    defaultMessage: 'No username',
+  },
+  csvNoEmail: {
+    id: 'controlpanels.usersGroups.csv.noEmail',
+    defaultMessage: 'No email address',
+  },
+  csvBadEmail: {
+    id: 'controlpanels.usersGroups.csv.badEmail',
+    defaultMessage: "The email address isn't valid",
+  },
+  csvDuplicate: {
+    id: 'controlpanels.usersGroups.csv.duplicate',
+    defaultMessage: 'The same user as in line {{line}}',
+  },
+  csvExists: {
+    id: 'controlpanels.usersGroups.csv.exists',
+    defaultMessage: 'The site already has this user',
+  },
+  csvUnknownRoles: {
+    id: 'controlpanels.usersGroups.csv.unknownRoles',
+    defaultMessage:
+      "Without these roles, which the site doesn't have: {{names}}",
+  },
+  csvRefusedRoles: {
+    id: 'controlpanels.usersGroups.csv.refusedRoles',
+    defaultMessage:
+      "Without these roles, which you can't give to a new user: {{names}}",
+  },
+  csvUnknownGroups: {
+    id: 'controlpanels.usersGroups.csv.unknownGroups',
+    defaultMessage:
+      "Without these groups, which the site doesn't have: {{names}}",
+  },
+  csvRefusedGroups: {
+    id: 'controlpanels.usersGroups.csv.refusedGroups',
+    defaultMessage:
+      "Without these groups, which you can't add users to: {{names}}",
+  },
+  csvConfirm: {
+    id: 'controlpanels.usersGroups.csv.confirm',
+    defaultMessage: 'Import: {{number}}',
+  },
+  csvImporting: {
+    id: 'controlpanels.usersGroups.csv.importing',
+    defaultMessage: 'Importing the users. This can take a while.',
+  },
+  csvImportError: {
+    id: 'controlpanels.usersGroups.csv.importError',
+    defaultMessage: "The users couldn't be imported.",
+  },
+  csvMaybeImported: {
+    id: 'controlpanels.usersGroups.csv.maybeImported',
+    defaultMessage:
+      'Some may have been created: look at the list before you try again.',
+  },
+  csvRefused: {
+    id: 'controlpanels.usersGroups.csv.refused',
+    defaultMessage: 'Plone refused the file, and no user was created.',
+  },
+  csvResult: {
+    id: 'controlpanels.usersGroups.csv.result',
+    defaultMessage: 'Users created: {{created}}. Not created: {{failed}}.',
+  },
+  csvFailedRows: {
+    id: 'controlpanels.usersGroups.csv.failedRows',
+    defaultMessage: 'Not created',
+  },
+  csvMissingGroups: {
+    id: 'controlpanels.usersGroups.csv.missingGroups',
+    defaultMessage: 'Created, but not added to all their groups',
+  },
+  csvRowName: {
+    id: 'controlpanels.usersGroups.csv.rowName',
+    defaultMessage: 'Line {{line}}, {{name}}',
+  },
+  csvClose: {
+    id: 'controlpanels.usersGroups.csv.close',
+    defaultMessage: 'Close',
+  },
 });
 
 /** Why something is unavailable, by `AccessReason`. */

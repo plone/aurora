@@ -36,9 +36,9 @@ export interface UsersGroupsCapabilities {
   localRolesCleanup: boolean;
   /** The backend tells direct roles apart (plone.restapi upstream fix; off today). */
   exactRoles: boolean;
-  /** `exportUsersCsv` is available (PR 8). */
+  /** `exportUsersCsv` is available. */
   csvExport: boolean;
-  /** `importUsersCsv` is available (PR 8). */
+  /** `importUsersCsv` is available. */
   csvImport: boolean;
   /** Groups may be added to and removed from groups. Nesting is always shown. */
   nestedGroups: boolean;
@@ -116,7 +116,12 @@ export interface UsersGroupsDriver {
   /** One group, many principals, in one change. */
   changeMembers(groupId: string, changes: MembershipChanges): Promise<void>;
 
+  /** Every user, as Plone exports them: with inherited roles and groups. */
   exportUsersCsv?(): Promise<Blob>;
+  /**
+   * Creates the users of the file, then adds them to its groups. A user who
+   * can't be created doesn't stop the others.
+   */
   importUsersCsv?(file: Blob): Promise<ImportResult>;
 }
 
