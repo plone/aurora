@@ -25,6 +25,9 @@
         "mainContent": "Skip to main content",
         "navigation": "Skip to navigation",
         "footer": "Skip to footer"
+      },
+      "relatedItems": {
+        "title": "Related items"
       }
     },
     "contenttypes": {
