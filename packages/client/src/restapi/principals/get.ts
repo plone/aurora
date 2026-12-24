@@ -20,9 +20,8 @@ export async function getPrincipals(
 
   const options: ApiRequestParams = {
     config: this.config,
-    params: {},
+    params: { search: validatedArgs.search },
   };
-  const principalsPath = `/@principals?search=${validatedArgs.search}`;
 
-  return apiRequest('get', principalsPath, options);
+  return apiRequest('get', '/@principals', options);
 }

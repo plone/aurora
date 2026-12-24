@@ -35,6 +35,27 @@ describe('Get User', () => {
     expect(result.data.id).toBe(userData.username);
   });
 
+  test('Successful - b_size', async () => {
+    const username = `getTestUser${uuid()}`;
+    await cli.createUser({
+      data: {
+        username,
+        email: `${username}@example.com`,
+        password: 'password',
+      },
+    });
+
+    await cli.updateGroup({
+      id: 'Reviewers',
+      data: { users: { [username]: true } },
+    });
+
+    const result = await cli.getUser({ id: username, b_size: 1 });
+
+    expect(result.data.groups.items).toHaveLength(1);
+    expect(result.data.groups.items_total).toBeGreaterThan(1);
+  });
+
   test('Failure', async () => {
     const userData = {
       username: 'getTestUserFail',

@@ -25,6 +25,12 @@ describe('Get Principals', () => {
     expect(result.data.groups[0].id).toBe('Reviewers');
   });
 
+  test('Successful - special characters', async () => {
+    const result = await cli.getPrincipals({ search: 'Reviewers&search=x' });
+
+    expect(result.data.groups).toEqual([]);
+  });
+
   test('Successful - user', async () => {
     const userData = {
       username: `principals-user`,
