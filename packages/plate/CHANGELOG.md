@@ -8,6 +8,32 @@
 
 <!-- towncrier release notes start -->
 
+## 1.0.0-alpha.38 (2026-12-24)
+
+### Feature
+
+- Applied the `schemaEnhancer` of a Plone block and of its selected variation to its settings schema and its style fields. Added a `schemaEnhancer` for Plate.js blocks, in `config.blocks.plateBlocksConfig`. @sneridagh [#571](https://github.com/plone/aurora/issues/571)
+- Added a rich text editor for the rich text fields of content: the `richtext-editor` preset and the `RichTextEditor` component, with a fixed toolbar, and the `htmlToValue` and `valueToHtml` functions, which convert the HTML of a rich text field to a Plate value and back. @ericof [#600](https://github.com/plone/aurora/issues/600)
+- Added block variations: a Plone block with more than one variation has a "Variation" field in its settings, and its `view` and `edit` get the selected variation, or the default one, as `variation`. @sneridagh [#613](https://github.com/plone/aurora/issues/613)
+- Added a list of the editor's keyboard shortcuts, which ⌘/ or Ctrl+/ opens, and a button in the toolbars and the block menu. The tooltips of the toolbar buttons, the "Turn into" menu and the block menu show the shortcut of each action, with the keys of the user's platform, read from the editor's plugins. Added a button that opens the list to the settings of a text block, at the bottom of the sidebar. Added the shortcuts of the numbered, bulleted and to-do lists: ⌘⌥7, ⌘⇧8 and ⌘⇧9, or Ctrl+Alt+7, Ctrl+Shift+8 and Ctrl+Shift+9. @sneridagh 
+- Added insert points between the blocks of the page and of the columns of a grid, shown on hover (and around the selected block on touch screens), and one that always shows under the last block of the page: a line with a round + in its middle, which opens a block chooser with a filter. The chooser offers the most used blocks first (`mostUsed` in a block's configuration, or in an item of the slash menu), then the Plone blocks. The page changes only once a block is chosen, and the other blocks move to make room for it. The panels of an accordion use the same insert points, instead of a "+ Block" button, and "+ Panel" looks and moves like them. @sneridagh 
+- Added the `singleBlock` option to the grid, so each column holds either one Plone block, or text, as in Volto: an empty column only has a + button that opens the block chooser. It's off by default. @sneridagh 
+- Every block offers a Theme, one of `config.blocks.themes`: Plone blocks, the Plate.js blocks of `config.blocks.plateBlocksConfig` (paragraphs, headings, tables…), and the accordion and the grid. The settings render the Theme in the Appearance section after the block's own, with `LayoutAndAppearance`, which renders the width, the alignment and the size in a Layout section too, taken out of the block's fieldsets with `withoutLayoutAndAppearance`. The grid's Headline comes first in its settings, and its gap and stacking are in its Columns section, and paragraphs and headings also have their Theme in the editor toolbar: a button with the current theme, which opens a short list of the themes and sets the theme of all the selected blocks. The picker shows the themes as swatches, previews a theme on hover or keyboard focus, marks the default, offers Reset to default, and says when a stored theme no longer exists. The theme is stored in the block's `theme` field, only when an editor chooses one, and painted by `@plone/layout`. The blocks inside an accordion or a grid take its theme: their settings show it, and lead to the container. A block config turns it off with `blockThemes: false`. @sneridagh 
+- The "/" menu has the look and the sections of the block chooser: the most used blocks, the Plone blocks, the layout blocks and the text blocks. In both, the arrow keys go through every block in the order of the list, and `config.blocks.blocksOrder` sets that order. In the menu, the other blocks move to make room for the new one. @sneridagh 
+- The sections of the block chooser and the "/" menu follow `config.blocks.groupBlocksOrder`, and each block is in the one that the `group` of its configuration says, as in Volto. @sneridagh 
+
+### Bugfix
+
+- Fixed the "/" menu in the columns of a grid: after a click on a text block, what was typed next was lost. @sneridagh 
+- Fixed the cursor going to the block above when inserting a blockquote from the "/" menu. @sneridagh 
+- Fixed the empty line that stayed above a table, an accordion, a grid or columns inserted from the "/" menu. @sneridagh 
+- Fixed the filter of the slash menu, which dropped every typed key with `slate-react` 0.147, which `platejs` 53.5 brings to projects that install the packages. @sneridagh 
+- Fixed the shortcut in the tooltip of the Strikethrough button, which showed ⌘⇧M instead of ⌘⇧X. @sneridagh 
+- Fixed the shortcuts with Ctrl+Alt for keyboards that type characters with AltGr, such as "@" in a Spanish one: they no longer turn the block into a heading if the browser reports AltGr as Ctrl+Alt. @sneridagh 
+- Fixed tooltips blocking clicks on their trigger while they slide in. In Firefox, a press on a block's drag grip landed on its "Drag to move" tooltip, and the editor dropped the block selection. Tooltip content now ignores pointer events. @MrTango 
+- The frame of the selected Plone block goes around its content, at the block's width, and no longer includes the gap to the next block. @sneridagh 
+- The placeholder of an empty line in the page is translated, like the one in accordion panels. @sneridagh 
+
 ## 1.0.0-alpha.37 (2026-12-10)
 
 ### Feature

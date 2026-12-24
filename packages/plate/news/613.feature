@@ -1,1 +1,0 @@
-Added block variations: a Plone block with more than one variation has a "Variation" field in its settings, and its `view` and `edit` get the selected variation, or the default one, as `variation`. @sneridagh

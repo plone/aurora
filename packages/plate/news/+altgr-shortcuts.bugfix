@@ -1,1 +1,0 @@
-Fixed the shortcuts with Ctrl+Alt for keyboards that type characters with AltGr, such as "@" in a Spanish one: they no longer turn the block into a heading if the browser reports AltGr as Ctrl+Alt. @sneridagh
