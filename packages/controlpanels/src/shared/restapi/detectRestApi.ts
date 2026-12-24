@@ -22,6 +22,8 @@ export interface RestApiBackend {
   behaviors: boolean;
   /** `@workflows`, on top of `@content-types`. */
   workflows: boolean;
+  /** plone.restapi tells a user's direct roles apart from inherited ones (not released yet: always false until there's something to probe). */
+  directRoles: boolean;
 }
 
 /** `true` when there, `false` when not (404), `null` when it can't tell. */
@@ -60,6 +62,7 @@ export async function detectRestApi(
       // of `@content-types`.
       behaviors: contentTypes && behaviors,
       workflows: contentTypes && workflows,
+      directRoles: false,
     },
     clear: site !== null && !answers.includes(null),
   };
