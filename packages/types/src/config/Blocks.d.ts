@@ -32,7 +32,7 @@ export interface BlocksConfig {
    *   Plone blocks as `ploneBlock` nodes. A default with a `main` region, in
    *   the `blocks` field of the content type's schema, wins over it.
    */
-  initialBlocks: Record<string, PlateDocument>;
+  initialBlocks: Record<string, InitialBlocks>;
   /**
    * Where the editor of a new item places the cursor, by content type: the
    * first node of the initial value whose type is this name (such as `title`),
@@ -52,6 +52,16 @@ export interface BlocksConfig {
  * `children` hold text leaves (`{ text }`) or nested elements.
  */
 export type PlateDocument = PlateElement[];
+
+/**
+ * The initial blocks in Volto's shape: block types, or block data with `@type`.
+ * Plone Aurora doesn't read it.
+ */
+export type VoltoInitialBlocks =
+  string[] | Array<{ '@type': string } & Record<string, any>>;
+
+/** The blocks a new item starts with, in the shape that the app reads. */
+export type InitialBlocks = PlateDocument | VoltoInitialBlocks;
 
 /** An element of a Plate document. */
 export interface PlateElement {

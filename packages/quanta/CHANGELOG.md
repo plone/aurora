@@ -8,6 +8,16 @@
 
 <!-- towncrier release notes start -->
 
+## 1.0.0-alpha.11 (2026-12-24)
+
+### Feature
+
+- Added the `Badge` component. @giuliaghisini [#535](https://github.com/plone/aurora/issues/535)
+
+### Bugfix
+
+- Unified the color of the placeholders, with enough contrast, and made the disabled dates and search icon visible. @giuliaghisini @sneridagh 
+
 ## 1.0.0-alpha.10 (2026-12-03)
 
 ### Bugfix

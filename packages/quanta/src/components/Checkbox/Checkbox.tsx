@@ -81,7 +81,7 @@ const iconStyles =
 
 export interface CheckboxProps extends CheckboxFieldProps {
   children?: React.ReactNode;
-  description?: string;
+  description?: React.ReactNode;
   errorMessage?: string | ((validation: ValidationResult) => string);
 }
 

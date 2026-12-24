@@ -1,0 +1,1 @@
+Added the users and groups control panel, at `/@@controlpanel/users-groups`, for Managers and Site Administrators. For now it lists the users, with search, filters and their direct and inherited roles. The URLs of Volto's `users`, `groups` and `usergroupmembership` control panels redirect to it. @sneridagh

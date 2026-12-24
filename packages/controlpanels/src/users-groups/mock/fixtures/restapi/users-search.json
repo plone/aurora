@@ -1,0 +1,240 @@
+{
+  "@id": "http://localhost:8080/Plone/@users",
+  "items": [
+    {
+      "@id": "http://localhost:8080/Plone/@users/plip479-anna",
+      "description": null,
+      "email": "anna@example.com",
+      "fullname": "Anna Rossi",
+      "groups": {
+        "@id": "http://localhost:8080/Plone/++api++/@users?search=plip479&limit=26",
+        "items": [
+          {
+            "id": "AuthenticatedUsers",
+            "title": "AuthenticatedUsers"
+          },
+          {
+            "id": "plip479-editors",
+            "title": "plip479-editors"
+          }
+        ],
+        "items_total": 2
+      },
+      "home_page": null,
+      "id": "plip479-anna",
+      "location": null,
+      "portrait": null,
+      "roles": ["Contributor", "Editor", "Reviewer"],
+      "username": "plip479-anna"
+    },
+    {
+      "@id": "http://localhost:8080/Plone/@users/plip479-bob",
+      "description": null,
+      "email": "bob@example.com",
+      "fullname": "Bob Bianchi",
+      "groups": {
+        "@id": "http://localhost:8080/Plone/++api++/@users?search=plip479&limit=26",
+        "items": [
+          {
+            "id": "AuthenticatedUsers",
+            "title": "AuthenticatedUsers"
+          },
+          {
+            "id": "plip479-editors",
+            "title": "plip479-editors"
+          },
+          {
+            "id": "plip479-press",
+            "title": "plip479-press"
+          }
+        ],
+        "items_total": 3
+      },
+      "home_page": null,
+      "id": "plip479-bob",
+      "location": null,
+      "portrait": null,
+      "roles": ["Contributor", "Editor", "Member", "Reviewer"],
+      "username": "plip479-bob"
+    },
+    {
+      "@id": "http://localhost:8080/Plone/@users/plip479-dup",
+      "description": null,
+      "email": "dup@example.com",
+      "fullname": "Dora Duplicate",
+      "groups": {
+        "@id": "http://localhost:8080/Plone/++api++/@users?search=plip479&limit=26",
+        "items": [
+          {
+            "id": "AuthenticatedUsers",
+            "title": "AuthenticatedUsers"
+          },
+          {
+            "id": "plip479-editors",
+            "title": "plip479-editors"
+          },
+          {
+            "id": "plip479-g01",
+            "title": "plip479-g01"
+          },
+          {
+            "id": "plip479-g02",
+            "title": "plip479-g02"
+          },
+          {
+            "id": "plip479-g03",
+            "title": "plip479-g03"
+          },
+          {
+            "id": "plip479-g04",
+            "title": "plip479-g04"
+          },
+          {
+            "id": "plip479-g05",
+            "title": "plip479-g05"
+          },
+          {
+            "id": "plip479-g06",
+            "title": "plip479-g06"
+          },
+          {
+            "id": "plip479-g07",
+            "title": "plip479-g07"
+          },
+          {
+            "id": "plip479-g08",
+            "title": "plip479-g08"
+          },
+          {
+            "id": "plip479-g09",
+            "title": "plip479-g09"
+          },
+          {
+            "id": "plip479-g10",
+            "title": "plip479-g10"
+          },
+          {
+            "id": "plip479-g11",
+            "title": "plip479-g11"
+          },
+          {
+            "id": "plip479-g12",
+            "title": "plip479-g12"
+          },
+          {
+            "id": "plip479-g13",
+            "title": "plip479-g13"
+          },
+          {
+            "id": "plip479-g14",
+            "title": "plip479-g14"
+          },
+          {
+            "id": "plip479-g15",
+            "title": "plip479-g15"
+          },
+          {
+            "id": "plip479-g16",
+            "title": "plip479-g16"
+          },
+          {
+            "id": "plip479-g17",
+            "title": "plip479-g17"
+          },
+          {
+            "id": "plip479-g18",
+            "title": "plip479-g18"
+          },
+          {
+            "id": "plip479-g19",
+            "title": "plip479-g19"
+          },
+          {
+            "id": "plip479-g20",
+            "title": "plip479-g20"
+          },
+          {
+            "id": "plip479-g21",
+            "title": "plip479-g21"
+          },
+          {
+            "id": "plip479-g22",
+            "title": "plip479-g22"
+          },
+          {
+            "id": "plip479-g23",
+            "title": "plip479-g23"
+          },
+          {
+            "id": "plip479-g24",
+            "title": "plip479-g24"
+          },
+          {
+            "id": "plip479-g25",
+            "title": "plip479-g25"
+          },
+          {
+            "id": "plip479-g26",
+            "title": "plip479-g26"
+          }
+        ],
+        "items_total": 28
+      },
+      "home_page": null,
+      "id": "plip479-dup",
+      "location": null,
+      "portrait": null,
+      "roles": ["Editor"],
+      "username": "plip479-dup"
+    },
+    {
+      "@id": "http://localhost:8080/Plone/@users/plip479-mgr",
+      "description": null,
+      "email": "mgr@example.com",
+      "fullname": "Marco Manager",
+      "groups": {
+        "@id": "http://localhost:8080/Plone/++api++/@users?search=plip479&limit=26",
+        "items": [
+          {
+            "id": "Administrators",
+            "title": "Administrators"
+          },
+          {
+            "id": "AuthenticatedUsers",
+            "title": "AuthenticatedUsers"
+          }
+        ],
+        "items_total": 2
+      },
+      "home_page": null,
+      "id": "plip479-mgr",
+      "location": null,
+      "portrait": null,
+      "roles": ["Manager", "Member"],
+      "username": "plip479-mgr"
+    },
+    {
+      "@id": "http://localhost:8080/Plone/@users/plip479-sa",
+      "description": null,
+      "email": "sa@example.com",
+      "fullname": "Sara Admin",
+      "groups": {
+        "@id": "http://localhost:8080/Plone/++api++/@users?search=plip479&limit=26",
+        "items": [
+          {
+            "id": "AuthenticatedUsers",
+            "title": "AuthenticatedUsers"
+          }
+        ],
+        "items_total": 1
+      },
+      "home_page": null,
+      "id": "plip479-sa",
+      "location": null,
+      "portrait": null,
+      "roles": ["Site Administrator"],
+      "username": "plip479-sa"
+    }
+  ],
+  "items_total": 5
+}

@@ -9,8 +9,9 @@ import {
   createRestApiContentRulesDriver,
   errorMessage,
 } from '@plone/controlpanels';
-import { restApiRequest } from '../../helpers/contentTypesBackend';
 import { parseContentRulesCall } from '../../helpers/contentRulesCalls';
+import { restApiRequest } from '../../helpers/restApiBackend';
+import { isSameOrigin } from '../../helpers/sameOrigin';
 
 const json = (body: unknown, status = 200) =>
   data(body ?? null, {
@@ -24,7 +25,9 @@ const json = (body: unknown, status = 200) =>
  * `POST /@content-rules` with `{ method, args }` calls a method of
  * `@plone/controlpanels`' plone.restapi driver on the server, with the
  * user's credentials. Only the methods in `contentRulesCalls` can be called,
- * and plone.restapi checks the user's permissions.
+ * and plone.restapi checks the user's permissions. Only for this site's own
+ * pages: the login is in a cookie, which the browser would also send for
+ * another site's.
  */
 export async function action({
   request,
@@ -33,6 +36,13 @@ export async function action({
   await requireAuthCookie(request);
   if (request.method !== 'POST') {
     return json({ message: 'Method not allowed' }, 405);
+  }
+  if (!isSameOrigin(request)) {
+    return json({ message: 'Not allowed from another site' }, 403);
+  }
+  const type = request.headers.get('Content-Type')?.split(';')[0].trim();
+  if (type !== 'application/json') {
+    return json({ message: 'Only JSON is accepted' }, 415);
   }
   const call = parseContentRulesCall(await request.json().catch(() => null));
   if (!call) return json({ message: 'Invalid call' }, 400);

@@ -1,0 +1,53 @@
+name: Volto compatibility
+on:
+  # Pull requests run on the pull_request event only, so each check reports once
+  # per pull request, from this repository or a fork, and can be required.
+  push:
+    branches:
+      - main
+    paths: &paths
+      - 'packages/types/**'
+      - 'packages/registry/**'
+      - 'packages/icons/**'
+      - 'packages/components/**'
+      - 'packages/quanta/**'
+      - 'packages/scripts/check-volto.js'
+      - '.github/workflows/volto.yml'
+      - 'catalog.json'
+  pull_request:
+    paths: *paths
+  workflow_dispatch:
+
+env:
+  node-version: 26.x
+  # The branch where Volto 20 is developed. Change it to `main` when it's merged.
+  volto-branch: volto20
+
+# Cancel the runs of a branch or pull request that a newer push supersedes,
+# except on main, where every commit runs to completion.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
+
+jobs:
+  # Volto installs these packages from npm. This runs its type check, its unit
+  # tests and its production build with the ones of this branch.
+  volto:
+    name: Volto with the shared packages
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+      - name: Set up Node.js environment
+        uses: ./.github/actions/node_env_setup
+        with:
+          node-version: ${{ env.node-version }}
+
+      # Outside this repository, so Volto can't find its `node_modules`.
+      - name: Clone Volto
+        run: git clone --depth 1 --branch ${{ env.volto-branch }} https://github.com/plone/volto.git "$RUNNER_TEMP/volto"
+
+      - name: Check Volto with the packed packages
+        run: pnpm check:volto "$RUNNER_TEMP/volto"
+        env:
+          CYPRESS_INSTALL_BINARY: '0'

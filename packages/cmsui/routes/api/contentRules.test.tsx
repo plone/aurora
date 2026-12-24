@@ -19,11 +19,20 @@ vi.mock('@plone/controlpanels', async (importOriginal) => ({
   createRestApiContentRulesDriver: vi.fn(() => driver),
 }));
 
-const call = async (body: unknown, method = 'POST') => {
+const call = async (
+  body: unknown,
+  method = 'POST',
+  headers: Record<string, string> = {},
+) => {
   const context = new RouterContextProvider();
   context.set(ploneClientContext, { config: {} } as never);
   const request = new Request('http://localhost/@content-rules', {
     method,
+    headers: {
+      'Content-Type': 'application/json',
+      'Sec-Fetch-Site': 'same-origin',
+      ...headers,
+    },
     body: JSON.stringify(body),
   });
   const { data, init } = (await action({
@@ -78,6 +87,15 @@ describe('@content-rules', () => {
 
   it('refuses other HTTP methods', async () => {
     expect((await call({ method: 'listRules' }, 'DELETE')).status).toBe(405);
+  });
+
+  it.each([
+    ['another site', { 'Sec-Fetch-Site': 'cross-site' }, 403],
+    ['a form', { 'Content-Type': 'text/plain' }, 415],
+  ])('refuses a call from %s', async (_, headers, status) => {
+    const body = { method: 'getRule', args: ['rule-1'] };
+    expect((await call(body, 'POST', headers)).status).toBe(status);
+    expect(createRestApiContentRulesDriver).not.toHaveBeenCalled();
   });
 
   it('passes on what the backend says', async () => {

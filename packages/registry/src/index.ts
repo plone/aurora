@@ -402,8 +402,13 @@ class Config {
    * `downloadable` and `viewableInBrowser` exclude each other: `true` on one
    * removes the type from the other list, and both `true` throws.
    *
-   * `initialBlocks` takes a Plate document. A list in Volto's shape (block
-   * types, or block data) is not written, and a warning names the type.
+   * `initialBlocks` takes the shape that the app reads: a Plate document in
+   * Plone Aurora, a list of block types or block data in Volto. A list in
+   * Volto's shape never replaces a Plate document: it is not written, and a
+   * warning names the type.
+   *
+   * An `initialBlocksFocus` of `null` for the whole registry means that no
+   * block gets the focus, so it is kept.
    *
    * @param options - The content type and the fields to set.
    */
@@ -427,17 +432,24 @@ class Config {
       mapAt(settings, 'contentIcons')[type] = options.icon;
     }
     if (options.initialBlocks !== undefined) {
-      if (isPlateDocument(options.initialBlocks)) {
-        mapAt(blocks, 'initialBlocks')[type] = options.initialBlocks;
+      const initialBlocks = mapAt(blocks, 'initialBlocks');
+      if (
+        isPlateDocument(options.initialBlocks) ||
+        !isPlateDocument(initialBlocks[type])
+      ) {
+        initialBlocks[type] = options.initialBlocks;
       } else {
         // eslint-disable-next-line no-console
         console.warn(
-          `setContentType: the initialBlocks of "${type}" are not a Plate document, so they are not written. ` +
+          `setContentType: the initialBlocks of "${type}" are not a Plate document, so they don't replace the one it has. ` +
             'Each entry must be a Plate node, with children.',
         );
       }
     }
-    if (options.initialBlocksFocus !== undefined) {
+    if (
+      options.initialBlocksFocus !== undefined &&
+      blocks.initialBlocksFocus !== null
+    ) {
       mapAt(blocks, 'initialBlocksFocus')[type] = options.initialBlocksFocus;
     }
     if (options.downloadable !== undefined) {
@@ -775,11 +787,17 @@ class Config {
       Utility<Type> | undefined;
     if (!utilitiesForType) return [];
 
-    // Without dependencies, every utility of the type matches. With them, the
-    // prefix ends in the separator, so only that exact dependency set matches.
+    // Without dependencies, every utility of the type matches. With them, a
+    // utility matches when its sorted dependencies are the given ones, or start
+    // with them: `{ behaviorName, fieldName }` also gets the validators that
+    // are registered with a `format` too, as Volto's forms expect. The
+    // separator after the last pair keeps `widget:url` from matching
+    // `widget:url_list`.
     const depsPrefix = utilityDepsPrefix(dependencies);
-    const utilitiesKeys = Object.keys(utilitiesForType).filter((key) =>
-      key.startsWith(depsPrefix),
+    const utilitiesKeys = Object.keys(utilitiesForType).filter(
+      (key) =>
+        key.startsWith(depsPrefix) ||
+        key.startsWith(`${depsPrefix.slice(0, -1)}+`),
     );
     const utilities = utilitiesKeys.map((key) => utilitiesForType[key]);
 

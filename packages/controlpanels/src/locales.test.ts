@@ -4,12 +4,14 @@ import { fileURLToPath } from 'node:url';
 import { messages as contentRulesMessages } from './content-rules/messages';
 import { messages as contentTypesMessages } from './content-types/messages';
 import { messages as undoMessages } from './undo/messages';
+import { messages as usersGroupsMessages } from './users-groups/messages';
 
 // The panels' messages have keys in common, e.g. `title`, but not ids.
 const messages = [
   ...Object.values(contentRulesMessages),
   ...Object.values(contentTypesMessages),
   ...Object.values(undoMessages),
+  ...Object.values(usersGroupsMessages),
 ];
 
 // The catalogs, in i18next's `common` namespace. `en` is generated from the

@@ -52,6 +52,38 @@ export const Default: Story = {
   ),
 };
 
+/** The first column and the header stay in sight while the table scrolls. */
+export const StickyColumn: Story = {
+  render: () => (
+    <Table aria-label="Content types" className="max-h-60 max-w-lg">
+      <TableHeader>
+        <Column isRowHeader isSticky minWidth={140} resizable={false}>
+          Type
+        </Column>
+        {['Workflow', 'Items', 'Description', 'Behaviors', 'Layouts'].map(
+          (title) => (
+            <Column key={title} minWidth={180} resizable={false}>
+              {title}
+            </Column>
+          ),
+        )}
+      </TableHeader>
+      <TableBody items={types}>
+        {(type) => (
+          <Row>
+            <Cell isSticky>{type.title}</Cell>
+            <Cell>{type.workflow}</Cell>
+            <Cell>{type.items}</Cell>
+            <Cell>A {type.title}</Cell>
+            <Cell>Dublin Core</Cell>
+            <Cell>Default</Cell>
+          </Row>
+        )}
+      </TableBody>
+    </Table>
+  ),
+};
+
 function SelectableAndSortable() {
   const [selected, setSelected] = useState<Selection>(new Set(['Event']));
   const [sort, setSort] = useState<SortDescriptor>({

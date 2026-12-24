@@ -13,6 +13,8 @@ const hidden = { force: true };
 async function call<T>(page: Page, method: string, ...args: unknown[]) {
   const response = await page.request.post('/@content-rules', {
     data: { method, args },
+    // As the browser does for the site's own pages.
+    headers: { 'Sec-Fetch-Site': 'same-origin' },
   });
   expect(response.ok()).toBe(true);
   return (await response.json()) as T;
