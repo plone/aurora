@@ -8,7 +8,7 @@ vi.mock('@plone/react-router', () => ({
 }));
 
 const send = vi.fn();
-vi.mock('../../helpers/contentTypesBackend', () => ({
+vi.mock('../../helpers/restApiBackend', () => ({
   restApiRequest: () => send,
 }));
 

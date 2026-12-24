@@ -1,0 +1,1 @@
+Reworked the screens of the users and groups control panel after its design: reasons next to what is locked, what each change does before confirming it, a sidebar with the groups next to the matrix, an import in three steps that can go on after Plone stops, and layouts for small screens. The last Manager of a site can't be deleted or lose the role. @sneridagh

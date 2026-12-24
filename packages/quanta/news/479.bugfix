@@ -1,0 +1,1 @@
+Fixed the header of `Table`, which scrolled away with the rows in a table with a maximum height. @sneridagh

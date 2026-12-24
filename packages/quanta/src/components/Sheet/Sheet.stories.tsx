@@ -56,6 +56,12 @@ export const Default: Story = {
   ),
 };
 
+/** A wider side panel, for a form with several sections. */
+export const Large: Story = {
+  args: { size: 'lg' },
+  render: Default.render,
+};
+
 export const Left: Story = {
   args: { position: 'left' },
   render: Default.render,
