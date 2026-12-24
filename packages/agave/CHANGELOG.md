@@ -8,6 +8,12 @@
 
 <!-- towncrier release notes start -->
 
+## 1.0.0-alpha.16 (2026-12-24)
+
+### Internal
+
+- Noted that the main footer's grid-area assignments must stay in sync with its DOM order, set in `@plone/layout`'s `MainFooter.tsx`, to keep the visual and reading order aligned. @Wagner3UB 
+
 ## 1.0.0-alpha.15 (2026-12-09)
 
 ### Bugfix
