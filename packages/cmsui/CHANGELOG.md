@@ -8,6 +8,31 @@
 
 <!-- towncrier release notes start -->
 
+## 1.0.0-alpha.26 (2026-12-24)
+
+### Feature
+
+- Rebuilt the "Links and references" view (`@@links-to-item`): the breadcrumbs, and a section for each kind of relation, with a table of the content that links to the item or references it, its review state and its type. The toolbar has a back button, and the document title names the view. @ilariamassa96 @sneridagh [#488](https://github.com/plone/aurora/issues/488)
+- Added the "URL Management" control panel (`@@controlpanel/aliases`) as in Volto: it lists the alternative URLs of the site in a paginated table, filters them by path, origin and creation date, and adds, edits, removes and bulk uploads them from a CSV file. @ilariamassa96 @sneridagh [#515](https://github.com/plone/aurora/issues/515)
+- Applied the `schemaEnhancer` of a block and of its selected variation in the block settings, and validated the fields they add. @sneridagh [#571](https://github.com/plone/aurora/issues/571)
+- Added a rich text widget to the content form, for the `richtext` widget and the `Rich Text` factory, such as the text of the `plone.richtext` behavior. It edits paragraphs, headings, lists, links, and bold and italic text with the text editor of `@plone/plate`, and warns when the HTML has formatting that the editor does not support. @ericof [#600](https://github.com/plone/aurora/issues/600)
+- Added a "Skip the first" field to the query widget, for the `offset` of a listing. The count of matching items leaves out the results that the offset skips. @ericof [#611](https://github.com/plone/aurora/issues/611)
+- The select widget shows the default of a field that has no value yet, and leaves out the empty option with `noValueOption: false`, as in Volto. The "Variation" field of the block settings uses both. @sneridagh [#613](https://github.com/plone/aurora/issues/613)
+- Added a button that opens the list of keyboard shortcuts to the bottom of the sidebar when the title, a text block, or nothing is selected. @sneridagh 
+- Every block has settings in the sidebar, Plate.js blocks such as paragraphs too, in the same order: the block's name, its own settings, then its Layout section (width, alignment and size) and its Appearance section (Theme), always open. Their fields leave the fieldsets of the block's schema, such as the image's width, alignment and size. Added the `themeColorSwatch` widget, for a form that lists the Theme of a block. @sneridagh 
+
+### Bugfix
+
+- Fixed the edit form sending the whole content item on every save. It now sends only the fields that changed. A change in a block still sends the whole `blocks` field, because the backend replaces it as a whole. @sneridagh [#365](https://github.com/plone/aurora/issues/365)
+- Fixed the content form showing a Layout tab with the raw `blocks` and `blocks_layout` fields. @chaudhary0093 [#558](https://github.com/plone/aurora/issues/558)
+
+### Internal
+
+- Added an acceptance test for the schema enhancers of Plone and native Plate blocks. @sneridagh [#571](https://github.com/plone/aurora/issues/571)
+- The image widget now reads a relation value with the shared `getRelationTarget` helper of `@plone/helpers`, and shows no image for an empty relation list. @sneridagh [#603](https://github.com/plone/aurora/issues/603)
+- Added an acceptance test for the video block, and adapted the ones of the maps and listing blocks to their new placeholders. @sneridagh 
+- Pinned the image sources in the "Edit form with the block settings sidebar" visual test, so the nightly visual regression run no longer depends on which `srcset` candidate Chromium shows. @sneridagh 
+
 ## 1.0.0-alpha.25 (2026-12-10)
 
 ### Feature

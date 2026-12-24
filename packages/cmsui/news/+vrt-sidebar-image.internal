@@ -1,1 +1,0 @@
-Pinned the image sources in the "Edit form with the block settings sidebar" visual test, so the nightly visual regression run no longer depends on which `srcset` candidate Chromium shows. @sneridagh

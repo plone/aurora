@@ -1,1 +1,0 @@
-Fixed the edit form sending the whole content item on every save. It now sends only the fields that changed. A change in a block still sends the whole `blocks` field, because the backend replaces it as a whole. @sneridagh

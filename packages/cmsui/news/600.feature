@@ -1,1 +1,0 @@
-Added a rich text widget to the content form, for the `richtext` widget and the `Rich Text` factory, such as the text of the `plone.richtext` behavior. It edits paragraphs, headings, lists, links, and bold and italic text with the text editor of `@plone/plate`, and warns when the HTML has formatting that the editor does not support. @ericof
