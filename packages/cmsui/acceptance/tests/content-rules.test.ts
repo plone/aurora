@@ -194,6 +194,45 @@ test.describe('The content rules control panel', () => {
     await expect(page.getByRole('status')).toContainText('Paused');
   });
 
+  test('I can change the order of the rules of a folder', async ({ page }) => {
+    await addRule(page, 'First', '/news');
+    await addRule(page, 'Second', '/news');
+    await page.goto('/@@rules/news', { waitUntil: 'networkidle' });
+    const links = page.getByRole('listitem').getByRole('link');
+    await expect(links).toHaveText(['First', 'Second']);
+
+    await page.getByRole('button', { name: 'Move Second up' }).click();
+    await expect(links).toHaveText(['Second', 'First']);
+    // The focus stays with the rule, for the keyboard.
+    await expect(
+      page.getByRole('button', { name: 'Move Second down' }),
+    ).toBeFocused();
+
+    await page.reload({ waitUntil: 'networkidle' });
+    await expect(links).toHaveText(['Second', 'First']);
+  });
+
+  test('On a phone, the list shows the switch and the menu of each rule', async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await addRule(page, 'Publish news', '/news');
+    await page.goto(LIST, { waitUntil: 'networkidle' });
+
+    const row = page.getByRole('row', { name: 'Publish news' });
+    await expect(row).toContainText('News');
+    await expect(
+      row.getByRole('button', { name: 'Actions for Publish news' }),
+    ).toBeInViewport({ ratio: 1 });
+    const toggle = row.getByRole('switch');
+    await expect(toggle).toBeChecked();
+    // Clicks where the switch is, without scrolling to it.
+    const box = (await row.locator('label').boundingBox())!;
+    expect(box.x + box.width).toBeLessThan(390);
+    await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2);
+    await expect(toggle).not.toBeChecked();
+  });
+
   test('A deleted rule is gone', async ({ page }) => {
     const id = await addRule(page, 'Publish news', '/news');
     await page.goto(`${LIST}/${id}`, { waitUntil: 'networkidle' });

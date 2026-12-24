@@ -42,6 +42,25 @@ export interface RulesListProps {
 
 type Filter = 'all' | 'attention' | 'off';
 
+// Where the table doesn't fit, such as on a phone, each row is a card instead:
+// the name, the switch and the menu in its first line, and what the rule does
+// and where below. React Aria sets the roles of the table's elements, so they
+// stay when their `display` changes, and it sizes the table in its `style`.
+const tableStyles = `
+  max-h-none
+  @max-3xl:[&_table]:block @max-3xl:[&_table]:w-full! @max-3xl:[&_tbody]:block
+  @max-3xl:[&_thead]:sr-only
+`;
+const rowStyles = `
+  @max-3xl:grid @max-3xl:grid-cols-[minmax(0,1fr)_auto_auto] @max-3xl:items-center @max-3xl:gap-x-2
+  @max-3xl:border-b @max-3xl:border-b-quanta-smoke @max-3xl:py-2
+`;
+const cellStyles = `
+  @max-3xl:block @max-3xl:h-auto @max-3xl:border-b-0 @max-3xl:whitespace-normal
+`;
+const firstLineStyles = `${cellStyles} @max-3xl:row-start-1 @max-3xl:px-1`;
+const lineStyles = `${cellStyles} @max-3xl:col-span-full`;
+
 /** A rule of the list: its details come after the first paint. */
 type ListedRule = RuleSummary & Partial<Rule>;
 
@@ -187,127 +206,148 @@ export function RulesList({
             </ToggleButtonGroup>
           </div>
 
-          <Table aria-label={t(messages.title)} className="max-h-none">
-            <TableHeader>
-              <Column id="rule" isRowHeader width="3fr" minWidth={220}>
-                {t(messages.columnRule)}
-              </Column>
-              <Column id="what" width="3fr" minWidth={240}>
-                {t(messages.columnWhat)}
-              </Column>
-              <Column id="where" width="1fr" minWidth={130}>
-                {t(messages.columnWhere)}
-              </Column>
-              <Column id="on" width={80}>
-                {t(messages.columnOn)}
-              </Column>
-              <Column id="actions" width={56}>
-                <span className="sr-only">{t(messages.columnActions)}</span>
-              </Column>
-            </TableHeader>
-            <TableBody
-              items={shown}
-              dependencies={[details, data]}
-              renderEmptyState={() => (
-                <div className="px-4 py-10 text-center text-quanta-iron not-italic">
-                  {isLoading && !data
-                    ? t(messages.loading)
-                    : rules.length
-                      ? t(messages.noMatches)
-                      : t(messages.empty)}
-                </div>
-              )}
-            >
-              {(rule) => {
-                const where = whereOf(rule);
-                return (
-                  <Row
-                    id={rule.id}
-                    href={contentRuleHref(basePath, rule.id)}
-                    textValue={rule.title}
-                  >
-                    <Cell>
-                      <div className="flex min-w-0 flex-col items-start gap-1 py-1">
-                        <span className="leading-5 font-semibold text-quanta-denim">
-                          {rule.title}
-                        </span>
-                        {needsAttention(rule) && (
-                          <StatusBadge status={ruleStatus(rule)} />
-                        )}
-                      </div>
-                    </Cell>
-                    <Cell>
-                      <div
+          <div className="@container">
+            <Table aria-label={t(messages.title)} className={tableStyles}>
+              <TableHeader>
+                <Column id="rule" isRowHeader width="3fr" minWidth={220}>
+                  {t(messages.columnRule)}
+                </Column>
+                <Column id="what" width="3fr" minWidth={240}>
+                  {t(messages.columnWhat)}
+                </Column>
+                <Column id="where" width="1fr" minWidth={130}>
+                  {t(messages.columnWhere)}
+                </Column>
+                <Column id="on" width={80}>
+                  {t(messages.columnOn)}
+                </Column>
+                <Column id="actions" width={56}>
+                  <span className="sr-only">{t(messages.columnActions)}</span>
+                </Column>
+              </TableHeader>
+              <TableBody
+                items={shown}
+                dependencies={[details, data]}
+                renderEmptyState={() => (
+                  <div className="px-4 py-10 text-center text-quanta-iron not-italic">
+                    {isLoading && !data
+                      ? t(messages.loading)
+                      : rules.length
+                        ? t(messages.noMatches)
+                        : t(messages.empty)}
+                  </div>
+                )}
+              >
+                {(rule) => {
+                  const where = whereOf(rule);
+                  return (
+                    <Row
+                      id={rule.id}
+                      href={contentRuleHref(basePath, rule.id)}
+                      textValue={rule.title}
+                      className={rowStyles}
+                    >
+                      <Cell
                         className={`
-                          flex min-w-0 flex-col py-1 text-[13px] leading-5 whitespace-normal
+                          ${cellStyles}
+                          @max-3xl:row-start-1
                         `}
                       >
-                        <span className="font-medium text-quanta-denim">
-                          {eventTitle(rule.event)}
-                        </span>
-                        {!!rule.conditions?.length && (
-                          <span className="line-clamp-2 break-words text-quanta-iron">
-                            {t(messages.ifSummary, {
-                              conditions: rule.conditions
-                                .map(({ summary }) => summary)
-                                .join(' · '),
-                            })}
+                        <div className="flex min-w-0 flex-col items-start gap-1 py-1">
+                          <span className="leading-5 font-semibold text-quanta-denim">
+                            {rule.title}
                           </span>
-                        )}
-                        {!!rule.actions?.length && (
-                          <span className="line-clamp-2 break-words text-quanta-iron">
-                            {t(messages.thenSummary, {
-                              actions: rule.actions
-                                .map(({ summary }) => summary)
-                                .join(' · '),
-                            })}
+                          {needsAttention(rule) && (
+                            <StatusBadge status={ruleStatus(rule)} />
+                          )}
+                        </div>
+                      </Cell>
+                      <Cell className={lineStyles}>
+                        <div
+                          className={`
+                            flex min-w-0 flex-col py-1 text-[13px] leading-5 whitespace-normal
+                          `}
+                        >
+                          <span className="font-medium text-quanta-denim">
+                            {eventTitle(rule.event)}
                           </span>
-                        )}
-                      </div>
-                    </Cell>
-                    <Cell>
-                      {where.slice(0, 2).join(', ')}
-                      {where.length > 2 &&
-                        ` ${t(messages.morePlaces, { count: where.length - 2 })}`}
-                    </Cell>
-                    <Cell>
-                      <Switch
-                        aria-label={t(messages.ruleOn, { title: rule.title })}
-                        isSelected={rule.enabled}
-                        onChange={(value) => void setEnabled(rule, value)}
+                          {!!rule.conditions?.length && (
+                            <span className="line-clamp-2 break-words text-quanta-iron">
+                              {t(messages.ifSummary, {
+                                conditions: rule.conditions
+                                  .map(({ summary }) => summary)
+                                  .join(' · '),
+                              })}
+                            </span>
+                          )}
+                          {!!rule.actions?.length && (
+                            <span className="line-clamp-2 break-words text-quanta-iron">
+                              {t(messages.thenSummary, {
+                                actions: rule.actions
+                                  .map(({ summary }) => summary)
+                                  .join(' · '),
+                              })}
+                            </span>
+                          )}
+                        </div>
+                      </Cell>
+                      <Cell
+                        className={`
+                          ${lineStyles}
+                          ${where.length ? '' : '@max-3xl:hidden'}
+                        `}
                       >
-                        {null}
-                      </Switch>
-                    </Cell>
-                    <Cell>
-                      <MenuTrigger>
-                        <Button
-                          variant="icon"
-                          aria-label={t(messages.actionsFor, {
-                            title: rule.title,
-                          })}
+                        <span
+                          className={`
+                            mr-2 text-[13px] text-quanta-iron
+                            @3xl:hidden
+                          `}
                         >
-                          <MoreoptionsIcon size="sm" aria-hidden />
-                        </Button>
-                        <Menu
-                          aria-label={t(messages.actionsFor, {
-                            title: rule.title,
-                          })}
+                          {t(messages.columnWhere)}
+                        </span>
+                        {where.slice(0, 2).join(', ')}
+                        {where.length > 2 &&
+                          ` ${t(messages.morePlaces, { count: where.length - 2 })}`}
+                      </Cell>
+                      <Cell className={firstLineStyles}>
+                        <Switch
+                          aria-label={t(messages.ruleOn, { title: rule.title })}
+                          isSelected={rule.enabled}
+                          onChange={(value) => void setEnabled(rule, value)}
                         >
-                          <MenuItem href={contentRuleHref(basePath, rule.id)}>
-                            {t(messages.edit)}
-                          </MenuItem>
-                          <MenuItem onAction={() => setDeleting(rule)}>
-                            {t(messages.delete)}
-                          </MenuItem>
-                        </Menu>
-                      </MenuTrigger>
-                    </Cell>
-                  </Row>
-                );
-              }}
-            </TableBody>
-          </Table>
+                          {null}
+                        </Switch>
+                      </Cell>
+                      <Cell className={firstLineStyles}>
+                        <MenuTrigger>
+                          <Button
+                            variant="icon"
+                            aria-label={t(messages.actionsFor, {
+                              title: rule.title,
+                            })}
+                          >
+                            <MoreoptionsIcon size="sm" aria-hidden />
+                          </Button>
+                          <Menu
+                            aria-label={t(messages.actionsFor, {
+                              title: rule.title,
+                            })}
+                          >
+                            <MenuItem href={contentRuleHref(basePath, rule.id)}>
+                              {t(messages.edit)}
+                            </MenuItem>
+                            <MenuItem onAction={() => setDeleting(rule)}>
+                              {t(messages.delete)}
+                            </MenuItem>
+                          </Menu>
+                        </MenuTrigger>
+                      </Cell>
+                    </Row>
+                  );
+                }}
+              </TableBody>
+            </Table>
+          </div>
         </div>
       )}
 
