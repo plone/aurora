@@ -1557,6 +1557,9 @@ importers:
       '@platejs/comment':
         specifier: ^53.0.0
         version: 53.0.0(platejs@53.3.14(@babel/core@7.29.7(supports-color@8.1.1))(@babel/template@7.29.7)(@types/react@19.2.6)(immer@10.1.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(scheduler@0.28.0)(use-sync-external-store@1.6.0(react@19.3.1)))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+      '@platejs/diff':
+        specifier: ^53.0.0
+        version: 53.0.0(platejs@53.3.14(@babel/core@7.29.7(supports-color@8.1.1))(@babel/template@7.29.7)(@types/react@19.2.6)(immer@10.1.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(scheduler@0.28.0)(use-sync-external-store@1.6.0(react@19.3.1)))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       '@platejs/dnd':
         specifier: ^53.3.8
         version: 53.3.8(platejs@53.3.14(@babel/core@7.29.7(supports-color@8.1.1))(@babel/template@7.29.7)(@types/react@19.2.6)(immer@10.1.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(scheduler@0.28.0)(use-sync-external-store@1.6.0(react@19.3.1)))(react-dnd-html5-backend@16.0.1)(react-dnd@16.0.1(@types/node@26.6.5)(@types/react@19.2.6)(react@19.3.1))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)

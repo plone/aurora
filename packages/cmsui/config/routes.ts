@@ -118,6 +118,13 @@ export default function install(config: ConfigType) {
       },
       {
         type: 'prefix',
+        path: '@@diff',
+        children: [
+          { type: 'route', path: '*', file: '@plone/cmsui/routes/diff.tsx' },
+        ],
+      },
+      {
+        type: 'prefix',
         path: '@@aliases',
         children: [
           { type: 'route', path: '*', file: '@plone/cmsui/routes/aliases.tsx' },

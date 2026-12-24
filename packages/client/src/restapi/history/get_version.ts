@@ -1,5 +1,6 @@
 import { apiRequest, type ApiRequestParams } from '../../api';
 import { z } from 'zod';
+import type { Content } from '@plone/types';
 import type PloneClient from '../../client';
 import type { RequestResponse } from '../types';
 
@@ -13,7 +14,7 @@ export type HistoryVersionArgs = z.infer<typeof getHistoryVersionSchema>;
 export async function getHistoryVersion(
   this: PloneClient,
   { path, version }: HistoryVersionArgs,
-): Promise<RequestResponse<unknown>> {
+): Promise<RequestResponse<Content>> {
   const validatedArgs = getHistoryVersionSchema.parse({
     path,
     version,
