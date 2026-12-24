@@ -1,1 +1,0 @@
-Made `config.setContentType` work in Volto: it writes an `initialBlocks` in Volto's shape, unless the type already has a Plate document, and it keeps an `initialBlocksFocus` of `null` for the whole registry. @sneridagh

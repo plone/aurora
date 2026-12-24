@@ -8,6 +8,17 @@
 
 <!-- towncrier release notes start -->
 
+## 4.0.0-alpha.13 (2026-12-24)
+
+### Feature
+
+- Added the `.cjs` and `.mjs` files to the ones that can be customized through shadowing, as in `@plone/registry` 3. @sneridagh 
+- Made `config.setContentType` work in Volto: it writes an `initialBlocks` in Volto's shape, unless the type already has a Plate document, and it keeps an `initialBlocksFocus` of `null` for the whole registry. @sneridagh 
+
+### Bugfix
+
+- Made `config.getUtilities` match the utilities that have further dependencies after the given ones, as in `@plone/registry` 3, so the validators of Volto registered with `behaviorName`, `fieldName`, and `format` are found again. @sneridagh 
+
 ## 4.0.0-alpha.12 (2026-12-10)
 
 ### Feature
