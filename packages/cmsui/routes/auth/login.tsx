@@ -22,9 +22,9 @@ import {
   setAuthOnResponse,
 } from '@plone/react-router';
 import { TextField, Link } from '@plone/quanta';
-import CloseSVG from '@plone/icons/svg/close.svg?react';
 import SlotRenderer from '@plone/layout/slots/SlotRenderer';
 import { Trans, useTranslation } from 'react-i18next';
+import AuthLayout from '../../components/Login/AuthLayout';
 
 export async function loader(props: LoaderFunctionArgs<RouterContextProvider>) {
   const { context } = props;
@@ -102,93 +102,61 @@ export default function Login() {
   const { t } = useTranslation();
 
   return (
-    <main
-      className={`
-        grid min-h-screen
-        lg:has-[>*:nth-child(2)]:grid-cols-[minmax(50%,1fr)_auto]
-      `}
-    >
-      <div className="flex h-full flex-col justify-center p-15">
-        <div className="relative flex h-full flex-1 flex-col items-center justify-center">
-          <Link
-            className="absolute top-0 right-0"
-            variant="icon"
-            accent
-            size="L"
-            href="/"
-            aria-label={t('cmsui.auth.returnToHome')}
-            asButton
-          >
-            <CloseSVG />
-          </Link>
-          <div
-            className={`
-              flex flex-col items-center
-              sm:mx-auto sm:w-full sm:max-w-md
-            `}
-          >
+    <AuthLayout content={content}>
+      <div
+        className={`
+          flex flex-col items-center
+          sm:mx-auto sm:w-full sm:max-w-md
+        `}
+      >
+        <SlotRenderer name="loginLogo" content={content} location={location} />
+        <h2
+          id="login-header"
+          className="mt-6 text-center text-2xl leading-8 font-bold tracking-wide text-gray-900"
+        >
+          {t('cmsui.auth.signInTo', { site: siteTitle || 'Aurora' })}
+        </h2>
+      </div>
+      <div className="relative mx-auto mt-11 w-full max-w-[360px]">
+        {/* The error is plain markup from the action data, not field
+            validity, which would block submitting the form again. It sits
+            in the gap above the form, so showing it moves nothing. */}
+        <p
+          role="alert"
+          className="absolute bottom-full mb-3 text-sm text-quanta-candy"
+        >
+          {actionResult?.data?.error?.message}
+        </p>
+        <div className="bg-quanta-air">
+          <Form className="space-y-6" method="post">
+            <TextField
+              label={t('cmsui.auth.username')}
+              name="username"
+              isRequired
+            />
+            <div>
+              <TextField
+                label={t('cmsui.auth.password')}
+                name="password"
+                type="password"
+                autoComplete="current-password"
+                isRequired
+              />
+              <span className="text-sm text-quanta-iron">
+                <Trans
+                  i18nKey="cmsui.auth.forgotPassword"
+                  components={{ a: <Link href="/passwordreset" /> }}
+                />
+              </span>
+            </div>
             <SlotRenderer
-              name="loginLogo"
+              name="loginActions"
               content={content}
               location={location}
             />
-            <h2
-              id="login-header"
-              className="mt-6 text-center text-2xl leading-8 font-bold tracking-wide text-gray-900"
-            >
-              {t('cmsui.auth.signInTo', { site: siteTitle || 'Aurora' })}
-            </h2>
-          </div>
-          <div className="relative mx-auto mt-11 w-full max-w-[360px]">
-            {/* The error is plain markup from the action data, not field
-                validity, which would block submitting the form again. It sits
-                in the gap above the form, so showing it moves nothing. */}
-            <p
-              role="alert"
-              className="absolute bottom-full mb-3 text-sm text-quanta-candy"
-            >
-              {actionResult?.data?.error?.message}
-            </p>
-            <div className="bg-quanta-air">
-              <Form className="space-y-6" method="post">
-                <TextField
-                  label={t('cmsui.auth.username')}
-                  name="username"
-                  isRequired
-                />
-                <div>
-                  <TextField
-                    label={t('cmsui.auth.password')}
-                    name="password"
-                    type="password"
-                    autoComplete="current-password"
-                    isRequired
-                  />
-                  <span className="text-sm text-quanta-iron">
-                    <Trans
-                      i18nKey="cmsui.auth.forgotPassword"
-                      components={{ a: <Link href="/passwordreset" /> }}
-                    />
-                  </span>
-                </div>
-                <SlotRenderer
-                  name="loginActions"
-                  content={content}
-                  location={location}
-                />
-              </Form>
-            </div>
-          </div>
+          </Form>
         </div>
       </div>
-      <div
-        className={`
-          hidden
-          lg:block
-        `}
-      >
-        <SlotRenderer name="loginHero" content={content} location={location} />
-      </div>
-    </main>
+    </AuthLayout>
   );
 }

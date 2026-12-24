@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import {
   Form,
   useActionData,
@@ -18,10 +18,17 @@ import {
 import type { RootLoader } from '@plone/types';
 import { redirectIfLoggedInLoader } from '@plone/react-router';
 import { TextField, Link, Button } from '@plone/quanta';
-import CloseSVG from '@plone/icons/svg/close.svg?react';
 import ArrowRightSVG from '@plone/icons/svg/arrow-right.svg?react';
 import SlotRenderer from '@plone/layout/slots/SlotRenderer';
 import { useTranslation } from 'react-i18next';
+import AuthLayout from '../../components/Login/AuthLayout';
+import {
+  MIN_PASSWORD_LENGTH,
+  validateIdentifier,
+  validatePassword,
+  validatePasswordMatch,
+  type ValidationFailure,
+} from '../../helpers/authValidators';
 
 export async function loader(args: LoaderFunctionArgs<RouterContextProvider>) {
   await redirectIfLoggedInLoader(args);
@@ -45,53 +52,12 @@ export const meta: MetaFunction<unknown, { root: RootLoader }> = ({
   ];
 };
 
-// TODO: Acquire the real password policy (length/complexity) from the Plone.
-// REST API instead of hard-coding it. Plone remains the authoritative check.
-const MIN_PASSWORD_LENGTH = 8;
-const USERNAME_MIN_LENGTH = 2;
-
 // Mirror of Plone's @controlpanels/security `use_email_as_login` setting.
 // When false (Plone default), only the canonical username is accepted as the
 // path segment in @users/{id}/reset-password.
 // Flip to true if your Plone install enables email-as-login.
 // TODO: Acquire setting from Plone directly.
 const USE_EMAIL_AS_LOGIN = false;
-
-const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-
-export type ValidationFailure = {
-  code: string;
-  params?: Record<string, number | string>;
-} | null;
-
-export function validateIdentifier(value: string): ValidationFailure {
-  const v = value.trim();
-  if (!v) return { code: 'identifierRequired' };
-  if (v.includes('@')) {
-    if (!USE_EMAIL_AS_LOGIN) return { code: 'usernameNoEmail' };
-    return EMAIL_RE.test(v) ? null : { code: 'invalidEmail' };
-  }
-  if (v.length < USERNAME_MIN_LENGTH) {
-    return { code: 'usernameTooShort', params: { min: USERNAME_MIN_LENGTH } };
-  }
-  if (/\s/.test(v)) return { code: 'usernameNoSpaces' };
-  return null;
-}
-
-export function validatePassword(value: string): ValidationFailure {
-  if (value.length < MIN_PASSWORD_LENGTH) {
-    return { code: 'passwordTooShort', params: { min: MIN_PASSWORD_LENGTH } };
-  }
-  return null;
-}
-
-export function validatePasswordMatch(
-  password: string,
-  confirm: string,
-): ValidationFailure {
-  if (password !== confirm) return { code: 'passwordsDoNotMatch' };
-  return null;
-}
 
 type ResetPasswordMode = 'request' | 'set';
 
@@ -132,7 +98,11 @@ export async function action({
   const fail = (failure: NonNullable<ValidationFailure>) =>
     ({ ok: false, mode, ...failure }) satisfies ResetPasswordActionResult;
 
-  const idError = validateIdentifier(id);
+  // The link of Plone's email carries the login name of the account, which is
+  // the email address on a site that uses it to sign in.
+  const idError = validateIdentifier(id, {
+    allowEmail: USE_EMAIL_AS_LOGIN || mode === 'set',
+  });
   if (idError) return fail(idError);
 
   // The id becomes a path segment of @users/{id}/reset-password.
@@ -169,46 +139,6 @@ export async function action({
     if (status >= 500) return fail({ code: 'serverError' });
   }
   return { ok: true, mode } satisfies ResetPasswordActionResult;
-}
-
-function ResetPasswordLayout({ children }: { children: ReactNode }) {
-  const { content } = useLoaderData<typeof loader>();
-  const location = useLocation();
-  const { t } = useTranslation();
-
-  return (
-    <main
-      className={`
-        grid min-h-screen
-        lg:has-[>*:nth-child(2)]:grid-cols-[minmax(50%,1fr)_auto]
-      `}
-    >
-      <div className="flex h-full flex-col justify-center p-15">
-        <div className="relative flex h-full flex-1 flex-col items-center justify-center">
-          <Link
-            className="absolute top-0 right-0"
-            variant="icon"
-            accent
-            size="L"
-            href="/"
-            aria-label={t('cmsui.auth.returnToHome')}
-            asButton
-          >
-            <CloseSVG />
-          </Link>
-          {children}
-        </div>
-      </div>
-      <div
-        className={`
-          hidden
-          lg:block
-        `}
-      >
-        <SlotRenderer name="loginHero" content={content} location={location} />
-      </div>
-    </main>
-  );
 }
 
 export default function ResetPassword() {
@@ -264,7 +194,7 @@ export default function ResetPassword() {
       : t('cmsui.auth.resetPassword.setSuccessBody');
 
     return (
-      <ResetPasswordLayout>
+      <AuthLayout content={content}>
         <div
           className={`
             flex flex-col items-center
@@ -292,7 +222,7 @@ export default function ResetPassword() {
             <Link href="/login">{t('cmsui.auth.signIn')}</Link>
           </div>
         </div>
-      </ResetPasswordLayout>
+      </AuthLayout>
     );
   }
 
@@ -305,7 +235,7 @@ export default function ResetPassword() {
     : t(`cmsui.auth.resetPassword.requestDescription${identifierVariant}`);
 
   return (
-    <ResetPasswordLayout>
+    <AuthLayout content={content}>
       <div
         className={`
           flex flex-col items-center
@@ -350,7 +280,11 @@ export default function ResetPassword() {
               autoComplete="username"
               isRequired
               defaultValue={hasToken ? userIdFromLink : undefined}
-              validate={runValidator(validateIdentifier)}
+              validate={runValidator((value) =>
+                validateIdentifier(value, {
+                  allowEmail: USE_EMAIL_AS_LOGIN || hasToken,
+                }),
+              )}
               description={
                 hasToken
                   ? t(
@@ -412,6 +346,6 @@ export default function ResetPassword() {
           </Form>
         </div>
       </div>
-    </ResetPasswordLayout>
+    </AuthLayout>
   );
 }

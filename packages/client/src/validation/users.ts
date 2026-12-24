@@ -8,7 +8,8 @@ export const createUserDataSchema = z
     home_page: z.string().url().optional(),
     location: z.string().optional(),
     sendPasswordReset: z.boolean().optional(),
-    username: z.string(),
+    // Plone refuses it on a site that uses the email address as login name.
+    username: z.string().optional(),
     roles: z.array(z.string()).optional(),
     password: z.string().optional(),
   })

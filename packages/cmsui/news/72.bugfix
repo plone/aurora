@@ -1,0 +1,1 @@
+Fixed setting a password from the link in Plone's email on a site that uses the email address as login name. @sneridagh

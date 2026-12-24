@@ -1,0 +1,1 @@
+Added the `/register` route, where visitors create their own account. The form asks for the username and the password only if the security settings of the site need them, and the page tells visitors when registration is closed. The login page links to it only while registration is open. @ArneRiehn @sneridagh
