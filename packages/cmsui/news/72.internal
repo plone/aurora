@@ -1,1 +1,0 @@
-Moved the page frame that the login, registration and password reset pages share to `AuthLayout`, and their validators to `helpers/authValidators.ts`. @sneridagh

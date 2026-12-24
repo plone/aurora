@@ -8,6 +8,36 @@
 
 <!-- towncrier release notes start -->
 
+## 1.0.0-alpha.28 (2026-12-24)
+
+### Feature
+
+- Redesigned the source of the translation view as a Quanta panel: it shows the blocks with the site's theme, and the values of the fieldset selected in the form. It starts closed on phones, and its links open in a new tab. The block settings sidebar starts closed in this view. @sneridagh [#23](https://github.com/plone/aurora/issues/23)
+- Added the `/register` route, where visitors create their own account. The form asks for the username and the password only if the security settings of the site need them, and the page tells visitors when registration is closed. The login page links to it only while registration is open. @ArneRiehn @sneridagh [#72](https://github.com/plone/aurora/issues/72)
+- Rebuilt the History view (`@@history`) with the Quanta components: view and revert to a version, and review what changed between two versions in the new `@@diff` view. @mliebischer @sneridagh [#120](https://github.com/plone/aurora/issues/120)
+- Added the users and groups control panel, at `/@@controlpanel/users-groups`, for Managers and Site Administrators. For now it lists the users, with search, filters and their direct and inherited roles. The URLs of Volto's `users`, `groups` and `usergroupmembership` control panels redirect to it. @sneridagh [#479](https://github.com/plone/aurora/issues/479)
+- The users and groups control panel has a Groups tab, to add, edit and delete groups and change their members. @sneridagh [#479](https://github.com/plone/aurora/issues/479)
+- Added CSV import and export of users to the users and groups control panel. @sneridagh [#479](https://github.com/plone/aurora/issues/479)
+- Added the memberships section to the users and groups control panel, at `/@@controlpanel/users-groups/memberships`. @sneridagh [#479](https://github.com/plone/aurora/issues/479)
+- The users and groups control panel changes several users or groups at once, each time with a single request to Aurora. @sneridagh [#479](https://github.com/plone/aurora/issues/479)
+- Added side margins to the users and groups control panel on small screens, and kept its selection bar above the toolbar. @sneridagh [#479](https://github.com/plone/aurora/issues/479)
+- The users and groups control panel adds, edits and deletes users. Its changes go through a resource route that only answers this site's own pages. @sneridagh [#479](https://github.com/plone/aurora/issues/479)
+- Added the "Content Rules" control panel (`@@controlpanel/content-rules`), which so far only Classic UI had: it lists the rules with what they do, where, and why they can't run, and edits each one on a single page. The rules page of a folder (`@@rules/<path>`) shows the same data from the folder's side, with the rules it gets from the folders above. @sneridagh [#634](https://github.com/plone/aurora/issues/634)
+- Completed the Catalan, German, Italian, Spanish and Brazilian Portuguese translations. @sneridagh 
+
+### Bugfix
+
+- Fixed the translation view emptying tables, code blocks, callouts, toggles, columns, accordions and grids: they keep the source's text. A table made the view fail with a server error. @sneridagh [#23](https://github.com/plone/aurora/issues/23)
+- Fixed setting a password from the link in Plone's email on a site that uses the email address as login name. @sneridagh [#72](https://github.com/plone/aurora/issues/72)
+- Translated a label of the recurrence widget that was always in English. @sneridagh 
+
+### Internal
+
+- Moved the page frame that the login, registration and password reset pages share to `AuthLayout`, and their validators to `helpers/authValidators.ts`. @sneridagh [#72](https://github.com/plone/aurora/issues/72)
+- Added accessibility tests with axe, visual regression tests, and a test of the emails with a link to choose a password, for the users and groups control panel. @sneridagh [#479](https://github.com/plone/aurora/issues/479)
+- Added an acceptance test for the toasts in front of an open sheet, in the users and groups control panel. @sneridagh [#479](https://github.com/plone/aurora/issues/479)
+- Added acceptance tests for the order of the rules of a folder, and for the list of content rules on a phone. @sneridagh [#638](https://github.com/plone/aurora/issues/638)
+
 ## 1.0.0-alpha.27 (2026-12-24)
 
 ### Feature

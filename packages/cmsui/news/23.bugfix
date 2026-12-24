@@ -1,1 +1,0 @@
-Fixed the translation view emptying tables, code blocks, callouts, toggles, columns, accordions and grids: they keep the source's text. A table made the view fail with a server error. @sneridagh

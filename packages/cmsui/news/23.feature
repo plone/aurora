@@ -1,1 +1,0 @@
-Redesigned the source of the translation view as a Quanta panel: it shows the blocks with the site's theme, and the values of the fieldset selected in the form. It starts closed on phones, and its links open in a new tab. The block settings sidebar starts closed in this view. @sneridagh
