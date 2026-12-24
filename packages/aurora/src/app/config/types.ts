@@ -29,6 +29,10 @@ declare module '@plone/types' {
     // is the `@`-prefixed segment, for example `@blocks-schema`. Resources
     // without a content path are regular resource routes.
     contentResource: (args: ContentResourceArgs) => Promise<Response>;
+    // The `default` utility of this type runs all the registered migrations
+    // on content that a route loaded itself, in place, and returns it. The
+    // middleware already did it for the content of the request.
+    migrateContent: (content: Content) => Content;
     // A `contentMigration` utility upgrades content stored in an older shape,
     // in place, before the editor value is built. See `migrateContent`.
     contentMigration: (args: ContentMigrationArgs) => void;

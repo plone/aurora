@@ -15,7 +15,7 @@ import {
 import { Container } from '@plone/quanta';
 import { Plug } from '@plone/layout/components/Pluggable';
 import ToolbarBackButton from '@plone/layout/components/Toolbar/ToolbarBackButton/ToolbarBackButton';
-import { migrateContent } from '@plone/plate/migrations/migrate-content';
+import config from '@plone/registry';
 import type { Content } from '@plone/types';
 import { breadcrumbTrail } from '../components/ContentForm/EditorBreadcrumbs';
 import type { VersionSchema } from '../components/History/compareVersions';
@@ -32,7 +32,9 @@ export const meta = () => [];
 /** Only what the comparison reads of a version. */
 function comparedData(content: Content, schema: VersionSchema): Content {
   // The middleware only does it for the current version.
-  migrateContent(content);
+  config
+    .getUtility({ name: 'default', type: 'migrateContent' })
+    .method(content);
   const names = (schema.fieldsets ?? []).flatMap(({ fields }) => fields);
   const values = content as unknown as Record<string, unknown>;
   return flattenToAppURL(

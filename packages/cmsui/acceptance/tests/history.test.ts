@@ -252,4 +252,33 @@ test.describe('History route', () => {
       content.getByRole('heading', { name: 'Contact', level: 3 }),
     ).toBeVisible();
   });
+
+  test('compares old versions with classic blocks', async ({ page }) => {
+    for (const text of ['An old page', 'An older page']) {
+      const response = await page.request.patch(`${apiURL}/my-page`, {
+        headers: {
+          Accept: 'application/json',
+          'Content-Type': 'application/json',
+          Authorization: authHeader,
+        },
+        data: {
+          blocks: {
+            title: { '@type': 'title' },
+            text: {
+              '@type': 'slate',
+              value: [{ type: 'p', children: [{ text }] }],
+            },
+          },
+          blocks_layout: { items: ['title', 'text'] },
+        },
+      });
+      expect(response.ok()).toBeTruthy();
+    }
+
+    await page.goto('/@@diff/my-page?base=1&compare=2&view=unified');
+
+    const content = page.getByRole('region', { name: 'Content' });
+    await expect(content.locator('del')).toContainText('old');
+    await expect(content.locator('ins')).toContainText('older');
+  });
 });

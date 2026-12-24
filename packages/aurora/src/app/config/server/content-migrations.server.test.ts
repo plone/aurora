@@ -27,6 +27,33 @@ describe('content migrations', () => {
     delete utilities.somersaultBlockMigration;
     delete utilities.somersaultMigration;
     delete utilities.contentMigration;
+    delete utilities.migrateContent;
+  });
+
+  it('registers itself, for content that a route loads', () => {
+    config.blocks = { blocksConfig: {} } as typeof config.blocks;
+    installMigrations();
+    const content = {
+      '@id': 'http://example.com/',
+      title: 'Old page',
+      blocks: {
+        text: {
+          '@type': 'slate',
+          value: [{ type: 'p', children: [{ text: 'Old text' }] }],
+        },
+      },
+      blocks_layout: { items: ['text'] },
+    } as unknown as Content;
+
+    const migrated = config
+      .getUtility({ name: 'default', type: 'migrateContent' })
+      .method(content);
+
+    expect(migrated).toBe(content);
+    expect(migrated.blocks?.[MAIN_REGION]).toMatchObject({
+      '@type': PLATE_TYPE,
+      value: [{ type: 'p', children: [{ text: 'Old text' }] }],
+    });
   });
 
   it('migrates title and legacy value blocks into the main region', () => {
