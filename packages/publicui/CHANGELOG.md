@@ -8,6 +8,16 @@
 
 <!-- towncrier release notes start -->
 
+## 1.0.0-alpha.21 (2026-12-24)
+
+### Feature
+
+- Added the Catalan, Spanish and Brazilian Portuguese translations. @sneridagh 
+
+### Bugfix
+
+- Fixed the links to files of anonymous visitors, such as those in a listing or the search results: they download or open the file instead of showing an error. @sneridagh 
+
 ## 1.0.0-alpha.20 (2026-12-24)
 
 ### Internal
