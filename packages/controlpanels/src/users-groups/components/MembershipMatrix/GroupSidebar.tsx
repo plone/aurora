@@ -109,7 +109,7 @@ export function GroupSidebar({
           >
             <span className="min-w-0 wrap-anywhere">{title}</span>
             {memberCount !== undefined && (
-              <span className="shrink-0 text-xs tabular-nums opacity-70">
+              <span className="shrink-0 text-xs tabular-nums">
                 {memberCount}
               </span>
             )}

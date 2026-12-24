@@ -30,7 +30,7 @@ export function SelectionBar({
       aria-label={t(messages.bulkSelection)}
       className={`
         box-border flex min-h-12 w-full flex-wrap items-center gap-3 rounded-md px-3 py-2 text-sm
-        ${isActive ? 'bg-quanta-denim text-quanta-air' : 'bg-quanta-snow text-quanta-pigeon'}
+        ${isActive ? 'bg-quanta-denim text-quanta-air' : 'bg-quanta-snow text-quanta-iron'}
         ${
           isNarrow
             ? `

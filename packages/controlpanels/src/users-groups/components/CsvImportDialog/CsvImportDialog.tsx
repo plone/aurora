@@ -31,6 +31,7 @@ import { useDriverData } from '../../../shared/useDriverData';
 import { csvBlob, formatCsv, readCsvFile } from '../../csv';
 import {
   csvColumns,
+  importErrorReport,
   importReport,
   mergeReports,
   planImport,
@@ -714,7 +715,10 @@ function Result({
                 </Button>
               )}
               {errors.length > 0 && (
-                <Button size="S" onPress={() => void copy(errors.join('\n'))}>
+                <Button
+                  size="S"
+                  onPress={() => void copy(importErrorReport(failed))}
+                >
                   {t(messages.bulkCopy)}
                 </Button>
               )}

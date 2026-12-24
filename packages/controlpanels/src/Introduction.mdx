@@ -4,7 +4,7 @@ import { Meta } from '@storybook/addon-docs/blocks';
 
 # Control panels
 
-`@plone/controlpanels` holds the control panels that need their own screens, starting with the content types control panel.
+`@plone/controlpanels` holds the control panels that need their own screens, such as content types, and users and groups.
 The same screens run in Plone Aurora and in Volto.
 
 ## How it fits together
@@ -16,7 +16,8 @@ The same screens run in Plone Aurora and in Volto.
 - A driver says what its backend supports through `capabilities`.
   The screens hide or disable, with an explanation, whatever it can't do yet.
 - `detectRestApi` asks a plone.restapi backend once which services it has; every control panel derives its `capabilities` from that answer (`RestApiBackend`).
-- The users and groups control panel is being built (plone/aurora#479): `UsersGroupsPanel` lists the users, read-only; editing them, the groups and the memberships come next.
+- `UsersGroupsPanel` has the users, the groups and their memberships, with bulk actions, and CSV import and export.
+  Its driver is `UsersGroupsDriver`, and `createUsersGroupsMockDriver` runs it without a backend, as the stories do.
 
 ## The mock driver
 

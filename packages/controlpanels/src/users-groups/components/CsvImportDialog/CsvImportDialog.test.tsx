@@ -94,6 +94,18 @@ describe('importing users', () => {
     expect(dialog).toHaveTextContent(
       'Row 4 (late): The username is already in use.',
     );
+    // What is copied, to send to someone else, has no names.
+    const writeText = vi.fn().mockResolvedValue(undefined);
+    vi.stubGlobal('navigator', { ...navigator, clipboard: { writeText } });
+    fireEvent.click(
+      within(dialog).getByRole('button', { name: 'Copy error details' }),
+    );
+    await waitFor(() =>
+      expect(writeText).toHaveBeenCalledWith(
+        'line 4: The username is already in use.',
+      ),
+    );
+    vi.unstubAllGlobals();
     expect(
       within(dialog).queryByRole('button', { name: /^Retry remaining/ }),
     ).toBeNull();
