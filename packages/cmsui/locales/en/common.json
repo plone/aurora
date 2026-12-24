@@ -161,7 +161,9 @@
     "translate": {
       "source": "Source",
       "view_source": "View source content",
-      "translatingTo": "Translating to {{language}}"
+      "translatingTo": "Translating to {{language}}",
+      "translationOf": "Translation of “{{title}}”",
+      "noValues": "The source has no values here."
     },
     "addons": {
       "title": "Add-ons",
@@ -410,7 +412,9 @@
     "editor": {
       "home": "Home",
       "breadcrumbs": "Breadcrumbs",
-      "newItem": "New {{type}}"
+      "newItem": "New {{type}}",
+      "showAside": "Show",
+      "hideAside": "Hide"
     },
     "urlManagement": {
       "title": "URL Management",

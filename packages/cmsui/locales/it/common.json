@@ -151,7 +151,9 @@
     "translate": {
       "source": "Origine",
       "view_source": "Visualizza il contenuto di origine",
-      "translatingTo": "Traduzione in {{language}}"
+      "translatingTo": "Traduzione in {{language}}",
+      "translationOf": "Traduzione di “{{title}}”",
+      "noValues": "L’origine non ha valori qui."
     },
     "addons": {
       "title": "Prodotti aggiuntivi",
@@ -379,7 +381,9 @@
     "editor": {
       "home": "Home",
       "breadcrumbs": "Briciole di pane",
-      "newItem": "Nuovo {{type}}"
+      "newItem": "Nuovo {{type}}",
+      "showAside": "Mostra",
+      "hideAside": "Nascondi"
     },
     "urlManagement": {
       "title": "Gestione URL",

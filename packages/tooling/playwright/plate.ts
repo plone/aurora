@@ -32,6 +32,8 @@ type PlateSelection = {
   focus: PlatePoint;
 };
 
+const EDITABLE = '[data-slate-editor][contenteditable="true"]';
+
 /**
  * Wait until:
  * - the Slate editable is visible
@@ -42,17 +44,19 @@ type PlateSelection = {
  */
 export async function waitForPlateEditorReady(
   page: Page,
-  editable: Locator = page.locator('[data-slate-editor]'),
+  // Not a read-only Plate document next to it, such as a translation's source.
+  editable: Locator = page.locator(EDITABLE),
   { timeout = 10_000 }: WaitForPlateEditorReadyOptions = {},
 ) {
   await editable.waitFor({ state: 'visible', timeout });
 
   await page.waitForFunction(
-    () => {
-      const el = document.querySelector('[data-slate-editor]');
+    (selector) => {
+      const el = document.querySelector(selector);
       const adapter = window.platePlaywrightAdapter;
       return !!el && !!adapter?.EDITABLE_TO_EDITOR?.has(el as HTMLElement);
     },
+    EDITABLE,
     { timeout },
   );
 
