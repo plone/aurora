@@ -8,6 +8,16 @@
 
 <!-- towncrier release notes start -->
 
+## 1.0.0-alpha.27 (2026-12-24)
+
+### Feature
+
+- Added the Undo control panel at `@@controlpanel/undo`, with the screen of `@plone/controlpanels`. Its driver calls the new `@transactions` resource route, which runs the plone.restapi driver on the server. @giulio-red-turtle [#535](https://github.com/plone/aurora/issues/535)
+
+### Internal
+
+- Moved what connects the screens of `@plone/controlpanels` to Aurora (router, translations and toasts) to `ControlPanelScreens`, and the calls to resource routes to `helpers/resourceRequest.ts`, so the content types and Undo control panels share them. @giulio-red-turtle [#535](https://github.com/plone/aurora/issues/535)
+
 ## 1.0.0-alpha.26 (2026-12-24)
 
 ### Feature
