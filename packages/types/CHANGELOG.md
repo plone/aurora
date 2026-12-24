@@ -8,6 +8,22 @@
 
 <!-- towncrier release notes start -->
 
+## 3.0.0-alpha.17 (2026-12-24)
+
+### Feature
+
+- Added the translate function `t` to `SchemaEnhancerArgs`. Added `schemaEnhancer` to `PlateBlockConfigBase`. @sneridagh [#571](https://github.com/plone/aurora/issues/571)
+- Typed `preview_image_link` of `Content` with the new `RelationChoice` type: one summary, a list of them (Nick), or `null`. @sneridagh [#603](https://github.com/plone/aurora/issues/603)
+- Added `offset` to `QuerystringParameter`, the number of results a listing skips, as Volto stores it. @ericof [#611](https://github.com/plone/aurora/issues/611)
+- Added `ListingTemplateProps`, the props of the `template` of a Listing block's variation. @sneridagh [#613](https://github.com/plone/aurora/issues/613)
+- Added `blockThemes` to the config of Plone and Plate.js blocks, and the `themeColorSwatch` widget type. @sneridagh 
+- Added `group` and `mostUsed` to the configuration of the Plate.js blocks, and the titles of `config.blocks.groupBlocksOrder` can be messages to translate. @sneridagh 
+- Added the type of `config.blocks.blocksOrder`. @sneridagh 
+
+### Documentation
+
+- Clarified the description of `mostUsed` in the types of the block configuration. @sneridagh 
+
 ## 3.0.0-alpha.16 (2026-12-10)
 
 ### Feature
