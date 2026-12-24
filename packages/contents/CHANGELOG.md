@@ -8,6 +8,12 @@
 
 <!-- towncrier release notes start -->
 
+## 1.0.0-alpha.13 (2026-12-24)
+
+### Feature
+
+- Added the Catalan, German, Spanish and Brazilian Portuguese translations, and completed the Italian ones. @sneridagh 
+
 ## 1.0.0-alpha.12 (2026-12-10)
 
 ### Bugfix
