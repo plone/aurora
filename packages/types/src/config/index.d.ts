@@ -5,8 +5,6 @@ import type { WidgetsConfig } from './Widgets';
 import type { SlotsConfig } from './Slots';
 import type { UtilitiesConfig } from './Utilities';
 
-export * from './ContentType';
-
 // eslint-disable-next-line @typescript-eslint/no-unsafe-function-type
 export type AddonReducersConfig = Record<string, Function>;
 
@@ -93,6 +91,8 @@ export {
 };
 export * from './Blocks';
 export * from './Components';
+export * from './ContentForms';
+export * from './ContentType';
 export * from './Settings';
 export * from './Slots';
 export * from './Utilities';

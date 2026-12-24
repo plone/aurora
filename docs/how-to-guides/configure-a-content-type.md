@@ -93,8 +93,9 @@ config.setContentType({
 ## Write the initial blocks as a Plate document
 
 `initialBlocks` takes a Plate document, the nodes of the `main` region of the item.
-Plone Aurora does not write a list in Volto's shape, such as a list of block types.
-In that case, the call logs a warning that names the type, and the initial blocks of the type stay as they were.
+Volto shares this method, and takes a list of block types or of block data there.
+Plone Aurora does not read a list in Volto's shape.
+If the type already has a Plate document, a list in Volto's shape does not replace it, and the call logs a warning that names the type.
 
 To set where the editor places the cursor when a new item of the type starts, give `initialBlocksFocus`.
 It is the type of a node, such as `title`, or the `@type` of a Plone block, such as `teaser`.
