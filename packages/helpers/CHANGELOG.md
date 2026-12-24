@@ -8,6 +8,16 @@
 
 <!-- towncrier release notes start -->
 
+## 2.0.0-alpha.16 (2026-12-24)
+
+### Feature
+
+- Added `getChangedValues` to the form store, which returns the top-level values that differ from the initial values. @sneridagh [#365](https://github.com/plone/aurora/issues/365)
+- Added `composeSchema`, which composes schema enhancers as in Volto, and let `setOptions` of a form store replace its `validators`. @sneridagh [#571](https://github.com/plone/aurora/issues/571)
+- Added `getRelationTarget` and `getRelationImage`, which read the target and the image of a `Relation Choice` field such as `preview_image_link` in both serializations: one summary (plone.restapi) or a list with one summary (Nick). @sneridagh [#603](https://github.com/plone/aurora/issues/603)
+- Added `resolveBlockVariation`, which returns the variation a block selects or its default one, and `withVariationField`, which adds the "Variation" field to a block's schema. @sneridagh [#613](https://github.com/plone/aurora/issues/613)
+- A style field marked `styleField: { storeDefault: false }` applies its default without storing it in the block's data. @sneridagh 
+
 ## 2.0.0-alpha.15 (2026-12-10)
 
 ### Feature
