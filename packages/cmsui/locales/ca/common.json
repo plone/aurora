@@ -2,7 +2,8 @@
   "cmsui": {
     "controlpanelDescriptions": {
       "addons": "Instal·la, actualitza i elimina complements",
-      "aliases": "Gestiona les URL alternatives que redirigeixen al contingut del lloc"
+      "aliases": "Gestiona les URL alternatives que redirigeixen al contingut del lloc",
+      "undo": "Desfà els canvis recents del lloc"
     },
     "addons": {
       "title": "Complements",

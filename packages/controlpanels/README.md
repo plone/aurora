@@ -68,6 +68,36 @@ Pass `basePath` and `placeHref` for other URLs.
 plone.restapi can't turn all the rules of a site on or off yet, as Classic UI can.
 A driver whose backend can sets the `siteSwitch` capability, and has `getSettings` and `updateSettings`: the list then shows the switch.
 
+## The Undo control panel
+
+`UndoControlPanel` lists the site's transactions, newest first, with filters by user, path and day, and undoes the selected ones after asking.
+It reads and undoes them through an `UndoDriver`, which `UndoDriverProvider` passes:
+
+- `createRestApiUndoDriver(request)` uses plone.restapi's `@transactions`, with the same `request` as `createRestApiDriver`.
+- `createMockUndoDriver()` undoes like the ZODB does: the undo is saved as a new transaction, and undoing the same transaction again fails.
+  Stories and tests use it, and so can anything that runs on a storage without undo, such as the DemoStorage of the acceptance tests.
+
+```tsx
+<ControlPanelsProvider navigate={navigate} t={t} notify={notify}>
+  <UndoDriverProvider driver={driver}>
+    <UndoControlPanel siteSetupHref="/controlpanel" />
+  </UndoDriverProvider>
+</ControlPanelsProvider>
+```
+
+Aurora runs the plone.restapi driver on the server, behind its `@transactions` resource route.
+Volto can run it in the browser, with its `Api`:
+
+```js
+const api = new Api();
+const driver = createRestApiUndoDriver((method, path, options) =>
+  api[method](path, options),
+);
+```
+
+The outcome of an undo goes to `notify`: Aurora shows it in a toast.
+Dates follow the locale of React Aria's `I18nProvider`, or the browser's without one.
+
 ## Workflow state colors
 
 The screens show each workflow state in a color, for example in the badges of the Workflow tab.

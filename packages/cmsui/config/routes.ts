@@ -212,6 +212,11 @@ export default function install(config: ConfigType) {
           },
           {
             type: 'route',
+            path: 'undo',
+            file: '@plone/cmsui/routes/controlpanelUndo.tsx',
+          },
+          {
+            type: 'route',
             path: ':id',
             file: '@plone/cmsui/routes/controlpanel.tsx',
           },
@@ -301,6 +306,11 @@ export default function install(config: ConfigType) {
         file: '@plone/cmsui/routes/api/contentTypes.tsx',
       },
     ],
+  });
+  config.registerRoute({
+    type: 'route',
+    path: '@transactions',
+    file: '@plone/cmsui/routes/api/transactions.tsx',
   });
   config.registerRoute({
     type: 'prefix',
