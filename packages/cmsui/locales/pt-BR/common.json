@@ -1,9 +1,169 @@
 {
   "cmsui": {
+    "back": "Voltar",
+    "add": "Adicionar",
+    "edit": "Editar",
+    "manage_translations": {
+      "title": "Gerenciar traduções de “{{title}}”",
+      "back": "Voltar",
+      "language": "Idioma",
+      "path": "Caminho",
+      "tools": "Ferramentas",
+      "no_translation": "Sem tradução",
+      "link": "Vincular uma tradução existente ({{language}})",
+      "unlink": "Desvincular a tradução ({{language}})",
+      "create": "Criar a tradução ({{language}})",
+      "linked": "Tradução vinculada",
+      "unlinked": "Tradução desvinculada",
+      "failed": "Falha ao atualizar a tradução"
+    },
+    "save": "Salvar",
+    "cancel": "Cancelar",
+    "recurrence": {
+      "editRecurrence": "Editar recorrência",
+      "repeat": "Repetição",
+      "interval_label": "A cada",
+      "options": {
+        "daily": "Diariamente",
+        "mondayfriday": "Segunda a sexta-feira",
+        "weekly": "Semanalmente",
+        "weekdays": "Dias da semana",
+        "monthly": "Mensalmente",
+        "yearly": "Anualmente"
+      },
+      "intervals": {
+        "interval_daily": "dia(s)",
+        "interval_weekly": "semana(s)",
+        "interval_monthly": "mês/meses",
+        "interval_yearly": "ano(s)"
+      },
+      "repeaton_label": "Repetir a cada",
+      "bymonthday": "Por dia do mês",
+      "bymonthday_description": "ex.: dia 22 do mês",
+      "byweekday": "Por dia da semana",
+      "byweekday_description": "ex.: na terceira terça-feira do mês",
+      "byday": "Por dia da semana de um mês específico",
+      "byday_description": "ex.: na primeira segunda-feira de fevereiro",
+      "on_the_label": "No(a)",
+      "day_label": "Dia",
+      "first_label": "Primeiro(a)",
+      "second_label": "Segundo(a)",
+      "third_label": "Terceiro(a)",
+      "fourth_label": "Quarto(a)",
+      "last_label": "Último(a)",
+      "ofmonth_label": "do mês",
+      "monthdayError": "Selecione um dia válido do mês",
+      "ends_label": "Termina",
+      "count": "Após um número definido de ocorrências",
+      "count_description": "ex.: após 5 ocorrências",
+      "until": "Em uma data definida",
+      "until_description": "em 15 de junho de 2050",
+      "count_after": "Após",
+      "count_occurrences": "ocorrência(s)",
+      "infinite_occurrences": "Defina como 0 ou deixe vazio para ocorrências infinitas",
+      "selected_dates": "Datas selecionadas",
+      "no_occurrences": "Nenhuma ocorrência disponível",
+      "start_recurrence": "Início da recorrência",
+      "other_dates": "mais datas",
+      "show_more_dates": "Mostrar mais datas"
+    },
+    "controlpanel": "Configuração do site",
+    "siteSetup": "Configuração do site",
+    "siteSetupSearch": {
+      "label": "Encontrar uma configuração",
+      "placeholder": "Encontrar uma configuração",
+      "noResults": "Nenhuma configuração corresponde a “{{query}}”."
+    },
+    "siteOverview": {
+      "system": "Sistema",
+      "upToDate": "Atualizado",
+      "upgradeAvailable": "Atualização disponível",
+      "upgrade": "Há uma atualização do Plone pendente para este site.",
+      "runUpgrade": "Atualizar o Plone",
+      "language": "Idioma",
+      "timezone": "Fuso horário",
+      "multilingual": "Multilíngue",
+      "on": "Ativado",
+      "off": "Desativado",
+      "debugMode": "Modo de depuração",
+      "copySystemInfo": "Copiar informações do sistema",
+      "copied": "Copiado",
+      "copyFailed": "Não foi possível copiar",
+      "addons": "Complementos"
+    },
     "controlpanelDescriptions": {
       "addons": "Instale, atualize e remova complementos",
+      "date-and-time": "Fuso horário e primeiro dia da semana",
+      "language": "Idiomas do site e configuração de traduções",
+      "mail": "Servidor de e-mail de saída e remetente",
+      "navigation": "O que o menu principal mostra",
+      "search": "O que pode ser encontrado, e como",
+      "site": "Nome do site, logotipo e indexação",
+      "socialmedia": "Compartilhamento e contas de redes sociais",
+      "volto-settings": "Opções específicas do frontend",
+      "dexterity-types": "Tipos, campos e workflows",
+      "content-types": "Tipos, campos e workflows",
+      "content-rules": "Ações executadas quando o conteúdo muda",
+      "discussion": "Comentários e moderação",
+      "editing": "Editor, bloqueio e versionamento",
+      "imaging": "Escalas e qualidade das imagens",
+      "users-groups": "Pessoas, seus papéis e seus grupos",
+      "usergroup": "Listagem de membros e modo para muitos usuários",
+      "security": "Cadastro, login e pastas de usuário",
       "aliases": "Gerencie as URLs alternativas que redirecionam para o conteúdo do site",
       "undo": "Desfaça as alterações recentes do site"
+    },
+    "controlpanelGroups": {
+      "plone-general": "Geral",
+      "plone-content": "Conteúdo",
+      "plone-users": "Usuários",
+      "plone-security": "Segurança",
+      "plone-advanced": "Avançado",
+      "Products": "Configuração de complementos"
+    },
+    "objectbrowserwidget": {
+      "openDialog": "Selecionar conteúdo",
+      "dialogTitle": "Selecionar conteúdo",
+      "closeDialog": "Fechar seleção",
+      "openSearch": "Pesquisar conteúdo",
+      "closeSearch": "Fechar pesquisa",
+      "searchPlaceholder": "Pesquisar conteúdo...",
+      "loading": "Carregando...",
+      "routeannouncer": "Caminho atual: {{route}}",
+      "noResults": "Nenhum conteúdo encontrado",
+      "searchResults": "Resultados da pesquisa: {{count}} itens",
+      "searchResultsFor": "Resultados da pesquisa por “{{searchTerm}}”: {{count}} ",
+      "goback": "Voltar",
+      "changeViewMode": "Mudar para a visualização em {{mode}}",
+      "currentItems": "Itens de conteúdo atuais",
+      "home": "Página inicial",
+      "item": "{{title}}",
+      "itemSelected": "selecionado",
+      "itemNotSelectable": "não selecionável",
+      "itemNavigateTo": "Navegar para {{title}}",
+      "canNavigateTo": "Conteúdo do tipo pasta",
+      "workflowStates": {
+        "private": "Privado",
+        "pending": "Pendente",
+        "published": "Publicado"
+      },
+      "viewModes": {
+        "list": "lista",
+        "grid": "grade"
+      },
+      "linkLabel": "URL do link",
+      "linkPlaceholder": "Digite uma URL…",
+      "linkSubmit": "Usar este link",
+      "linkInvalid": "Informe uma URL ou o caminho de um item deste site",
+      "linkNotResolved": "Não foi possível consultar o link. Tente novamente.",
+      "linkResolving": "Consultando o link…"
+    },
+    "translate": {
+      "source": "Origem",
+      "view_source": "Ver conteúdo de origem",
+      "translatingTo": "Traduzindo para: {{language}}",
+      "translationOf": "Tradução de “{{title}}”",
+      "noValues": "A origem não tem valores aqui."
     },
     "addons": {
       "title": "Complementos",
@@ -47,7 +207,146 @@
       "dryRunDone": "Simulação concluída. Nenhuma alteração foi salva.",
       "error": "A atualização falhou."
     },
+    "blocksEditor": {
+      "blocksTab": "Blocos",
+      "contentTab": "Metadados",
+      "modeLabel": "Modo do editor"
+    },
+    "sidebar": {
+      "label": "Barra lateral",
+      "close": "Fechar a barra lateral"
+    },
+    "auth": {
+      "username": "nome de usuário",
+      "usernameOrEmail": "Nome de usuário ou e-mail",
+      "password": "senha",
+      "signIn": "Entrar",
+      "signUp": "Cadastre-se",
+      "signInTo": "Entrar em {{site}}",
+      "forgotPassword": "Esqueceu sua senha? Solicite uma <a>nova senha</a>.",
+      "returnToHome": "Voltar para a página inicial",
+      "resetPassword": {
+        "requestTitle": "Redefinir sua senha",
+        "requestDescription": "Informe seu nome de usuário e enviaremos um link para você definir uma nova senha.",
+        "requestDescriptionWithEmail": "Informe seu nome de usuário ou e-mail e enviaremos um link para você definir uma nova senha.",
+        "requestSubmit": "Solicitar nova senha",
+        "requestSuccessTitle": "Verifique sua caixa de entrada",
+        "requestSuccessBody": "Se existir uma conta com esse nome de usuário, enviamos uma mensagem com instruções para redefinir sua senha.",
+        "requestSuccessBodyWithEmail": "Se existir uma conta com esse nome de usuário ou e-mail, enviamos uma mensagem com instruções para redefinir sua senha.",
+        "setTitle": "Definir uma nova senha",
+        "setDescription": "Escolha uma nova senha para sua conta.",
+        "setSubmit": "Definir nova senha",
+        "setSuccessTitle": "Senha atualizada",
+        "setSuccessBody": "Sua senha foi definida. Agora você pode entrar com a nova senha.",
+        "setIdentifierHint": "Informe o nome de usuário que você usou para solicitar a redefinição.",
+        "setIdentifierHintWithEmail": "Informe o nome de usuário ou o e-mail que você usou para solicitar a redefinição.",
+        "newPassword": "Nova senha",
+        "confirmPassword": "Confirmar nova senha",
+        "passwordHint": "Use pelo menos {{min}} caracteres.",
+        "errors": {
+          "identifierRequired": "Informe um nome de usuário.",
+          "usernameNoEmail": "Informe seu nome de usuário, não um endereço de e-mail.",
+          "invalidEmail": "Informe um endereço de e-mail válido.",
+          "usernameTooShort": "O nome de usuário deve ter pelo menos {{min}} caracteres.",
+          "usernameNoSpaces": "O nome de usuário não pode conter espaços.",
+          "passwordTooShort": "A senha deve ter pelo menos {{min}} caracteres.",
+          "passwordsDoNotMatch": "As senhas não coincidem.",
+          "passwordRejected": "Sua nova senha não foi aceita: {{message}}",
+          "setFailed": "Não foi possível definir sua nova senha. O link pode ser inválido ou ter expirado. Solicite um novo.",
+          "serverError": "Algo deu errado do nosso lado. Tente novamente em alguns instantes."
+        }
+      },
+      "register": {
+        "title": "Cadastre-se em {{site}}",
+        "fullname": "Nome completo",
+        "username": "Nome de usuário",
+        "usernameHint": "Você o usará para entrar. Sem espaços.",
+        "email": "E-mail",
+        "emailIsLoginName": "Este será seu nome de login.",
+        "emailGetsLink": "Enviaremos um link para você definir sua senha.",
+        "password": "Senha",
+        "confirmPassword": "Confirmar senha",
+        "submit": "Criar conta",
+        "successTitle": "Sua conta foi criada",
+        "successBodyLink": "Verifique sua caixa de entrada: enviamos um e-mail com um link para você definir sua senha.",
+        "successBodyPassword": "Agora você pode entrar com sua nova senha.",
+        "closedTitle": "O cadastro está fechado",
+        "closedBody": "Este site não permite que visitantes criem a própria conta."
+      }
+    },
+    "sharing": {
+      "label": "Compartilhamento de “{{title}}”",
+      "description": "Você pode controlar quem pode visualizar e editar seu item usando a lista abaixo.",
+      "name": "Nome",
+      "inherit": "Herdar permissões de níveis superiores",
+      "inheritDescription": "Por padrão, as permissões do contêiner deste item são herdadas. Se você desativar esta opção, somente as permissões de compartilhamento definidas explicitamente serão válidas. Na lista, uma seta verde indica um valor herdado e um globo azul indica um papel global, gerenciado pelo administrador do site.",
+      "globalRole": "Papel global",
+      "inheritedValue": "Valor herdado",
+      "user": "Usuário",
+      "group": "Grupo",
+      "searchLabel": "Pesquisar usuários e grupos",
+      "searchPlaceholder": "Pesquisar usuários e grupos…",
+      "searchResults_one": "{{count}} entrada encontrada",
+      "searchResults_other": "{{count}} entradas encontradas"
+    },
+    "toolbar": {
+      "settings": "Configurações"
+    },
+    "validation": {
+      "required": "Falta informação obrigatória.",
+      "minLength": "O comprimento mínimo é {{len}}.",
+      "maxLength": "O comprimento máximo é {{len}}.",
+      "minimum": "O valor mínimo é {{len}}.",
+      "maximum": "O valor máximo é {{len}}.",
+      "number": "O valor deve ser um número.",
+      "integer": "O valor deve ser um número inteiro.",
+      "email": "O valor deve ser um endereço de e-mail válido (algo@dominio.com).",
+      "url": "O valor deve ser uma URL válida (www.exemplo.com ou http(s)://www.exemplo.com).",
+      "pattern": "O valor não corresponde ao padrão {{pattern}}.",
+      "minItems": "O número de itens deve ser maior ou igual a {{minItems}}.",
+      "maxItems": "O número de itens deve ser menor ou igual a {{maxItems}}.",
+      "uniqueItems": "Os itens devem ser únicos.",
+      "startEventRange": "A data de início do evento deve ser igual ou anterior a {{end}}.",
+      "endEventRange": "A data de término do evento deve ser igual ou posterior a {{start}}.",
+      "defaultLanguage": "O idioma padrão selecionado deve estar na lista do campo “Idiomas disponíveis”."
+    },
     "widgets": {
+      "select": {
+        "noValue": "Sem valor",
+        "placeholder": "Selecione…"
+      },
+      "array": {
+        "placeholder": "Digite para adicionar…"
+      },
+      "file": {
+        "choose": "Escolher um arquivo",
+        "replace": "Substituir o arquivo",
+        "orDrop": "ou solte-o aqui",
+        "remove": "Remover {{filename}}",
+        "dropZone": "Solte um arquivo para {{label}}",
+        "imageOnly": "Escolha um arquivo de imagem.",
+        "readError": "Não foi possível ler o arquivo."
+      },
+      "objectList": {
+        "item": "Item",
+        "add": "Adicionar {{item}}",
+        "addButton": "Adicionar",
+        "untitled": "{{item}} {{position}}",
+        "empty": "Nada adicionado ainda.",
+        "invalid": "Alguns campos deste item precisam de atenção.",
+        "actions": "Ações para {{title}}",
+        "moveUp": "Mover para cima",
+        "moveDown": "Mover para baixo",
+        "duplicate": "Duplicar",
+        "remove": "Remover",
+        "edit": "Editar {{title}}",
+        "editTitle": "Editar {{item}}",
+        "save": "Salvar",
+        "cancel": "Cancelar",
+        "removeTitle": "Remover {{title}}?",
+        "removeDescription": "O item é removido da lista. A alteração é mantida quando você salva o formulário.",
+        "columnActions": "Ações"
+      },
       "querystring": {
         "whatToList": "O que listar",
         "empty": "A listagem ainda não mostra nada. Adicione um critério para escolher o que ela lista.",
@@ -104,6 +403,18 @@
       "richtext": {
         "unsupported": "Este texto tem formatação que o editor não suporta: {{elements}}. O texto é mantido, mas editá-lo remove essa formatação."
       }
+    },
+    "saveFailed": "Não foi possível salvar",
+    "form": {
+      "fieldsets": "Conjuntos de campos",
+      "fieldsetHasErrors": "Este conjunto de campos tem erros"
+    },
+    "editor": {
+      "home": "Página inicial",
+      "breadcrumbs": "Navegação estrutural",
+      "newItem": "Novo: {{type}}",
+      "showAside": "Mostrar",
+      "hideAside": "Ocultar"
     },
     "urlManagement": {
       "title": "Gerenciamento de URL",
@@ -169,6 +480,43 @@
         "remove_one": "Alternativa foi removida",
         "remove_other": "{{count}} alternativas foram removidas",
         "upload": "Alternativas foram carregadas"
+      }
+    },
+    "linksToItem": {
+      "heading": "Links e referências a “{{title}}”",
+      "description": "O conteúdo que tem links ou referências a este item. Verifique-o antes de excluir o item, para não deixar links quebrados.",
+      "title": "Título",
+      "reviewState": "Estado de revisão",
+      "type": "Tipo",
+      "count_one": "{{count}} item",
+      "count_other": "{{count}} itens",
+      "empty": "Nenhum link ou referência encontrado.",
+      "emptyDescription": "Nenhum outro conteúdo tem links ou referências a este item.",
+      "noState": "Sem estado de workflow",
+      "states": {
+        "published": "Publicado",
+        "private": "Privado",
+        "pending": "Revisão pendente",
+        "intranet": "Intranet",
+        "draft": "Rascunho"
+      },
+      "relations": {
+        "isReferencing": {
+          "title": "Links no texto",
+          "description": "Conteúdo com um link para este item no texto."
+        },
+        "relatedItems": {
+          "title": "Itens relacionados",
+          "description": "Conteúdo que lista este item como item relacionado."
+        },
+        "preview_image_link": {
+          "title": "Imagem de pré-visualização",
+          "description": "Conteúdo que usa este item como imagem de pré-visualização."
+        },
+        "other": {
+          "title": "Campo “{{relationship}}”",
+          "description": "Conteúdo que faz referência a este item neste campo."
+        }
       }
     }
   }

@@ -19,6 +19,54 @@
     },
     "save": "Speichern",
     "cancel": "Abbrechen",
+    "recurrence": {
+      "editRecurrence": "Wiederholung bearbeiten",
+      "repeat": "Wiederholen",
+      "interval_label": "Alle",
+      "options": {
+        "daily": "Täglich",
+        "mondayfriday": "Montag bis Freitag",
+        "weekly": "Wöchentlich",
+        "weekdays": "Wochentage",
+        "monthly": "Monatlich",
+        "yearly": "Jährlich"
+      },
+      "intervals": {
+        "interval_daily": "Tag(e)",
+        "interval_weekly": "Woche(n)",
+        "interval_monthly": "Monat(e)",
+        "interval_yearly": "Jahr(e)"
+      },
+      "repeaton_label": "Wiederholen am",
+      "bymonthday": "Nach Tag des Monats",
+      "bymonthday_description": "z. B. am 22. Tag des Monats",
+      "byweekday": "Nach Wochentag",
+      "byweekday_description": "z. B. am dritten Dienstag des Monats",
+      "byday": "Nach Wochentag eines bestimmten Monats",
+      "byday_description": "z. B. am ersten Montag im Februar",
+      "on_the_label": "Am",
+      "day_label": "Tag",
+      "first_label": "Ersten",
+      "second_label": "Zweiten",
+      "third_label": "Dritten",
+      "fourth_label": "Vierten",
+      "last_label": "Letzten",
+      "ofmonth_label": "des Monats",
+      "monthdayError": "Bitte wählen Sie einen gültigen Tag des Monats aus",
+      "ends_label": "Endet",
+      "count": "Nach einer bestimmten Anzahl von Vorkommen",
+      "count_description": "z. B. nach 5 Vorkommen",
+      "until": "An einem bestimmten Datum",
+      "until_description": "am 15. Juni 2050",
+      "count_after": "Nach",
+      "count_occurrences": "Vorkommen",
+      "infinite_occurrences": "0 eingeben oder leer lassen für unendlich viele Vorkommen",
+      "selected_dates": "Ausgewählte Daten",
+      "no_occurrences": "Keine Vorkommen verfügbar",
+      "start_recurrence": "Beginn der Wiederholung",
+      "other_dates": "weitere Daten",
+      "show_more_dates": "Weitere Daten anzeigen"
+    },
     "controlpanel": "Konfiguration",
     "siteSetup": "Konfiguration",
     "siteSetupSearch": {
@@ -244,6 +292,24 @@
     "toolbar": {
       "settings": "Einstellungen"
     },
+    "validation": {
+      "required": "Eine Pflichtangabe fehlt.",
+      "minLength": "Die Mindestlänge ist {{len}}.",
+      "maxLength": "Die Höchstlänge ist {{len}}.",
+      "minimum": "Der Mindestwert ist {{len}}.",
+      "maximum": "Der Höchstwert ist {{len}}.",
+      "number": "Die Eingabe muss eine Zahl sein.",
+      "integer": "Die Eingabe muss eine ganze Zahl sein.",
+      "email": "Die Eingabe muss eine gültige E-Mail-Adresse sein (etwas@domain.com).",
+      "url": "Die Eingabe muss eine gültige URL sein (www.beispiel.com oder http(s)://www.beispiel.com).",
+      "pattern": "Der Wert entspricht nicht dem Muster {{pattern}}.",
+      "minItems": "Die Anzahl der Einträge muss größer oder gleich {{minItems}} sein.",
+      "maxItems": "Die Anzahl der Einträge muss kleiner oder gleich {{maxItems}} sein.",
+      "uniqueItems": "Die Einträge müssen eindeutig sein.",
+      "startEventRange": "Der Termin muss am oder vor dem {{end}} beginnen.",
+      "endEventRange": "Der Termin muss am oder nach dem {{start}} enden.",
+      "defaultLanguage": "Die ausgewählte Standardsprache muss in der Liste des Feldes „Verfügbare Sprachen“ enthalten sein."
+    },
     "widgets": {
       "select": {
         "noValue": "Kein Wert",
@@ -333,6 +399,9 @@
         "offset": "Die ersten überspringen",
         "offsetDescription": "Die Auflistung beginnt nach so vielen Ergebnissen. So setzt sie eine andere Auflistung mit derselben Abfrage fort.",
         "all": "Alle"
+      },
+      "richtext": {
+        "unsupported": "Dieser Text enthält Formatierungen, die der Editor nicht unterstützt: {{elements}}. Der Text bleibt erhalten, aber beim Bearbeiten geht diese Formatierung verloren."
       }
     },
     "saveFailed": "Speichern fehlgeschlagen",

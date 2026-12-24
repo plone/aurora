@@ -1,0 +1,151 @@
+{
+  "contents": {
+    "loading": "Carregando...",
+    "results": {
+      "number_one": "{{count}} item encontrado",
+      "number_other": "{{count}} itens encontrados",
+      "contents_of": "Conteúdo de {{title}}",
+      "no_results": "Nenhum item encontrado"
+    },
+    "actions": {
+      "actions": "Ações",
+      "toolbar": "Ações do conteúdo",
+      "upload": "Enviar",
+      "rename": "Renomear",
+      "state": "Alterar estado",
+      "tags": "Tags",
+      "properties": "Propriedades",
+      "cut": "Recortar",
+      "cutted_one": "Item “{{title}}” recortado",
+      "cutted_other": "{{count}} itens recortados",
+      "copy": "Copiar",
+      "copied_one": "Item “{{title}}” copiado",
+      "copied_other": "{{count}} itens copiados",
+      "paste": "Colar",
+      "pasted_one": "Item “{{title}}” colado",
+      "pasted_other": "{{count}} itens colados",
+      "delete": "Excluir",
+      "deleted_one": "Item “{{title}}” excluído",
+      "deleted_other": "{{count}} itens excluídos",
+      "filter": "Filtrar…",
+      "edit": "Editar",
+      "view": "Visualizar",
+      "add": "Adicionar conteúdo",
+      "move_to_top_folder": "Mover para o início da pasta",
+      "move_to_bottom_folder": "Mover para o final da pasta",
+      "moved_to_top": "Item “{{title}}” movido para o início da pasta",
+      "moved_to_bottom": "Item “{{title}}” movido para o final da pasta",
+      "uploaded_one": "Item “{{title}}” enviado",
+      "uploaded_other": "{{count}} itens enviados",
+      "renamed_one": "Item “{{title}}” renomeado",
+      "renamed_other": "{{count}} itens renomeados",
+      "tagged_one": "Tags de “{{title}}” atualizadas",
+      "tagged_other": "Tags de {{count}} itens atualizadas",
+      "properties_saved_one": "Propriedades de “{{title}}” atualizadas",
+      "properties_saved_other": "Propriedades de {{count}} itens atualizadas",
+      "state_changed_one": "Estado de “{{title}}” alterado",
+      "state_changed_other": "Estado de {{count}} itens alterado"
+    },
+    "item": {
+      "expired": "Expirado",
+      "scheduled": "Agendado",
+      "more_options": "Mais opções para {{title}}",
+      "type": "Tipo de conteúdo: {{type}}"
+    },
+    "indexes": {
+      "title": "Título",
+      "select_columns": "Selecione as colunas a exibir",
+      "boolean": {
+        "yes": "Sim",
+        "no": "Não"
+      },
+      "review_state": {
+        "published": "Publicado",
+        "private": "Privado",
+        "pending": "Revisão pendente",
+        "intranet": "Intranet",
+        "draft": "Rascunho",
+        "none": "Nenhum",
+        "no_workflow_state": "—",
+        "no_workflow_state_label": "Sem estado de workflow"
+      },
+      "date": {
+        "none": ""
+      }
+    },
+    "error": "Erro",
+    "unknown_error": "Erro desconhecido",
+    "rearrange": {
+      "error": "Erro ao reordenar os itens",
+      "by": "Reorganizar itens por…",
+      "asc": "Ordenar A–Z",
+      "desc": "Ordenar Z–A",
+      "permanently_by": "Reorganizar permanentemente por"
+    },
+    "modal": {
+      "close": "Fechar"
+    },
+    "modal_upload": {
+      "title": "Enviar para “{{title}}”",
+      "upload_more_files": "Enviar mais arquivos",
+      "upload_files": "Enviar arquivos",
+      "dropzone_label": "Arraste e solte ou <1><0>Procurar</0></1>",
+      "confirm": "Enviar",
+      "remove_file": "Remover arquivo",
+      "columns": {
+        "name": "Nome",
+        "size": "Tamanho",
+        "last_modified": "Última modificação"
+      }
+    },
+    "modal_delete": {
+      "single": {
+        "title": "Excluir “{{item}}”?"
+      },
+      "multi": {
+        "title": "Excluir {{n}} itens?"
+      },
+      "description": "Esta ação não pode ser desfeita.",
+      "confirm": "Excluir"
+    },
+    "modal_rename": {
+      "title": "Renomear seleção",
+      "confirm": "Renomear",
+      "name": "Nome",
+      "url": "URL"
+    },
+    "modal_tags": {
+      "title": "Editar tags",
+      "confirm": "Salvar tags",
+      "current_label": "Tags",
+      "add_label": "Adicionar uma tag",
+      "add_placeholder": "Digite uma tag…",
+      "add_hint": "Pressione Enter para adicionar. As sugestões vêm das tags existentes.",
+      "empty": "Os itens selecionados não têm tags.",
+      "remove": "Remover a tag {{tag}}"
+    },
+    "modal_properties": {
+      "title": "Propriedades da seleção",
+      "confirm": "Salvar propriedades",
+      "mixed": "Valores mistos",
+      "effective": "Data de publicação",
+      "expires": "Data de expiração",
+      "rights": "Direitos",
+      "creators": "Criadores",
+      "creators_hint": "Nomes de usuário separados por vírgulas",
+      "exclude_from_nav": "Excluir da navegação"
+    },
+    "modal_workflow": {
+      "title": "Alterar estado",
+      "confirm": "Alterar estado",
+      "current_state": "Estado atual",
+      "transition": "Transição",
+      "select_transition": "Selecione o novo estado…",
+      "no_common_transitions": "Os itens selecionados não têm nenhuma transição em comum.",
+      "skipped_no_workflow_one": "{{count}} item selecionado não tem workflow: o estado dele não será alterado.",
+      "skipped_no_workflow_other": "{{count}} itens selecionados não têm workflow: o estado deles não será alterado.",
+      "comment": "Comentário",
+      "include_children": "Aplicar aos itens contidos"
+    }
+  }
+}

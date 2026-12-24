@@ -1,0 +1,92 @@
+{
+  "layout": {
+    "slots": {
+      "headertools": {
+        "languageSwitcher": {
+          "switchTo": "Canvia a {{ lang }}"
+        },
+        "actions": {
+          "logout": "Tanca la sessió"
+        },
+        "anonymousTools": {
+          "login": "Inicia la sessió",
+          "register": "Registreu-vos"
+        },
+        "searchWidget": {
+          "searchSite": "Cerca al lloc",
+          "search": "Cerca"
+        }
+      },
+      "navigation": {
+        "menu": "Menú"
+      },
+      "skiplinks": {
+        "label": "Enllaços de salt",
+        "mainContent": "Ves al contingut principal",
+        "navigation": "Ves a la navegació",
+        "footer": "Ves al peu de pàgina"
+      },
+      "relatedItems": {
+        "title": "Elements relacionats"
+      }
+    },
+    "contenttypes": {
+      "common": {
+        "size": "Mida:"
+      },
+      "image": {
+        "download": "Feu clic per descarregar la imatge a mida completa"
+      },
+      "file": {
+        "download": "Descarrega el fitxer"
+      }
+    },
+    "toolbar": {
+      "label": "Barra d'eines",
+      "edit": "Edita",
+      "addContent": "Afegeix contingut",
+      "back": "Enrere",
+      "mostUsedContentTypes": "Tipus de contingut més utilitzats",
+      "otherContentTypes": "Altres tipus de contingut"
+    },
+    "views": {
+      "link": {
+        "linkLabel": "L'adreça de l'enllaç és:",
+        "externalLinkLabel": "L'adreça de l'enllaç extern és:"
+      },
+      "event": {
+        "what": "Què",
+        "when": "Quan",
+        "time": {
+          "sameDayOpenEnd": "{{date}} a partir de les {{fromTime}}",
+          "sameDayRange": "{{date}} de {{fromTime}} a {{toTime}}",
+          "multiDayWholeDayOpen": "{{fromDate}}",
+          "multiDayWholeDay": "{{fromDate}} – {{toDate}}",
+          "multiDayRangeOpen": "{{fromDate}} {{fromTime}}",
+          "multiDayRange": "{{fromDate}} {{fromTime}} – {{toDate}} {{toTime}}"
+        },
+        "allDates": "Totes les dates",
+        "where": "On",
+        "contact": {
+          "name": "Nom de contacte",
+          "phone": "Telèfon de contacte"
+        },
+        "attendees": "Assistents",
+        "website": "Lloc web",
+        "visitWebsite": "Visita el lloc web",
+        "downloadEvent": "Descarrega l'esdeveniment"
+      }
+    },
+    "personalTools": {
+      "label": "Eines personals",
+      "profile": "Edita el vostre perfil",
+      "preferences": "Preferències",
+      "siteSetup": "Configuració del lloc",
+      "logout": "Tanca la sessió"
+    },
+    "widgets": {
+      "yes": "Sí",
+      "no": "No"
+    }
+  }
+}
