@@ -51,8 +51,7 @@ test('Users and groups: users', async ({ page }) => {
 
 test('Users and groups: selected users', async ({ page }) => {
   await page.goto(`${PANEL}/users`);
-  const ann = page.getByRole('row', { name: /Ann Lee/ });
-  await ann.getByRole('checkbox').press('Space');
+  await page.getByRole('row', { name: /Ann Lee/ }).press('Space');
   await expect(page.getByText('1 selected')).toBeVisible();
   // The focus ring of the row isn't always there.
   await page.evaluate(() => (document.activeElement as HTMLElement).blur());

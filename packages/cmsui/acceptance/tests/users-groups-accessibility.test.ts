@@ -81,7 +81,7 @@ for (const [name, open] of Object.entries(screens)) {
 test('several selected users: no accessibility problems', async ({ page }) => {
   await page.goto(`${PANEL}/users`);
   for (const name of [/Ann Lee/, /Bob Stone/]) {
-    await page.getByRole('row', { name }).getByRole('checkbox').press('Space');
+    await page.getByRole('row', { name }).press('Space');
   }
   await expect(page.getByText('2 selected')).toBeVisible();
 
