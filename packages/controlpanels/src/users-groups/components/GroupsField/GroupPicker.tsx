@@ -54,6 +54,8 @@ export function GroupPicker({
       key={picked}
       autoFocus={picked > 0}
       menuTrigger="input"
+      // Already filtered, by id too.
+      defaultFilter={() => true}
       label={t(messages.userGroupAdd)}
       placeholder={t(messages.userGroupSearch)}
       description={
@@ -71,6 +73,7 @@ export function GroupPicker({
         setPicked((count) => count + 1);
       }}
       items={found.slice(0, SHOWN)}
+      renderEmptyState={() => t(messages.groupsNoMatches)}
     >
       {(group) => {
         const check = canAddToGroup(viewer, group.id, principal, index);

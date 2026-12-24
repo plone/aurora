@@ -38,6 +38,7 @@ import type {
   UsersGroupsSettings,
   Viewer,
 } from '../../types';
+import { useRestoreFocus } from '../../useRestoreFocus';
 import { useRoleTitle } from '../../useRoleTitle';
 import { AddUserDialog } from '../AddUserDialog/AddUserDialog';
 import { DeleteUserDialog } from '../DeleteUserDialog/DeleteUserDialog';
@@ -179,25 +180,8 @@ function Users({
   const [toDelete, setToDelete] = useState<UserSummary>();
   const close = () => navigate(usersGroupsHref(basePath, 'users'));
 
-  // React Aria gives the focus back to the row the sheet was opened from. When
-  // there is none (the sheet was opened by its URL, or the user was deleted)
-  // it's up to us: the user's row, or the list if they are gone.
   const list = useRef<HTMLDivElement>(null);
-  const restoreFocus = (id: string) =>
-    setTimeout(() => {
-      const { activeElement } = document;
-      if (activeElement && activeElement !== document.body) return;
-      const user = [
-        ...(list.current?.querySelectorAll<HTMLElement>(
-          '[role="row"][data-key], a[href]',
-        ) ?? []),
-      ].find(
-        (element) =>
-          element.dataset.key === id ||
-          element.getAttribute('href') === hrefOf(id),
-      );
-      (user ?? list.current)?.focus();
-    }, 50);
+  const restoreFocus = useRestoreFocus(list, hrefOf);
 
   const actions: UserActions = {
     hrefOf,

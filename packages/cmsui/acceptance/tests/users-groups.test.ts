@@ -7,6 +7,7 @@ import {
 } from '../../../tooling/playwright/usersGroups';
 
 const USERS = '/@@controlpanel/users-groups/users';
+const GROUPS = '/@@controlpanel/users-groups/groups';
 const PASSWORD = 'correct horse battery';
 
 test('As an anonymous visitor, I cannot open the users and groups control panel', async ({
@@ -226,9 +227,123 @@ test.describe('The users and groups control panel', () => {
     expect(status).toBe(403);
   });
 
+  test('edits a group, keeping inherited roles inherited', async ({ page }) => {
+    await createGroup(page, {
+      groupname: 'press',
+      title: 'Press',
+      roles: ['Contributor'],
+    });
+    await page.goto(GROUPS);
+    await page.getByRole('rowheader', { name: /News team/ }).click();
+    await expect(page).toHaveURL(new RegExp(`${GROUPS}/news-team$`));
+    let sheet = await openedSheet(page, 'News team');
+
+    // A group in the group: found by typing, and added at once.
+    await sheet.getByRole('combobox', { name: /Add members/ }).fill('press');
+    await page.getByRole('option', { name: /Press/ }).click();
+    await expect(
+      sheet.getByRole('button', { name: 'Remove Press' }),
+    ).toBeVisible();
+
+    await page.goto(`${GROUPS}/press`);
+    sheet = await openedSheet(page, 'Press');
+    await expect(sheet.getByRole('checkbox', { name: 'Editor' })).toBeChecked();
+    await expect(
+      sheet.getByRole('checkbox', { name: 'Editor' }),
+    ).toBeDisabled();
+    await sheet.getByRole('textbox', { name: 'Description' }).fill('Releases');
+    await sheet.getByText('Reviewer', { exact: true }).click();
+    await sheet.getByRole('button', { name: 'Save' }).click();
+    await expect(sheet.getByText(/^Unsaved changes/)).toHaveCount(0);
+
+    // Out of the group, its role is gone: it was never saved as Press' own.
+    await page.goto(`${GROUPS}/news-team`);
+    sheet = await openedSheet(page, 'News team');
+    await sheet.getByRole('button', { name: 'Remove Press' }).press('Enter');
+    await expect(
+      sheet.getByRole('button', { name: 'Remove Press' }),
+    ).toHaveCount(0);
+    await page.goto(`${GROUPS}/press`);
+    sheet = await openedSheet(page, 'Press');
+    await expect(
+      sheet.getByRole('textbox', { name: 'Description' }),
+    ).toHaveValue('Releases');
+    await expect(
+      sheet.getByRole('checkbox', { name: 'Editor' }),
+    ).not.toBeChecked();
+    await expect(
+      sheet.getByRole('checkbox', { name: 'Reviewer' }),
+    ).toBeChecked();
+    await expect(
+      sheet.getByRole('checkbox', { name: 'Contributor' }),
+    ).toBeChecked();
+  });
+
+  test('adds a group, its members, and deletes it', async ({ page }) => {
+    await page.goto(GROUPS);
+    await page.getByRole('button', { name: 'Add group' }).click();
+    const dialog = page.getByRole('dialog', { name: 'Add group' });
+    await dialog.getByRole('textbox', { name: 'Title' }).fill('Web team');
+    await dialog.getByRole('textbox', { name: 'Id' }).fill('web-team');
+    await dialog.getByRole('button', { name: 'Add', exact: true }).click();
+
+    const sheet = await openedSheet(page, 'Web team');
+    // With the keyboard only.
+    const members = sheet.getByRole('combobox', { name: /Add members/ });
+    await members.fill('bob');
+    await expect(page.getByRole('option', { name: /Bob Stone/ })).toBeVisible();
+    await members.press('ArrowDown');
+    await members.press('Enter');
+    await expect(
+      sheet.getByRole('button', { name: 'Remove Bob Stone' }),
+    ).toBeVisible();
+
+    await sheet.getByRole('button', { name: 'Delete group' }).press('Enter');
+    await page
+      .getByRole('alertdialog')
+      .getByRole('button', { name: 'Delete group' })
+      .click();
+    await expect(page).toHaveURL(new RegExp(`${GROUPS}$`));
+    await expect(page.getByRole('row', { name: /News team/ })).toBeVisible();
+    await expect(page.getByRole('row', { name: /Web team/ })).toHaveCount(0);
+  });
+
+  test('keeps groups of Managers from a Site Administrator', async ({
+    page,
+  }) => {
+    await createUser(page, {
+      username: 'sam',
+      password: PASSWORD,
+      roles: ['Member', 'Site Administrator'],
+    });
+    await login(page, { username: 'sam', password: PASSWORD });
+    await page.goto(`${GROUPS}/Administrators`);
+
+    const sheet = await openedSheet(page, 'Administrators');
+    await expect(
+      sheet.getByRole('button', { name: 'Delete group' }),
+    ).toBeDisabled();
+    await expect(sheet.getByRole('combobox')).toHaveCount(0);
+
+    // Plone refuses it too, whatever the page offers.
+    const status = await page.evaluate(async () => {
+      const response = await fetch('/@users-groups/@change-members', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ id: 'Administrators', changes: { bob: true } }),
+      });
+      return response.status;
+    });
+    expect(status).toBe(400);
+  });
+
   test("takes over the URLs of Volto's control panels", async ({ page }) => {
     await page.goto('/@@controlpanel/users');
 
     await expect(page).toHaveURL(new RegExp(`${USERS}$`));
+
+    await page.goto('/@@controlpanel/groups');
+
+    await expect(page).toHaveURL(new RegExp(`${GROUPS}$`));
   });
 });

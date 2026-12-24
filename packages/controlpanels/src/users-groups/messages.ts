@@ -368,6 +368,196 @@ export const messages = defineMessages({
     id: 'controlpanels.usersGroups.user.createdGroupsError',
     defaultMessage: '{{name}} was added, but not to these groups: {{groups}}',
   },
+  groupsSearch: {
+    id: 'controlpanels.usersGroups.groups.search',
+    defaultMessage: 'Search by title or id',
+  },
+  groupsColumnTitle: {
+    id: 'controlpanels.usersGroups.groups.columnTitle',
+    defaultMessage: 'Title',
+  },
+  groupsColumnMembers: {
+    id: 'controlpanels.usersGroups.groups.columnMembers',
+    defaultMessage: 'Members',
+  },
+  groupsLoading: {
+    id: 'controlpanels.usersGroups.groups.loading',
+    defaultMessage: 'Loading groups…',
+  },
+  groupsLoadError: {
+    id: 'controlpanels.usersGroups.groups.loadError',
+    defaultMessage: "The groups couldn't be loaded.",
+  },
+  groupsSearchFirst: {
+    id: 'controlpanels.usersGroups.groups.searchFirst',
+    defaultMessage: 'Search to list groups',
+  },
+  groupsSearchFirstHint: {
+    id: 'controlpanels.usersGroups.groups.searchFirstHint',
+    defaultMessage:
+      'This site has many groups, so they are listed only after a search.',
+  },
+  groupsNoMatches: {
+    id: 'controlpanels.usersGroups.groups.noMatches',
+    defaultMessage: 'No groups found.',
+  },
+  groupsShown: {
+    id: 'controlpanels.usersGroups.groups.shown',
+    defaultMessage: 'Groups shown: {{number}}',
+  },
+  groupsLoggedIn: {
+    id: 'controlpanels.usersGroups.groups.loggedIn',
+    defaultMessage: 'Logged-in users',
+  },
+  groupAdd: {
+    id: 'controlpanels.usersGroups.group.add',
+    defaultMessage: 'Add group',
+  },
+  groupLoading: {
+    id: 'controlpanels.usersGroups.group.loading',
+    defaultMessage: 'Loading the group…',
+  },
+  groupLoadError: {
+    id: 'controlpanels.usersGroups.group.loadError',
+    defaultMessage: "The group couldn't be loaded.",
+  },
+  groupProperties: {
+    id: 'controlpanels.usersGroups.group.properties',
+    defaultMessage: 'Properties',
+  },
+  groupTitle: {
+    id: 'controlpanels.usersGroups.group.title',
+    defaultMessage: 'Title',
+  },
+  groupId: {
+    id: 'controlpanels.usersGroups.group.id',
+    defaultMessage: 'Id',
+  },
+  groupIdHelp: {
+    id: 'controlpanels.usersGroups.group.idHelp',
+    defaultMessage: "It can't be changed later.",
+  },
+  groupDescription: {
+    id: 'controlpanels.usersGroups.group.description',
+    defaultMessage: 'Description',
+  },
+  groupMembers: {
+    id: 'controlpanels.usersGroups.group.members',
+    defaultMessage: 'Members',
+  },
+  groupNoMembers: {
+    id: 'controlpanels.usersGroups.group.noMembers',
+    defaultMessage: 'No members yet.',
+  },
+  groupMemberOfCount: {
+    id: 'controlpanels.usersGroups.group.memberCount',
+    defaultMessage: 'Group, members: {{number}}',
+  },
+  groupMemberGroup: {
+    id: 'controlpanels.usersGroups.group.memberGroup',
+    defaultMessage: 'Group',
+  },
+  groupMembersNow: {
+    id: 'controlpanels.usersGroups.group.membersNow',
+    defaultMessage: 'Members are added and removed at once, without saving.',
+  },
+  groupMembersMore: {
+    id: 'controlpanels.usersGroups.group.membersMore',
+    defaultMessage: 'Show more members',
+  },
+  groupMembersShown: {
+    id: 'controlpanels.usersGroups.group.membersShown',
+    defaultMessage: 'Showing {{shown}} of {{number}} members',
+  },
+  groupMemberAdd: {
+    id: 'controlpanels.usersGroups.group.memberAdd',
+    defaultMessage: 'Add members',
+  },
+  groupMemberSearch: {
+    id: 'controlpanels.usersGroups.group.memberSearch',
+    defaultMessage: 'Search users and groups',
+  },
+  groupMemberSearchUsers: {
+    id: 'controlpanels.usersGroups.group.memberSearchUsers',
+    defaultMessage: 'Search users',
+  },
+  groupMemberNoMatches: {
+    id: 'controlpanels.usersGroups.group.memberNoMatches',
+    defaultMessage: 'Nobody found.',
+  },
+  groupMemberSearching: {
+    id: 'controlpanels.usersGroups.group.memberSearching',
+    defaultMessage: 'Searching…',
+  },
+  groupMemberSearchError: {
+    id: 'controlpanels.usersGroups.group.memberSearchError',
+    defaultMessage: "The search didn't work. Try again.",
+  },
+  groupMemberRemove: {
+    id: 'controlpanels.usersGroups.group.memberRemove',
+    defaultMessage: 'Remove',
+  },
+  groupMemberRemoveNamed: {
+    id: 'controlpanels.usersGroups.group.memberRemoveNamed',
+    defaultMessage: 'Remove {{name}}',
+  },
+  groupMemberAdded: {
+    id: 'controlpanels.usersGroups.group.memberAdded',
+    defaultMessage: '{{name}} added to {{group}}',
+  },
+  groupMemberRemoved: {
+    id: 'controlpanels.usersGroups.group.memberRemoved',
+    defaultMessage: '{{name}} removed from {{group}}',
+  },
+  groupMemberAddError: {
+    id: 'controlpanels.usersGroups.group.memberAddError',
+    defaultMessage: "{{name}} couldn't be added.",
+  },
+  groupMemberRemoveError: {
+    id: 'controlpanels.usersGroups.group.memberRemoveError',
+    defaultMessage: "{{name}} couldn't be removed.",
+  },
+  groupDelete: {
+    id: 'controlpanels.usersGroups.group.delete',
+    defaultMessage: 'Delete group',
+  },
+  groupDeleteTitle: {
+    id: 'controlpanels.usersGroups.group.deleteTitle',
+    defaultMessage: 'Delete {{name}}?',
+  },
+  groupDeleteExplanation: {
+    id: 'controlpanels.usersGroups.group.deleteExplanation',
+    defaultMessage:
+      "Its members aren't deleted, but they lose the roles this group gives them. This can't be undone.",
+  },
+  groupDeleted: {
+    id: 'controlpanels.usersGroups.group.deleted',
+    defaultMessage: '{{name}} deleted',
+  },
+  groupDeleteError: {
+    id: 'controlpanels.usersGroups.group.deleteError',
+    defaultMessage: "{{name}} couldn't be deleted",
+  },
+  groupSaved: {
+    id: 'controlpanels.usersGroups.group.saved',
+    defaultMessage: '{{name}} saved',
+  },
+  groupSaveError: {
+    id: 'controlpanels.usersGroups.group.saveError',
+    defaultMessage: "The group couldn't be saved.",
+  },
+  groupNotSaved: {
+    id: 'controlpanels.usersGroups.group.notSaved',
+    defaultMessage: "Plone didn't save these changes: {{fields}}.",
+  },
+  groupCreated: {
+    id: 'controlpanels.usersGroups.group.created',
+    defaultMessage: '{{name}} added',
+  },
+  groupCreateError: {
+    id: 'controlpanels.usersGroups.group.createError',
+    defaultMessage: "The group couldn't be added.",
+  },
   noticeDetails: {
     id: 'controlpanels.usersGroups.notice.details',
     defaultMessage: 'Details',
@@ -440,7 +630,7 @@ export const messages = defineMessages({
   reasonProtectedGroup: {
     id: 'controlpanels.usersGroups.reason.protectedGroup',
     defaultMessage:
-      'This group gives the Manager role. Only Managers can change it.',
+      'This group gives the Manager role. Only Managers can change its roles and members, or delete it.',
   },
   reasonGrantsManager: {
     id: 'controlpanels.usersGroups.reason.grantsManager',

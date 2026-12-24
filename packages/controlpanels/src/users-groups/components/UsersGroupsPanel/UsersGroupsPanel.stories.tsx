@@ -104,6 +104,86 @@ export const UserSheetMobile: Story = {
   globals: { viewport: { value: 'mobile1' } },
 };
 
+/** The Groups tab. "Logged-in users", which Plone manages, stays at the top. */
+export const Groups: Story = { parameters: { path: 'groups' } };
+
+/** "Many groups": nothing is listed before a search. */
+export const GroupsManyGroups: Story = {
+  parameters: {
+    path: 'groups',
+    driver: { mock: { data: { settings: { ...settings, manyGroups: true } } } },
+  },
+};
+
+/** The groups on a small screen. */
+export const GroupsMobile: Story = {
+  parameters: { path: 'groups' },
+  globals: { viewport: { value: 'mobile1' } },
+};
+
+/** The groups can't be loaded. */
+export const GroupsLoadError: Story = {
+  parameters: {
+    path: 'groups',
+    driver: {
+      override: {
+        searchGroups: () => Promise.reject(new Error('Service unavailable')),
+      },
+    },
+  },
+};
+
+/** A group with users and a group in it. Members are added and removed at once. */
+export const GroupSheet: Story = { parameters: { path: 'groups/Editors' } };
+
+/** Roles that come from a parent group can't be changed here. */
+export const GroupSheetInheritedRoles: Story = {
+  parameters: { path: 'groups/Press%20office' },
+};
+
+/** Plone manages this group's members, and doesn't report its roles. */
+export const GroupSheetLoggedInUsers: Story = {
+  parameters: { path: 'groups/AuthenticatedUsers' },
+};
+
+/** A Site Administrator can't change who is in a group that gives the Manager role. */
+export const GroupSheetProtected: Story = {
+  args: { viewer: { id: 'sara', roles: ['Site Administrator'], groups: [] } },
+  parameters: {
+    path: 'groups/Administrators',
+    driver: { mock: { actingAs: 'siteAdministrator' } },
+  },
+};
+
+/** A backend where groups can't be put in groups: they are shown, not changed. */
+export const GroupSheetWithoutNestedGroups: Story = {
+  parameters: {
+    path: 'groups/Editors',
+    driver: { mock: { capabilities: { nestedGroups: false } } },
+  },
+};
+
+/** Adding or removing a member fails: the list stays as Plone has it. */
+export const GroupSheetMemberError: Story = {
+  parameters: {
+    path: 'groups/Editors',
+    driver: {
+      override: {
+        changeMembers: () =>
+          Promise.reject(
+            Object.assign(new Error('Not allowed'), { status: 403 }),
+          ),
+      },
+    },
+  },
+};
+
+/** The group sheet on a small screen. */
+export const GroupSheetMobile: Story = {
+  parameters: { path: 'groups/Editors' },
+  globals: { viewport: { value: 'mobile1' } },
+};
+
 /** A slow backend. */
 export const Loading: Story = {
   parameters: { driver: { mock: { latency: 60_000 } } },

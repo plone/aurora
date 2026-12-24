@@ -44,4 +44,5 @@ export const USERS_GROUPS_SETTINGS_PATH = '/controlpanel/usergroup';
  */
 export const USERS_GROUPS_AVAILABLE_SECTIONS: readonly UsersGroupsSection[] = [
   'users',
+  'groups',
 ];

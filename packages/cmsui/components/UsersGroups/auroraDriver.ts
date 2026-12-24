@@ -92,9 +92,12 @@ export function createUsersGroupsAuroraDriver(
     getGroup: (id, { membersLimit } = {}) =>
       request(withQuery(path('groups', id), [['members', membersLimit]])),
     listGroupGraph: () => request(`${API}/@group-graph`),
-    createGroup: notYet,
-    updateGroup: notYet,
-    deleteGroups: notYet,
-    changeMembers: notYet,
+    createGroup: (group) => request(`${API}/@create-group`, { group }),
+    updateGroup: (id, changes) =>
+      request(`${API}/@update-group`, { id, changes }),
+    deleteGroups: (ids) => request(`${API}/@delete-groups`, { ids }),
+    changeMembers: async (id, changes) => {
+      await request(`${API}/@change-members`, { id, changes });
+    },
   };
 }
