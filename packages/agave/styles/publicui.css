@@ -490,9 +490,14 @@
       }
     }
   }
-  /* as wide as the event above them */
+  /* below an event, they start where its text does */
   :where(.content-area .event-view ~ .related-items) {
-    --block-width: var(--container-width);
+    max-width: calc(var(--container-width) + 2 * var(--gutter));
+    margin-inline: auto;
+
+    > :where(.section-inner-container) {
+      margin-inline: 0;
+    }
   }
 
   /* Search and sitemap pages. The search page's own CSS Module lays it

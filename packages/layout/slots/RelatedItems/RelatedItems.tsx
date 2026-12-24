@@ -33,7 +33,7 @@ const RelatedItems = ({ content }: SlotComponentProps) => {
   return (
     <SectionWrapper
       as="nav"
-      width="default"
+      width="narrow"
       className={clsx(styles['related-items'], 'related-items')}
       aria-labelledby={titleId}
     >
