@@ -317,6 +317,12 @@
         "server": "The site had a problem. Retry later.",
         "unauthorized": "Your session has expired. Log in again and retry."
       },
+      "panel": {
+        "description": "Who can use the site, and what they can do.",
+        "sections": "Sections",
+        "settings": "Settings",
+        "title": "Users and groups"
+      },
       "reason": {
         "emailNotRemovable": "The email can't be removed yet, only changed.",
         "grantsManager": "This group gives the Manager role. Only Managers can add members to it.",
@@ -343,9 +349,41 @@
         "reviewer": "Reviewer",
         "siteAdministrator": "Site Administrator"
       },
+      "roleBadge": {
+        "inheritedFrom": "Inherited from {{groups}}",
+        "sourceNotReported": "Inherited, source not reported"
+      },
+      "section": {
+        "groups": "Groups",
+        "memberships": "Memberships",
+        "users": "Users"
+      },
       "skip": {
         "protected": "Skipped: only Managers can change it.",
         "self": "Skipped: it's you."
+      },
+      "users": {
+        "allGroups": "All groups",
+        "allRoles": "All roles",
+        "clear": "Clear search and filters",
+        "columnEmail": "Email",
+        "columnGroups": "Groups",
+        "columnName": "Name",
+        "columnRoles": "Roles",
+        "filterGroup": "Group",
+        "filterRole": "Role",
+        "loadError": "The users couldn't be loaded.",
+        "loading": "Loading users…",
+        "loadMore": "Load more",
+        "mayHaveMore": "There are more users. Sorting and the role filter only cover the ones loaded.",
+        "moreGroups": "+{{number}} more",
+        "noMatches": "No users match.",
+        "retry": "Try again",
+        "rolesUnresolved": "This site has many groups, so this list doesn't tell which roles come from a group.",
+        "search": "Search by name, username or email",
+        "searchFirst": "Search to list users",
+        "searchFirstHint": "This site has many users, so they are only listed after a search.",
+        "shown": "Users shown: {{number}}"
       },
       "warning": {
         "notReread": "The user was created, but couldn't be read again. Reload to see them."

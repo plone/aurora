@@ -3,6 +3,130 @@ import type { AccessReason } from './permissions';
 import type { BulkFailure, SkipReason } from './types';
 
 export const messages = defineMessages({
+  panelTitle: {
+    id: 'controlpanels.usersGroups.panel.title',
+    defaultMessage: 'Users and groups',
+  },
+  panelDescription: {
+    id: 'controlpanels.usersGroups.panel.description',
+    defaultMessage: 'Who can use the site, and what they can do.',
+  },
+  panelSettings: {
+    id: 'controlpanels.usersGroups.panel.settings',
+    defaultMessage: 'Settings',
+  },
+  panelSections: {
+    id: 'controlpanels.usersGroups.panel.sections',
+    defaultMessage: 'Sections',
+  },
+  sectionUsers: {
+    id: 'controlpanels.usersGroups.section.users',
+    defaultMessage: 'Users',
+  },
+  sectionGroups: {
+    id: 'controlpanels.usersGroups.section.groups',
+    defaultMessage: 'Groups',
+  },
+  sectionMemberships: {
+    id: 'controlpanels.usersGroups.section.memberships',
+    defaultMessage: 'Memberships',
+  },
+  usersSearch: {
+    id: 'controlpanels.usersGroups.users.search',
+    defaultMessage: 'Search by name, username or email',
+  },
+  usersFilterGroup: {
+    id: 'controlpanels.usersGroups.users.filterGroup',
+    defaultMessage: 'Group',
+  },
+  usersAllGroups: {
+    id: 'controlpanels.usersGroups.users.allGroups',
+    defaultMessage: 'All groups',
+  },
+  usersFilterRole: {
+    id: 'controlpanels.usersGroups.users.filterRole',
+    defaultMessage: 'Role',
+  },
+  usersAllRoles: {
+    id: 'controlpanels.usersGroups.users.allRoles',
+    defaultMessage: 'All roles',
+  },
+  usersColumnName: {
+    id: 'controlpanels.usersGroups.users.columnName',
+    defaultMessage: 'Name',
+  },
+  usersColumnEmail: {
+    id: 'controlpanels.usersGroups.users.columnEmail',
+    defaultMessage: 'Email',
+  },
+  usersColumnGroups: {
+    id: 'controlpanels.usersGroups.users.columnGroups',
+    defaultMessage: 'Groups',
+  },
+  usersColumnRoles: {
+    id: 'controlpanels.usersGroups.users.columnRoles',
+    defaultMessage: 'Roles',
+  },
+  usersMoreGroups: {
+    id: 'controlpanels.usersGroups.users.moreGroups',
+    defaultMessage: '+{{number}} more',
+  },
+  usersLoading: {
+    id: 'controlpanels.usersGroups.users.loading',
+    defaultMessage: 'Loading users…',
+  },
+  usersLoadError: {
+    id: 'controlpanels.usersGroups.users.loadError',
+    defaultMessage: "The users couldn't be loaded.",
+  },
+  usersRetry: {
+    id: 'controlpanels.usersGroups.users.retry',
+    defaultMessage: 'Try again',
+  },
+  usersSearchFirst: {
+    id: 'controlpanels.usersGroups.users.searchFirst',
+    defaultMessage: 'Search to list users',
+  },
+  usersSearchFirstHint: {
+    id: 'controlpanels.usersGroups.users.searchFirstHint',
+    defaultMessage:
+      'This site has many users, so they are only listed after a search.',
+  },
+  usersNoMatches: {
+    id: 'controlpanels.usersGroups.users.noMatches',
+    defaultMessage: 'No users match.',
+  },
+  usersClear: {
+    id: 'controlpanels.usersGroups.users.clear',
+    defaultMessage: 'Clear search and filters',
+  },
+  usersShown: {
+    id: 'controlpanels.usersGroups.users.shown',
+    defaultMessage: 'Users shown: {{number}}',
+  },
+  usersMayHaveMore: {
+    id: 'controlpanels.usersGroups.users.mayHaveMore',
+    defaultMessage:
+      'There are more users. Sorting and the role filter only cover the ones loaded.',
+  },
+  usersLoadMore: {
+    id: 'controlpanels.usersGroups.users.loadMore',
+    defaultMessage: 'Load more',
+  },
+  usersRolesUnresolved: {
+    id: 'controlpanels.usersGroups.users.rolesUnresolved',
+    defaultMessage:
+      "This site has many groups, so this list doesn't tell which roles come from a group.",
+  },
+  roleInheritedFrom: {
+    id: 'controlpanels.usersGroups.roleBadge.inheritedFrom',
+    defaultMessage: 'Inherited from {{groups}}',
+  },
+  roleSourceNotReported: {
+    id: 'controlpanels.usersGroups.roleBadge.sourceNotReported',
+    defaultMessage: 'Inherited, source not reported',
+  },
+
   roleManager: {
     id: 'controlpanels.usersGroups.role.manager',
     defaultMessage: 'Manager',
