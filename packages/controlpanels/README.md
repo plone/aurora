@@ -98,6 +98,59 @@ const driver = createRestApiUndoDriver((method, path, options) =>
 The outcome of an undo goes to `notify`: Aurora shows it in a toast.
 Dates follow the locale of React Aria's `I18nProvider`, or the browser's without one.
 
+## Users and groups
+
+`UsersGroupsPanel` is the whole control panel: the lists of users and groups with their sheets, and the memberships.
+The app's URL says which part is open, and the app passes it on:
+
+- `section`: `users`, `groups` or `memberships`.
+- `id`: the user or group whose sheet is open.
+- `viewer`: the logged-in user, with their roles and groups, also the ones through other groups.
+  Get it before the panel mounts, and check `canAdminister(viewer)` first.
+  `viewerFrom(user)` makes it from what the driver's `getUser` returns.
+
+Pass `basePath` and `settingsHref` for other URLs than `/controlpanel/users-groups` and its settings form.
+
+```tsx
+const { backend } = await detectRestApi(request);
+const driver = createUsersGroupsRestApiDriver(request, backend);
+
+<ControlPanelsProvider navigate={navigate} t={t} notify={notify}>
+  <UsersGroupsDriverProvider driver={driver}>
+    <UsersGroupsPanel viewer={viewer} section="users" id={id} />
+  </UsersGroupsDriverProvider>
+</ControlPanelsProvider>;
+```
+
+`createUsersGroupsRestApiDriver` is the driver for plone.restapi.
+Aurora runs it on the server, and Volto can run it in the browser.
+`createUsersGroupsMockDriver()` is the one for stories and tests: it behaves like plone.restapi where the screens depend on it.
+
+### Capabilities
+
+For another backend, write your own `UsersGroupsDriver`.
+Its `capabilities` say what the backend can do, and start from `NO_USERS_GROUPS_CAPABILITIES`:
+
+| Capability          | What it turns on                                                                   |
+| ------------------- | ---------------------------------------------------------------------------------- |
+| `passwordReset`     | Emails with a link to choose a password, with `resetPassword` and `resetPasswords` |
+| `setPassword`       | A password for a new user, in `createUser`                                         |
+| `localRolesCleanup` | Deleting a user's local roles and personal folder with them                        |
+| `nestedGroups`      | Groups as members of groups. They're always shown                                  |
+| `exactRoles`        | The backend tells direct roles from inherited ones                                 |
+| `csvExport`         | The export, with `exportUsersCsv`                                                  |
+| `csvImport`         | The import, with `importUsersCsv`                                                  |
+
+plone.restapi has them all but `exactRoles`.
+Without it, a role that a user gets from a group may also be assigned to them directly, and nobody can tell.
+The screens say so, keep such a role as it is, and show the roles in the memberships read-only.
+
+### Permissions
+
+The screens follow Plone's rules, to explain what someone can't do before they try: only Managers change Managers, and nobody locks themselves out.
+These checks are only for usability.
+The backend must enforce its own, because a request can come from anywhere.
+
 ## Workflow state colors
 
 The screens show each workflow state in a color, for example in the badges of the Workflow tab.
