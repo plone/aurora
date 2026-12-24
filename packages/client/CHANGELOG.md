@@ -8,6 +8,14 @@
 
 <!-- towncrier release notes start -->
 
+## 2.0.0-alpha.17 (2026-12-24)
+
+### Feature
+
+- `getAllAliases` accepts the filters and the batching of the `@aliases` endpoint,
+  and the new `uploadAliases` adds the aliases of a CSV file.
+  @ilariamassa96 [#515](https://github.com/plone/aurora/pull/515)
+
 ## 2.0.0-alpha.16 (2026-12-06)
 
 ### Bugfix
