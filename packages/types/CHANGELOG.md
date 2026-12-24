@@ -8,6 +8,12 @@
 
 <!-- towncrier release notes start -->
 
+## 3.0.0-alpha.18 (2026-12-24)
+
+### Feature
+
+- Added the types that only Volto's `@plone/types` 2 had, so Volto can use this version: the props of the content forms, `SetContentTypeOptions`, `DocumentModel`, `Batching`, the `apiSuffix` setting, and `getWidget` and `factory` of the view widgets. `initialBlocks` also accepts Volto's shape. @sneridagh 
+
 ## 3.0.0-alpha.17 (2026-12-24)
 
 ### Feature
