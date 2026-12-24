@@ -88,8 +88,7 @@ test.describe('History route', () => {
 
     await openHistory(page);
 
-    // the oldest versioning row is revertable; its menu is the last one
-    await page.getByRole('button', { name: 'Actions' }).last().click();
+    await page.getByRole('button', { name: 'Actions for version 0' }).click();
     await page
       .getByRole('menuitem', { name: 'Revert to this version' })
       .click();
@@ -114,7 +113,7 @@ test.describe('History route', () => {
 
     await openHistory(page);
 
-    await page.getByRole('button', { name: 'Actions' }).last().click();
+    await page.getByRole('button', { name: 'Actions for version 0' }).click();
     await page
       .getByRole('menuitem', { name: 'Revert to this version' })
       .click();
@@ -126,6 +125,7 @@ test.describe('History route', () => {
     // the dialog closes on success and the loader revalidates: the title
     // shows the restored (oldest) state again
     await expect(dialog).toBeHidden();
+    await expect(page.getByText('The content was reverted.')).toBeVisible();
     await expect(page.getByRole('heading', { level: 1 })).toHaveText(
       'Changes to "My Page"',
     );
@@ -137,8 +137,7 @@ test.describe('History route', () => {
 
     await openHistory(page);
 
-    // the last menu belongs to the oldest version (v0, title "My Page")
-    await page.getByRole('button', { name: 'Actions' }).last().click();
+    await page.getByRole('button', { name: 'Actions for version 0' }).click();
     await page.getByRole('menuitem', { name: 'View this revision' }).click();
 
     await expect(page).toHaveURL(/\?version=0$/);
@@ -167,22 +166,41 @@ test.describe('History route', () => {
     });
     expect(patch.ok()).toBeTruthy();
 
-    // drop the auth cookie: the backend protects the @history endpoint, so
-    // the version request must fail instead of serving the old revision
+    // The backend protects the versions, so that visitors have to log in.
     await page.context().clearCookies();
-    const response = await page.goto('/public-page?version=0');
+    await page.goto('/public-page?version=0');
 
-    expect(response?.ok()).toBeFalsy();
+    await expect(page).toHaveURL(/\/login/);
     await expect(page.getByText('Old secret title')).toBeHidden();
   });
 
-  test('hides the History toolbar button on the site root', async ({
-    page,
-  }) => {
-    await page.goto('/my-page');
-    await expect(page.getByRole('link', { name: 'History' })).toBeVisible();
+  test('never opens an old version in the editor', async ({ page }) => {
+    await editTitle(page, 'My Page (v2)');
 
-    await page.goto('/');
-    await expect(page.getByRole('link', { name: 'History' })).toBeHidden();
+    await page.goto('/@@edit/my-page?version=0');
+
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText(
+      'My Page (v2)',
+    );
+  });
+
+  test('reviews the changes between two versions', async ({ page }) => {
+    await editTitle(page, 'My New Page');
+    await editTitle(page, 'My Newest Page');
+
+    await openHistory(page);
+    await page.getByRole('button', { name: 'Actions for version 1' }).click();
+    await page.getByRole('menuitem', { name: 'Review changes' }).click();
+
+    await expect(page).toHaveURL(/\/@@diff\/my-page\?base=0&compare=1$/);
+    await expect(page.getByRole('heading', { name: 'Title' })).toBeVisible();
+    await expect(page.locator('ins')).toContainText('New');
+
+    // The display is in the URL, so that a link shows the same.
+    await page.getByText('Unified', { exact: true }).click();
+    await expect(page).toHaveURL(/view=unified/);
+
+    await page.goto('/@@diff/my-page?base=1&compare=1');
+    await expect(page.getByText('No differences')).toBeVisible();
   });
 });

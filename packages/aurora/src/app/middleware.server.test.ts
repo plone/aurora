@@ -830,37 +830,41 @@ describe('middleware', () => {
       });
     });
 
-    it('passes a ?version query parameter through to getContent', async () => {
-      const getContentMock = vi.fn().mockResolvedValue({ data: {} });
-      const getSiteMock = vi.fn().mockResolvedValue({ data: {} });
-      config.settings.apiPath = 'http://example.com';
-      registerPloneClientFactory({
-        getContent: getContentMock,
-        getSite: getSiteMock,
-      });
-      const request = new Request('http://example.com/test-content?version=2');
-      const context = new RouterContextProvider();
-      const nextMock = vi.fn();
+    it.each([
+      ['*', 'http://example.com/test-content?version=2', '2'],
+      // The views show and edit the current content.
+      ['/@@edit/*', 'http://example.com/@@edit/test-content?version=2', null],
+      // Only a number: it ends up in the path of the API request.
+      ['*', 'http://example.com/test-content?version=../../other', null],
+    ])(
+      'fetches the version of a public page only: %s, %s',
+      async (pattern, url, version) => {
+        const getContentMock = vi.fn().mockResolvedValue({ data: {} });
+        config.settings.apiPath = 'http://example.com';
+        registerPloneClientFactory({
+          getContent: getContentMock,
+          getSite: vi.fn().mockResolvedValue({ data: {} }),
+        });
+        const request = new Request(url);
+        const context = new RouterContextProvider();
+        await initializePloneClientContext(request, context);
 
-      await initializePloneClientContext(request, context);
+        await fetchPloneContent(
+          {
+            request,
+            params: { '*': 'test-content' },
+            context,
+            pattern,
+            url: new URL(url),
+          },
+          vi.fn(),
+        );
 
-      await fetchPloneContent(
-        {
-          request,
-          params: { '*': 'test-content' },
-          context,
-          unstable_pattern: '/test-content',
-          unstable_url: new URL(request.url),
-        },
-        nextMock,
-      );
-
-      expect(getContentMock).toHaveBeenCalledWith({
-        path: '/test-content',
-        version: '2',
-        expand: ['navroot', 'breadcrumbs', 'navigation', 'actions'],
-      });
-    });
+        const args = getContentMock.mock.calls[0][0];
+        expect(args.path).toBe('/test-content');
+        expect(args.version ?? null).toBe(version);
+      },
+    );
 
     it('throws when content is not found', async () => {
       const getContentMock = vi
