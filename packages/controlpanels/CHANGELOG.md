@@ -8,6 +8,34 @@
 
 <!-- towncrier release notes start -->
 
+## 1.0.0-alpha.8 (2026-12-24)
+
+### Feature
+
+- Added the foundation of the users and groups control panel, without screens yet: its data model, the `UsersGroupsDriver` interface and capabilities, the paths and messages, and the pure rules for direct and inherited roles, nested groups, Manager protection and self-lockout. `RestApiBackend` has a new `directRoles` flag. @sabrina-bongiovanni [#479](https://github.com/plone/aurora/issues/479)
+- Added `createUsersGroupsRestApiDriver`, the plone.restapi mapping of the users and groups control panel: it keeps inherited roles from being saved as direct ones, adds a new user's groups one by one and reports the ones that failed, takes a user's roles and groups off before deleting them (Plone would give them back to a new user with the same id) and says what was cleared when a later step fails, reports each failed item of a bulk change, and works around the group listing limits of plone.restapi 10.3.0. @sabrina-bongiovanni [#479](https://github.com/plone/aurora/issues/479)
+- Added the user sheet to the users and groups control panel: a user's profile, roles and groups, saved together, with password reset and deletion, and an "Add user" dialog. What a Site Administrator can't change, and what would lock you out, is disabled with the reason, and unsaved changes ask before they are lost. @sneridagh [#479](https://github.com/plone/aurora/issues/479)
+- Added `UsersGroupsPanel`, the first screen of the users and groups control panel: a read-only list of the users with search, filters by group and role, sorting, and badges that tell direct roles from the ones inherited from a group. With "many users", it lists users only after a search. @sneridagh [#479](https://github.com/plone/aurora/issues/479)
+- Added `createUsersGroupsMockDriver`, an in-memory users and groups driver with fixtures, for tests and stories: it behaves like plone.restapi 10.3.0 for inherited roles, groups and what a Site Administrator is refused. @sabrina-bongiovanni [#479](https://github.com/plone/aurora/issues/479)
+- Reworked the screens of the users and groups control panel after its design: reasons next to what is locked, what each change does before confirming it, a sidebar with the groups next to the matrix, an import in three steps that can go on after Plone stops, and layouts for small screens. The last Manager of a site can't be deleted or lose the role. @sneridagh [#479](https://github.com/plone/aurora/issues/479)
+- Added the Groups tab to the users and groups control panel: a group's title, description, email and roles, its members, both users and other groups, and dialogs to add and delete groups. A group that would end up inside itself can't be added, and the roles a group gets from its parents are shown but never saved as its own. @sneridagh [#479](https://github.com/plone/aurora/issues/479)
+- Added the Memberships tab to the users and groups control panel: a grid of users and groups, with search, filters kept in the URL, and full keyboard support. Each change is saved at once, a cell that can't be changed says why, and all the listed users can be added to or removed from a group. It can also show each user's roles. @sneridagh [#479](https://github.com/plone/aurora/issues/479)
+- Added CSV import and export to the Users tab of the users and groups control panel. Before anything is imported, a preview shows what is wrong with each row and what is left out of it, e.g. the roles that users of an exported file only get from their groups. Then it reports the users who couldn't be created or added to a group. @sneridagh [#479](https://github.com/plone/aurora/issues/479)
+- Added bulk actions to the users and groups control panel: add several users to a group or remove them from one, assign or remove a role, send password resets, and delete users or groups. Whoever can't be changed is left out, with the reason, and a change that fails for some says for whom, to try only those again. @sneridagh [#479](https://github.com/plone/aurora/issues/479)
+- Added the content rules control panel, with a list of the rules, a page for each rule and one for the rules of a folder, and its plone.restapi driver. @sneridagh [#634](https://github.com/plone/aurora/issues/634)
+- Completed the Catalan, German, Spanish and Brazilian Portuguese translations, and aligned the role names with Plone. @sneridagh 
+
+### Bugfix
+
+- "Copy error details" of the CSV import of users no longer copies names and email addresses, and the hint above the lists of users and groups and the member counts next to the matrix have enough contrast. @sneridagh [#479](https://github.com/plone/aurora/issues/479)
+- `errorMessage` leaves query strings out of the messages it returns, so searches in a request's query string never reach the screens. @sabrina-bongiovanni [#479](https://github.com/plone/aurora/issues/479)
+- Notifications stay above the Save bar of the sheets of a user and a group. @sneridagh [#479](https://github.com/plone/aurora/issues/479)
+- Made the list of the content rules control panel fit narrow screens, such as phones: each rule is a card, with its switch and its menu in view. @sneridagh [#638](https://github.com/plone/aurora/issues/638)
+
+### Documentation
+
+- Documented the users and groups control panel: a guide for administrators, how to use it in an app, and how to check it with a screen reader. @sneridagh [#479](https://github.com/plone/aurora/issues/479)
+
 ## 1.0.0-alpha.7 (2026-12-24)
 
 ### Feature

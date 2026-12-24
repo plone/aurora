@@ -1,1 +1,0 @@
-`errorMessage` leaves query strings out of the messages it returns, so searches in a request's query string never reach the screens. @sabrina-bongiovanni
