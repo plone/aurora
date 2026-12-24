@@ -8,6 +8,12 @@
 
 <!-- towncrier release notes start -->
 
+## 1.0.0-alpha.7 (2026-12-24)
+
+### Feature
+
+- Add the Undo control panel: `UndoControlPanel`, which lists the transactions of the site and undoes the selected ones after asking, its `UndoDriver` interface, `createRestApiUndoDriver` on plone.restapi's `@transactions`, and `createMockUndoDriver`, which undoes like the ZODB does. @giulio-red-turtle [#535](https://github.com/plone/aurora/issues/535)
+
 ## 1.0.0-alpha.6 (2026-12-03)
 
 ### Bugfix
