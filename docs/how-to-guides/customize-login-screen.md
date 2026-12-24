@@ -22,7 +22,7 @@ Its visual extension points are exposed as slots, so add-ons and projects can ch
 
 `loginActions`
 :   Renders inside the login form after the username and password fields.
-    The default component displays the registration link and the submit button.
+    The default component displays the submit button, and the registration link when the site lets visitors register.
     Customize this slot when you need a different submit button, extra links, SSO buttons, or no registration link.
     If you replace this slot, remember that the login form still needs a submit control.
 
@@ -33,6 +33,23 @@ Its visual extension points are exposed as slots, so add-ons and projects can ch
 
 The `/login` route passes the current `content` and React Router `location` to each slot renderer.
 This means custom slot predicates can use the same values as other Plone Aurora slots.
+
+The `/register` and `/passwordreset` routes share the look of the login screen, and render the `loginLogo` and `loginHero` slots too.
+
+## Let visitors register
+
+The `/register` route lets visitors create their own account.
+It follows the {guilabel}`Security` control panel of Plone.
+
+{guilabel}`Enable self-registration`
+:   Without it, which is the default, the login screen has no registration link, and `/register` tells visitors that registration is closed.
+
+{guilabel}`Let users select their own passwords`
+:   With it, the form asks for a password.
+    Without it, Plone emails a link to set the password, so the site needs a working mail server.
+
+{guilabel}`Use email address as login name`
+:   With it, the form doesn't ask for a username.
 
 ## Override a login slot
 

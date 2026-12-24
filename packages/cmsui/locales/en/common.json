@@ -251,6 +251,23 @@
           "setFailed": "We couldn't set your new password. Your reset link may be invalid or expired. Please request a new one.",
           "serverError": "Something went wrong on our end. Please try again in a few moments."
         }
+      },
+      "register": {
+        "title": "Join {{site}}",
+        "fullname": "Full name",
+        "username": "Username",
+        "usernameHint": "You will use it to sign in. No spaces.",
+        "email": "Email",
+        "emailIsLoginName": "This will be your login name.",
+        "emailGetsLink": "We will send you a link to set your password.",
+        "password": "Password",
+        "confirmPassword": "Confirm password",
+        "submit": "Create account",
+        "successTitle": "Your account has been created",
+        "successBodyLink": "Check your inbox: we have sent you an email with a link to set your password.",
+        "successBodyPassword": "You can now sign in with your new password.",
+        "closedTitle": "Registration is closed",
+        "closedBody": "This site does not let visitors create their own account."
       }
     },
     "sharing": {

@@ -44,6 +44,22 @@ test('Login form', async ({ page }) => {
   await expect(page).toHaveScreenshot('login.png');
 });
 
+test('Register form', async ({ page, request }) => {
+  const apiPath = process.env.API_PATH || 'http://127.0.0.1:55001/plone';
+  const response = await request.patch(`${apiPath}/@controlpanels/security`, {
+    headers: {
+      Accept: 'application/json',
+      Authorization: `Basic ${Buffer.from('admin:secret').toString('base64')}`,
+    },
+    data: { enable_self_reg: true },
+  });
+  expect(response.ok()).toBe(true);
+  await page.goto('/register');
+  await settle(page);
+
+  await expect(page).toHaveScreenshot('register.png');
+});
+
 test('Add form', async ({ page }) => {
   await login(page);
   await page.goto('/@@add?type=Document');

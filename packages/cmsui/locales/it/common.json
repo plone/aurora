@@ -241,6 +241,23 @@
           "setFailed": "Non è stato possibile impostare la tua nuova password. Il link potrebbe essere non valido o scaduto. Richiedine uno nuovo.",
           "serverError": "Si è verificato un errore dal nostro lato. Riprova tra qualche istante."
         }
+      },
+      "register": {
+        "title": "Registrati su {{site}}",
+        "fullname": "Nome completo",
+        "username": "Nome utente",
+        "usernameHint": "Lo userai per accedere. Senza spazi.",
+        "email": "E-mail",
+        "emailIsLoginName": "Sarà il tuo nome utente per accedere.",
+        "emailGetsLink": "Ti invieremo un link per impostare la password.",
+        "password": "Password",
+        "confirmPassword": "Conferma password",
+        "submit": "Crea account",
+        "successTitle": "Il tuo account è stato creato",
+        "successBodyLink": "Controlla la tua casella di posta: ti abbiamo inviato un'e-mail con un link per impostare la password.",
+        "successBodyPassword": "Ora puoi accedere con la tua nuova password.",
+        "closedTitle": "La registrazione è chiusa",
+        "closedBody": "Questo sito non permette ai visitatori di creare un proprio account."
       }
     },
     "sharing": {

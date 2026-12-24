@@ -203,6 +203,23 @@
           "setFailed": "Ihr neues Passwort konnte nicht gesetzt werden. Möglicherweise ist Ihr Link ungültig oder abgelaufen. Bitte fordern Sie einen neuen an.",
           "serverError": "Auf unserer Seite ist ein Fehler aufgetreten. Bitte versuchen Sie es in Kürze erneut."
         }
+      },
+      "register": {
+        "title": "Bei {{site}} registrieren",
+        "fullname": "Vor- und Nachname",
+        "username": "Benutzername",
+        "usernameHint": "Damit melden Sie sich an. Ohne Leerzeichen.",
+        "email": "E-Mail",
+        "emailIsLoginName": "Mit dieser Adresse melden Sie sich an.",
+        "emailGetsLink": "Wir senden Ihnen einen Link, um Ihr Passwort festzulegen.",
+        "password": "Passwort",
+        "confirmPassword": "Passwort bestätigen",
+        "submit": "Konto erstellen",
+        "successTitle": "Ihr Konto wurde erstellt",
+        "successBodyLink": "Bitte prüfen Sie Ihre E-Mails: Wir haben Ihnen einen Link gesendet, um Ihr Passwort festzulegen.",
+        "successBodyPassword": "Sie können sich nun mit Ihrem neuen Passwort anmelden.",
+        "closedTitle": "Die Registrierung ist geschlossen",
+        "closedBody": "Auf dieser Website können Besucher kein eigenes Konto erstellen."
       }
     },
     "sharing": {
