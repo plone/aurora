@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Button, Checkbox, Dialog, Heading, Modal } from '@plone/quanta';
+import { Button, Dialog, Heading, Modal } from '@plone/quanta';
 import {
   useNotify,
   useTranslate,
@@ -9,6 +9,7 @@ import { toFailure, type Failure } from '../../failure';
 import { failureMessage, messages } from '../../messages';
 import type { UsersGroupsSettings } from '../../types';
 import { Notice } from '../Notice/Notice';
+import { DELETE_USER_DEFAULTS, DeleteUserOptions } from './DeleteUserOptions';
 
 export interface DeleteUserDialogProps {
   /** The user to delete. The dialog is open while there is one. */
@@ -51,9 +52,7 @@ function Confirmation({
   const t = useTranslate();
   const notify = useNotify();
   const driver = useUsersGroupsDriver();
-  const canCleanUp = driver.capabilities.localRolesCleanup;
-  const [deleteLocalRoles, setDeleteLocalRoles] = useState(true);
-  const [deleteMemberAreas, setDeleteMemberAreas] = useState(false);
+  const [options, setOptions] = useState(DELETE_USER_DEFAULTS);
   const [isDeleting, setIsDeleting] = useState(false);
   const [failure, setFailure] = useState<Failure>();
 
@@ -61,10 +60,7 @@ function Confirmation({
     setIsDeleting(true);
     setFailure(undefined);
     try {
-      const { failed } = await driver.deleteUsers([user.id], {
-        deleteLocalRoles,
-        deleteMemberAreas,
-      });
+      const { failed } = await driver.deleteUsers([user.id], options);
       if (failed.length > 0) {
         const [{ status, kind, details }] = failed;
         setFailure({ message: failureMessage(status, kind), details });
@@ -88,23 +84,11 @@ function Confirmation({
         {t(messages.userDeleteTitle, { name: user.name })}
       </Heading>
       <p className="m-0 text-sm">{t(messages.userDeleteExplanation)}</p>
-      {canCleanUp && (
-        <Checkbox
-          isSelected={deleteLocalRoles}
-          onChange={setDeleteLocalRoles}
-          description={t(messages.userDeleteLocalRolesHelp)}
-        >
-          {t(messages.userDeleteLocalRoles)}
-        </Checkbox>
-      )}
-      {canCleanUp && settings.userFolders && (
-        <Checkbox
-          isSelected={deleteMemberAreas}
-          onChange={setDeleteMemberAreas}
-        >
-          {t(messages.userDeleteFolder)}
-        </Checkbox>
-      )}
+      <DeleteUserOptions
+        settings={settings}
+        value={options}
+        onChange={setOptions}
+      />
       {failure && (
         <Notice variant="error" details={[failure.details]}>
           {t(messages.userDeleteError, { name: user.name })}.{' '}

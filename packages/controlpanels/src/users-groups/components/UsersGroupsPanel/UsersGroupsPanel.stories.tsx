@@ -104,6 +104,24 @@ export const UserSheetMobile: Story = {
   globals: { viewport: { value: 'mobile1' } },
 };
 
+/** Some users can't be changed: "Retry failed" tries only those again. Select a few and assign them a role. */
+export const BulkPartialFailure: Story = {
+  parameters: {
+    driver: {
+      override: {
+        setUsersRoles: (ids: string[]) =>
+          Promise.resolve({
+            succeeded: ids.slice(1),
+            failed: [
+              { id: ids[0], status: 500, details: 'Internal server error' },
+            ],
+            skipped: [],
+          }),
+      },
+    },
+  },
+};
+
 /** The Groups tab. "Logged-in users", which Plone manages, stays at the top. */
 export const Groups: Story = { parameters: { path: 'groups' } };
 

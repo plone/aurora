@@ -719,11 +719,130 @@ export const messages = defineMessages({
 
   skipProtected: {
     id: 'controlpanels.usersGroups.skip.protected',
-    defaultMessage: 'Skipped: only Managers can change it.',
+    defaultMessage: 'Only Managers can change them.',
   },
   skipSelf: {
     id: 'controlpanels.usersGroups.skip.self',
-    defaultMessage: "Skipped: it's you.",
+    defaultMessage: "It's you.",
+  },
+  skipOwnAccess: {
+    id: 'controlpanels.usersGroups.skip.ownAccess',
+    defaultMessage: 'You would lose your own access.',
+  },
+  skipUnchanged: {
+    id: 'controlpanels.usersGroups.skip.unchanged',
+    defaultMessage: 'Nothing to change.',
+  },
+  skipInherited: {
+    id: 'controlpanels.usersGroups.skip.inherited',
+    defaultMessage: 'It comes from another group.',
+  },
+  skipNoEmail: {
+    id: 'controlpanels.usersGroups.skip.noEmail',
+    defaultMessage: 'No email address.',
+  },
+  bulkSelection: {
+    id: 'controlpanels.usersGroups.bulk.selection',
+    defaultMessage: 'Selection',
+  },
+  bulkSelected: {
+    id: 'controlpanels.usersGroups.bulk.selected',
+    defaultMessage: 'Selected: {{number}}',
+  },
+  bulkSelect: {
+    id: 'controlpanels.usersGroups.bulk.select',
+    defaultMessage: 'Select {{name}}',
+  },
+  bulkClear: {
+    id: 'controlpanels.usersGroups.bulk.clear',
+    defaultMessage: 'Clear selection',
+  },
+  bulkAddToGroup: {
+    id: 'controlpanels.usersGroups.bulk.addToGroup',
+    defaultMessage: 'Add to group',
+  },
+  bulkRemoveFromGroup: {
+    id: 'controlpanels.usersGroups.bulk.removeFromGroup',
+    defaultMessage: 'Remove from group',
+  },
+  bulkAddRole: {
+    id: 'controlpanels.usersGroups.bulk.addRole',
+    defaultMessage: 'Assign role',
+  },
+  bulkRemoveRole: {
+    id: 'controlpanels.usersGroups.bulk.removeRole',
+    defaultMessage: 'Remove role',
+  },
+  bulkResetPassword: {
+    id: 'controlpanels.usersGroups.bulk.resetPassword',
+    defaultMessage: 'Send password reset',
+  },
+  bulkDeleteUsers: {
+    id: 'controlpanels.usersGroups.bulk.deleteUsers',
+    defaultMessage: 'Delete users',
+  },
+  bulkDeleteGroups: {
+    id: 'controlpanels.usersGroups.bulk.deleteGroups',
+    defaultMessage: 'Delete groups',
+  },
+  bulkGroup: {
+    id: 'controlpanels.usersGroups.bulk.group',
+    defaultMessage: 'Group',
+  },
+  bulkRole: {
+    id: 'controlpanels.usersGroups.bulk.role',
+    defaultMessage: 'Role',
+  },
+  bulkAffected: {
+    id: 'controlpanels.usersGroups.bulk.affected',
+    defaultMessage: 'Will be changed: {{number}}',
+  },
+  bulkSkipped: {
+    id: 'controlpanels.usersGroups.bulk.skipped',
+    defaultMessage: 'Left out: {{number}}',
+  },
+  bulkResetExplanation: {
+    id: 'controlpanels.usersGroups.bulk.resetExplanation',
+    defaultMessage:
+      'Each of them gets an email with a link to choose a new password.',
+  },
+  bulkDeleteUsersExplanation: {
+    id: 'controlpanels.usersGroups.bulk.deleteUsersExplanation',
+    defaultMessage: "This can't be undone.",
+  },
+  bulkDeleteGroupsExplanation: {
+    id: 'controlpanels.usersGroups.bulk.deleteGroupsExplanation',
+    defaultMessage:
+      "Their members aren't deleted, but they lose the roles these groups give them. This can't be undone.",
+  },
+  bulkDone: {
+    id: 'controlpanels.usersGroups.bulk.done',
+    defaultMessage: '{{action}}: {{number}} done',
+  },
+  bulkOutcome: {
+    id: 'controlpanels.usersGroups.bulk.outcome',
+    defaultMessage:
+      '{{action}}: {{succeeded}} done, {{failed}} failed, {{skipped}} left out',
+  },
+  bulkRetry: {
+    id: 'controlpanels.usersGroups.bulk.retry',
+    defaultMessage: 'Retry failed',
+  },
+  bulkCopy: {
+    id: 'controlpanels.usersGroups.bulk.copy',
+    defaultMessage: 'Copy error details',
+  },
+  bulkCopied: {
+    id: 'controlpanels.usersGroups.bulk.copied',
+    defaultMessage: 'Error details copied',
+  },
+  bulkCopyError: {
+    id: 'controlpanels.usersGroups.bulk.copyError',
+    defaultMessage: "The error details couldn't be copied",
+  },
+  bulkDismiss: {
+    id: 'controlpanels.usersGroups.bulk.dismiss',
+    defaultMessage: 'Dismiss',
   },
 });
 
@@ -750,6 +869,10 @@ export const REASON_MESSAGES: Record<AccessReason, Message> = {
 export const SKIP_REASON_MESSAGES: Record<SkipReason, Message> = {
   protected: messages.skipProtected,
   self: messages.skipSelf,
+  ownAccess: messages.skipOwnAccess,
+  unchanged: messages.skipUnchanged,
+  inherited: messages.skipInherited,
+  noEmail: messages.skipNoEmail,
 };
 
 const ROLE_MESSAGES: Record<string, Message> = {

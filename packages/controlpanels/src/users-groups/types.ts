@@ -194,7 +194,16 @@ export interface GroupChanges {
 export type MembershipChanges = Record<string, boolean>;
 
 /** Why the panel left an item out before sending (never decided from Plone's answers). */
-export type SkipReason = 'protected' | 'self';
+export type SkipReason =
+  | 'protected'
+  | 'self'
+  /** The viewer would lose their own access. */
+  | 'ownAccess'
+  /** Already as asked. */
+  | 'unchanged'
+  /** The role or membership to take away comes from another group. */
+  | 'inherited'
+  | 'noEmail';
 
 /** An item Plone refused or that failed: the screens show `failureMessage(status)`, and `details` under "Details". */
 export interface BulkFailure {

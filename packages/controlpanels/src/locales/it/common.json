@@ -305,6 +305,33 @@
       "undoSelected": "Annulla le selezionate"
     },
     "usersGroups": {
+      "bulk": {
+        "addRole": "Assegna ruolo",
+        "addToGroup": "Aggiungi a un gruppo",
+        "affected": "Verranno modificati: {{number}}",
+        "clear": "Annulla selezione",
+        "copied": "Dettagli dell'errore copiati",
+        "copy": "Copia i dettagli dell'errore",
+        "copyError": "Impossibile copiare i dettagli dell'errore",
+        "deleteGroups": "Elimina gruppi",
+        "deleteGroupsExplanation": "I loro membri non vengono eliminati, ma perdono i ruoli assegnati da questi gruppi. L'operazione non può essere annullata.",
+        "deleteUsers": "Elimina utenti",
+        "deleteUsersExplanation": "L'operazione non può essere annullata.",
+        "dismiss": "Chiudi",
+        "done": "{{action}}: {{number}} completati",
+        "group": "Gruppo",
+        "outcome": "{{action}}: {{succeeded}} completati, {{failed}} non riusciti, {{skipped}} esclusi",
+        "removeFromGroup": "Rimuovi da un gruppo",
+        "removeRole": "Rimuovi ruolo",
+        "resetExplanation": "Ognuno riceve un'email con un link per scegliere una nuova password.",
+        "resetPassword": "Invia reimpostazione password",
+        "retry": "Riprova i non riusciti",
+        "role": "Ruolo",
+        "select": "Seleziona {{name}}",
+        "selected": "Selezionati: {{number}}",
+        "selection": "Selezione",
+        "skipped": "Esclusi: {{number}}"
+      },
       "failure": {
         "badRequest": "Plone ha rifiutato la modifica.",
         "conflict": "Qualcun altro l'ha modificato nello stesso momento. Riprova.",
@@ -413,8 +440,12 @@
         "users": "Utenti"
       },
       "skip": {
-        "protected": "Saltato: solo i Gestori possono modificarlo.",
-        "self": "Saltato: sei tu."
+        "inherited": "Proviene da un altro gruppo.",
+        "noEmail": "Nessun indirizzo email.",
+        "ownAccess": "Perderesti il tuo accesso.",
+        "protected": "Solo i Gestori possono modificarli.",
+        "self": "Sei tu.",
+        "unchanged": "Niente da cambiare."
       },
       "user": {
         "account": "Account",

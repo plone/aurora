@@ -150,6 +150,12 @@ const CHANGES: Record<
       : undefined,
   '@reset-password': (driver, { id }) =>
     isId(id) ? driver.resetPassword?.(id) : undefined,
+  '@reset-passwords': (driver, { ids }) =>
+    areIds(ids) ? driver.resetPasswords?.(ids) : undefined,
+  '@set-users-roles': (driver, { ids, roles }) =>
+    areIds(ids) && areSwitches(roles)
+      ? driver.setUsersRoles(ids, roles)
+      : undefined,
   '@create-group': (driver, { group }) =>
     isObject(group) &&
     isId(group.id) &&

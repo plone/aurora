@@ -29,11 +29,6 @@ async function request<T>(path: string, body?: unknown): Promise<T> {
   return answer as T;
 }
 
-// plone/aurora#479: each change comes with the screen that makes it, and its
-// resource route.
-const notYet = () =>
-  Promise.reject(new Error('This change is not available yet'));
-
 /**
  * The users and groups control panel's driver in Aurora. It calls Aurora's
  * `@users-groups` resource routes, which run `@plone/controlpanels`'
@@ -70,7 +65,8 @@ export function createUsersGroupsAuroraDriver(
     },
     changeMemberships: (id, changes) =>
       request(`${API}/@change-memberships`, { id, changes }),
-    setUsersRoles: notYet,
+    setUsersRoles: (ids, roles) =>
+      request(`${API}/@set-users-roles`, { ids, roles }),
     deleteUsers: (ids, options) =>
       request(`${API}/@delete-users`, { ids, options }),
     ...(capabilities.passwordReset
@@ -78,7 +74,8 @@ export function createUsersGroupsAuroraDriver(
           resetPassword: async (id: string) => {
             await request(`${API}/@reset-password`, { id });
           },
-          resetPasswords: notYet,
+          resetPasswords: (ids: string[]) =>
+            request(`${API}/@reset-passwords`, { ids }),
         }
       : {}),
 

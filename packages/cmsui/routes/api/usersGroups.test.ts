@@ -25,6 +25,8 @@ const driver = {
   changeMemberships: vi.fn(),
   deleteUsers: vi.fn(),
   resetPassword: vi.fn(),
+  resetPasswords: vi.fn(),
+  setUsersRoles: vi.fn(),
   createGroup: vi.fn(),
   updateGroup: vi.fn(),
   deleteGroups: vi.fn(),
@@ -154,6 +156,13 @@ describe('the changes of the @users-groups resource route', () => {
     await post('@reset-password', { id: 'ann' });
     expect(driver.resetPassword).toHaveBeenCalledWith('ann');
 
+    await post('@reset-passwords', { ids: ['ann', 'bob'] });
+    expect(driver.resetPasswords).toHaveBeenCalledWith(['ann', 'bob']);
+
+    const roles = { Editor: false };
+    await post('@set-users-roles', { ids: ['ann', 'bob'], roles });
+    expect(driver.setUsersRoles).toHaveBeenCalledWith(['ann', 'bob'], roles);
+
     const group = { id: 'news', title: 'News', roles: ['Editor'] };
     await post('@create-group', { group });
     expect(driver.createGroup).toHaveBeenCalledWith(group);
@@ -176,6 +185,8 @@ describe('the changes of the @users-groups resource route', () => {
     ['@change-memberships', { id: 'ann', changes: ['a'] }],
     ['@delete-users', { ids: 'ann' }],
     ['@reset-password', null],
+    ['@reset-passwords', { ids: 'ann' }],
+    ['@set-users-roles', { ids: ['ann'], roles: ['Editor'] }],
     ['@create-group', { group: { id: '', title: 'News', roles: [] } }],
     ['@update-group', { id: 'news', changes: { roles: { Editor: true } } }],
     ['@update-group', { id: 'news', changes: { email: null } }],
