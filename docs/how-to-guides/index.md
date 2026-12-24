@@ -54,6 +54,7 @@ set-initial-blocks
 configure-a-content-type
 replace-the-forms-of-a-content-type
 customize-toolbar
+customize-related-items
 custom-content-types
 translate-content
 manage-translations

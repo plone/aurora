@@ -103,9 +103,11 @@
       "volto-settings": "Frontend-specific options",
       "dexterity-types": "Types, fields and workflows",
       "content-types": "Types, fields and workflows",
+      "content-rules": "Actions that run when content changes",
       "discussion": "Comments and moderation",
       "editing": "Editor, locking and versioning",
       "imaging": "Image scales and quality",
+      "users-groups": "People, their roles and their groups",
       "usergroup": "Member listing and many-users mode",
       "security": "Registration, login and user folders",
       "aliases": "Manage the alternative URLs that redirect to the content of the site",
@@ -159,7 +161,9 @@
     "translate": {
       "source": "Source",
       "view_source": "View source content",
-      "translatingTo": "Translating to {{language}}"
+      "translatingTo": "Translating to {{language}}",
+      "translationOf": "Translation of “{{title}}”",
+      "noValues": "The source has no values here."
     },
     "addons": {
       "title": "Add-ons",
@@ -251,6 +255,23 @@
           "setFailed": "We couldn't set your new password. Your reset link may be invalid or expired. Please request a new one.",
           "serverError": "Something went wrong on our end. Please try again in a few moments."
         }
+      },
+      "register": {
+        "title": "Join {{site}}",
+        "fullname": "Full name",
+        "username": "Username",
+        "usernameHint": "You will use it to sign in. No spaces.",
+        "email": "Email",
+        "emailIsLoginName": "This will be your login name.",
+        "emailGetsLink": "We will send you a link to set your password.",
+        "password": "Password",
+        "confirmPassword": "Confirm password",
+        "submit": "Create account",
+        "successTitle": "Your account has been created",
+        "successBodyLink": "Check your inbox: we have sent you an email with a link to set your password.",
+        "successBodyPassword": "You can now sign in with your new password.",
+        "closedTitle": "Registration is closed",
+        "closedBody": "This site does not let visitors create their own account."
       }
     },
     "sharing": {
@@ -492,7 +513,9 @@
     "editor": {
       "home": "Home",
       "breadcrumbs": "Breadcrumbs",
-      "newItem": "New {{type}}"
+      "newItem": "New {{type}}",
+      "showAside": "Show",
+      "hideAside": "Hide"
     },
     "urlManagement": {
       "title": "URL Management",

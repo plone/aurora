@@ -2,10 +2,12 @@ import type { ConfigType } from '@plone/registry';
 import type { Controlpanel, SVGReactComponent } from '@plone/types';
 import { controlPanelId } from '../helpers/controlpanels';
 import ArchiveSVG from '@plone/icons/svg/archive.svg?react';
+import AutomatedContentSVG from '@plone/icons/svg/automated-content.svg?react';
 import CalendarSVG from '@plone/icons/svg/calendar.svg?react';
 import CodeSVG from '@plone/icons/svg/code.svg?react';
 import DiscussionSVG from '@plone/icons/svg/discussion.svg?react';
 import EditSVG from '@plone/icons/svg/edit.svg?react';
+import GroupSVG from '@plone/icons/svg/group.svg?react';
 import ImageSVG from '@plone/icons/svg/image.svg?react';
 import LinkSVG from '@plone/icons/svg/link.svg?react';
 import LanguageSVG from '@plone/icons/svg/language.svg?react';
@@ -37,10 +39,12 @@ export const controlPanelsIcons: Record<string, SVGReactComponent> = {
   'volto-settings': VoltoSVG,
   'dexterity-types': PageSVG,
   'content-types': PageSVG,
+  'content-rules': AutomatedContentSVG,
   discussion: DiscussionSVG,
   editing: EditSVG,
   imaging: ImageSVG,
   markup: CodeSVG,
+  'users-groups': GroupSVG,
   usergroup: UserSVG,
   security: SecuritySVG,
   undo: UndoSVG,
@@ -48,7 +52,7 @@ export const controlPanelsIcons: Record<string, SVGReactComponent> = {
 
 // Panels the backend lists that Aurora does not show.
 export const filterControlPanels = (controlpanels: Controlpanel[] = []) => {
-  const HIDDEN_CONTROL_PANELS = ['markup', 'content-rules'];
+  const HIDDEN_CONTROL_PANELS = ['markup'];
 
   return controlpanels.filter(
     (controlpanel) =>
@@ -75,6 +79,12 @@ export const controlpanels: Controlpanel[] = [
     group: 'General',
     group_id: 'plone-general',
     title: 'Undo',
+  },
+  {
+    '@id': '/users-groups',
+    group: 'Users',
+    group_id: 'plone-users',
+    title: 'Users and groups',
   },
 ];
 
@@ -179,6 +189,7 @@ export const controlPanelsIconNames: Record<string, SVGReactComponent> = {
   'volume-up': SocialSVG,
   'volto-settings': VoltoSVG,
   gem: PageSVG,
+  'card-checklist': AutomatedContentSVG,
   'chat-square-dots': DiscussionSVG,
   pencil: EditSVG,
   image: ImageSVG,

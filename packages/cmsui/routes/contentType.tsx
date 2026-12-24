@@ -19,7 +19,7 @@ import toastStylesheet from '@plone/components/src/styles/basic/Toast.css?url';
 import ToolbarBackButton from '@plone/layout/components/Toolbar/ToolbarBackButton/ToolbarBackButton';
 import ContentTypesProviders from '../components/ContentTypes/ContentTypesProviders';
 import { toCapabilities } from '@plone/controlpanels';
-import { contentTypesBackend } from '../helpers/contentTypesBackend';
+import { restApiBackend } from '../helpers/restApiBackend';
 import { CONTENT_TYPES_PATH } from '../helpers/contentTypesPath';
 
 const TABS: ContentTypeTab[] = [
@@ -44,7 +44,7 @@ export async function loader({
   if (!tab || !TABS.includes(tab as ContentTypeTab)) {
     throw redirect(contentTypeHref(CONTENT_TYPES_PATH, type));
   }
-  const backend = await contentTypesBackend(context.get(ploneClientContext));
+  const backend = await restApiBackend(context.get(ploneClientContext));
   return { capabilities: toCapabilities(backend) };
 }
 

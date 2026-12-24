@@ -27,10 +27,21 @@ import Sidebar, { sidebarAtom, useToggleSidebar } from '../Sidebar/Sidebar';
 import BlocksEditor from '../BlockEditor/BlocksEditor';
 import { schemaHasBlocks } from '../BlockEditor/initialBlocks';
 import { removeBlocksFields } from '../../helpers/contentSchema';
+import AsidePanel from './AsidePanel';
 import EditorBreadcrumbs, { type EditorBreadcrumb } from './EditorBreadcrumbs';
 
 export interface Schema extends FieldsetsSchema {
   title: string;
+}
+
+export interface AsidePanels {
+  /** The panel's name, for assistive technology. */
+  label?: string;
+  header?: ReactNode;
+  /** Shown next to the blocks editor. */
+  blocks?: ReactNode;
+  /** Shown next to the fields. A function gets the id of the fieldset shown. */
+  content?: ReactNode | ((fieldset: string) => ReactNode);
 }
 
 export interface ContentFormProps {
@@ -49,8 +60,8 @@ export interface ContentFormProps {
   /** Shown after the breadcrumbs, eg. that the item is a translation. */
   badge?: ReactNode;
   submitMethod: 'post' | 'patch';
-  /** Per-tab sticky panels rendered left of the form (eg. translation source). */
-  asidePanels?: { header?: ReactNode; blocks?: ReactNode; content?: ReactNode };
+  /** A panel left of the form, to read while editing (eg. a translation's source). */
+  asidePanels?: AsidePanels;
   /** Placeholder text per field name (eg. the source values of a translation). */
   fieldPlaceholders?: Record<string, string>;
   /** Where Cancel goes, when not the content itself (eg. a translation's source). */
@@ -191,31 +202,23 @@ export default function ContentForm({
     </form>
   );
 
-  // The aside's header spans both columns, so the aside and the body start
-  // level; px-6 mirrors the blocks editor's own gutters, padBody pads bodies
-  // that lack them.
-  const withAside = (panel: ReactNode, body: ReactNode, padBody = false) =>
+  const asideContent =
+    typeof asidePanels?.content === 'function'
+      ? asidePanels.content(String(selectedFieldset))
+      : asidePanels?.content;
+
+  const withAside = (panel: ReactNode, body: ReactNode) =>
     asidePanels ? (
       <div
         className={`
-          grid grid-cols-1 gap-x-8 pt-4
-          lg:grid-cols-2 lg:grid-rows-[auto_1fr]
+          grid grid-cols-1 gap-6 pt-4
+          lg:grid-cols-2
         `}
       >
-        <div
-          className={`
-            mb-4 px-6
-            lg:col-span-2
-          `}
-        >
-          {asidePanels.header}
-        </div>
-        <aside className="sticky top-0 max-h-screen self-start overflow-y-auto px-6">
+        <AsidePanel label={asidePanels.label} header={asidePanels.header}>
           {panel}
-        </aside>
-        <div className={padBody ? 'flex flex-col px-6' : 'flex flex-col'}>
-          {body}
-        </div>
+        </AsidePanel>
+        <div className="flex min-w-0 flex-col">{body}</div>
       </div>
     ) : (
       body
@@ -282,7 +285,7 @@ export default function ContentForm({
                   <LiveTitle
                     fallback={breadcrumbs[breadcrumbs.length - 1]?.title}
                   />
-                  {withAside(asidePanels?.content, fieldsetsForm, true)}
+                  {withAside(asideContent, fieldsetsForm)}
                 </TabPanel>
               </Tabs>
             ) : (
@@ -294,7 +297,7 @@ export default function ContentForm({
                   <LiveTitle
                     fallback={breadcrumbs[breadcrumbs.length - 1]?.title}
                   />
-                  {withAside(asidePanels?.content, fieldsetsForm, true)}
+                  {withAside(asideContent, fieldsetsForm)}
                 </div>
               </>
             )}

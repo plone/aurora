@@ -42,42 +42,22 @@ function stripServerKeys(content: Record<string, unknown>) {
   return clean;
 }
 
-const TEXT_NODE_TYPES = [
-  'title',
-  'description',
-  'p',
-  'h1',
-  'h2',
-  'h3',
-  'h4',
-  'h5',
-  'h6',
-  'blockquote',
-  'ul',
-  'ol',
-  'li',
-  'lic',
-  'a',
-  'code',
-  'pre',
-];
-
 const TEXT_BLOCK_TYPES = ['slate', 'text', 'title', 'description'];
 
+// Plone blocks adapted to the editor, such as a teaser, start empty: only they
+// have an `@type`. Plate's own nodes keep their text and structure, since a
+// table without rows or an accordion without panels can't be edited.
 function placeholderValueNodes(nodes: unknown): unknown {
   if (!Array.isArray(nodes)) return nodes;
   return nodes.map((node) => {
     if (!node || typeof node !== 'object' || Array.isArray(node)) return node;
     const plateNode = node as PlateNode;
-    const type = plateNode.type;
-    if (type && !TEXT_NODE_TYPES.includes(type) && !('text' in plateNode)) {
+    if (typeof plateNode['@type'] === 'string') {
       // Without the adapted block's '@type', the block adapter renders nothing.
       return {
-        type,
+        type: plateNode.type,
         ...(typeof plateNode.id === 'string' ? { id: plateNode.id } : {}),
-        ...(typeof plateNode['@type'] === 'string'
-          ? { '@type': plateNode['@type'] }
-          : {}),
+        '@type': plateNode['@type'],
         children: [{ text: '' }],
       };
     }
@@ -176,6 +156,8 @@ export async function loader({
   const initial = {
     '@type': source['@type'],
     title: '',
+    // Without it, the field would show the default language of the site.
+    ...('language' in schema.properties ? { language: targetLanguage } : {}),
     ...(schemaHasBlocks(schema)
       ? {
           blocks: placeholderBlocks(

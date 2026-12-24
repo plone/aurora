@@ -44,8 +44,10 @@ export function Table(props: TableProps) {
     >
       <AriaTable
         {...props}
+        // Not `overflow-hidden`: the sticky header and column would stick to
+        // the table, and scroll away with it.
         className={`
-          box-border border-separate border-spacing-0 overflow-hidden
+          box-border border-separate border-spacing-0 overflow-clip
           has-[>[data-empty]]:h-full
         `}
       />
@@ -64,6 +66,18 @@ const columnHeaderStyles = tv({
     dark:border-b-neutral-700 dark:text-neutral-300
     [&:hover]:z-20
   `,
+  variants: {
+    isSticky: {
+      // Above the other headers, which scroll below it.
+      true: `
+        sticky start-0 z-30 border-e border-e-quanta-silver bg-quanta-air
+        focus-within:z-30
+        dark:border-e-neutral-700 dark:bg-neutral-900
+        forced-colors:bg-[Canvas]
+        [&:hover]:z-30
+      `,
+    },
+  },
 });
 
 const columnStyles = tv({
@@ -83,12 +97,19 @@ const resizerStyles = tv({
   `,
 });
 
-export function Column(props: ColumnProps & { resizable?: boolean }) {
+export function Column({
+  isSticky,
+  ...props
+}: ColumnProps & {
+  resizable?: boolean;
+  /** Stays in sight when the table scrolls sideways. Its cells need it too. */
+  isSticky?: boolean;
+}) {
   return (
     <AriaColumn
       {...props}
       className={composeRenderProps(props.className, (className, renderProps) =>
-        columnHeaderStyles({ ...renderProps, className }),
+        columnHeaderStyles({ ...renderProps, isSticky, className }),
       )}
     >
       {composeRenderProps(
@@ -264,6 +285,18 @@ const cellStyles = tv({
     group-last/row:border-b-quanta-silver
     dark:border-b-neutral-700
   `,
+  variants: {
+    isSticky: {
+      // Opaque, with the row's colors: the other cells scroll below it.
+      true: `
+        sticky start-0 z-1 border-e border-e-quanta-silver bg-quanta-air
+        group-hover/row:bg-quanta-snow
+        group-selected/row:bg-quanta-arctic
+        dark:border-e-neutral-700 dark:bg-neutral-900 dark:group-hover/row:bg-neutral-800
+        forced-colors:bg-[Canvas]
+      `,
+    },
+  },
 });
 
 const expandButton = tv({
@@ -302,12 +335,18 @@ const chevron = tv({
   },
 });
 
-export function Cell(props: CellProps) {
+export function Cell({
+  isSticky,
+  ...props
+}: CellProps & {
+  /** Stays in sight when the table scrolls sideways, like its column. */
+  isSticky?: boolean;
+}) {
   return (
     <AriaCell
       {...props}
       className={composeRenderProps(props.className, (className, renderProps) =>
-        cellStyles({ ...renderProps, className }),
+        cellStyles({ ...renderProps, isSticky, className }),
       )}
       style={({ hasChildItems, isTreeColumn, level }) => ({
         paddingInlineStart: isTreeColumn

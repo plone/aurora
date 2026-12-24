@@ -103,9 +103,11 @@
       "volto-settings": "Opzioni specifiche del frontend",
       "dexterity-types": "Tipi, campi e workflow",
       "content-types": "Tipi, campi e workflow",
+      "content-rules": "Azioni eseguite quando i contenuti cambiano",
       "discussion": "Commenti e moderazione",
       "editing": "Editor, blocchi e versioni",
       "imaging": "Dimensioni e qualità delle immagini",
+      "users-groups": "Persone, ruoli e gruppi",
       "usergroup": "Elenco membri e modalità molti utenti",
       "security": "Registrazione, accesso e cartelle utente",
       "aliases": "Gestire gli URL alternativi che reindirizzano ai contenuti del sito",
@@ -149,7 +151,9 @@
     "translate": {
       "source": "Origine",
       "view_source": "Visualizza il contenuto di origine",
-      "translatingTo": "Traduzione in {{language}}"
+      "translatingTo": "Traduzione in {{language}}",
+      "translationOf": "Traduzione di “{{title}}”",
+      "noValues": "L’origine non ha valori qui."
     },
     "addons": {
       "title": "Prodotti aggiuntivi",
@@ -241,6 +245,23 @@
           "setFailed": "Non è stato possibile impostare la tua nuova password. Il link potrebbe essere non valido o scaduto. Richiedine uno nuovo.",
           "serverError": "Si è verificato un errore dal nostro lato. Riprova tra qualche istante."
         }
+      },
+      "register": {
+        "title": "Registrati su {{site}}",
+        "fullname": "Nome completo",
+        "username": "Nome utente",
+        "usernameHint": "Lo userai per accedere. Senza spazi.",
+        "email": "E-mail",
+        "emailIsLoginName": "Sarà il tuo nome utente per accedere.",
+        "emailGetsLink": "Ti invieremo un link per impostare la password.",
+        "password": "Password",
+        "confirmPassword": "Conferma password",
+        "submit": "Crea account",
+        "successTitle": "Il tuo account è stato creato",
+        "successBodyLink": "Controlla la tua casella di posta: ti abbiamo inviato un'e-mail con un link per impostare la password.",
+        "successBodyPassword": "Ora puoi accedere con la tua nuova password.",
+        "closedTitle": "La registrazione è chiusa",
+        "closedBody": "Questo sito non permette ai visitatori di creare un proprio account."
       }
     },
     "sharing": {
@@ -462,7 +483,9 @@
     "editor": {
       "home": "Home",
       "breadcrumbs": "Briciole di pane",
-      "newItem": "Nuovo {{type}}"
+      "newItem": "Nuovo {{type}}",
+      "showAside": "Mostra",
+      "hideAside": "Nascondi"
     },
     "urlManagement": {
       "title": "Gestione URL",

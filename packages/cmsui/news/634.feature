@@ -1,0 +1,1 @@
+Added the "Content Rules" control panel (`@@controlpanel/content-rules`), which so far only Classic UI had: it lists the rules with what they do, where, and why they can't run, and edits each one on a single page. The rules page of a folder (`@@rules/<path>`) shows the same data from the folder's side, with the rules it gets from the folders above. @sneridagh

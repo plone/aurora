@@ -25,7 +25,7 @@ const API = '/@content-types';
  * `@content-types` resource routes, which run `@plone/controlpanels`'
  * plone.restapi driver on the server, with the user's credentials.
  *
- * The capabilities depend on the backend (see `contentTypesBackend`), and
+ * The capabilities depend on the backend (see `restApiBackend`), and
  * the route loaders pass them.
  */
 export function createAuroraDriver(

@@ -81,7 +81,7 @@ test('More menu changes workflow and opens history and sharing', async ({
     await expect(
       page.getByRole('heading', { name: /Rules.*More menu test/ }),
     ).toBeVisible();
-    await expect(page.getByText('No rules assigned.')).toBeVisible();
+    await expect(page.getByText('No rules are set here.')).toBeVisible();
     await page.goto(`/${id}`, { waitUntil: 'networkidle' });
     await toolbar.getByRole('button', { name: 'More' }).click();
     await page.getByRole('menuitem', { name: 'Sharing' }).click();

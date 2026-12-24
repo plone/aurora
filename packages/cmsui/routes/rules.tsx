@@ -1,19 +1,25 @@
 import {
-  data,
-  Form,
-  redirect,
-  RouterContextProvider,
   useLoaderData,
-  type ActionFunctionArgs,
+  type LinksFunction,
   type LoaderFunctionArgs,
+  type RouterContextProvider,
 } from 'react-router';
 import { requireAuthCookie } from '@plone/react-router';
+import { ploneContentContext } from '@plone/react-router/context';
+import { PlaceRulesPage } from '@plone/controlpanels';
+import { Plug } from '@plone/layout/components/Pluggable';
+import { Container } from '@plone/quanta';
+import toastStylesheet from '@plone/components/src/styles/basic/Toast.css?url';
+import ToolbarBackButton from '@plone/layout/components/Toolbar/ToolbarBackButton/ToolbarBackButton';
+import ContentRulesProviders from '../components/ContentRules/ContentRulesProviders';
 import {
-  ploneClientContext,
-  ploneContentContext,
-} from '@plone/react-router/context';
-import { Container, Link } from '@plone/quanta';
-import { useTranslation } from 'react-i18next';
+  CONTENT_RULES_PATH,
+  placeRulesHref,
+} from '../helpers/contentRulesPath';
+
+export const links: LinksFunction = () => [
+  { rel: 'stylesheet', href: toastStylesheet },
+];
 
 export async function loader({
   request,
@@ -21,123 +27,32 @@ export async function loader({
   context,
 }: LoaderFunctionArgs<RouterContextProvider>) {
   await requireAuthCookie(request);
-  const path = `/${params['*'] || ''}`;
-  const { data: result } = await context
-    .get(ploneClientContext)
-    .getRules({ path });
   return {
-    path,
+    path: `/${params['*'] || ''}`,
     title: context.get(ploneContentContext).title,
-    rules: result['content-rules'],
   };
 }
 
-export async function action({
-  request,
-  params,
-  context,
-}: ActionFunctionArgs<RouterContextProvider>) {
-  await requireAuthCookie(request);
-  const path = `/${params['*'] || ''}`;
-  const form = await request.formData();
-  const operation = String(form.get('operation') || '');
-  const rule = String(form.get('rule') || '');
-  if (!rule || rule.includes('/'))
-    return data({ error: 'Invalid rule' }, { status: 400 });
-  const cli = context.get(ploneClientContext);
-  if (operation === 'assign') await cli.createRule({ path, ruleId: rule });
-  else if (operation === 'remove')
-    await cli.deleteRules({
-      path,
-      data: { 'form.button.Delete': true, rule_ids: [rule] },
-    });
-  else if (['Enable', 'Disable', 'Bubble', 'NoBubble'].includes(operation))
-    await cli.updateRules({
-      path,
-      data: { [`form.button.${operation}`]: true, rule_ids: [rule] },
-    });
-  else return data({ error: 'Invalid operation' }, { status: 400 });
-  return redirect(`/@@rules${path === '/' ? '' : path}`);
-}
-
+/**
+ * The content rules of a folder, `/@@rules/{path}`, from the toolbar. It's
+ * the same data as the content rules control panel, from the folder's side.
+ */
 export default function Rules() {
-  const { path, title, rules } = useLoaderData<typeof loader>();
-  const { t } = useTranslation();
-  const label = (value: string) =>
-    t(`cmsui.rules.${value}`, { defaultValue: value });
+  const place = useLoaderData<typeof loader>();
   return (
     <main>
-      <Container width="default">
-        <h1>
-          {label('Rules')} — {title}
-        </h1>
-        <Link href={path}>{label('Back to content')}</Link>
-        {rules.assignable_rules.length > 0 && (
-          <Form method="post">
-            <label htmlFor="rule">{label('Available rules')}</label>{' '}
-            <select id="rule" name="rule" required>
-              {rules.assignable_rules.map(
-                (rule: { id: string; title: string }) => (
-                  <option key={rule.id} value={rule.id}>
-                    {rule.title}
-                  </option>
-                ),
-              )}
-            </select>
-            <button name="operation" value="assign">
-              {label('Assign')}
-            </button>
-          </Form>
-        )}
-        <h2>{label('Assigned rules')}</h2>
-        {rules.assigned_rules.length === 0 && (
-          <p>{label('No rules assigned.')}</p>
-        )}
-        <ul>
-          {rules.assigned_rules.map((rule) => (
-            <li key={rule.id}>
-              <strong>{rule.title}</strong>
-              {' — '}
-              {rule.enabled ? label('Enabled') : label('Disabled')}
-              {' — '}
-              {rule.bubbles
-                ? label('Applies to subfolders')
-                : label('Does not apply to subfolders')}
-              <Form method="post">
-                <input type="hidden" name="rule" value={rule.id} />
-                <button
-                  name="operation"
-                  value={rule.enabled ? 'Disable' : 'Enable'}
-                >
-                  {rule.enabled ? label('Disable') : label('Enable')}
-                </button>{' '}
-                <button
-                  name="operation"
-                  value={rule.bubbles ? 'NoBubble' : 'Bubble'}
-                >
-                  {rule.bubbles
-                    ? label('Stop applying to subfolders')
-                    : label('Apply to subfolders')}
-                </button>{' '}
-                <button name="operation" value="remove">
-                  {label('Unassign')}
-                </button>
-              </Form>
-            </li>
-          ))}
-        </ul>
-        {rules.acquired_rules.length > 0 && (
-          <section>
-            <h2>{label('Inherited rules')}</h2>
-            <ul>
-              {rules.acquired_rules.map(
-                (rule: { id: string; title: string }) => (
-                  <li key={rule.id}>{rule.title}</li>
-                ),
-              )}
-            </ul>
-          </section>
-        )}
+      <Plug pluggable="toolbar-top" id="button-back">
+        <ToolbarBackButton href={place.path} />
+      </Plug>
+      <Container width="default" className="route-controlpanel py-6">
+        <ContentRulesProviders>
+          <PlaceRulesPage
+            key={place.path}
+            place={place}
+            basePath={CONTENT_RULES_PATH}
+            placeHref={placeRulesHref}
+          />
+        </ContentRulesProviders>
       </Container>
     </main>
   );

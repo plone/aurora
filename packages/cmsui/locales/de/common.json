@@ -55,9 +55,11 @@
       "volto-settings": "Frontend-spezifische Optionen",
       "dexterity-types": "Typen, Felder und Workflows",
       "content-types": "Typen, Felder und Workflows",
+      "content-rules": "Aktionen, die bei Änderungen an Inhalten laufen",
       "discussion": "Kommentare und Moderation",
       "editing": "Editor, Sperren und Versionierung",
       "imaging": "Bildgrößen und Qualität",
+      "users-groups": "Personen, ihre Rollen und Gruppen",
       "usergroup": "Mitgliederliste und Modus für viele Benutzer",
       "security": "Registrierung, Anmeldung und Benutzerordner",
       "aliases": "Alternative URLs verwalten, die auf Inhalte der Website weiterleiten",
@@ -111,7 +113,9 @@
     "translate": {
       "source": "Quelle",
       "view_source": "Quellinhalt ansehen",
-      "translatingTo": "Übersetzung nach {{language}}"
+      "translatingTo": "Übersetzung nach {{language}}",
+      "translationOf": "Übersetzung von „{{title}}“",
+      "noValues": "Die Quelle hat hier keine Werte."
     },
     "addons": {
       "title": "Erweiterungen",
@@ -203,6 +207,23 @@
           "setFailed": "Ihr neues Passwort konnte nicht gesetzt werden. Möglicherweise ist Ihr Link ungültig oder abgelaufen. Bitte fordern Sie einen neuen an.",
           "serverError": "Auf unserer Seite ist ein Fehler aufgetreten. Bitte versuchen Sie es in Kürze erneut."
         }
+      },
+      "register": {
+        "title": "Bei {{site}} registrieren",
+        "fullname": "Vor- und Nachname",
+        "username": "Benutzername",
+        "usernameHint": "Damit melden Sie sich an. Ohne Leerzeichen.",
+        "email": "E-Mail",
+        "emailIsLoginName": "Mit dieser Adresse melden Sie sich an.",
+        "emailGetsLink": "Wir senden Ihnen einen Link, um Ihr Passwort festzulegen.",
+        "password": "Passwort",
+        "confirmPassword": "Passwort bestätigen",
+        "submit": "Konto erstellen",
+        "successTitle": "Ihr Konto wurde erstellt",
+        "successBodyLink": "Bitte prüfen Sie Ihre E-Mails: Wir haben Ihnen einen Link gesendet, um Ihr Passwort festzulegen.",
+        "successBodyPassword": "Sie können sich nun mit Ihrem neuen Passwort anmelden.",
+        "closedTitle": "Die Registrierung ist geschlossen",
+        "closedBody": "Auf dieser Website können Besucher kein eigenes Konto erstellen."
       }
     },
     "sharing": {
@@ -423,7 +444,9 @@
     "editor": {
       "home": "Startseite",
       "breadcrumbs": "Brotkrumen",
-      "newItem": "Neu: {{type}}"
+      "newItem": "Neu: {{type}}",
+      "showAside": "Anzeigen",
+      "hideAside": "Ausblenden"
     },
     "urlManagement": {
       "title": "URL-Verwaltung",

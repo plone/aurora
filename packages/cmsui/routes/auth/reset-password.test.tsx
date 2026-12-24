@@ -2,11 +2,11 @@ import { expect, describe, it, vi, afterEach } from 'vitest';
 import { RouterContextProvider } from 'react-router';
 import { ploneClientContext } from '@plone/react-router/context';
 import {
-  action,
   validateIdentifier,
   validatePassword,
   validatePasswordMatch,
-} from './reset-password';
+} from '../../helpers/authValidators';
+import { action } from './reset-password';
 
 vi.mock('@plone/react-router', () => ({
   getAuthFromRequest: vi.fn().mockResolvedValue(undefined),
@@ -41,6 +41,13 @@ describe('reset-password validators', () => {
   it('rejects an email when email-as-login is disabled', () => {
     expect(validateIdentifier('foo@bar.com')).toEqual({
       code: 'usernameNoEmail',
+    });
+  });
+
+  it('accepts an email when it can be the login name', () => {
+    expect(validateIdentifier('foo@bar.com', { allowEmail: true })).toBeNull();
+    expect(validateIdentifier('foo@bar', { allowEmail: true })).toEqual({
+      code: 'invalidEmail',
     });
   });
 
@@ -150,6 +157,18 @@ describe('reset-password action — set flow', () => {
       id: 'john',
       data: { reset_token: 'tok-123', new_password: 'longenough' },
     });
+    expect(result).toEqual({ ok: true, mode: 'set' });
+  });
+
+  it('accepts the email address that Plone puts in the link when it is the login name', async () => {
+    const resetPasswordWithToken = vi.fn().mockResolvedValue({});
+    const result = await callAction(
+      buildRequest({ ...validSet, usernameOrEmail: 'john@example.org' }),
+      { resetPasswordWithToken },
+    );
+    expect(resetPasswordWithToken).toHaveBeenCalledWith(
+      expect.objectContaining({ id: 'john%40example.org' }),
+    );
     expect(result).toEqual({ ok: true, mode: 'set' });
   });
 

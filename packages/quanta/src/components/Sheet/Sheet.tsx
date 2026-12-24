@@ -42,9 +42,15 @@ const sheetStyles = tv({
         rounded-2xl border
       `,
     },
+    // How wide a sheet on the left or right gets. The others have their own.
+    size: { md: '', lg: '' },
   },
+  compoundVariants: [
+    { position: ['left', 'right'], size: 'lg', class: 'max-w-160' },
+  ],
   defaultVariants: {
     position: 'bottom',
+    size: 'md',
   },
 });
 
@@ -69,6 +75,13 @@ export interface SheetProps extends Omit<SheetOverlayProps, 'children'> {
    * @default true
    */
   overscrollPadding?: boolean;
+  /**
+   * The width of a sheet on the left or right: `md` (448px) or `lg` (640px).
+   * On a smaller screen it takes the whole width.
+   *
+   * @default 'md'
+   */
+  size?: 'md' | 'lg';
 }
 
 /**
@@ -76,7 +89,12 @@ export interface SheetProps extends Omit<SheetOverlayProps, 'children'> {
  * left or right, or a sheet from the bottom or top. On touch devices it can
  * be swiped away. Built on React Aria's `Sheet`.
  */
-export function Sheet({ children, overscrollPadding, ...props }: SheetProps) {
+export function Sheet({
+  children,
+  overscrollPadding,
+  size,
+  ...props
+}: SheetProps) {
   const { snapPoints } = props;
   return (
     // `z-20`, like `Modal`'s overlay, so it covers fixed and sticky page
@@ -103,7 +121,7 @@ export function Sheet({ children, overscrollPadding, ...props }: SheetProps) {
       <RACSheet
         overscrollPadding={overscrollPadding ?? true}
         stackAnimation="sheet-scale-back"
-        className={({ position }) => sheetStyles({ position })}
+        className={({ position }) => sheetStyles({ position, size })}
       >
         {/* A centered sheet reads as a modal, so it shows no handle. */}
         {!props.preventDismissal && (
