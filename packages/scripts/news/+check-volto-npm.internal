@@ -1,0 +1,1 @@
+Fixed `check-volto.js` for Volto 20, which installs the shared packages from npm and no longer has the scripts that build them. @sneridagh

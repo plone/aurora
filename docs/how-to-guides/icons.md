@@ -4,20 +4,35 @@ myst:
     "description": "Use the Plone Aurora icon system to combine Quanta icons with your own SVGs."
     "property=og:description": "Use the Plone Aurora icon system to combine Quanta icons with your own SVGs."
     "property=og:title": "Use the icon system in Plone Aurora"
-    "keywords": "Plone Aurora, @plone/components, icons, Quanta, SVG, SVGR, guide"
+    "keywords": "Plone Aurora, @plone/icons, icons, Quanta, SVG, SVGR, guide"
 ---
 
 # Icon system
 
 This guide shows how to import icons, customize them, and decide when to use the pre-built React wrappers.
 
-Plone Aurora ships with an icon pipeline via `@plone/components`.
+Plone Aurora ships with an icon pipeline via `@plone/icons`.
 This system is SVG-based, so you can mix its Quanta design system icons with any custom SVGs that you add to your project.
 
 ```{tip}
 Every icon you import is just a React component.
 That means it accepts props, can be composed, and follows the same accessibility rules as any other JSX element.
 ```
+
+## Setup
+
+Icons need no setup, no stylesheet and no Tailwind.
+The `Icon` component sets the icon's size, its fill and `pointer-events="none"` as SVG attributes, so icons work in any theme, including a public UI theme without Tailwind.
+The icon takes the color of the surrounding text.
+
+Each `size` is a multiple of the `--quanta-icon-size` CSS custom property, `0.25rem` by default: `sm` is 5 times that, or 20px.
+To change the sizes in your theme, set `--quanta-icon-size` to scale all of them, or `--quanta-icon-size-<size>`, such as `--quanta-icon-size-sm`, to change one.
+Any CSS rule or class, such as Tailwind's `size-5`, also overrides the size of an icon.
+
+Icons are `inline-block`, even where a CSS reset such as Tailwind's preflight makes every `svg` a block.
+`Icon` sets `display: var(--quanta-icon-display, inline-block)` as an inline style.
+To change the display of an icon, set `--quanta-icon-display` from any CSS rule.
+A Tailwind display utility such as `hidden` doesn't override the inline style: use `[--quanta-icon-display:none]` or `hidden!` instead.
 
 ## Add custom SVG icons
 
@@ -46,14 +61,11 @@ Under the hood, the SVGR plugin gets the SVG, optimizes it, and transforms it in
 Please note the `?react` query parameter in the import statement, which tells Vite to apply the SVGR transformation and return a React component.
 ```
 
-````{tip}
-To fix the TypeScript error `Cannot find module './my-icon.svg?react' or its corresponding type declarations`, create a {file}`types.d.ts` file in your add-on with the following content:
-
-```{code-block} ts
-:caption: {file}`packages/<add-on-name>/types.d.ts`
-import '@plone/components/icons';
+```{note}
+TypeScript knows these components without any setup.
+`@plone/types` declares the `*.svg?react` modules, with the props of the `Icon` component, and your add-on loads it as soon as it imports a type from a Plone package, such as the `ConfigType` of its `install` function.
+If your add-on imports no type from a Plone package, add `import '@plone/types';` to a {file}`types.d.ts` file in it.
 ```
-````
 
 ### Icon props
 
@@ -93,13 +105,13 @@ export interface IconProps extends DOMProps, AriaLabelingProps {
 
 ## Import Quanta SVG icons
 
-`@plone/components` bundles the Quanta icon set as raw SVG files under the `@plone/components/icons` import path.
+`@plone/icons` bundles the Quanta icon set as raw SVG files under the `@plone/icons/svg` import path.
 These icons go through the same {abbr}`SVGR (SVG to React)` transformation as your custom SVGs.
 
 The following code example shows how to import the trash can icon from the Quanta icon set.
 
 ```tsx
-import TrashSVG from '@plone/components/icons/bin.svg?react';
+import TrashSVG from '@plone/icons/svg/bin.svg?react';
 
 const MyComponent = () => (
   <TrashSVG aria-label="Delete" size="lg" color="--color-quanta-wine" />
@@ -109,12 +121,12 @@ const MyComponent = () => (
 ## Use the pre-built icon components
 
 There's a version of the Quanta icons already wrapped as React components and ready to use.
-They have been pre-built and are available under the `@plone/components/Icons` import path.
+They have been pre-built and are available under the `@plone/icons` import path.
 
 The following code example shows how to use these pre-built components.
 
 ```tsx
-import { AddIcon } from '@plone/components/Icons';
+import { AddIcon } from '@plone/icons';
 
 const MyComponent = () => {
   return <AddIcon aria-label="Add" size="lg" color="--color-quanta-sapphire" />;
@@ -124,7 +136,7 @@ const MyComponent = () => {
 ```{note}
 These pre-built components are equivalent to importing the SVGs directly, but they are bundled JavaScript modules.
 - Use them when the SVGR Vite plugin is not available, for example in Storybook, Jest, or non-Vite frameworks, such as Next.js.
-- When developing `@plone/components` itself, prefer these pre-built modules because the package build pipeline has no awareness of your app's Vite configuration.
+- When developing `@plone/icons` itself, prefer these pre-built modules because the package build pipeline has no awareness of your app's Vite configuration.
 ```
 
 ## Define an icon for a content type
@@ -149,3 +161,5 @@ export default function install(config: ConfigType) {
   return config;
 }
 ```
+
+To set the icon of a content type together with the rest of its configuration, use `config.setContentType` with its `icon` field, as {doc}`/how-to-guides/configure-a-content-type` shows.

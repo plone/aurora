@@ -1,12 +1,15 @@
 import { type Value, TrailingBlockPlugin } from 'platejs';
 import { type TPlateEditor, useEditorRef } from 'platejs/react';
 
+import { AccordionKit } from './plugins/accordion/accordion-kit';
+import { GridKit } from './plugins/grid/grid-kit';
 // import { AIKit } from './plugins/ai-kit';
 import { AlignKit } from './plugins/align-kit';
 import { AutoformatKit } from './plugins/autoformat-kit';
 import { BasicBlocksKit } from './plugins/basic-blocks-kit';
 import { BasicMarksKit } from './plugins/basic-marks-kit';
 import { BlockMenuKit } from './plugins/block-menu-kit';
+import { BlockInsertKit } from './plugins/block-insert/block-insert-kit';
 import { BlockPlaceholderKit } from './plugins/block-placeholder-kit';
 import { CalloutKit } from './plugins/callout-kit';
 import { CodeBlockKit } from './plugins/code-block-kit';
@@ -19,21 +22,31 @@ import { DocxKit } from './plugins/docx-kit';
 import { ExitBreakKit } from './plugins/exit-break-kit';
 import { FloatingToolbarKit } from './plugins/floating-toolbar-kit';
 import { FontKit } from './plugins/font-kit';
+import { KeyboardShortcutsKit } from './plugins/keyboard-shortcuts-kit';
 import { LineHeightKit } from './plugins/line-height-kit';
+import { LegacyPastePlugin } from './plugins/legacy-paste-plugin';
 import { ListKit } from './plugins/list-kit';
 import { MarkdownKit } from './plugins/markdown-kit';
-import { MediaKit } from './plugins/media-kit';
 import { MentionKit } from './plugins/mention-kit';
 import { BlockWidthKit } from './plugins/block-width-kit';
+import { BlockAnatomyKit } from './plugins/block-anatomy-kit';
 import { StyleFieldsKit } from './plugins/style-fields-kit';
-import { SlashKit } from './plugins/slash-kit';
+import { createSlashKit } from './plugins/slash-kit';
+import type { SlashMenuConfig } from './plugins/slash-menu';
 import { SuggestionKit } from './plugins/suggestion-kit';
 import { TableKit } from './plugins/table-kit';
 import { TocKit } from './plugins/toc-kit';
 import { ToggleKit } from './plugins/toggle-kit';
-import { SplitHotkeyPlugin } from './plugins/split-hotkey';
 
-export const BlockEditorKit = [
+export type BlockEditorKitOptions = {
+  slashMenu?: SlashMenuConfig;
+};
+
+export const createBlockEditorKit = ({
+  slashMenu,
+}: BlockEditorKitOptions = {}) => [
+  // Normalizes legacy Slate fragments pasted from a legacy volto-slate editor.
+  LegacyPastePlugin,
   // ...AIKit,
   ...BlockMenuKit,
 
@@ -43,9 +56,10 @@ export const BlockEditorKit = [
   ...TableKit,
   ...ToggleKit,
   ...TocKit,
-  ...MediaKit,
   ...CalloutKit,
   ...ColumnKit,
+  ...AccordionKit,
+  ...GridKit,
   ...MentionKit,
 
   // Marks
@@ -53,8 +67,8 @@ export const BlockEditorKit = [
   ...FontKit,
 
   // Block Style
+  ...BlockAnatomyKit,
   ...StyleFieldsKit,
-  ...BlockWidthKit,
   ...ListKit,
   ...AlignKit,
   ...LineHeightKit,
@@ -65,22 +79,27 @@ export const BlockEditorKit = [
   ...SuggestionKit,
 
   // Editing
-  ...SlashKit,
+  ...createSlashKit({ menu: slashMenu }),
   ...AutoformatKit,
   ...CursorOverlayKit,
   // ...DndKit,
   ...ExitBreakKit,
-  SplitHotkeyPlugin,
   TrailingBlockPlugin,
 
   // Parsers
   ...DocxKit,
   ...MarkdownKit,
 
+  ...BlockWidthKit,
+
   // UI
+  ...BlockInsertKit,
   ...BlockPlaceholderKit,
+  ...KeyboardShortcutsKit,
   ...FloatingToolbarKit,
 ];
+
+export const BlockEditorKit = createBlockEditorKit();
 
 export type MyEditor = TPlateEditor<Value, (typeof BlockEditorKit)[number]>;
 

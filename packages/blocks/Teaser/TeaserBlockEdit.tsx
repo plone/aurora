@@ -1,18 +1,17 @@
 import { useCallback, type ComponentType } from 'react';
 import type { BlockEditProps } from '@plone/types';
-import { ImageIcon } from '@plone/components/Icons';
+import { LinkIcon } from '@plone/icons';
 import config from '@plone/registry';
+import { getRelationTarget } from '@plone/helpers';
+import BlockPlaceholder from '../components/BlockPlaceholder';
 import TeaserBlockView from './TeaserBlockView';
-
-const asFirstItem = <T,>(value: T | T[] | undefined): T | undefined =>
-  Array.isArray(value) ? value[0] : value;
+import { getTeaserTextsForTarget, TEASER_TARGET_ATTRS } from './utils';
 
 const TeaserEdit = (props: BlockEditProps) => {
   const { data, setBlock } = props;
-  const href = asFirstItem(data.href as any);
+  const href = getRelationTarget(data.href as any);
   const ObjectBrowserWidget = config.getWidget('object_browser') as
-    | ComponentType<any>
-    | undefined;
+    ComponentType<any> | undefined;
   const onTargetChange = useCallback(
     (selectedItems: Array<Record<string, any>>) => {
       const selectedTarget = selectedItems?.[0];
@@ -29,12 +28,7 @@ const TeaserEdit = (props: BlockEditProps) => {
       setBlock({
         ...data,
         href: [selectedTarget],
-        title: data.title || selectedTarget.title || selectedTarget.Title || '',
-        description:
-          data.description ||
-          selectedTarget.description ||
-          selectedTarget.Description ||
-          '',
+        ...getTeaserTextsForTarget(data, selectedTarget),
       });
     },
     [data, setBlock],
@@ -42,31 +36,23 @@ const TeaserEdit = (props: BlockEditProps) => {
 
   if (!href) {
     return (
-      <div
-        className={[
-          'teaser-item placeholder rounded-md border border-dashed border-quanta-azure bg-quanta-air',
-          'p-6 text-center text-quanta-iron',
-        ].join(' ')}
+      <BlockPlaceholder
+        block="teaser"
+        icon={LinkIcon}
+        label="Add a teaser"
+        title="Add your teaser"
+        hint="Pick existing content, or paste a link to a page of this site or of another one"
       >
-        <ImageIcon className="mx-auto mb-2 size-10 text-quanta-pigeon" />
-        <p>Please choose an existing content as source for this element</p>
         {ObjectBrowserWidget ? (
           <ObjectBrowserWidget
             mode="single"
+            variant="placeholder"
+            allowExternals
             onChange={onTargetChange}
-            selectedItemAttrs={[
-              '@id',
-              '@type',
-              'title',
-              'description',
-              'image_field',
-              'image_scales',
-              'hasPreviewImage',
-              'head_title',
-            ]}
+            selectedItemAttrs={[...TEASER_TARGET_ATTRS]}
           />
         ) : null}
-      </div>
+      </BlockPlaceholder>
     );
   }
 

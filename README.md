@@ -1,13 +1,13 @@
 # @plone/aurora
 
-[![Unit Tests](https://github.com/plone/volto/actions/workflows/unit.yml/badge.svg?branch=seven)](https://github.com/plone/volto/actions/workflows/unit.yml)
-[![Acceptance Tests](https://github.com/plone/volto/actions/workflows/acceptance.yml/badge.svg?branch=seven)](https://github.com/plone/volto/actions/workflows/acceptance.yml)
-[![Build Status Docs](https://github.com/plone/volto/actions/workflows/docs.yml/badge.svg?branch=seven)](https://github.com/plone/volto/actions)
-
+[![Unit Tests](https://github.com/plone/aurora/actions/workflows/unit.yml/badge.svg?branch=main)](https://github.com/plone/aurora/actions/workflows/unit.yml)
+[![Acceptance Tests](https://github.com/plone/aurora/actions/workflows/acceptance.yml/badge.svg?branch=main)](https://github.com/plone/aurora/actions/workflows/acceptance.yml)
+[![Build Status Docs](https://github.com/plone/aurora/actions/workflows/docs.yml/badge.svg?branch=main)](https://github.com/plone/aurora/actions)
+[![Try It in Plone in a Box](https://img.shields.io/badge/Try%20It-Plone%20in%20a%20Box-0083be)](https://collective.github.io/plone-in-a-box/try/aurora/)
 
 ## Introduction
 
-[Plone Aurora](https://github.com/plone/volto) is a ReactJS-based frontend for the [Plone](https://plone.org) Content Management System compatible with the `plone.restapi` specification.
+[Plone Aurora](https://github.com/plone/aurora) is a ReactJS-based frontend for the [Plone](https://plone.org) Content Management System compatible with the `plone.restapi` specification.
 
 [Plone](https://plone.org) is a CMS built on Python with more than 25 years of history and experience.
 
@@ -27,6 +27,11 @@ Plone Aurora is the successor and natural evolution to the Plone Volto frontend.
 
 You can try a Plone Aurora online demo at [https://aurora.demo.plone.org/](https://aurora.demo.plone.org/).
 
+## Try It
+
+[Try your own Plone Aurora site](https://collective.github.io/plone-in-a-box/try/aurora/), in about 10 minutes. 
+It runs on a cloud server in your own account, set up by Plone in a Box. 
+A small server costs a few cents an hour, paid to the cloud provider; delete it when you're done, which deletes the site too.
 
 ## Monorepo structure
 
@@ -48,6 +53,7 @@ This allows the code to be shared effectively, and unifies tracking of changes a
 | [`@plone/publicui`](https://www.npmjs.com/package/@plone/publicui) | [`packages/publicui`](https://github.com/plone/aurora/tree/main/packages/publicui#readme) |
 | [`@plone/cmsui`](https://www.npmjs.com/package/@plone/cmsui) | [`packages/cmsui`](https://github.com/plone/aurora/tree/main/packages/cmsui#readme) |
 | [`@plone/contents`](https://www.npmjs.com/package/@plone/contents) | [`packages/contents`](https://github.com/plone/aurora/tree/main/packages/contents#readme) |
+| [`@plone/controlpanels`](https://www.npmjs.com/package/@plone/controlpanels) | [`packages/controlpanels`](https://github.com/plone/aurora/tree/main/packages/controlpanels#readme) |
 | [`@plone/plate`](https://www.npmjs.com/package/@plone/plate) | [`packages/plate`](https://github.com/plone/aurora/tree/main/packages/plate#readme) |
 | [`@plone/agave`](https://www.npmjs.com/package/@plone/agave) | [`packages/agave`](https://github.com/plone/aurora/tree/main/packages/agave#readme) |
 

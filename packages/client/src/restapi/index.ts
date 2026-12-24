@@ -12,6 +12,7 @@ export { getAliases } from './aliases/get';
 export { createAlias } from './aliases/create';
 export { createAliases } from './aliases/create_multiple';
 export { deleteAliases } from './aliases/delete';
+export { uploadAliases } from './aliases/upload';
 
 export { getBreadcrumbs } from './breadcrumbs/get';
 
@@ -112,6 +113,7 @@ export { getType } from './types/get';
 export { getTypeField } from './types/get_type_field';
 export { createTypeField } from './types/create_type_field';
 export { updateTypeField } from './types/update_type_field';
+export { updateTypeSchema } from './types/update_schema';
 
 export { getUpgrade } from './upgrade/get';
 export { runUpgrade } from './upgrade/run';

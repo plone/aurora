@@ -30,9 +30,12 @@ export default function install(config: ConfigType) {
         where: { pathname: path },
       });
       return {
-        likes: {
-          pathname: path,
-          count: like?.count ?? 0,
+        status: 200,
+        data: {
+          likes: {
+            pathname: path,
+            count: like?.count ?? 0,
+          },
         },
       };
     },
@@ -46,16 +49,32 @@ Where the `method` function fetches the number of likes for the current path fro
 The `type` should be set to `rootLoaderData` to indicate that this utility is for fetching additional data in the root loader.
 You can set the `name` to any string that describes the utility.
 
+The `method` returns a `{ status, data }` envelope, matching the shape returned by the Plone client (`@plone/client`).
+The root loader unwraps each utility's `data` and merges it into the root loader data, so your components access the payload directly (for example, as `rootData.likes`).
+The `status` lets a utility signal the outcome of its own request without breaking the root loader.
+
 ## Accessing the additional data in your components
 
 You can access the additional data in your components using the `useLoaderData` hook from `react-router`.
 
 ```ts
 import { useRouteLoaderData } from 'react-router';
+import type { RootLoaderData } from '@plone/types';
 //...
-const rootData = useRouteLoaderData<RootLoader>('root');
+const rootData = useRouteLoaderData<RootLoaderData>('root');
 const likes = rootData?.likes;
 //...
 ```
 
 It is recommended that you return the data of the utility under a unique key (in this case `likes`) to avoid conflicts with other utilities that might return data for the root loader.
+
+`RootLoaderData` describes the data that every Plone Aurora app returns from its root loader.
+To type the data that your utility adds, declare it in your add-on with module augmentation.
+
+```ts
+declare module '@plone/types' {
+  export interface RootLoaderData {
+    likes: { count: number };
+  }
+}
+```

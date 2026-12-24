@@ -15,7 +15,15 @@ export function ImageSchema({
         title: 'Default',
         fields: [
           ...(formData.url
-            ? ['url', 'alt', 'blockWidth', 'align', 'size']
+            ? [
+                'url',
+                'alt',
+                'title',
+                'description',
+                'blockWidth',
+                'align',
+                'size',
+              ]
             : []),
         ],
       },
@@ -33,6 +41,9 @@ export function ImageSchema({
       url: {
         title: 'Image URL',
         widget: 'image',
+        // Store the picked image's field and scales with the block, as the
+        // block's own image picker does.
+        extraFields: ['image_field', 'image_scales'],
       },
       alt: {
         title: 'Alt text',
@@ -50,6 +61,15 @@ export function ImageSchema({
           </>
         ),
       },
+      title: {
+        title: 'Caption',
+        description: 'Shown below the image.',
+      },
+      description: {
+        title: 'Caption description',
+        description: 'Shown below the caption.',
+        widget: 'textarea',
+      },
       blockWidth: {
         title: 'Block width',
         widget: 'width',
@@ -61,11 +81,13 @@ export function ImageSchema({
         widget: 'align',
         default: 'center',
         actions: ['left', 'right', 'center'],
+        styleField: true,
       },
       size: {
         title: 'Image size',
         widget: 'size',
         default: 'l',
+        styleField: true,
       },
       href: {
         title: 'Link to',

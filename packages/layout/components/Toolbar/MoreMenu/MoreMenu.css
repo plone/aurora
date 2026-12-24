@@ -1,0 +1,48 @@
+/* #toolbar-portals .react-aria-Popover:has(.more-menu) {
+  width: 360px;
+  max-width: min(360px, calc(100vw - 80px));
+} */
+
+#toolbar-portals .react-aria-Popover.more-menu-dropdown,
+.react-aria-Popover.more-menu-dropdown {
+  width: 180px;
+  max-width: min(180px, calc(100vw - 80px));
+  padding: 0.375rem 0;
+  border: 0;
+  background: var(--quanta-air);
+  box-shadow:
+    0 3px 6px rgb(2 19 34 / 12%),
+    0 2px 4px rgb(2 19 34 / 6%);
+
+  .react-aria-MenuItem {
+    display: flex;
+    min-height: 36px;
+    box-sizing: border-box;
+    align-items: center;
+    padding: 0.375rem 0.75rem;
+    color: var(--quanta-denim);
+    cursor: pointer;
+    font-size: 0.875rem;
+    outline: none;
+  }
+
+  .react-aria-MenuItem[data-focused] {
+    background: var(--quanta-snow);
+  }
+}
+
+.more-menu {
+  .more-menu-label {
+    width: 40%;
+    color: var(--toolbar-menu-item-color);
+  }
+
+  .more-menu-value {
+    flex: 1;
+  }
+  svg.more-menu-state-icon {
+    width: 18px;
+    height: 18px;
+    color: var(--quanta-sapphire);
+  }
+}

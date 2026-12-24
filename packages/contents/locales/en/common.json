@@ -2,42 +2,55 @@
   "contents": {
     "loading": "Loading...",
     "results": {
-      "number": "{{count}} items",
+      "number_one": "{{count}} item found",
+      "number_other": "{{count}} items found",
       "contents_of": "Contents of {{title}}",
       "no_results": "No items found"
     },
     "actions": {
       "actions": "Actions",
+      "toolbar": "Contents actions",
       "upload": "Upload",
       "rename": "Rename",
       "state": "Change state",
       "tags": "Tags",
       "properties": "Properties",
       "cut": "Cut",
-      "cutted": "Content '{{title}}' successfully cutted",
-      "cutted_multiple": "{{number}} contents successfully cutted",
+      "cutted_one": "Item '{{title}}' successfully cutted",
+      "cutted_other": "{{count}} items successfully cutted",
       "copy": "Copy",
-      "copied": "Content '{{title}}' successfully copied",
-      "copied_multiple": "{{number}} contents successfully copied",
+      "copied_one": "Item '{{title}}' successfully copied",
+      "copied_other": "{{count}} items successfully copied",
       "paste": "Paste",
-      "pasted": "Content '{{title}}' successfully pasted",
-      "pasted_multiple": "{{number}} contents successfully pasted",
+      "pasted_one": "Item '{{title}}' successfully pasted",
+      "pasted_other": "{{count}} items successfully pasted",
       "delete": "Delete",
-      "deleted": "Content '{{title}}' successfully deleted",
-      "deleted_multiple": "{{number}} contents successfully deleted",
+      "deleted_one": "Item '{{title}}' successfully deleted",
+      "deleted_other": "{{count}} items successfully deleted",
       "filter": "Filter…",
       "edit": "Edit",
       "view": "View",
       "add": "Add content",
       "move_to_top_folder": "Move to top folder",
       "move_to_bottom_folder": "Move to bottom folder",
-      "uploaded": "Content '{{title}}' successfully uploaded",
-      "uploaded_multiple": "{{number}} contents successfully uploaded"
+      "moved_to_top": "Item '{{title}}' moved to top of folder",
+      "moved_to_bottom": "Item '{{title}}' moved to bottom of folder",
+      "uploaded_one": "Item '{{title}}' successfully uploaded",
+      "uploaded_other": "{{count}} items successfully uploaded",
+      "renamed_one": "Item '{{title}}' successfully renamed",
+      "renamed_other": "{{count}} items successfully renamed",
+      "tagged_one": "Tags of '{{title}}' successfully updated",
+      "tagged_other": "Tags of {{count}} items successfully updated",
+      "properties_saved_one": "Properties of '{{title}}' successfully updated",
+      "properties_saved_other": "Properties of {{count}} items successfully updated",
+      "state_changed_one": "State of '{{title}}' successfully changed",
+      "state_changed_other": "State of {{count}} items successfully changed"
     },
     "item": {
       "expired": "Expired",
       "scheduled": "Scheduled",
-      "more_options": "More options"
+      "more_options": "More options for {{title}}",
+      "type": "Content type: {{type}}"
     },
     "indexes": {
       "title": "Title",
@@ -53,7 +66,8 @@
         "intranet": "Intranet",
         "draft": "Draft",
         "none": "None",
-        "no_workflow_state": "—"
+        "no_workflow_state": "—",
+        "no_workflow_state_label": "No workflow state"
       },
       "date": {
         "none": ""
@@ -64,9 +78,9 @@
     "rearrange": {
       "error": "Error reordering items",
       "by": "Rearrange items by…",
-      "asc": "Ascending",
-      "desc": "Descending",
-      "pickOrder": "Pick order for {{index}}"
+      "asc": "Arrange A–Z",
+      "desc": "Arrange Z–A",
+      "permanently_by": "Arrange permanently by"
     },
     "modal": {
       "close": "Close"
@@ -93,6 +107,45 @@
       },
       "description": "This action cannot be undone.",
       "confirm": "Delete"
+    },
+    "modal_rename": {
+      "title": "Rename selection",
+      "confirm": "Rename",
+      "name": "Name",
+      "url": "URL"
+    },
+    "modal_tags": {
+      "title": "Edit tags",
+      "confirm": "Save tags",
+      "current_label": "Tags",
+      "add_label": "Add a tag",
+      "add_placeholder": "Type a tag…",
+      "add_hint": "Press Enter to add. Suggestions come from existing tags.",
+      "empty": "No tags on the selected items.",
+      "remove": "Remove tag {{tag}}"
+    },
+    "modal_properties": {
+      "title": "Selection properties",
+      "confirm": "Save properties",
+      "mixed": "Mixed values",
+      "effective": "Publishing date",
+      "expires": "Expiration date",
+      "rights": "Rights",
+      "creators": "Creators",
+      "creators_hint": "Comma-separated user names",
+      "exclude_from_nav": "Exclude from navigation"
+    },
+    "modal_workflow": {
+      "title": "Change state",
+      "confirm": "Change state",
+      "current_state": "Current state",
+      "transition": "Transition",
+      "select_transition": "Select new state…",
+      "no_common_transitions": "The selected items share no common transition.",
+      "skipped_no_workflow_one": "{{count}} selected item has no workflow: its state will not change.",
+      "skipped_no_workflow_other": "{{count}} selected items have no workflow: their state will not change.",
+      "comment": "Comment",
+      "include_children": "Apply to contained items"
     }
   }
 }

@@ -8,6 +8,170 @@
 
 <!-- towncrier release notes start -->
 
+## 3.0.0-alpha.18 (2026-12-24)
+
+### Feature
+
+- Added the types that only Volto's `@plone/types` 2 had, so Volto can use this version: the props of the content forms, `SetContentTypeOptions`, `DocumentModel`, `Batching`, the `apiSuffix` setting, and `getWidget` and `factory` of the view widgets. `initialBlocks` also accepts Volto's shape. @sneridagh 
+
+## 3.0.0-alpha.17 (2026-12-24)
+
+### Feature
+
+- Added the translate function `t` to `SchemaEnhancerArgs`. Added `schemaEnhancer` to `PlateBlockConfigBase`. @sneridagh [#571](https://github.com/plone/aurora/issues/571)
+- Typed `preview_image_link` of `Content` with the new `RelationChoice` type: one summary, a list of them (Nick), or `null`. @sneridagh [#603](https://github.com/plone/aurora/issues/603)
+- Added `offset` to `QuerystringParameter`, the number of results a listing skips, as Volto stores it. @ericof [#611](https://github.com/plone/aurora/issues/611)
+- Added `ListingTemplateProps`, the props of the `template` of a Listing block's variation. @sneridagh [#613](https://github.com/plone/aurora/issues/613)
+- Added `blockThemes` to the config of Plone and Plate.js blocks, and the `themeColorSwatch` widget type. @sneridagh 
+- Added `group` and `mostUsed` to the configuration of the Plate.js blocks, and the titles of `config.blocks.groupBlocksOrder` can be messages to translate. @sneridagh 
+- Added the type of `config.blocks.blocksOrder`. @sneridagh 
+
+### Documentation
+
+- Clarified the description of `mostUsed` in the types of the block configuration. @sneridagh 
+
+## 3.0.0-alpha.16 (2026-12-10)
+
+### Feature
+
+- Added `ContentTypeOptions`, the options of `config.setContentType`, and the `PlateDocument` type, so `config.blocks.initialBlocks` is typed as a Plate document, as Plone Aurora reads it, instead of as Volto's list of blocks. @ericof [#591](https://github.com/plone/aurora/issues/591)
+
+## 3.0.0-alpha.15 (2026-12-06)
+
+### Feature
+
+- Added `ListingPagination`, the page of the results of a listing block. @nileshgulia1 
+- Added `styleDefinitions` to the block config: the block's own definitions of its style fields. @sneridagh 
+- Added the `settingsActions` option of a block's configuration, for actions of its own below its settings, and the `fetchContentItem` utility type. @sneridagh 
+- Added the `skins` setting, the list of the skins of the site's theme, with its `SkinSetting` type. @Humanaice 
+- Typed the numbers and the boolean sort order that blocks store in `QuerystringParameter`, and added the `useQuerystringResults` utility type. @nileshgulia1 
+
+### Documentation
+
+- Documented what `initialBlocks` holds in Volto and in Plone Aurora. @ericof [#560](https://github.com/plone/aurora/issues/560)
+
+## 3.0.0-alpha.14 (2026-12-04)
+
+### Feature
+
+- Added the `getSizes` block configuration option and the `layout` setting with the pixel widths used to build the `sizes` attribute of images. @sneridagh 
+
+## 3.0.0-alpha.13 (2026-12-03)
+
+### Bugfix
+
+- Typed the `depth` and `metadata_fields` of `QuerystringParameter`, numbers for its batch and limit fields, and a boolean `sort_order`, as Volto stores them. @sneridagh 
+
+## 3.0.0-alpha.12 (2026-12-01)
+
+### Feature
+
+- Added the `RootLoaderData` type, the data of the app's root route, which add-ons can extend with module augmentation, and the `RootLoader` type for the React Router types that take a loader, such as `MetaFunction`. @sneridagh 
+
+### Bugfix
+
+- Fixed the props of `*.svg?react` components: they are the props of the `Icon` component of `@plone/icons`, which wraps them, instead of the props of an `<svg>` element. Add-ons no longer need a `types.d.ts` file to use them. @sneridagh 
+- Typed `contentIcons`, `controlPanelsIcons` and `controlPanelsIconNames` in the settings with the props of the `Icon` component, through the new `SVGReactComponent` type, instead of the props of an `<svg>` element. @sneridagh 
+
+## 3.0.0-alpha.11 (2026-11-21)
+
+### Feature
+
+- Add `config.settings.behaviorMetadata`, which describes behaviors to the content types control panel: their group, the behaviors they include, their alternatives, and whether they're deprecated. @sneridagh 
+- Add `config.settings.workflowStateColors`, the colors the content types control panel shows workflow states with, by state id. @sneridagh 
+
+## 3.0.0-alpha.10 (2026-11-06)
+
+### Feature
+
+- Added the `description`, `icon` and `group_id` fields of `plone.restapi` 10.2.0 to `Controlpanel`, and the `controlPanelsIconNames` setting. @sneridagh 
+- Typed `config.settings.filterControlPanels` as a function and added `plone_restapi_version` and `plone.distribution` to `GetSystemResponse`. @sneridagh 
+
+### Internal
+
+- Use bundler moduleResolution instead of deprecated node10. @aryan7081 
+
+## 3.0.0-alpha.9 (2026-10-29)
+
+### Feature
+
+- Support more_menu entries in the actions response type. @sneridagh 
+- Support personal tools entries in the actions response type. @sneridagh 
+
+## 3.0.0-alpha.8 (2026-10-29)
+
+### Feature
+
+- Add shared form widget prop and component types. 
+- Add the `languageSwitcherMenuThreshold` setting. @mpalomaki 
+- Added `ComponentsPropsMap`, `ComponentSignature` and `RegisteredComponent`: a package declares the props of the components it registers, so the component registry types them. Without a declaration, any props are accepted, as before. @pnicolli 
+- Added `WidgetPropsMap` and `RegisteredWidgetProps`: an app declares the props its registered widgets take, and the widget registry types its widget slots with them. Without a declaration, any props are accepted, as before. Added `pattern_options` to `WidgetOptions`. @sneridagh 
+- Added the `ContentExpander` type for Plone Aurora `apiExpanders` settings, with `match`, `expand`, and an optional `authenticated` key. @sneridagh 
+- Added the `FieldSchema` type, and the `invalid` and `schema` props to `FormWidgetProps`. @sneridagh 
+- Added the optional `contentsPageSize` setting, the page size of the Contents view. @sneridagh 
+- Added the optional `docs` function to the block configuration and `schemaEnhancer` to block variations. @sneridagh 
+- The `validator` utility also receives `t` (i18next) and the field's name as `fieldName`, next to `formatMessage`, so validators written for Plone Aurora and for Volto both type-check. @sneridagh 
+- `ComponentsConfig` entries accept components with required props, by typing them as `ComponentType<any>`. @pnicolli 
+
+### Internal
+
+- Removed the unreleased `skipContent` option from `ReactRouterRouteEntry`: the root middleware decides from the route path whether it loads the content. @sneridagh 
+
+## 3.0.0-alpha.7 (2026-10-03)
+
+### Internal
+
+- The `release` scripts now take the GitHub token from `gh auth token` when `GITHUB_TOKEN` is not set, and run `towncrier` with `uvx` instead of `pipx`. @sneridagh 
+
+## 3.0.0-alpha.6 (2026-09-29)
+
+### Bugfix
+
+- Fixed the `SharingResponse` type: `entries` is an array, and role values can be the read-only sentinels `'global'` and `'acquired'` besides `boolean`. @jmevissen [#29](https://github.com/plone/aurora/issues/29)
+
+## 3.0.0-alpha.5 (2026-09-21)
+
+### Internal
+
+- Replaced remaining `Seven` references with `Plone Aurora` in type definition comments. @sneridagh 
+
+## 3.0.0-alpha.4 (2026-09-16)
+
+### Feature
+
+- Add optional `alignments` and `sizes` style definitions to `BlocksConfig`. @sneridagh @TimoBroeskamp 
+
+## 3.0.0-alpha.3 (2026-09-05)
+
+### Internal
+
+- Reformatted type declarations for compatibility with Prettier 3.8. @sneridagh 
+
+## 3.0.0-alpha.2 (2026-07-02)
+
+### Breaking
+
+- Added `category` support to Plate block configuration types, added `defaultBlockWidth` support to Plone block configuration types, and removed the legacy Plone block `blockWidth` configuration field. @sneridagh 
+- Refactored the `Content` type to properly match the basic Plone types and allow TypeScript to narrow this type automatically. @pnicolli 
+
+### Feature
+
+- Added type for the Event content type @arybakov05
+  Added a generic RootData type @arybakov05 [#6708](https://github.com/plone/volto/issues/6708)
+- Added type for the Link content type @arybakov05 [#6710](https://github.com/plone/volto/issues/6710)
+- Added Sharing service types @pnicolli 
+
+### Bugfix
+
+- Corrected `GetTypesResponse` to also include the non expanded type.
+  Used more specific type for `contentIcons` setting in the config. @arybakov05 [#6653](https://github.com/plone/volto/issues/6653)
+- Added EventContent type with recurrence fields. @sabrina-bongiovanni 
+- Allowed `contentIcons` settings to contain React icon components as well as SVG path strings. @pnicolli @giuliaghisini 
+
+### Internal
+
+- Unify Makefile files across the packages. @ionlizarazu 
+
 ## 3.0.0-alpha.1 (2026-05-08)
 
 ### Feature

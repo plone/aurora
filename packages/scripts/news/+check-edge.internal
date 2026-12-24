@@ -1,0 +1,1 @@
+Added `pnpm check:edge`, which builds `apps/aurora` for a runtime without Node.js and serves pages from it in workerd, and a CI job that runs it. @sneridagh

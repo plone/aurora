@@ -5,12 +5,18 @@ import type {
   JSONSchema,
   StyleDefinition,
 } from '@plone/types';
+import { PLONE_BLOCK_TYPE } from './blockAnatomy';
 
 type DataRecord = Record<string, unknown>;
 type StyleFieldConfig = {
   defaultValue?: string;
   values?: readonly string[];
   path?: string;
+  /**
+   * Whether the default is stored in the data when the block has no value.
+   * Default: `true`. The default applies either way.
+   */
+  storeDefault?: boolean;
 };
 type StyleFieldsConfig = Record<string, StyleFieldConfig>;
 
@@ -51,7 +57,8 @@ const isRecord = (value: unknown): value is DataRecord =>
 
 const isStyleFieldMarker = (
   value: unknown,
-): value is true | { path?: string } => value === true || isRecord(value);
+): value is true | { path?: string; storeDefault?: boolean } =>
+  value === true || isRecord(value);
 
 const splitPath = (path?: string) =>
   path?.split('.').filter((segment) => !!segment) ?? [];
@@ -102,7 +109,7 @@ const getBlockType = (data: DataRecord) => {
   const plateType = data.type;
   const ploneType = data['@type'];
 
-  if (typeof plateType === 'string' && plateType !== 'unknown')
+  if (typeof plateType === 'string' && plateType !== PLONE_BLOCK_TYPE)
     return plateType;
   if (typeof ploneType === 'string') return ploneType;
 
@@ -217,6 +224,10 @@ export const getStyleFieldsFromSchema = (
             : typeof property.styleField.path === 'string'
               ? property.styleField.path
               : undefined,
+        ...(property.styleField !== true &&
+        property.styleField.storeDefault === false
+          ? { storeDefault: false }
+          : {}),
       };
 
       return acc;
@@ -273,12 +284,13 @@ export const resolveStyleFields = ({
 
     if (!effectiveValue) return;
 
+    values[fieldName] = effectiveValue;
+
     const definition = findStyleDefinitionByName(definitions, effectiveValue);
 
-    if (!definition?.style) return;
-
-    values[fieldName] = effectiveValue;
-    Object.assign(style, definition.style);
+    if (definition?.style) {
+      Object.assign(style, definition.style);
+    }
   });
 
   return { style, values };
@@ -303,6 +315,7 @@ export const applyStyleFieldDefaultsInData = ({
     if (!definitions.length) return;
 
     const fieldConfig = fieldConfigs?.[fieldName];
+    if (fieldConfig?.storeDefault === false) return;
     const currentValue = getStyleFieldValue(data, fieldName, fieldConfig);
     const defaultValue = fieldConfig?.defaultValue;
 

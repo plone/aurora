@@ -1,6 +1,5 @@
 import type { BlockConfigBase, BlockViewProps } from '@plone/types';
 import type { ReactNode } from 'react';
-import clsx from 'clsx';
 import { isInternalURL } from '@plone/helpers';
 import config from '@plone/registry';
 
@@ -86,6 +85,21 @@ export const getVideoIDAndPlaceholder = (
   return { videoID, listID, videoUrl, thumbnailURL, hasMatch };
 };
 
+const MP4_REGEX = /\.mp4($|[?&#])/i;
+
+const getPeertubeInstances = (): string[] =>
+  (config.blocks?.blocksConfig?.video as VideoBlockConfig | undefined)
+    ?.allowedPeertubeInstances ?? [];
+
+/** Whether the block has a player for the URL. */
+export const isPlayableVideoURL = (url: string): boolean => {
+  const { videoID, listID, videoUrl, hasMatch } = getVideoIDAndPlaceholder(
+    url,
+    getPeertubeInstances(),
+  );
+  return hasMatch ? !!(videoID || (listID && videoUrl)) : MP4_REGEX.test(url);
+};
+
 /**
  * Flatten an absolute URL to an app-relative path by stripping the API path.
  */
@@ -124,14 +138,8 @@ export const VideoBlockBody = ({
         : data.preview_image
       : null;
 
-  const videoBlockConfig = config.blocks?.blocksConfig?.video as
-    | VideoBlockConfig
-    | undefined;
-  const peertubeInstances: string[] =
-    videoBlockConfig?.allowedPeertubeInstances ?? [];
-
   const { videoID, listID, videoUrl, thumbnailURL, hasMatch } =
-    getVideoIDAndPlaceholder(data.url, peertubeInstances);
+    getVideoIDAndPlaceholder(data.url, getPeertubeInstances());
   placeholder = placeholder || thumbnailURL;
 
   const autoplay = data.autoplay ? '?autoplay=1' : '';
@@ -182,7 +190,7 @@ export const VideoBlockBody = ({
         );
       }
     }
-  } else if (data.url.match(/\.mp4($|[?&#])/i)) {
+  } else if (MP4_REGEX.test(data.url)) {
     content = (
       // eslint-disable-next-line jsx-a11y/media-has-caption
       <video
@@ -200,21 +208,13 @@ export const VideoBlockBody = ({
     }
 
     return (
-      <div className="invalid-video-format" aria-live="polite">
+      <div className="block-video__invalid" aria-live="polite">
         Please enter a valid URL.
       </div>
     );
   }
 
-  return (
-    <div
-      className={clsx('video-inner', {
-        'full-width': data.align === 'full',
-      })}
-    >
-      {content}
-    </div>
-  );
+  return <div className="block-video__inner">{content}</div>;
 };
 
 export type { VideoData };

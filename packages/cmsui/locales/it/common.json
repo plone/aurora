@@ -1,7 +1,22 @@
 {
   "cmsui": {
+    "back": "Indietro",
     "add": "Aggiungi",
     "edit": "Modifica",
+    "manage_translations": {
+      "title": "Gestisci le traduzioni di \"{{title}}\"",
+      "back": "Indietro",
+      "language": "Lingua",
+      "path": "Percorso",
+      "tools": "Strumenti",
+      "no_translation": "Nessuna traduzione",
+      "link": "Collega una traduzione esistente ({{language}})",
+      "unlink": "Scollega la traduzione ({{language}})",
+      "create": "Crea la traduzione ({{language}})",
+      "linked": "Traduzione collegata",
+      "unlinked": "Traduzione scollegata",
+      "failed": "Aggiornamento della traduzione non riuscito"
+    },
     "save": "Salva",
     "cancel": "Annulla",
     "recurrence": {
@@ -53,6 +68,57 @@
       "show_more_dates": "Mostra più date"
     },
     "controlpanel": "Pannello di controllo",
+    "siteSetup": "Configurazione del sito",
+    "siteSetupSearch": {
+      "label": "Trova un'impostazione",
+      "placeholder": "Trova un'impostazione",
+      "noResults": "Nessuna impostazione corrisponde a “{{query}}”."
+    },
+    "siteOverview": {
+      "system": "Sistema",
+      "upToDate": "Aggiornato",
+      "upgradeAvailable": "Aggiornamento disponibile",
+      "upgrade": "Per questo sito è in sospeso un aggiornamento di Plone.",
+      "runUpgrade": "Aggiorna Plone",
+      "language": "Lingua",
+      "timezone": "Fuso orario",
+      "multilingual": "Multilingua",
+      "on": "Attivo",
+      "off": "Disattivo",
+      "debugMode": "Modalità debug",
+      "copySystemInfo": "Copia informazioni di sistema",
+      "copied": "Copiato",
+      "copyFailed": "Impossibile copiare",
+      "addons": "Componenti aggiuntivi"
+    },
+    "controlpanelDescriptions": {
+      "addons": "Installare, aggiornare e rimuovere i prodotti aggiuntivi",
+      "date-and-time": "Fuso orario e primo giorno della settimana",
+      "language": "Lingue del sito e traduzioni",
+      "mail": "Server di posta in uscita e mittente",
+      "navigation": "Cosa mostra il menu principale",
+      "search": "Cosa si può trovare, e come",
+      "site": "Nome, logo e indicizzazione del sito",
+      "socialmedia": "Condivisione e account social",
+      "volto-settings": "Opzioni specifiche del frontend",
+      "dexterity-types": "Tipi, campi e workflow",
+      "content-types": "Tipi, campi e workflow",
+      "discussion": "Commenti e moderazione",
+      "editing": "Editor, blocchi e versioni",
+      "imaging": "Dimensioni e qualità delle immagini",
+      "usergroup": "Elenco membri e modalità molti utenti",
+      "security": "Registrazione, accesso e cartelle utente",
+      "aliases": "Gestire gli URL alternativi che reindirizzano ai contenuti del sito",
+      "undo": "Annullare le modifiche recenti al sito"
+    },
+    "controlpanelGroups": {
+      "plone-general": "Generale",
+      "plone-content": "Contenuti",
+      "plone-users": "Utenti",
+      "plone-security": "Sicurezza",
+      "plone-advanced": "Avanzate",
+      "Products": "Configurazione dei prodotti aggiuntivi"
+    },
     "objectbrowserwidget": {
       "openDialog": "Seleziona contenuti",
       "dialogTitle": "Seleziona Contenuti",
@@ -72,44 +138,125 @@
       "viewModes": {
         "list": "elenco",
         "grid": "griglia"
-      }
+      },
+      "linkLabel": "URL del link",
+      "linkPlaceholder": "Digita un URL…",
+      "linkSubmit": "Usa questo link",
+      "linkInvalid": "Inserisci un URL o il percorso di un contenuto di questo sito",
+      "linkNotResolved": "Impossibile verificare il link. Riprova.",
+      "linkResolving": "Verifica del link…"
     },
-    "panelgroups": {
-      "general": "Generale",
-      "content": "Contenuto",
-      "security": "Sicurezza",
-      "users": "Utenti",
-      "site": "Sito",
-      "addons": "Configurazione prodotti aggiuntivi",
-      "maintenance": "Manutenzione"
+    "translate": {
+      "source": "Origine",
+      "view_source": "Visualizza il contenuto di origine",
+      "translatingTo": "Traduzione in {{language}}"
     },
-    "paneltitles": {
-      "addons": "Prodotti aggiuntivi",
-      "database": "Database",
-      "contentRules": "Regole di contenuto",
-      "undo": "Annulla operazioni",
-      "urlmanagement": "Gestione URL",
-      "relations": "Relazioni",
-      "moderatecomments": "Moderazione dei commenti",
-      "users": "Utenti",
-      "groupMembership": "Appartenenza ai gruppi",
-      "groups": "Gruppi"
+    "addons": {
+      "title": "Prodotti aggiuntivi",
+      "description": "Installa, aggiorna e disinstalla i prodotti aggiuntivi di questo sito. Qui compaiono solo i prodotti aggiuntivi inclusi nella build.",
+      "docsLink": "Aggiungere un nuovo prodotto aggiuntivo",
+      "installed": "Installati",
+      "available": "Disponibili",
+      "empty": "Nessun prodotto aggiuntivo trovato.",
+      "noMatches": "Nessun prodotto aggiuntivo corrisponde alla ricerca.",
+      "install": "Installa",
+      "uninstall": "Disinstalla",
+      "upgrade": "Aggiorna",
+      "upgradeAvailable": "Aggiornamento disponibile",
+      "upgradeFromTo": "Aggiornamento {{from}} → {{to}}",
+      "actions": "Azioni per {{title}}",
+      "uninstallTitle": "Disinstallare {{title}}?",
+      "uninstallDescription": "Le sue impostazioni e i tipi di contenuto che aggiunge potrebbero essere rimossi dal sito.",
+      "cancel": "Annulla",
+      "searchLabel": "Trova un prodotto aggiuntivo",
+      "searchPlaceholder": "Trova un prodotto aggiuntivo",
+      "resultsCount_one": "{{count}} prodotto aggiuntivo trovato",
+      "resultsCount_other": "{{count}} prodotti aggiuntivi trovati",
+      "actionError": "Non ha funzionato."
+    },
+    "upgrade": {
+      "title": "Aggiorna il sito Plone",
+      "description": "Esegui i passi di aggiornamento della configurazione del sito dopo aver aggiornato Plone.",
+      "docsLink": "Leggi la guida all'aggiornamento",
+      "versions": "Versioni della configurazione",
+      "upToDate": "Il tuo sito è aggiornato.",
+      "outdated": "La configurazione del sito è obsoleta e deve essere aggiornata.",
+      "instanceVersion": "Configurazione attiva",
+      "fsVersion": "Ultima configurazione disponibile",
+      "steps": "Passi di aggiornamento",
+      "stepsDescription": "Verranno eseguiti questi passi di aggiornamento. Alcuni aggiornano il catalogo o le impostazioni di sicurezza, il che può richiedere molto tempo sui siti grandi.",
+      "backup": "Assicurati di avere un backup del sito prima di aggiornarlo.",
+      "dryRun": "Prova senza salvare",
+      "run": "Aggiorna",
+      "report": "Rapporto di aggiornamento",
+      "done": "Aggiornamento completato. Il tuo sito è aggiornato.",
+      "dryRunDone": "Prova completata. Nessuna modifica è stata salvata.",
+      "error": "L'aggiornamento non è riuscito."
     },
     "blocksEditor": {
       "blocksTab": "Blocchi",
-      "contentTab": "Contenuto"
+      "contentTab": "Metadati",
+      "modeLabel": "Modalità editor"
     },
     "sidebar": {
-      "label": "Barra laterale destra"
+      "label": "Barra laterale destra",
+      "close": "Chiudi la barra laterale"
     },
     "auth": {
       "username": "nome utente",
+      "usernameOrEmail": "Nome utente o email",
       "password": "password",
       "signIn": "Accedi",
       "signUp": "Registrati",
       "signInTo": "Accedi a {{site}}",
-      "forgotPassword": "Password dimenticata? <a>Richiedi una nuova password</a>",
-      "returnToHome": "Torna alla home page"
+      "forgotPassword": "Password dimenticata? <a>Richiedi una nuova password</a>.",
+      "returnToHome": "Torna alla home page",
+      "resetPassword": {
+        "requestTitle": "Reimposta la tua password",
+        "requestDescription": "Inserisci il tuo nome utente e ti invieremo un link per impostare una nuova password.",
+        "requestDescriptionWithEmail": "Inserisci il tuo nome utente o la tua email e ti invieremo un link per impostare una nuova password.",
+        "requestSubmit": "Richiedi una nuova password",
+        "requestSuccessTitle": "Controlla la tua casella di posta",
+        "requestSuccessBody": "Se esiste un account per questo nome utente, ti abbiamo inviato un messaggio con le istruzioni per reimpostare la password.",
+        "requestSuccessBodyWithEmail": "Se esiste un account per questo nome utente o email, ti abbiamo inviato un messaggio con le istruzioni per reimpostare la password.",
+        "setTitle": "Imposta una nuova password",
+        "setDescription": "Scegli una nuova password per il tuo account.",
+        "setSubmit": "Imposta nuova password",
+        "setSuccessTitle": "Password aggiornata",
+        "setSuccessBody": "La tua password è stata impostata. Ora puoi accedere con la nuova password.",
+        "setIdentifierHint": "Inserisci il nome utente che hai usato per richiedere la reimpostazione.",
+        "setIdentifierHintWithEmail": "Inserisci il nome utente o l'email che hai usato per richiedere la reimpostazione.",
+        "newPassword": "Nuova password",
+        "confirmPassword": "Conferma nuova password",
+        "passwordHint": "Usa almeno {{min}} caratteri.",
+        "errors": {
+          "identifierRequired": "Inserisci un nome utente.",
+          "usernameNoEmail": "Inserisci il tuo nome utente, non un indirizzo email.",
+          "invalidEmail": "Inserisci un indirizzo email valido.",
+          "usernameTooShort": "Il nome utente deve contenere almeno {{min}} caratteri.",
+          "usernameNoSpaces": "Il nome utente non può contenere spazi.",
+          "passwordTooShort": "La password deve contenere almeno {{min}} caratteri.",
+          "passwordsDoNotMatch": "Le password non coincidono.",
+          "passwordRejected": "La nuova password non è stata accettata: {{message}}",
+          "setFailed": "Non è stato possibile impostare la tua nuova password. Il link potrebbe essere non valido o scaduto. Richiedine uno nuovo.",
+          "serverError": "Si è verificato un errore dal nostro lato. Riprova tra qualche istante."
+        }
+      }
+    },
+    "sharing": {
+      "label": "Condivisione per «{{title}}»",
+      "description": "Puoi controllare chi può visualizzare e modificare l'elemento usando l'elenco che segue.",
+      "name": "Nome",
+      "inherit": "Eredita i permessi dai livelli superiori",
+      "inheritDescription": "Per impostazione predefinita, i permessi del contenitore di questo elemento sono ereditati. Se disattivi questa opzione, saranno validi solo i permessi di condivisione definiti esplicitamente. Nella panoramica, una freccia verde indica un valore ereditato e un globo blu indica un ruolo globale, gestito dall'amministratore del sito.",
+      "globalRole": "Ruolo globale",
+      "inheritedValue": "Valore ereditato",
+      "user": "Utente",
+      "group": "Gruppo",
+      "searchLabel": "Cerca utenti e gruppi",
+      "searchPlaceholder": "Cerca utenti e gruppi…",
+      "searchResults_one": "{{count}} voce trovata",
+      "searchResults_other": "{{count}} voci trovate"
     },
     "history": {
       "label": "Cronologia",
@@ -136,6 +283,211 @@
     },
     "toolbar": {
       "settings": "Impostazioni"
+    },
+    "widgets": {
+      "select": {
+        "noValue": "Nessun valore",
+        "placeholder": "Seleziona…"
+      },
+      "array": {
+        "placeholder": "Digita per aggiungere…"
+      },
+      "file": {
+        "choose": "Scegli un file",
+        "replace": "Sostituisci il file",
+        "orDrop": "o trascinalo qui",
+        "remove": "Rimuovi {{filename}}",
+        "dropZone": "Trascina un file per {{label}}",
+        "imageOnly": "Scegli un file immagine.",
+        "readError": "Impossibile leggere il file."
+      },
+      "objectList": {
+        "item": "Elemento",
+        "add": "Aggiungi {{item}}",
+        "addButton": "Aggiungi",
+        "untitled": "{{item}} {{position}}",
+        "empty": "Nessun elemento aggiunto.",
+        "invalid": "Alcuni campi di questo elemento vanno controllati.",
+        "actions": "Azioni per {{title}}",
+        "moveUp": "Sposta su",
+        "moveDown": "Sposta giù",
+        "duplicate": "Duplica",
+        "remove": "Rimuovi",
+        "edit": "Modifica {{title}}",
+        "editTitle": "Modifica {{item}}",
+        "save": "Salva",
+        "cancel": "Annulla",
+        "removeTitle": "Rimuovere {{title}}?",
+        "removeDescription": "L'elemento viene rimosso dall'elenco. La modifica viene mantenuta quando salvi il modulo.",
+        "columnActions": "Azioni"
+      },
+      "querystring": {
+        "whatToList": "Cosa elencare",
+        "empty": "L'elenco non mostra ancora nulla. Aggiungi un criterio per scegliere cosa elencare.",
+        "add": "Aggiungi un criterio",
+        "startFrom": "Oppure inizia da",
+        "starters": {
+          "here": "Elementi in questa pagina",
+          "news": "Ultime notizie",
+          "events": "Prossimi eventi"
+        },
+        "and": "e",
+        "criterion": "Criterio {{position}}",
+        "edit": "Modifica il criterio: {{criterion}}",
+        "remove": "Rimuovi criterio",
+        "missingValue": "Ancora nessun valore: aprilo per sceglierne uno, o rimuovilo.",
+        "field": "Elenca i contenuti se",
+        "fieldPlaceholder": "Cerca un campo…",
+        "operator": "Operatore",
+        "value": "Valore",
+        "valuePlaceholder": "Inserisci un valore…",
+        "thisPage": "questa pagina",
+        "from": "Da",
+        "to": "A",
+        "daysDescription": "Un numero di giorni a partire da oggi.",
+        "days_one": "{{count}} giorno",
+        "days_other": "{{count}} giorni",
+        "listDescription": "Digita un valore e premi Invio.",
+        "depth": "Profondità di ricerca",
+        "depthDescription": "1 elenca solo ciò che si trova direttamente all'interno. Lascia vuoto per elencare tutto ciò che sta sotto.",
+        "levels_one": "{{count}} livello di profondità",
+        "levels_other": "{{count}} livelli di profondità",
+        "done": "Fatto",
+        "counting": "Conteggio degli elementi…",
+        "matches_one": "{{count}} elemento corrisponde",
+        "matches_other": "{{count}} elementi corrispondono",
+        "pages_one": "{{count}} pagina",
+        "pages_other": "{{count}} pagine",
+        "noMatches": "Nessun elemento corrisponde.",
+        "noMatchesHint": "Allenta o rimuovi un criterio.",
+        "order": "Ordine",
+        "sortOn": "Ordina per",
+        "direction": "Direzione",
+        "ascending": "Crescente",
+        "descending": "Decrescente",
+        "oldestFirst": "Prima i meno recenti",
+        "newestFirst": "Prima i più recenti",
+        "howMany": "Quanti",
+        "batchSize": "Per pagina",
+        "limit": "Al massimo",
+        "offset": "Salta i primi",
+        "offsetDescription": "L'elenco inizia dopo questo numero di risultati. Usalo per continuare un altro elenco con la stessa query.",
+        "all": "Tutti"
+      }
+    },
+    "saveFailed": "Impossibile salvare",
+    "form": {
+      "fieldsets": "Gruppi di campi",
+      "fieldsetHasErrors": "Questo gruppo di campi contiene errori"
+    },
+    "editor": {
+      "home": "Home",
+      "breadcrumbs": "Briciole di pane",
+      "newItem": "Nuovo {{type}}"
+    },
+    "urlManagement": {
+      "title": "Gestione URL",
+      "description": "Gli URL alternativi reindirizzano da un indirizzo che non esiste più a una pagina del sito o a un altro sito.",
+      "back": "Torna alla configurazione del sito",
+      "addAlias": "Aggiungi un URL alternativo",
+      "bulkUpload": "Caricamento massivo da CSV",
+      "addAliasTitle": "Aggiungi un URL alternativo",
+      "editAliasTitle": "Modifica URL alternativo",
+      "aliasPath": "Percorso dell'URL alternativo",
+      "aliasPathHelp": "Inserisci il percorso assoluto in cui deve esistere l'URL alternativo. Il percorso deve iniziare con '/'. Il reindirizzamento avviene solo per gli URL che altrimenti darebbero una pagina 404 non trovata.",
+      "targetPath": "Percorso di destinazione",
+      "targetPathHelp": "Inserisci il percorso assoluto della destinazione, o un URL completo per un altro sito. Un percorso deve esistere, o essere un URL alternativo esistente della destinazione.",
+      "pathMustStartWithSlash": "Il percorso deve iniziare con uno slash.",
+      "targetInvalid": "Inserisci un percorso che inizia con uno slash, o un URL completo.",
+      "filters": "Filtra gli URL alternativi",
+      "filterByPath": "Filtra per percorso",
+      "pathPlaceholder": "/esempio",
+      "origin": "Origine",
+      "all": "Tutti",
+      "manual": "Manuale",
+      "automatic": "Automatico",
+      "creationDate": "Creato",
+      "anyDate": "Qualsiasi data",
+      "createdAfter": "Creato dopo il",
+      "createdBefore": "Creato prima del",
+      "clear": "Cancella",
+      "apply": "Applica",
+      "existingAliases": "URL alternativi esistenti per questo sito",
+      "alias": "Alias",
+      "date": "Creato",
+      "redirectsTo": "reindirizza a",
+      "editAlias": "Modifica {{path}}",
+      "empty": "Nessun URL alternativo trovato.",
+      "noMatches": "Nessun URL alternativo corrisponde ai filtri.",
+      "clearFilters": "Rimuovi i filtri",
+      "selection": "URL alternativi selezionati",
+      "selectHint": "Seleziona gli URL alternativi da rimuovere.",
+      "selected_one": "{{count}} selezionato",
+      "selected_other": "{{count}} selezionati",
+      "clearSelection": "Annulla selezione",
+      "removeSelected": "Rimuovi i selezionati",
+      "removeTitle_one": "Rimuovere questo URL alternativo?",
+      "removeTitle_other": "Rimuovere {{count}} URL alternativi?",
+      "removeDescription": "Chi usa un vecchio indirizzo vedrà una pagina “non trovata”.",
+      "remove": "Rimuovi",
+      "removeFailed": "Non è stato possibile rimuovere gli URL alternativi",
+      "shown": "{{first}}–{{last}} di {{total}}",
+      "pagination": "Pagine degli URL alternativi",
+      "previousPage": "Pagina precedente",
+      "nextPage": "Pagina successiva",
+      "page": "Pagina",
+      "show": "Mostra",
+      "bulkUploadHelp": "Aggiungi molti URL alternativi contemporaneamente caricando un file CSV. La prima colonna deve contenere il percorso da cui reindirizzare (sorgente); la seconda colonna, il percorso a cui reindirizzare (destinazione). Entrambi i percorsi devono essere relativi al sito, e quindi devono iniziare con lo slash (/). Una terza colonna opzionale può contenere data e ora. Una quarta colonna opzionale può contenere un valore booleano (true/false) per contrassegnare il reindirizzamento come manuale (predefinito: true).",
+      "example": "Esempio",
+      "dropCsv": "Trascina qui un file CSV",
+      "chooseCsv": "Scegli un file CSV",
+      "upload": "Carica",
+      "csvError": "Riga {{line}}: {{content}} – {{message}}",
+      "success": {
+        "add": "L'alias è stato aggiunto",
+        "edit": "L'alias è stato salvato",
+        "remove_one": "L'alias è stato rimosso",
+        "remove_other": "{{count}} alias sono stati rimossi",
+        "upload": "Gli alias sono stati caricati"
+      }
+    },
+    "linksToItem": {
+      "heading": "Link e riferimenti a \"{{title}}\"",
+      "description": "I contenuti che collegano questo elemento o vi fanno riferimento. Controllali prima di eliminarlo, per non lasciare link interrotti.",
+      "title": "Titolo",
+      "reviewState": "Stato di revisione",
+      "type": "Tipo",
+      "count_one": "{{count}} elemento",
+      "count_many": "{{count}} elementi",
+      "count_other": "{{count}} elementi",
+      "empty": "Nessun link o riferimento trovato.",
+      "emptyDescription": "Nessun altro contenuto collega questo elemento o vi fa riferimento.",
+      "noState": "Nessuno stato del workflow",
+      "states": {
+        "published": "Pubblicato",
+        "private": "Privato",
+        "pending": "In attesa di revisione",
+        "intranet": "Intranet",
+        "draft": "Bozza"
+      },
+      "relations": {
+        "isReferencing": {
+          "title": "Link nel testo",
+          "description": "Contenuti con un link a questo elemento nel testo."
+        },
+        "relatedItems": {
+          "title": "Contenuti correlati",
+          "description": "Contenuti che elencano questo elemento tra i correlati."
+        },
+        "preview_image_link": {
+          "title": "Immagine di anteprima",
+          "description": "Contenuti che usano questo elemento come immagine di anteprima."
+        },
+        "other": {
+          "title": "Campo \"{{relationship}}\"",
+          "description": "Contenuti che fanno riferimento a questo elemento in questo campo."
+        }
+      }
     }
   }
 }

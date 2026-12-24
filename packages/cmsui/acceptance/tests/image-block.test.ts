@@ -1,21 +1,24 @@
 import { expect, test } from '../../../tooling/playwright/test';
+import { PLONE_BLOCK_TYPE } from '@plone/helpers';
 import { login } from '../../../tooling/playwright/login';
 import { createContent } from '../../../tooling/playwright/content';
 import { waitForPlateEditorReady } from '../../../tooling/playwright/plate';
 import { getEditorHandle, getNodeByPath } from '@platejs/playwright';
 import path from 'node:path';
 
-const IMAGE_ID = 'halfdome-local-image';
-const PAGE_ID = 'image-block-nav-page';
 const UPLOAD_FIXTURE_PATH = path.resolve(
   process.cwd(),
   'packages/tooling/playwright/fixtures/halfdome2022.jpg',
 );
 
-async function setupImageBlockPage(page: Parameters<typeof test>[0]['page']) {
+async function setupImageBlockPage(
+  page: Parameters<typeof test>[0]['page'],
+  pageId: string,
+  imageId: string,
+) {
   await createContent(page, {
     contentType: 'Image',
-    contentId: IMAGE_ID,
+    contentId: imageId,
     contentTitle: 'Half Dome Local',
     image: {
       sourceFilename: 'halfdome2022.jpg',
@@ -26,14 +29,14 @@ async function setupImageBlockPage(page: Parameters<typeof test>[0]['page']) {
 
   await createContent(page, {
     contentType: 'Document',
-    contentId: PAGE_ID,
+    contentId: pageId,
     contentTitle: 'Image block nav page',
     transition: 'publish',
     bodyModifier: (body) => ({
       ...body,
       blocks: {
-        __somersault__: {
-          '@type': '__somersault__',
+        main: {
+          '@type': 'plate',
           value: [
             {
               type: 'title',
@@ -44,7 +47,7 @@ async function setupImageBlockPage(page: Parameters<typeof test>[0]['page']) {
               children: [{ text: 'Text before image' }],
             },
             {
-              type: 'unknown',
+              type: PLONE_BLOCK_TYPE,
               '@type': 'image',
               children: [{ text: '' }],
             },
@@ -56,12 +59,13 @@ async function setupImageBlockPage(page: Parameters<typeof test>[0]['page']) {
         },
       },
       blocks_layout: {
-        items: ['__somersault__'],
+        items: [],
       },
     }),
   });
 
-  await page.goto(`/@@edit/${PAGE_ID}`);
+  await page.goto(`/@@edit/${pageId}`);
+  await page.reload();
   await waitForPlateEditorReady(page);
 }
 
@@ -69,21 +73,22 @@ test('Image block can select a pre-uploaded local image URL', async ({
   page,
 }) => {
   await login(page);
-  await setupImageBlockPage(page);
+  const imageId = 'halfdome-select-image';
+  await setupImageBlockPage(page, 'image-block-select-page', imageId);
   await page
     .locator('#toolbar')
     .getByRole('button', { name: 'Settings' })
     .click();
 
-  await page.getByText('Browse the site, drop an image, or use a URL').click();
+  await page.getByText('Add your image').click();
   await expect(page.locator('#sidebar form')).toHaveCount(1);
 
-  const urlInput = page.getByPlaceholder('Enter an image URL');
-  await urlInput.fill(`/${IMAGE_ID}`);
+  const urlInput = page.getByPlaceholder('Type a URL…');
+  await urlInput.fill(`/${imageId}`);
   await urlInput.press('Enter');
 
   await expect(
-    page.locator(`img[src*="/${IMAGE_ID}/@@images/image"]`).first(),
+    page.locator(`img[src*="/${imageId}/@@images/image"]`).first(),
   ).toBeVisible();
 });
 
@@ -91,18 +96,19 @@ test('Image block selection, arrows, enter, and sidebar lifecycle', async ({
   page,
 }) => {
   await login(page);
-  await setupImageBlockPage(page);
+  const imageId = 'halfdome-keyboard-image';
+  await setupImageBlockPage(page, 'image-block-keyboard-page', imageId);
   await page
     .locator('#toolbar')
     .getByRole('button', { name: 'Settings' })
     .click();
-  await page.getByText('Browse the site, drop an image, or use a URL').click();
+  await page.getByText('Add your image').click();
   await expect(page.locator('#sidebar form')).toHaveCount(1);
 
-  const urlInput = page.getByPlaceholder('Enter an image URL');
-  await urlInput.fill(`/${IMAGE_ID}`);
+  const urlInput = page.getByPlaceholder('Type a URL…');
+  await urlInput.fill(`/${imageId}`);
   await urlInput.press('Enter');
-  const image = page.locator(`img[src*="/${IMAGE_ID}/@@images/image"]`).first();
+  const image = page.locator(`img[src*="/${imageId}/@@images/image"]`).first();
   await expect(image).toBeVisible();
 
   // Enter from selected image should leave image unselected.
@@ -133,7 +139,8 @@ test('Image block selection, arrows, enter, and sidebar lifecycle', async ({
 
 test('Image block saves alt text in block data', async ({ page }) => {
   await login(page);
-  await setupImageBlockPage(page);
+  const imageId = 'halfdome-alt-image';
+  await setupImageBlockPage(page, 'image-block-alt-page', imageId);
   await waitForPlateEditorReady(page);
   const editorHandle = await getEditorHandle(page);
   await page
@@ -141,14 +148,14 @@ test('Image block saves alt text in block data', async ({ page }) => {
     .getByRole('button', { name: 'Settings' })
     .click();
 
-  await page.getByText('Browse the site, drop an image, or use a URL').click();
+  await page.getByText('Add your image').click();
   await expect(page.locator('#sidebar form')).toHaveCount(1);
 
-  const urlInput = page.getByPlaceholder('Enter an image URL');
-  await urlInput.fill(`/${IMAGE_ID}`);
+  const urlInput = page.getByPlaceholder('Type a URL…');
+  await urlInput.fill(`/${imageId}`);
   await urlInput.press('Enter');
 
-  const image = page.locator(`img[src*="/${IMAGE_ID}/@@images/image"]`).first();
+  const image = page.locator(`img[src*="/${imageId}/@@images/image"]`).first();
   await expect(image).toBeVisible();
 
   await image.click();
@@ -162,7 +169,7 @@ test('Image block saves alt text in block data', async ({ page }) => {
     string,
     unknown
   >;
-  expect(imageNode.type).toBe('unknown');
+  expect(imageNode.type).toBe(PLONE_BLOCK_TYPE);
   expect(imageNode['@type']).toBe('image');
   expect(imageNode.alt).toBe('Half Dome at sunset');
 
@@ -179,13 +186,15 @@ test('Image block can upload an image using the upload button', async ({
   page,
 }) => {
   await login(page);
-  await setupImageBlockPage(page);
-  await page
-    .locator('#toolbar')
-    .getByRole('button', { name: 'Settings' })
-    .click();
+  await setupImageBlockPage(
+    page,
+    'image-block-upload-page',
+    'halfdome-upload-image',
+  );
 
-  await page.getByText('Browse the site, drop an image, or use a URL').click();
+  // The sidebar starts open: the Settings button of the toolbar would close
+  // it, and hide the preview of the uploaded image.
+  await page.getByText('Add your image').click();
   await expect(page.locator('#sidebar form')).toHaveCount(1);
 
   await page
@@ -197,4 +206,37 @@ test('Image block can upload an image using the upload button', async ({
     page.locator('img[src*="/@@images/image/"]').first(),
   ).toBeVisible();
   await expect(page.getByText('Image upload failed')).toHaveCount(0);
+});
+
+test('An image uploaded with the upload button keeps its proportions', async ({
+  page,
+}) => {
+  await login(page);
+  await setupImageBlockPage(
+    page,
+    'image-block-upload-ratio-page',
+    'halfdome-upload-ratio-image',
+  );
+
+  // The button opens the file chooser, as a click of the user does.
+  const fileChooserPromise = page.waitForEvent('filechooser');
+  await page.getByRole('button', { name: 'Upload an image' }).click();
+  const fileChooser = await fileChooserPromise;
+  await fileChooser.setFiles(UPLOAD_FIXTURE_PATH);
+
+  // The image doesn't keep the height of the placeholder it replaces.
+  const image = page
+    .locator('.block-image__frame img[src*="/@@images/image"]')
+    .first();
+  await expect(image).toBeVisible();
+  await expect
+    .poll(() =>
+      image.evaluate((img: HTMLImageElement) => {
+        if (!img.complete || !img.naturalWidth || !img.clientHeight) return 0;
+        const natural = img.naturalWidth / img.naturalHeight;
+        const rendered = img.clientWidth / img.clientHeight;
+        return Math.round((rendered / natural) * 100) / 100;
+      }),
+    )
+    .toBe(1);
 });

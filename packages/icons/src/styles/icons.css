@@ -1,0 +1,6 @@
+/*
+ * Deprecated: `Icon` needs no stylesheet any more. It sets its size, fill and
+ * pointer events as SVG presentation attributes, which any CSS rule overrides.
+ * This file is kept empty so existing imports keep working. It will be removed
+ * in a future release.
+ */

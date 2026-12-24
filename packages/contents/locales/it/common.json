@@ -2,12 +2,14 @@
   "contents": {
     "loading": "Caricamento...",
     "results": {
-      "number": "{{count}} elementi",
+      "number_one": "{{count}} elemento trovato",
+      "number_other": "{{count}} elementi trovati",
       "contents_of": "Contenuti di {title}",
       "no_results": "Nessun elemento trovato"
     },
     "actions": {
       "actions": "Azioni",
+      "toolbar": "Azioni sui contenuti",
       "upload": "Carica",
       "rename": "Rinomina",
       "state": "Cambia stato",
@@ -31,13 +33,24 @@
       "add": "Aggiungi un contenuto",
       "move_to_top_folder": "Sposta in cima alla cartella",
       "move_to_bottom_folder": "Sposta in fondo alla cartella",
+      "moved_to_top": "Elemento '{{title}}' spostato in cima alla cartella",
+      "moved_to_bottom": "Elemento '{{title}}' spostato in fondo alla cartella",
       "uploaded": "Contenuto '{{title}}' caricato con successo",
-      "uploaded_multiple": "{{number}} contenuti caricati con successo"
+      "uploaded_multiple": "{{number}} contenuti caricati con successo",
+      "renamed": "Contenuto '{{title}}' rinominato con successo",
+      "renamed_multiple": "{{number}} contenuti rinominati con successo",
+      "tagged": "Etichette di '{{title}}' aggiornate con successo",
+      "tagged_multiple": "Etichette di {{number}} contenuti aggiornate con successo",
+      "properties_saved": "Proprietà di '{{title}}' aggiornate con successo",
+      "properties_saved_multiple": "Proprietà di {{number}} contenuti aggiornate con successo",
+      "state_changed": "Stato di '{{title}}' cambiato con successo",
+      "state_changed_multiple": "Stato di {{number}} contenuti cambiato con successo"
     },
     "item": {
       "expired": "Scaduto",
       "scheduled": "Pianificato",
-      "more_options": "Altre opzioni"
+      "more_options": "Altre opzioni per {{title}}",
+      "type": "Tipo di contenuto: {{type}}"
     },
     "indexes": {
       "title": "Titolo",
@@ -53,7 +66,8 @@
         "intranet": "Intranet",
         "draft": "In bozza",
         "none": "Nessuno",
-        "no_workflow_state": "—"
+        "no_workflow_state": "—",
+        "no_workflow_state_label": "Nessuno stato di workflow"
       },
       "date": {
         "none": ""
@@ -64,9 +78,9 @@
     "rearrange": {
       "error": "Errore durante la riposizione degli elementi",
       "by": "Riordina gli elementi per…",
-      "asc": "Crescente",
-      "desc": "Decrescente",
-      "pickOrder": "Riposiziona {{index}}"
+      "asc": "Ordina A–Z",
+      "desc": "Ordina Z–A",
+      "permanently_by": "Ordina permanentemente per"
     },
     "modal": {
       "close": "Annulla"
@@ -93,6 +107,45 @@
       },
       "description": "Questa azione non può essere annullata.",
       "confirm": "Procedi con l'eliminazione"
+    },
+    "modal_rename": {
+      "title": "Rinomina selezione",
+      "confirm": "Rinomina",
+      "name": "Nome",
+      "url": "URL"
+    },
+    "modal_tags": {
+      "title": "Modifica etichette",
+      "confirm": "Salva etichette",
+      "current_label": "Etichette",
+      "add_label": "Aggiungi un'etichetta",
+      "add_placeholder": "Scrivi un'etichetta…",
+      "add_hint": "Premi Invio per aggiungere. I suggerimenti provengono dalle etichette esistenti.",
+      "empty": "Nessuna etichetta sugli elementi selezionati.",
+      "remove": "Rimuovi etichetta {{tag}}"
+    },
+    "modal_properties": {
+      "title": "Proprietà della selezione",
+      "confirm": "Salva proprietà",
+      "mixed": "Valori misti",
+      "effective": "Data di pubblicazione",
+      "expires": "Data di scadenza",
+      "rights": "Diritti",
+      "creators": "Autori",
+      "creators_hint": "Nomi utente separati da virgola",
+      "exclude_from_nav": "Escludi dalla navigazione"
+    },
+    "modal_workflow": {
+      "title": "Cambia stato",
+      "confirm": "Cambia stato",
+      "current_state": "Stato attuale",
+      "transition": "Transizione",
+      "select_transition": "Seleziona nuovo stato…",
+      "no_common_transitions": "Gli elementi selezionati non hanno transizioni in comune.",
+      "skipped_no_workflow_one": "{{count}} elemento selezionato non ha un workflow: il suo stato non cambierà.",
+      "skipped_no_workflow_other": "{{count}} elementi selezionati non hanno un workflow: il loro stato non cambierà.",
+      "comment": "Commento",
+      "include_children": "Applica agli elementi contenuti"
     }
   }
 }

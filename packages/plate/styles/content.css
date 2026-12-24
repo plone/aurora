@@ -1,0 +1,955 @@
+/*
+ * Block content styles of @plone/plate. They're loaded in both the Public UI
+ * and the CMSUI, inside the `plone-content` cascade layer. Follow the authoring
+ * rules in the "Content styles" section of the add-on styles loader docs: no
+ * `@layer`, selectors inside `:where()`, and no reliance on a particular reset.
+ */
+
+/*
+ * The block's inner container. `@plone/layout`'s `content.css` lays it out:
+ * its width, and the gap after the block. Blocks don't set outer margins or
+ * padding; they set the gap's value with `--block-spacing-after` instead.
+ */
+:where(.block-inner-container) {
+  display: block;
+}
+
+/*
+ * Values read the theme's Tailwind variables when the theme defines them, and
+ * fall back to Tailwind's defaults, so they don't depend on Tailwind being
+ * loaded.
+ */
+
+/*
+ * Spacing. A theme changes it with the `--block-title-spacing-after` and
+ * `--block-h1-spacing-before` to `--block-h6-spacing-before` tokens; `h5` and
+ * `h6` follow `h4`. The room before a heading is the gap after the block that
+ * precedes it.
+ */
+
+/* Title */
+
+:where(.slate-title) {
+  font-size: var(--text-4xl, 2.25rem);
+  font-weight: var(--font-weight-bold, 700);
+  line-height: var(--text-4xl--line-height, calc(2.5 / 2.25));
+}
+
+/* Headings */
+
+:where(.block:has(+ .slate-h1)) {
+  --block-spacing-after: var(
+    --block-h1-spacing-before,
+    calc(var(--spacing, 0.25rem) * 12)
+  );
+}
+
+:where(.block:has(+ .slate-h2)) {
+  --block-spacing-after: var(
+    --block-h2-spacing-before,
+    calc(var(--spacing, 0.25rem) * 10)
+  );
+}
+
+:where(.block:has(+ .slate-h3)) {
+  --block-spacing-after: var(
+    --block-h3-spacing-before,
+    calc(var(--spacing, 0.25rem) * 8)
+  );
+}
+
+:where(.block:has(+ .slate-h4)) {
+  --block-spacing-after: var(
+    --block-h4-spacing-before,
+    calc(var(--spacing, 0.25rem) * 6)
+  );
+}
+
+:where(.block:has(+ .slate-h5)) {
+  --block-spacing-after: var(
+    --block-h5-spacing-before,
+    var(--block-h4-spacing-before, calc(var(--spacing, 0.25rem) * 6))
+  );
+}
+
+:where(.block:has(+ .slate-h6)) {
+  --block-spacing-after: var(
+    --block-h6-spacing-before,
+    var(--block-h4-spacing-before, calc(var(--spacing, 0.25rem) * 6))
+  );
+}
+
+/* The title keeps its own gap, also before a heading. After the heading
+   rules, because the editor's title is a `.block` too. */
+:where(.slate-title) {
+  --block-spacing-after: var(
+    --block-title-spacing-after,
+    calc(var(--spacing, 0.25rem) * 8)
+  );
+}
+
+/* The `belowTitle` slot, such as a byline, sits close to the title and takes
+   the title's gap below it. */
+:where(.slate-title:has(+ .slate-below-title)) {
+  --block-spacing-after: var(
+    --block-below-title-spacing-before,
+    calc(var(--spacing, 0.25rem) * 2)
+  );
+}
+
+:where(.slate-below-title) {
+  --block-spacing-after: var(
+    --block-title-spacing-after,
+    calc(var(--spacing, 0.25rem) * 8)
+  );
+}
+
+:where(.slate-h1, .slate-h2, .slate-h3, .slate-h4, .slate-h5, .slate-h6) {
+  position: relative;
+}
+
+:where(.slate-h1) {
+  font-size: var(--text-4xl, 2.25rem);
+  font-weight: var(--font-weight-bold, 700);
+  line-height: var(--text-4xl--line-height, calc(2.5 / 2.25));
+}
+
+:where(.slate-h2, .slate-h3, .slate-h4, .slate-h5, .slate-h6) {
+  font-weight: var(--font-weight-semibold, 600);
+  letter-spacing: var(--tracking-tight, -0.025em);
+}
+
+:where(.slate-h2) {
+  font-size: var(--text-2xl, 1.5rem);
+  line-height: var(--text-2xl--line-height, calc(2 / 1.5));
+}
+
+:where(.slate-h3) {
+  font-size: var(--text-xl, 1.25rem);
+  line-height: var(--text-xl--line-height, calc(1.75 / 1.25));
+}
+
+:where(.slate-h4, .slate-h5) {
+  font-size: var(--text-lg, 1.125rem);
+  line-height: var(--text-lg--line-height, calc(1.75 / 1.125));
+}
+
+:where(.slate-h6) {
+  font-size: var(--text-base, 1rem);
+  line-height: var(--text-base--line-height, 1.5);
+}
+
+/* Blockquote */
+
+:where(.slate-blockquote > .block-inner-container) {
+  padding-left: calc(var(--spacing, 0.25rem) * 6);
+  border-left-width: 2px;
+  border-left-style: solid;
+  font-style: italic;
+}
+
+/* Separator */
+
+:where(.block-hr__spacer) {
+  padding-block: calc(var(--spacing, 0.25rem) * 6);
+}
+
+:where(.block-hr__line) {
+  height: calc(var(--spacing, 0.25rem) * 0.5);
+  border-style: none;
+  border-radius: var(--radius-sm, 0.25rem);
+  margin: 0;
+  background-clip: content-box;
+  background-color: var(--block-separator-color, var(--muted));
+}
+
+/* Inline code */
+
+:where(.slate-code) {
+  padding: 0.2em 0.3em;
+  border-radius: var(--radius-md, 0.375rem);
+  background-color: var(--block-code-background, var(--muted));
+  font-family: var(
+    --font-mono,
+    ui-monospace,
+    SFMono-Regular,
+    Menlo,
+    Monaco,
+    Consolas,
+    'Liberation Mono',
+    'Courier New',
+    monospace
+  );
+  font-size: var(--text-sm, 0.875rem);
+  line-height: var(--text-sm--line-height, calc(1.25 / 0.875));
+  white-space: pre-wrap;
+}
+
+/* Keyboard input */
+
+:where(.slate-kbd) {
+  padding: calc(var(--spacing, 0.25rem) * 0.5)
+    calc(var(--spacing, 0.25rem) * 1.5);
+  border: 1px solid var(--border);
+  border-radius: 0.25rem;
+  background-color: var(--block-kbd-background, var(--muted));
+  font-family: var(
+    --font-mono,
+    ui-monospace,
+    SFMono-Regular,
+    Menlo,
+    Monaco,
+    Consolas,
+    'Liberation Mono',
+    'Courier New',
+    monospace
+  );
+  font-size: var(--text-sm, 0.875rem);
+  line-height: var(--text-sm--line-height, calc(1.25 / 0.875));
+}
+
+/* Highlight */
+
+:where(.slate-highlight) {
+  background-color: var(--block-highlight-color, Mark);
+  color: inherit;
+}
+
+/* Link */
+
+:where(.slate-a) {
+  color: var(--primary);
+  font-weight: var(--font-weight-medium, 500);
+  text-decoration-color: var(--primary);
+  text-decoration-line: underline;
+  text-underline-offset: 4px;
+}
+
+/* Mention */
+
+:where(.slate-mention) {
+  display: inline-block;
+  padding: calc(var(--spacing, 0.25rem) * 0.5)
+    calc(var(--spacing, 0.25rem) * 1.5);
+  border-radius: var(--radius-md, 0.375rem);
+  background-color: var(--block-mention-background, var(--muted));
+  font-size: var(--text-sm, 0.875rem);
+  font-weight: var(--font-weight-medium, 500);
+  line-height: var(--text-sm--line-height, calc(1.25 / 0.875));
+  vertical-align: baseline;
+}
+
+:where(.slate-mention[data-bold]) {
+  font-weight: var(--font-weight-bold, 700);
+}
+
+:where(.slate-mention[data-italic]) {
+  font-style: italic;
+}
+
+:where(.slate-mention[data-underline]) {
+  text-decoration-line: underline;
+}
+
+/*
+ * Lists. List items are paragraphs with a list style type, rendering
+ * `ul`/`ol` and `li` inside the paragraph block. The list style type itself
+ * is set inline from the data.
+ */
+
+:where(.block-p__list) {
+  position: relative;
+  padding: 0;
+  margin: 0;
+}
+
+/* To-do items */
+
+:where(.block-p__item[data-checked]) {
+  color: var(--muted-foreground);
+  text-decoration-line: line-through;
+}
+
+:where([data-list-style-type='todo'] .block-p__item) {
+  list-style-type: none;
+}
+
+/* The read-only checkbox of a to-do item in the rendered content. */
+:where(.block-p__checkbox) {
+  position: absolute;
+  top: calc(var(--spacing, 0.25rem) * 1);
+  left: calc(var(--spacing, 0.25rem) * -6);
+  width: calc(var(--spacing, 0.25rem) * 4);
+  height: calc(var(--spacing, 0.25rem) * 4);
+  flex-shrink: 0;
+  padding: 0;
+  border: 1px solid var(--primary);
+  border-radius: var(--radius-sm, 0.25rem);
+  margin: 0;
+  appearance: none;
+  background-color: var(--background);
+  color: inherit;
+  font: inherit;
+  pointer-events: none;
+}
+
+:where(.block-p__checkbox[data-state='checked']) {
+  background-color: var(--primary);
+  color: var(--primary-foreground);
+}
+
+:where(.block-p__checkmark) {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: currentColor;
+}
+
+:where(.block-p__checkmark svg) {
+  width: calc(var(--spacing, 0.25rem) * 4);
+  height: calc(var(--spacing, 0.25rem) * 4);
+}
+
+/* Code block */
+
+:where(.block-code_block__frame) {
+  position: relative;
+  width: 100%;
+  border-radius: var(--radius-md, 0.375rem);
+  background-color: var(
+    --block-code-block-background,
+    color-mix(in oklab, var(--muted) 50%, transparent)
+  );
+}
+
+:where(.block-code_block__pre) {
+  padding: calc(var(--spacing, 0.25rem) * 8);
+  padding-right: calc(var(--spacing, 0.25rem) * 4);
+  margin: 0;
+  font-family: var(
+    --font-mono,
+    ui-monospace,
+    SFMono-Regular,
+    Menlo,
+    Monaco,
+    Consolas,
+    'Liberation Mono',
+    'Courier New',
+    monospace
+  );
+  font-size: var(--text-sm, 0.875rem);
+  line-height: normal;
+  overflow-x: auto;
+  tab-size: 2;
+  white-space: pre;
+}
+
+@media print {
+  :where(.block-code_block__pre) {
+    break-inside: avoid;
+  }
+}
+
+:where(.block-code_block__pre code) {
+  font: inherit;
+}
+
+/*
+ * Syntax highlighting. The highlighter puts `hljs-*` classes on the code's
+ * tokens. Their colors are custom properties a theme can set, for a dark
+ * mode for instance; the defaults are GitHub's light theme.
+ */
+
+:where(.slate-code_block .hljs-addition) {
+  background-color: var(--block-code-token-addition-background, #f0fff4);
+  color: var(--block-code-token-addition, #22863a);
+}
+
+:where(
+  .slate-code_block
+    :is(
+      .hljs-attr,
+      .hljs-attribute,
+      .hljs-literal,
+      .hljs-meta,
+      .hljs-number,
+      .hljs-operator,
+      .hljs-selector-attr,
+      .hljs-selector-class,
+      .hljs-selector-id,
+      .hljs-variable
+    )
+) {
+  color: var(--block-code-token-attribute, #005cc5);
+}
+
+:where(.slate-code_block .hljs-symbol) {
+  color: var(--block-code-token-symbol, #e36209);
+}
+
+:where(.slate-code_block .hljs-bullet) {
+  color: var(--block-code-token-bullet, #735c0f);
+}
+
+:where(.slate-code_block :is(.hljs-comment, .hljs-code, .hljs-formula)) {
+  color: var(--block-code-token-comment, #6a737d);
+}
+
+:where(.slate-code_block .hljs-deletion) {
+  background-color: var(--block-code-token-deletion-background, #ffeef0);
+  color: var(--block-code-token-deletion, #b31d28);
+}
+
+:where(.slate-code_block .hljs-emphasis) {
+  font-style: italic;
+}
+
+:where(
+  .slate-code_block
+    :is(
+      .hljs-keyword,
+      .hljs-doctag,
+      .hljs-template-tag,
+      .hljs-template-variable,
+      .hljs-type
+    )
+) {
+  color: var(--block-code-token-keyword, #d73a49);
+}
+
+:where(
+  .slate-code_block
+    :is(.hljs-name, .hljs-quote, .hljs-selector-tag, .hljs-selector-pseudo)
+) {
+  color: var(--block-code-token-name, #22863a);
+}
+
+:where(
+  .slate-code_block :is(.hljs-regexp, .hljs-string, .hljs-meta .hljs-string)
+) {
+  color: var(--block-code-token-string, #032f62);
+}
+
+:where(.slate-code_block .hljs-section) {
+  color: var(--block-code-token-section, #005cc5);
+  font-weight: var(--font-weight-bold, 700);
+}
+
+:where(.slate-code_block .hljs-strong) {
+  font-weight: var(--font-weight-bold, 700);
+}
+
+:where(.slate-code_block .hljs-title) {
+  color: var(--block-code-token-title, #6f42c1);
+}
+
+/*
+ * Table. The table scrolls horizontally inside the block. Cell borders are
+ * drawn by each cell's `::before`, on the sides its `data-border-*` attributes
+ * name; a cell's own background color is set inline as
+ * `--block-table-cell-background`.
+ */
+
+:where(.block-table__scroll) {
+  overflow-x: auto;
+  overflow-y: hidden;
+}
+
+:where(.block-table__wrapper) {
+  position: relative;
+  width: fit-content;
+}
+
+:where(.block-table__table) {
+  display: table;
+  height: 1px;
+  margin: 0 0 0 1px;
+  border-collapse: collapse;
+  table-layout: fixed;
+  text-indent: 0;
+}
+
+:where(.block-table__table tbody) {
+  min-width: 100%;
+}
+
+:where(.slate-tr) {
+  height: 100%;
+}
+
+:where(.slate-td, .slate-th) {
+  overflow: visible;
+  height: 100%;
+  box-sizing: border-box;
+  padding: 0;
+  border-style: none;
+  margin: 0;
+  background-color: var(--block-table-cell-background, transparent);
+}
+
+:where(.slate-th) {
+  font-weight: var(--font-weight-normal, 400);
+  text-align: left;
+}
+
+:where(.slate-th > *) {
+  margin: 0;
+}
+
+:where(.slate-td, .slate-th)::before {
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  box-sizing: border-box;
+  border: 0 solid var(--block-table-border-color, var(--border));
+  content: '';
+  user-select: none;
+}
+
+:where(.slate-td[data-border-top], .slate-th[data-border-top])::before {
+  border-top-width: 1px;
+}
+
+:where(.slate-td[data-border-right], .slate-th[data-border-right])::before {
+  border-right-width: 1px;
+}
+
+:where(.slate-td[data-border-bottom], .slate-th[data-border-bottom])::before {
+  border-bottom-width: 1px;
+}
+
+:where(.slate-td[data-border-left], .slate-th[data-border-left])::before {
+  border-left-width: 1px;
+}
+
+:where(.block-table__cell-content) {
+  position: relative;
+  z-index: 20;
+  height: 100%;
+  box-sizing: border-box;
+  padding: calc(var(--spacing, 0.25rem) * 2) calc(var(--spacing, 0.25rem) * 4);
+}
+
+/*
+ * Callout. Its box is the block's inner container; a callout's own background
+ * color is set inline.
+ */
+
+:where(.slate-callout > .block-inner-container) {
+  display: flex;
+  padding: calc(var(--spacing, 0.25rem) * 4);
+  padding-left: calc(var(--spacing, 0.25rem) * 3);
+  border-radius: var(--radius-sm, 0.25rem);
+  background-color: var(--block-callout-background, var(--muted));
+}
+
+:where(.block-callout__body) {
+  display: flex;
+  width: 100%;
+  border-radius: var(--radius-md, 0.375rem);
+  gap: calc(var(--spacing, 0.25rem) * 2);
+}
+
+:where(.block-callout__icon) {
+  width: calc(var(--spacing, 0.25rem) * 6);
+  height: calc(var(--spacing, 0.25rem) * 6);
+  font-family: var(
+    --block-callout-icon-font-family,
+    'Apple Color Emoji',
+    'Segoe UI Emoji',
+    NotoColorEmoji,
+    'Noto Color Emoji',
+    'Segoe UI Symbol',
+    'Android Emoji',
+    EmojiSymbols
+  );
+  font-size: 18px;
+  user-select: none;
+}
+
+:where(.block-callout__content) {
+  width: 100%;
+}
+
+/*
+ * Toggle. The rendered content shows a toggle open, with a chevron icon; in
+ * the editor, the chevron is a button that opens and closes it.
+ */
+
+:where(.slate-toggle > .block-inner-container) {
+  position: relative;
+  padding-left: calc(var(--spacing, 0.25rem) * 6);
+}
+
+:where(.block-toggle__icon) {
+  position: absolute;
+  top: 0;
+  left: calc(var(--spacing, 0.25rem) * -0.5);
+  width: calc(var(--spacing, 0.25rem) * 6);
+  height: calc(var(--spacing, 0.25rem) * 6);
+  padding: 1px;
+  border-radius: var(--radius-md, 0.375rem);
+  color: var(--muted-foreground);
+  cursor: pointer;
+  transition-duration: var(--default-transition-duration, 150ms);
+  transition-property: color, background-color;
+  transition-timing-function: var(
+    --default-transition-timing-function,
+    cubic-bezier(0.4, 0, 0.2, 1)
+  );
+  user-select: none;
+}
+
+@media (hover: hover) {
+  :where(.block-toggle__icon:hover) {
+    background-color: var(--accent);
+  }
+}
+
+:where(.block-toggle__icon svg) {
+  display: block;
+  width: calc(var(--spacing, 0.25rem) * 4);
+  height: calc(var(--spacing, 0.25rem) * 4);
+  vertical-align: middle;
+}
+
+/*
+ * Columns. Each column's width is set inline on its wrapper, the
+ * `block-column_group__column` part. Columns are spaced apart by their
+ * inline padding.
+ */
+
+:where(.block-column_group__row) {
+  display: flex;
+  width: 100%;
+  height: 100%;
+  border-radius: 0.25rem;
+}
+
+:where(.block-column_group__column) {
+  position: relative;
+}
+
+:where(.slate-column) {
+  height: 100%;
+  padding-inline: calc(var(--spacing, 0.25rem) * 2);
+}
+
+:where(.block-column_group__column:first-child > .slate-column) {
+  padding-inline-start: 0;
+}
+
+:where(.block-column_group__column:last-child > .slate-column) {
+  padding-inline-end: 0;
+}
+
+:where(.block-column__content) {
+  position: relative;
+  height: 100%;
+  padding: calc(var(--spacing, 0.25rem) * 1.5);
+  border: 1px solid transparent;
+}
+
+/*
+ * Accordion. Each panel title is a heading holding a button that opens and
+ * closes the panel; the open state is in the panel's `data-open`.
+ */
+
+:where(.slate-accordion > .block-inner-container) {
+  padding: calc(var(--spacing, 0.25rem) * 2) calc(var(--spacing, 0.25rem) * 4);
+  border-radius: var(--block-accordion-radius, var(--radius-md, 0.375rem));
+}
+
+/*
+ * The panels fill the accordion, even when the block's container aligns its
+ * children to the start, as `@plone/layout`'s `justify-items` does.
+ */
+:where(.block-accordion__panel) {
+  border-bottom: 1px solid var(--block-accordion-border-color, var(--border));
+  justify-self: stretch;
+}
+
+:where(.block-accordion__heading) {
+  margin: 0;
+  font-size: var(--block-accordion-title-size, var(--text-xl, 1.25rem));
+  line-height: var(--text-xl--line-height, calc(1.75 / 1.25));
+}
+
+:where(.block-accordion__trigger) {
+  display: flex;
+  width: 100%;
+  min-height: calc(var(--spacing, 0.25rem) * 14);
+  align-items: center;
+  justify-content: space-between;
+  padding: calc(var(--spacing, 0.25rem) * 3) calc(var(--spacing, 0.25rem) * 1);
+  border: 0;
+  margin: 0;
+  appearance: none;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+  font: inherit;
+  gap: calc(var(--spacing, 0.25rem) * 3);
+  text-align: start;
+}
+
+/*
+ * The title sets its own size and weight, since a theme's heading styles
+ * would otherwise apply to the heading around it.
+ */
+:where(.block-accordion__title) {
+  min-width: 0;
+  flex: 1;
+  font-size: var(--block-accordion-title-size, var(--text-xl, 1.25rem));
+  font-weight: var(
+    --block-accordion-title-weight,
+    var(--font-weight-bold, 700)
+  );
+}
+
+:where(.block-accordion__icon) {
+  width: calc(var(--spacing, 0.25rem) * 5);
+  height: calc(var(--spacing, 0.25rem) * 5);
+  flex: none;
+  transition: transform var(--default-transition-duration, 150ms)
+    var(--default-transition-timing-function, cubic-bezier(0.4, 0, 0.2, 1));
+}
+
+:where(.block-accordion__panel[data-open='true'] .block-accordion__icon) {
+  transform: rotate(180deg);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :where(.block-accordion__icon) {
+    transition: none;
+  }
+}
+
+:where(.block-accordion__content) {
+  padding: 0 calc(var(--spacing, 0.25rem) * 1) calc(var(--spacing, 0.25rem) * 4);
+}
+
+/*
+ * A closed panel is `hidden`, or `hidden="until-found"` so find-in-page can
+ * reveal it: only the former is taken out of the layout here, since
+ * `display: none` would keep the browser from finding the text of the latter.
+ */
+:where(.block-accordion__content[hidden]) {
+  padding-block: 0;
+}
+
+:where(.block-accordion__content[hidden]:not([hidden='until-found'])) {
+  display: none;
+}
+
+/*
+ * Empty paragraphs, marked `data-empty`, aren't shown in the published view.
+ * The editor, whose root is `contenteditable`, keeps them, so they can be
+ * typed in. `!important` keeps them hidden when a later cascade layer sets
+ * `display` on blocks, such as Tailwind's `block` utility, which shares its
+ * name with the blocks' anatomy class.
+ */
+:where(
+  .block-accordion__content
+    > .slate-p[data-empty]:not([contenteditable='true'] *)
+) {
+  display: none !important;
+}
+
+/*
+ * Blocks inside an accordion panel follow the accordion's layout: images use
+ * the panel's full width, whatever their own size and alignment. The block's
+ * own values are set inline on the block, so the panel resets them on the
+ * block's inner parts.
+ */
+:where(.block-accordion__content .block-image__frame) {
+  --block-size: 100%;
+  --block-float: none;
+  --block-margin: 0 auto;
+  --block-float-max-size: 100%;
+}
+
+/*
+ * Table of contents. Each entry is a button that scrolls to its heading, with
+ * its heading level in `data-depth`.
+ */
+
+:where(.slate-toc > .block-inner-container) {
+  padding: 0;
+}
+
+:where(.block-toc__item) {
+  display: block;
+  overflow: hidden;
+  width: 100%;
+  height: auto;
+  flex-shrink: 0;
+  padding: calc(var(--spacing, 0.25rem) * 1.5)
+    calc(var(--spacing, 0.25rem) * 0.5);
+  border: 0 solid;
+  border-radius: 0;
+  margin: 0;
+  appearance: none;
+  background-color: transparent;
+  color: var(--muted-foreground);
+  cursor: pointer;
+  font: inherit;
+  font-size: var(--text-sm, 0.875rem);
+  font-weight: var(--font-weight-medium, 500);
+  letter-spacing: inherit;
+  line-height: var(--text-sm--line-height, calc(1.25 / 0.875));
+  outline-style: none;
+  text-align: left;
+  text-decoration-line: underline;
+  text-decoration-thickness: 0.5px;
+  text-overflow: ellipsis;
+  text-underline-offset: 4px;
+  transition-duration: var(--default-transition-duration, 150ms);
+  transition-property: all;
+  transition-timing-function: var(
+    --default-transition-timing-function,
+    cubic-bezier(0.4, 0, 0.2, 1)
+  );
+  white-space: nowrap;
+}
+
+:where(.block-toc__item[data-depth='2']) {
+  padding-left: 26px;
+}
+
+:where(.block-toc__item[data-depth='3']) {
+  padding-left: 50px;
+}
+
+:where(.block-toc__item[data-depth='4']) {
+  padding-left: 74px;
+}
+
+:where(.block-toc__item[data-depth='5']) {
+  padding-left: 98px;
+}
+
+:where(.block-toc__item[data-depth='6']) {
+  padding-left: 122px;
+}
+
+@media (hover: hover) {
+  :where(.block-toc__item:hover) {
+    background-color: var(--accent);
+  }
+}
+
+:where(.block-toc__item:focus-visible) {
+  box-shadow: 0 0 0 3px color-mix(in oklab, var(--ring) 50%, transparent);
+}
+
+:where(.block-toc__empty) {
+  color: var(--muted-foreground);
+  font-size: var(--text-sm, 0.875rem);
+  line-height: var(--text-sm--line-height, calc(1.25 / 0.875));
+}
+
+/* The highlight shown on a heading after jumping to it from the contents. */
+:where(.block-toc__highlight) {
+  position: absolute;
+  z-index: 1;
+  background-color: color-mix(
+    in oklab,
+    var(--block-toc-highlight-color, var(--brand, #0b78d0)) 13%,
+    transparent
+  );
+  inset: 0;
+  pointer-events: none;
+}
+
+/*
+ * Grid. Columns sit side by side with a width weight each, in
+ * `--block-grid-column-size`, and stretch to the same height. With
+ * `data-stack='true'`, they stack when the grid itself is narrow, so it
+ * works in narrow layouts too.
+ */
+
+:where(.slate-grid) {
+  --block-grid-gap: var(--block-grid-gap-m, 1.5rem);
+
+  container: block-grid / inline-size;
+}
+
+:where(.slate-grid[data-gap='s']) {
+  --block-grid-gap: var(--block-grid-gap-s, 0.75rem);
+}
+
+:where(.slate-grid[data-gap='l']) {
+  --block-grid-gap: var(--block-grid-gap-l, 2.5rem);
+}
+
+/*
+ * The headline and the columns fill the grid, even when the block's
+ * container aligns its children to the start, as `@plone/layout`'s
+ * `justify-items` does. The headline sets its own weight, since a theme's
+ * heading styles would otherwise apply.
+ */
+:where(.block-grid__headline) {
+  margin: 0 0 calc(var(--spacing, 0.25rem) * 3);
+  font-size: var(--block-grid-headline-size, var(--text-2xl, 1.5rem));
+  font-weight: var(--block-grid-headline-weight, var(--font-weight-bold, 700));
+  justify-self: stretch;
+}
+
+:where(.block-grid__columns) {
+  display: flex;
+  align-items: stretch;
+  gap: var(--block-grid-gap);
+  justify-self: stretch;
+}
+
+:where(.block-grid__column) {
+  min-width: 0;
+  flex: var(--block-grid-column-size, 1) 1 0;
+}
+
+/*
+ * Blocks inside a grid column follow their column: images use the column's
+ * width, whatever their own size and alignment. The block's own values are set
+ * inline on the block, so the column resets them on the block's inner parts.
+ */
+:where(.block-grid__column .block-image__frame) {
+  --block-size: 100%;
+  --block-float: none;
+  --block-margin: 0 auto;
+  --block-float-max-size: 100%;
+}
+
+@container block-grid (width < 40rem) {
+  :where(.slate-grid[data-stack='true'] .block-grid__columns) {
+    flex-direction: column;
+  }
+}
+
+/*
+ * The first block of a column starts at the column's top, so the columns'
+ * first lines line up, even when one starts with a heading.
+ */
+:where(.block-grid__column [data-slate-node='element']:first-child) {
+  margin-top: 0;
+}
+
+/*
+ * The content root, Plate's `slate-editor`. These rules come last, so they
+ * win over the block rules above, as they did as Tailwind utilities.
+ */
+
+:where(.slate-editor) {
+  position: relative;
+  overflow: hidden;
+  width: 100%;
+  border-radius: var(--radius-md, 0.375rem);
+  cursor: text;
+  overflow-wrap: break-word;
+  user-select: text;
+  white-space: pre-wrap;
+}
+
+:where(.slate-editor strong) {
+  font-weight: var(--font-weight-bold, 700);
+}

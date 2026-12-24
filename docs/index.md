@@ -37,7 +37,8 @@ The following sections guide you to begin your journey with Plone Aurora.
 
 An integrator is someone who uses Plone Aurora to build a project.
 
--   {doc}`get-started/create-package` is a guide to bootstrap a new Plone Aurora project and start hacking.
+-   {doc}`get-started/create-package` is a guide to bootstrap a reusable, frontend-only Plone Aurora add-on and start hacking.
+-   {doc}`get-started/create-project` is a guide to bootstrap a complete Plone project with a Plone Aurora frontend and a Python CMFPlone backend.
 
 
 ### Users
@@ -74,12 +75,3 @@ release-management-notes/index
 release-notes/index
 tutorials/index
 ```
-
-% Only check change log entries in Plone Aurora documentation—not when it is included in the main Plone documentation—to ensure links work and do not redirect.
-% It is OK to ignore warnings, such as the following:
-% docs/source/news/5280.bugfix: WARNING: document isn't included in any toctree
-````{ifconfig} context in ("plone-aurora",)
-```{toctree}
-news*
-```
-````

@@ -1,35 +1,50 @@
 name: Unit Tests
-on: [push, pull_request]
+on:
+  # Pull requests run on the pull_request event only, so each check reports once
+  # per pull request, from this repository or a fork, and can be required.
+  push:
+    branches:
+      - main
+  pull_request:
+  workflow_dispatch:
 
 env:
-  node-version: 24.x
+  node-version: 26.x
+
+# Cancel the runs of a branch or pull request that a newer push supersedes,
+# except on main, where every commit runs to completion.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
 
 jobs:
   unitTests:
-    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name != github.event.pull_request.base.repo.full_name
     name: ${{ matrix.name }}
     runs-on: ubuntu-latest
     strategy:
       fail-fast: false
       matrix:
         name:
+          - '@plone/aurora'
           # - '@plone/blocks'
           - '@plone/cmsui'
           - '@plone/components'
           - '@plone/helpers'
+          - '@plone/icons'
           - '@plone/layout'
+          - '@plone/quanta'
           - '@plone/react-router'
           - '@plone/registry'
-        node-version: [24.x]
+        node-version: [26.x]
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@v7
       - name: Set up Node.js environment
         uses: ./.github/actions/node_env_setup
         with:
           node-version: ${{ matrix.node-version }}
 
       - name: Run unit tests ${{ matrix.name }}
-        run: pnpm --filter @plone/aurora exec init-loaders && pnpm --filter ${{ matrix.name }} test
+        run: pnpm --filter @plone/aurora-dev typegen && pnpm --filter ${{ matrix.name }} test
 
   client:
     name: '@plone/client'
@@ -37,15 +52,15 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        node-version: [24.x]
+        node-version: [26.x]
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@v7
       - name: Set up Node.js environment
-        uses: ./.github/actions/acceptance_tests_node_env_setup
+        uses: ./.github/actions/node_env_setup
         with:
           node-version: ${{ matrix.node-version }}
 
-      - uses: JarvusInnovations/background-action@v1
+      - uses: JarvusInnovations/background-action@v2
         name: Start Servers
         with:
           run: |
@@ -65,21 +80,3 @@ jobs:
           log-output-if: failure
 
       - run: pnpm --filter @plone/client test
-
-  aurora:
-    name: '@plone/aurora'
-    runs-on: ubuntu-latest
-    strategy:
-      fail-fast: false
-      matrix:
-        node-version: [24.x]
-    steps:
-      - uses: actions/checkout@v6
-      - name: Set up Node.js environment
-        uses: ./.github/actions/node_env_setup
-        with:
-          node-version: ${{ matrix.node-version }}
-
-      - run: make build-deps
-
-      - run: pnpm --filter @plone/aurora test

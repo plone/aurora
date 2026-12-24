@@ -7,11 +7,14 @@ import { DropdownMenuItemIndicator } from '@radix-ui/react-dropdown-menu';
 import {
   CheckIcon,
   ChevronRightIcon,
+  Columns2Icon,
   Columns3Icon,
   FileCodeIcon,
   Heading2Icon,
   Heading3Icon,
   Heading4Icon,
+  Heading5Icon,
+  Heading6Icon,
   ListIcon,
   ListOrderedIcon,
   PilcrowIcon,
@@ -27,8 +30,11 @@ import {
   DropdownMenuRadioItem,
   DropdownMenuTrigger,
 } from './dropdown-menu';
+import { GRID_KEY } from '../editor/plugins/grid/types';
 import { getBlockType, setBlockType } from '../editor/transforms';
 
+import { getBlockShortcutCombos } from '../editor/plugins/shortcut-keys';
+import { ShortcutHint } from './shortcut';
 import { ToolbarButton, ToolbarMenuGroup } from './toolbar';
 
 export const turnIntoItems = [
@@ -55,6 +61,18 @@ export const turnIntoItems = [
     keywords: ['subtitle', 'h4'],
     label: 'Heading 4',
     value: 'h4',
+  },
+  {
+    icon: <Heading5Icon />,
+    keywords: ['subtitle', 'h5'],
+    label: 'Heading 5',
+    value: 'h5',
+  },
+  {
+    icon: <Heading6Icon />,
+    keywords: ['subtitle', 'h6'],
+    label: 'Heading 6',
+    value: 'h6',
   },
   {
     icon: <ListIcon />,
@@ -96,6 +114,11 @@ export const turnIntoItems = [
     icon: <Columns3Icon />,
     label: '3 columns',
     value: 'action_three_columns',
+  },
+  {
+    icon: <Columns2Icon />,
+    label: 'Grid',
+    value: GRID_KEY,
   },
 ];
 
@@ -146,7 +169,7 @@ export function TurnIntoToolbarButton(props: DropdownMenuProps) {
             <DropdownMenuRadioItem
               key={itemValue}
               className={`
-                min-w-[180px] pl-2
+                min-w-[180px] pr-8 pl-2
                 *:first:[span]:hidden
               `}
               value={itemValue}
@@ -162,6 +185,10 @@ export function TurnIntoToolbarButton(props: DropdownMenuProps) {
               </span>
               {icon}
               {label}
+              <ShortcutHint
+                className="text-muted-foreground"
+                combo={getBlockShortcutCombos(editor, itemValue)[0]}
+              />
             </DropdownMenuRadioItem>
           ))}
         </ToolbarMenuGroup>

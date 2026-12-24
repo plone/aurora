@@ -1,5 +1,4 @@
 import type { SlotComponentProps } from '../SlotRenderer';
-import { Link } from '@plone/components';
 import clsx from 'clsx';
 import config from '@plone/registry';
 import { messages } from '../messages';
@@ -7,11 +6,12 @@ import { messages } from '../messages';
 import styles from './Logo.module.css';
 import LogoImage from './Logo.svg';
 import { useRouteLoaderData } from 'react-router';
-import type { RootLoader } from '@plone/aurora/app/root';
+import type { RootLoaderData } from '@plone/types';
 
 const Logo = (props: SlotComponentProps) => {
   const { content } = props;
-  const rootData = useRouteLoaderData<RootLoader>('root');
+  const Link = config.getComponent('Link').component!;
+  const rootData = useRouteLoaderData<RootLoaderData>('root');
 
   const intl: (id: string) => string = config.getUtility({
     name: 'translation',
