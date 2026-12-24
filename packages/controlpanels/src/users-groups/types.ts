@@ -103,6 +103,8 @@ export interface UserSummary {
 export interface UserDetails extends UserSummary {
   /** The other `@userschema` values (home_page, description, location, portrait, ...). */
   properties: Record<string, unknown>;
+  /** Plone's own `admin`, from outside the site: no user list has them. */
+  isOutsideSite?: boolean;
 }
 
 export interface GroupSummary {

@@ -238,6 +238,9 @@ export function toUserDetails(
     properties: Object.fromEntries(
       Object.entries(user).filter(([key]) => !NOT_PROPERTIES.includes(key)),
     ),
+    // Plone reports the groups of every user of the site (at least
+    // `AuthenticatedUsers`), and none at all for its own `admin`.
+    ...(user.groups ? {} : { isOutsideSite: true }),
   };
 }
 

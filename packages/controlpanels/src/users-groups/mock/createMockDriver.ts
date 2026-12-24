@@ -419,6 +419,8 @@ export function createUsersGroupsMockDriver(
     searchUsers: call(({ search, groups = [], limit = 25 }) => {
       const needle = search?.toLowerCase();
       const found = data.users
+        // Plone's own `admin` is outside the site: in no list of users.
+        .filter((user) => user.id !== 'admin')
         .filter(
           (user) =>
             !needle ||

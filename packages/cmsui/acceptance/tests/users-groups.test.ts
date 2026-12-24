@@ -228,6 +228,38 @@ test.describe('The users and groups control panel', () => {
     ).toBeDisabled();
   });
 
+  test("keeps the site's last Manager, also from Plone's own admin", async ({
+    page,
+  }) => {
+    const manager = (username: string, fullname: string) =>
+      createUser(page, { username, fullname, roles: ['Manager'] });
+    await manager('maggie', 'Maggie Moss');
+    await page.goto(`${USERS}/maggie`);
+    let sheet = await openedSheet(page, 'Maggie Moss');
+    const deleteUser = () =>
+      sheet.getByRole('button', { name: 'Delete user…' });
+    await expect(deleteUser()).toBeDisabled();
+    await expect(
+      sheet.getByText('The site would have no Manager left.').first(),
+    ).toBeVisible();
+
+    // With another one, she can be deleted, and then the other one can't.
+    await manager('max', 'Max Moor');
+    await page.reload();
+    sheet = await openedSheet(page, 'Maggie Moss');
+    await deleteUser().press('Enter');
+    await page
+      .getByRole('alertdialog')
+      .getByRole('button', { name: 'Delete user', exact: true })
+      .click();
+    await expect(page).toHaveURL(new RegExp(`${USERS}$`));
+    await expect(page.getByRole('row', { name: /Maggie Moss/ })).toHaveCount(0);
+
+    await page.goto(`${USERS}/max`);
+    sheet = await openedSheet(page, 'Max Moor');
+    await expect(deleteUser()).toBeDisabled();
+  });
+
   test('shows a Manager to a Site Administrator, read-only', async ({
     page,
   }) => {
@@ -403,8 +435,10 @@ test.describe('The users and groups control panel', () => {
 
   test('changes several users at once', async ({ page }) => {
     await page.goto(USERS);
+    // On the row, like the keyboard: when the table updates, it can move the
+    // focus from a checkbox to another row, and Space selects that one.
     const select = (name: RegExp) =>
-      page.getByRole('row', { name }).getByRole('checkbox').press('Space');
+      page.getByRole('row', { name }).press('Space');
 
     // Ann has the role from her group already: she is left out.
     await select(/Ann Lee/);

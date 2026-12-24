@@ -306,6 +306,22 @@ describe('the user sheet', () => {
     expect(resetPassword).toHaveBeenCalledWith('anna');
   });
 
+  it("keeps the last Manager for Plone's own admin, also when they became it meanwhile", async () => {
+    const driver = createUsersGroupsMockDriver();
+    await driver.updateUser('alice', { roles: { Manager: true } });
+    renderPanel('users/alice', { driver });
+    await screen.findByRole('textbox', { name: 'Full name' });
+    press('Delete user…');
+    const dialog = within(await screen.findByRole('alertdialog'));
+    // The page still believes that Marco is a Manager too.
+    await driver.deleteUsers(['marco']);
+    press('Delete user', dialog);
+    expect(
+      await dialog.findByText(/The site would have no Manager left\./),
+    ).toBeInTheDocument();
+    expect(driver.deleteUsersCalls.map(({ ids }) => ids)).toEqual([['marco']]);
+  });
+
   it('deletes the user, always saying what goes with them', async () => {
     const driver = createUsersGroupsMockDriver();
     renderPanel('users/anna', { driver });

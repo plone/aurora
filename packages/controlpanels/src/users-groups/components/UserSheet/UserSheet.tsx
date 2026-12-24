@@ -109,11 +109,18 @@ function SheetBody({
   const driver = useUsersGroupsDriver();
   const { manyUsers } = props.settings;
   const load = useCallback(async (): Promise<UserData> => {
+    const loaded = driver.getUser(id);
     const [user, schema, graph, current] = await Promise.all([
-      driver.getUser(id),
+      loaded,
       driver.getUserSchema(),
       driver.listGroupGraph(),
-      loadViewer(driver, viewer, { manyUsers }),
+      loadViewer(driver, viewer, {
+        manyUsers,
+        concernsManagers: () =>
+          loaded.then(({ roles }) =>
+            roles.some(({ role }) => role === 'Manager'),
+          ),
+      }),
     ]);
     return { user, schema, index: buildGroupIndex(graph), viewer: current };
   }, [driver, id, viewer, manyUsers]);
@@ -502,6 +509,7 @@ function UserForm({
       />
       <DeleteUserDialog
         user={isDeleteOpen ? { id: user.id, name } : undefined}
+        viewer={viewer}
         settings={settings}
         onClose={() => setIsDeleteOpen(false)}
         onDeleted={(deleted) => {

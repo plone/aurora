@@ -6,33 +6,51 @@ import type { UsersGroupsSettings, Viewer } from './types';
 /** Every user: only without "many users". */
 const ALL_USERS = 10_000;
 
+export interface LoadViewerOptions extends Pick<
+  UsersGroupsSettings,
+  'manyUsers'
+> {
+  /**
+   * Whether what's on screen can take the Manager role from someone. Without
+   * it, the site's Managers aren't looked for: that lists every user.
+   */
+  concernsManagers?: () => boolean | Promise<boolean>;
+}
+
 /**
  * The viewer as they are now: what they change here may change them. Plone's
- * own `admin` is outside the site, so it isn't found, and has no groups. It's
- * the only one who could take the last Manager of the site away (any other
- * viewer can't lock themselves out), so for it this also finds the Managers,
- * unless the site has too many users to list.
+ * own `admin` is outside the site: a real Plone finds it all the same, but
+ * without groups. It's the only one who could take the last Manager of the
+ * site away (any other viewer can't lock themselves out), so for it this also
+ * finds the Managers, unless the site has too many users to list.
  */
 export async function loadViewer(
   driver: UsersGroupsDriver,
   viewer: Viewer,
-  { manyUsers }: Pick<UsersGroupsSettings, 'manyUsers'>,
+  { manyUsers, concernsManagers }: LoadViewerOptions,
 ): Promise<Viewer> {
+  let current = viewer;
   try {
-    return viewerFrom(await driver.getUser(viewer.id));
+    const user = await driver.getUser(viewer.id);
+    current = viewerFrom(user);
+    if (!user.isOutsideSite) return current;
   } catch (error) {
-    const isOutside = statusOf(error) === 404;
-    if (!isOutside || !isManager(viewer) || manyUsers) return viewer;
+    if (statusOf(error) !== 404) return viewer;
   }
+  if (!isManager(current) || manyUsers) return current;
   try {
+    if (concernsManagers && !(await concernsManagers())) return current;
     const { items } = await driver.searchUsers({ limit: ALL_USERS });
     return {
-      ...viewer,
+      ...current,
       siteManagers: items
-        .filter(({ roles }) => roles.some(({ role }) => role === 'Manager'))
+        .filter(
+          ({ id, roles }) =>
+            id !== current.id && roles.some(({ role }) => role === 'Manager'),
+        )
         .map((user) => ({ ...viewerFrom(user), roles: ['Manager'] })),
     };
   } catch {
-    return viewer;
+    return current;
   }
 }

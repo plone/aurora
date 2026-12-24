@@ -169,10 +169,20 @@ function Groups({
     if (searchFirst) {
       return { items: [], index: {}, viewer, search };
     }
+    const loaded = driver.listGroupGraph();
     const [{ items }, graph, current] = await Promise.all([
       driver.searchGroups({ search: search || undefined, limit: ALL_GROUPS }),
-      driver.listGroupGraph(),
-      loadViewer(driver, viewer, { manyUsers: settings.manyUsers }),
+      loaded,
+      loadViewer(driver, viewer, {
+        manyUsers: settings.manyUsers,
+        concernsManagers: () =>
+          loaded.then((groups) =>
+            groups.some(
+              ({ roles, memberCount }) =>
+                memberCount > 0 && roles.includes('Manager'),
+            ),
+          ),
+      }),
     ]);
     return {
       items,

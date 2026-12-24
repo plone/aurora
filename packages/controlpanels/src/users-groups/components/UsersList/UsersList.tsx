@@ -675,6 +675,7 @@ function Users({
       />
       <DeleteUserDialog
         user={toDelete && { id: toDelete.id, name: userTitle(toDelete) }}
+        viewer={viewer}
         settings={settings}
         onClose={() => setToDelete(undefined)}
         onDeleted={(id) => {

@@ -60,7 +60,8 @@ describe('MembershipMatrix', () => {
     fireEvent.click(alice);
     await screen.findByText('Alice Verdi added to Newsroom');
     expect(changeMembers.mock.calls).toEqual([['Newsroom', { alice: true }]]);
-    await waitFor(() => expect(searchUsers).toHaveBeenCalledTimes(2));
+    // Each time, the users listed, and the site's Managers for Plone's admin.
+    await waitFor(() => expect(searchUsers).toHaveBeenCalledTimes(4));
     expect(alice).toBeChecked();
     expect(alice).not.toHaveAttribute('aria-busy');
   });

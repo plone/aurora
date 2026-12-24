@@ -100,10 +100,16 @@ function SheetBody({
   const driver = useUsersGroupsDriver();
   const [membersLimit, setMembersLimit] = useState(MEMBERS_PAGE);
   const load = useCallback(async (): Promise<GroupData> => {
+    const loaded = driver.getGroup(id, { membersLimit });
     const [group, graph, current] = await Promise.all([
-      driver.getGroup(id, { membersLimit }),
+      loaded,
       driver.listGroupGraph(),
-      loadViewer(driver, viewer, { manyUsers }),
+      loadViewer(driver, viewer, {
+        manyUsers,
+        // A group's roles include its parents'.
+        concernsManagers: () =>
+          loaded.then(({ roles }) => roles.includes('Manager')),
+      }),
     ]);
     return { group, index: buildGroupIndex(graph), viewer: current };
   }, [driver, id, membersLimit, viewer, manyUsers]);

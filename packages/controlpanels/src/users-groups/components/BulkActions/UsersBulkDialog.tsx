@@ -80,14 +80,20 @@ function Choice({
   const needsIndex = !!kind && !['resetPassword', 'deleteUsers'].includes(kind);
   const isOpen = !!kind;
   const { manyUsers } = settings;
+  const concernsManagers = users.some(({ roles }) =>
+    roles.some((item) => item.role === 'Manager'),
+  );
   const load = useCallback(async () => {
     if (!isOpen) return undefined;
     const [graph, current] = await Promise.all([
       needsIndex ? driver.listGroupGraph() : [],
-      loadViewer(driver, viewer, { manyUsers }),
+      loadViewer(driver, viewer, {
+        manyUsers,
+        concernsManagers: () => concernsManagers,
+      }),
     ]);
     return { index: buildGroupIndex(graph), current };
-  }, [driver, isOpen, needsIndex, viewer, manyUsers]);
+  }, [driver, isOpen, needsIndex, viewer, manyUsers, concernsManagers]);
   const { data, error, isLoading, reload } = useDriverData(load);
   const index = data?.index;
 

@@ -5,6 +5,8 @@ import { loadViewer } from './viewer';
 const FEW = { manyUsers: false };
 /** Plone's own admin: the site doesn't know it. */
 const root: Viewer = { id: 'root', roles: ['Manager'], groups: [] };
+/** The same, as a real Plone answers: found, but without groups. */
+const admin: Viewer = { id: 'admin', roles: ['Manager'], groups: [] };
 
 describe('loadViewer', () => {
   it('reads the viewer again', async () => {
@@ -18,14 +20,31 @@ describe('loadViewer', () => {
     });
   });
 
-  it("finds the site's Managers for a Manager from outside it", async () => {
+  it.each([admin, root])(
+    "finds the site's Managers for a Manager from outside it: $id",
+    async (outsider) => {
+      const driver = createUsersGroupsMockDriver();
+      const viewer = await loadViewer(driver, outsider, FEW);
+      expect(viewer).toMatchObject(outsider);
+      expect(viewer.siteManagers?.map(({ id }) => id)).toEqual(['marco']);
+    },
+  );
+
+  it("doesn't look for them for a Manager of the site without groups, nor when nothing on screen concerns them", async () => {
     const driver = createUsersGroupsMockDriver();
-    const viewer = await loadViewer(driver, root, FEW);
-    expect(viewer).toMatchObject(root);
-    expect(viewer.siteManagers?.map(({ id }) => id).sort()).toEqual([
-      'admin',
-      'marco',
-    ]);
+    const searchUsers = vi.spyOn(driver, 'searchUsers');
+    await driver.updateUser('alice', { roles: { Manager: true } });
+    const alice = { id: 'alice', roles: ['Manager'], groups: [] };
+    expect(await loadViewer(driver, alice, FEW)).not.toHaveProperty(
+      'siteManagers',
+    );
+    expect(
+      await loadViewer(driver, admin, {
+        ...FEW,
+        concernsManagers: () => Promise.resolve(false),
+      }),
+    ).not.toHaveProperty('siteManagers');
+    expect(searchUsers).not.toHaveBeenCalled();
   });
 
   it("doesn't list the users when there are many, or for anyone else", async () => {
