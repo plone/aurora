@@ -17,6 +17,23 @@ The two apps differ in almost everything a UI touches: routing, translations, da
 A package works in both when it touches none of them directly, and each app connects it to its own.
 This guide describes how.
 
+## The packages that both apps are built on
+
+`@plone/types`, `@plone/registry`, `@plone/components` and `@plone/quanta` are developed and released in the Plone Aurora repository.
+From version 20, Volto installs them from npm, instead of having its own copies.
+
+What only one of the apps uses can be in them, but a change must not break the other app.
+The "Volto compatibility" workflow checks it on each pull request that changes them: it puts the packages in a clone of Volto, and runs Volto's type check, unit tests and production build.
+To run the same locally, from the root of the repository:
+
+```shell
+make build-deps
+git clone --depth 1 --branch volto20 https://github.com/plone/volto.git ../volto-check
+pnpm check:volto ../volto-check
+```
+
+The rest of this guide is about the packages that have a user interface, such as the editor.
+
 ## Keep the package free of either framework
 
 The package never imports an app's framework: no `react-router`, no i18n library (`react-i18next`, `react-intl`), no `@plone/client`, `@plone/cmsui`, `@plone/components` or Volto modules.

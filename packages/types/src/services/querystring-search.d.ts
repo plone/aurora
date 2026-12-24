@@ -1,9 +1,10 @@
-import { Brain } from './common';
+import { Batching, Brain } from './common';
 
 export interface QuerystringSearchResponse {
   '@id': string;
   items: Brain[];
   items_total: number;
+  batching?: Batching;
 }
 
 export interface Query {

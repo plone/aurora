@@ -96,6 +96,8 @@ export interface SettingsConfig {
   actions_raising_api_errors: string[];
   internalApiPath: string | undefined;
   websockets: string | false;
+  /** Volto only. */
+  apiSuffix?: string;
   legacyTraverse: string | false;
   cookieExpires: number;
   nonContentRoutes: Array<string | RegExp>;

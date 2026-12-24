@@ -1209,6 +1209,38 @@ describe('Utilities registry', () => {
     ]);
   });
 
+  it('getUtilities - also matches utilities with further dependencies after the given ones', () => {
+    config.registerUtility({
+      name: 'url',
+      type: 'validator',
+      dependencies: {
+        behaviorName: 'plone.eventbasic',
+        fieldName: 'customField',
+        format: 'url',
+      },
+      method: () => 'url validator',
+    });
+
+    expect(
+      config
+        .getUtilities({
+          type: 'validator',
+          dependencies: {
+            behaviorName: 'plone.eventbasic',
+            fieldName: 'customField',
+          },
+        })
+        .map((utility) => utility.method()),
+    ).toEqual(['url validator']);
+    // A field whose name starts the same is another field.
+    expect(
+      config.getUtilities({
+        type: 'validator',
+        dependencies: { behaviorName: 'plone.eventbasic', fieldName: 'custom' },
+      }),
+    ).toEqual([]);
+  });
+
   it('getUtilities - matches multiple dependencies regardless of key order', () => {
     config.registerUtility({
       name: 'required',
@@ -1861,24 +1893,41 @@ describe('setContentType', () => {
     expect(config.settings.viewableInBrowserObjects).not.toContain('File');
   });
 
-  it('does not write a Volto-shaped initialBlocks, and warns with the type', () => {
+  it("writes a list in Volto's shape, for Volto", () => {
     const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+    const blocksData = [{ '@type': 'title' }, { '@type': 'teaser' }];
 
-    config.setContentType({
-      type: 'Video',
-      initialBlocks: ['title', 'slate'] as any,
-    });
-    config.setContentType({
-      type: 'Event',
-      initialBlocks: [{ '@type': 'teaser' }] as any,
-    });
+    config.setContentType({ type: 'Video', initialBlocks: ['title', 'slate'] });
+    config.setContentType({ type: 'Event', initialBlocks: blocksData });
 
-    expect(config.blocks.initialBlocks.Video).toBeUndefined();
-    expect(config.blocks.initialBlocks.Event).toBeUndefined();
-    expect(warn).toHaveBeenCalledTimes(2);
-    expect(warn.mock.calls[0][0]).toContain('"Video"');
-    expect(warn.mock.calls[1][0]).toContain('"Event"');
+    expect(config.blocks.initialBlocks.Video).toEqual(['title', 'slate']);
+    expect(config.blocks.initialBlocks.Event).toEqual(blocksData);
+    expect(warn).not.toHaveBeenCalled();
     warn.mockRestore();
+  });
+
+  it("does not replace a Plate document with a list in Volto's shape, and warns with the type", () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+    const blocks = [{ type: 'p', children: [{ text: 'Hi' }] }];
+
+    config.setContentType({ type: 'Video', initialBlocks: blocks });
+    config.setContentType({ type: 'Video', initialBlocks: ['title', 'slate'] });
+
+    expect(config.blocks.initialBlocks.Video).toEqual(blocks);
+    expect(warn).toHaveBeenCalledTimes(1);
+    expect(warn.mock.calls[0][0]).toContain('"Video"');
+    warn.mockRestore();
+  });
+
+  it('keeps an initialBlocksFocus of null for the whole registry', () => {
+    config.set('blocks', {
+      initialBlocks: {},
+      initialBlocksFocus: null,
+    } as any);
+
+    config.setContentType({ type: 'Video', initialBlocksFocus: 'title' });
+
+    expect(config.blocks.initialBlocksFocus).toBeNull();
   });
 
   it('keeps an initialBlocks already set when a call does not give one', () => {

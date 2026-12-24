@@ -1,0 +1,1 @@
+Added the types that only Volto's `@plone/types` 2 had, so Volto can use this version: the props of the content forms, `SetContentTypeOptions`, `DocumentModel`, `Batching`, the `apiSuffix` setting, and `getWidget` and `factory` of the view widgets. `initialBlocks` also accepts Volto's shape. @sneridagh

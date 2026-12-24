@@ -249,12 +249,17 @@ export type WidgetsConfigViewByType<
 }>;
 
 export interface WidgetsConfigViews<P = any> {
-  // getWidget: React.ComponentType<P>;
+  /**
+   * Resolves the view widget for a field. Replaceable by add-ons. Volto only:
+   * Plone Aurora doesn't set it.
+   */
+  getWidget: (field: Record<string, any>) => React.ComponentType<P>;
   default: React.ComponentType<P>;
   id: WidgetsConfigViewById;
   widget: WidgetsConfigViewByWidget;
   vocabulary: {};
   choices: React.ComponentType<P>;
+  factory?: Partial<Record<string, React.ComponentType<P>>>;
   type: WidgetsConfigViewByType;
 }
 

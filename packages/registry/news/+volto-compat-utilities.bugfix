@@ -1,0 +1,1 @@
+Made `config.getUtilities` match the utilities that have further dependencies after the given ones, as in `@plone/registry` 3, so the validators of Volto registered with `behaviorName`, `fieldName`, and `format` are found again. @sneridagh

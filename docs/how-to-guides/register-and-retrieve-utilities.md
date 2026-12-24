@@ -115,5 +115,9 @@ config.getUtilities({
 }).length
 ```
 
+The utilities whose dependencies are the given ones match.
+The ones with further dependencies match too, when these sort after the given ones in alphabetical order.
+For example, `{ behaviorName, fieldName }` also gets a utility registered with `{ behaviorName, fieldName, format }`.
+
 This is useful when building pluggable systems, so you can query all the utilities present in the registry.
 For example, retrieve all validator utilities with the `fieldType` of `string`.

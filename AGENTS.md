@@ -80,6 +80,10 @@ pnpm check:packages
 # Build and serve apps/aurora outside the workspace, with the packed packages
 pnpm check:thin-app
 
+# Check a clean clone of plone/volto with the packed shared packages
+# (build them first: make build-deps)
+pnpm check:volto <volto-dir>
+
 # Build apps/aurora for a runtime without Node.js, and serve it in workerd
 # (with the acceptance backend: make acceptance-backend-start)
 pnpm check:edge
@@ -98,6 +102,9 @@ pnpm check:edge
 - Do not commit secrets, credentials, or environment-specific values.
 
 ## Packages for Volto and Plone Aurora
+
+Volto installs `@plone/types`, `@plone/registry`, `@plone/components` and `@plone/quanta` from this repository's releases.
+A change to them must keep Volto working: the "Volto compatibility" workflow runs Volto's type check, unit tests and build with them, and so does `pnpm check:volto`.
 
 Some packages run unchanged in both Plone Aurora and Volto: `@plone/plate` (in Volto through volto-plate) and `@plone/controlpanels` (in Volto core).
 Before changing one, or creating a new one, read `docs/conceptual-guides/packages-for-volto-and-aurora.md`. In short:

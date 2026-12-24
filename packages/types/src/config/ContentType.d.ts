@@ -1,6 +1,6 @@
 import type { ContentTypeMap } from '../content';
 import type { RegisteredComponent } from './Components';
-import type { PlateDocument } from './Blocks';
+import type { InitialBlocks } from './Blocks';
 import type { SVGReactComponent } from '../icons';
 
 /**
@@ -19,10 +19,10 @@ export interface ContentTypeOptions {
    */
   icon?: SVGReactComponent | string;
   /**
-   * The blocks a new item starts with, as a Plate document,
-   * `config.blocks.initialBlocks`.
+   * The blocks a new item starts with, `config.blocks.initialBlocks`: a Plate
+   * document in Plone Aurora, block types or block data in Volto.
    */
-  initialBlocks?: PlateDocument;
+  initialBlocks?: InitialBlocks;
   /**
    * The node, or the Plone block `@type`, where the editor of a new item
    * places the cursor, `config.blocks.initialBlocksFocus`.
@@ -50,3 +50,6 @@ export interface ContentTypeOptions {
   /** Whether the type is in the "most used" group of the "Add" menu, `config.settings.mostUsedTypes`. */
   mostUsed?: boolean;
 }
+
+/** The name of `ContentTypeOptions` in Volto. */
+export type SetContentTypeOptions = ContentTypeOptions;
