@@ -102,7 +102,8 @@ export function ComboBox<T, M extends 'single' | 'multiple' = 'single'>({
               placeholder={placeholder}
               className={`
                 min-w-0 flex-1 truncate bg-transparent py-1 outline-0
-                placeholder:text-quanta-pigeon
+                placeholder:text-quanta-iron
+                disabled:placeholder:text-quanta-silver
               `}
             />
             <Button
