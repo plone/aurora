@@ -108,7 +108,8 @@
       "imaging": "Dimensioni e qualità delle immagini",
       "usergroup": "Elenco membri e modalità molti utenti",
       "security": "Registrazione, accesso e cartelle utente",
-      "aliases": "Gestire gli URL alternativi che reindirizzano ai contenuti del sito"
+      "aliases": "Gestire gli URL alternativi che reindirizzano ai contenuti del sito",
+      "undo": "Annullare le modifiche recenti al sito"
     },
     "controlpanelGroups": {
       "plone-general": "Generale",

@@ -60,7 +60,8 @@
       "imaging": "Bildgrößen und Qualität",
       "usergroup": "Mitgliederliste und Modus für viele Benutzer",
       "security": "Registrierung, Anmeldung und Benutzerordner",
-      "aliases": "Alternative URLs verwalten, die auf Inhalte der Website weiterleiten"
+      "aliases": "Alternative URLs verwalten, die auf Inhalte der Website weiterleiten",
+      "undo": "Letzte Änderungen an der Website rückgängig machen"
     },
     "controlpanelGroups": {
       "plone-general": "Allgemein",

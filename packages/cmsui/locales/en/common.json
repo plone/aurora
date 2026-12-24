@@ -108,7 +108,8 @@
       "imaging": "Image scales and quality",
       "usergroup": "Member listing and many-users mode",
       "security": "Registration, login and user folders",
-      "aliases": "Manage the alternative URLs that redirect to the content of the site"
+      "aliases": "Manage the alternative URLs that redirect to the content of the site",
+      "undo": "Revert recent changes to the site"
     },
     "controlpanelGroups": {
       "plone-general": "General",

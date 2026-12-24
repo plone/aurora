@@ -2,7 +2,8 @@
   "cmsui": {
     "controlpanelDescriptions": {
       "addons": "Instala, actualiza y elimina complementos",
-      "aliases": "Gestiona las URL alternativas que redirigen al contenido del sitio"
+      "aliases": "Gestiona las URL alternativas que redirigen al contenido del sitio",
+      "undo": "Deshace los cambios recientes del sitio"
     },
     "addons": {
       "title": "Complementos",
