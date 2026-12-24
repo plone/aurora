@@ -53,7 +53,7 @@ test('More menu changes workflow and opens history and sharing', async ({
     ).toBeVisible();
     await page.getByRole('menuitem', { name: 'History' }).click();
     await expect(
-      page.getByRole('heading', { name: /History.*More menu test/ }),
+      page.getByRole('heading', { name: /Changes to.*More menu test/ }),
     ).toBeVisible();
     await expect(
       page.getByText('Publish', { exact: true }).first(),

@@ -1,6 +1,5 @@
 import { computeDiff, type DiffOperation } from '@platejs/diff';
 import {
-  createSlateEditor,
   ElementApi,
   KEYS,
   NodeApi,
@@ -10,6 +9,7 @@ import {
   type TText,
   type Value,
 } from 'platejs';
+import { createPlateEditor } from 'platejs/react';
 import type { PlateConfig } from '../../types';
 import { applyBlockWidthDefaultsInValue } from '../editor/plugins/block-width-plugin';
 
@@ -313,7 +313,9 @@ export function diffValues(
   compare: Value,
   editorConfig: PlateConfig,
 ): DiffNode<TElement>[] {
-  const editor = createSlateEditor({ plugins: editorConfig.plugins as any });
+  // Not `createSlateEditor`: it changes the components of the plugins, which
+  // the renderer of every page shares.
+  const editor = createPlateEditor({ plugins: editorConfig.plugins });
   const baseIds = collectIds(base);
   const compareIds = collectIds(compare);
   const nodes = diffNodes(
