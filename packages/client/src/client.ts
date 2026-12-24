@@ -115,6 +115,8 @@ class PloneClient {
   deleteAliases = restapi.deleteAliases;
   uploadAliases = restapi.uploadAliases;
 
+  getBehaviors = restapi.getBehaviors;
+
   getBreadcrumbs = restapi.getBreadcrumbs;
 
   getComments = restapi.getComments;
@@ -128,6 +130,14 @@ class PloneClient {
   deleteContent = restapi.deleteContent;
   copyContent = restapi.copyContent;
   moveContent = restapi.moveContent;
+
+  getContentTypes = restapi.getContentTypes;
+  getContentType = restapi.getContentType;
+  createContentType = restapi.createContentType;
+  updateContentType = restapi.updateContentType;
+  deleteContentType = restapi.deleteContentType;
+  getContentTypeWorkflow = restapi.getContentTypeWorkflow;
+  changeContentTypeWorkflow = restapi.changeContentTypeWorkflow;
 
   getContextNavigation = restapi.getContextNavigation;
 
@@ -235,6 +245,10 @@ class PloneClient {
 
   getWorkflow = restapi.getWorkflow;
   createWorkflow = restapi.createWorkflow;
+
+  getWorkflows = restapi.getWorkflows;
+  getWorkflowDefinition = restapi.getWorkflowDefinition;
+  changeDefaultWorkflow = restapi.changeDefaultWorkflow;
 
   getWorkingcopy = restapi.getWorkingcopy;
   createWorkingcopy = restapi.createWorkingcopy;

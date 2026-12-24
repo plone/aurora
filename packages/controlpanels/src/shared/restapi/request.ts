@@ -31,33 +31,40 @@ export function errorMessage(error: unknown, fallback: string): string {
 }
 
 /**
+ * Rethrows what a request to plone.restapi rejected with, as an `Error` whose
+ * `message` is `errorMessage(error, fallback)` and whose `status` is
+ * `statusOf(error)`. The fallback is `${status} ${method} ${path}` without
+ * the query string of `path`, which may hold searches or emails, so they
+ * never reach an error shown or copied in the UI. For requests that don't go
+ * through a `RestApiRequest`, such as the methods of `@plone/client`.
+ */
+export function rethrowRequestError(
+  method: Parameters<RestApiRequest>[0],
+  path: string,
+): (error: unknown) => never {
+  return (error) => {
+    const status = statusOf(error);
+    throw Object.assign(
+      // Without the query string: it may hold searches or emails.
+      new Error(
+        errorMessage(error, `${status ?? ''} ${method} ${path.split('?')[0]}`),
+      ),
+      { status },
+    );
+  };
+}
+
+/**
  * Wraps an app's request so it fails with plone.restapi's message and the
- * status: rejects with an `Error` whose `message` is `errorMessage(error,
- * fallback)` and whose `status` is `statusOf(error)`. The fallback is
- * `${status} ${method} ${path}` without the query string of `path`, which may
- * hold searches or emails, so they never reach an error shown or copied in
- * the UI.
- * Resolves exactly as `send` does. Both panels' plone.restapi mappings use it.
+ * status, as `rethrowRequestError` does. Resolves exactly as `send` does.
+ * Both panels' plone.restapi mappings use it.
  */
 export function wrapRequest(send: RestApiRequest): RestApiRequest {
   return <T>(
     method: Parameters<RestApiRequest>[0],
     path: string,
     options?: Parameters<RestApiRequest>[2],
-  ) =>
-    send<T>(method, path, options).catch((error: unknown) => {
-      const status = statusOf(error);
-      throw Object.assign(
-        // Without the query string: it may hold searches or emails.
-        new Error(
-          errorMessage(
-            error,
-            `${status ?? ''} ${method} ${path.split('?')[0]}`,
-          ),
-        ),
-        { status },
-      );
-    });
+  ) => send<T>(method, path, options).catch(rethrowRequestError(method, path));
 }
 
 /**

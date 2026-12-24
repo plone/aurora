@@ -1,10 +1,9 @@
 import type { ContentTypesDriver } from '../driver';
-import type {
-  BehaviorInfo,
-  TypeSchema,
-  WorkflowChangeJob,
-  WorkflowChangeRequest,
-} from '../types';
+import type { WorkflowChangeJob, WorkflowChangeRequest } from '../types';
+import {
+  restApiContentTypesClient,
+  type ContentTypesClient,
+} from './contentTypesClient';
 import {
   toCapabilities,
   toContentTypePatch,
@@ -13,10 +12,7 @@ import {
   toWorkflowChangeBody,
   toWorkflowChangeGroups,
   toWorkflowInfo,
-  type ContentTypeResponse,
   type ContentTypesBackend,
-  type WorkflowDryRunResponse,
-  type WorkflowResponse,
 } from './contentTypesService';
 import {
   toBehaviors,
@@ -29,7 +25,11 @@ import {
   type DexterityTypesItem,
 } from './dexterityTypes';
 import { SITE_TYPE } from '../../shared/restapi/detectRestApi';
-import { wrapRequest, type RestApiRequest } from '../../shared/restapi/request';
+import {
+  rethrowRequestError,
+  wrapRequest,
+  type RestApiRequest,
+} from '../../shared/restapi/request';
 
 // Shared by every control panel since plone/aurora#479.
 export { detectRestApi } from '../../shared/restapi/detectRestApi';
@@ -48,13 +48,26 @@ const dexterityPath = (id: string) =>
  *
  * plone.restapi changes workflows one type at a time, while the request
  * waits, so a change is a finished job once it answers.
+ *
+ * `client` makes the requests to the services of plone/plone.restapi#2061,
+ * typed: Aurora passes its `PloneClient`. Without it, they go through `send`
+ * too, as in Volto. `send` makes the others, and detects the backend.
  */
 export function createRestApiDriver(
   send: RestApiRequest,
   backend: ContentTypesBackend,
+  client: ContentTypesClient = restApiContentTypesClient(send),
 ): ContentTypesDriver {
   // Fails with plone.restapi's message, and the status.
   const request = wrapRequest(send);
+  // The same for `client`: `path` is only for the message of an error
+  // without one.
+  const call = <T>(
+    method: Parameters<RestApiRequest>[0],
+    path: string,
+    response: Promise<{ data: T }>,
+  ): Promise<T> =>
+    response.then(({ data }) => data, rethrowRequestError(method, path));
   const jobs = new Map<string, WorkflowChangeJob>();
   const siteType = backend.siteType ?? SITE_TYPE;
 
@@ -62,38 +75,51 @@ export function createRestApiDriver(
     request<DexterityTypeResponse>('get', dexterityPath(id));
 
   const dryRun = (type: string, change: WorkflowChangeRequest) =>
-    request<WorkflowDryRunResponse>('post', `${typePath(type)}/workflow`, {
-      data: toWorkflowChangeBody(change, null, true),
-    });
+    call(
+      'post',
+      `${typePath(type)}/workflow`,
+      client.changeContentTypeWorkflow({
+        type,
+        data: { ...toWorkflowChangeBody(change, null, true), dry_run: true },
+      }),
+    );
 
   // The site default, and with it the types that follow it.
+  const defaultChange = (
+    change: WorkflowChangeRequest,
+    current: string | null,
+  ) => ({
+    default: change.workflow,
+    state_map: change.stateMap?.[current ?? ''] ?? {},
+  });
+  const planDefaultChange = (change: WorkflowChangeRequest) =>
+    call(
+      'post',
+      '/@workflows',
+      client.changeDefaultWorkflow({
+        data: { ...defaultChange(change, null), dry_run: true },
+      }),
+    );
   const changeDefault = (
     change: WorkflowChangeRequest,
     current: string | null,
-    isDryRun: boolean,
   ) =>
-    request<WorkflowDryRunResponse & { types: string[]; changed: number }>(
+    call(
       'post',
       '/@workflows',
-      {
-        data: {
-          default: change.workflow,
-          state_map: change.stateMap?.[current ?? ''] ?? {},
-          dry_run: isDryRun,
-        },
-      },
+      client.changeDefaultWorkflow({
+        data: { ...defaultChange(change, current), dry_run: false },
+      }),
     );
 
   const listWorkflows = async () => {
-    const listing = await request<{
-      default: string | null;
-      items: Array<{ id: string }>;
-    }>('get', '/@workflows');
+    const listing = await call('get', '/@workflows', client.getWorkflows());
     const workflows = await Promise.all(
       listing.items.map(({ id }) =>
-        request<WorkflowResponse>(
+        call(
           'get',
           `/@workflows/${encodeURIComponent(id)}`,
+          client.getWorkflowDefinition({ id }),
         ),
       ),
     );
@@ -108,9 +134,10 @@ export function createRestApiDriver(
 
     listTypes: async () => {
       if (backend.contentTypes) {
-        const { items } = await request<{ items: ContentTypeResponse[] }>(
+        const { items } = await call(
           'get',
           '/@content-types',
+          client.getContentTypes(),
         );
         return items.map((item) => toSummary(item, siteType));
       }
@@ -124,7 +151,11 @@ export function createRestApiDriver(
     getType: async (id) =>
       backend.contentTypes
         ? toSettings(
-            await request<ContentTypeResponse>('get', typePath(id)),
+            await call(
+              'get',
+              typePath(id),
+              client.getContentType({ type: id }),
+            ),
             siteType,
           )
         : toContentTypeSettings(id, await dexterityType(id), siteType),
@@ -132,9 +163,13 @@ export function createRestApiDriver(
     createType: async ({ title, id, description, copyFrom }) => {
       if (backend.contentTypes) {
         return toSummary(
-          await request<ContentTypeResponse>('post', '/@content-types', {
-            data: { title, id, description, copy_from: copyFrom },
-          }),
+          await call(
+            'post',
+            '/@content-types',
+            client.createContentType({
+              data: { title, id, description, copy_from: copyFrom },
+            }),
+          ),
           siteType,
         );
       }
@@ -160,9 +195,14 @@ export function createRestApiDriver(
 
     updateType: async (id, changes) => {
       if (backend.contentTypes) {
-        await request('patch', typePath(id), {
-          data: toContentTypePatch(changes),
-        });
+        await call(
+          'patch',
+          typePath(id),
+          client.updateContentType({
+            type: id,
+            data: toContentTypePatch(changes),
+          }),
+        );
         return;
       }
       // The overview form turns behaviors on and off by name, so it needs
@@ -178,14 +218,23 @@ export function createRestApiDriver(
     },
 
     deleteType: async (id) => {
-      await request(
-        'delete',
-        backend.contentTypes ? typePath(id) : dexterityPath(id),
-      );
+      if (backend.contentTypes) {
+        await call(
+          'delete',
+          typePath(id),
+          client.deleteContentType({ type: id }),
+        );
+        return;
+      }
+      await request('delete', dexterityPath(id));
     },
 
     getSchema: (id) =>
-      request<TypeSchema>('get', `/@types/${encodeURIComponent(id)}`),
+      call(
+        'get',
+        `/@types/${encodeURIComponent(id)}`,
+        client.getType({ type: id }),
+      ),
 
     saveSchema: async (id, schema) => {
       await request('put', `/@types/${encodeURIComponent(id)}`, {
@@ -194,9 +243,11 @@ export function createRestApiDriver(
     },
 
     previewSchema: (id, behaviors) =>
-      request<TypeSchema>('get', `/@types/${encodeURIComponent(id)}`, {
-        params: { behaviors: behaviors.join(',') },
-      }),
+      call(
+        'get',
+        `/@types/${encodeURIComponent(id)}`,
+        client.getType({ type: id, behaviors }),
+      ),
 
     listFieldTypes: async () => {
       // Plone has about 20 kinds of fields.
@@ -208,8 +259,7 @@ export function createRestApiDriver(
 
     listBehaviors: async () => {
       if (backend.behaviors) {
-        return (await request<{ items: BehaviorInfo[] }>('get', '/@behaviors'))
-          .items;
+        return (await call('get', '/@behaviors', client.getBehaviors())).items;
       }
       // Every type's overview form lists every behavior of the site.
       const { items } = await request<{ items: DexterityTypesItem[] }>(
@@ -238,7 +288,7 @@ export function createRestApiDriver(
 
     previewWorkflowChange: async (change) => {
       if (change.siteDefault) {
-        const response = await changeDefault(change, null, true);
+        const response = await planDefaultChange(change);
         return {
           workflow: response.workflow,
           groups: toWorkflowChangeGroups(
@@ -268,16 +318,22 @@ export function createRestApiDriver(
     changeWorkflow: async (change) => {
       let changed = 0;
       if (change.siteDefault) {
-        const { current } = await changeDefault(change, null, true);
-        changed = (await changeDefault(change, current, false)).changed ?? 0;
+        const { current } = await planDefaultChange(change);
+        changed = (await changeDefault(change, current)).changed ?? 0;
       } else {
         // One type at a time, as the backend changes them.
         for (const type of change.types ?? []) {
           const { current } = await dryRun(type, change);
-          const result = await request<{ changed: number }>(
+          const result = await call(
             'post',
             `${typePath(type)}/workflow`,
-            { data: toWorkflowChangeBody(change, current, false) },
+            client.changeContentTypeWorkflow({
+              type,
+              data: {
+                ...toWorkflowChangeBody(change, current, false),
+                dry_run: false,
+              },
+            }),
           );
           changed += result.changed ?? 0;
         }

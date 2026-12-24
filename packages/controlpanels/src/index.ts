@@ -111,6 +111,11 @@ export {
 export * from './content-types/restapi/contentTypesService';
 export * from './content-types/restapi/dexterityTypes';
 export { createRestApiDriver } from './content-types/restapi/createRestApiDriver';
+export { restApiContentTypesClient } from './content-types/restapi/contentTypesClient';
+export type {
+  ContentTypesClient,
+  DefaultWorkflowChangeBody,
+} from './content-types/restapi/contentTypesClient';
 export { detectRestApi } from './shared/restapi/detectRestApi';
 export type { RestApiBackend } from './shared/restapi/detectRestApi';
 export { withQuery } from './shared/restapi/request';
