@@ -5,6 +5,9 @@ Control panel screens for Plone that run in both Plone Aurora and Volto.
 It starts with the content types control panel: a list of types, and one page per type with its settings, workflow, fields, behaviors and default layout.
 See [plone/aurora#269](https://github.com/plone/aurora/issues/269).
 
+It also has the content rules control panel, which so far only Classic UI had.
+See [Content rules](#content-rules).
+
 > [!WARNING]
 > This package is experimental. Breaking changes may occur without notice.
 
@@ -37,6 +40,33 @@ export function App({ children }) {
   );
 }
 ```
+
+## Content rules
+
+A rule reads as a sentence, on one page: when it starts, if its conditions hold, then what it does, and where.
+There are three screens:
+
+- `RulesList`: every rule, with what it does, where, and why it can't run when that's the case.
+- `RulePage`: a rule.
+  Every change is saved at once.
+- `PlaceRulesPage`: the rules of a folder, with the ones that reach it from the folders above.
+
+`createRestApiContentRulesDriver(request)` is their driver for plone.restapi.
+Aurora runs it on the server, and Volto can run it in the browser.
+
+```tsx
+<ControlPanelsProvider navigate={navigate} t={t} notify={notify}>
+  <ContentRulesDriverProvider driver={createRestApiContentRulesDriver(request)}>
+    <RulesList siteSetupHref="/controlpanel" />
+  </ContentRulesDriverProvider>
+</ControlPanelsProvider>
+```
+
+The screens link to `/controlpanel/content-rules`, and to `{path}/rules` for a folder.
+Pass `basePath` and `placeHref` for other URLs.
+
+plone.restapi can't turn all the rules of a site on or off yet, as Classic UI can.
+A driver whose backend can sets the `siteSwitch` capability, and has `getSettings` and `updateSettings`: the list then shows the switch.
 
 ## Workflow state colors
 

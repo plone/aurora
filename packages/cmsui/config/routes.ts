@@ -173,6 +173,24 @@ export default function install(config: ConfigType) {
             ],
           },
           {
+            type: 'prefix',
+            path: 'content-rules',
+            children: [
+              {
+                type: 'index',
+                file: '@plone/cmsui/routes/contentRules.tsx',
+                options: {
+                  id: 'content-rules-controlpanel',
+                },
+              },
+              {
+                type: 'route',
+                path: ':rule',
+                file: '@plone/cmsui/routes/contentRule.tsx',
+              },
+            ],
+          },
+          {
             type: 'route',
             path: 'dexterity-types/:type?/:page?',
             file: '@plone/cmsui/routes/dexterityTypesRedirect.tsx',
@@ -281,6 +299,17 @@ export default function install(config: ConfigType) {
         type: 'route',
         path: '*',
         file: '@plone/cmsui/routes/api/contentTypes.tsx',
+      },
+    ],
+  });
+  config.registerRoute({
+    type: 'prefix',
+    path: '@content-rules',
+    children: [
+      {
+        type: 'route',
+        path: '*',
+        file: '@plone/cmsui/routes/api/contentRules.tsx',
       },
     ],
   });

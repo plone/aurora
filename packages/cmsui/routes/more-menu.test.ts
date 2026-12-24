@@ -5,7 +5,7 @@ import {
   ploneContentContext,
 } from '@plone/react-router/context';
 import { action as menuAction } from './api/more-menu';
-import { action as rulesAction, loader as rulesLoader } from './rules';
+import { loader as rulesLoader } from './rules';
 
 vi.mock('@plone/react-router', () => ({
   requireAuthCookie: vi.fn().mockResolvedValue('token'),
@@ -85,26 +85,11 @@ describe('More menu actions', () => {
     expect(response).toMatchObject({ status: 302 });
     expect((response as Response).headers.get('Location')).toBe('/original');
   });
-  it('loads and updates rules on the current content path', async () => {
-    const getRules = vi.fn().mockResolvedValue({
-      data: {
-        'content-rules': {
-          assigned_rules: [],
-          acquired_rules: [],
-          assignable_rules: [],
-        },
-      },
-    });
-    const input = args('news', {}, { getRules });
-    await rulesLoader(input);
-    expect(getRules).toHaveBeenCalledWith({ path: '/news' });
-    const updateRules = vi.fn().mockResolvedValue({});
-    await rulesAction(
-      args('news', { operation: 'Enable', rule: 'rule1' }, { updateRules }),
-    );
-    expect(updateRules).toHaveBeenCalledWith({
+  it('loads the current content for its rules page', async () => {
+    expect(await rulesLoader(args('news', {}, {}))).toEqual({
       path: '/news',
-      data: { 'form.button.Enable': true, rule_ids: ['rule1'] },
+      title: 'Page',
     });
+    expect(await rulesLoader(args('', {}, {}))).toMatchObject({ path: '/' });
   });
 });

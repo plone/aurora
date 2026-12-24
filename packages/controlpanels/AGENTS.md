@@ -20,6 +20,10 @@ This file applies only to `packages/controlpanels` and its subdirectories.
   - `driver.tsx`: the `ContentTypesDriver` interface, its `capabilities`, and `ContentTypesDriverProvider`.
   - `mock/`: `createMockDriver()` and its fixtures, captured from a real site.
   - `workflow/`: pure workflow logic, such as `suggestStateMapping` and `stateColor`.
+- `src/content-rules/`: the content rules control panel, with the same layout.
+  - `RulesList` and `RulePage` are the control panel, and `PlaceRulesPage` shows the rules of one folder, for the app's page of a folder's rules.
+  - `restapi/createRestApiContentRulesDriver.ts` works around what plone.restapi does with a partial change, among others. The comments there say why each step is needed.
+  - `status.ts` says why a rule can't run, and `events.ts` has the texts of Plone's events.
 - Everything public is exported from `src/index.ts`.
 - Like the other add-on packages, it ships its TypeScript source: the app that uses it (Aurora with Vite, Volto with Babel) compiles it.
 - Its `build` script (`build-css.mjs`) only compiles `dist/controlpanels.css`, the stylesheet for apps without Tailwind, such as Volto. `make build-deps` at the root runs it, so packing the package or checking it outside the workspace needs no extra step.

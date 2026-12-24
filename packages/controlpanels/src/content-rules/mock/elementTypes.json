@@ -1,0 +1,445 @@
+{
+  "conditions": [
+    {
+      "id": "plone.conditions.PortalType",
+      "title": "Content type",
+      "description": "Apply only when the current content object is of a particular type",
+      "schema": {
+        "fieldsets": [
+          {
+            "fields": ["check_types"],
+            "id": "default",
+            "title": "Default"
+          }
+        ],
+        "properties": {
+          "check_types": {
+            "additionalItems": true,
+            "description": "The content type to check for.",
+            "factory": "Multiple Choice",
+            "items": {
+              "description": "",
+              "factory": "Choice",
+              "title": "",
+              "type": "string",
+              "vocabulary": {
+                "@id": "/@vocabularies/plone.app.vocabularies.ReallyUserFriendlyTypes"
+              }
+            },
+            "title": "Content type",
+            "type": "array",
+            "uniqueItems": true
+          }
+        },
+        "required": ["check_types"],
+        "type": "object"
+      }
+    },
+    {
+      "id": "plone.conditions.FileExtension",
+      "title": "File Extension",
+      "description": "Apply only to a particular file extension",
+      "schema": {
+        "fieldsets": [
+          {
+            "fields": ["file_extension"],
+            "id": "default",
+            "title": "Default"
+          }
+        ],
+        "properties": {
+          "file_extension": {
+            "description": "The file extension to check for",
+            "factory": "Text line (String)",
+            "title": "File extension",
+            "type": "string"
+          }
+        },
+        "required": ["file_extension"],
+        "type": "object"
+      }
+    },
+    {
+      "id": "plone.conditions.WorkflowState",
+      "title": "Workflow state",
+      "description": "Apply only to a objects in a particular workflow state",
+      "schema": {
+        "fieldsets": [
+          {
+            "fields": ["wf_states"],
+            "id": "default",
+            "title": "Default"
+          }
+        ],
+        "properties": {
+          "wf_states": {
+            "additionalItems": true,
+            "description": "The workflow states to check for.",
+            "factory": "Multiple Choice",
+            "items": {
+              "description": "",
+              "factory": "Choice",
+              "title": "",
+              "type": "string",
+              "vocabulary": {
+                "@id": "/@vocabularies/plone.app.vocabularies.WorkflowStates"
+              }
+            },
+            "title": "Workflow state",
+            "type": "array",
+            "uniqueItems": true
+          }
+        },
+        "required": ["wf_states"],
+        "type": "object"
+      }
+    },
+    {
+      "id": "plone.conditions.Group",
+      "title": "User's group",
+      "description": "Apply only when the current user is in the given group",
+      "schema": {
+        "fieldsets": [
+          {
+            "fields": ["group_names"],
+            "id": "default",
+            "title": "Default"
+          }
+        ],
+        "properties": {
+          "group_names": {
+            "additionalItems": true,
+            "description": "The name of the group.",
+            "factory": "Multiple Choice",
+            "items": {
+              "description": "",
+              "factory": "Choice",
+              "title": "",
+              "type": "string",
+              "vocabulary": {
+                "@id": "/@vocabularies/plone.app.vocabularies.Groups"
+              }
+            },
+            "title": "Group name",
+            "type": "array",
+            "uniqueItems": true
+          }
+        },
+        "required": ["group_names"],
+        "type": "object"
+      }
+    },
+    {
+      "id": "plone.conditions.Role",
+      "title": "User's role",
+      "description": "Apply only when the current user has the given role",
+      "schema": {
+        "fieldsets": [
+          {
+            "fields": ["role_names"],
+            "id": "default",
+            "title": "Default"
+          }
+        ],
+        "properties": {
+          "role_names": {
+            "additionalItems": true,
+            "description": "The roles to check for.",
+            "factory": "Multiple Choice",
+            "items": {
+              "description": "",
+              "factory": "Choice",
+              "title": "",
+              "type": "string",
+              "vocabulary": {
+                "@id": "/@vocabularies/plone.app.vocabularies.Roles"
+              }
+            },
+            "title": "Roles",
+            "type": "array",
+            "uniqueItems": true
+          }
+        },
+        "required": ["role_names"],
+        "type": "object"
+      }
+    },
+    {
+      "id": "plone.conditions.TalesExpression",
+      "title": "TALES expression",
+      "description": "Apply only when the result of a TALES expression is True",
+      "schema": {
+        "fieldsets": [
+          {
+            "fields": ["tales_expression"],
+            "id": "default",
+            "title": "Default"
+          }
+        ],
+        "properties": {
+          "tales_expression": {
+            "description": "The TALES expression to check.",
+            "factory": "Text line (String)",
+            "title": "TALES expression",
+            "type": "string"
+          }
+        },
+        "required": ["tales_expression"],
+        "type": "object"
+      }
+    }
+  ],
+  "actions": [
+    {
+      "id": "plone.actions.Logger",
+      "title": "Logger",
+      "description": "Log a particular event",
+      "schema": {
+        "fieldsets": [
+          {
+            "fields": ["targetLogger", "loggingLevel", "message"],
+            "id": "default",
+            "title": "Default"
+          }
+        ],
+        "properties": {
+          "loggingLevel": {
+            "default": 20,
+            "description": "",
+            "factory": "Integer",
+            "title": "Logging level",
+            "type": "integer"
+          },
+          "message": {
+            "default": "Caught &e at &c by &u",
+            "description": "&e = the triggering event, &c = the context, &u = the user",
+            "factory": "Text line (String)",
+            "title": "Message",
+            "type": "string"
+          },
+          "targetLogger": {
+            "default": "Plone",
+            "description": "",
+            "factory": "Text line (String)",
+            "title": "Logger name",
+            "type": "string"
+          }
+        },
+        "required": ["targetLogger", "loggingLevel", "message"],
+        "type": "object"
+      }
+    },
+    {
+      "id": "plone.actions.Notify",
+      "title": "Notify user",
+      "description": "Return a portal message to the user",
+      "schema": {
+        "fieldsets": [
+          {
+            "fields": ["message", "message_type"],
+            "id": "default",
+            "title": "Default"
+          }
+        ],
+        "properties": {
+          "message": {
+            "description": "The message to send to the user.",
+            "factory": "Text line (String)",
+            "title": "Message",
+            "type": "string"
+          },
+          "message_type": {
+            "choices": [
+              ["info", null],
+              ["warning", null],
+              ["error", null]
+            ],
+            "default": "info",
+            "description": "Select the type of message to display.",
+            "enum": ["info", "warning", "error"],
+            "enumNames": [null, null, null],
+            "factory": "Choice",
+            "title": "Message type",
+            "type": "string",
+            "vocabulary": {
+              "@id": "/@sources/message_type"
+            }
+          }
+        },
+        "required": ["message", "message_type"],
+        "type": "object"
+      }
+    },
+    {
+      "id": "plone.actions.Copy",
+      "title": "Copy to folder",
+      "description": "Copy the triggering item to a specific folder",
+      "schema": {
+        "fieldsets": [
+          {
+            "fields": ["target_folder"],
+            "id": "default",
+            "title": "Default"
+          }
+        ],
+        "properties": {
+          "target_folder": {
+            "description": "As a path relative to the portal root.",
+            "factory": "Choice",
+            "title": "Target folder",
+            "type": "string",
+            "vocabulary": {
+              "@id": "/@sources/target_folder"
+            }
+          }
+        },
+        "required": ["target_folder"],
+        "type": "object"
+      }
+    },
+    {
+      "id": "plone.actions.Move",
+      "title": "Move to folder",
+      "description": "Move the triggering item to a specific folder",
+      "schema": {
+        "fieldsets": [
+          {
+            "fields": ["target_folder"],
+            "id": "default",
+            "title": "Default"
+          }
+        ],
+        "properties": {
+          "target_folder": {
+            "description": "As a path relative to the portal root.",
+            "factory": "Choice",
+            "title": "Target folder",
+            "type": "string",
+            "vocabulary": {
+              "@id": "/@sources/target_folder"
+            }
+          }
+        },
+        "required": ["target_folder"],
+        "type": "object"
+      }
+    },
+    {
+      "id": "plone.actions.Delete",
+      "title": "Delete object",
+      "description": "Delete the triggering item",
+      "schema": {
+        "fieldsets": [],
+        "properties": {},
+        "required": [],
+        "type": "object"
+      }
+    },
+    {
+      "id": "plone.actions.Workflow",
+      "title": "Transition workflow state",
+      "description": "Perform a workflow transition on the triggering object",
+      "schema": {
+        "fieldsets": [
+          {
+            "fields": ["transition"],
+            "id": "default",
+            "title": "Default"
+          }
+        ],
+        "properties": {
+          "transition": {
+            "description": "Select the workflow transition to attempt",
+            "factory": "Choice",
+            "title": "Transition",
+            "type": "string",
+            "vocabulary": {
+              "@id": "/@vocabularies/plone.app.vocabularies.WorkflowTransitions"
+            }
+          }
+        },
+        "required": ["transition"],
+        "type": "object"
+      }
+    },
+    {
+      "id": "plone.actions.Mail",
+      "title": "Send email",
+      "description": "Send an email on the triggering object",
+      "schema": {
+        "fieldsets": [
+          {
+            "fields": [
+              "subject",
+              "source",
+              "recipients",
+              "exclude_actor",
+              "message"
+            ],
+            "id": "default",
+            "title": "Default"
+          }
+        ],
+        "properties": {
+          "exclude_actor": {
+            "description": "Do not send the email to the user that did the action.",
+            "factory": "Yes/No",
+            "title": "Exclude actor from recipients",
+            "type": "boolean"
+          },
+          "message": {
+            "description": "The message that you want to mail.",
+            "factory": "Text",
+            "title": "Message",
+            "type": "string",
+            "widget": "textarea"
+          },
+          "recipients": {
+            "description": "The email where you want to send this message. To send it to different email addresses, just separate them with ,",
+            "factory": "Text line (String)",
+            "title": "Email recipients",
+            "type": "string"
+          },
+          "source": {
+            "description": "The email address that sends the email. If no email is provided here, it will use the portal from address.",
+            "factory": "Text line (String)",
+            "title": "Email source",
+            "type": "string"
+          },
+          "subject": {
+            "description": "Subject of the message",
+            "factory": "Text line (String)",
+            "title": "Subject",
+            "type": "string"
+          }
+        },
+        "required": ["subject", "recipients", "message"],
+        "type": "object"
+      }
+    },
+    {
+      "id": "plone.actions.Versioning",
+      "title": "Version object",
+      "description": "Store a new version of the object",
+      "schema": {
+        "fieldsets": [
+          {
+            "fields": ["comment"],
+            "id": "default",
+            "title": "Default"
+          }
+        ],
+        "properties": {
+          "comment": {
+            "description": "The comment added to the history while versioning the content.",
+            "factory": "Text line (String)",
+            "title": "Comment",
+            "type": "string"
+          }
+        },
+        "required": [],
+        "type": "object"
+      }
+    }
+  ]
+}
