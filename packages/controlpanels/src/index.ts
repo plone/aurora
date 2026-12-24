@@ -246,3 +246,33 @@ export type { UndoControlPanelProps } from './undo/components/UndoControlPanel/U
 export default function applyConfig<T>(config: T): T {
   return config;
 }
+
+export {
+  ContentRulesDriverProvider,
+  NO_CONTENT_RULES_CAPABILITIES,
+  useContentRulesDriver,
+} from './content-rules/driver';
+export type {
+  ContentRulesCapabilities,
+  ContentRulesDriver,
+} from './content-rules/driver';
+export type * from './content-rules/types';
+export {
+  CONTENT_RULES_BASE_PATH,
+  contentRuleHref,
+} from './content-rules/paths';
+export { messages as contentRulesMessages } from './content-rules/messages';
+export { ruleStatus } from './content-rules/status';
+export type { RuleStatus } from './content-rules/status';
+export { createRestApiContentRulesDriver } from './content-rules/restapi/createRestApiContentRulesDriver';
+export { createMockContentRulesDriver } from './content-rules/mock/createMockContentRulesDriver';
+export type {
+  MockContentRulesOptions,
+  MockRule,
+} from './content-rules/mock/createMockContentRulesDriver';
+export { RulesList } from './content-rules/components/RulesList';
+export type { RulesListProps } from './content-rules/components/RulesList';
+export { RulePage } from './content-rules/components/RulePage';
+export type { RulePageProps } from './content-rules/components/RulePage';
+export { PlaceRulesPage } from './content-rules/components/PlaceRulesPage';
+export type { PlaceRulesPageProps } from './content-rules/components/PlaceRulesPage';

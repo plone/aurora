@@ -55,6 +55,7 @@
       "volto-settings": "Frontend-spezifische Optionen",
       "dexterity-types": "Typen, Felder und Workflows",
       "content-types": "Typen, Felder und Workflows",
+      "content-rules": "Aktionen, die bei Änderungen an Inhalten laufen",
       "discussion": "Kommentare und Moderation",
       "editing": "Editor, Sperren und Versionierung",
       "imaging": "Bildgrößen und Qualität",

@@ -2,6 +2,7 @@ import type { ConfigType } from '@plone/registry';
 import type { Controlpanel, SVGReactComponent } from '@plone/types';
 import { controlPanelId } from '../helpers/controlpanels';
 import ArchiveSVG from '@plone/icons/svg/archive.svg?react';
+import AutomatedContentSVG from '@plone/icons/svg/automated-content.svg?react';
 import CalendarSVG from '@plone/icons/svg/calendar.svg?react';
 import CodeSVG from '@plone/icons/svg/code.svg?react';
 import DiscussionSVG from '@plone/icons/svg/discussion.svg?react';
@@ -38,6 +39,7 @@ export const controlPanelsIcons: Record<string, SVGReactComponent> = {
   'volto-settings': VoltoSVG,
   'dexterity-types': PageSVG,
   'content-types': PageSVG,
+  'content-rules': AutomatedContentSVG,
   discussion: DiscussionSVG,
   editing: EditSVG,
   imaging: ImageSVG,
@@ -50,7 +52,7 @@ export const controlPanelsIcons: Record<string, SVGReactComponent> = {
 
 // Panels the backend lists that Aurora does not show.
 export const filterControlPanels = (controlpanels: Controlpanel[] = []) => {
-  const HIDDEN_CONTROL_PANELS = ['markup', 'content-rules'];
+  const HIDDEN_CONTROL_PANELS = ['markup'];
 
   return controlpanels.filter(
     (controlpanel) =>
@@ -187,6 +189,7 @@ export const controlPanelsIconNames: Record<string, SVGReactComponent> = {
   'volume-up': SocialSVG,
   'volto-settings': VoltoSVG,
   gem: PageSVG,
+  'card-checklist': AutomatedContentSVG,
   'chat-square-dots': DiscussionSVG,
   pencil: EditSVG,
   image: ImageSVG,
