@@ -12,8 +12,9 @@ import {
   buildGroupIndex,
   type GroupIndex,
 } from '../../groupGraph';
+import { UserIcon } from '@plone/icons';
 import { REASON_MESSAGES, messages } from '../../messages';
-import { userAccess, viewerFrom } from '../../permissions';
+import { userAccess } from '../../permissions';
 import type {
   RoleInfo,
   UserDetails,
@@ -30,8 +31,10 @@ import {
   type Values,
 } from '../../userForm';
 import { useRoleTitle } from '../../useRoleTitle';
+import { loadViewer } from '../../viewer';
 import { DeleteUserDialog } from '../DeleteUserDialog/DeleteUserDialog';
 import { GroupsField } from '../GroupsField/GroupsField';
+import { LockedReason } from '../LockedReason/LockedReason';
 import { Notice } from '../Notice/Notice';
 import { RolesField } from '../RolesField/RolesField';
 import {
@@ -42,7 +45,11 @@ import {
   useOnClosed,
   type Problems,
 } from '../SheetParts/SheetParts';
-import { UserSchemaFields } from '../UserSchemaFields/UserSchemaFields';
+import { StatusChip } from '../StatusChip/StatusChip';
+import {
+  FIELDS_GRID,
+  UserSchemaFields,
+} from '../UserSchemaFields/UserSchemaFields';
 
 export interface UserSheetProps {
   /** The user to show. The sheet is open while there is one. */
@@ -50,6 +57,8 @@ export interface UserSheetProps {
   viewer: Viewer;
   settings: UsersGroupsSettings;
   roles: RoleInfo[];
+  /** A group's sheet. */
+  groupHref?: (id: string) => string;
   /** Goes back to the list: with unsaved changes the app holds it back. */
   onClose: () => void;
   /** Called after a change was saved. */
@@ -63,6 +72,8 @@ interface UserData {
   user: UserDetails;
   schema: UserSchema;
   index: GroupIndex;
+  /** The viewer as they are now: they may have changed since the panel opened. */
+  viewer: Viewer;
 }
 
 /**
@@ -91,17 +102,28 @@ export function UserSheet({ id, onClosed, ...props }: UserSheetProps) {
 function SheetBody({
   id,
   onClosed,
+  viewer,
   ...props
 }: UserSheetProps & { id: string }) {
+  const t = useTranslate();
   const driver = useUsersGroupsDriver();
+  const { manyUsers } = props.settings;
   const load = useCallback(async (): Promise<UserData> => {
-    const [user, schema, graph] = await Promise.all([
-      driver.getUser(id),
+    const loaded = driver.getUser(id);
+    const [user, schema, graph, current] = await Promise.all([
+      loaded,
       driver.getUserSchema(),
       driver.listGroupGraph(),
+      loadViewer(driver, viewer, {
+        manyUsers,
+        concernsManagers: () =>
+          loaded.then(({ roles }) =>
+            roles.some(({ role }) => role === 'Manager'),
+          ),
+      }),
     ]);
-    return { user, schema, index: buildGroupIndex(graph) };
-  }, [driver, id]);
+    return { user, schema, index: buildGroupIndex(graph), viewer: current };
+  }, [driver, id, viewer, manyUsers]);
   const { data, error, isLoading, reload } = useDriverData(load);
 
   useOnClosed(onClosed, id);
@@ -110,7 +132,11 @@ function SheetBody({
   return (
     <SheetFrame
       title={name}
-      subtitle={data?.user.username}
+      subtitle={[...new Set([id, data?.user.email])]
+        .filter((text) => text && text !== name)
+        .join(' · ')}
+      icon={UserIcon}
+      mark={id === viewer.id && <StatusChip>{t(messages.userYou)}</StatusChip>}
       onClose={props.onClose}
       error={error}
       errorMessage={messages.userLoadError}
@@ -127,12 +153,12 @@ function UserForm({
   data,
   name,
   reload,
-  viewer: loggedIn,
   settings,
   roles,
+  groupHref,
   onSaved,
   onDeleted,
-}: Omit<UserSheetProps, 'id' | 'onClosed'> & {
+}: Omit<UserSheetProps, 'id' | 'viewer' | 'onClosed'> & {
   data: UserData;
   name: string;
   reload: () => Promise<void>;
@@ -141,7 +167,7 @@ function UserForm({
   const notify = useNotify();
   const driver = useUsersGroupsDriver();
   const roleTitle = useRoleTitle(roles);
-  const { user, schema, index } = data;
+  const { user, schema, index, viewer } = data;
 
   const saved = useMemo(() => userValues(user), [user]);
   const [profile, setProfile] = useState<Values>({});
@@ -152,12 +178,10 @@ function UserForm({
   const [isDeleteOpen, setIsDeleteOpen] = useState(false);
   const [problems, setProblems] = useState<Problems>();
 
-  // Your own roles and groups may have changed since the panel opened, and
-  // what would lock you out depends on them.
-  const viewer = user.id === loggedIn.id ? viewerFrom(user) : loggedIn;
   const access = userAccess(viewer, user);
   const isReadOnly = !access.edit;
   const isDisabled = isReadOnly || isSaving;
+  const field = { isReadOnly, isDisabled: isSaving };
 
   const values = { ...saved, ...profile };
   const email = schema.fields.email;
@@ -176,6 +200,37 @@ function UserForm({
     ...(Object.keys(groupEdits).length ? [t(messages.userGroups)] : []),
   ].join(', ');
   const isDirty = sections !== '';
+  const groupName = (id: string) => index[id]?.title ?? id;
+  const changes = [
+    ...Object.entries(profile).map(([id, value]) => {
+      const label =
+        id === 'fullname'
+          ? t(messages.userFullname)
+          : id === 'email'
+            ? t(messages.userEmail)
+            : (schema.fields[id]?.title ?? id);
+      if (typeof value === 'boolean') return label;
+      const text =
+        schema.fields[id]?.choices?.find((choice) => choice.value === value)
+          ?.title ?? String(value ?? '');
+      return text.trim()
+        ? t(messages.userChange, { field: label, value: text })
+        : t(messages.userChangeRemoved, { field: label });
+    }),
+    ...Object.entries(roleEdits).map(([role, isOn]) =>
+      t(isOn ? messages.userChangeRoleAdded : messages.userChangeRoleRemoved, {
+        role: roleTitle(role),
+      }),
+    ),
+    ...Object.entries(groupEdits).map(([group, isMember]) =>
+      t(
+        isMember
+          ? messages.userChangeGroupAdded
+          : messages.userChangeGroupRemoved,
+        { group: groupName(group) },
+      ),
+    ),
+  ];
 
   const setValue = (field: string, value: unknown) =>
     setProfile((edits) => withEdit(edits, field, value, saved[field]));
@@ -229,9 +284,7 @@ function UserForm({
       if (failedGroups.length) {
         texts.push(
           t(messages.userSaveErrorGroups, {
-            groups: failedGroups
-              .map((group) => index[group]?.title ?? group)
-              .join(', '),
+            groups: failedGroups.map(groupName).join(', '),
           }),
         );
       }
@@ -278,36 +331,61 @@ function UserForm({
   return (
     <>
       {isReadOnly && access.reason && (
-        <Notice>{t(REASON_MESSAGES[access.reason])}</Notice>
+        <Notice variant="neutral" title={t(messages.userReadOnly)}>
+          {access.reason === 'protectedUser'
+            ? t(messages.userReadOnlyManager, { name })
+            : t(REASON_MESSAGES[access.reason])}
+        </Notice>
+      )}
+      {user.id === viewer.id && (
+        <Notice variant="neutral" title={t(messages.userOwnAccount)}>
+          {t(messages.userOwnAccountHelp)}
+        </Notice>
       )}
 
-      <SheetSection title={t(messages.userProfile)}>
-        <TextField
-          label={t(messages.userFullname)}
-          value={String(values.fullname ?? '')}
-          onChange={(value) => setValue('fullname', value)}
-          isDisabled={isDisabled}
-        />
-        <TextField
-          label={t(messages.userEmail)}
-          type="email"
-          value={String(values.email ?? '')}
-          onChange={(value) => setValue('email', value)}
-          isDisabled={isDisabled}
-          isRequired={email?.required}
-          isInvalid={missing.includes('email')}
-          errorMessage={t(messages.userRequired)}
-        />
-        <UserSchemaFields
-          fields={others}
-          values={values}
-          onChange={setValue}
-          isDisabled={isDisabled}
-          missing={missing}
-        />
+      <SheetSection
+        title={t(messages.userProfile)}
+        isDirty={Object.keys(profile).length > 0}
+      >
+        <div className={FIELDS_GRID}>
+          <TextField
+            label={t(messages.userFullname)}
+            value={String(values.fullname ?? '')}
+            onChange={(value) => setValue('fullname', value)}
+            {...field}
+          />
+          <TextField
+            label={t(messages.userEmail)}
+            type="email"
+            value={String(values.email ?? '')}
+            onChange={(value) => setValue('email', value)}
+            {...field}
+            isRequired={email?.required}
+            isInvalid={missing.includes('email')}
+            errorMessage={t(messages.userRequired)}
+          />
+          {!settings.useEmailAsLogin && (
+            <TextField
+              label={t(messages.userUsername)}
+              description={t(messages.userUsernameFixed)}
+              value={user.username}
+              isReadOnly
+            />
+          )}
+          <UserSchemaFields
+            fields={others}
+            values={values}
+            onChange={setValue}
+            {...field}
+            missing={missing}
+          />
+        </div>
       </SheetSection>
 
-      <SheetSection title={t(messages.userRoles)}>
+      <SheetSection
+        title={t(messages.userRoles)}
+        isDirty={Object.keys(roleEdits).length > 0}
+      >
         <RolesField
           options={roleOptions({
             roles,
@@ -317,6 +395,7 @@ function UserForm({
             index,
           })}
           roleTitle={roleTitle}
+          groupHref={groupHref}
           isDisabled={isDisabled}
           onChange={(role, isSelected) =>
             setRoleEdits((edits) =>
@@ -331,7 +410,10 @@ function UserForm({
         />
       </SheetSection>
 
-      <SheetSection title={t(messages.userGroups)}>
+      <SheetSection
+        title={t(messages.userGroups)}
+        isDirty={Object.keys(groupEdits).length > 0}
+      >
         <GroupsField
           groups={user.groups
             .map((group) => group.id)
@@ -350,46 +432,64 @@ function UserForm({
           index={index}
           viewer={viewer}
           userId={user.id}
+          groupHref={groupHref}
           isDisabled={isDisabled}
         />
       </SheetSection>
 
       {driver.resetPassword && (
         <SheetSection title={t(messages.userPassword)}>
-          <p className="m-0 text-sm text-quanta-pigeon">
-            {access.credentials || !access.reason
-              ? t(
-                  user.email
-                    ? messages.userPasswordHelp
-                    : messages.userPasswordNoEmail,
-                )
-              : t(REASON_MESSAGES[access.reason])}
+          <p className="m-0 text-sm text-quanta-iron">
+            {t(messages.userPasswordHelp)}
           </p>
-          <Button
-            className="self-start"
-            isDisabled={!access.credentials || !user.email}
-            isPending={isResetting}
-            onPress={() => void onResetPassword()}
-          >
-            {t(messages.userPasswordSend)}
-          </Button>
+          <div className="flex flex-wrap items-center gap-3">
+            <Button
+              accent
+              isDisabled={!access.credentials || !user.email}
+              isPending={isResetting}
+              onPress={() => void onResetPassword()}
+            >
+              {t(messages.userPasswordSend)}
+            </Button>
+            {access.credentials && user.email && (
+              <span className="text-xs text-quanta-pigeon">
+                {t(messages.userPasswordAtOnce)}
+              </span>
+            )}
+          </div>
+          {access.credentials
+            ? !user.email && (
+                <LockedReason>{t(messages.userPasswordNoEmail)}</LockedReason>
+              )
+            : access.reason && (
+                <LockedReason>
+                  {access.reason === 'protectedUser'
+                    ? t(messages.userPasswordManagerOnly)
+                    : t(REASON_MESSAGES[access.reason])}
+                </LockedReason>
+              )}
         </SheetSection>
       )}
 
-      <SheetSection title={t(messages.userDangerZone)}>
-        {!access.delete && access.reason && (
-          <p className="m-0 text-sm text-quanta-pigeon">
-            {t(REASON_MESSAGES[access.reason])}
-          </p>
-        )}
+      <SheetSection title={t(messages.userDelete)}>
+        <p className="m-0 text-sm text-quanta-iron">
+          {t(messages.userDeleteHelp)}
+        </p>
         <Button
           variant="destructive"
           className="self-start"
           isDisabled={!access.delete}
           onPress={() => setIsDeleteOpen(true)}
         >
-          {t(messages.userDelete)}
+          {t(messages.userDeleteOpen)}
         </Button>
+        {!access.delete && access.reason && (
+          <LockedReason>
+            {access.reason === 'protectedUser'
+              ? t(messages.userDeleteManagerOnly)
+              : t(REASON_MESSAGES[access.reason])}
+          </LockedReason>
+        )}
       </SheetSection>
 
       <SaveBar
@@ -404,11 +504,12 @@ function UserForm({
       <LeaveDialog
         isDirty={isDirty}
         name={name}
-        sections={sections}
+        changes={changes}
         onDiscard={discard}
       />
       <DeleteUserDialog
         user={isDeleteOpen ? { id: user.id, name } : undefined}
+        viewer={viewer}
         settings={settings}
         onClose={() => setIsDeleteOpen(false)}
         onDeleted={(deleted) => {

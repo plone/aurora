@@ -1,4 +1,5 @@
-import { Link, Tab, TabList, TabPanel, Tabs } from '@plone/quanta';
+import { useState } from 'react';
+import { Button, Link, Tab, TabList, TabPanel, Tabs } from '@plone/quanta';
 import { useTranslate } from '../../../provider/ControlPanelsProvider';
 import type { Message } from '../../../provider/messages';
 import { messages } from '../../messages';
@@ -46,20 +47,38 @@ export function UsersGroupsPanel({
   settingsHref = USERS_GROUPS_SETTINGS_PATH,
 }: UsersGroupsPanelProps) {
   const t = useTranslate();
+  const [adding, setAdding] = useState<UsersGroupsSection>();
+  const addingIn = (tab: UsersGroupsSection) => ({
+    isAdding: adding === tab,
+    onAddingChange: (isAdding: boolean) =>
+      setAdding(isAdding ? tab : undefined),
+  });
 
   return (
     <div className="flex flex-col gap-6">
-      <div className="flex flex-wrap items-start justify-between gap-4">
-        <div className="flex flex-col gap-1">
-          <h1 className="m-0 text-2xl font-semibold">
-            {t(messages.panelTitle)}
-          </h1>
-          <p className="m-0 text-sm text-quanta-pigeon">
-            {t(messages.panelDescription)}
-          </p>
-        </div>
-        {canAdminister(viewer) && (
-          <Link href={settingsHref}>{t(messages.panelSettings)}</Link>
+      <div className="grid grid-cols-[1fr_auto] items-center gap-x-3 gap-y-1">
+        <h1 className="m-0 text-2xl font-semibold">{t(messages.panelTitle)}</h1>
+        <p className="col-span-full row-start-2 m-0 text-sm text-quanta-pigeon">
+          {t(messages.panelDescription)}
+          {canAdminister(viewer) && (
+            <>
+              {' '}
+              <Link href={settingsHref}>{t(messages.panelSettings)}</Link>
+            </>
+          )}
+        </p>
+        {canAdminister(viewer) && section !== 'memberships' && (
+          <Button
+            variant="primary"
+            accent
+            className={`
+              col-start-2 row-start-1
+              max-sm:min-h-11
+            `}
+            onPress={() => setAdding(section)}
+          >
+            {t(section === 'users' ? messages.userAdd : messages.groupAdd)}
+          </Button>
         )}
       </div>
       {canAdminister(viewer) ? (
@@ -72,13 +91,29 @@ export function UsersGroupsPanel({
             ))}
           </TabList>
           <TabPanel id="users" className="px-0">
-            <UsersList viewer={viewer} basePath={basePath} openId={id} />
+            <UsersList
+              viewer={viewer}
+              basePath={basePath}
+              settingsHref={settingsHref}
+              openId={id}
+              {...addingIn('users')}
+            />
           </TabPanel>
           <TabPanel id="groups" className="px-0">
-            <GroupsList viewer={viewer} basePath={basePath} openId={id} />
+            <GroupsList
+              viewer={viewer}
+              basePath={basePath}
+              settingsHref={settingsHref}
+              openId={id}
+              {...addingIn('groups')}
+            />
           </TabPanel>
           <TabPanel id="memberships" className="px-0">
-            <MembershipMatrix viewer={viewer} basePath={basePath} />
+            <MembershipMatrix
+              viewer={viewer}
+              basePath={basePath}
+              settingsHref={settingsHref}
+            />
           </TabPanel>
         </Tabs>
       ) : (

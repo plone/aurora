@@ -300,10 +300,9 @@ describe('createUsersGroupsRestApiDriver: reading', () => {
         ...group('Editors', ['Editor'], ['anna', 'Press']),
         members: { items_total: 5, items: ['anna', 'Press'] },
       },
-      'get /@users?groups-filter%3Alist=Editors&limit=0&b_size=1': {
-        items: [{ id: 'anna', fullname: 'Anna Rossi' }],
-        items_total: 1,
-      },
+      'get /@users/anna?b_size=1': user('anna', [], [], {
+        fullname: 'Anna Rossi',
+      }),
       'get /@groups/Press': press,
     });
     const details = await createUsersGroupsRestApiDriver(
@@ -316,6 +315,30 @@ describe('createUsersGroupsRestApiDriver: reading', () => {
     ]);
     expect(details.mayHaveMoreMembers).toBe(true);
     expect(details.memberCount).toBe(5);
+    // Never the users of the group: Plone would go through the whole site.
+    expect(fake.keys().some((key) => key.includes('groups-filter'))).toBe(
+      false,
+    );
+  });
+
+  it('keeps a member that no longer exists, but fails when one could not be read', async () => {
+    const routes = {
+      ...SETTINGS,
+      'get /@groups/Editors?b_size=100': group('Editors', [], ['gone', 'anna']),
+      'get /@users/anna?b_size=1': user('anna', []),
+    };
+    const read = (extra: Record<string, unknown> = {}) =>
+      createUsersGroupsRestApiDriver(
+        fakeRequest({ ...routes, ...extra }).request,
+        BACKEND,
+      ).getGroup('Editors');
+    expect((await read()).members).toEqual([
+      { id: 'gone', title: 'gone', type: 'user' },
+      { id: 'anna', title: 'ANNA', type: 'user' },
+    ]);
+    await expect(
+      read({ 'get /@users/anna?b_size=1': refused(500, 'boom') }),
+    ).rejects.toMatchObject({ status: 500 });
   });
 
   it('leaves a group deleted since the listing out of the graph', async () => {
@@ -890,6 +913,7 @@ describe('createUsersGroupsRestApiDriver: deleting and resetting', () => {
 
   it('deletes groups, and resets passwords with an empty body', async () => {
     const fake = fakeRequest({
+      'get /@groups': [editors],
       'delete /@groups/Editors': null,
       'delete /@groups/Administrators': refused(400, 'No'),
       'post /@users/anna/reset-password': null,
@@ -907,6 +931,75 @@ describe('createUsersGroupsRestApiDriver: deleting and resetting', () => {
       failed: [{ id: 'ghost', status: 404 }],
     });
     expect(fake.dataOf('post /@users/anna/reset-password')[0]).toEqual({});
+  });
+
+  it('takes groups out of their parent groups before deleting them, one change per parent', async () => {
+    const fake = fakeRequest({
+      'get /@groups': [
+        group('Parent', ['Editor'], ['a', 'b', 'anna']),
+        group('Other', [], ['anna']),
+        group('a', ['Editor']),
+        group('b', ['Editor']),
+      ],
+      'patch /@groups/Parent': null,
+      'delete /@groups/a': null,
+      'delete /@groups/b': null,
+    });
+    expect(
+      await createUsersGroupsRestApiDriver(fake.request, BACKEND).deleteGroups([
+        'a',
+        'b',
+      ]),
+    ).toEqual({ succeeded: ['a', 'b'], failed: [], skipped: [] });
+    expect(fake.keys()).toEqual([
+      'get /@groups',
+      'patch /@groups/Parent',
+      'delete /@groups/a',
+      'delete /@groups/b',
+    ]);
+    expect(fake.dataOf('patch /@groups/Parent')).toEqual([
+      { users: { a: false, b: false } },
+    ]);
+  });
+
+  it('does not delete a group it could not take out of its parent, and says what was done when the DELETE fails', async () => {
+    const fake = fakeRequest({
+      'get /@groups': [
+        group('Managers', ['Manager'], ['a']),
+        group('Parent', [], ['b']),
+        group('a', []),
+        group('b', []),
+      ],
+      'patch /@groups/Managers': refused(400, 'No'),
+      'patch /@groups/Parent': null,
+      'delete /@groups/b': refused(504, 'Slow'),
+    });
+    const { succeeded, failed } = await createUsersGroupsRestApiDriver(
+      fake.request,
+      BACKEND,
+    ).deleteGroups(['a', 'b']);
+    expect(succeeded).toEqual([]);
+    expect(failed).toEqual([
+      { id: 'a', status: 400, details: 'No' },
+      {
+        id: 'b',
+        status: 504,
+        details: 'Slow',
+        kind: 'partiallyCleared',
+        cleared: { roles: false, groups: ['Parent'] },
+      },
+    ]);
+    expect(fake.keys()).not.toContain('delete /@groups/a');
+  });
+
+  it('deletes no group when the groups cannot be read', async () => {
+    const fake = fakeRequest({ 'get /@groups': refused(500, 'boom') });
+    expect(
+      await createUsersGroupsRestApiDriver(fake.request, BACKEND).deleteGroups([
+        'a',
+      ]),
+    ).toMatchObject({ succeeded: [], failed: [{ id: 'a', status: 500 }] });
+    expect(fake.keys()).toEqual(['get /@groups']);
   });
 
   it('has no password reset or CSV on a backend without them', () => {

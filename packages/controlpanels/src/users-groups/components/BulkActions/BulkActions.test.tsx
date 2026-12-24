@@ -61,12 +61,17 @@ const select = async (...names: string[]) => {
 };
 const press = (name: string) =>
   fireEvent.click(screen.getByRole('button', { name }));
-const confirm = async (name: string, role = 'dialog') => {
-  const dialog = await screen.findByRole(role, { name });
+/** The question names who and what, once both are chosen. */
+const confirm = async (title: string, name: string, role = 'dialog') => {
+  const dialog = await screen.findByRole(role, { name: title });
   const button = within(dialog).getByRole('button', { name });
   await waitFor(() => expect(button).toBeEnabled());
   fireEvent.click(button);
   await waitFor(() => expect(screen.queryByRole(role)).toBeNull());
+};
+const pressMore = async (name: string) => {
+  press('More…');
+  fireEvent.click(await screen.findByRole('menuitem', { name }));
 };
 const choose = async (label: RegExp, option: string) => {
   fireEvent.click(await screen.findByRole('button', { name: label }));
@@ -78,20 +83,23 @@ describe('bulk changes of users', () => {
     const { driver, notify } = renderPanel('users');
     const setUsersRoles = vi.spyOn(driver, 'setUsersRoles');
     await select('Alice Verdi', 'Anna Rossi');
-    expect(screen.getByText('Selected: 2')).toBeInTheDocument();
-    press('Assign role');
+    expect(screen.getByText('2 selected')).toBeInTheDocument();
+    press('Assign role…');
     await choose(/Role/, 'Reviewer');
     await screen.findByText('Nothing to change.');
-    await confirm('Assign role');
+    await confirm('Assign Reviewer to 1 user?', 'Assign to 1 user');
     expect(setUsersRoles).toHaveBeenCalledWith(['alice'], { Reviewer: true });
-    expect(notify).toHaveBeenCalledWith(
-      expect.objectContaining({ title: 'Assign role: 1 done' }),
-    );
+    // The notice says it, so there's no toast.
+    expect(notify).not.toHaveBeenCalled();
     expect(
-      screen.getByText('Assign role: 1 done, 0 failed, 1 left out'),
+      screen.getByText('1 updated, 1 skipped, 0 failed'),
     ).toBeInTheDocument();
-    expect(screen.queryByRole('button', { name: 'Retry failed' })).toBeNull();
-    expect(screen.queryByText(/^Selected:/)).toBeNull();
+    expect(screen.queryByRole('button', { name: /^Retry failed/ })).toBeNull();
+    expect(screen.queryByText(/ selected$/)).toBeNull();
+    const row = screen.getByRole('row', { name: /Anna Rossi/ });
+    expect(within(row).getByText('Skipped')).toBeInTheDocument();
+    press('Dismiss');
+    expect(within(row).queryByText('Skipped')).toBeNull();
   });
 
   it('retries only the ones that failed, and keeps them selected', async () => {
@@ -108,40 +116,45 @@ describe('bulk changes of users', () => {
     };
     renderPanel('users', driver);
     await select('Alice Verdi', 'Carlo Neri');
-    press('Assign role');
+    press('Assign role…');
     await choose(/Role/, 'Reviewer');
-    await confirm('Assign role');
+    await confirm('Assign Reviewer to 2 users?', 'Assign to 2 users');
     const notice = await screen.findByRole('alert');
-    expect(notice).toHaveTextContent('1 done, 1 failed, 0 left out');
+    expect(notice).toHaveTextContent('1 updated, 0 skipped, 1 failed');
     expect(notice).toHaveTextContent('Alice Verdi');
     expect(notice).not.toHaveTextContent('Carlo Neri');
-    expect(screen.getByText('Selected: 1')).toBeInTheDocument();
-    press('Retry failed');
+    expect(screen.getByText('1 selected')).toBeInTheDocument();
+    expect(screen.getByText('Not updated')).toBeInTheDocument();
+    press('Retry failed (1)');
     await waitFor(() => expect(screen.queryByRole('alert')).toBeNull());
     expect(calls).toEqual([['alice', 'carlo'], ['alice']]);
   });
 
   it('adds to a group in one change', async () => {
-    const { driver } = renderPanel('users');
+    const { driver, notify } = renderPanel('users');
     const changeMembers = vi.spyOn(driver, 'changeMembers');
     await select('Alice Verdi', 'Carlo Neri');
-    press('Add to group');
+    press('Add to group…');
     const group = await screen.findByRole('combobox', { name: /Group/ });
     group.focus();
     fireEvent.change(group, { target: { value: 'reviewers' } });
     fireEvent.click(await screen.findByRole('option', { name: 'Reviewers' }));
-    await confirm('Add to group');
+    await confirm('Add 2 users to Reviewers?', 'Add 2 users');
     expect(changeMembers).toHaveBeenCalledWith('Reviewers', {
       alice: true,
       carlo: true,
+    });
+    expect(notify).toHaveBeenCalledWith({
+      title: '2 users added to Reviewers',
+      variant: 'success',
     });
   });
 
   it('deletes users with their local roles, but not their folders', async () => {
     const { driver } = renderPanel('users');
     await select('Alice Verdi', 'Carlo Neri');
-    press('Delete users');
-    await confirm('Delete users', 'alertdialog');
+    await pressMore('Delete users…');
+    await confirm('Delete 2 users?', 'Delete 2 users', 'alertdialog');
     expect(
       (driver as ReturnType<typeof createUsersGroupsMockDriver>)
         .deleteUsersCalls,
@@ -163,7 +176,7 @@ describe('bulk changes of users', () => {
     fireEvent.change(screen.getByRole('searchbox'), {
       target: { value: 'anna' },
     });
-    await screen.findByText('Selected: 1');
+    await screen.findByText('1 selected');
   });
 
   it('offers no password reset when the backend cannot', async () => {
@@ -172,8 +185,10 @@ describe('bulk changes of users', () => {
       createUsersGroupsMockDriver({ capabilities: { passwordReset: false } }),
     );
     await select('Alice Verdi');
+    press('More…');
+    await screen.findByRole('menuitem', { name: 'Delete users…' });
     expect(
-      screen.queryByRole('button', { name: 'Send password reset' }),
+      screen.queryByRole('menuitem', { name: /^Send password reset/ }),
     ).toBeNull();
   });
 });
@@ -189,8 +204,12 @@ describe('bulk changes of groups', () => {
         'checkbox',
       ),
     );
-    press('Delete groups');
-    await confirm('Delete groups', 'alertdialog');
+    press('Delete groups…');
+    const question = await screen.findByRole('alertdialog');
+    fireEvent.click(
+      within(question).getByRole('button', { name: /^Delete \d+ groups$/ }),
+    );
+    await waitFor(() => expect(deleteGroups).toHaveBeenCalled());
     const [ids] = deleteGroups.mock.calls[0];
     expect(ids).toContain('Newsroom');
     expect(ids).not.toContain('Editors');

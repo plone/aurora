@@ -1,23 +1,12 @@
 import { Button } from '@plone/quanta';
-import {
-  useNotify,
-  useTranslate,
-} from '../../../provider/ControlPanelsProvider';
+import { useTranslate } from '../../../provider/ControlPanelsProvider';
 import type { Message } from '../../../provider/messages';
-import { errorReport, type BulkAction, type BulkKind } from '../../bulk';
+import { errorReport, type BulkAction } from '../../bulk';
 import { SKIP_REASON_MESSAGES, failureMessage, messages } from '../../messages';
 import type { BulkResult } from '../../types';
+import { useCopyDetails } from '../../useCopyDetails';
 import { Notice } from '../Notice/Notice';
-
-export const BULK_LABELS: Record<BulkKind, Message> = {
-  addToGroup: messages.bulkAddToGroup,
-  removeFromGroup: messages.bulkRemoveFromGroup,
-  addRole: messages.bulkAddRole,
-  removeRole: messages.bulkRemoveRole,
-  resetPassword: messages.bulkResetPassword,
-  deleteUsers: messages.bulkDeleteUsers,
-  deleteGroups: messages.bulkDeleteGroups,
-};
+import { BULK_LABELS } from './bulkTexts';
 
 /** The names, by why they are listed. */
 function byReason(
@@ -44,7 +33,7 @@ export function ReasonList({
 }) {
   if (items.length === 0) return null;
   return (
-    <ul className="m-0 max-h-40 list-none overflow-y-auto p-0">
+    <ul className="m-0 max-h-40 list-disc overflow-y-auto ps-5">
       {byReason(items, names).map((group) => (
         <li key={group.reason}>
           <strong className="font-medium">{group.names}:</strong> {group.reason}
@@ -58,17 +47,18 @@ export function ReasonList({
 export function SkippedList({
   skipped,
   names,
+  title,
 }: {
   skipped: BulkResult['skipped'];
+  /** With `{{number}}`. */
+  title: Message;
   names: Readonly<Record<string, string>>;
 }) {
   const t = useTranslate();
   if (skipped.length === 0) return null;
   return (
     <>
-      <p className="m-0">
-        {t(messages.bulkSkipped, { number: skipped.length })}
-      </p>
+      <p className="m-0">{t(title, { number: skipped.length })}</p>
       <ReasonList
         names={names}
         items={skipped.map(({ id, reason }) => ({
@@ -86,11 +76,19 @@ export interface Outcome {
   result: BulkResult;
   /** By id: a deleted user is no longer in the list. */
   names: Record<string, string>;
+  /** The title of the group or role. */
+  target?: string;
 }
+
+const COUNTS: Partial<Record<BulkAction['kind'], Message>> = {
+  resetPassword: messages.bulkOutcomeSent,
+  deleteUsers: messages.bulkOutcomeDeleted,
+  deleteGroups: messages.bulkOutcomeDeleted,
+};
 
 /** Stays above the list until it's dismissed, or the next bulk change. */
 export function OutcomeNotice({
-  outcome: { action, result, names },
+  outcome: { action, result, names, target },
   isRetrying,
   onRetry,
   onDismiss,
@@ -101,54 +99,60 @@ export function OutcomeNotice({
   onDismiss: () => void;
 }) {
   const t = useTranslate();
-  const notify = useNotify();
   const { succeeded, failed, skipped } = result;
 
-  const copy = async () => {
-    try {
-      await navigator.clipboard.writeText(errorReport(action.kind, failed));
-      notify({ title: t(messages.bulkCopied), variant: 'success' });
-    } catch {
-      notify({ title: t(messages.bulkCopyError), variant: 'error' });
-    }
-  };
-
+  const copy = useCopyDetails();
+  const label = t(BULK_LABELS[action.kind]);
   return (
     <Notice
-      variant={failed.length ? 'error' : 'info'}
+      variant={failed.length ? 'error' : 'warning'}
+      title={t(COUNTS[action.kind] ?? messages.bulkOutcome, {
+        succeeded: succeeded.length,
+        failed: failed.length,
+        skipped: skipped.length,
+      })}
       details={failed.map(({ details }) => details)}
+      onDismiss={isRetrying ? undefined : onDismiss}
+      actions={
+        failed.length > 0 && (
+          <>
+            <Button size="S" accent isPending={isRetrying} onPress={onRetry}>
+              {t(messages.bulkRetry, { number: failed.length })}
+            </Button>
+            <Button
+              size="S"
+              onPress={() => void copy(errorReport(action.kind, failed))}
+            >
+              {t(messages.bulkCopy)}
+            </Button>
+          </>
+        )
+      }
     >
-      <p className="m-0 font-semibold">
-        {t(messages.bulkOutcome, {
-          action: t(BULK_LABELS[action.kind]),
-          succeeded: succeeded.length,
-          failed: failed.length,
-          skipped: skipped.length,
+      <p className="m-0">
+        {t(messages.bulkOutcomeHelp, {
+          action: target
+            ? t(messages.bulkOutcomeTarget, { action: label, target })
+            : label,
         })}
       </p>
       <ReasonList
         names={names}
-        items={failed.map(({ id, status, kind }) => ({
-          id,
-          reason: t(failureMessage(status, kind)),
-        }))}
+        items={[
+          ...failed.map(({ id, status, kind }) => ({
+            id,
+            reason: t(messages.bulkFailedItem, {
+              reason: t(failureMessage(status, kind)),
+            }),
+          })),
+          ...skipped.map(({ id, reason }) => ({
+            id,
+            reason: t(messages.bulkSkippedItem, {
+              reason: t(SKIP_REASON_MESSAGES[reason]),
+            }),
+          })),
+        ]}
       />
-      <SkippedList skipped={skipped} names={names} />
-      <div className="mt-2 flex flex-wrap gap-2">
-        {failed.length > 0 && (
-          <>
-            <Button size="S" isPending={isRetrying} onPress={onRetry}>
-              {t(messages.bulkRetry)}
-            </Button>
-            <Button size="S" onPress={() => void copy()}>
-              {t(messages.bulkCopy)}
-            </Button>
-          </>
-        )}
-        <Button size="S" isDisabled={isRetrying} onPress={onDismiss}>
-          {t(messages.bulkDismiss)}
-        </Button>
-      </div>
     </Notice>
   );
 }

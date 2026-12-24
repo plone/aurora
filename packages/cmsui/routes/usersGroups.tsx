@@ -77,7 +77,15 @@ export default function UsersGroups() {
       <Plug pluggable="toolbar-top" id="button-back">
         <ToolbarBackButton href="/@@controlpanel" />
       </Plug>
-      <Container width="default" className="route-controlpanel py-6">
+      <Container
+        width="default"
+        // On a small screen the CMS toolbar is at the bottom, 64px high.
+        className={`
+          route-controlpanel py-6
+          max-md:px-4 max-md:pb-24
+          max-md:[--users-groups-bottom:calc(72px+env(safe-area-inset-bottom,0px))]
+        `}
+      >
         <UsersGroupsProviders capabilities={capabilities}>
           <UsersGroupsPanel
             viewer={viewer}

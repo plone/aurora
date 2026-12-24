@@ -9,7 +9,8 @@ const meta = {
   decorators: [withUsersGroupsMockDriver],
   args: {
     user: { id: 'anna', name: 'Anna Rossi' },
-    settings: { userFolders: false },
+    viewer: { id: 'admin', roles: ['Manager'], groups: [] },
+    settings: { userFolders: false, manyUsers: false },
     onClose: action('close'),
     onDeleted: action('deleted'),
   },
@@ -22,7 +23,7 @@ export const Default: Story = {};
 
 /** On a site with personal folders. */
 export const WithPersonalFolder: Story = {
-  args: { settings: { userFolders: true } },
+  args: { settings: { userFolders: true, manyUsers: false } },
 };
 
 /** Plone refuses it halfway. */

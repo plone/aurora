@@ -132,6 +132,23 @@ describe('the captured answers', () => {
     ]);
   });
 
+  it("tells Plone's own admin from the users of the site", () => {
+    const details = (user: unknown) =>
+      toUserDetails(user as UserResponse, info).isOutsideSite;
+    expect(details(userRoot)).toBe(true);
+    expect(details(userAnna)).toBeUndefined();
+    // A Manager of the site in no group: Plone still reports this one.
+    expect(
+      details({
+        ...userRoot,
+        groups: {
+          items_total: 1,
+          items: [{ id: 'AuthenticatedUsers', title: 'AuthenticatedUsers' }],
+        },
+      }),
+    ).toBeUndefined();
+  });
+
   it('keeps the other schema values as properties', () => {
     const details = toUserDetails(userAnna as unknown as UserResponse, info);
     expect(Object.keys(details.properties).sort()).toEqual([

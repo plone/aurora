@@ -291,9 +291,12 @@ export function toImportFile(rows: readonly ImportRow[]): Blob {
 }
 
 export interface ImportReport {
-  created: number;
+  /** The new users' ids. */
+  created: string[];
   /** The users who weren't created, with Plone's reason. */
   failed: Array<{ row: ImportRow; error: string }>;
+  /** Plone stops at some errors, and doesn't get to these. */
+  waiting: ImportRow[];
   /** The users who were created, but aren't in all their groups. */
   missingGroups: Array<{ row: ImportRow; groups: string[] }>;
 }
@@ -304,16 +307,33 @@ export function importReport(
   result: ImportResult,
 ): ImportReport {
   const failedGroups = new Set(result.groups.failed.map(({ id }) => id));
-  const report: ImportReport = { created: 0, failed: [], missingGroups: [] };
+  const report: ImportReport = {
+    created: [],
+    failed: [],
+    waiting: [],
+    missingGroups: [],
+  };
   rows.forEach((row, i) => {
     const answer = result.rows[i];
     if (!answer?.userId) {
-      report.failed.push({ row, error: answer?.error ?? '' });
+      if (answer?.error) report.failed.push({ row, error: answer.error });
+      else report.waiting.push(row);
       return;
     }
-    report.created++;
+    report.created.push(answer.userId);
     const groups = row.groups.filter((id) => failedGroups.has(id));
     if (groups.length) report.missingGroups.push({ row, groups });
   });
   return report;
 }
+
+/** The report of an import and of the one that tried its waiting rows again. */
+export const mergeReports = (
+  before: ImportReport,
+  after: ImportReport,
+): ImportReport => ({
+  created: [...before.created, ...after.created],
+  failed: [...before.failed, ...after.failed],
+  waiting: after.waiting,
+  missingGroups: [...before.missingGroups, ...after.missingGroups],
+});

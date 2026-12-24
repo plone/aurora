@@ -1,16 +1,26 @@
-import { useState, type FormEvent } from 'react';
+import { useCallback, useState, type FormEvent } from 'react';
 import { Form } from 'react-aria-components';
-import { Button, Dialog, Heading, Modal, TextField } from '@plone/quanta';
+import {
+  Button,
+  Dialog,
+  Heading,
+  Modal,
+  TextAreaField,
+  TextField,
+} from '@plone/quanta';
 import {
   useNotify,
   useTranslate,
 } from '../../../provider/ControlPanelsProvider';
+import { slugify } from '../../../shared/slugify';
+import { useDriverData } from '../../../shared/useDriverData';
 import { useUsersGroupsDriver } from '../../driver';
 import { toFailure, type Failure } from '../../failure';
 import { groupRoleOptions } from '../../groupForm';
 import { messages } from '../../messages';
 import type { RoleInfo, Viewer } from '../../types';
 import { useRoleTitle } from '../../useRoleTitle';
+import { RequiredMark } from '../ListParts/RequiredMark';
 import { Notice } from '../Notice/Notice';
 import { RolesField } from '../RolesField/RolesField';
 
@@ -61,9 +71,19 @@ function AddGroupForm({
 
   const setValue = (name: keyof typeof values) => (value: string) =>
     setValues((current) => ({ ...current, [name]: value }));
-  const id = values.id.trim();
   const title = values.title.trim();
-  const isValid = id !== '' && title !== '';
+  // Suggested until it's edited.
+  const [isIdEdited, setIsIdEdited] = useState(false);
+  const idText = isIdEdited ? values.id : slugify(values.title);
+  const id = idText.trim();
+  // Only to say it early: without it, Plone refuses the id.
+  const loadIds = useCallback(
+    async () => (await driver.listGroupGraph()).map((group) => group.id),
+    [driver],
+  );
+  const { data: ids } = useDriverData(loadIds);
+  const isTaken = !!ids?.includes(id);
+  const isValid = id !== '' && title !== '' && !isTaken;
 
   const onSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -94,6 +114,9 @@ function AddGroupForm({
       <Heading slot="title" className="m-0 text-xl font-semibold">
         {t(messages.groupAdd)}
       </Heading>
+      <p className="m-0 -mt-2 text-sm text-quanta-iron">
+        {t(messages.groupAddHelp)}
+      </p>
       <TextField
         label={t(messages.groupTitle)}
         value={values.title}
@@ -104,12 +127,18 @@ function AddGroupForm({
       <TextField
         label={t(messages.groupId)}
         description={t(messages.groupIdHelp)}
-        value={values.id}
-        onChange={setValue('id')}
+        value={idText}
+        onChange={(value) => {
+          // Emptied, it's suggested again.
+          setIsIdEdited(value !== '');
+          setValue('id')(value);
+        }}
         autoComplete="off"
         isRequired
+        isInvalid={isTaken}
+        errorMessage={t(messages.groupIdTaken)}
       />
-      <TextField
+      <TextAreaField
         label={t(messages.groupDescription)}
         value={values.description}
         onChange={setValue('description')}
@@ -140,7 +169,8 @@ function AddGroupForm({
           {t(messages.groupCreateError)} {t(failure.message)}
         </Notice>
       )}
-      <div className="flex justify-end gap-2">
+      <div className="flex flex-wrap items-center justify-end gap-2">
+        <RequiredMark />
         <Button onPress={onClose} isDisabled={isSubmitting}>
           {t(messages.userCancel)}
         </Button>
@@ -151,7 +181,7 @@ function AddGroupForm({
           isDisabled={!isValid}
           isPending={isSubmitting}
         >
-          {t(messages.userCreate)}
+          {t(messages.groupCreate)}
         </Button>
       </div>
     </Form>

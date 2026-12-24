@@ -5,8 +5,9 @@ import {
 } from '../../../provider/ControlPanelsProvider';
 import { runBulk, type BulkAction, type BulkPlan } from '../../bulk';
 import { useUsersGroupsDriver } from '../../driver';
-import { messages } from '../../messages';
-import { BULK_LABELS, type Outcome } from './OutcomeNotice';
+import { counted } from '../../messages';
+import { BULK_TEXTS } from './bulkTexts';
+import type { Outcome } from './OutcomeNotice';
 
 /**
  * Runs bulk changes, and keeps what the last one did while there's something
@@ -23,17 +24,19 @@ export function useBulkOutcome(onSettled: (failedIds: string[]) => void) {
     action: BulkAction,
     plan: BulkPlan,
     names: Outcome['names'],
+    target?: string,
   ) => {
     setIsRunning(true);
     const result = await runBulk(driver, action, plan);
     setIsRunning(false);
     const isPartial = result.failed.length + result.skipped.length > 0;
-    setOutcome(isPartial ? { action, result, names } : undefined);
-    if (result.succeeded.length > 0) {
+    setOutcome(isPartial ? { action, result, names, target } : undefined);
+    const number = result.succeeded.length;
+    if (number > 0 && !isPartial) {
       notify({
-        title: t(messages.bulkDone, {
-          action: t(BULK_LABELS[action.kind]),
-          number: result.succeeded.length,
+        title: t(counted(number, BULK_TEXTS[action.kind].done), {
+          number,
+          target: target ?? '',
         }),
         variant: 'success',
       });
@@ -48,13 +51,21 @@ export function useBulkOutcome(onSettled: (failedIds: string[]) => void) {
     /** Only the ones that failed. */
     retry: () => {
       if (!outcome) return;
-      const { action, result, names } = outcome;
+      const { action, result, names, target } = outcome;
       void run(
         action,
         { ids: result.failed.map(({ id }) => id), skipped: [] },
         names,
+        target,
       );
     },
     dismiss: () => setOutcome(undefined),
+    /** What it did to a row, when it didn't change it. */
+    markOf: (id: string): 'failed' | 'skipped' | undefined =>
+      outcome?.result.failed.some((item) => item.id === id)
+        ? 'failed'
+        : outcome?.result.skipped.some((item) => item.id === id)
+          ? 'skipped'
+          : undefined,
   };
 }

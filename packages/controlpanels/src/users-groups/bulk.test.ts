@@ -178,6 +178,35 @@ describe('planUsers', () => {
       planOf({ kind: 'resetPassword' }, user('ann', { email: '' })).skipped,
     ).toEqual([{ id: 'ann', reason: 'noEmail' }]);
   });
+
+  it('leaves the site its last Manager', () => {
+    const ann = user('ann', { direct: ['Manager'] });
+    const bob = user('bob', { direct: ['Manager'] });
+    // Plone's own admin, outside the site.
+    const root: Viewer = {
+      id: 'root',
+      roles: ['Manager'],
+      groups: [],
+      siteManagers: ['ann', 'bob'].map((id) => ({
+        id,
+        roles: ['Manager'],
+        groups: [],
+      })),
+    };
+    const actions: UsersBulkAction[] = [
+      { kind: 'removeRole', role: 'Manager' },
+      {
+        kind: 'deleteUsers',
+        options: { deleteLocalRoles: true, deleteMemberAreas: false },
+      },
+    ];
+    for (const action of actions) {
+      expect(planUsers(action, [ann, bob], root, index)).toEqual({
+        ids: ['ann'],
+        skipped: [{ id: 'bob', reason: 'lastManager' }],
+      });
+    }
+  });
 });
 
 describe('planGroupsDeletion', () => {

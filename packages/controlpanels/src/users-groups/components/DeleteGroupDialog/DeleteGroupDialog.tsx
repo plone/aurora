@@ -82,7 +82,7 @@ function Confirmation({
         </Notice>
       )}
       <div className="flex justify-end gap-2">
-        <Button onPress={onClose} isDisabled={isDeleting}>
+        <Button autoFocus onPress={onClose} isDisabled={isDeleting}>
           {t(messages.userCancel)}
         </Button>
         <Button

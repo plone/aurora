@@ -10,6 +10,7 @@ import {
   ControlPanelsProvider,
   type Notify,
 } from '../../../provider/ControlPanelsProvider';
+import { csvBlob, readCsvFile } from '../../csv';
 import { UsersGroupsDriverProvider } from '../../driver';
 import { createUsersGroupsMockDriver } from '../../mock/createMockDriver';
 import { UsersGroupsPanel } from '../UsersGroupsPanel/UsersGroupsPanel';
@@ -77,23 +78,79 @@ describe('importing users', () => {
       'username,email,fullname,groups\nzed,zed@x.org,Zed Zink,Editors\nanna,anna@x.org,Anna,\nlate,late@x.org,,\n',
     );
 
-    await screen.findByText('To import: 2. Left out because of a problem: 1.');
-    expect(document.activeElement).toHaveTextContent('Import users');
-    expect(screen.getByRole('row', { name: /Anna/ })).toHaveTextContent(
-      "Won't be importedThe site already has this user",
+    await screen.findByText('Rows ready: 2. Left out: 1');
+    expect(document.activeElement).toHaveTextContent('Check the rows');
+    // Only the problems, to start with.
+    expect(screen.queryByRole('row', { name: /zed/ })).toBeNull();
+    expect(screen.getByRole('row', { name: /anna/ })).toHaveTextContent(
+      'ErrorThe site already has this user',
     );
-    fireEvent.click(await button('Import: 2'));
+    fireEvent.click(screen.getByRole('radio', { name: 'All 3' }));
+    expect(screen.getByRole('row', { name: /zed/ })).toHaveTextContent('Ready');
+    fireEvent.click(await button('Create 2 users'));
 
     const dialog = await screen.findByRole('dialog');
-    await within(dialog).findByText('Users created: 1. Not created: 1.');
+    await within(dialog).findByText('1 created, 1 failed, 0 not imported');
     expect(dialog).toHaveTextContent(
-      'Line 4, late: The username is already in use.',
+      'Row 4 (late): The username is already in use.',
     );
+    expect(
+      within(dialog).queryByRole('button', { name: /^Retry remaining/ }),
+    ).toBeNull();
     expect((await driver.getUser('zed')).groups.map(({ id }) => id)).toContain(
       'Editors',
     );
-    fireEvent.click(within(dialog).getByRole('button', { name: 'Close' }));
+    fireEvent.click(
+      within(dialog).getByRole('button', { name: 'Show the new user' }),
+    );
     await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
+    // First in the list, and marked.
+    await waitFor(() =>
+      expect(screen.getAllByRole('row')[1]).toHaveTextContent('Zed ZinkNew'),
+    );
+  });
+
+  it('tries the rows again that Plone did not get to', async () => {
+    const driver = createUsersGroupsMockDriver();
+    const { importUsersCsv } = driver;
+    const files: string[] = [];
+    driver.importUsersCsv = async (file) => {
+      files.push(await readCsvFile(file));
+      const result = await importUsersCsv!(
+        files.length > 1 ? file : csvBlob(files[0].split('\r\n')[0]),
+      );
+      return files.length > 1
+        ? result
+        : { ...result, rows: [2, 3].map((line) => ({ line, error: '' })) };
+    };
+    const { notify } = renderPanel(driver);
+    await chooseFile('username,email\nzed,zed@x.org\nyan,yan@x.org');
+    fireEvent.click(await button('Create 2 users'));
+    await screen.findByText(/Rows not imported yet: 2, 3/);
+    fireEvent.click(await button('Retry remaining rows (2)'));
+    await screen.findByRole('heading', { name: '2 users created' });
+    expect(files[1]).toBe(files[0]);
+    expect(notify).toHaveBeenCalledWith({
+      title: '2 users created',
+      variant: 'success',
+    });
+  });
+
+  it('marks nothing as created when Plone refuses the rows', async () => {
+    const driver = createUsersGroupsMockDriver();
+    driver.importUsersCsv = () =>
+      Promise.resolve({
+        rows: [],
+        validationErrors: [
+          { line: 2, column: 'roles', message: 'Unknown', blocking: true },
+        ],
+        groups: { succeeded: [], failed: [], skipped: [] },
+      });
+    renderPanel(driver);
+    await chooseFile('username,email\nzed,zed@x.org');
+    fireEvent.click(await button('Create 1 user'));
+    expect(await screen.findByRole('alert')).toHaveTextContent('Unknown');
+    expect(await button('Create 1 user')).toBeEnabled();
   });
 
   it("can't import a file without the columns it needs", async () => {
@@ -102,7 +159,7 @@ describe('importing users', () => {
     expect(await screen.findByRole('alert')).toHaveTextContent(
       'The file has no column "username".',
     );
-    expect(await button('Import: 0')).toBeDisabled();
+    expect(await button('Create 0 users')).toBeDisabled();
   });
 
   it('keeps the rows when the import fails, and says why', async () => {
@@ -115,12 +172,12 @@ describe('importing users', () => {
       .mockRejectedValueOnce(new Error('Failed to fetch'));
     renderPanel(driver);
     await chooseFile('username,email\nzed,zed@x.org');
-    fireEvent.click(await button('Import: 1'));
+    fireEvent.click(await button('Create 1 user'));
     const alert = await screen.findByRole('alert');
     expect(alert).toHaveTextContent("The users couldn't be imported.");
     expect(alert).not.toHaveTextContent('Some may have been created');
 
-    fireEvent.click(await button('Import: 1'));
+    fireEvent.click(await button('Create 1 user'));
     await screen.findByText(/Some may have been created/);
   });
 });

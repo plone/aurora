@@ -17,7 +17,7 @@ const compare = (a: string, b: string) =>
   a.localeCompare(b, undefined, { sensitivity: 'base', numeric: true });
 
 /**
- * The loaded users with a role, sorted. plone.restapi neither sorts nor
+ * The given users with a role, sorted. plone.restapi neither sorts nor
  * filters by role, so this only covers what's loaded.
  */
 export function arrangeUsers(
@@ -26,10 +26,13 @@ export function arrangeUsers(
     role,
     sort,
     roleTitle,
+    first = [],
   }: {
     role?: string;
     sort: UsersSort;
     roleTitle: (id: string) => string;
+    /** The users to put before the others. */
+    first?: readonly string[];
   },
 ): UserSummary[] {
   const text = (user: UserSummary): string => {
@@ -50,6 +53,7 @@ export function arrangeUsers(
     .map((user) => ({ user, value: text(user) }))
     .sort(
       (a, b) =>
+        Number(first.includes(b.user.id)) - Number(first.includes(a.user.id)) ||
         Number(!a.value) - Number(!b.value) ||
         sign * compare(a.value, b.value) ||
         compare(userTitle(a.user), userTitle(b.user)),

@@ -112,6 +112,11 @@ export interface UsersGroupsDriver {
   createGroup(group: NewGroup): Promise<GroupSummary>;
   /** Saves, then reads the group again and reports what didn't stick. */
   updateGroup(id: string, changes: GroupChanges): Promise<UpdateGroupResult>;
+  /**
+   * Plone keeps a deleted group's id in the groups it was a member of, and a
+   * group created later with the same id gets their roles, so a driver first
+   * takes it out of them, with the same failures as `deleteUsers`.
+   */
   deleteGroups(ids: string[]): Promise<BulkResult>;
   /** One group, many principals, in one change. */
   changeMembers(groupId: string, changes: MembershipChanges): Promise<void>;

@@ -66,6 +66,22 @@ const RESERVED_PROPERTIES = [
 ];
 
 const userPath = (id: string) => `/@users/${encodeURIComponent(id)}`;
+/** What was already taken off each user or group that is to be deleted. */
+type Cleared = Map<string, { roles: boolean; groups: string[] }>;
+
+const nothingCleared = (ids: readonly string[]): Cleared =>
+  new Map(ids.map((id) => [id, { roles: false, groups: [] }]));
+
+/** The answer, or `undefined` for something that doesn't exist (404). */
+async function optional<T>(answer: Promise<T>): Promise<T | undefined> {
+  try {
+    return await answer;
+  } catch (error) {
+    if (statusOf(error) === 404) return undefined;
+    throw error;
+  }
+}
+
 const groupPath = (id: string) => `/@groups/${encodeURIComponent(id)}`;
 
 type GroupInfo = Map<string, { title: string; roles: string[] }>;
@@ -315,6 +331,69 @@ export function createUsersGroupsRestApiDriver(
     );
   }
 
+  /**
+   * Takes the principals (users or groups) out of every group in `allGroups`
+   * that has them, with one PATCH per group: only those groups get a change
+   * (Plone ignores removing a non-member anyway). Skips the ones that failed
+   * already, and records in `failed` and `cleared` how it went.
+   */
+  async function leaveGroups(
+    ids: readonly string[],
+    allGroups: readonly GroupResponse[],
+    failed: Map<string, unknown>,
+    cleared: Cleared,
+  ): Promise<void> {
+    const remaining = ids.filter((id) => !failed.has(id));
+    const byGroup = new Map<string, string[]>();
+    for (const group of allGroups) {
+      const members = group.members?.items ?? [];
+      const inside = remaining.filter((id) => members.includes(id));
+      if (inside.length > 0) byGroup.set(group.id, inside);
+    }
+    const removal = await settleAll(
+      [...byGroup.keys()],
+      async (group) => {
+        const principals = byGroup.get(group) as string[];
+        try {
+          await patchMembers(
+            group,
+            Object.fromEntries(principals.map((id) => [id, false])),
+          );
+        } catch (error) {
+          // A group deleted meanwhile has no member left to remove.
+          if (statusOf(error) === 404) return;
+          throw error;
+        }
+        for (const id of principals) cleared.get(id)?.groups.push(group);
+      },
+      { concurrency: CONCURRENCY },
+    );
+    for (const { item: group, error } of removal.failed) {
+      for (const id of byGroup.get(group) ?? []) {
+        if (!failed.has(id)) failed.set(id, error);
+      }
+    }
+  }
+
+  const deletionResult = (
+    ids: readonly string[],
+    failed: ReadonlyMap<string, unknown>,
+    cleared: Cleared,
+  ): BulkResult => ({
+    succeeded: ids.filter((id) => !failed.has(id)),
+    failed: ids
+      .filter((id) => failed.has(id))
+      .map((id): BulkFailure => {
+        const failure = toBulkFailure(id, failed.get(id));
+        const done = cleared.get(id);
+        // Say what was already taken off the user or group.
+        return done && (done.roles || done.groups.length > 0)
+          ? { ...failure, kind: 'partiallyCleared', cleared: done }
+          : failure;
+      }),
+    skipped: [],
+  });
+
   const driver: UsersGroupsDriver = {
     capabilities,
 
@@ -491,9 +570,7 @@ export function createUsersGroupsRestApiDriver(
         }
       }
       const failed = new Map<string, unknown>();
-      const cleared = new Map<string, { roles: boolean; groups: string[] }>(
-        ids.map((id) => [id, { roles: false, groups: [] }]),
-      );
+      const cleared = nothingCleared(ids);
 
       const roles = await settleAll(
         ids,
@@ -515,40 +592,7 @@ export function createUsersGroupsRestApiDriver(
       );
       for (const { item, error } of roles.failed) failed.set(item, error);
 
-      // Only the groups the user is a member of get a change: the complete
-      // listing says which (Plone ignores removing a non-member anyway).
-      const remaining = ids.filter((id) => !failed.has(id));
-      const byGroup = new Map<string, string[]>();
-      if (remaining.length > 0) {
-        for (const group of allGroups) {
-          const members = group.members?.items ?? [];
-          const inside = remaining.filter((id) => members.includes(id));
-          if (inside.length > 0) byGroup.set(group.id, inside);
-        }
-      }
-      const removal = await settleAll(
-        [...byGroup.keys()],
-        async (group) => {
-          const users = byGroup.get(group) as string[];
-          try {
-            await patchMembers(
-              group,
-              Object.fromEntries(users.map((id) => [id, false])),
-            );
-          } catch (error) {
-            // A group deleted meanwhile has no member left to remove.
-            if (statusOf(error) === 404) return;
-            throw error;
-          }
-          for (const id of users) cleared.get(id)?.groups.push(group);
-        },
-        { concurrency: CONCURRENCY },
-      );
-      for (const { item: group, error } of removal.failed) {
-        for (const id of byGroup.get(group) ?? []) {
-          if (!failed.has(id)) failed.set(id, error);
-        }
-      }
+      await leaveGroups(ids, allGroups, failed, cleared);
 
       const deletion = await settleAll(
         ids.filter((id) => !failed.has(id)),
@@ -564,20 +608,7 @@ export function createUsersGroupsRestApiDriver(
       );
       for (const { item, error } of deletion.failed) failed.set(item, error);
 
-      return {
-        succeeded: ids.filter((id) => !failed.has(id)),
-        failed: ids
-          .filter((id) => failed.has(id))
-          .map((id): BulkFailure => {
-            const failure = toBulkFailure(id, failed.get(id));
-            const done = cleared.get(id);
-            // Say what was already taken off the user.
-            return done && (done.roles || done.groups.length > 0)
-              ? { ...failure, kind: 'partiallyCleared', cleared: done }
-              : failure;
-          }),
-        skipped: [],
-      };
+      return deletionResult(ids, failed, cleared);
     },
 
     async searchGroups({ search, limit = DEFAULT_LIMIT }) {
@@ -601,37 +632,41 @@ export function createUsersGroupsRestApiDriver(
         withQuery(groupPath(id), [['b_size', membersLimit]]),
       );
       const ids = group.members?.items ?? [];
-      // Users in the group, also through other groups: for the titles.
-      const users = await request<UsersListResponse>(
-        'get',
-        withQuery('/@users', [
-          ['groups-filter:list', id],
-          ['limit', 0],
-          ['b_size', 1],
-        ]),
-      );
-      const titles = new Map(
-        users.items.map((user) => [user.id, user.fullname || user.id]),
-      );
-      const unknown = ids.filter((member) => !titles.has(member));
+      // The listing only has ids. One request each, for the members shown:
+      // asking for the group's users (`groups-filter`) makes Plone go through
+      // every user of the site and answer with all the ones in the group,
+      // however large it is and however few are shown.
       const settled = await settleAll(
-        unknown,
-        (member) => request<GroupResponse>('get', groupPath(member)),
+        ids,
+        async (member): Promise<PrincipalRef> => {
+          const found = await optional(
+            request<UserResponse>(
+              'get',
+              withQuery(userPath(member), [['b_size', 1]]),
+            ),
+          );
+          if (found) {
+            return {
+              id: member,
+              title: found.fullname || member,
+              type: 'user',
+            };
+          }
+          const nested = await optional(
+            request<GroupResponse>('get', groupPath(member)),
+          );
+          return nested
+            ? { id: member, title: nested.title || member, type: 'group' }
+            : // Neither: a deleted user or group that is still a member.
+              { id: member, title: member, type: 'user' };
+        },
         { concurrency: CONCURRENCY },
       );
-      const groups = new Map(
+      if (settled.failed.length > 0) throw settled.failed[0].error;
+      const byId = new Map(
         settled.succeeded.map(({ item, value }) => [item, value]),
       );
-      const failure = settled.failed.find(
-        ({ error }) => statusOf(error) !== 404,
-      );
-      if (failure) throw failure.error;
-      const members: PrincipalRef[] = ids.map((member) => {
-        const found = groups.get(member);
-        return found
-          ? { id: member, title: found.title || member, type: 'group' }
-          : { id: member, title: titles.get(member) ?? member, type: 'user' };
-      });
+      const members = ids.map((id) => byId.get(id) as PrincipalRef);
       const total = group.members?.items_total ?? ids.length;
       const details: GroupDetails = {
         ...toGroupSummary(group),
@@ -692,7 +727,32 @@ export function createUsersGroupsRestApiDriver(
       return { group, notSaved };
     },
 
-    deleteGroups: (ids) => bulk(ids, (id) => request('delete', groupPath(id))),
+    async deleteGroups(ids) {
+      if (ids.length === 0) return { succeeded: [], failed: [], skipped: [] };
+      // Plone keeps a deleted group's id in the groups it was a member of, and
+      // a group created later with the same id gets their roles: take it out
+      // of them first. A group whose step fails is not deleted.
+      let allGroups: GroupResponse[];
+      try {
+        allGroups = await listGroupsComplete();
+      } catch (error) {
+        return {
+          succeeded: [],
+          failed: ids.map((id) => toBulkFailure(id, error)),
+          skipped: [],
+        };
+      }
+      const failed = new Map<string, unknown>();
+      const cleared = nothingCleared(ids);
+      await leaveGroups(ids, allGroups, failed, cleared);
+      const deletion = await settleAll(
+        ids.filter((id) => !failed.has(id)),
+        (id) => request('delete', groupPath(id)),
+        { concurrency: CONCURRENCY },
+      );
+      for (const { item, error } of deletion.failed) failed.set(item, error);
+      return deletionResult(ids, failed, cleared);
+    },
 
     async changeMembers(groupId, changes) {
       if (Object.keys(changes).length === 0) return;

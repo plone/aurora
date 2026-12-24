@@ -22,6 +22,8 @@ export function arrangeGroups(
   groups: readonly GroupRow[],
   sort: GroupsSort,
   roleTitle: (id: string) => string,
+  /** Leaves out the groups without it. */
+  role?: string,
 ): GroupRow[] {
   const text = (group: GroupRow) => {
     switch (sort.column) {
@@ -37,6 +39,10 @@ export function arrangeGroups(
   };
   const sign = sort.direction === 'descending' ? -1 : 1;
   return groups
+    .filter(
+      ({ assignments }) =>
+        !role || assignments.some((assignment) => assignment.role === role),
+    )
     .map((group) => ({ group, value: text(group) }))
     .sort(
       (a, b) =>

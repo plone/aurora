@@ -11,6 +11,12 @@ export interface Viewer {
   roles: string[];
   /** All the groups the viewer is in, also through other groups. */
   groups: string[];
+  /**
+   * The site's Managers, for a viewer who isn't one of its users (Plone's own
+   * `admin`): only they could take the last one away. Left out when it isn't
+   * known. The screens fill it in.
+   */
+  siteManagers?: Viewer[];
 }
 
 export interface UsersGroupsSettings {
@@ -97,6 +103,8 @@ export interface UserSummary {
 export interface UserDetails extends UserSummary {
   /** The other `@userschema` values (home_page, description, location, portrait, ...). */
   properties: Record<string, unknown>;
+  /** Plone's own `admin`, from outside the site: no user list has them. */
+  isOutsideSite?: boolean;
 }
 
 export interface GroupSummary {
@@ -199,6 +207,8 @@ export type SkipReason =
   | 'self'
   /** The viewer would lose their own access. */
   | 'ownAccess'
+  /** The site would have no Manager left. */
+  | 'lastManager'
   /** Already as asked. */
   | 'unchanged'
   /** The role or membership to take away comes from another group. */
@@ -214,9 +224,9 @@ export interface BulkFailure {
   /** Plone answered with a success but didn't apply the change (e.g. an unknown group ignored). `status` is then undefined too, so this tells it from a network error. */
   kind?: 'notApplied' | 'partiallyCleared';
   /**
-   * With `kind: 'partiallyCleared'` (`deleteUsers`): what was already taken
-   * from the user before a later step failed, so they are not deleted but no
-   * longer have these roles and groups.
+   * With `kind: 'partiallyCleared'` (`deleteUsers` and `deleteGroups`): what
+   * was already taken from the user or group before a later step failed, so
+   * they are not deleted but no longer have these roles and groups.
    */
   cleared?: { roles: boolean; groups: string[] };
 }

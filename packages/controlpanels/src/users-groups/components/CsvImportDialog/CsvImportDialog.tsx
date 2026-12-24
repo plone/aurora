@@ -12,20 +12,27 @@ import {
   Cell,
   Column,
   Dialog,
+  DropZone,
   Heading,
   Modal,
   Row,
   Table,
   TableBody,
   TableHeader,
+  ToggleButton,
+  ToggleButtonGroup,
 } from '@plone/quanta';
-import { useTranslate } from '../../../provider/ControlPanelsProvider';
+import {
+  useNotify,
+  useTranslate,
+} from '../../../provider/ControlPanelsProvider';
 import { errorMessage, statusOf } from '../../../shared/restapi/request';
 import { useDriverData } from '../../../shared/useDriverData';
 import { csvBlob, formatCsv, readCsvFile } from '../../csv';
 import {
   csvColumns,
   importReport,
+  mergeReports,
   planImport,
   toImportFile,
   type ImportNote,
@@ -37,7 +44,7 @@ import { download } from '../../download';
 import { useUsersGroupsDriver } from '../../driver';
 import { toFailure } from '../../failure';
 import { buildGroupIndex, type GroupIndex } from '../../groupGraph';
-import { messages } from '../../messages';
+import { counted, messages } from '../../messages';
 import type {
   CsvProblem,
   RoleInfo,
@@ -45,12 +52,15 @@ import type {
   Viewer,
 } from '../../types';
 import { useRoleTitle } from '../../useRoleTitle';
+import { useCopyDetails } from '../../useCopyDetails';
+import { LoadError } from '../ListParts/ListParts';
 import { Notice } from '../Notice/Notice';
+import { StatusChip } from '../StatusChip/StatusChip';
 
 /** Every user, to tell who the site already has: only without "many users". */
 const ALL_USERS = 10_000;
 /** More rows would make the dialog slow, and nobody reads them all. */
-const ROWS_SHOWN = 100;
+const ROWS_PAGE = 50;
 
 export interface CsvImportDialogProps {
   isOpen: boolean;
@@ -60,6 +70,8 @@ export interface CsvImportDialogProps {
   roles: RoleInfo[];
   /** Called when users were created, or may have been. The dialog stays open with the result. */
   onImported: () => void;
+  /** Closes the dialog to show the new users in the list. */
+  onShowUsers: (ids: string[]) => void;
 }
 
 /**
@@ -105,6 +117,7 @@ function CsvImport({
   settings,
   roles,
   onImported,
+  onShowUsers,
   isImporting,
   setIsImporting,
 }: Omit<CsvImportDialogProps, 'isOpen'> & {
@@ -112,6 +125,7 @@ function CsvImport({
   setIsImporting: (isImporting: boolean) => void;
 }) {
   const t = useTranslate();
+  const notify = useNotify();
   const driver = useUsersGroupsDriver();
   const { manyUsers, useEmailAsLogin } = settings;
 
@@ -144,8 +158,7 @@ function CsvImport({
   );
   const ready = plan?.rows.filter((row) => row.problems.length === 0) ?? [];
 
-  const onSelect = async (files: FileList | null) => {
-    const chosen = files?.[0];
+  const onSelect = async (chosen: File | undefined) => {
     if (!chosen) return;
     setOutcome(undefined);
     try {
@@ -157,21 +170,42 @@ function CsvImport({
     }
   };
 
-  const onImport = async () => {
+  const [retryError, setRetryError] = useState<Outcome>();
+
+  /** `before` is the import whose waiting rows are tried again. */
+  const onImport = async (rows: ImportRow[], before?: ImportReport) => {
     if (!driver.importUsersCsv || isImporting) return;
     setIsImporting(true);
-    setOutcome(undefined);
+    // What a retry comes to doesn't replace what is already created.
+    const fail = before ? setRetryError : setOutcome;
+    if (!before) setOutcome(undefined);
+    setRetryError(undefined);
     try {
-      const result = await driver.importUsersCsv(toImportFile(ready));
+      const result = await driver.importUsersCsv(toImportFile(rows));
       if (result.validationErrors.length) {
-        setOutcome({ kind: 'refused', problems: result.validationErrors });
+        fail({ kind: 'refused', problems: result.validationErrors });
       } else {
-        const report = importReport(ready, result);
-        setOutcome({ kind: 'done', report });
-        if (report.created > 0) onImported();
+        const report = importReport(rows, result);
+        setOutcome({
+          kind: 'done',
+          report: before ? mergeReports(before, report) : report,
+        });
+        if (report.created.length) onImported();
+        if (report.created.length === rows.length && !report.missingGroups[0]) {
+          notify({
+            title: t(
+              counted(rows.length, {
+                one: messages.csvResultAllOne,
+                other: messages.csvResultAll,
+              }),
+              { number: rows.length },
+            ),
+            variant: 'success',
+          });
+        }
       }
     } catch (reason) {
-      setOutcome({ kind: 'error', error: reason });
+      fail({ kind: 'error', error: reason });
       if (statusOf(reason) === undefined) onImported();
     } finally {
       setIsImporting(false);
@@ -188,37 +222,52 @@ function CsvImport({
     shown.current = step;
   }, [step]);
 
-  const picker = (label: string, isPrimary = false) => (
+  const picker = (label: string, size?: 'S') => (
     <FileTrigger
       acceptedFileTypes={['.csv', 'text/csv']}
-      onSelect={(files) => void onSelect(files)}
+      onSelect={(files) => void onSelect(files?.[0])}
     >
-      <Button
-        {...(isPrimary ? { variant: 'primary', accent: true } : {})}
-        isDisabled={isImporting}
-      >
+      <Button accent size={size} isDisabled={isImporting}>
         {label}
       </Button>
     </FileTrigger>
+  );
+  const report = outcome?.kind === 'done' ? outcome.report : undefined;
+  const isComplete =
+    !!report && report.failed.length + report.waiting.length === 0;
+  const createdTitle = t(
+    counted(report?.created.length ?? 0, {
+      one: messages.csvResultAllOne,
+      other: messages.csvResultAll,
+    }),
+    { number: report?.created.length ?? 0 },
   );
 
   return (
     <div className="flex flex-col gap-4 text-sm">
       <div ref={heading} tabIndex={-1} className="outline-none">
+        <p className="m-0 text-xs font-medium text-quanta-pigeon">
+          {t(messages.csvStep, {
+            step: step === 'choose' ? 1 : step === 'preview' ? 2 : 3,
+          })}
+        </p>
         <Heading slot="title" className="m-0 text-xl font-semibold">
-          {t(messages.csvImportTitle)}
+          {step === 'choose'
+            ? t(messages.csvImportTitle)
+            : step === 'preview'
+              ? t(messages.csvCheckTitle)
+              : isComplete
+                ? createdTitle
+                : t(messages.csvResultPartial)}
         </Heading>
       </div>
 
       {error && (
-        <div className="flex flex-col items-start gap-3">
-          <Notice variant="error" details={[toFailure(error).details]}>
-            {t(messages.usersLoadError)} {t(toFailure(error).message)}
-          </Notice>
-          <Button onPress={() => void reload()}>
-            {t(messages.usersRetry)}
-          </Button>
-        </div>
+        <LoadError
+          message={messages.usersLoadError}
+          error={error}
+          onRetry={() => void reload()}
+        />
       )}
       {hasReadError && (
         <Notice variant="error">{t(messages.csvReadError)}</Notice>
@@ -226,26 +275,61 @@ function CsvImport({
 
       {step === 'choose' && (
         <>
+          <p className="m-0 text-quanta-iron">{t(messages.csvIntro)}</p>
+          <DropZone
+            aria-label={t(messages.csvDrop)}
+            getDropOperation={() => 'copy'}
+            onDrop={async ({ items }) => {
+              const item = items.find(({ kind }) => kind === 'file');
+              if (item?.kind === 'file') await onSelect(await item.getFile());
+            }}
+          >
+            <div className="flex flex-col items-center gap-2">
+              <span>{t(messages.csvDrop)}</span>
+              <span className="text-sm text-quanta-iron">
+                {t(messages.csvOr)}
+              </span>
+              {picker(t(messages.csvChoose))}
+            </div>
+          </DropZone>
           <Instructions context={context} />
           <p role="status" className="m-0">
             {file && !error && t(messages.csvReading)}
           </p>
           <Footer>
             <Button onPress={onClose}>{t(messages.userCancel)}</Button>
-            {picker(t(messages.csvChoose), true)}
           </Footer>
         </>
       )}
 
       {step === 'preview' && plan && context && file && (
         <>
-          <p className="m-0 font-semibold wrap-anywhere">{file.name}</p>
+          <div className="flex flex-wrap items-center gap-2 wrap-anywhere">
+            <span>
+              <strong className="font-semibold">{file.name}</strong>
+              {!plan.error && (
+                <span className="text-quanta-iron">
+                  {' · '}
+                  {t(
+                    counted(plan.rows.length, {
+                      one: messages.csvRowCountOne,
+                      other: messages.csvRowCount,
+                    }),
+                    { number: plan.rows.length },
+                  )}
+                </span>
+              )}
+            </span>
+            {picker(t(messages.csvChooseOther), 'S')}
+          </div>
           {plan.error ? (
             <Notice variant="error">
               {t(plan.error.message, plan.error.values)}
             </Notice>
           ) : (
             <Preview
+              // Another file starts again.
+              key={file.text}
               plan={plan}
               ready={ready.length}
               index={context.index}
@@ -262,31 +346,69 @@ function CsvImport({
           >
             {isImporting && t(messages.csvImporting)}
           </p>
-          <Footer>
-            <Button onPress={onClose} isDisabled={isImporting}>
-              {t(messages.userCancel)}
+          <Footer
+            note={[
+              t(messages.csvChecked),
+              ...(manyUsers ? [t(messages.csvCheckedMany)] : []),
+            ].join(' ')}
+          >
+            <Button
+              onPress={() => {
+                setFile(undefined);
+                setOutcome(undefined);
+              }}
+              isDisabled={isImporting}
+            >
+              {t(messages.csvBack)}
             </Button>
-            {picker(t(messages.csvChooseOther))}
             <Button
               variant="primary"
               accent
               isDisabled={ready.length === 0}
               isPending={isImporting}
-              onPress={() => void onImport()}
+              onPress={() => void onImport(ready)}
             >
-              {t(messages.csvConfirm, { number: ready.length })}
+              {t(
+                counted(ready.length, {
+                  one: messages.csvConfirmOne,
+                  other: messages.csvConfirm,
+                }),
+                { number: ready.length },
+              )}
             </Button>
           </Footer>
         </>
       )}
 
-      {outcome?.kind === 'done' && context && (
+      {report && context && (
         <>
-          <Result report={outcome.report} index={context.index} />
+          <Result
+            report={report}
+            index={context.index}
+            isRetrying={isImporting}
+            onRetry={() => void onImport(report.waiting, report)}
+          />
+          {retryError && <Failed outcome={retryError} />}
           <Footer>
-            <Button variant="primary" accent onPress={onClose}>
+            <Button onPress={onClose} isDisabled={isImporting}>
               {t(messages.csvClose)}
             </Button>
+            {report.created.length > 0 && (
+              <Button
+                variant="primary"
+                accent
+                isDisabled={isImporting}
+                onPress={() => onShowUsers(report.created)}
+              >
+                {t(
+                  counted(report.created.length, {
+                    one: messages.csvShowNewOne,
+                    other: messages.csvShowNew,
+                  }),
+                  { number: report.created.length },
+                )}
+              </Button>
+            )}
           </Footer>
         </>
       )}
@@ -294,8 +416,15 @@ function CsvImport({
   );
 }
 
-const Footer = ({ children }: { children: ReactNode }) => (
-  <div className="flex flex-wrap justify-end gap-2">{children}</div>
+const Footer = ({ note, children }: { note?: string; children: ReactNode }) => (
+  <div className="flex flex-wrap items-center justify-end gap-2">
+    {note && (
+      <p className="m-0 me-auto max-w-prose flex-1 basis-80 text-xs text-quanta-pigeon">
+        {note}
+      </p>
+    )}
+    {children}
+  </div>
 );
 
 /** What the file looks like, with a template to start from. */
@@ -308,7 +437,6 @@ function Instructions({
   const columns = context && csvColumns(context);
   return (
     <>
-      <p className="m-0">{t(messages.csvIntro)}</p>
       {columns && (
         <>
           <ul className="m-0 flex list-disc flex-col gap-1 ps-5">
@@ -326,6 +454,7 @@ function Instructions({
           </ul>
           <div>
             <Button
+              size="S"
               onPress={() =>
                 download(
                   csvBlob(
@@ -370,22 +499,30 @@ function Preview({
   const t = useTranslate();
   const roleTitle = useRoleTitle(roles);
   const { rows, ignoredColumns, isCleaned } = plan;
-  const shown = useMemo(() => {
-    if (rows.length <= ROWS_SHOWN) return rows;
-    const weight = (row: ImportRow) =>
-      row.problems.length ? 0 : row.notes.length ? 1 : 2;
-    return [...rows]
-      .sort((a, b) => weight(a) - weight(b) || a.line - b.line)
-      .slice(0, ROWS_SHOWN);
-  }, [rows]);
+  const problems = rows.filter(
+    (row) => row.problems.length > 0 || row.notes.length > 0,
+  );
+  const [filter, setFilter] = useState<'all' | 'problems'>(
+    problems.length ? 'problems' : 'all',
+  );
+  const [limit, setLimit] = useState(ROWS_PAGE);
+  const listed = filter === 'all' ? rows : problems;
+  const shown = listed.slice(0, limit);
+  const blocked = rows.length - ready;
 
   return (
     <>
-      <div className="flex flex-col gap-1">
-        <p role="status" className="m-0">
-          {t(messages.csvPreview, { ready, blocked: rows.length - ready })}
-        </p>
-        {isCleaned && <p className="m-0">{t(messages.csvCleaned)}</p>}
+      <Notice
+        variant={problems.length ? 'warning' : 'info'}
+        title={
+          blocked
+            ? t(messages.csvSomeReady, { ready, blocked })
+            : t(messages.csvAllReady, { ready })
+        }
+      >
+        {problems.length > 0 && (
+          <p className="m-0">{t(messages.csvPreviewHelp)}</p>
+        )}
         {ignoredColumns.length > 0 && (
           <p className="m-0">
             {t(messages.csvIgnoredColumns, {
@@ -396,79 +533,112 @@ function Preview({
         {rows.some((row) => !row.problems.length && !row.password) && (
           <p className="m-0">{t(messages.csvPasswordHelp)}</p>
         )}
-        {shown.length < rows.length && (
-          <p className="m-0">
-            {t(messages.csvRowsShown, {
-              number: shown.length,
-              total: rows.length,
-            })}
-          </p>
-        )}
-      </div>
-      <Table aria-label={t(messages.csvImportTitle)} className="max-h-[45vh]">
+      </Notice>
+      {isCleaned && <Notice>{t(messages.csvCleaned)}</Notice>}
+      {problems.length > 0 && (
+        <ToggleButtonGroup
+          aria-label={t(messages.csvShow)}
+          selectionMode="single"
+          disallowEmptySelection
+          selectedKeys={[filter]}
+          onSelectionChange={([key]) => {
+            setFilter(key === 'problems' ? 'problems' : 'all');
+            setLimit(ROWS_PAGE);
+          }}
+          className="self-start"
+        >
+          <ToggleButton id="all">
+            {t(messages.csvShowAll, { number: rows.length })}
+          </ToggleButton>
+          <ToggleButton id="problems">
+            {t(messages.csvShowProblems, { number: problems.length })}
+          </ToggleButton>
+        </ToggleButtonGroup>
+      )}
+      <Table aria-label={t(messages.csvCheckTitle)} className="max-h-[45vh]">
         <TableHeader>
-          <Column id="line" width={72} resizable={false}>
+          <Column id="line" width={64} resizable={false}>
             {t(messages.csvColumnLine)}
           </Column>
-          <Column id="name" isRowHeader minWidth={150} resizable={false}>
-            {t(messages.usersColumnName)}
+          <Column id="username" isRowHeader minWidth={110} resizable={false}>
+            {t(messages.userUsername)}
+          </Column>
+          <Column id="name" minWidth={120} resizable={false}>
+            {t(messages.userFullname)}
+          </Column>
+          <Column id="email" minWidth={160} resizable={false}>
+            {t(messages.usersColumnEmail)}
+          </Column>
+          <Column id="roles" minWidth={100} resizable={false}>
+            {t(messages.usersColumnRoles)}
+          </Column>
+          <Column id="groups" minWidth={100} resizable={false}>
+            {t(messages.usersColumnGroups)}
           </Column>
           <Column
             id="check"
-            minWidth={200}
+            minWidth={190}
             defaultWidth="2fr"
             resizable={false}
           >
             {t(messages.csvColumnCheck)}
-          </Column>
-          <Column id="email" minWidth={170} resizable={false}>
-            {t(messages.usersColumnEmail)}
-          </Column>
-          <Column id="groups" minWidth={120} resizable={false}>
-            {t(messages.usersColumnGroups)}
-          </Column>
-          <Column id="roles" minWidth={120} resizable={false}>
-            {t(messages.usersColumnRoles)}
           </Column>
         </TableHeader>
         <TableBody>
           {shown.map((row) => (
             <Row key={row.line} id={row.line} textValue={nameOf(row)}>
               <Cell>{row.line}</Cell>
+              <Cell
+                className={`
+                  ${wrapping}
+                  font-mono text-xs
+                `}
+              >
+                {row.username || row.email || '—'}
+              </Cell>
+              <Cell className={wrapping}>{row.fullname || '—'}</Cell>
+              <Cell className={wrapping}>{row.email || '—'}</Cell>
               <Cell className={wrapping}>
-                <span className="font-medium">{nameOf(row)}</span>
-                {row.fullname && row.username && (
-                  <span className="block text-xs text-quanta-pigeon">
-                    {row.username}
-                  </span>
-                )}
+                {row.roles.map(roleTitle).join(', ') || '—'}
               </Cell>
               <Cell className={wrapping}>
-                {row.problems.length > 0 ? (
-                  <>
-                    <strong className="font-medium text-quanta-candy">
+                {row.groups.map((id) => index[id]?.title ?? id).join(', ') ||
+                  '—'}
+              </Cell>
+              <Cell className={wrapping}>
+                <div className="flex flex-col items-start gap-1">
+                  {row.problems.length ? (
+                    <StatusChip color="red">
                       {t(messages.csvBlocked)}
-                    </strong>
-                    <Notes notes={row.problems} />
-                  </>
-                ) : (
-                  <>
-                    {t(messages.csvReady)}
-                    <Notes notes={row.notes} />
-                  </>
-                )}
-              </Cell>
-              <Cell className={wrapping}>{row.email}</Cell>
-              <Cell className={wrapping}>
-                {row.groups.map((id) => index[id]?.title ?? id).join(', ')}
-              </Cell>
-              <Cell className={wrapping}>
-                {row.roles.map(roleTitle).join(', ')}
+                    </StatusChip>
+                  ) : row.notes.length ? (
+                    <StatusChip color="yellow">
+                      {t(messages.csvWarning)}
+                    </StatusChip>
+                  ) : (
+                    <StatusChip color="green">
+                      {t(messages.csvReady)}
+                    </StatusChip>
+                  )}
+                  <Notes
+                    notes={row.problems.length ? row.problems : row.notes}
+                  />
+                </div>
               </Cell>
             </Row>
           ))}
         </TableBody>
       </Table>
+      {listed.length > shown.length && (
+        <Button
+          size="S"
+          accent
+          className="self-start"
+          onPress={() => setLimit(limit + ROWS_PAGE)}
+        >
+          {t(messages.csvMoreRows, { number: listed.length - shown.length })}
+        </Button>
+      )}
     </>
   );
 }
@@ -497,57 +667,97 @@ function Failed({ outcome }: { outcome: Outcome }) {
   );
 }
 
+/** The lines of some rows: "20, 21, 22". */
+const linesOf = (rows: readonly ImportRow[]) =>
+  rows.map(({ line }) => line).join(', ');
+
 /** How many were created, and the rows that need another look. */
 function Result({
-  report: { created, failed, missingGroups },
+  report: { created, failed, waiting, missingGroups },
   index,
+  isRetrying,
+  onRetry,
 }: {
   report: ImportReport;
   index: GroupIndex;
+  isRetrying: boolean;
+  onRetry: () => void;
 }) {
   const t = useTranslate();
-  const list = (
-    title: string,
-    items: Array<{ row: ImportRow; text: string }>,
-  ) =>
-    items.length > 0 && (
-      <section className="mt-2">
-        <h3 className="m-0 text-sm font-semibold">{title}</h3>
-        <ul className="m-0 max-h-60 list-none overflow-y-auto p-0">
-          {items.map(({ row, text }) => (
-            <li key={row.line}>
-              <strong className="font-medium">
-                {t(messages.csvRowName, {
-                  line: row.line,
-                  name: row.username || row.email || '',
-                })}
-                :
-              </strong>{' '}
-              {text}
-            </li>
-          ))}
-        </ul>
-      </section>
-    );
+  const rowName = (row: ImportRow) =>
+    t(messages.csvRowName, {
+      line: row.line,
+      name: row.username || row.email || '',
+    });
+  const errors = failed.map(({ row, error }) => `${rowName(row)}: ${error}`);
+  const copy = useCopyDetails();
   return (
-    <Notice variant={failed.length || missingGroups.length ? 'error' : 'info'}>
-      <p role="status" className="m-0 font-semibold">
-        {t(messages.csvResult, { created, failed: failed.length })}
-      </p>
-      {list(
-        t(messages.csvFailedRows),
-        failed.map(({ row, error }) => ({
-          row,
-          text: error || t(messages.failureOther),
-        })),
+    <>
+      {failed.length + waiting.length > 0 && (
+        <Notice
+          variant="error"
+          title={t(messages.csvResult, {
+            created: created.length,
+            failed: failed.length,
+            waiting: waiting.length,
+          })}
+          actions={
+            <>
+              {waiting.length > 0 && (
+                <Button
+                  size="S"
+                  accent
+                  isPending={isRetrying}
+                  onPress={onRetry}
+                >
+                  {t(messages.csvRetry, { number: waiting.length })}
+                </Button>
+              )}
+              {errors.length > 0 && (
+                <Button size="S" onPress={() => void copy(errors.join('\n'))}>
+                  {t(messages.bulkCopy)}
+                </Button>
+              )}
+              <Button
+                size="S"
+                onPress={() =>
+                  download(
+                    toImportFile([...failed.map(({ row }) => row), ...waiting]),
+                    'users-not-created.csv',
+                  )
+                }
+              >
+                {t(messages.csvDownloadRest)}
+              </Button>
+            </>
+          }
+        >
+          <ul className="m-0 max-h-60 list-disc overflow-y-auto ps-5">
+            {errors.map((text) => (
+              <li key={text}>{text}</li>
+            ))}
+          </ul>
+          {waiting.length > 0 && (
+            <p className="m-0">
+              {t(messages.csvStopped, { rows: linesOf(waiting) })}
+            </p>
+          )}
+        </Notice>
       )}
-      {list(
-        t(messages.csvMissingGroups),
-        missingGroups.map(({ row, groups }) => ({
-          row,
-          text: groups.map((id) => index[id]?.title ?? id).join(', '),
-        })),
+      {missingGroups.length > 0 && (
+        <Notice variant="warning" title={t(messages.csvMissingGroups)}>
+          <ul className="m-0 max-h-60 list-disc overflow-y-auto ps-5">
+            {missingGroups.map(({ row, groups }) => (
+              <li key={row.line}>
+                {rowName(row)}:{' '}
+                {t(messages.csvNotAddedTo, {
+                  groups: groups.map((id) => index[id]?.title ?? id).join(', '),
+                })}
+              </li>
+            ))}
+          </ul>
+        </Notice>
       )}
-    </Notice>
+    </>
   );
 }

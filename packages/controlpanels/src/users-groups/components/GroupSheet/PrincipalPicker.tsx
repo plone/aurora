@@ -1,5 +1,5 @@
 import { useCallback, useState } from 'react';
-import { ComboBox, ComboBoxItem } from '@plone/quanta';
+import { ComboBox, ComboBoxItem, ComboBoxSection } from '@plone/quanta';
 import { GroupIcon, UserIcon } from '@plone/icons';
 import { useTranslate } from '../../../provider/ControlPanelsProvider';
 import { useDebouncedValue } from '../../../shared/useDebouncedValue';
@@ -93,6 +93,13 @@ export function PrincipalPicker({
             })),
         ];
 
+  const sections = (
+    [
+      { type: 'group', title: messages.groupPickGroups },
+      { type: 'user', title: messages.groupPickUsers },
+    ] as const
+  ).filter(({ type }) => found.some((item) => item.type === type));
+
   const status = error
     ? messages.groupMemberSearchError
     : isCurrent && search
@@ -126,34 +133,42 @@ export function PrincipalPicker({
         setText('');
         setPicked((count) => count + 1);
       }}
-      items={found}
     >
-      {(item) => {
-        const check = canAddToGroup(viewer, groupId, item, index);
-        const Icon = item.type === 'group' ? GroupIcon : UserIcon;
-        return (
-          <ComboBoxItem
-            id={item.key}
-            textValue={item.title}
-            isDisabled={!check.allowed}
-          >
-            <span className="flex items-center gap-2 whitespace-normal">
-              <Icon size="sm" aria-hidden />
-              <span className="flex flex-col">
-                <span>{item.title}</span>
-                {item.title !== item.id && (
-                  <span className="text-xs">{item.id}</span>
-                )}
-                {!check.allowed && (
-                  <span className="text-xs">
-                    {t(REASON_MESSAGES[check.reason])}
+      {sections.map(({ type, title }) => (
+        <ComboBoxSection<(typeof found)[number]>
+          key={type}
+          id={type}
+          title={t(title)}
+          items={found.filter((item) => item.type === type)}
+        >
+          {(item) => {
+            const check = canAddToGroup(viewer, groupId, item, index);
+            const Icon = item.type === 'group' ? GroupIcon : UserIcon;
+            return (
+              <ComboBoxItem
+                id={item.key}
+                textValue={item.title}
+                isDisabled={!check.allowed}
+              >
+                <span className="flex items-center gap-2 whitespace-normal">
+                  <Icon size="sm" aria-hidden />
+                  <span className="flex flex-col">
+                    <span>{item.title}</span>
+                    {item.title !== item.id && (
+                      <span className="text-xs">{item.id}</span>
+                    )}
+                    {!check.allowed && (
+                      <span className="text-xs text-quanta-iron">
+                        {t(REASON_MESSAGES[check.reason])}
+                      </span>
+                    )}
                   </span>
-                )}
-              </span>
-            </span>
-          </ComboBoxItem>
-        );
-      }}
+                </span>
+              </ComboBoxItem>
+            );
+          }}
+        </ComboBoxSection>
+      ))}
     </ComboBox>
   );
 }
