@@ -23,7 +23,7 @@ const segmentStyles = tv({
     },
     isDisabled: {
       true: `
-        text-quanta-smoke
+        text-quanta-silver
         dark:text-zinc-600
         forced-colors:text-[GrayText]
       `,

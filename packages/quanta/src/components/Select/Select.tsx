@@ -104,7 +104,8 @@ export function Select<
             <SelectValue
               className={`
                 min-w-0 flex-1 truncate
-                data-[placeholder]:text-quanta-pigeon
+                data-[placeholder]:text-quanta-iron
+                group-disabled:data-[placeholder]:text-quanta-silver
               `}
             >
               {({ selectedText, defaultChildren }) =>
