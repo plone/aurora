@@ -135,6 +135,79 @@ describe('Translate route', () => {
       });
     });
 
+    // A table without rows makes the editor fail, and the others lost their text.
+    it('keeps the native nodes whole, and empties the Plone blocks in them', async () => {
+      config.settings.apiPath = 'http://example.com';
+      const text = (value: string) => ({
+        type: 'p',
+        children: [{ text: value }],
+      });
+      const table = {
+        type: 'table',
+        children: [
+          { type: 'tr', children: [{ type: 'td', children: [text('Cell')] }] },
+        ],
+      };
+      const code = {
+        type: 'code_block',
+        lang: 'css',
+        children: [{ type: 'code_line', children: [{ text: 'a {}' }] }],
+      };
+      const callout = {
+        type: 'callout',
+        variant: 'info',
+        children: [{ text: 'Note' }],
+      };
+      const grid = (teaser: object) => ({
+        type: 'grid',
+        headline: 'Visit',
+        children: [
+          { type: 'grid_column', size: 2, children: [text('Hours'), teaser] },
+        ],
+      });
+      const teaser = {
+        type: 'unknown',
+        '@type': 'teaser',
+        id: 'abc123',
+        children: [{ text: '' }],
+      };
+      const context = makeContext({
+        getType: vi.fn().mockResolvedValue({ data: mockSchema }),
+        getBreadcrumbs: vi
+          .fn()
+          .mockResolvedValue({ data: { root: '/de', items: [] } }),
+        getTranslation: vi.fn().mockResolvedValue({ data: mockTranslations }),
+      });
+      context.set(ploneContentContext, {
+        ...mockSource,
+        blocks: {
+          main: {
+            '@type': 'plate',
+            value: [
+              table,
+              code,
+              callout,
+              grid({ ...teaser, title: 'Read more' }),
+            ],
+          },
+        },
+      } as any);
+
+      const result = await loader(
+        loaderArgs(
+          context,
+          'http://example.com/@@translate/en/my-page?language=de',
+        ) as any,
+      );
+
+      expect((result as any).data.initial.blocks.main.value).toEqual([
+        table,
+        code,
+        callout,
+        grid(teaser),
+      ]);
+    });
+
     it('gives the initial no blocks fields when the type has none', async () => {
       config.settings.apiPath = 'http://example.com';
       const context = makeContext({

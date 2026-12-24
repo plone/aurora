@@ -111,7 +111,9 @@
     "translate": {
       "source": "Quelle",
       "view_source": "Quellinhalt ansehen",
-      "translatingTo": "Übersetzung nach {{language}}"
+      "translatingTo": "Übersetzung nach {{language}}",
+      "translationOf": "Übersetzung von „{{title}}“",
+      "noValues": "Die Quelle hat hier keine Werte."
     },
     "addons": {
       "title": "Erweiterungen",
@@ -322,7 +324,9 @@
     "editor": {
       "home": "Startseite",
       "breadcrumbs": "Brotkrumen",
-      "newItem": "Neu: {{type}}"
+      "newItem": "Neu: {{type}}",
+      "showAside": "Anzeigen",
+      "hideAside": "Ausblenden"
     },
     "urlManagement": {
       "title": "URL-Verwaltung",

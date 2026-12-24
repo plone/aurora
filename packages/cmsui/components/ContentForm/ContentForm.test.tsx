@@ -158,6 +158,15 @@ describe('ContentForm', () => {
     expect(screen.getByRole('heading', { name: 'Page' })).toBeVisible();
   });
 
+  it('gives the aside the fieldset that the form shows', () => {
+    renderForm({
+      asidePanels: { content: (fieldset: string) => <p>Aside {fieldset}</p> },
+    });
+    showContentTab();
+
+    expect(screen.getByText('Aside default')).toBeInTheDocument();
+  });
+
   it('passes the field placeholders to the fields through the schema', () => {
     renderForm({ fieldPlaceholders: { title: 'My Page' } });
     showContentTab();
