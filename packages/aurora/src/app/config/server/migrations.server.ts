@@ -26,6 +26,7 @@ import type {
   SomersaultBlockMigrationArgs,
   SomersaultMigrationArgs,
 } from '../types';
+import { migrateContent } from './content-migrations.server';
 
 const isRegisteredNativeBlock = (block: Record<string, unknown>) => {
   const blockType = block['@type'];
@@ -98,6 +99,14 @@ export const migrateSomersaultRegion = ({ content }: ContentMigrationArgs) => {
 };
 
 export default function install() {
+  // For content that doesn't come from the middleware, such as an old version
+  // of a page: a route of another package can't import from this one.
+  config.registerUtility({
+    name: 'default',
+    type: 'migrateContent',
+    method: migrateContent,
+  });
+
   config.registerUtility({
     name: 'contentMigrationSomersaultRegion',
     type: 'contentMigration',

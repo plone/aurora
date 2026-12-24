@@ -89,6 +89,20 @@ export function isResourcePattern(pattern: string) {
   return pattern.split('/').some((segment) => /^@(?!@)/.test(segment));
 }
 
+/**
+ * The version of the content that a request asks for: the number in the
+ * `version` query parameter of a public page, as in the history's "View this
+ * revision". The views (`@@edit`) always get the current content: editing an
+ * old version would overwrite the current one.
+ */
+export function getRequestedVersion(pattern: string, url: URL) {
+  if (pattern.split('/').some((segment) => segment.startsWith('@'))) {
+    return undefined;
+  }
+  const version = url.searchParams.get('version');
+  return version && /^\d+$/.test(version) ? version : undefined;
+}
+
 // Resource routes on well-known paths, which keep their conventional names
 // instead of `@`-prefixed ones: the health check, `robots.txt`, the
 // sitemaps and the web app manifest.
@@ -310,7 +324,9 @@ export const fetchPloneContent: MiddlewareFunction<Response> = async (
   const path = `/${params['*'] || ''}`;
   // The request's path as the router matched it (a `.data` suffix already
   // stripped) — not the splat, which is empty for /login as well as for /.
-  const pathname = (url ?? new URL(request.url)).pathname;
+  const requestURL = url ?? new URL(request.url);
+  const pathname = requestURL.pathname;
+  const version = getRequestedVersion(pattern, requestURL);
 
   let userId = '';
   let tokenExpired = false;
@@ -344,7 +360,7 @@ export const fetchPloneContent: MiddlewareFunction<Response> = async (
 
   try {
     const [content, site, user] = await Promise.all([
-      cli.getContent({ path, expand }),
+      cli.getContent({ path, ...(version && { version }), expand }),
       cli.getSite(),
       userId ? cli.getUser({ id: userId }).catch(() => null) : null,
     ]);
@@ -373,6 +389,7 @@ export const fetchPloneContent: MiddlewareFunction<Response> = async (
         const [content, site] = await Promise.all([
           cli.getContent({
             path,
+            ...(version && { version }),
             expand: getContentExpand(path, false),
           }),
           cli.getSite(),

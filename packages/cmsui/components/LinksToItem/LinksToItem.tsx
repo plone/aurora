@@ -16,6 +16,7 @@ import type { GetRelationsResponse } from '@plone/types';
 import EditorBreadcrumbs, {
   type EditorBreadcrumb,
 } from '../ContentForm/EditorBreadcrumbs';
+import { reviewStateColor } from '../../helpers/reviewState';
 
 export type LinksToItemRelations = GetRelationsResponse['relations'];
 
@@ -29,14 +30,6 @@ export interface LinksToItemProps {
 
 /** The relations with their own texts, in the order they are listed. */
 const KNOWN_RELATIONS = ['isReferencing', 'relatedItems', 'preview_image_link'];
-
-/** The same colors as in the Contents view. */
-const STATE_COLORS: Record<string, string> = {
-  private: 'bg-quanta-rose',
-  published: 'bg-quanta-cobalt',
-  intranet: 'bg-quanta-neon',
-  draft: 'bg-[#f6a808]',
-};
 
 function relationOrder(relationship: string) {
   const index = KNOWN_RELATIONS.indexOf(relationship);
@@ -80,7 +73,7 @@ function ReviewState({ state }: { state: string | null }) {
         aria-hidden
         className={`
           size-2 shrink-0 rounded-full
-          ${STATE_COLORS[state] ?? 'bg-quanta-dolphin'}
+          ${reviewStateColor(state)}
         `}
       />
       <span className="min-w-0 wrap-break-word">

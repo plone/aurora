@@ -55,6 +55,24 @@ A rule of thumb: if you find yourself branching on `block['@type']`, you want a 
 
 Both run server-side only. `migrateContent` is idempotent: if the content already has a `main` region, it is returned untouched.
 
+### Migrate content that you load yourself
+
+The middleware migrates the content of the request.
+If a loader gets other content, for example an old version of a page, run the same migrations on it with the `migrateContent` utility:
+
+```ts
+import config from '@plone/registry';
+
+const { data: content } = await cli.getHistoryVersion({ path, version });
+
+config
+  .getUtility({ name: 'default', type: 'migrateContent' })
+  .method(content);
+```
+
+It changes the content in place, and returns it.
+`@plone/aurora` registers it on the server only, so call it in a loader or an action, not in a component.
+
 ### The default core pipeline
 
 The migrations Plone Aurora registers by default (in [`migrations.server.ts`](https://github.com/plone/aurora/blob/main/packages/aurora/src/app/config/server/migrations.server.ts) of `@plone/aurora`) are a good illustration of the two phases.
