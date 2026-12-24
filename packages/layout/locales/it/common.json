@@ -17,7 +17,11 @@
           "search": "Cerca"
         }
       },
+      "breadcrumbs": {
+        "label": "Briciole di pane"
+      },
       "navigation": {
+        "label": "Navigazione principale",
         "menu": "Menu"
       },
       "skiplinks": {

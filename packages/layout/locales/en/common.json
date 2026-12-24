@@ -17,7 +17,11 @@
           "search": "Search"
         }
       },
+      "breadcrumbs": {
+        "label": "Breadcrumbs"
+      },
       "navigation": {
+        "label": "Main navigation",
         "menu": "Menu"
       },
       "skiplinks": {

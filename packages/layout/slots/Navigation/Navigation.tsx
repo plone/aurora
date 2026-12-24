@@ -55,7 +55,9 @@ const Navigation = (props: SlotComponentProps) => {
     <nav
       id="navigation"
       tabIndex={-1}
-      aria-label="navigation"
+      aria-label={t('layout.slots.navigation.label', {
+        defaultValue: 'Main navigation',
+      })}
       className={clsx(styles.navigation, 'navigation')}
     >
       <Button
