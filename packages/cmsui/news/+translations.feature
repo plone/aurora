@@ -1,1 +1,1 @@
-Completed the Catalan, German and Brazilian Portuguese translations. @sneridagh
+Completed the Catalan, German, Spanish and Brazilian Portuguese translations. @sneridagh

@@ -1,1 +1,1 @@
-Added the Catalan and Brazilian Portuguese translations. @sneridagh
+Added the Catalan, Spanish and Brazilian Portuguese translations. @sneridagh
