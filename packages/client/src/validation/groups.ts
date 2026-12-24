@@ -13,5 +13,8 @@ export const createGroupDataSchema = z.object({
 export const updateGroupDataSchema = z.object({
   description: z.string().optional(),
   email: z.string().optional(),
+  roles: z.array(z.string()).optional(),
   title: z.string().optional(),
+  /** Users and groups to add (`true`) and to remove (`false`), by id. */
+  users: z.record(z.string(), z.boolean()).optional(),
 });

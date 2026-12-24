@@ -30,6 +30,25 @@ describe('Delete UserDelete', () => {
     await cli.deleteUser({ id: userData.username });
   });
 
+  test('Successful - keeps the local roles', async () => {
+    const username = 'deleteTestUserRoles';
+    await cli.createUser({
+      data: {
+        username,
+        email: `${username}@example.com`,
+        password: 'password',
+      },
+    });
+
+    const result = await cli.deleteUser({
+      id: username,
+      delete_localroles: false,
+      delete_memberareas: false,
+    });
+
+    expect(result.status).toBe(204);
+  });
+
   test('Failure', async () => {
     try {
       await cli.deleteUser({ id: 'blah' });
