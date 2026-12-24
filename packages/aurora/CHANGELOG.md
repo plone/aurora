@@ -8,6 +8,21 @@
 
 <!-- towncrier release notes start -->
 
+## 1.0.0-alpha.40 (2026-12-24)
+
+### Feature
+
+- Added the `migrateContent` utility, which runs the registered content migrations on content that a route loads itself, such as an old version of a page. @sneridagh [#120](https://github.com/plone/aurora/issues/120)
+- Added the `version` query parameter to the public pages, as in `/my-page?version=2`, which shows that version of the content. Used by "View this revision" in the History view. @mliebischer @sneridagh [#120](https://github.com/plone/aurora/issues/120)
+
+### Internal
+
+- The releases use npm's staged publishing, documented in the release guide. @sneridagh 
+
+### Documentation
+
+- Added a how-to guide to hide, replace, or style the related items below the content. @Cabonie @sneridagh [#64](https://github.com/plone/aurora/issues/64)
+
 ## 1.0.0-alpha.39 (2026-12-24)
 
 ### Feature
