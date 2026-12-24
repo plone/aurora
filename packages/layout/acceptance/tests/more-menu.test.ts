@@ -56,7 +56,7 @@ test('More menu changes workflow and opens history and sharing', async ({
       page.getByRole('heading', { name: /Changes to.*More menu test/ }),
     ).toBeVisible();
     await expect(
-      page.getByText('Publish', { exact: true }).first(),
+      page.getByRole('rowheader', { name: 'Publish (Private → Published)' }),
     ).toBeVisible();
     await page.goto(`/${id}`, { waitUntil: 'networkidle' });
     await toolbar.getByRole('button', { name: 'More' }).click();
