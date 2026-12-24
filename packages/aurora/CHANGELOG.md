@@ -8,6 +8,21 @@
 
 <!-- towncrier release notes start -->
 
+## 1.0.0-alpha.39 (2026-12-24)
+
+### Feature
+
+- Read the default block width of a migrated block from its schema with its enhancers. @sneridagh [#571](https://github.com/plone/aurora/issues/571)
+
+### Documentation
+
+- Documented how to enhance the schema of a block. @sneridagh [#571](https://github.com/plone/aurora/issues/571)
+- Added a how-to guide to add a variation to a block. @sneridagh [#613](https://github.com/plone/aurora/issues/613)
+- Added a guide on how to arrange the block chooser: its sections, their order, and the order of the blocks. @sneridagh 
+- Documented block themes for every block in "Configure style fields", "Style blocks in a theme", "Configure accordion blocks", "Configure grid blocks" and the theme tokens reference, and what to check when you move block themes from Volto in "Plone Aurora vs Plone Volto: key differences". @sneridagh 
+- Documented the `singleBlock` option of the grid and of block containers. @sneridagh 
+- Documented the classnames and tokens of the placeholders of the empty listing, maps, teaser and video blocks. @sneridagh 
+
 ## 1.0.0-alpha.38 (2026-12-10)
 
 ### Documentation
