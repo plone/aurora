@@ -94,7 +94,7 @@ function expandLeaves(leaves: DiffNode<TText>[]): DiffNode<TText>[] {
       const span = characters.slice(word[0], word[word.length - 1] + 1);
       if (!span.some(isChanged)) return true;
       for (const index of word) {
-        if (!characters[index].operation) characters[index].changed = true;
+        characters[index].changed = true;
       }
       marked = true;
       return false;
@@ -105,7 +105,10 @@ function expandLeaves(leaves: DiffNode<TText>[]): DiffNode<TText>[] {
   let lastKey = '';
   const push = ({ value, leaf }: Character, type: Operation) => {
     const { diffOperation } = leaves[leaf];
-    const format = omit(leaves[leaf], ['text', 'diff', 'diffOperation']);
+    // What was removed has the formatting that it had.
+    const source =
+      type === 'delete' ? sideOf(leaves[leaf], 'base') : leaves[leaf];
+    const format = omit(source ?? {}, ['text', 'diff', 'diffOperation']);
     const key = JSON.stringify([type, format, type === 'update' && leaf]);
     if (key === lastKey) {
       result[result.length - 1].text += value;

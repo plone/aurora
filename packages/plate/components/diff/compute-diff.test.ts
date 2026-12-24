@@ -98,6 +98,24 @@ describe('diffValues', () => {
     });
   });
 
+  it('marks a word with another text and another formatting', () => {
+    const [changed] = diff(
+      [node('a', 'p', text('An old page'))],
+      [
+        node(
+          'a',
+          'p',
+          text('An '),
+          text('older', { bold: true }),
+          text(' page'),
+        ),
+      ],
+    );
+    expect(show(changed)).toBe('An -old-+older+ page');
+    expect(changed.children[1]).not.toHaveProperty('bold');
+    expect(changed.children[2]).toHaveProperty('bold', true);
+  });
+
   it('finds a block with another type and another text', () => {
     const [changed, ...rest] = diff(
       [p('a', 'Our place')],
