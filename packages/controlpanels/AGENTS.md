@@ -14,7 +14,7 @@ This file applies only to `packages/controlpanels` and its subdirectories.
 ## Package Model
 
 - `src/provider/`: `ControlPanelsProvider` connects the screens to the app: its router (`navigate`, `useHref`, through the react-aria-components `RouterProvider`), its translations (`t`, react-i18next's shape, as in `@plone/plate`) and its notifications (`notify`).
-- `src/shared/`: what every control panel uses. `useDriverData` (loads from a driver and drops answers that arrive out of order), `useDebouncedValue` (searches), `useMediaQuery` (small screens), `settleAll` (limited concurrency, one at a time per key, failures collected, no retries), and in `restapi/` the plone.restapi helpers: `RestApiRequest`, `errorMessage`, `wrapRequest`, `withQuery`, and `detectRestApi`, the one backend detection whose `RestApiBackend` each panel's capabilities derive from.
+- `src/shared/`: what every control panel uses. `useDriverData` (loads from a driver and drops answers that arrive out of order), `useDebouncedValue` (searches), `useMediaQuery` (small screens), `useToastOffset` (keeps the toasts above a bar at the bottom), `settleAll` (limited concurrency, one at a time per key, failures collected, no retries), and in `restapi/` the plone.restapi helpers: `RestApiRequest`, `errorMessage`, `wrapRequest`, `withQuery`, and `detectRestApi`, the one backend detection whose `RestApiBackend` each panel's capabilities derive from.
 - `src/content-types/`: the content types control panel.
   - `types.ts`: the data model the screens show and edit. It is not a backend payload.
   - `driver.tsx`: the `ContentTypesDriver` interface, its `capabilities`, and `ContentTypesDriverProvider`.
