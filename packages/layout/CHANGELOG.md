@@ -8,6 +8,18 @@
 
 <!-- towncrier release notes start -->
 
+## 1.0.0-alpha.29 (2026-12-24)
+
+### Feature
+
+- Added a Related Items slot component, which lists the related items of the content as links below it. Hide it or replace it through the slots API. @Cabonie @sneridagh [#64](https://github.com/plone/aurora/issues/64)
+- Added the Catalan, Spanish and Brazilian Portuguese translations. @sneridagh 
+
+### Internal
+
+- Adapted the acceptance test of the More menu to the new History view. @sneridagh [#120](https://github.com/plone/aurora/issues/120)
+- Adapted the acceptance test of the More menu to the new page of the rules of a folder. @sneridagh [#634](https://github.com/plone/aurora/issues/634)
+
 ## 1.0.0-alpha.28 (2026-12-24)
 
 ### Bugfix
