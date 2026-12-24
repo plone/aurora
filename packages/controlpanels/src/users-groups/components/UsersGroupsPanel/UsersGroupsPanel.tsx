@@ -3,8 +3,8 @@ import { useTranslate } from '../../../provider/ControlPanelsProvider';
 import type { Message } from '../../../provider/messages';
 import { messages } from '../../messages';
 import {
-  USERS_GROUPS_AVAILABLE_SECTIONS,
   USERS_GROUPS_BASE_PATH,
+  USERS_GROUPS_SECTIONS,
   USERS_GROUPS_SETTINGS_PATH,
   usersGroupsHref,
   type UsersGroupsSection,
@@ -12,6 +12,7 @@ import {
 import { canAdminister } from '../../permissions';
 import type { Viewer } from '../../types';
 import { GroupsList } from '../GroupsList/GroupsList';
+import { MembershipMatrix } from '../MembershipMatrix/MembershipMatrix';
 import { UsersList } from '../UsersList/UsersList';
 
 export interface UsersGroupsPanelProps {
@@ -45,10 +46,6 @@ export function UsersGroupsPanel({
   settingsHref = USERS_GROUPS_SETTINGS_PATH,
 }: UsersGroupsPanelProps) {
   const t = useTranslate();
-  const current = USERS_GROUPS_AVAILABLE_SECTIONS.includes(section)
-    ? section
-    : 'users';
-  const openId = current === section ? id : undefined;
 
   return (
     <div className="flex flex-col gap-6">
@@ -66,19 +63,22 @@ export function UsersGroupsPanel({
         )}
       </div>
       {canAdminister(viewer) ? (
-        <Tabs selectedKey={current}>
+        <Tabs selectedKey={section}>
           <TabList aria-label={t(messages.panelSections)}>
-            {USERS_GROUPS_AVAILABLE_SECTIONS.map((tab) => (
+            {USERS_GROUPS_SECTIONS.map((tab) => (
               <Tab key={tab} id={tab} href={usersGroupsHref(basePath, tab)}>
                 {t(SECTION_LABELS[tab])}
               </Tab>
             ))}
           </TabList>
           <TabPanel id="users" className="px-0">
-            <UsersList viewer={viewer} basePath={basePath} openId={openId} />
+            <UsersList viewer={viewer} basePath={basePath} openId={id} />
           </TabPanel>
           <TabPanel id="groups" className="px-0">
-            <GroupsList viewer={viewer} basePath={basePath} openId={openId} />
+            <GroupsList viewer={viewer} basePath={basePath} openId={id} />
+          </TabPanel>
+          <TabPanel id="memberships" className="px-0">
+            <MembershipMatrix viewer={viewer} basePath={basePath} />
           </TabPanel>
         </Tabs>
       ) : (

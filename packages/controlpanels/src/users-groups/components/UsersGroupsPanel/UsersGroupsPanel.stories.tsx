@@ -227,3 +227,44 @@ export const NoAccess: Story = {
 export const Mobile: Story = {
   globals: { viewport: { value: 'mobile1' } },
 };
+
+/** Who is in which group. Each cell is saved at once; the arrows move between them, and Space changes one. */
+export const Memberships: Story = { parameters: { path: 'memberships' } };
+
+/** A Site Administrator can't change Managers, or groups that give that role. */
+export const MembershipsAsSiteAdministrator: Story = {
+  args: { viewer: { id: 'sara', roles: ['Site Administrator'], groups: [] } },
+  parameters: {
+    path: 'memberships',
+    driver: { mock: { actingAs: 'siteAdministrator' } },
+  },
+};
+
+/** "Many groups": nothing before a search, then only the groups of who is listed. */
+export const MembershipsManyGroups: Story = {
+  parameters: {
+    path: 'memberships',
+    driver: { mock: { data: { settings: { ...settings, manyGroups: true } } } },
+  },
+};
+
+/** Changes fail: the cell goes back, with the reason. */
+export const MembershipsSaveError: Story = {
+  parameters: {
+    path: 'memberships',
+    driver: {
+      override: {
+        changeMembers: () =>
+          Promise.reject(
+            Object.assign(new Error('Internal server error'), { status: 500 }),
+          ),
+      },
+    },
+  },
+};
+
+/** The memberships on a small screen. */
+export const MembershipsMobile: Story = {
+  parameters: { path: 'memberships' },
+  globals: { viewport: { value: 'mobile1' } },
+};

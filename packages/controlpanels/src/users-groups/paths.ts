@@ -37,12 +37,3 @@ export function usersGroupsHref(
 
 /** Volto's users and groups settings form, the panel's default "Settings" link. */
 export const USERS_GROUPS_SETTINGS_PATH = '/controlpanel/usergroup';
-
-/**
- * The sections that have a screen. Apps redirect the others to `users`, with
- * a temporary redirect, until theirs is there.
- */
-export const USERS_GROUPS_AVAILABLE_SECTIONS: readonly UsersGroupsSection[] = [
-  'users',
-  'groups',
-];

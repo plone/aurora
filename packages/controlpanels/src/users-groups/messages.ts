@@ -844,6 +844,96 @@ export const messages = defineMessages({
     id: 'controlpanels.usersGroups.bulk.dismiss',
     defaultMessage: 'Dismiss',
   },
+  matrixMode: {
+    id: 'controlpanels.usersGroups.matrix.mode',
+    defaultMessage: 'Show',
+  },
+  matrixModeGroups: {
+    id: 'controlpanels.usersGroups.matrix.modeGroups',
+    defaultMessage: 'Memberships',
+  },
+  matrixModeRoles: {
+    id: 'controlpanels.usersGroups.matrix.modeRoles',
+    defaultMessage: 'Roles',
+  },
+  matrixSearchUsers: {
+    id: 'controlpanels.usersGroups.matrix.searchUsers',
+    defaultMessage: 'Search users',
+  },
+  matrixSearchGroups: {
+    id: 'controlpanels.usersGroups.matrix.searchGroups',
+    defaultMessage: 'Search groups',
+  },
+  matrixOnlyTheirs: {
+    id: 'controlpanels.usersGroups.matrix.onlyTheirs',
+    defaultMessage: 'Only the groups of the listed users',
+  },
+  matrixFilterFirst: {
+    id: 'controlpanels.usersGroups.matrix.filterFirst',
+    defaultMessage: 'Search users or choose a group',
+  },
+  matrixFilterFirstHint: {
+    id: 'controlpanels.usersGroups.matrix.filterFirstHint',
+    defaultMessage:
+      'This site has many users or groups, so memberships are only listed after a search.',
+  },
+  matrixManyGroups: {
+    id: 'controlpanels.usersGroups.matrix.manyGroups',
+    defaultMessage:
+      'Only the groups of the listed users are shown. Search groups to see others.',
+  },
+  matrixRolesReadOnly: {
+    id: 'controlpanels.usersGroups.matrix.rolesReadOnly',
+    defaultMessage: "Roles can't be changed here: open a user to change them.",
+  },
+  matrixRoleUnresolved: {
+    id: 'controlpanels.usersGroups.matrix.roleUnresolved',
+    defaultMessage: 'They have this role, assigned or from a group.',
+  },
+  matrixRoleDirect: {
+    id: 'controlpanels.usersGroups.matrix.roleDirect',
+    defaultMessage: 'Assigned to the user.',
+  },
+  matrixVia: {
+    id: 'controlpanels.usersGroups.matrix.via',
+    defaultMessage: 'Member through {{group}}: remove them from there.',
+  },
+  matrixSaving: {
+    id: 'controlpanels.usersGroups.matrix.saving',
+    defaultMessage: 'Saving…',
+  },
+  matrixRemoved: {
+    id: 'controlpanels.usersGroups.matrix.removed',
+    defaultMessage: '{{name}} removed from {{group}}',
+  },
+  matrixAddError: {
+    id: 'controlpanels.usersGroups.matrix.addError',
+    defaultMessage: "{{name}} couldn't be added to {{group}}.",
+  },
+  matrixRemoveError: {
+    id: 'controlpanels.usersGroups.matrix.removeError',
+    defaultMessage: "{{name}} couldn't be removed from {{group}}.",
+  },
+  matrixAddAll: {
+    id: 'controlpanels.usersGroups.matrix.addAll',
+    defaultMessage: 'Add all listed users…',
+  },
+  matrixRemoveAll: {
+    id: 'controlpanels.usersGroups.matrix.removeAll',
+    defaultMessage: 'Remove all listed users…',
+  },
+  matrixNoGroups: {
+    id: 'controlpanels.usersGroups.matrix.noGroups',
+    defaultMessage: 'No groups to show',
+  },
+  matrixGroupsShown: {
+    id: 'controlpanels.usersGroups.matrix.groupsShown',
+    defaultMessage: 'Groups shown: {{shown}} of {{number}}',
+  },
+  matrixMoreGroups: {
+    id: 'controlpanels.usersGroups.matrix.moreGroups',
+    defaultMessage: 'Show more groups',
+  },
 });
 
 /** Why something is unavailable, by `AccessReason`. */

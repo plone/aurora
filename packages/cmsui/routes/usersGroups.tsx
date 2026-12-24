@@ -12,9 +12,9 @@ import {
 } from '@plone/react-router/context';
 import { requireAuthCookie } from '@plone/react-router';
 import {
-  USERS_GROUPS_AVAILABLE_SECTIONS,
   UsersGroupsPanel,
   canAdminister,
+  isUsersGroupsSection,
   toUsersGroupsCapabilities,
   usersGroupsHref,
 } from '@plone/controlpanels';
@@ -47,11 +47,10 @@ export async function loader({
       statusText: 'You need the Manager or Site Administrator role.',
     });
   }
-  const section = USERS_GROUPS_AVAILABLE_SECTIONS.find(
-    (id) => id === params.section,
-  );
-  // Temporary: a section without a screen yet will have one.
-  if (!section) throw redirect(usersGroupsHref(USERS_GROUPS_PATH, 'users'));
+  const { section } = params;
+  if (!isUsersGroupsSection(section)) {
+    throw redirect(usersGroupsHref(USERS_GROUPS_PATH, 'users'));
+  }
 
   const cli = context.get(ploneClientContext);
   const [backend, viewer] = await Promise.all([
