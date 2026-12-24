@@ -14,13 +14,13 @@ Key scripts:
 
 | Script | Purpose |
 |---|---|
-| `preleaser.js` | Pre-release automation |
+| `prereleaser.js` | Release plan, releases, and approval of the staged npm versions |
 | `finalreleasechangelog.py` | Changelog finalization |
 | `corepackagebump.js` | Bumps core package versions |
 | `backportpr.js` | Backport PR tooling |
 | `lockhook.js` | pnpm lock file hook |
 | `vscodesettings.js` | Generates VS Code settings |
-| `prepublish.js` | Pre-publish checks |
+| `prepublish.js` | `release-it` plugin that stages a package on npm |
 
 Templates for add-on scaffolding live in `templates/`.
 

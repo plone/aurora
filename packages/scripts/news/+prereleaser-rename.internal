@@ -1,0 +1,1 @@
+Renamed `preleaser.js` to `prereleaser.js`, like the `pnpm prereleaser` command. @sneridagh

@@ -1,6 +1,6 @@
 {
   "plugins": {
-    "../scripts/prepublish.js": {}
+    "../scripts/prepublish.js": { "tag": "latest" }
   },
   "hooks": {
     "after:bump": [
@@ -8,10 +8,7 @@
       "uvx towncrier build --yes --version ${version}",
       "pnpm build"
     ],
-    "after:release": [
-      "rm .changelog.draft",
-      "pnpm dist-tag add @plone/client@${version} latest"
-    ]
+    "after:release": "rm .changelog.draft"
   },
   "npm": {
     "publish": false

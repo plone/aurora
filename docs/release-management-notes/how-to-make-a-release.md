@@ -16,9 +16,9 @@ The app in {file}`apps/aurora`, `@plone/aurora-dev`, is only for developing Plon
 
 The release process uses the following tools.
 
--   [`release-it`](https://www.npmjs.com/package/release-it) bumps the version, commits, tags, pushes, creates the GitHub release, and publishes the package to npm.
+-   [`release-it`](https://www.npmjs.com/package/release-it) bumps the version, commits, tags, pushes, creates the GitHub release, and stages the package on npm.
 -   [`towncrier`](https://towncrier.readthedocs.io/en/stable/) builds the change log of each package from its news fragments.
--   The `prereleaser` convenience script lists the packages that have pending changes, and releases them in the correct order.
+-   The `prereleaser` convenience script lists the packages that have pending changes, releases them in the correct order, and publishes the staged versions.
 
 
 ## Requirements
@@ -26,7 +26,7 @@ The release process uses the following tools.
 To make a release, you must fulfill the following requirements.
 
 -   Have permission to push to the `main` branch of the [`plone/aurora`](https://github.com/plone/aurora) repository.
--   Have permission to publish in the [`@plone` organization on npm](https://www.npmjs.com/org/plone), and be logged in to npm.
+-   Have permission to publish in the [`@plone` organization on npm](https://www.npmjs.com/org/plone), be logged in to npm, and have two-factor authentication enabled in your npm account.
 -   Have the [GitHub CLI](https://cli.github.com/) (`gh`) installed and logged in with an account that can create releases in the [Plone Aurora releases page](https://github.com/plone/aurora/releases).
 -   Have [`uv`](https://docs.astral.sh/uv/) installed.
 
@@ -44,13 +44,28 @@ The `main` branch is protected, so you need permission to push to it.
 The packages are published to the npm registry under the `@plone` organization.
 Only the current owners of the organization can grant you permission to publish.
 
-Log in to npm before releasing.
+The release process uses npm's [staged publishing](https://docs.npmjs.com/staged-publishing/).
+It uploads each version to npm without publishing it, which doesn't need two-factor authentication.
+You then approve all the staged versions together, with two-factor authentication, and npm publishes them.
+
+Neither the `@plone` organization nor its packages need any configuration for staged publishing.
+You need to prepare only your own npm account, once.
+
+1.  [Enable two-factor authentication](https://docs.npmjs.com/configuring-two-factor-authentication/) in your npm account.
+    Without it, you can't approve a staged version.
+2.  If your {file}`~/.npmrc` has an access token, replace it with a login.
+    A release needs only the login.
+    npm is [ending direct publishing with tokens that bypass two-factor authentication](https://github.blog/changelog/2026-12-14-npm-ending-bypass-2fa-direct-publishing-feb-28-2027-whats-next-ga/).
+3.  Delete the tokens that you used only for releases, in the {guilabel}`Access Tokens` page of your npm account.
+
+Log in at the start of each release, because the login expires after a few hours.
 
 ```shell
 npm login
 ```
 
-If your npm account uses two-factor authentication, npm asks for a one-time password when publishing each package.
+`npm login` replaces the token for the npm registry in {file}`~/.npmrc`.
+If it expires during a release, log in again, and continue with `pnpm prereleaser --release` or `pnpm prereleaser --approve`.
 
 
 ### Log in with the GitHub CLI
@@ -160,7 +175,7 @@ The packages are released in dependency order, so each package is released after
 `@plone/aurora` also publishes the pnpm catalog that projects load from it: the versions of {file}`catalog.json`, and the current versions of the `@plone/*` packages.
 Release it after the other packages, so its catalog has their new versions.
 
-This order is defined in `RELEASE_GROUPS` in {file}`packages/scripts/preleaser.js`.
+This order is defined in `RELEASE_GROUPS` in {file}`packages/scripts/prereleaser.js`.
 If you add a new releasable package, add it to the right group in that list.
 The script refuses to run when `@plone/aurora` depends on a package of the repository that isn't in the list.
 
@@ -210,13 +225,57 @@ This starts `release-it` for that package, which does the following steps, askin
 4.  Commits the changes, and tags the release.
 5.  Pushes the commit and the tag to the `main` branch.
 6.  Creates the GitHub release, with the change log of this version as release notes.
-7.  Publishes the package to npm.
 
-For the `@plone/aurora` framework, `release-it` also sets the `latest` npm distribution tag on the new version.
+Before it commits, `release-it` stages the package on npm, so a problem with npm stops the release before anything is pushed.
+
+A prerelease gets its identifier, such as `alpha`, as its npm distribution tag.
+The prereleases of `@plone/aurora` and `@plone/client` get the `latest` tag instead.
+
+
+### Publish the staged versions
+
+A staged version isn't available on npm until you approve it.
+After the last package, the script lists the versions that you staged, and asks you whether to publish them.
+Confirm, and enter your one-time password or authenticate in the browser.
+
+pnpm publishes the versions in dependency order.
+If one fails, pnpm skips the packages that depend on it.
+
+The script then moves the `alpha` tag of `@plone/aurora` and `@plone/client` to the new version.
+npm may ask you to authenticate again for each of them.
+
+To publish the staged versions later, or to try again after a failure, run the following command.
+
+```shell
+pnpm prereleaser --approve
+```
+
+npm scans each staged version, and you can't approve it until the scan finishes.
+If the approval fails for that reason, wait a few minutes and run the command again.
+
+When you release a new package for the first time, npm publishes a placeholder version `0.0.0-stage` until you approve the staged version.
+
+The Git tags and the GitHub releases already exist at this point, so don't leave versions staged for long.
+The `prereleaser` script refuses to start another release if a version that it needs to check isn't on npm.
+
+
+### If a release fails
 
 If a release fails, the script stops.
-Fix the problem, then run `pnpm prereleaser --release` again.
+The packages that were released before it are staged.
+
+1.  Publish them with `pnpm prereleaser --approve`.
+2.  Fix the problem, then run `pnpm prereleaser --release` again.
+
 The packages that were already released no longer have news fragments, so they don't appear in the plan.
+
+If the release failed after `release-it` staged the package, npm doesn't accept the same version again.
+Reject the staged version before you repeat the release of that package.
+
+```shell
+pnpm stage list <package>
+pnpm stage reject <stage-id>
+```
 
 
 ### Packages outside the release plan
@@ -235,6 +294,13 @@ To release a package, use the `release` script.
 
 ```shell
 pnpm --filter <package> release
+```
+
+This stages the package.
+To publish it, approve the staged version.
+
+```shell
+pnpm prereleaser --approve
 ```
 
 To preview a release without actually making one, use the `dry-release` script.
