@@ -8,6 +8,13 @@
 
 <!-- towncrier release notes start -->
 
+## 1.0.0-alpha.8 (2026-12-24)
+
+### Feature
+
+- Added `GroupIcon` and `group.svg`. @sneridagh [#479](https://github.com/plone/aurora/issues/479)
+- Added `LockIcon`, `InheritedIcon` and `WarningIcon`, with their SVG files. @sneridagh [#479](https://github.com/plone/aurora/issues/479)
+
 ## 1.0.0-alpha.7 (2026-12-06)
 
 ### Bugfix
