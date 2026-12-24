@@ -1,1 +1,0 @@
-Made the `username` of `createUser` optional, because Plone refuses it on a site that uses the email address as login name. @sneridagh

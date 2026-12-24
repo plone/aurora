@@ -1,1 +1,0 @@
-`getPrincipals` encodes the search, so it can have characters such as `&` and `#`. @sneridagh

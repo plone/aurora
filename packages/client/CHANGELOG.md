@@ -8,6 +8,22 @@
 
 <!-- towncrier release notes start -->
 
+## 2.0.0-alpha.18 (2026-12-24)
+
+### Feature
+
+- Added `query` and `limit` to `getGroups`, `roles` and `users` to `updateGroup`, `b_size` to `getUser`, and `delete_localroles` and `delete_memberareas` to `deleteUser`. @sneridagh [#479](https://github.com/plone/aurora/pull/479)
+
+### Bugfix
+
+- Made the `username` of `createUser` optional, because Plone refuses it on a site that uses the email address as login name. @sneridagh [#72](https://github.com/plone/aurora/pull/72)
+- `getContent` no longer drops the `expand` parameter when it gets a version, and `getHistoryVersion` returns typed content. @mliebischer @sneridagh [#120](https://github.com/plone/aurora/pull/120)
+- `getPrincipals` encodes the search, so it can have characters such as `&` and `#`. @sneridagh [#479](https://github.com/plone/aurora/pull/479)
+
+### Internal
+
+- The releases use npm's staged publishing. @sneridagh 
+
 ## 2.0.0-alpha.17 (2026-12-24)
 
 ### Feature

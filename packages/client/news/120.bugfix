@@ -1,1 +1,0 @@
-`getContent` no longer drops the `expand` parameter when it gets a version, and `getHistoryVersion` returns typed content. @mliebischer @sneridagh
