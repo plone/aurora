@@ -365,7 +365,7 @@
     }
   }
 
-  /* ── CORE VIEWS: event, search results, sitemap ── */
+  /* ── CORE VIEWS: event, related items, search results, sitemap ── */
   /* Event: the details panel sits beside the text */
   :where(.content-area .event-view) {
     width: 100%;
@@ -451,6 +451,48 @@
         text-decoration: none;
       }
     }
+  }
+
+  /* Related items: below a rule, one row each, like a listing */
+  :where(.content-area .related-items) {
+    margin-top: var(--space-3xl);
+
+    > :where(.section-inner-container) {
+      padding-top: var(--space-2xl);
+      border-top: var(--border-width) solid var(--border);
+    }
+
+    :where(.related-items-title) {
+      margin: 0 0 var(--space-xs);
+      font-size: var(--font-size-xl);
+    }
+
+    :where(li) {
+      border-bottom: var(--border-width) solid var(--border);
+      margin: 0;
+
+      &:where(:last-child) {
+        border-bottom: 0;
+      }
+    }
+
+    :where(a) {
+      display: block;
+      padding: var(--space-s) 0;
+      color: var(--foreground);
+      font-size: var(--font-size);
+      font-weight: 600;
+      line-height: var(--line-height-snug);
+      text-decoration: none;
+
+      &:where(:hover) {
+        color: var(--brand);
+      }
+    }
+  }
+  /* as wide as the event above them */
+  :where(.content-area .event-view ~ .related-items) {
+    --block-width: var(--container-width);
   }
 
   /* Search and sitemap pages. The search page's own CSS Module lays it

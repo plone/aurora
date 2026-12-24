@@ -1,0 +1,27 @@
+@layer plone-layout.modules {
+  :where(.related-items) {
+    --justify-items: stretch;
+    margin-top: 2rem;
+
+    /* The same gutter as the blocks above it */
+    padding-inline: var(--gutter, 1rem);
+
+    :where(:global(.related-items-title)) {
+      margin: 0 0 1rem;
+    }
+
+    :where(:global(.related-items-list)) {
+      padding: 0;
+      margin: 0;
+      list-style: none;
+    }
+
+    :where(li) {
+      margin: 0 0 0.5rem;
+    }
+
+    :where(li:last-child) {
+      margin-bottom: 0;
+    }
+  }
+}

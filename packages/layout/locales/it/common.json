@@ -25,6 +25,9 @@
         "mainContent": "Vai al contenuto principale",
         "navigation": "Vai alla navigazione",
         "footer": "Vai al footer"
+      },
+      "relatedItems": {
+        "title": "Contenuti correlati"
       }
     },
     "contenttypes": {

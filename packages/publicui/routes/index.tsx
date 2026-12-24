@@ -125,6 +125,12 @@ export default function Index() {
   const { i18n } = useTranslation();
   const appSlotRef = useRef<HTMLDivElement>(null);
   const navigate = useNavigate();
+  // A file's URL (see `getItemHref`) isn't a page of the app: the browser
+  // opens or downloads it, not the router.
+  const navigateTo: typeof navigate = (to: any, options?: any) =>
+    typeof to === 'string' && /\/@@(download|display-file)\//.test(to)
+      ? window.location.assign(to)
+      : navigate(to, options);
   const matches = useMatches() as UIMatch<unknown, { bodyClass: string }>[];
   const routesBodyClasses = matches
     .filter((match) => match.handle?.bodyClass)
@@ -161,7 +167,7 @@ export default function Index() {
         {/* We pre-define here the @layer before tailwind does, adding our own layers in a React 19 managed <link> tag */}
         <link rel="stylesheet" href="/@layers.css" precedence="first" />
         <SkipLinks />
-        <RACRouterProvider navigate={navigate}>
+        <RACRouterProvider navigate={navigateTo}>
           <PluggablesProvider>
             {showToolbar && (
               <Plug

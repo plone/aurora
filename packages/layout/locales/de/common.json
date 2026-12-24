@@ -25,6 +25,9 @@
         "mainContent": "Zum Hauptinhalt springen",
         "navigation": "Zur Navigation springen",
         "footer": "Zur Fußzeile springen"
+      },
+      "relatedItems": {
+        "title": "Verwandte Inhalte"
       }
     },
     "contenttypes": {
