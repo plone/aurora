@@ -373,6 +373,7 @@
         "unified": "Unificada",
         "split": "Dividida",
         "count_one": "{{count}} canvi",
+        "count_many": "{{count}} canvis",
         "count_other": "{{count}} canvis",
         "fields": "Camps",
         "content": "Contingut",
