@@ -86,7 +86,11 @@ function typeErrors() {
 let knownErrors = [];
 if (steps.includes('types')) {
   run('pnpm', ['install', '--frozen-lockfile'], voltoDir);
-  if (fs.existsSync(path.join(voltoDir, 'packages', 'registry'))) {
+  // Volto 20 installs them from npm, but its `packages/registry` still has some
+  // files: only a `package.json` makes it a package.
+  if (
+    fs.existsSync(path.join(voltoDir, 'packages', 'registry', 'package.json'))
+  ) {
     run('pnpm', ['build:registry'], voltoDir);
     run('pnpm', ['build:components'], voltoDir);
   }
