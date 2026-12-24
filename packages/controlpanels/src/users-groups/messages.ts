@@ -1,6 +1,6 @@
 import { defineMessages, type Message } from '../provider/messages';
 import type { AccessReason } from './permissions';
-import type { SkipReason } from './types';
+import type { BulkFailure, SkipReason } from './types';
 
 export const messages = defineMessages({
   roleManager: {
@@ -133,6 +133,21 @@ export const messages = defineMessages({
       "The site couldn't be reached. Check the connection and retry.",
   },
 
+  failureNotApplied: {
+    id: 'controlpanels.usersGroups.failure.notApplied',
+    defaultMessage: "Plone answered OK but didn't apply the change.",
+  },
+  failurePartiallyCleared: {
+    id: 'controlpanels.usersGroups.failure.partiallyCleared',
+    defaultMessage:
+      "Some of its roles or groups were removed, but the user wasn't deleted. Try again.",
+  },
+  warningNotReread: {
+    id: 'controlpanels.usersGroups.warning.notReread',
+    defaultMessage:
+      "The user was created, but couldn't be read again. Reload to see them.",
+  },
+
   skipProtected: {
     id: 'controlpanels.usersGroups.skip.protected',
     defaultMessage: 'Skipped: only Managers can change it.',
@@ -189,7 +204,12 @@ export function roleMessage(roleId: string): Message | undefined {
  * The panel's own text for a failed change, chosen by the status only. Plone's
  * message is shown as details, never as the main text.
  */
-export function failureMessage(status?: number): Message {
+export function failureMessage(
+  status?: number,
+  kind?: BulkFailure['kind'],
+): Message {
+  if (kind === 'notApplied') return messages.failureNotApplied;
+  if (kind === 'partiallyCleared') return messages.failurePartiallyCleared;
   if (status === undefined) return messages.failureNetwork;
   if (status === 400) return messages.failureBadRequest;
   if (status === 401) return messages.failureUnauthorized;

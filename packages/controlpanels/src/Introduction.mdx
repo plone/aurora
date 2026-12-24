@@ -16,7 +16,7 @@ The same screens run in Plone Aurora and in Volto.
 - A driver says what its backend supports through `capabilities`.
   The screens hide or disable, with an explanation, whatever it can't do yet.
 - `detectRestApi` asks a plone.restapi backend once which services it has; every control panel derives its `capabilities` from that answer (`RestApiBackend`).
-- The users and groups control panel is being built (plone/aurora#479): its driver interface (`UsersGroupsDriver`) and the rules for roles, groups and permissions are there; the plone.restapi mapping, the mock driver and the screens come next.
+- The users and groups control panel is being built (plone/aurora#479): its driver interface (`UsersGroupsDriver`) and the rules for roles, groups and permissions are there; its plone.restapi mapping (`createUsersGroupsRestApiDriver`) is there too; the mock driver and the screens come next.
 
 ## The mock driver
 

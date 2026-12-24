@@ -1,0 +1,4 @@
+{
+  "message": "Resource not found: http://localhost:8080/Plone/++api++/@users/nobody-xyz",
+  "type": "NotFound"
+}
