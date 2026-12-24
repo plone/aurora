@@ -14,7 +14,7 @@ export const messages = defineMessages({
   },
   panelSettings: {
     id: 'controlpanels.usersGroups.panel.settings',
-    defaultMessage: 'Settings',
+    defaultMessage: 'Change the settings',
   },
   panelSections: {
     id: 'controlpanels.usersGroups.panel.sections',

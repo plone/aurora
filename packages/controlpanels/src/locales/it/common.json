@@ -617,7 +617,7 @@
       "panel": {
         "description": "Gestisci chi può accedere, che cosa può fare e di quali gruppi fa parte.",
         "sections": "Sezioni",
-        "settings": "Impostazioni",
+        "settings": "Modifica le impostazioni",
         "title": "Utenti e gruppi"
       },
       "reason": {

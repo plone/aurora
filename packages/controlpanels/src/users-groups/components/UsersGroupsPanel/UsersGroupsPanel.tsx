@@ -56,46 +56,29 @@ export function UsersGroupsPanel({
 
   return (
     <div className="flex flex-col gap-6">
-      <div
-        className={`
-          grid grid-cols-[1fr_auto_auto] items-center gap-x-3 gap-y-1
-          max-sm:grid-cols-[1fr_auto]
-        `}
-      >
+      <div className="grid grid-cols-[1fr_auto] items-center gap-x-3 gap-y-1">
         <h1 className="m-0 text-2xl font-semibold">{t(messages.panelTitle)}</h1>
-        <p
-          className={`
-            col-start-1 row-start-2 m-0 text-sm text-quanta-pigeon
-            max-sm:col-span-full
-          `}
-        >
+        <p className="col-span-full row-start-2 m-0 text-sm text-quanta-pigeon">
           {t(messages.panelDescription)}
+          {canAdminister(viewer) && (
+            <>
+              {' '}
+              <Link href={settingsHref}>{t(messages.panelSettings)}</Link>
+            </>
+          )}
         </p>
-        {canAdminister(viewer) && (
-          <>
-            <Link
-              href={settingsHref}
-              className={`
-                col-start-2 row-start-1 text-sm
-                max-sm:col-start-1 max-sm:row-start-3 max-sm:justify-self-start max-sm:py-3
-              `}
-            >
-              {t(messages.panelSettings)}
-            </Link>
-            {section !== 'memberships' && (
-              <Button
-                variant="primary"
-                accent
-                className={`
-                  col-start-3 row-start-1
-                  max-sm:col-start-2 max-sm:min-h-11
-                `}
-                onPress={() => setAdding(section)}
-              >
-                {t(section === 'users' ? messages.userAdd : messages.groupAdd)}
-              </Button>
-            )}
-          </>
+        {canAdminister(viewer) && section !== 'memberships' && (
+          <Button
+            variant="primary"
+            accent
+            className={`
+              col-start-2 row-start-1
+              max-sm:min-h-11
+            `}
+            onPress={() => setAdding(section)}
+          >
+            {t(section === 'users' ? messages.userAdd : messages.groupAdd)}
+          </Button>
         )}
       </div>
       {canAdminister(viewer) ? (

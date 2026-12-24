@@ -81,10 +81,9 @@ describe('UsersGroupsPanel', () => {
       'href',
       '/base/users',
     );
-    expect(screen.getByRole('link', { name: 'Settings' })).toHaveAttribute(
-      'href',
-      '/controlpanel/usergroup',
-    );
+    expect(
+      screen.getByRole('link', { name: 'Change the settings' }),
+    ).toHaveAttribute('href', '/controlpanel/usergroup');
     await row('Anna Rossi');
   });
 

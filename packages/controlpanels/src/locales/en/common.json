@@ -617,7 +617,7 @@
       "panel": {
         "description": "Manage who can sign in, what they can do and which groups they belong to.",
         "sections": "Sections",
-        "settings": "Settings",
+        "settings": "Change the settings",
         "title": "Users and groups"
       },
       "reason": {
