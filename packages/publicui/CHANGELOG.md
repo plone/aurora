@@ -8,6 +8,12 @@
 
 <!-- towncrier release notes start -->
 
+## 1.0.0-alpha.20 (2026-12-24)
+
+### Internal
+
+- The Open Graph image of a `preview_image_link` relation is now read with the shared `getRelationImage` helper of `@plone/helpers`. @sneridagh [#603](https://github.com/plone/volto/issues/603)
+
 ## 1.0.0-alpha.19 (2026-12-10)
 
 ### Feature
