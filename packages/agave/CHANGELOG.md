@@ -8,6 +8,12 @@
 
 <!-- towncrier release notes start -->
 
+## 1.0.0-alpha.17 (2026-12-24)
+
+### Feature
+
+- Styled the related items below the content, as rows below a rule. @sneridagh [#64](https://github.com/plone/aurora/issues/64)
+
 ## 1.0.0-alpha.16 (2026-12-24)
 
 ### Internal
