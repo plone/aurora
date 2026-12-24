@@ -180,6 +180,20 @@
       "dragColumn": "Trascina per riordinare la colonna {{position}}",
       "columnWidths": "Larghezza delle colonne"
     },
+    "richtextEditor": {
+      "undo": "Annulla",
+      "redo": "Ripeti",
+      "heading2": "Titolo 2",
+      "heading3": "Titolo 3",
+      "heading4": "Titolo 4",
+      "bold": "Grassetto",
+      "italic": "Corsivo",
+      "link": "Link",
+      "bulletedList": "Elenco puntato",
+      "numberedList": "Elenco numerato",
+      "outdent": "Riduci rientro",
+      "indent": "Aumenta rientro"
+    },
     "blockThemes": {
       "theme": "Tema",
       "default": "predefinito",

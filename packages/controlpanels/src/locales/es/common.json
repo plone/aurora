@@ -424,7 +424,7 @@
       "previousPage": "Página anterior",
       "retry": "Reintentar",
       "selected": "{{count}} seleccionadas",
-      "selectHint": "Selecciona transacciones para deshacerlas.",
+      "selectHint": "Seleccione transacciones para deshacerlas.",
       "selection": "Selección",
       "shown": "{{first}}–{{last}} de {{total}}",
       "siteSetup": "Configuración del sitio",

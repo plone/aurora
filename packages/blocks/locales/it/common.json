@@ -1,6 +1,7 @@
 {
   "blocks": {
     "listing": {
+      "no-results": "Nessun risultato.",
       "pagination": "Paginazione",
       "previous": "Pagina precedente",
       "next": "Pagina successiva",

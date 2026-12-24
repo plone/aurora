@@ -773,10 +773,10 @@
         "unknownGroup": "Die Details dieser Gruppe sind noch nicht geladen."
       },
       "role": {
-        "contributor": "Mitwirkender",
-        "editor": "Redakteur",
+        "contributor": "Beitragender",
+        "editor": "Bearbeiter",
         "manager": "Manager",
-        "member": "Mitglied",
+        "member": "Benutzer",
         "reader": "Leser",
         "reviewer": "Reviewer",
         "siteAdministrator": "Website-Administrator"
@@ -877,7 +877,7 @@
         "requiredMark": "Erforderlich",
         "roleFromGroup": "{{role}} (von {{group}})",
         "roles": "Rollen",
-        "rolesAtCreation": "Beim Erstellen akzeptiert Plone nur die Rollen, die Sie selbst haben, plus Mitglied.",
+        "rolesAtCreation": "Beim Erstellen akzeptiert Plone nur die Rollen, die Sie selbst haben, plus Benutzer.",
         "save": "Speichern",
         "saved": "{{name}} gespeichert",
         "saveErrorGroups": "Einige Gruppen konnten nicht geändert werden: {{groups}}.",
