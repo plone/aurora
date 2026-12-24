@@ -1,0 +1,1 @@
+Added accessibility tests with axe, visual regression tests, and a test of the emails with a link to choose a password, for the users and groups control panel. @sneridagh

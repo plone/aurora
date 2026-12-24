@@ -2,6 +2,7 @@ import { readFile } from 'node:fs/promises';
 import type { Page } from '@playwright/test';
 import { expect, test } from '../../../tooling/playwright/test';
 import { login } from '../../../tooling/playwright/login';
+import { lastEmail } from '../../../tooling/playwright/mail';
 import {
   addToGroup,
   createGroup,
@@ -12,6 +13,7 @@ const USERS = '/@@controlpanel/users-groups/users';
 const GROUPS = '/@@controlpanel/users-groups/groups';
 const MEMBERSHIPS = '/@@controlpanel/users-groups/memberships';
 const PASSWORD = 'correct horse battery';
+const NEW_PASSWORD = 'staple correct horse';
 
 test('As an anonymous visitor, I cannot open the users and groups control panel', async ({
   page,
@@ -37,6 +39,22 @@ async function openedSheet(page: Page, name: string) {
   const sheet = page.getByRole('dialog', { name });
   await expect(sheet).toBeFocused();
   return sheet;
+}
+
+/** Follows the link of an email, and logs in with the password chosen there. */
+async function choosePassword(page: Page, email: string, username: string) {
+  const link = email.match(/\/passwordreset\/\S+/)?.[0];
+  expect(link).toBeTruthy();
+  await page.context().clearCookies();
+  await page.goto(link!);
+  const usernameField = page.getByRole('textbox', { name: 'Username' });
+  await usernameField.fill(username);
+  await page.getByLabel('New password', { exact: true }).fill(NEW_PASSWORD);
+  await page.getByLabel('Confirm new password').fill(NEW_PASSWORD);
+  await page.getByRole('button', { name: 'Set new password' }).click();
+  await expect(page.getByText('Password updated')).toBeVisible();
+
+  await login(page, { username, password: NEW_PASSWORD });
 }
 
 test.describe('The users and groups control panel', () => {
@@ -207,6 +225,38 @@ test.describe('The users and groups control panel', () => {
     await expect(page).toHaveURL(new RegExp(`${USERS}$`));
     await expect(page.getByRole('row', { name: /Ann Lee/ })).toBeVisible();
     await expect(page.getByRole('row', { name: /Cleo Park/ })).toHaveCount(0);
+  });
+
+  test('sends a new user a link to choose their password', async ({ page }) => {
+    await page.goto(USERS);
+    await page.getByRole('button', { name: 'Add user' }).click();
+    const dialog = page.getByRole('dialog', { name: 'Add user' });
+    await dialog.getByRole('textbox', { name: 'Full name' }).fill('Cleo Park');
+    await dialog
+      .getByRole('textbox', { name: 'Email' })
+      .fill('cleo@example.com');
+    await dialog.getByRole('textbox', { name: 'Username' }).fill('cleo');
+    await expect(
+      dialog.getByRole('radio', { name: /^Send a link to set the password/ }),
+    ).toBeChecked();
+    await dialog.getByRole('button', { name: 'Create user' }).click();
+    await expect(page.getByRole('row', { name: /Cleo Park/ })).toBeVisible();
+
+    const email = await lastEmail(page);
+    expect(email).toContain('To: cleo@example.com');
+    await choosePassword(page, email, 'cleo');
+  });
+
+  test('sends a user a link to reset their password', async ({ page }) => {
+    await page.goto(`${USERS}/bob`);
+    const sheet = await openedSheet(page, 'Bob Stone');
+
+    await sheet
+      .getByRole('button', { name: 'Send password reset link' })
+      .press('Enter');
+
+    await expect.poll(() => lastEmail(page)).toContain('To: bob@example.com');
+    await choosePassword(page, await lastEmail(page), 'bob');
   });
 
   test("doesn't let administrators delete themselves", async ({ page }) => {
