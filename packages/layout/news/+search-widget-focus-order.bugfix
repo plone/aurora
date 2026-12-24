@@ -1,0 +1,1 @@
+Fixed the search widget's position in the DOM so keyboard focus and screen reader order match its visual order in the header. @Wagner3UB
