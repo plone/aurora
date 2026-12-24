@@ -8,6 +8,18 @@
 
 <!-- towncrier release notes start -->
 
+## 1.0.0-alpha.12 (2026-12-24)
+
+### Feature
+
+- Added the `size` prop to `Sheet`: with `lg`, a sheet on the left or right is 640px wide. The `description` of a `Checkbox` can be any node. @sneridagh [#479](https://github.com/plone/aurora/issues/479)
+- Added `isSticky` to the `Column` and `Cell` of `Table`: a first column that stays in sight when the table scrolls sideways. @sneridagh [#479](https://github.com/plone/aurora/issues/479)
+- Added `renderEmptyState` to `ComboBox`, for what its list shows without options, such as while they load. @sneridagh [#479](https://github.com/plone/aurora/issues/479)
+
+### Bugfix
+
+- Fixed the header of `Table`, which scrolled away with the rows in a table with a maximum height. @sneridagh [#479](https://github.com/plone/aurora/issues/479)
+
 ## 1.0.0-alpha.11 (2026-12-24)
 
 ### Feature
