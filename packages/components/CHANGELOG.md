@@ -8,6 +8,12 @@
 
 <!-- towncrier release notes start -->
 
+## 5.0.0-alpha.11 (2026-12-24)
+
+### Bugfix
+
+- Toasts show in front of open modals and sheets, and above the height set in `--toast-offset`. @sneridagh [#479](https://github.com/plone/aurora/issues/479)
+
 ## 5.0.0-alpha.10 (2026-12-06)
 
 ### Feature
