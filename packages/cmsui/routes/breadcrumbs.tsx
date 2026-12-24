@@ -3,7 +3,7 @@ import {
   RouterContextProvider,
   type LoaderFunctionArgs,
 } from 'react-router';
-import { ploneClientContext } from '@plone/aurora/app/middleware.server';
+import { ploneClientContext } from '@plone/react-router/context';
 import { flattenToAppURL } from '@plone/helpers';
 
 export async function loader({
@@ -15,9 +15,16 @@ export async function loader({
   const path = `/${params['*'] || ''}`;
 
   // Call the breadcrumbs endpoint
-  const { data: breadcrumbs } = await cli.getBreadcrumbs({
-    path,
-  });
+  let breadcrumbs;
+  try {
+    ({ data: breadcrumbs } = await cli.getBreadcrumbs({
+      path,
+    }));
+  } catch (error) {
+    const status = (error as { status?: number })?.status;
+    if (!status) throw error;
+    throw data('Content Not Found', { status });
+  }
 
   return data(flattenToAppURL(breadcrumbs), {
     headers: {

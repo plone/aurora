@@ -1,0 +1,21 @@
+/* Base styles */
+:root {
+  --basic-font-family: system-ui;
+  --basic-font-size: 16px;
+  background: var(--background-color);
+  font-family: var(--basic-font-family);
+  font-size: var(--basic-font-size);
+  line-height: 1.5;
+
+  /*
+   * Apps get it from @plone/quanta. It's defined here because this package
+   * doesn't ship colors.
+   */
+  --quanta-sapphire: #0b78d0;
+}
+
+.sbdocs.sbdocs-content {
+  p {
+    font-size: 16px;
+  }
+}

@@ -41,6 +41,11 @@ export interface UseObjectBrowserConfig {
   // TODO: Also add blockchange/slate signature compat
   onChange?: (selected: Partial<Brain>[]) => void;
   defaultValue?: Brain[];
+  /**
+   * The selected items, when the selection is controlled: the browser shows
+   * them, and follows when they change outside it.
+   */
+  value?: Brain[] | null;
   title?: string;
   initialPath?: string;
 }
@@ -53,6 +58,7 @@ const useObjectBrowserInternal = (config: UseObjectBrowserConfig = {}) => {
     selectedItemAttrs = ['@id', 'title', 'description', '@type', 'UID'],
     onChange,
     defaultValue = [],
+    value,
     title,
   } = config;
   const ariaControlsId = useId();
@@ -63,7 +69,26 @@ const useObjectBrowserInternal = (config: UseObjectBrowserConfig = {}) => {
   const [SearchableText, setSearchableText] = useDebounceValue<string>('', 350);
   const [selectedKeys, setSelectedKeys] = useState<
     Set<{ id: string; title: string }>
-  >(() => initializeSelectedKeys(defaultValue));
+  >(() => initializeSelectedKeys(value ?? defaultValue));
+
+  // A controlled selection follows its value when it changes outside the
+  // browser (for example when another field's side effect sets it, or a
+  // block refreshes the titles of its items).
+  const valueKey = Array.isArray(value)
+    ? Array.from(initializeSelectedKeys(value))
+        .map((item) => `${item.id}\t${item.title}`)
+        .join('\n')
+    : undefined;
+  useEffect(() => {
+    if (valueKey === undefined) return;
+    setSelectedKeys((current) => {
+      const currentKey = Array.from(current)
+        .map((item) => `${item.id}\t${item.title}`)
+        .join('\n');
+      return currentKey === valueKey ? current : initializeSelectedKeys(value);
+    });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [valueKey]);
   const { currentPath } = useObjectBrowserNavigation();
 
   // Funzioni esatte dal widget originale
@@ -119,6 +144,18 @@ const useObjectBrowserInternal = (config: UseObjectBrowserConfig = {}) => {
     [selectedKeys, knownItems],
   );
 
+  // Selects an item that doesn't come from the browser, such as the item or
+  // the external link of a URL typed in the widget. It keeps its id and title
+  // even when `selectedItemAttrs` leaves them out, so the link stays usable.
+  const selectItem = useCallback(
+    (item: Partial<Brain> & { '@id': string; title: string }) => {
+      setSelectedKeys(new Set([{ id: item['@id'], title: item.title }]));
+      const [filtered] = filterBrainAttributes([item as Brain]);
+      onChange?.([{ ...filtered, '@id': item['@id'], title: item.title }]);
+    },
+    [filterBrainAttributes, onChange],
+  );
+
   const handleSearchInputChange = useCallback(
     (e: React.ChangeEvent<HTMLInputElement>) => {
       const value = e.target.value;
@@ -129,7 +166,7 @@ const useObjectBrowserInternal = (config: UseObjectBrowserConfig = {}) => {
 
   function reset() {
     setSearchableText('');
-    fetcher.load('/reset-fetcher');
+    fetcher.load('/@reset-fetcher');
   }
 
   async function loadData(currentPath?: string, SearchableText?: string) {
@@ -178,6 +215,7 @@ const useObjectBrowserInternal = (config: UseObjectBrowserConfig = {}) => {
     handleSelectionChange,
     handleRemove,
     handleSearchInputChange,
+    selectItem,
     loadData,
     reset,
     filterBrainAttributes,

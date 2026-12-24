@@ -1,33 +1,14 @@
-# Seven
+# @plone/aurora-dev
 
-> [!WARNING]
-> This package and all the efforts around it are not even in an alpha state and are experimental.
-> The community offers no support whatsoever for it.
-> Breaking changes may occur without notice.
+The Plone Aurora app for developing Plone Aurora itself, in this repository.
+It is private and never published.
 
-This is the initial (and very early) implementation of Plone 7 public app.
-After the design and first implementations of all the required pieces (the `@plone/*` libraries) that will compose Plone 7, this package will concentrate all the development during the next years.
+Projects don't use this app: they install the [`@plone/aurora`](../../packages/aurora) framework.
+See the [Plone Aurora documentation](https://plone-aurora.readthedocs.io/) to create a project, and [Developing core](https://plone-aurora.readthedocs.io/contributing/developing-core.html) to work on Plone Aurora.
 
-It is based on [React Router](https://reactrouter.com/home) 7, using the `@plone/*` libraries.
-
-The name of this package and its folder name in `apps` may also change since it's undecided yet.
-
-## Releases
-
-Even in experimental phase, this package will be soft released periodically, under a tag.
-This will provide a way to try it out in real development and deploy scenarios.
-
-## Development
-
-To start, from the root of the monorepo, issue the following commands.
+From the root of the repository:
 
 ```shell
-pnpm install
-pnpm --filter @plone/aurora run dev
-```
-
-Then start the Plone backend.
-
-```shell
-make backend-docker-start
+make install
+make start
 ```

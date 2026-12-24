@@ -1,3 +1,5 @@
+import { BaseAccordionKit } from './plugins/accordion/accordion-base-kit';
+import { BaseGridKit } from './plugins/grid/grid-base-kit';
 import { BaseAlignKit } from './plugins/align-base-kit';
 import { BaseBasicBlocksKit } from './plugins/basic-blocks-base-kit';
 import { BaseBasicMarksKit } from './plugins/basic-marks-base-kit';
@@ -9,9 +11,9 @@ import { BaseFontKit } from './plugins/font-base-kit';
 import { BaseLineHeightKit } from './plugins/line-height-base-kit';
 import { BaseLinkKit } from './plugins/link-base-kit';
 import { BaseListKit } from './plugins/list-base-kit';
-import { BaseMediaKit } from './plugins/media-base-kit';
 import { BaseMentionKit } from './plugins/mention-base-kit';
 import { BaseBlockWidthKit } from './plugins/block-width-base-kit';
+import { BaseBlockAnatomyKit } from './plugins/block-anatomy-base-kit';
 import { BaseStyleFieldsKit } from './plugins/style-fields-base-kit';
 import { BaseSuggestionKit } from './plugins/suggestion-base-kit';
 import { BaseTableKit } from './plugins/table-base-kit';
@@ -24,14 +26,16 @@ export const BlockBaseEditorKit = [
   ...BaseTableKit,
   ...BaseToggleKit,
   ...BaseTocKit,
-  ...BaseMediaKit,
   ...BaseCalloutKit,
   ...BaseColumnKit,
+  ...BaseAccordionKit,
+  ...BaseGridKit,
   ...BaseLinkKit,
   ...BaseMentionKit,
   ...BaseBasicMarksKit,
   ...BaseFontKit,
   ...BaseListKit,
+  ...BaseBlockAnatomyKit,
   ...BaseStyleFieldsKit,
   ...BaseBlockWidthKit,
   ...BaseAlignKit,

@@ -1,6 +1,5 @@
 import { flattenToAppURL } from '@plone/helpers';
 import { requireAuthCookie } from '@plone/react-router';
-import type { Content } from '@plone/types';
 import {
   data,
   redirect,
@@ -9,9 +8,20 @@ import {
   type LoaderFunctionArgs,
   type RouterContextProvider,
 } from 'react-router';
-import { useTranslation } from 'react-i18next';
-import { ploneClientContext } from '@plone/aurora/app/middleware.server';
-import ContentForm from '../components/ContentForm/ContentForm';
+import {
+  ploneClientContext,
+  ploneContentContext,
+} from '@plone/react-router/context';
+import config from '@plone/registry';
+import AddForm from '../components/AddForm/AddForm';
+import {
+  getServerConflictError,
+  getServerValidationErrors,
+} from '../components/Form/validation';
+import {
+  getInitialBlocksValue,
+  schemaHasBlocks,
+} from '../components/BlockEditor/initialBlocks';
 
 export async function loader({
   params,
@@ -30,8 +40,24 @@ export async function loader({
   }
 
   const { data: schema } = await cli.getType({ type: query.type });
+  // The container's trail: the new item goes at its end.
+  const container = context.get(ploneContentContext);
+  const breadcrumbs = container?.['@components']?.breadcrumbs;
+  const initialBlocks = schemaHasBlocks(schema)
+    ? getInitialBlocksValue({ type: query.type, schema })
+    : undefined;
+  const initialBlocksFocus = config.blocks.initialBlocksFocus?.[query.type];
 
-  return data(flattenToAppURL({ schema, type: query.type }));
+  return data(
+    flattenToAppURL({
+      schema,
+      type: query.type,
+      path,
+      breadcrumbs,
+      initialBlocks,
+      initialBlocksFocus,
+    }),
+  );
 }
 
 export async function action({
@@ -46,10 +72,21 @@ export async function action({
   const path = `/${params['*'] || ''}`;
   const formData = await request.json();
 
-  const createdContent = await cli.createContent({
-    path,
-    data: formData,
-  });
+  let createdContent;
+  try {
+    createdContent = await cli.createContent({
+      path,
+      data: formData,
+    });
+  } catch (error) {
+    // Validation errors go back to the form, on their fields.
+    const errors = getServerValidationErrors(error);
+    if (errors) return data({ errors }, { status: 400 });
+    // A refused write goes back to the form too, as a message.
+    const conflict = getServerConflictError(error);
+    if (conflict) return data({ error: conflict }, { status: 409 });
+    throw error;
+  }
 
   const isRoot = /\/$/.test(path);
   const redir = `${isRoot ? path : `${path}/`}${createdContent.data.id}`;
@@ -57,22 +94,10 @@ export async function action({
 }
 
 export default function Add() {
-  const { schema, type } = useLoaderData<typeof loader>();
-  const { t } = useTranslation();
-
-  const emptyContent = {
-    '@type': type,
-    title: '',
-    blocks: {},
-    blocks_layout: { items: [] },
-  } as unknown as Content;
-
-  return (
-    <ContentForm
-      content={emptyContent}
-      schema={schema}
-      heading={`${t('cmsui.add')} ${schema.title}`}
-      submitMethod="post"
-    />
-  );
+  const data = useLoaderData<typeof loader>();
+  // A form registered for the type replaces the default one.
+  const Form =
+    config.getComponent({ name: 'AddForm', dependencies: [data.type] })
+      .component ?? AddForm;
+  return <Form {...data} />;
 }

@@ -1,0 +1,45 @@
+@layer plone-layout.modules {
+  :where(.searchwidget) {
+    display: flex;
+    flex-direction: row-reverse;
+    border: 2px solid transparent;
+    border-radius: 8px;
+    gap: 2px;
+
+    &:where(:focus-within, :hover) {
+      border: 2px solid var(--border);
+    }
+
+    :where(input) {
+      max-width: 200px;
+      height: 100%;
+      padding: 2px 8px;
+      border-radius: 0 8px 8px 0;
+      border-left: 2px solid transparent;
+
+      &:where(:focus-visible) {
+        outline: 2px solid var(--ring);
+      }
+    }
+
+    :where(button) {
+      box-sizing: content-box;
+      padding: 8px;
+      border-radius: 8px 0 0 8px;
+      background-color: transparent;
+
+      &:where(:hover) {
+        cursor: pointer;
+      }
+
+      &:where(:focus) {
+        outline: 2px solid var(--ring);
+        outline-offset: 0;
+      }
+
+      :where(svg) {
+        opacity: 0.7;
+      }
+    }
+  }
+}

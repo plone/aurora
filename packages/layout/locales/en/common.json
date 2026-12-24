@@ -1,7 +1,31 @@
 {
   "layout": {
-    "languageSwitcher": {
-      "switchTo": "Switch to {{ lang }}"
+    "slots": {
+      "headertools": {
+        "languageSwitcher": {
+          "switchTo": "Switch to {{ lang }}"
+        },
+        "actions": {
+          "logout": "Log Out"
+        },
+        "anonymousTools": {
+          "login": "Log In",
+          "register": "Register"
+        },
+        "searchWidget": {
+          "searchSite": "Search site",
+          "search": "Search"
+        }
+      },
+      "navigation": {
+        "menu": "Menu"
+      },
+      "skiplinks": {
+        "label": "Skiplinks",
+        "mainContent": "Skip to main content",
+        "navigation": "Skip to navigation",
+        "footer": "Skip to footer"
+      }
     },
     "contenttypes": {
       "common": {
@@ -15,7 +39,12 @@
       }
     },
     "toolbar": {
-      "label": "Toolbar"
+      "label": "Toolbar",
+      "edit": "Edit",
+      "addContent": "Add content",
+      "back": "Back",
+      "mostUsedContentTypes": "Most used content types",
+      "otherContentTypes": "Other content types"
     },
     "views": {
       "link": {
@@ -44,6 +73,17 @@
         "visitWebsite": "Visit website",
         "downloadEvent": "Download event"
       }
+    },
+    "personalTools": {
+      "label": "Personal tools",
+      "profile": "Edit your Profile",
+      "preferences": "Preferences",
+      "siteSetup": "Site setup",
+      "logout": "Log out"
+    },
+    "widgets": {
+      "yes": "Yes",
+      "no": "No"
     }
   }
 }

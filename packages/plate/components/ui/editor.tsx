@@ -81,7 +81,10 @@ export const editorVariants = cva(
       **:data-slate-placeholder:!top-1/2 **:data-slate-placeholder:-translate-y-1/2
       **:data-slate-placeholder:text-muted-foreground/80 **:data-slate-placeholder:opacity-100!
     `,
-    '[&_[data-slate-node="element"]:not([data-slate-inline="true"])]:mx-auto',
+    // Blocks are centred, but not grid columns: stacked, they fill the grid.
+    `
+      [&_[data-slate-node="element"]:not([data-slate-inline="true"]):not(.block-grid\\_\\_column)]:mx-auto
+    `,
     '[&_strong]:font-bold',
   ),
   {
@@ -154,17 +157,13 @@ export const Editor = React.forwardRef<HTMLDivElement, EditorProps>(
 
 Editor.displayName = 'Editor';
 
-export function EditorView({
-  className,
-  variant,
-  ...props
-}: PlateViewProps & VariantProps<typeof editorVariants>) {
-  return (
-    <PlateView
-      {...props}
-      className={cn(editorVariants({ variant }), className)}
-    />
-  );
+/**
+ * The read-only view of the content, rendered in the public view. Unlike the
+ * editable `Editor`, it has no Tailwind classes: Plate's `slate-editor` root
+ * is styled by `styles/content.css`, so any theme can style it.
+ */
+export function EditorView(props: PlateViewProps) {
+  return <PlateView {...props} />;
 }
 
 EditorView.displayName = 'EditorView';

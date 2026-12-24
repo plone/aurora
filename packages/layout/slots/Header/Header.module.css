@@ -1,16 +1,31 @@
-@layer custom {
-  /* .header-wrapper {
-    display: flex;
-    flex-direction: row;
-    align-items: baseline;
-    justify-content: space-between;
-    padding-top: 25px;
-    padding-bottom: 35px;
-  } */
+@layer plone-layout.modules {
+  :where(.header-wrapper) {
+    :where(:global(.section-inner-container)) {
+      align-items: center;
+      grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
 
-  .header-tools {
-    display: flex;
-    flex: 1 1 0;
-    flex-direction: row-reverse;
+      /* Place the three direct children: logo, navigation, header tools */
+      > :where(:nth-child(1)) {
+        /* logo slot */
+        grid-column: 1;
+        justify-self: start;
+      }
+      > :where(:nth-child(2)) {
+        /* navigation slot */
+        grid-column: 2;
+        justify-self: center; /* ensure centering within the middle column */
+      }
+      > :where(:nth-child(3)) {
+        /* header tools slot */
+        grid-column: 3;
+        justify-self: end;
+      }
+    }
+  }
+
+  :where(.header-tools) {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
   }
 }

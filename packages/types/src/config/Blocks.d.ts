@@ -7,12 +7,73 @@ import { StyleDefinition } from '../blocks';
 export interface BlocksConfig {
   blocksConfig: BlocksConfigData;
   plateBlocksConfig: PlateBlocksConfigData;
-  groupBlocksOrder: Array<{ id: string; title: string }>;
+  /**
+   * The sections of the block chooser, in their order. A block's `group` is
+   * the `id` of its section. `mostUsed` is the one of the blocks with
+   * `mostUsed: true`. In Plone Aurora, a `title` can be a message to translate.
+   */
+  groupBlocksOrder: Array<{
+    id: string;
+    title: string | { id: string; defaultMessage?: string };
+  }>;
+  /**
+   * The order of the blocks in the block chooser and the "/" menu of Plone
+   * Aurora, inside each of their sections. It has the types of the blocks:
+   * the ids of `blocksConfig`, and the types of the Plate.js blocks, such as
+   * `p` or `grid`. The blocks it doesn't list go last.
+   */
+  blocksOrder?: string[];
   requiredBlocks: string[];
-  initialBlocks: Record<string, string[]> | Record<string, object[]>;
+  /**
+   * The blocks a new item starts with, by content type.
+   *
+   * - In Volto, a list of block types, or of block data with `@type`.
+   * - In Plone Aurora, a Plate document: the nodes of the `main` region, with
+   *   Plone blocks as `ploneBlock` nodes. A default with a `main` region, in
+   *   the `blocks` field of the content type's schema, wins over it.
+   */
+  initialBlocks: Record<string, InitialBlocks>;
+  /**
+   * Where the editor of a new item places the cursor, by content type: the
+   * first node of the initial value whose type is this name (such as `title`),
+   * or else the first `ploneBlock` node whose block has this `@type`. Without
+   * an entry, the editor keeps its default.
+   */
   initialBlocksFocus: Record<string, string>;
+  alignments?: StyleDefinition[];
+  sizes?: StyleDefinition[];
   themes: StyleDefinition[];
   widths: StyleDefinition[];
+}
+
+/**
+ * A Plate document: the top-level nodes of the `main` region. Each node is an
+ * element with `children`, such as `title`, `p` or `ploneBlock`, whose
+ * `children` hold text leaves (`{ text }`) or nested elements.
+ */
+export type PlateDocument = PlateElement[];
+
+/**
+ * The initial blocks in Volto's shape: block types, or block data with `@type`.
+ * Plone Aurora doesn't read it.
+ */
+export type VoltoInitialBlocks =
+  string[] | Array<{ '@type': string } & Record<string, any>>;
+
+/** The blocks a new item starts with, in the shape that the app reads. */
+export type InitialBlocks = PlateDocument | VoltoInitialBlocks;
+
+/** An element of a Plate document. */
+export interface PlateElement {
+  type: string;
+  children: Array<PlateElement | PlateText>;
+  [key: string]: unknown;
+}
+
+/** A text leaf of a Plate document. */
+export interface PlateText {
+  text: string;
+  [key: string]: unknown;
 }
 
 export interface BlocksConfigData {
@@ -47,6 +108,14 @@ export type BlockSchemaArgs = {
   data?: BlocksFormData;
 };
 
+/** The props of a block's `settingsActions`. */
+export interface BlockSettingsActionsProps {
+  /** The data of the selected block. */
+  data: BlocksFormData;
+  /** Replaces the data of the selected block. */
+  onChangeBlock: (data: BlocksFormData) => void;
+}
+
 export interface BlockConfigBase {
   /**
    * The programmatic id of the block
@@ -61,7 +130,9 @@ export interface BlockConfigBase {
    */
   icon: string | React.ComponentType<any>;
   /**
-   * The group of the block
+   * The section of the block in the chooser: the `id` of an entry of
+   * `config.blocks.groupBlocksOrder`. In Plone Aurora, a block without one, or
+   * with one that isn't there, is in `common`.
    */
   group: string;
   /**
@@ -102,6 +173,21 @@ export interface BlockConfigBase {
     value: any;
   }) => void;
   /**
+   * Actions of the block that its settings show below the form, such as the
+   * teaser's refresh from its target. The CMS UI renders this component in
+   * the sidebar while the block is selected. Render them with the
+   * `SettingsActions` and `SettingsAction` of `@plone/plate`, as the
+   * container blocks' actions are.
+   */
+  settingsActions?: React.ComponentType<BlockSettingsActionsProps>;
+  /**
+   * The block's own definitions of its style fields, by field name. They
+   * win over the registry's `styleFieldDefinition` utility of the same
+   * name, so a block can give a shared field name, such as `align`, its own
+   * values: the teaser's `align` places its image, with no float.
+   */
+  styleDefinitions?: Record<string, readonly StyleDefinition[]>;
+  /**
    * If the block is restricted, it won't show in the chooser.
    * The function signature is `({properties, block, navRoot, contentType})` where
    * `properties` is the current object data and `block` is the block being evaluated
@@ -119,7 +205,7 @@ export interface BlockConfigBase {
     | boolean;
 
   /**
-   * A meta group `most used`, appearing at the top of the chooser
+   * Whether the block is in the "Most used" group, at the top of the chooser
    */
   mostUsed: boolean;
   /**
@@ -131,13 +217,18 @@ export interface BlockConfigBase {
    */
   sidebarTab: boolean | 0 | 1;
   /**
-   * A block can have an schema enhancer function with the signature: (schema) => schema
-   * It can be either be at block level (it's applied always), at a variation level
-   * or both. It's up to the developer to make them work nicely (not conflict) between them
+   * Changes the block's schema, `({ schema, formData, ... }) => schema`, in
+   * its settings and for its style fields. It can be at block level, where it
+   * always applies, at a variation level, where it applies first while the
+   * variation is selected, or both. To add one to a block that may have its
+   * own, compose them with `composeSchema`, of `@plone/helpers`.
    */
   schemaEnhancer?: (args: SchemaEnhancerArgs) => JSONSchema;
   /**
-   * A block can define variations (it should include the stock, default one)
+   * The variations of the block, with the stock one as the default
+   * (`isDefault`). With more than one, the block's settings have a
+   * "Variation" field. The `view` and the `edit` of the block get the
+   * selected one as `variation`, and render its `template`.
    */
   variations?: BlockExtension[];
   /**
@@ -146,11 +237,71 @@ export interface BlockConfigBase {
   // TODO: Improve extensions shape
   extensions?: Record<string, BlockExtension>;
   blocksConfig?: Partial<BlocksConfigData>;
-  blockWidth?: BlockWidthConfig;
+  defaultBlockWidth?: string;
+  /**
+   * Whether the block offers a Theme, one of `config.blocks.themes`, in its
+   * settings. Default: `true`, in Plone Aurora.
+   */
+  blockThemes?: boolean;
+  /**
+   * Tailors the block's documentation returned by the `@blocks-schema`
+   * endpoint. The documentation itself is a `*.block.md` file next to the
+   * block; this function receives its Markdown and returns the text to use.
+   * Only needed for special cases.
+   */
+  docs?: (args: BlockDocsArgs) => string;
+  /**
+   * Returns the `sizes` attribute for the images the block renders, so the
+   * browser can pick a scale from the `srcset` that fits the image's real
+   * rendered width. Blocks with images call it from their view.
+   */
+  getSizes?: (args: BlockGetSizesArgs) => string | undefined;
 }
 
+export type BlockGetSizesArgs = {
+  /** The block's data. */
+  data: BlocksFormData;
+  /**
+   * The share of the content area's width that the column the block renders
+   * in takes, between 0 and 1. It is 1 outside any column.
+   */
+  columnWidth?: number;
+};
+
+export type BlockDocsArgs = {
+  blockConfig: BlockConfigBase;
+  intl?: IntlShape;
+  /**
+   * The Markdown of the block's `*.block.md` file, with its placeholders
+   * filled in, or an empty string if there is none.
+   */
+  markdown: string;
+};
+
 export interface PlateBlockConfigBase {
+  category?: string;
+  /**
+   * The section of the block in the chooser: the `id` of an entry of
+   * `config.blocks.groupBlocksOrder`. Default: `common`.
+   */
+  group?: string;
+  /**
+   * Whether the block is in the "Most used" group, at the top of the chooser.
+   */
+  mostUsed?: boolean;
   blockWidth?: BlockWidthConfig;
+  /**
+   * Whether the block offers a Theme, one of `config.blocks.themes`.
+   * Default: `true`.
+   */
+  blockThemes?: boolean;
+  /**
+   * Changes the block's settings schema, its plugin's `schema` option, in the
+   * editor and for its style fields in the published page. `formData` is the
+   * Plate.js element. To add one to a block that may have its own, compose
+   * them with `composeSchema`, of `@plone/helpers`.
+   */
+  schemaEnhancer?: (args: SchemaEnhancerArgs) => JSONSchema;
 }
 
 export interface BlockWidthConfig {
@@ -164,16 +315,30 @@ export type SchemaEnhancerArgs = {
   intl?: IntlShape;
   navRoot?: Content;
   contentType?: string;
+  /**
+   * Translates a message, in the editor of Plone Aurora, which gives it
+   * instead of `intl`. It isn't given on the server.
+   */
+  t?: (key: string, options?: Record<string, unknown>) => string;
 };
 
 export interface BlockExtension {
   id: string;
   isDefault?: boolean;
   title: string;
+  /**
+   * Renders the block, or a part of it, while this variation is selected. The
+   * block decides which part, and the props it passes.
+   */
   template?: React.ComponentType<any>;
   render?: React.ComponentType<any>;
   view?: React.ComponentType<any>;
   fullobjects?: boolean;
+  /**
+   * Enhances the block's schema while this variation is selected. It's
+   * applied before the block's own `schemaEnhancer`.
+   */
+  schemaEnhancer?: (args: SchemaEnhancerArgs) => JSONSchema;
 }
 
 export interface SlateBlock extends BlockConfigBase {

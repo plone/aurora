@@ -1,4 +1,5 @@
 import { expect, test } from '../../../tooling/playwright/test';
+import { PLONE_BLOCK_TYPE } from '@plone/helpers';
 import { createContent } from '../../../tooling/playwright/content';
 
 const PAGE_ID = 'somersault-renderer-page';
@@ -11,6 +12,8 @@ async function setupSomersaultPage(page: Parameters<typeof test>[0]['page']) {
     transition: 'publish',
     bodyModifier: (body) => ({
       ...body,
+      // Stored in the legacy `__somersault__` shape on purpose: Aurora renames
+      // it to the `main` region when the content is read.
       blocks: {
         __somersault__: {
           '@type': '__somersault__',
@@ -24,7 +27,7 @@ async function setupSomersaultPage(page: Parameters<typeof test>[0]['page']) {
               children: [{ text: 'Text before teaser' }],
             },
             {
-              type: 'unknown',
+              type: PLONE_BLOCK_TYPE,
               '@type': 'teaser',
               title: 'Teaser block title',
               description: 'Teaser block description',
@@ -38,7 +41,7 @@ async function setupSomersaultPage(page: Parameters<typeof test>[0]['page']) {
         },
       },
       blocks_layout: {
-        items: ['__somersault__'],
+        items: [],
       },
     }),
   });

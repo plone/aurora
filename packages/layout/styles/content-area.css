@@ -1,79 +1,25 @@
-main {
-  grid-area: 'content';
-}
-
-.content-area {
+/* Every selector is wrapped in `:where()`: zero specificity. Precedence
+   comes from the layer and source order. */
+:where(.content-area) {
   container-name: content;
   container-type: inline-size;
 
-  /* Blocks spatial relationships */
-  /* TODO: Unify with below definition block */
-  & > .block {
-    max-width: 100%;
-    margin-right: auto;
-    margin-left: auto;
-    background: var(--background);
-    color: var(--foreground);
-  }
+  /* The room between the content and the header and footer, set by the
+     theme with `--content-spacing` */
+  padding-block: var(--content-spacing);
 
-  /* Category text */
-  .category-text {
-    --block-width: var(--narrow-container-width);
-  }
+  /* The blocks' spatial relationships live in `content.css`, which the
+     editor loads too. */
 
-  /* Category separator */
-  .category-separator {
-    --block-bottom-spacing: 0;
-  }
-  .block:has(+ .category-separator) {
-    --block-bottom-spacing: 0;
-  }
-
-  /* Category heading */
-  .category-heading {
-    --block-width: var(--default-container-width);
-    --block-bottom-spacing: calc(var(--spacing) * 14);
-  }
-
-  /* Category action */
-  .category-action {
-    --block-bottom-spacing: calc(var(--spacing) * 8);
-  }
-
-  .block {
-    & .block-inner-container {
-      width: 100%;
-      max-width: var(--block-width, var(--default-container-width));
-      align-items: var(--align-items, center);
-      padding-bottom: var(--block-bottom-spacing, calc(var(--spacing) * 3));
-      margin: 0 auto;
-      grid-auto-flow: var(--grid-auto-flow, row);
-      justify-items: var(--justify-items, start);
-    }
-
-    &.layout {
-      --block-width: var(--layout-container-width);
-    }
-
-    &.default {
-      --block-width: var(--default-container-width);
-    }
-
-    &.narrow {
-      --block-width: var(--narrow-container-width);
-    }
-  }
-
-  .documentDescription {
+  :where(.documentDescription) {
     margin-bottom: 1rem;
-    color: var(--text-color-base);
   }
 }
 
 /* Blocks & Inner containers */
 
-[class*='section'] {
-  & .section-inner-container {
+:where([class*='section']) {
+  & :where(.section-inner-container) {
     display: grid;
     width: 100%;
     max-width: var(--block-width, 100%);
@@ -83,15 +29,15 @@ main {
     justify-items: var(--justify-items, start);
   }
 
-  &.layout {
+  &:where(.layout) {
     --block-width: var(--layout-container-width);
   }
 
-  &.default {
+  &:where(.default) {
     --block-width: var(--default-container-width);
   }
 
-  &.narrow {
+  &:where(.narrow) {
     --block-width: var(--narrow-container-width);
   }
 }

@@ -6,8 +6,10 @@ import {
   useIndentTodoToolBarButtonState,
 } from '@platejs/list/react';
 import { List, ListOrdered, ListTodoIcon } from 'lucide-react';
+import { KEYS } from 'platejs';
 import { useEditorRef, useEditorSelector } from 'platejs/react';
 
+import { getBlockShortcutCombos } from '../editor/plugins/shortcut-keys';
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -38,7 +40,11 @@ export function BulletedListToolbarButton() {
   );
 
   return (
-    <ToolbarSplitButton pressed={open}>
+    <ToolbarSplitButton
+      pressed={open}
+      tooltip="Bulleted list"
+      shortcut={getBlockShortcutCombos(editor, KEYS.ul)}
+    >
       <ToolbarSplitButtonPrimary
         className="data-[state=on]:bg-accent data-[state=on]:text-accent-foreground"
         onClick={() => {
@@ -53,7 +59,7 @@ export function BulletedListToolbarButton() {
 
       <DropdownMenu open={open} onOpenChange={setOpen} modal={false}>
         <DropdownMenuTrigger asChild>
-          <ToolbarSplitButtonSecondary />
+          <ToolbarSplitButtonSecondary aria-label="Bulleted list options" />
         </DropdownMenuTrigger>
 
         <DropdownMenuContent align="start" alignOffset={-32}>
@@ -118,7 +124,11 @@ export function NumberedListToolbarButton() {
   );
 
   return (
-    <ToolbarSplitButton pressed={open}>
+    <ToolbarSplitButton
+      pressed={open}
+      tooltip="Numbered list"
+      shortcut={getBlockShortcutCombos(editor, KEYS.ol)}
+    >
       <ToolbarSplitButtonPrimary
         className="data-[state=on]:bg-accent data-[state=on]:text-accent-foreground"
         onClick={() =>
@@ -133,7 +143,7 @@ export function NumberedListToolbarButton() {
 
       <DropdownMenu open={open} onOpenChange={setOpen} modal={false}>
         <DropdownMenuTrigger asChild>
-          <ToolbarSplitButtonSecondary />
+          <ToolbarSplitButtonSecondary aria-label="Numbered list options" />
         </DropdownMenuTrigger>
 
         <DropdownMenuContent align="start" alignOffset={-32}>
@@ -193,11 +203,17 @@ export function NumberedListToolbarButton() {
 export function TodoListToolbarButton(
   props: React.ComponentProps<typeof ToolbarButton>,
 ) {
+  const editor = useEditorRef();
   const state = useIndentTodoToolBarButtonState({ nodeType: 'todo' });
   const { props: buttonProps } = useIndentTodoToolBarButton(state);
 
   return (
-    <ToolbarButton {...props} {...buttonProps} tooltip="Todo">
+    <ToolbarButton
+      {...props}
+      {...buttonProps}
+      tooltip="Todo"
+      shortcut={getBlockShortcutCombos(editor, KEYS.listTodo)}
+    >
       <ListTodoIcon />
     </ToolbarButton>
   );

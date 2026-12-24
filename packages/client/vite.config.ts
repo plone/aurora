@@ -8,17 +8,16 @@ export default defineConfig({
   plugins: [dts({ rollupTypes: true }), react()],
   build: {
     lib: {
-      entry: [path.resolve(__dirname, 'src/index.ts')],
+      entry: [path.resolve(import.meta.dirname, 'src/index.ts')],
       name: 'PloneRESTAPIClient',
     },
     rollupOptions: {
-      external: ['react', 'react-dom', '@tanstack/react-query', 'axios', 'zod'],
+      external: ['react', 'react-dom', '@tanstack/react-query', 'zod'],
       output: {
         globals: {
           react: 'React',
           'react-dom': 'ReactDOM',
           '@tanstack/react-query': 'reactQuery',
-          axios: 'axios',
           zod: 'zod',
           'query-string': 'queryString',
         },

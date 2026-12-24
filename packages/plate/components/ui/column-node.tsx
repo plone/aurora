@@ -34,12 +34,20 @@ import {
   TooltipTrigger,
 } from './tooltip';
 import { BlockInnerContainer } from './block-inner-container';
+import {
+  ColumnWidthContext,
+  parseColumnWidth,
+  useColumnWidth,
+} from '@plone/helpers';
 import { cn } from '../../lib/utils';
 
 export const ColumnElement = withHOC(
   ResizableProvider,
   function ColumnElement(props: PlateElementProps<TColumnElement>) {
     const { width } = props.element;
+    // Blocks inside read their share of the content width from here, to size
+    // their images. Nested columns multiply their shares.
+    const columnWidth = useColumnWidth() * parseColumnWidth(width);
     const readOnly = useReadOnly();
     const isSelectionAreaVisible = usePluginOption(
       BlockSelectionPlugin,
@@ -51,6 +59,7 @@ export const ColumnElement = withHOC(
       orientation: 'horizontal',
       type: 'column',
       canDropNode: ({ dragEntry, dropEntry }) =>
+        !!dragEntry &&
         PathApi.equals(
           PathApi.parent(dragEntry[1]),
           PathApi.parent(dropEntry[1]),
@@ -58,7 +67,10 @@ export const ColumnElement = withHOC(
     });
 
     return (
-      <div className="group/column relative" style={{ width: width ?? '100%' }}>
+      <div
+        className="block-column_group__column group/column"
+        style={{ width: width ?? '100%' }}
+      >
         {!readOnly && !isSelectionAreaVisible && (
           <div
             ref={handleRef}
@@ -75,23 +87,17 @@ export const ColumnElement = withHOC(
           </div>
         )}
 
-        <PlateElement
-          {...props}
-          ref={useComposedRef(props.ref, previewRef)}
-          className={`
-            h-full px-2 pt-2
-            group-first/column:pl-0
-            group-last/column:pr-0
-          `}
-        >
+        <PlateElement {...props} ref={useComposedRef(props.ref, previewRef)}>
           <div
             className={cn(
-              'relative h-full border border-transparent p-1.5',
+              'block-column__content',
               !readOnly && 'rounded-lg border-dashed border-border',
               isDragging && 'opacity-50',
             )}
           >
-            {props.children}
+            <ColumnWidthContext.Provider value={columnWidth}>
+              {props.children}
+            </ColumnWidthContext.Provider>
 
             {!readOnly && !isSelectionAreaVisible && <DropLine />}
           </div>
@@ -152,8 +158,8 @@ export function ColumnGroupElement(props: PlateElementProps) {
   return (
     <PlateElement {...props}>
       <ColumnFloatingToolbar>
-        <BlockInnerContainer className="mb-2">
-          <div className="flex size-full rounded">{props.children}</div>
+        <BlockInnerContainer>
+          <div className="block-column_group__row">{props.children}</div>
         </BlockInnerContainer>
       </ColumnFloatingToolbar>
     </PlateElement>

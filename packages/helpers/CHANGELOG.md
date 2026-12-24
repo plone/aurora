@@ -8,6 +8,86 @@
 
 <!-- towncrier release notes start -->
 
+## 2.0.0-alpha.16 (2026-12-24)
+
+### Feature
+
+- Added `getChangedValues` to the form store, which returns the top-level values that differ from the initial values. @sneridagh [#365](https://github.com/plone/aurora/issues/365)
+- Added `composeSchema`, which composes schema enhancers as in Volto, and let `setOptions` of a form store replace its `validators`. @sneridagh [#571](https://github.com/plone/aurora/issues/571)
+- Added `getRelationTarget` and `getRelationImage`, which read the target and the image of a `Relation Choice` field such as `preview_image_link` in both serializations: one summary (plone.restapi) or a list with one summary (Nick). @sneridagh [#603](https://github.com/plone/aurora/issues/603)
+- Added `resolveBlockVariation`, which returns the variation a block selects or its default one, and `withVariationField`, which adds the "Variation" field to a block's schema. @sneridagh [#613](https://github.com/plone/aurora/issues/613)
+- A style field marked `styleField: { storeDefault: false }` applies its default without storing it in the block's data. @sneridagh 
+
+## 2.0.0-alpha.15 (2026-12-10)
+
+### Feature
+
+- Added `getItemHref`, the link to an item for a visitor: the item's `@id`, or its file's download or browser view for the types in `config.settings.downloadableObjects` and `config.settings.viewableInBrowserObjects`, for anonymous users. @ericof [#591](https://github.com/plone/aurora/issues/591)
+
+## 2.0.0-alpha.14 (2026-12-06)
+
+### Feature
+
+- Added `useBlockContainer()`, which tells a block the container it is rendered in, such as a grid column: the container's type and data, and the column's position, width weight and the grid's total. @Humanaice 
+
+## 2.0.0-alpha.13 (2026-12-04)
+
+### Feature
+
+- Added `ColumnWidthContext`, `useColumnWidth` and `parseColumnWidth`, which tell blocks the share of the content width of the column they render in. @sneridagh 
+
+## 2.0.0-alpha.12 (2026-11-06)
+
+### Feature
+
+- A form validator can report the errors of the fields inside its field, such as the fields of the items of a list, by returning them by relative path. The form state has a `submitCount`, the number of submit attempts. @sneridagh 
+
+## 2.0.0-alpha.11 (2026-10-30)
+
+### Bugfix
+
+- `@plone/registry` is a peer dependency only, for registry 3 and 4, so apps such as Volto use their own registry instead of getting a second copy, whose configuration helpers would read. Apps must depend on `@plone/registry` themselves, as Plone Aurora and Volto already do. @sneridagh 
+
+## 2.0.0-alpha.10 (2026-10-29)
+
+### Feature
+
+- Added a form layer: `createFormStore`, and the `useFormStore`, `FormProvider`, `useFormContext`, `useSchemaField`, `useFieldValue`, `useSetFieldValue` and `useFormState` React bindings. Each form keeps its values and field state in a Jotai store of its own, and each field subscribes only to its own path. Also added the `Path` and `PathValue` types and the `getByPath` and `setByPath` utilities. @sneridagh 
+- Added the `isBlockRestricted` and `applySchemaEnhancer` block helpers. @sneridagh 
+- Form store validators can return several messages, `FieldErrors` lists the messages of each field, and the new `setServerErrors()` shows errors set from outside, for example by the server. @sneridagh 
+
+### Internal
+
+- Removed the test, spec, and story `exclude` entries from `tsconfig.json` that never matched any file, documenting that `check:ts` type-checks them. @sneridagh 
+- Typed the focused atom helpers with `Path` and `PathValue` instead of TanStack Form types, and removed the `@tanstack/react-form` dev dependency. @sneridagh 
+
+## 2.0.0-alpha.9 (2026-10-03)
+
+### Internal
+
+- The `release` scripts now take the GitHub token from `gh auth token` when `GITHUB_TOKEN` is not set, and run `towncrier` with `uvx` instead of `pipx`. @sneridagh 
+
+## 2.0.0-alpha.8 (2026-09-21)
+
+### Internal
+
+- Replaced remaining `Seven` references with `Plone Aurora` in code comments. @sneridagh 
+
+## 2.0.0-alpha.7 (2026-07-02)
+
+### Feature
+
+- Added a reusable `getContentIcon` helper for resolving configured content type icons. @pnicolli @giuliaghisini 
+- Added shared block anatomy helpers and the `ploneBlock` node type constant. @sneridagh 
+
+### Bugfix
+
+- Preserved resolved style field values even when the selected definition does not contribute CSS styles. @sneridagh 
+
+### Internal
+
+- Unify Makefile files across the packages. @ionlizarazu 
+
 ## 2.0.0-alpha.6 (2026-05-13)
 
 ### Bugfix

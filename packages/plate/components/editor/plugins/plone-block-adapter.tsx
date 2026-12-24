@@ -1,7 +1,12 @@
 import React from 'react';
 import { BlockSelectionPlugin } from '@platejs/selection/react';
-import { isDeepEqual } from '@plone/helpers';
+import {
+  isDeepEqual,
+  PLONE_BLOCK_TYPE,
+  resolveBlockVariation,
+} from '@plone/helpers';
 import config from '@plone/registry';
+import type { BlockExtension } from '@plone/types';
 import { createSlatePlugin, ElementApi, PathApi, type TElement } from 'platejs';
 import {
   PlateElement,
@@ -52,6 +57,7 @@ function getBlockConfig(blockType: string) {
     | {
         edit?: React.ComponentType<any>;
         view?: React.ComponentType<any>;
+        variations?: BlockExtension[];
       }
     | undefined;
 }
@@ -60,6 +66,16 @@ function getBlockId(element: NativeBlockElement, path: number[]) {
   const explicitId = element?.id;
   return explicitId ? String(explicitId) : path.join('-');
 }
+
+/**
+ * The Plone block that holds the selection, or else the closest block. Blocks
+ * can be nested, in an accordion panel for example, so this is not the
+ * top-level block.
+ */
+export const getClosestPloneBlockEntry = (editor: PlateEditor) =>
+  editor.api.above<NativeBlockElement>({
+    match: { type: PLONE_BLOCK_TYPE },
+  }) ?? editor.api.block();
 
 function PloneBlockAdapterContent(
   props: PlateElementProps<NativeBlockElement> & {
@@ -71,8 +87,8 @@ function PloneBlockAdapterContent(
 ) {
   const { children: _children, element, ...restProps } = props;
   const { baseAttributes, editor, path, selected } = props;
-  const pathRef = React.useRef(path);
-  pathRef.current = path;
+  const elementRef = React.useRef(element);
+  elementRef.current = element;
 
   const blockData = React.useMemo(() => toBlockData(element), [element]);
   const blockType = blockData?.['@type'];
@@ -83,19 +99,24 @@ function PloneBlockAdapterContent(
   );
   const Edit = block?.edit;
   const View = block?.view;
+  const variation = resolveBlockVariation(block, blockData);
 
   const handleSetBlock = React.useCallback(
     (data: NativeBlockData) => {
+      // A block may call this later, when an upload ends for example. Other
+      // blocks may have been added or removed above it since its last render,
+      // which doesn't render it again: find where it is now. A block that is
+      // gone changes nothing.
+      const at = editor.api.findPath(elementRef.current);
+      if (!at) return;
       const mapped = fromBlockData(data);
-      const current = editor.api.node(pathRef.current)?.[0] as
-        | NativeBlockElement
-        | undefined;
-      const next = current
-        ? ({ ...current, ...mapped } as NativeBlockElement)
-        : mapped;
+      const current = editor.api.node(at)?.[0] as
+        NativeBlockElement | undefined;
+      if (current?.type !== PLONE_BLOCK_TYPE) return;
+      const next = { ...current, ...mapped } as NativeBlockElement;
 
       if (!isDeepEqual(current, next)) {
-        editor.tf.setNodes(mapped as any, { at: pathRef.current });
+        editor.tf.setNodes(mapped as any, { at });
       }
     },
     [editor],
@@ -125,12 +146,15 @@ function PloneBlockAdapterContent(
     ...baseAttributes,
   };
 
-  const className = [
-    restProps.className,
-    selected && 'rounded-sm outline-2 outline-quanta-sapphire',
-  ]
-    .filter(Boolean)
-    .join(' ');
+  // The frame of the selected block goes around its content, at its width: the
+  // block itself also has the gap to the next one. An outline takes no room.
+  const frameClassName = selected
+    ? `
+      rounded-sm outline-2 outline-quanta-sapphire
+      [.block-image[data-style-align=left]_&]:outline-none
+      [.block-image[data-style-align=right]_&]:outline-none
+    `
+    : undefined;
 
   if (!blockData || !block) {
     return (
@@ -149,26 +173,41 @@ function PloneBlockAdapterContent(
       {...restProps}
       attributes={interactiveAttributes}
       element={element}
-      className={className}
+      className={restProps.className}
     >
-      <BlockInnerContainer>
-        {Edit ? (
-          <Edit
-            data={blockData}
-            block={blockId}
-            selected={selected}
-            setBlock={handleSetBlock}
-            onChangeBlock={handleChangeBlock}
-            onSelectBlock={handleSelectBlock}
-            blocksConfig={config.blocks.blocksConfig}
-            blocksErrors={{}}
-            navRoot={config.settings?.navRootPath}
-            contentType={blockData['@type']}
-          />
-        ) : View ? (
-          <View data={blockData} />
-        ) : null}
-      </BlockInnerContainer>
+      {/* Only the block's own UI is non-editable, and it gets its own
+          Suspense boundary for lazy Edit/View components. The element and its
+          spacer must be in the DOM, and editable, as soon as the block is
+          inserted; otherwise Slate cannot put the caret on the block and the
+          browser drops it at the start of the editor. */}
+      <div contentEditable={false}>
+        <React.Suspense fallback={null}>
+          {/* A floated image collapses its container, so its frame would be a
+              stray full-width line: it has none. */}
+          <BlockInnerContainer className={frameClassName}>
+            {Edit ? (
+              <Edit
+                data={blockData}
+                variation={variation}
+                block={blockId}
+                selected={selected}
+                setBlock={handleSetBlock}
+                onChangeBlock={handleChangeBlock}
+                onSelectBlock={handleSelectBlock}
+                blocksConfig={config.blocks.blocksConfig}
+                blocksErrors={{}}
+                navRoot={config.settings?.navRootPath}
+                contentType={blockData['@type']}
+              />
+            ) : View ? (
+              <View data={blockData} variation={variation} />
+            ) : null}
+          </BlockInnerContainer>
+        </React.Suspense>
+      </div>
+      {/* Void elements must render their children: Slate needs the spacer
+          text in the DOM to select, copy and drag the block. */}
+      {_children}
     </PlateElement>
   );
 }
@@ -179,7 +218,6 @@ export function PloneBlockAdapterElement(
   const { element, ...restProps } = props;
   const baseAttributes = {
     ...restProps.attributes,
-    contentEditable: false,
   };
   const editor = useEditorRef();
   const selected = useSelected();
@@ -201,30 +239,34 @@ export function PloneBlockAdapterElement(
   );
 }
 
-export const BasePloneBlockAdapterPlugin = createSlatePlugin({
-  // TODO: Find a better key for this plugin. Maybe just `block`?
-  // It is used in conversions too.
-  key: 'unknown',
+export const BasePloneBlockKeyboardPlugin = createSlatePlugin({
+  key: `${PLONE_BLOCK_TYPE}Keyboard`,
   handlers: {
     onKeyDown: ({ editor, event }: { editor: PlateEditor; event: any }) => {
+      if (event.defaultPrevented) return;
+
       const nativeEvent = (event as any)?.nativeEvent ?? event;
       if (!nativeEvent) return;
       if (!editor.selection || !editor.api.isCollapsed()) return;
 
-      const currentEntry = editor.api.block({ highest: true });
+      const currentEntry = getClosestPloneBlockEntry(editor);
       if (!currentEntry) return;
 
-      const [currentNode, currentPath] = currentEntry;
-      const currentIsNativeUnknown =
-        ElementApi.isElement(currentNode) && currentNode.type === 'unknown';
+      const [currentNode, currentBlockPath] = currentEntry;
+      const currentIsPloneBlock =
+        ElementApi.isElement(currentNode) &&
+        currentNode.type === PLONE_BLOCK_TYPE;
 
-      if (nativeEvent.key === 'Enter' && currentIsNativeUnknown) {
+      if (nativeEvent.key === 'Enter' && currentIsPloneBlock) {
         event.preventDefault();
 
-        const nextPath = PathApi.next(currentPath as number[]);
+        const nextPath = PathApi.next(currentBlockPath);
         const nextNode = editor.api.node(nextPath)?.[0];
 
-        if (ElementApi.isElement(nextNode) && nextNode.type !== 'unknown') {
+        if (
+          ElementApi.isElement(nextNode) &&
+          nextNode.type !== PLONE_BLOCK_TYPE
+        ) {
           editor.tf.focus();
           editor.tf.select([...nextPath, 0]);
           editor.tf.collapse({ edge: 'start' });
@@ -244,12 +286,12 @@ export const BasePloneBlockAdapterPlugin = createSlatePlugin({
         return;
       }
 
-      if (nativeEvent.key === 'ArrowUp' && currentIsNativeUnknown) {
+      if (nativeEvent.key === 'ArrowUp' && currentIsPloneBlock) {
         event.preventDefault();
 
         let previousPath: number[] | undefined;
         try {
-          previousPath = PathApi.previous(currentPath as number[]);
+          previousPath = PathApi.previous(currentBlockPath);
         } catch {
           return;
         }
@@ -259,9 +301,10 @@ export const BasePloneBlockAdapterPlugin = createSlatePlugin({
         editor.tf.focus();
         if (
           ElementApi.isElement(previousNode) &&
-          previousNode.type === 'unknown'
+          previousNode.type === PLONE_BLOCK_TYPE
         ) {
-          editor.tf.select(previousPath);
+          editor.tf.select([...previousPath, 0]);
+          editor.tf.collapse({ edge: 'start' });
           return;
         }
         editor.tf.select([...previousPath, 0]);
@@ -269,16 +312,20 @@ export const BasePloneBlockAdapterPlugin = createSlatePlugin({
         return;
       }
 
-      if (nativeEvent.key === 'ArrowDown' && currentIsNativeUnknown) {
+      if (nativeEvent.key === 'ArrowDown' && currentIsPloneBlock) {
         event.preventDefault();
 
-        const nextPath = PathApi.next(currentPath as number[]);
+        const nextPath = PathApi.next(currentBlockPath);
         const nextNode = editor.api.node(nextPath)?.[0];
         if (!nextNode) return;
 
         editor.tf.focus();
-        if (ElementApi.isElement(nextNode) && nextNode.type === 'unknown') {
-          editor.tf.select(nextPath);
+        if (
+          ElementApi.isElement(nextNode) &&
+          nextNode.type === PLONE_BLOCK_TYPE
+        ) {
+          editor.tf.select([...nextPath, 0]);
+          editor.tf.collapse({ edge: 'start' });
           return;
         }
         editor.tf.select([...nextPath, 0]);
@@ -289,7 +336,7 @@ export const BasePloneBlockAdapterPlugin = createSlatePlugin({
       if (nativeEvent.key === 'ArrowDown') {
         let nextPath: number[] | undefined;
         try {
-          nextPath = PathApi.next(currentPath as number[]);
+          nextPath = PathApi.next(currentBlockPath);
         } catch {
           return;
         }
@@ -297,10 +344,14 @@ export const BasePloneBlockAdapterPlugin = createSlatePlugin({
         if (!nextPath) return;
 
         const nextNode = editor.api.node(nextPath)?.[0];
-        if (ElementApi.isElement(nextNode) && nextNode.type === 'unknown') {
+        if (
+          ElementApi.isElement(nextNode) &&
+          nextNode.type === PLONE_BLOCK_TYPE
+        ) {
           event.preventDefault();
           editor.tf.focus();
-          editor.tf.select(nextPath);
+          editor.tf.select([...nextPath, 0]);
+          editor.tf.collapse({ edge: 'start' });
         }
         return;
       }
@@ -309,7 +360,7 @@ export const BasePloneBlockAdapterPlugin = createSlatePlugin({
 
       let previousPath: number[] | undefined;
       try {
-        previousPath = PathApi.previous(currentPath as number[]);
+        previousPath = PathApi.previous(currentBlockPath);
       } catch {
         return;
       }
@@ -319,32 +370,40 @@ export const BasePloneBlockAdapterPlugin = createSlatePlugin({
       const previousNode = editor.api.node(previousPath)?.[0];
       if (
         ElementApi.isElement(previousNode) &&
-        previousNode.type === 'unknown'
+        previousNode.type === PLONE_BLOCK_TYPE
       ) {
         event.preventDefault();
         editor.tf.focus();
-        editor.tf.select(previousPath);
+        editor.tf.select([...previousPath, 0]);
+        editor.tf.collapse({ edge: 'start' });
       }
     },
   } as any,
+});
+
+export const BasePloneBlockAdapterPlugin = createSlatePlugin({
+  key: PLONE_BLOCK_TYPE,
   node: {
     component: PloneBlockAdapterElement,
     isVoid: true,
     isElement: true,
-    type: 'unknown',
+    type: PLONE_BLOCK_TYPE,
   },
   extendEditor: ({ editor }) => {
     const insertBreak = editor.tf.insertBreak;
 
     editor.tf.insertBreak = () => {
-      const blockEntry = editor.api.block({ highest: true });
+      const blockEntry = getClosestPloneBlockEntry(editor);
       if (blockEntry) {
         const [node, path] = blockEntry;
-        if (ElementApi.isElement(node) && node.type === 'unknown') {
+        if (ElementApi.isElement(node) && node.type === PLONE_BLOCK_TYPE) {
           const nextPath = PathApi.next(path);
           const nextNode = editor.api.node(nextPath)?.[0];
 
-          if (ElementApi.isElement(nextNode) && nextNode.type !== 'unknown') {
+          if (
+            ElementApi.isElement(nextNode) &&
+            nextNode.type !== PLONE_BLOCK_TYPE
+          ) {
             editor.tf.focus();
             editor.tf.select([...nextPath, 0]);
             editor.tf.collapse({ edge: 'start' });
@@ -371,6 +430,10 @@ export const BasePloneBlockAdapterPlugin = createSlatePlugin({
     return editor;
   },
 });
+
+export const PloneBlockKeyboardPlugin = toPlatePlugin(
+  BasePloneBlockKeyboardPlugin,
+);
 
 export const PloneBlockAdapterPlugin = toPlatePlugin(
   BasePloneBlockAdapterPlugin,

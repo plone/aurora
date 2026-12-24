@@ -1,0 +1,1 @@
+Added `check-volto.js`, which checks the types, runs the unit tests, and builds a clone of Volto with the packed packages that it shares with Plone Aurora. @sneridagh

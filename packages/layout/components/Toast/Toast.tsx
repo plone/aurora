@@ -6,7 +6,7 @@ import {
   UNSTABLE_ToastContent as ToastContent,
   UNSTABLE_ToastRegion as ToastRegion,
 } from 'react-aria-components';
-import { CloseIcon } from '@plone/components/Icons';
+import { CloseIcon } from '@plone/icons';
 import { type ToastQueue } from '../../config/toast';
 /**
  * Props Types for the SectionWrapper component.
@@ -37,6 +37,17 @@ const AppToast = (props: AppToastPropsType<React.ElementType>) => {
             </Text>
             <Text slot="description">{toast.content.description}</Text>
           </ToastContent>
+          {toast.content.action && (
+            <Button
+              className="react-aria-Button toast-action"
+              onPress={() => {
+                queue.close(toast.key);
+                toast.content.action?.onAction();
+              }}
+            >
+              {toast.content.action.label}
+            </Button>
+          )}
           <Button slot="close">
             <CloseIcon />
           </Button>
