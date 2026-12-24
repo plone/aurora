@@ -18,6 +18,8 @@ export interface UsersGroupsPanelProps {
   viewer: Viewer;
   /** From the URL. */
   section?: UsersGroupsSection;
+  /** The user or group whose sheet is open, from the URL. */
+  id?: string;
   /** Where the control panel lives. Its sections are below it. */
   basePath?: string;
   /** The app's users and groups settings form. */
@@ -37,6 +39,7 @@ const SECTION_LABELS: Record<UsersGroupsSection, Message> = {
 export function UsersGroupsPanel({
   viewer,
   section = 'users',
+  id,
   basePath = USERS_GROUPS_BASE_PATH,
   settingsHref = USERS_GROUPS_SETTINGS_PATH,
 }: UsersGroupsPanelProps) {
@@ -63,14 +66,18 @@ export function UsersGroupsPanel({
       {canAdminister(viewer) ? (
         <Tabs selectedKey={current}>
           <TabList aria-label={t(messages.panelSections)}>
-            {USERS_GROUPS_AVAILABLE_SECTIONS.map((id) => (
-              <Tab key={id} id={id} href={usersGroupsHref(basePath, id)}>
-                {t(SECTION_LABELS[id])}
+            {USERS_GROUPS_AVAILABLE_SECTIONS.map((tab) => (
+              <Tab key={tab} id={tab} href={usersGroupsHref(basePath, tab)}>
+                {t(SECTION_LABELS[tab])}
               </Tab>
             ))}
           </TabList>
           <TabPanel id="users" className="px-0">
-            <UsersList />
+            <UsersList
+              viewer={viewer}
+              basePath={basePath}
+              openId={current === section ? id : undefined}
+            />
           </TabPanel>
         </Tabs>
       ) : (

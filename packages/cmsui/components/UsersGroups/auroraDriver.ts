@@ -9,24 +9,30 @@ import {
 const API = '/@users-groups';
 
 /** Fails with the message and the status, which the screens' messages follow. */
-async function request<T>(path: string): Promise<T> {
+async function request<T>(path: string, body?: unknown): Promise<T> {
   const response = await fetch(path, {
-    headers: { Accept: 'application/json' },
+    headers: {
+      Accept: 'application/json',
+      ...(body === undefined ? {} : { 'Content-Type': 'application/json' }),
+    },
+    ...(body === undefined
+      ? {}
+      : { method: 'POST', body: JSON.stringify(body) }),
   });
-  const body = await response.json().catch(() => ({}));
+  const answer = await response.json().catch(() => ({}));
   if (!response.ok) {
     throw Object.assign(
-      new Error(body?.message || `${response.status} ${response.statusText}`),
+      new Error(answer?.message || `${response.status} ${response.statusText}`),
       { status: response.status },
     );
   }
-  return body as T;
+  return answer as T;
 }
 
-// The panel is read-only so far (plone/aurora#479): each change comes with
-// the screen that makes it, and its resource route.
+// plone/aurora#479: each change comes with the screen that makes it, and its
+// resource route.
 const notYet = () =>
-  Promise.reject(new Error('Changing users and groups is not available yet'));
+  Promise.reject(new Error('This change is not available yet'));
 
 /**
  * The users and groups control panel's driver in Aurora. It calls Aurora's
@@ -58,13 +64,22 @@ export function createUsersGroupsAuroraDriver(
         ]),
       ),
     getUser: (id) => request(path('users', id)),
-    createUser: notYet,
-    updateUser: notYet,
-    changeMemberships: notYet,
+    createUser: (user) => request(`${API}/@create-user`, { user }),
+    updateUser: async (id, changes) => {
+      await request(`${API}/@update-user`, { id, changes });
+    },
+    changeMemberships: (id, changes) =>
+      request(`${API}/@change-memberships`, { id, changes }),
     setUsersRoles: notYet,
-    deleteUsers: notYet,
+    deleteUsers: (ids, options) =>
+      request(`${API}/@delete-users`, { ids, options }),
     ...(capabilities.passwordReset
-      ? { resetPassword: notYet, resetPasswords: notYet }
+      ? {
+          resetPassword: async (id: string) => {
+            await request(`${API}/@reset-password`, { id });
+          },
+          resetPasswords: notYet,
+        }
       : {}),
 
     searchGroups: ({ search, limit }) =>

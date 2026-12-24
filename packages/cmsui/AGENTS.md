@@ -16,6 +16,7 @@ This file applies only to `packages/cmsui` and its subdirectories.
 
 - **Routes** are declared in `config/routes.ts`.
 - Route paths follow the Plone conventions: views (routes that render a page) use `@@`, like `@@edit`; resource routes (data or actions for the UI) use a single `@`, like `@search` and the REST API endpoints.
+- A resource route whose `action` changes data on behalf of the logged-in user checks `isSameOrigin` (`helpers/sameOrigin.ts`) and accepts only JSON, like `routes/api/usersGroups.tsx`.
 - **Widgets** (form input components) are registered in `config/widgets.ts`.
 - **Control panels** configuration lives in `config/controlpanels.ts`.
 - **Components** are organized under `components/<ComponentName>/`.

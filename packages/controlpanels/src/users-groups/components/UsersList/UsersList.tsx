@@ -1,8 +1,13 @@
-import { useCallback, useMemo, useState } from 'react';
+import { useCallback, useMemo, useRef, useState } from 'react';
 import {
   Button,
   Cell,
   Column,
+  Link,
+  Menu,
+  MenuItem,
+  MenuSeparator,
+  MenuTrigger,
   Row,
   SearchField,
   Select,
@@ -11,20 +16,33 @@ import {
   TableBody,
   TableHeader,
 } from '@plone/quanta';
-import { useTranslate } from '../../../provider/ControlPanelsProvider';
+import { MoreoptionsIcon } from '@plone/icons';
+import {
+  useNavigate,
+  useNotify,
+  useTranslate,
+} from '../../../provider/ControlPanelsProvider';
 import { useDebouncedValue } from '../../../shared/useDebouncedValue';
 import { useDriverData } from '../../../shared/useDriverData';
 import { useMediaQuery } from '../../../shared/useMediaQuery';
 import { useUsersGroupsDriver } from '../../driver';
-import { messages, roleMessage } from '../../messages';
+import { toFailure } from '../../failure';
+import { messages } from '../../messages';
+import { usersGroupsHref } from '../../paths';
+import { userAccess } from '../../permissions';
 import type {
   GroupRef,
   PrincipalPage,
   RoleInfo,
   UserSummary,
   UsersGroupsSettings,
+  Viewer,
 } from '../../types';
+import { useRoleTitle } from '../../useRoleTitle';
+import { AddUserDialog } from '../AddUserDialog/AddUserDialog';
+import { DeleteUserDialog } from '../DeleteUserDialog/DeleteUserDialog';
 import { RoleBadge } from '../RoleBadge/RoleBadge';
+import { UserSheet } from '../UserSheet/UserSheet';
 import {
   arrangeUsers,
   userTitle,
@@ -62,12 +80,21 @@ function LoadError({ onRetry }: { onRetry: () => void }) {
   );
 }
 
+export interface UsersListProps {
+  viewer: Viewer;
+  /** Where the control panel lives. */
+  basePath: string;
+  /** The user whose sheet is open, from the URL. */
+  openId?: string;
+}
+
 /**
  * The Users tab: every user, with search, filters by group and role, and
  * where each role comes from. With "many users", nothing is listed (or asked
- * of the backend) before a search.
+ * of the backend) before a search. A user's sheet opens over the list, which
+ * stays as it was.
  */
-export function UsersList() {
+export function UsersList(props: UsersListProps) {
   const t = useTranslate();
   const driver = useUsersGroupsDriver();
   const load = useCallback(async (): Promise<Setup> => {
@@ -94,11 +121,18 @@ export function UsersList() {
       </p>
     );
   }
-  return <Users setup={data} />;
+  return <Users setup={data} {...props} />;
 }
 
-function Users({ setup }: { setup: Setup }) {
+function Users({
+  setup,
+  viewer,
+  basePath,
+  openId,
+}: UsersListProps & { setup: Setup }) {
   const t = useTranslate();
+  const notify = useNotify();
+  const navigate = useNavigate();
   const driver = useUsersGroupsDriver();
   const isNarrow = useMediaQuery(NARROW);
   const { settings, roles, groups } = setup;
@@ -129,13 +163,7 @@ function Users({ setup }: { setup: Setup }) {
   }, [driver, searchFirst, search, group, limit, query]);
   const { data, error, isLoading, reload } = useDriverData(load);
 
-  const roleTitle = useMemo(() => {
-    const titles = new Map(roles.map(({ id, title }) => [id, title]));
-    return (id: string) => {
-      const message = roleMessage(id);
-      return message ? t(message) : (titles.get(id) ?? id);
-    };
-  }, [roles, t]);
+  const roleTitle = useRoleTitle(roles);
 
   const users = useMemo(
     () => arrangeUsers(data?.items ?? [], { role, sort, roleTitle }),
@@ -145,6 +173,57 @@ function Users({ setup }: { setup: Setup }) {
   // the ones of the search before.
   const showUsers = !searchFirst && (!error || data?.query === query);
   const unresolved = users.some((user) => !user.rolesResolved);
+
+  const hrefOf = (id: string) => usersGroupsHref(basePath, 'users', id);
+  const [isAdding, setIsAdding] = useState(false);
+  const [toDelete, setToDelete] = useState<UserSummary>();
+  const close = () => navigate(usersGroupsHref(basePath, 'users'));
+
+  // React Aria gives the focus back to the row the sheet was opened from. When
+  // there is none (the sheet was opened by its URL, or the user was deleted)
+  // it's up to us: the user's row, or the list if they are gone.
+  const list = useRef<HTMLDivElement>(null);
+  const restoreFocus = (id: string) =>
+    setTimeout(() => {
+      const { activeElement } = document;
+      if (activeElement && activeElement !== document.body) return;
+      const user = [
+        ...(list.current?.querySelectorAll<HTMLElement>(
+          '[role="row"][data-key], a[href]',
+        ) ?? []),
+      ].find(
+        (element) =>
+          element.dataset.key === id ||
+          element.getAttribute('href') === hrefOf(id),
+      );
+      (user ?? list.current)?.focus();
+    }, 50);
+
+  const actions: UserActions = {
+    hrefOf,
+    canReset: (user) =>
+      !!driver.resetPassword &&
+      !!user.email &&
+      userAccess(viewer, user).credentials,
+    canDelete: (user) => userAccess(viewer, user).delete,
+    onReset: async (user) => {
+      const name = userTitle(user);
+      try {
+        await driver.resetPassword?.(user.id);
+        notify({
+          title: t(messages.userPasswordSent, { name }),
+          variant: 'success',
+        });
+      } catch (reason) {
+        notify({
+          title: t(messages.userPasswordError, { name }),
+          description: t(toFailure(reason).message),
+          variant: 'error',
+        });
+      }
+    },
+    onDelete: setToDelete,
+  };
 
   const clear = () => {
     setSearchText('');
@@ -164,7 +243,13 @@ function Users({ setup }: { setup: Setup }) {
   );
 
   return (
-    <div className="flex flex-col gap-4">
+    <div
+      ref={list}
+      tabIndex={-1}
+      role="group"
+      aria-label={t(messages.sectionUsers)}
+      className="flex flex-col gap-4 outline-none"
+    >
       <div className="flex flex-wrap items-end gap-3">
         <SearchField
           label={t(messages.usersSearch)}
@@ -199,6 +284,14 @@ function Users({ setup }: { setup: Setup }) {
             </SelectItem>
           ))}
         </Select>
+        <Button
+          variant="primary"
+          accent
+          className="ms-auto"
+          onPress={() => setIsAdding(true)}
+        >
+          {t(messages.userAdd)}
+        </Button>
       </div>
 
       {searchFirst && (
@@ -219,7 +312,12 @@ function Users({ setup }: { setup: Setup }) {
       )}
       {showUsers &&
         (isNarrow ? (
-          <UserCards users={users} roleTitle={roleTitle} empty={empty} />
+          <UserCards
+            users={users}
+            roleTitle={roleTitle}
+            empty={empty}
+            actions={actions}
+          />
         ) : (
           <UsersTable
             users={users}
@@ -227,6 +325,7 @@ function Users({ setup }: { setup: Setup }) {
             sort={sort}
             onSortChange={setSort}
             empty={empty}
+            actions={actions}
           />
         ))}
 
@@ -249,14 +348,59 @@ function Users({ setup }: { setup: Setup }) {
           </Button>
         )}
       </div>
+
+      <UserSheet
+        id={openId}
+        viewer={viewer}
+        settings={settings}
+        roles={roles}
+        onClose={close}
+        onSaved={() => void reload()}
+        onDeleted={() => {
+          close();
+          void reload();
+        }}
+        onClosed={restoreFocus}
+      />
+      <DeleteUserDialog
+        user={toDelete && { id: toDelete.id, name: userTitle(toDelete) }}
+        settings={settings}
+        onClose={() => setToDelete(undefined)}
+        onDeleted={(id) => {
+          setToDelete(undefined);
+          void reload();
+          restoreFocus(id);
+        }}
+      />
+      <AddUserDialog
+        isOpen={isAdding}
+        onClose={() => setIsAdding(false)}
+        viewer={viewer}
+        settings={settings}
+        roles={roles}
+        onCreated={(id) => {
+          setIsAdding(false);
+          void reload();
+          navigate(hrefOf(id));
+        }}
+      />
     </div>
   );
+}
+
+interface UserActions {
+  hrefOf: (id: string) => string;
+  canReset: (user: UserSummary) => boolean;
+  canDelete: (user: UserSummary) => boolean;
+  onReset: (user: UserSummary) => void;
+  onDelete: (user: UserSummary) => void;
 }
 
 interface UsersProps {
   users: UserSummary[];
   roleTitle: (id: string) => string;
   empty: React.ReactNode;
+  actions: UserActions;
 }
 
 /** The first groups by title, and how many more there are. */
@@ -292,6 +436,7 @@ function UsersTable({
   empty,
   sort,
   onSortChange,
+  actions,
 }: UsersProps & { sort: UsersSort; onSortChange: (sort: UsersSort) => void }) {
   const t = useTranslate();
   return (
@@ -314,10 +459,17 @@ function UsersTable({
             {t(label)}
           </Column>
         ))}
+        <Column id="actions" width={88} resizable={false}>
+          {t(messages.usersColumnActions)}
+        </Column>
       </TableHeader>
       <TableBody items={users} renderEmptyState={() => empty}>
         {(user) => (
-          <Row id={user.id} textValue={userTitle(user)}>
+          <Row
+            id={user.id}
+            href={actions.hrefOf(user.id)}
+            textValue={userTitle(user)}
+          >
             <Cell>
               <div className="flex flex-col">
                 <span className="truncate font-medium">{userTitle(user)}</span>
@@ -343,6 +495,9 @@ function UsersTable({
                 ))}
               </span>
             </Cell>
+            <Cell>
+              <UserMenu user={user} actions={actions} />
+            </Cell>
           </Row>
         )}
       </TableBody>
@@ -350,8 +505,45 @@ function UsersTable({
   );
 }
 
+function UserMenu({
+  user,
+  actions,
+}: {
+  user: UserSummary;
+  actions: UserActions;
+}) {
+  const t = useTranslate();
+  const label = t(messages.usersActionsFor, { name: userTitle(user) });
+  return (
+    <MenuTrigger>
+      <Button variant="icon" aria-label={label}>
+        <MoreoptionsIcon size="sm" aria-hidden />
+      </Button>
+      <Menu
+        aria-label={label}
+        onAction={(key) => {
+          if (key === 'reset') actions.onReset(user);
+          if (key === 'delete') actions.onDelete(user);
+        }}
+        // The sheet says why.
+        disabledKeys={[
+          ...(actions.canReset(user) ? [] : ['reset']),
+          ...(actions.canDelete(user) ? [] : ['delete']),
+        ]}
+      >
+        <MenuItem id="edit" href={actions.hrefOf(user.id)}>
+          {t(messages.usersEdit)}
+        </MenuItem>
+        <MenuItem id="reset">{t(messages.userPasswordSend)}</MenuItem>
+        <MenuSeparator />
+        <MenuItem id="delete">{t(messages.userDelete)}</MenuItem>
+      </Menu>
+    </MenuTrigger>
+  );
+}
+
 /** The users on a small screen, where a table doesn't fit. */
-function UserCards({ users, roleTitle, empty }: UsersProps) {
+function UserCards({ users, roleTitle, empty, actions }: UsersProps) {
   const t = useTranslate();
   if (!users.length) return <>{empty}</>;
   return (
@@ -368,7 +560,12 @@ function UserCards({ users, roleTitle, empty }: UsersProps) {
           `}
         >
           <span className="flex flex-col wrap-anywhere">
-            <span className="text-base font-medium">{userTitle(user)}</span>
+            <Link
+              href={actions.hrefOf(user.id)}
+              className="inline-flex min-h-11 items-center text-base font-medium"
+            >
+              {userTitle(user)}
+            </Link>
             {user.fullname && (
               <span className="text-xs text-quanta-pigeon">
                 {user.username}

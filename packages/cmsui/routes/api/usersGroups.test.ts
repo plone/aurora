@@ -2,7 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { RouterContextProvider } from 'react-router';
 import { ploneClientContext } from '@plone/react-router/context';
 import { usersGroupsDriver } from '../../helpers/usersGroupsBackend';
-import { loader } from './usersGroups';
+import { action, loader } from './usersGroups';
 
 vi.mock('@plone/react-router', () => ({
   requireAuthCookie: vi.fn().mockResolvedValue('token'),
@@ -20,6 +20,11 @@ const driver = {
   getUser: vi.fn(),
   searchGroups: vi.fn(),
   getGroup: vi.fn(),
+  createUser: vi.fn(),
+  updateUser: vi.fn(),
+  changeMemberships: vi.fn(),
+  deleteUsers: vi.fn(),
+  resetPassword: vi.fn(),
 };
 
 async function get(splat: string, query = '') {
@@ -33,6 +38,25 @@ async function get(splat: string, query = '') {
     pattern: '/@users-groups/*',
     url: new URL(request.url),
   } as any);
+}
+
+async function post(
+  splat: string,
+  body: unknown,
+  { method = 'POST', ...headers }: Record<string, string> = {},
+) {
+  const request = new Request(`http://aurora/@users-groups/${splat}`, {
+    method,
+    headers: {
+      'Content-Type': 'application/json',
+      'Sec-Fetch-Site': 'same-origin',
+      ...headers,
+    },
+    body: JSON.stringify(body),
+  });
+  const context = new RouterContextProvider();
+  context.set(ploneClientContext, {} as any);
+  return action({ request, params: { '*': splat }, context } as any);
 }
 
 beforeEach(() => {
@@ -100,6 +124,68 @@ describe('the @users-groups resource route', () => {
       Object.assign(new Error('Not allowed'), { status: 403 }),
     );
     const response = await get('users');
+    expect(response.init?.status).toBe(403);
+    expect(response.data).toEqual({ message: 'Not allowed' });
+  });
+});
+
+describe('the changes of the @users-groups resource route', () => {
+  const user = { email: 'ann@example.com', roles: ['Member'], groups: [] };
+
+  it('calls the method of the path with the body', async () => {
+    expect((await post('@create-user', { user })).data).toBe('answer');
+    expect(driver.createUser).toHaveBeenCalledWith(user);
+
+    const changes = { roles: { Editor: true } };
+    await post('@update-user', { id: 'ann', changes });
+    expect(driver.updateUser).toHaveBeenCalledWith('ann', changes);
+
+    await post('@change-memberships', { id: 'ann', changes: { a: false } });
+    expect(driver.changeMemberships).toHaveBeenCalledWith('ann', { a: false });
+
+    const options = { deleteLocalRoles: true, deleteMemberAreas: false };
+    await post('@delete-users', { ids: ['ann'], options });
+    expect(driver.deleteUsers).toHaveBeenCalledWith(['ann'], options);
+
+    await post('@reset-password', { id: 'ann' });
+    expect(driver.resetPassword).toHaveBeenCalledWith('ann');
+  });
+
+  it.each([
+    ['@create-user', { user: { ...user, roles: 'Manager' } }],
+    ['@update-user', { id: '', changes: {} }],
+    ['@update-user', { id: 'ann', changes: { roles: { Editor: 'yes' } } }],
+    ['@change-memberships', { id: 'ann', changes: ['a'] }],
+    ['@delete-users', { ids: 'ann' }],
+    ['@reset-password', null],
+  ])('refuses a wrong body for %s', async (path, body) => {
+    expect((await post(path, body)).init?.status).toBe(400);
+    Object.values(driver).forEach((method) =>
+      expect(method).not.toHaveBeenCalled(),
+    );
+  });
+
+  it.each([
+    [403, '@reset-password', { 'Sec-Fetch-Site': 'cross-site' }],
+    [415, '@reset-password', { 'Content-Type': 'text/plain' }],
+    [405, '@reset-password', { method: 'DELETE' }],
+    [404, 'users/ann', {}],
+    [404, 'toString', {}],
+  ])('answers %s for %s with %o', async (status, path, headers) => {
+    const response = await post(
+      path,
+      { id: 'ann' },
+      headers as Record<string, string>,
+    );
+    expect(response.init?.status).toBe(status);
+    expect(driver.resetPassword).not.toHaveBeenCalled();
+  });
+
+  it("passes the backend's refusal on", async () => {
+    driver.updateUser.mockRejectedValue(
+      Object.assign(new Error('Not allowed'), { status: 403 }),
+    );
+    const response = await post('@update-user', { id: 'ann', changes: {} });
     expect(response.init?.status).toBe(403);
     expect(response.data).toEqual({ message: 'Not allowed' });
   });

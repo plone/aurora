@@ -1,11 +1,19 @@
 import {
   data,
   RouterContextProvider,
+  type ActionFunctionArgs,
   type LoaderFunctionArgs,
 } from 'react-router';
 import { ploneClientContext } from '@plone/react-router/context';
 import { requireAuthCookie } from '@plone/react-router';
-import { errorMessage, type UsersGroupsDriver } from '@plone/controlpanels';
+import {
+  errorMessage,
+  type MembershipChanges,
+  type NewUser,
+  type UserChanges,
+  type UsersGroupsDriver,
+} from '@plone/controlpanels';
+import { isSameOrigin } from '../../helpers/sameOrigin';
 import { usersGroupsDriver } from '../../helpers/usersGroupsBackend';
 
 const json = (body: unknown, status = 200) =>
@@ -17,6 +25,12 @@ const json = (body: unknown, status = 200) =>
       'Cache-Control': 'private, no-store',
     },
   });
+
+const failure = (error: unknown, fallback: string) =>
+  json(
+    { message: errorMessage(error, fallback) },
+    Number((error as { status?: number })?.status) || 500,
+  );
 
 /** The parts of the splat. An id may have a slash, so it's all the rest. */
 const parse = (splat: string | undefined) => {
@@ -82,9 +96,89 @@ export async function loader({
     if (!answer) return json({ message: 'Not found' }, 404);
     return json(await answer);
   } catch (error) {
-    return json(
-      { message: errorMessage(error, "The data couldn't be loaded") },
-      Number((error as { status?: number })?.status) || 500,
-    );
+    return failure(error, "The data couldn't be loaded");
+  }
+}
+
+const isObject = (value: unknown): value is Record<string, unknown> =>
+  typeof value === 'object' && value !== null && !Array.isArray(value);
+const isId = (value: unknown): value is string =>
+  typeof value === 'string' && value !== '';
+const areIds = (value: unknown): value is string[] =>
+  Array.isArray(value) && value.every(isId);
+const areSwitches = (value: unknown): value is Record<string, boolean> =>
+  isObject(value) &&
+  Object.values(value).every((on) => typeof on === 'boolean');
+
+type Body = Record<string, unknown>;
+
+/**
+ * The changes, by path. Each gives the answer of the driver's method, or
+ * `undefined` when the body isn't what it takes. The ids are in the body, so
+ * they stay out of the logs.
+ */
+const CHANGES: Record<
+  string,
+  (driver: UsersGroupsDriver, body: Body) => Promise<unknown> | undefined
+> = {
+  '@create-user': (driver, { user }) =>
+    isObject(user) &&
+    typeof user.email === 'string' &&
+    areIds(user.roles) &&
+    areIds(user.groups)
+      ? driver.createUser(user as unknown as NewUser)
+      : undefined,
+  '@update-user': (driver, { id, changes }) =>
+    isId(id) &&
+    isObject(changes) &&
+    (changes.roles === undefined || areSwitches(changes.roles)) &&
+    (changes.properties === undefined || isObject(changes.properties))
+      ? driver.updateUser(id, changes as UserChanges)
+      : undefined,
+  '@change-memberships': (driver, { id, changes }) =>
+    isId(id) && areSwitches(changes)
+      ? driver.changeMemberships(id, changes as MembershipChanges)
+      : undefined,
+  '@delete-users': (driver, { ids, options }) =>
+    areIds(ids) && (options === undefined || areSwitches(options))
+      ? driver.deleteUsers(ids, options)
+      : undefined,
+  '@reset-password': (driver, { id }) =>
+    isId(id) ? driver.resetPassword?.(id) : undefined,
+};
+
+/**
+ * The users and groups control panel's changes: `POST` with a JSON body, to
+ * one of the paths of `CHANGES`. Only for this site's own pages: the login is
+ * in a cookie, which the browser would also send for another site's.
+ */
+export async function action({
+  params,
+  request,
+  context,
+}: ActionFunctionArgs<RouterContextProvider>) {
+  await requireAuthCookie(request);
+  if (request.method !== 'POST') {
+    return json({ message: 'Method not allowed' }, 405);
+  }
+  if (!isSameOrigin(request)) {
+    return json({ message: 'Not allowed from another site' }, 403);
+  }
+  const type = request.headers.get('Content-Type')?.split(';')[0].trim();
+  if (type !== 'application/json') {
+    return json({ message: 'Only JSON is accepted' }, 415);
+  }
+  const path = params['*'] ?? '';
+  if (!Object.hasOwn(CHANGES, path)) {
+    return json({ message: 'Not found' }, 404);
+  }
+  try {
+    const body = await request.json().catch(() => undefined);
+    const driver = await usersGroupsDriver(context.get(ploneClientContext));
+    const answer = isObject(body) ? CHANGES[path](driver, body) : undefined;
+    if (!answer) return json({ message: 'Invalid request' }, 400);
+    return json(await answer);
+  } catch (error) {
+    return failure(error, "The change couldn't be made");
   }
 }
