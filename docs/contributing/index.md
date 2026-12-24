@@ -124,6 +124,7 @@ Specifically:
 acceptance-tests
 visual-regression-tests
 visual-regression-tests-ci-setup
+screen-reader-checks
 developing-core
 documentation
 linting
