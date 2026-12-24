@@ -129,14 +129,24 @@
       "closeSearch": "Chiudi ricerca",
       "searchPlaceholder": "Cerca contenuti...",
       "loading": "Caricamento...",
+      "routeannouncer": "Percorso corrente: {{route}}",
       "noResults": "Nessun contenuto trovato",
+      "searchResults": "Risultati della ricerca: {{count}} contenuti",
+      "searchResultsFor": "Risultati della ricerca per \"{{searchTerm}}\": {{count}} ",
       "goback": "Torna indietro",
       "changeViewMode": "Passa alla vista {{mode}}",
       "currentItems": "Elementi correnti",
       "home": "Home",
-      "item": "{{title}}{{#selected}} (selezionato){{/selected}}",
-      "itemNotSelectable": "{{title}} (non selezionabile)",
+      "item": "{{title}}",
+      "itemSelected": "selezionato",
+      "itemNotSelectable": "non selezionabile",
       "itemNavigateTo": "Naviga verso {{title}}",
+      "canNavigateTo": "Contenuto di tipo cartella",
+      "workflowStates": {
+        "private": "Privato",
+        "pending": "In attesa",
+        "published": "Pubblicato"
+      },
       "viewModes": {
         "list": "elenco",
         "grid": "griglia"
@@ -384,6 +394,24 @@
     "toolbar": {
       "settings": "Impostazioni"
     },
+    "validation": {
+      "required": "Manca un valore obbligatorio.",
+      "minLength": "La lunghezza minima è {{len}}.",
+      "maxLength": "La lunghezza massima è {{len}}.",
+      "minimum": "Il valore minimo è {{len}}.",
+      "maximum": "Il valore massimo è {{len}}.",
+      "number": "Il valore deve essere un numero.",
+      "integer": "Il valore deve essere un numero intero.",
+      "email": "Il valore deve essere un indirizzo email valido (qualcosa@dominio.com).",
+      "url": "Il valore deve essere un URL valido (www.qualcosa.com o http(s)://www.qualcosa.com).",
+      "pattern": "Il valore non corrisponde al modello {{pattern}}.",
+      "minItems": "Il numero di elementi deve essere maggiore o uguale a {{minItems}}.",
+      "maxItems": "Il numero di elementi deve essere minore o uguale a {{maxItems}}.",
+      "uniqueItems": "Gli elementi devono essere univoci.",
+      "startEventRange": "La data di inizio dell'evento deve essere uguale o precedente a {{end}}.",
+      "endEventRange": "La data di fine dell'evento deve essere uguale o successiva a {{start}}.",
+      "defaultLanguage": "La lingua predefinita selezionata deve essere nell'elenco del campo \"Lingue disponibili\"."
+    },
     "widgets": {
       "select": {
         "noValue": "Nessun valore",
@@ -473,6 +501,9 @@
         "offset": "Salta i primi",
         "offsetDescription": "L'elenco inizia dopo questo numero di risultati. Usalo per continuare un altro elenco con la stessa query.",
         "all": "Tutti"
+      },
+      "richtext": {
+        "unsupported": "Questo testo ha una formattazione che l'editor non supporta: {{elements}}. Il testo viene mantenuto, ma modificandolo quella formattazione va persa."
       }
     },
     "saveFailed": "Impossibile salvare",

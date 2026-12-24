@@ -1,0 +1,151 @@
+{
+  "contents": {
+    "loading": "Wird geladen...",
+    "results": {
+      "number_one": "{{count}} Inhalt gefunden",
+      "number_other": "{{count}} Inhalte gefunden",
+      "contents_of": "Inhalte von {{title}}",
+      "no_results": "Keine Inhalte gefunden"
+    },
+    "actions": {
+      "actions": "Aktionen",
+      "toolbar": "Aktionen für Inhalte",
+      "upload": "Hochladen",
+      "rename": "Umbenennen",
+      "state": "Status ändern",
+      "tags": "Tags",
+      "properties": "Eigenschaften",
+      "cut": "Ausschneiden",
+      "cutted_one": "Inhalt „{{title}}“ wurde ausgeschnitten",
+      "cutted_other": "{{count}} Inhalte wurden ausgeschnitten",
+      "copy": "Kopieren",
+      "copied_one": "Inhalt „{{title}}“ wurde kopiert",
+      "copied_other": "{{count}} Inhalte wurden kopiert",
+      "paste": "Einfügen",
+      "pasted_one": "Inhalt „{{title}}“ wurde eingefügt",
+      "pasted_other": "{{count}} Inhalte wurden eingefügt",
+      "delete": "Löschen",
+      "deleted_one": "Inhalt „{{title}}“ wurde gelöscht",
+      "deleted_other": "{{count}} Inhalte wurden gelöscht",
+      "filter": "Filtern…",
+      "edit": "Bearbeiten",
+      "view": "Anzeigen",
+      "add": "Inhalt hinzufügen",
+      "move_to_top_folder": "An den Anfang des Ordners verschieben",
+      "move_to_bottom_folder": "An das Ende des Ordners verschieben",
+      "moved_to_top": "Inhalt „{{title}}“ wurde an den Anfang des Ordners verschoben",
+      "moved_to_bottom": "Inhalt „{{title}}“ wurde an das Ende des Ordners verschoben",
+      "uploaded_one": "Inhalt „{{title}}“ wurde hochgeladen",
+      "uploaded_other": "{{count}} Inhalte wurden hochgeladen",
+      "renamed_one": "Inhalt „{{title}}“ wurde umbenannt",
+      "renamed_other": "{{count}} Inhalte wurden umbenannt",
+      "tagged_one": "Tags von „{{title}}“ wurden aktualisiert",
+      "tagged_other": "Tags von {{count}} Inhalten wurden aktualisiert",
+      "properties_saved_one": "Eigenschaften von „{{title}}“ wurden aktualisiert",
+      "properties_saved_other": "Eigenschaften von {{count}} Inhalten wurden aktualisiert",
+      "state_changed_one": "Status von „{{title}}“ wurde geändert",
+      "state_changed_other": "Status von {{count}} Inhalten wurde geändert"
+    },
+    "item": {
+      "expired": "Abgelaufen",
+      "scheduled": "Geplant",
+      "more_options": "Weitere Optionen für {{title}}",
+      "type": "Inhaltstyp: {{type}}"
+    },
+    "indexes": {
+      "title": "Titel",
+      "select_columns": "Anzuzeigende Spalten auswählen",
+      "boolean": {
+        "yes": "Ja",
+        "no": "Nein"
+      },
+      "review_state": {
+        "published": "Veröffentlicht",
+        "private": "Privat",
+        "pending": "Zur Redaktion eingereicht",
+        "intranet": "Intranet",
+        "draft": "Entwurf",
+        "none": "Keiner",
+        "no_workflow_state": "—",
+        "no_workflow_state_label": "Kein Arbeitsablauf-Status"
+      },
+      "date": {
+        "none": ""
+      }
+    },
+    "error": "Fehler",
+    "unknown_error": "Unbekannter Fehler",
+    "rearrange": {
+      "error": "Fehler beim Sortieren der Inhalte",
+      "by": "Inhalte sortieren nach…",
+      "asc": "A–Z sortieren",
+      "desc": "Z–A sortieren",
+      "permanently_by": "Dauerhaft sortieren nach"
+    },
+    "modal": {
+      "close": "Schließen"
+    },
+    "modal_upload": {
+      "title": "In „{{title}}“ hochladen",
+      "upload_more_files": "Weitere Dateien hochladen",
+      "upload_files": "Dateien hochladen",
+      "dropzone_label": "Dateien hierher ziehen oder <1><0>Durchsuchen</0></1>",
+      "confirm": "Hochladen",
+      "remove_file": "Datei entfernen",
+      "columns": {
+        "name": "Name",
+        "size": "Größe",
+        "last_modified": "Zuletzt geändert"
+      }
+    },
+    "modal_delete": {
+      "single": {
+        "title": "„{{item}}“ löschen?"
+      },
+      "multi": {
+        "title": "{{n}} Inhalte löschen?"
+      },
+      "description": "Diese Aktion kann nicht rückgängig gemacht werden.",
+      "confirm": "Löschen"
+    },
+    "modal_rename": {
+      "title": "Auswahl umbenennen",
+      "confirm": "Umbenennen",
+      "name": "Name",
+      "url": "URL"
+    },
+    "modal_tags": {
+      "title": "Tags bearbeiten",
+      "confirm": "Tags speichern",
+      "current_label": "Tags",
+      "add_label": "Tag hinzufügen",
+      "add_placeholder": "Tag eingeben…",
+      "add_hint": "Zum Hinzufügen die Eingabetaste drücken. Die Vorschläge stammen aus vorhandenen Tags.",
+      "empty": "Die ausgewählten Inhalte haben keine Tags.",
+      "remove": "Tag {{tag}} entfernen"
+    },
+    "modal_properties": {
+      "title": "Eigenschaften der Auswahl",
+      "confirm": "Eigenschaften speichern",
+      "mixed": "Unterschiedliche Werte",
+      "effective": "Freigabedatum",
+      "expires": "Ablaufdatum",
+      "rights": "Rechte",
+      "creators": "Ersteller",
+      "creators_hint": "Durch Kommas getrennte Benutzernamen",
+      "exclude_from_nav": "Von der Navigation ausschließen"
+    },
+    "modal_workflow": {
+      "title": "Status ändern",
+      "confirm": "Status ändern",
+      "current_state": "Aktueller Status",
+      "transition": "Übergang",
+      "select_transition": "Neuen Status auswählen…",
+      "no_common_transitions": "Die ausgewählten Inhalte haben keinen gemeinsamen Übergang.",
+      "skipped_no_workflow_one": "{{count}} ausgewählter Inhalt hat keinen Arbeitsablauf: Sein Status ändert sich nicht.",
+      "skipped_no_workflow_other": "{{count}} ausgewählte Inhalte haben keinen Arbeitsablauf: Ihr Status ändert sich nicht.",
+      "comment": "Kommentar",
+      "include_children": "Auf enthaltene Inhalte anwenden"
+    }
+  }
+}

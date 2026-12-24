@@ -1,0 +1,151 @@
+{
+  "contents": {
+    "loading": "S'està carregant...",
+    "results": {
+      "number_one": "{{count}} element trobat",
+      "number_other": "{{count}} elements trobats",
+      "contents_of": "Contingut de {{title}}",
+      "no_results": "No s'ha trobat cap element"
+    },
+    "actions": {
+      "actions": "Accions",
+      "toolbar": "Accions del contingut",
+      "upload": "Puja",
+      "rename": "Canvia el nom",
+      "state": "Canvia l'estat",
+      "tags": "Etiquetes",
+      "properties": "Propietats",
+      "cut": "Retalla",
+      "cutted_one": "S'ha retallat l'element «{{title}}»",
+      "cutted_other": "S'han retallat {{count}} elements",
+      "copy": "Copia",
+      "copied_one": "S'ha copiat l'element «{{title}}»",
+      "copied_other": "S'han copiat {{count}} elements",
+      "paste": "Enganxa",
+      "pasted_one": "S'ha enganxat l'element «{{title}}»",
+      "pasted_other": "S'han enganxat {{count}} elements",
+      "delete": "Suprimeix",
+      "deleted_one": "S'ha suprimit l'element «{{title}}»",
+      "deleted_other": "S'han suprimit {{count}} elements",
+      "filter": "Filtra…",
+      "edit": "Edita",
+      "view": "Mostra",
+      "add": "Afegeix contingut",
+      "move_to_top_folder": "Mou al principi de la carpeta",
+      "move_to_bottom_folder": "Mou al final de la carpeta",
+      "moved_to_top": "S'ha mogut l'element «{{title}}» al principi de la carpeta",
+      "moved_to_bottom": "S'ha mogut l'element «{{title}}» al final de la carpeta",
+      "uploaded_one": "S'ha pujat l'element «{{title}}»",
+      "uploaded_other": "S'han pujat {{count}} elements",
+      "renamed_one": "S'ha canviat el nom de l'element «{{title}}»",
+      "renamed_other": "S'ha canviat el nom de {{count}} elements",
+      "tagged_one": "S'han actualitzat les etiquetes de «{{title}}»",
+      "tagged_other": "S'han actualitzat les etiquetes de {{count}} elements",
+      "properties_saved_one": "S'han actualitzat les propietats de «{{title}}»",
+      "properties_saved_other": "S'han actualitzat les propietats de {{count}} elements",
+      "state_changed_one": "S'ha canviat l'estat de «{{title}}»",
+      "state_changed_other": "S'ha canviat l'estat de {{count}} elements"
+    },
+    "item": {
+      "expired": "Caducat",
+      "scheduled": "Programat",
+      "more_options": "Més opcions per a {{title}}",
+      "type": "Tipus de contingut: {{type}}"
+    },
+    "indexes": {
+      "title": "Títol",
+      "select_columns": "Seleccioneu les columnes que es mostren",
+      "boolean": {
+        "yes": "Sí",
+        "no": "No"
+      },
+      "review_state": {
+        "published": "Publicat",
+        "private": "Privat",
+        "pending": "Pendent de revisió",
+        "intranet": "Intranet",
+        "draft": "Esborrany",
+        "none": "Cap",
+        "no_workflow_state": "—",
+        "no_workflow_state_label": "Sense estat de flux de treball"
+      },
+      "date": {
+        "none": ""
+      }
+    },
+    "error": "Error",
+    "unknown_error": "Error desconegut",
+    "rearrange": {
+      "error": "No s'han pogut reordenar els elements",
+      "by": "Reorganitza els elements per…",
+      "asc": "Ordena A–Z",
+      "desc": "Ordena Z–A",
+      "permanently_by": "Reorganitza permanentment per"
+    },
+    "modal": {
+      "close": "Tanca"
+    },
+    "modal_upload": {
+      "title": "Puja a «{{title}}»",
+      "upload_more_files": "Puja més fitxers",
+      "upload_files": "Puja fitxers",
+      "dropzone_label": "Arrossegueu i deixeu anar o <1><0>Navegueu</0></1>",
+      "confirm": "Puja",
+      "remove_file": "Treu el fitxer",
+      "columns": {
+        "name": "Nom",
+        "size": "Mida",
+        "last_modified": "Darrera modificació"
+      }
+    },
+    "modal_delete": {
+      "single": {
+        "title": "Voleu suprimir «{{item}}»?"
+      },
+      "multi": {
+        "title": "Voleu suprimir {{n}} elements?"
+      },
+      "description": "Aquesta acció no es pot desfer.",
+      "confirm": "Suprimeix"
+    },
+    "modal_rename": {
+      "title": "Canvia el nom de la selecció",
+      "confirm": "Canvia el nom",
+      "name": "Nom",
+      "url": "URL"
+    },
+    "modal_tags": {
+      "title": "Edita les etiquetes",
+      "confirm": "Desa les etiquetes",
+      "current_label": "Etiquetes",
+      "add_label": "Afegeix una etiqueta",
+      "add_placeholder": "Escriviu una etiqueta…",
+      "add_hint": "Premeu Retorn per afegir-la. Els suggeriments provenen de les etiquetes existents.",
+      "empty": "Els elements seleccionats no tenen etiquetes.",
+      "remove": "Treu l'etiqueta {{tag}}"
+    },
+    "modal_properties": {
+      "title": "Propietats de la selecció",
+      "confirm": "Desa les propietats",
+      "mixed": "Valors diversos",
+      "effective": "Data de publicació",
+      "expires": "Data de caducitat",
+      "rights": "Drets",
+      "creators": "Creadors",
+      "creators_hint": "Noms d'usuari separats per comes",
+      "exclude_from_nav": "Exclou de la navegació"
+    },
+    "modal_workflow": {
+      "title": "Canvia l'estat",
+      "confirm": "Canvia l'estat",
+      "current_state": "Estat actual",
+      "transition": "Transició",
+      "select_transition": "Seleccioneu l'estat nou…",
+      "no_common_transitions": "Els elements seleccionats no tenen cap transició en comú.",
+      "skipped_no_workflow_one": "{{count}} element seleccionat no té flux de treball: el seu estat no canviarà.",
+      "skipped_no_workflow_other": "{{count}} elements seleccionats no tenen flux de treball: el seu estat no canviarà.",
+      "comment": "Comentari",
+      "include_children": "Aplica als elements que conté"
+    }
+  }
+}

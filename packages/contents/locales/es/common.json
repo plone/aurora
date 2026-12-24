@@ -1,0 +1,151 @@
+{
+  "contents": {
+    "loading": "Cargando...",
+    "results": {
+      "number_one": "{{count}} elemento encontrado",
+      "number_other": "{{count}} elementos encontrados",
+      "contents_of": "Contenido de {{title}}",
+      "no_results": "No se ha encontrado ningún elemento"
+    },
+    "actions": {
+      "actions": "Acciones",
+      "toolbar": "Acciones del contenido",
+      "upload": "Subir",
+      "rename": "Renombrar",
+      "state": "Cambiar estado",
+      "tags": "Etiquetas",
+      "properties": "Propiedades",
+      "cut": "Cortar",
+      "cutted_one": "Se ha cortado el elemento «{{title}}»",
+      "cutted_other": "Se han cortado {{count}} elementos",
+      "copy": "Copiar",
+      "copied_one": "Se ha copiado el elemento «{{title}}»",
+      "copied_other": "Se han copiado {{count}} elementos",
+      "paste": "Pegar",
+      "pasted_one": "Se ha pegado el elemento «{{title}}»",
+      "pasted_other": "Se han pegado {{count}} elementos",
+      "delete": "Eliminar",
+      "deleted_one": "Se ha eliminado el elemento «{{title}}»",
+      "deleted_other": "Se han eliminado {{count}} elementos",
+      "filter": "Filtrar…",
+      "edit": "Editar",
+      "view": "Ver",
+      "add": "Añadir contenido",
+      "move_to_top_folder": "Mover al principio de la carpeta",
+      "move_to_bottom_folder": "Mover al final de la carpeta",
+      "moved_to_top": "Se ha movido el elemento «{{title}}» al principio de la carpeta",
+      "moved_to_bottom": "Se ha movido el elemento «{{title}}» al final de la carpeta",
+      "uploaded_one": "Se ha subido el elemento «{{title}}»",
+      "uploaded_other": "Se han subido {{count}} elementos",
+      "renamed_one": "Se ha renombrado el elemento «{{title}}»",
+      "renamed_other": "Se han renombrado {{count}} elementos",
+      "tagged_one": "Se han actualizado las etiquetas de «{{title}}»",
+      "tagged_other": "Se han actualizado las etiquetas de {{count}} elementos",
+      "properties_saved_one": "Se han actualizado las propiedades de «{{title}}»",
+      "properties_saved_other": "Se han actualizado las propiedades de {{count}} elementos",
+      "state_changed_one": "Se ha cambiado el estado de «{{title}}»",
+      "state_changed_other": "Se ha cambiado el estado de {{count}} elementos"
+    },
+    "item": {
+      "expired": "Caducado",
+      "scheduled": "Programado",
+      "more_options": "Más opciones para {{title}}",
+      "type": "Tipo de contenido: {{type}}"
+    },
+    "indexes": {
+      "title": "Título",
+      "select_columns": "Seleccione las columnas que se muestran",
+      "boolean": {
+        "yes": "Sí",
+        "no": "No"
+      },
+      "review_state": {
+        "published": "Publicado",
+        "private": "Privado",
+        "pending": "Pendiente de revisión",
+        "intranet": "Intranet",
+        "draft": "Borrador",
+        "none": "Ninguno",
+        "no_workflow_state": "—",
+        "no_workflow_state_label": "Sin estado de flujo de trabajo"
+      },
+      "date": {
+        "none": ""
+      }
+    },
+    "error": "Error",
+    "unknown_error": "Error desconocido",
+    "rearrange": {
+      "error": "No se han podido reordenar los elementos",
+      "by": "Reordenar los elementos por…",
+      "asc": "Ordenar A–Z",
+      "desc": "Ordenar Z–A",
+      "permanently_by": "Reordenar permanentemente por"
+    },
+    "modal": {
+      "close": "Cerrar"
+    },
+    "modal_upload": {
+      "title": "Subir a «{{title}}»",
+      "upload_more_files": "Subir más archivos",
+      "upload_files": "Subir archivos",
+      "dropzone_label": "Arrastre y suelte o <1><0>Examinar</0></1>",
+      "confirm": "Subir",
+      "remove_file": "Quitar el archivo",
+      "columns": {
+        "name": "Nombre",
+        "size": "Tamaño",
+        "last_modified": "Última modificación"
+      }
+    },
+    "modal_delete": {
+      "single": {
+        "title": "¿Eliminar «{{item}}»?"
+      },
+      "multi": {
+        "title": "¿Eliminar {{n}} elementos?"
+      },
+      "description": "Esta acción no se puede deshacer.",
+      "confirm": "Eliminar"
+    },
+    "modal_rename": {
+      "title": "Renombrar la selección",
+      "confirm": "Renombrar",
+      "name": "Nombre",
+      "url": "URL"
+    },
+    "modal_tags": {
+      "title": "Editar etiquetas",
+      "confirm": "Guardar etiquetas",
+      "current_label": "Etiquetas",
+      "add_label": "Añadir una etiqueta",
+      "add_placeholder": "Escriba una etiqueta…",
+      "add_hint": "Pulse Intro para añadirla. Las sugerencias provienen de las etiquetas existentes.",
+      "empty": "Los elementos seleccionados no tienen etiquetas.",
+      "remove": "Quitar la etiqueta {{tag}}"
+    },
+    "modal_properties": {
+      "title": "Propiedades de la selección",
+      "confirm": "Guardar propiedades",
+      "mixed": "Valores diversos",
+      "effective": "Fecha de publicación",
+      "expires": "Fecha de caducidad",
+      "rights": "Derechos",
+      "creators": "Creadores",
+      "creators_hint": "Nombres de usuario separados por comas",
+      "exclude_from_nav": "Excluir de la navegación"
+    },
+    "modal_workflow": {
+      "title": "Cambiar estado",
+      "confirm": "Cambiar estado",
+      "current_state": "Estado actual",
+      "transition": "Transición",
+      "select_transition": "Seleccione el nuevo estado…",
+      "no_common_transitions": "Los elementos seleccionados no tienen ninguna transición en común.",
+      "skipped_no_workflow_one": "{{count}} elemento seleccionado no tiene flujo de trabajo: su estado no cambiará.",
+      "skipped_no_workflow_other": "{{count}} elementos seleccionados no tienen flujo de trabajo: su estado no cambiará.",
+      "comment": "Comentario",
+      "include_children": "Aplicar a los elementos contenidos"
+    }
+  }
+}

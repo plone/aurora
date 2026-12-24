@@ -1,0 +1,32 @@
+{
+  "publicui": {
+    "sitemap": "Mapa del sitio",
+    "search": {
+      "placeholder": "Buscar en el sitio…",
+      "noResults": "Sin resultados",
+      "heading": "Búsqueda",
+      "pagination": "Páginas de resultados de búsqueda",
+      "previous": "Anterior",
+      "next": "Siguiente",
+      "resultsLabel": "Resultados de búsqueda",
+      "loading": "Buscando…",
+      "sort": {
+        "label": "Ordenar por",
+        "relevance": "Relevancia",
+        "date": "Fecha",
+        "title": "Título"
+      },
+      "resultCountFor_one": "{{count}} resultado para «{{query}}»",
+      "resultCountFor_other": "{{count}} resultados para «{{query}}»",
+      "showing": "mostrando {{start}}-{{end}}",
+      "noResultsFor": "Sin resultados para «{{query}}»",
+      "nothingFound": "No se ha encontrado nada",
+      "noResultsHint": "Pruebe con otro término o revise la ortografía.",
+      "inputLabel": "Términos de búsqueda",
+      "submit": "Buscar",
+      "resultCount_one": "{{count}} resultado",
+      "resultCount_other": "{{count}} resultados",
+      "pageLabel": "Página"
+    }
+  }
+}

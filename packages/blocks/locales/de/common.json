@@ -1,33 +1,34 @@
 {
   "blocks": {
     "listing": {
+      "no-results": "Keine Ergebnisse.",
       "pagination": "Seitennavigation",
       "previous": "Vorherige Seite",
       "next": "Nächste Seite",
       "pageLabel": "Seite",
       "current": "Aktuelle Seite",
       "placeholder-label": "Auflistung hinzufügen",
-      "placeholder-title": "Füge deine Auflistung hinzu",
-      "placeholder-hint": "Füge in der Seitenleiste Kriterien hinzu, um die aufzulistenden Inhalte auszuwählen"
+      "placeholder-title": "Fügen Sie Ihre Auflistung hinzu",
+      "placeholder-hint": "Fügen Sie in der Seitenleiste Kriterien hinzu, um die aufzulistenden Inhalte auszuwählen"
     },
     "maps": {
       "maps-block-input-placeholder": "Einbettungscode einfügen…",
       "embedded-map-block": "Eingebetteter Kartenblock",
-      "instructions": "Den Code findest du in Google Maps > Menü > Teilen > Karte einbetten",
-      "code-error": "Fehler im Einbettungscode. Bitte folge den Anweisungen und versuche es erneut.",
+      "instructions": "Den Code finden Sie in Google Maps > Menü > Teilen > Karte einbetten",
+      "code-error": "Fehler im Einbettungscode. Bitte folgen Sie den Anweisungen und versuchen Sie es erneut.",
       "placeholder-label": "Karte hinzufügen",
-      "placeholder-title": "Füge deine Google-Karte hinzu",
+      "placeholder-title": "Fügen Sie Ihre Google-Karte hinzu",
       "embed-code-label": "Einbettungscode der Karte",
       "embed-code-submit": "Diesen Einbettungscode verwenden"
     },
     "video": {
       "placeholder-label": "Video hinzufügen",
-      "placeholder-title": "Füge dein Video hinzu",
+      "placeholder-title": "Fügen Sie Ihr Video hinzu",
       "placeholder-hint": "YouTube, Vimeo oder MP4",
       "url-label": "Video-URL",
       "url-placeholder": "Video-URL eingeben…",
       "url-submit": "Diese Video-URL verwenden",
-      "url-error": "Der Block kann diese URL nicht als Video abspielen. Bitte prüfe sie und versuche es erneut."
+      "url-error": "Der Block kann diese URL nicht als Video abspielen. Bitte prüfen Sie sie und versuchen Sie es erneut."
     }
   }
 }

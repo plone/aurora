@@ -1,0 +1,34 @@
+{
+  "blocks": {
+    "listing": {
+      "no-results": "Sin resultados.",
+      "pagination": "Paginación",
+      "previous": "Página anterior",
+      "next": "Página siguiente",
+      "pageLabel": "Página",
+      "current": "Página actual",
+      "placeholder-label": "Añadir un listado",
+      "placeholder-title": "Añada su listado",
+      "placeholder-hint": "Añada criterios en la barra lateral para elegir el contenido que se lista"
+    },
+    "maps": {
+      "maps-block-input-placeholder": "Pegue el código de inserción…",
+      "embedded-map-block": "Bloque de mapa insertado",
+      "instructions": "Obtenga el código en Google Maps > Menú > Compartir > Insertar un mapa",
+      "code-error": "El código de inserción no es válido. Siga las instrucciones e inténtelo de nuevo.",
+      "placeholder-label": "Añadir un mapa",
+      "placeholder-title": "Añada su mapa de Google",
+      "embed-code-label": "Código de inserción del mapa",
+      "embed-code-submit": "Usar este código de inserción"
+    },
+    "video": {
+      "placeholder-label": "Añadir un vídeo",
+      "placeholder-title": "Añada su vídeo",
+      "placeholder-hint": "YouTube, Vimeo o MP4",
+      "url-label": "URL del vídeo",
+      "url-placeholder": "Escriba la URL de un vídeo…",
+      "url-submit": "Usar esta URL de vídeo",
+      "url-error": "Esta no es la URL de un vídeo que el bloque pueda reproducir. Revísela e inténtelo de nuevo."
+    }
+  }
+}

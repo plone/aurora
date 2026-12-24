@@ -1,0 +1,34 @@
+{
+  "blocks": {
+    "listing": {
+      "no-results": "Cap resultat.",
+      "pagination": "Paginació",
+      "previous": "Pàgina anterior",
+      "next": "Pàgina següent",
+      "pageLabel": "Pàgina",
+      "current": "Pàgina actual",
+      "placeholder-label": "Afegeix un llistat",
+      "placeholder-title": "Afegiu el vostre llistat",
+      "placeholder-hint": "Afegiu criteris a la barra lateral per triar el contingut que es llista"
+    },
+    "maps": {
+      "maps-block-input-placeholder": "Enganxeu el codi d'incrustació…",
+      "embedded-map-block": "Bloc de mapa incrustat",
+      "instructions": "Obteniu el codi a Google Maps > Menú > Comparteix > Insereix un mapa",
+      "code-error": "El codi d'incrustació no és vàlid. Seguiu les instruccions i torneu-ho a provar.",
+      "placeholder-label": "Afegeix un mapa",
+      "placeholder-title": "Afegiu el vostre mapa de Google",
+      "embed-code-label": "Codi d'incrustació del mapa",
+      "embed-code-submit": "Fes servir aquest codi d'incrustació"
+    },
+    "video": {
+      "placeholder-label": "Afegeix un vídeo",
+      "placeholder-title": "Afegiu el vostre vídeo",
+      "placeholder-hint": "YouTube, Vimeo o MP4",
+      "url-label": "URL del vídeo",
+      "url-placeholder": "Escriviu l'URL d'un vídeo…",
+      "url-submit": "Fes servir aquesta URL de vídeo",
+      "url-error": "Aquesta URL no és d'un vídeo que el bloc pugui reproduir. Reviseu-la i torneu-ho a provar."
+    }
+  }
+}

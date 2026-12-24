@@ -1,0 +1,92 @@
+{
+  "layout": {
+    "slots": {
+      "headertools": {
+        "languageSwitcher": {
+          "switchTo": "Cambiar a {{ lang }}"
+        },
+        "actions": {
+          "logout": "Cerrar sesión"
+        },
+        "anonymousTools": {
+          "login": "Iniciar sesión",
+          "register": "Registrarse"
+        },
+        "searchWidget": {
+          "searchSite": "Buscar en el sitio",
+          "search": "Buscar"
+        }
+      },
+      "navigation": {
+        "menu": "Menú"
+      },
+      "skiplinks": {
+        "label": "Enlaces de salto",
+        "mainContent": "Ir al contenido principal",
+        "navigation": "Ir a la navegación",
+        "footer": "Ir al pie de página"
+      },
+      "relatedItems": {
+        "title": "Elementos relacionados"
+      }
+    },
+    "contenttypes": {
+      "common": {
+        "size": "Tamaño:"
+      },
+      "image": {
+        "download": "Haga clic para descargar la imagen a tamaño completo"
+      },
+      "file": {
+        "download": "Descargar archivo"
+      }
+    },
+    "toolbar": {
+      "label": "Barra de herramientas",
+      "edit": "Editar",
+      "addContent": "Añadir contenido",
+      "back": "Volver",
+      "mostUsedContentTypes": "Tipos de contenido más usados",
+      "otherContentTypes": "Otros tipos de contenido"
+    },
+    "views": {
+      "link": {
+        "linkLabel": "La dirección del enlace es:",
+        "externalLinkLabel": "La dirección del enlace externo es:"
+      },
+      "event": {
+        "what": "Qué",
+        "when": "Cuándo",
+        "time": {
+          "sameDayOpenEnd": "{{date}} a partir de las {{fromTime}}",
+          "sameDayRange": "{{date}} de {{fromTime}} a {{toTime}}",
+          "multiDayWholeDayOpen": "{{fromDate}}",
+          "multiDayWholeDay": "{{fromDate}} – {{toDate}}",
+          "multiDayRangeOpen": "{{fromDate}} {{fromTime}}",
+          "multiDayRange": "{{fromDate}} {{fromTime}} – {{toDate}} {{toTime}}"
+        },
+        "allDates": "Todas las fechas",
+        "where": "Dónde",
+        "contact": {
+          "name": "Nombre de contacto",
+          "phone": "Teléfono de contacto"
+        },
+        "attendees": "Asistentes",
+        "website": "Sitio web",
+        "visitWebsite": "Visitar el sitio web",
+        "downloadEvent": "Descargar evento"
+      }
+    },
+    "personalTools": {
+      "label": "Herramientas personales",
+      "profile": "Editar su perfil",
+      "preferences": "Preferencias",
+      "siteSetup": "Configuración del sitio",
+      "logout": "Cerrar sesión"
+    },
+    "widgets": {
+      "yes": "Sí",
+      "no": "No"
+    }
+  }
+}

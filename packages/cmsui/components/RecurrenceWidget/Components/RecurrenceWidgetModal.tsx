@@ -385,7 +385,7 @@ const RecurrenceWidgetModal = ({
                         <FieldGroup
                           className={widgetTailwindClasses.fieldGroupComponent}
                         >
-                          <div>The</div>
+                          <div>{t('cmsui.recurrence.on_the_label')}</div>
                           <ByWeekdayOfTheMonthIndex
                             onChange={setField('weekdayOfTheMonthIndex')}
                             defaultValue={
