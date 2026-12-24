@@ -67,6 +67,11 @@ import {
 } from './groupsTable';
 
 const PAGE = 25;
+/**
+ * Every group: plone.restapi answers with all of them anyway, so sorting and
+ * the role filter cover them all, and the list shows a page at a time.
+ */
+const ALL_GROUPS = 10_000;
 /** With many groups, a shorter search would find too many. */
 const SHORTEST_SEARCH = 2;
 /** The Select's key for "no filter": never a role id. */
@@ -79,7 +84,6 @@ interface Setup {
 
 interface GroupsPage {
   items: GroupSummary[];
-  mayHaveMore: boolean;
   index: GroupIndex;
   /** The viewer as they are now: changes to groups may change them. */
   viewer: Viewer;
@@ -163,24 +167,24 @@ function Groups({
 
   const load = useCallback(async (): Promise<GroupsPage> => {
     if (searchFirst) {
-      return { items: [], mayHaveMore: false, index: {}, viewer, search };
+      return { items: [], index: {}, viewer, search };
     }
-    const [page, graph, current] = await Promise.all([
-      driver.searchGroups({ search: search || undefined, limit }),
+    const [{ items }, graph, current] = await Promise.all([
+      driver.searchGroups({ search: search || undefined, limit: ALL_GROUPS }),
       driver.listGroupGraph(),
       loadViewer(driver, viewer, { manyUsers: settings.manyUsers }),
     ]);
     return {
-      ...page,
+      items,
       index: buildGroupIndex(graph),
       viewer: current,
       search,
     };
-  }, [driver, searchFirst, search, limit, viewer, settings.manyUsers]);
+  }, [driver, searchFirst, search, viewer, settings.manyUsers]);
   const { data, error, isLoading, reload } = useDriverData(load);
   const current = data?.viewer ?? viewer;
 
-  const rows = useMemo(
+  const matching = useMemo(
     () =>
       arrangeGroups(
         (data?.items ?? []).map((group): GroupRow => {
@@ -199,8 +203,9 @@ function Groups({
       ),
     [data, sort, roleTitle, role, t],
   );
-  // A failed "Load more" keeps the groups it had; a failed search doesn't
-  // show the ones of the search before.
+  const rows = useMemo(() => matching.slice(0, limit), [matching, limit]);
+  const mayHaveMore = rows.length < matching.length;
+  // A failed search doesn't show the groups of the search before.
   const showGroups = !searchFirst && (!error || data?.search === search);
 
   const hrefOf = (id: string) => usersGroupsHref(basePath, 'groups', id);
@@ -431,8 +436,11 @@ function Groups({
         <p role="status" className="m-0 text-quanta-pigeon">
           {showGroups && !isLoading && (
             <>
-              {data?.mayHaveMore
-                ? t(messages.groupsMayHaveMore, { number: rows.length })
+              {mayHaveMore
+                ? t(messages.groupsShownOf, {
+                    number: rows.length,
+                    total: matching.length,
+                  })
                 : t(
                     counted(rows.length, {
                       one: messages.groupsShownOne,
@@ -443,10 +451,9 @@ function Groups({
             </>
           )}
         </p>
-        {showGroups && data?.search === search && data.mayHaveMore && (
+        {showGroups && data?.search === search && mayHaveMore && (
           <Button
             accent
-            isPending={isLoading}
             onPress={() => setMore({ search, limit: limit + PAGE })}
           >
             {t(messages.usersLoadMore)}

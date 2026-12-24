@@ -17,7 +17,7 @@ const compare = (a: string, b: string) =>
   a.localeCompare(b, undefined, { sensitivity: 'base', numeric: true });
 
 /**
- * The loaded users with a role, sorted. plone.restapi neither sorts nor
+ * The given users with a role, sorted. plone.restapi neither sorts nor
  * filters by role, so this only covers what's loaded.
  */
 export function arrangeUsers(

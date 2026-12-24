@@ -35,6 +35,21 @@ export const createGroup = (
   options: Options = {},
 ) => send(page, 'POST', '/@groups', group, options);
 
+/** Adds a user or a group to a group, as the administrator. */
+export const addToGroup = (
+  page: Page,
+  group: string,
+  member: string,
+  options: Options = {},
+) =>
+  send(
+    page,
+    'PATCH',
+    `/@groups/${encodeURIComponent(group)}`,
+    { users: { [member]: true } },
+    options,
+  );
+
 /**
  * Creates a user as the administrator, in the given (existing) groups. The
  * password is for test logins.
@@ -67,12 +82,6 @@ export async function createUser(
   );
   // `POST @users` ignores groups.
   for (const group of groups) {
-    await send(
-      page,
-      'PATCH',
-      `/@groups/${encodeURIComponent(group)}`,
-      { users: { [user.username]: true } },
-      options,
-    );
+    await addToGroup(page, group, user.username, options);
   }
 }

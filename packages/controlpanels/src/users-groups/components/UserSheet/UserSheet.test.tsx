@@ -107,6 +107,10 @@ describe('the user sheet', () => {
     const dialog = await sheet('Anna Rossi');
     expect(path()).toBe('/base/users/anna');
     await within(dialog).findByRole('heading', { name: 'Roles' });
+    // On a busy machine, the focus may still be on its way in.
+    await waitFor(() =>
+      expect(dialog).toContainElement(document.activeElement as HTMLElement),
+    );
     fireEvent.keyDown(document.activeElement!, { key: 'Escape' });
     expect(path()).toBe('/base/users');
     await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());

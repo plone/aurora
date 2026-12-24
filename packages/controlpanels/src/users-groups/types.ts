@@ -222,9 +222,9 @@ export interface BulkFailure {
   /** Plone answered with a success but didn't apply the change (e.g. an unknown group ignored). `status` is then undefined too, so this tells it from a network error. */
   kind?: 'notApplied' | 'partiallyCleared';
   /**
-   * With `kind: 'partiallyCleared'` (`deleteUsers`): what was already taken
-   * from the user before a later step failed, so they are not deleted but no
-   * longer have these roles and groups.
+   * With `kind: 'partiallyCleared'` (`deleteUsers` and `deleteGroups`): what
+   * was already taken from the user or group before a later step failed, so
+   * they are not deleted but no longer have these roles and groups.
    */
   cleared?: { roles: boolean; groups: string[] };
 }

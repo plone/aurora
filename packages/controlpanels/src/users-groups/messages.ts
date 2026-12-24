@@ -104,7 +104,16 @@ export const messages = defineMessages({
   usersMayHaveMore: {
     id: 'controlpanels.usersGroups.users.mayHaveMore',
     defaultMessage:
-      'Showing the first {{number}} users. Sorting and the role filter only cover these: refine the search to narrow them down.',
+      'Showing the first {{number}} users. Sorting only covers these: refine the search to narrow them down.',
+  },
+  usersShownOf: {
+    id: 'controlpanels.usersGroups.users.shownOf',
+    defaultMessage: 'Showing {{number}} of {{total}} users.',
+  },
+  usersRoleMayHaveMore: {
+    id: 'controlpanels.usersGroups.users.roleMayHaveMore',
+    defaultMessage:
+      'Only the first {{total}} users were checked for this role. Found: {{number}}. Load more, or refine the search.',
   },
   usersLoadMore: {
     id: 'controlpanels.usersGroups.users.loadMore',
@@ -166,6 +175,11 @@ export const messages = defineMessages({
   usersNoMatchesFilters: {
     id: 'controlpanels.usersGroups.users.noMatchesFilters',
     defaultMessage: 'No users match these filters: {{filters}}.',
+  },
+  usersNoMatchesLoaded: {
+    id: 'controlpanels.usersGroups.users.noMatchesLoaded',
+    defaultMessage:
+      'None of the first {{number}} users match these filters: {{filters}}. There are more: load them, or refine the search.',
   },
   usersNoMatchesBoth: {
     id: 'controlpanels.usersGroups.users.noMatchesBoth',
@@ -628,10 +642,9 @@ export const messages = defineMessages({
     id: 'controlpanels.usersGroups.groups.shownOne',
     defaultMessage: '{{number}} group',
   },
-  groupsMayHaveMore: {
-    id: 'controlpanels.usersGroups.groups.mayHaveMore',
-    defaultMessage:
-      'Showing the first {{number}} groups. Sorting and the role filter only cover these: refine the search to narrow them down.',
+  groupsShownOf: {
+    id: 'controlpanels.usersGroups.groups.shownOf',
+    defaultMessage: 'Showing {{number}} of {{total}} groups.',
   },
   groupAdd: {
     id: 'controlpanels.usersGroups.group.add',
@@ -1036,7 +1049,7 @@ export const messages = defineMessages({
   failurePartiallyCleared: {
     id: 'controlpanels.usersGroups.failure.partiallyCleared',
     defaultMessage:
-      "Some of its roles or groups were removed, but the user wasn't deleted. Try again.",
+      "Some of its roles or groups were removed, but it wasn't deleted. Try again.",
   },
   warningNotReread: {
     id: 'controlpanels.usersGroups.warning.notReread',

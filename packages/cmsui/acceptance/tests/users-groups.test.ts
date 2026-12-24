@@ -3,6 +3,7 @@ import type { Page } from '@playwright/test';
 import { expect, test } from '../../../tooling/playwright/test';
 import { login } from '../../../tooling/playwright/login';
 import {
+  addToGroup,
   createGroup,
   createUser,
 } from '../../../tooling/playwright/usersGroups';
@@ -31,7 +32,7 @@ test('As a member, I cannot open the users and groups control panel', async ({
   expect(response?.status()).toBe(403);
 });
 
-/** A user's sheet, once it has slid in: then it takes the focus. */
+/** A sheet, once it has slid in: then it takes the focus. */
 async function openedSheet(page: Page, name: string) {
   const sheet = page.getByRole('dialog', { name });
   await expect(sheet).toBeFocused();
@@ -84,6 +85,29 @@ test.describe('The users and groups control panel', () => {
 
     await expect(page.getByRole('row', { name: /Ann Lee/ })).toHaveCount(0);
     await expect(page.getByRole('row', { name: /Bob Stone/ })).toBeVisible();
+  });
+
+  test('finds the only user with a role, further down the list', async ({
+    page,
+  }) => {
+    for (let i = 10; i < 36; i++) {
+      await createUser(page, { username: `extra${i}`, fullname: `Extra ${i}` });
+    }
+    await createUser(page, {
+      username: 'zoe',
+      fullname: 'Zoe Zimmer',
+      roles: ['Manager'],
+    });
+    await page.goto(USERS);
+    await expect(page.getByRole('row', { name: /Extra 10/ })).toBeVisible();
+    await expect(page.getByRole('row', { name: /Zoe Zimmer/ })).toHaveCount(0);
+
+    await page.getByRole('button', { name: /Role$/ }).click();
+    await page.getByRole('option', { name: 'Manager', exact: true }).click();
+
+    await expect(page.getByRole('row', { name: /Zoe Zimmer/ })).toBeVisible();
+    await expect(page.getByRole('row', { name: /Extra/ })).toHaveCount(0);
+    await expect(page.getByText('1 user', { exact: true })).toBeVisible();
   });
 
   test('edits a user, keeping inherited roles inherited', async ({ page }) => {
@@ -326,6 +350,28 @@ test.describe('The users and groups control panel', () => {
     await expect(page.getByRole('row', { name: /Web team/ })).toHaveCount(0);
   });
 
+  test("deletes a group, and a new one with its id doesn't get its parent's roles", async ({
+    page,
+  }) => {
+    await createGroup(page, { groupname: 'interns', title: 'Interns' });
+    await addToGroup(page, 'news-team', 'interns');
+    await page.goto(`${GROUPS}/interns`);
+    const sheet = await openedSheet(page, 'Interns');
+    await sheet.getByRole('button', { name: 'Delete group…' }).press('Enter');
+    await page
+      .getByRole('alertdialog')
+      .getByRole('button', { name: 'Delete group', exact: true })
+      .click();
+    await expect(page).toHaveURL(new RegExp(`${GROUPS}$`));
+    await expect(page.getByRole('row', { name: /Interns/ })).toHaveCount(0);
+
+    await createGroup(page, { groupname: 'interns', title: 'New interns' });
+    await page.goto(GROUPS);
+    const row = page.getByRole('row', { name: /New interns/ });
+    await expect(row).toBeVisible();
+    await expect(row).not.toContainText('Editor');
+  });
+
   test('keeps groups of Managers from a Site Administrator', async ({
     page,
   }) => {
@@ -530,10 +576,8 @@ dan,Dan Hall,dan@example.com,short,Member,
     await expect(users.getByRole('link', { name: 'Ann Lee' })).toBeVisible();
 
     await page.getByRole('button', { name: 'Filters' }).click();
-    await page
-      .getByRole('dialog', { name: 'Filters' })
-      .getByRole('button', { name: /Group/ })
-      .press('Enter');
+    const filters = await openedSheet(page, 'Filters');
+    await filters.getByRole('button', { name: /Group/ }).press('Enter');
     await page.getByRole('option', { name: 'News team' }).press('Enter');
     await page.getByRole('button', { name: 'Show results' }).press('Enter');
     await expect(

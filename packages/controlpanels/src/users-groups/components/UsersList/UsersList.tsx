@@ -86,6 +86,8 @@ import {
 const PAGE = 25;
 /** Every group, for the filter: only without "many groups". */
 const ALL_GROUPS = 10_000;
+/** Every user, to filter by role: only without "many users". */
+const ALL_USERS = 10_000;
 const GROUPS_SHOWN = 2;
 /** With many users, a shorter search would find too many. */
 const SHORTEST_SEARCH = 2;
@@ -100,7 +102,7 @@ interface Setup {
 }
 
 interface UsersPage extends PrincipalPage<UserSummary> {
-  /** The search and group the page is for. */
+  /** The search and filters the page is for. */
   query: string;
 }
 
@@ -194,17 +196,23 @@ function Users({
     notAddedTo: string;
   }>();
 
-  // "Load more" counts for the search and group it was pressed on.
-  const query = JSON.stringify([search, group]);
+  // plone.restapi doesn't filter by role, so the list does. It needs every
+  // user then, or it would say that nobody has a role that only users further
+  // down have. With "many users" that's too many: it says how many it checked.
+  const checksAll = !!role && !settings.manyUsers;
+
+  // "Load more" counts for the search and filters it was pressed on.
+  const query = JSON.stringify([search, group, checksAll]);
   const [more, setMore] = useState({ query, limit: PAGE });
   const limit = more.query === query ? more.limit : PAGE;
+  const asked = checksAll ? ALL_USERS : limit;
 
   const load = useCallback(async (): Promise<UsersPage> => {
     if (searchFirst) return { items: [], mayHaveMore: false, query };
     const page = await driver.searchUsers({
       search: search || undefined,
       groups: group ? [group] : undefined,
-      limit,
+      limit: asked,
     });
     const missing = createdIds
       .filter((id) => !page.items.some((user) => user.id === id))
@@ -214,7 +222,7 @@ function Users({
     );
     page.items = [...created.filter((user) => !!user), ...page.items];
     return { ...page, query };
-  }, [driver, searchFirst, search, group, limit, query, createdIds]);
+  }, [driver, searchFirst, search, group, asked, query, createdIds]);
   const { data, error, isLoading, reload: reloadUsers } = useDriverData(load);
   const reload = async () => {
     await Promise.all([reloadUsers(), reloadViewer()]);
@@ -222,7 +230,7 @@ function Users({
 
   const roleTitle = useRoleTitle(roles);
 
-  const users = useMemo(
+  const matching = useMemo(
     () =>
       arrangeUsers(data?.items ?? [], {
         role,
@@ -232,6 +240,11 @@ function Users({
       }),
     [data?.items, role, sort, roleTitle, createdIds],
   );
+  const users = useMemo(
+    () => (checksAll ? matching.slice(0, limit) : matching),
+    [checksAll, matching, limit],
+  );
+  const mayHaveMore = !!data?.mayHaveMore || users.length < matching.length;
   // A failed "Load more" keeps the users it had; a failed search doesn't show
   // the ones of the search before.
   const showUsers = !searchFirst && (!error || data?.query === query);
@@ -350,20 +363,43 @@ function Users({
     group && (groups?.find(({ id }) => id === group)?.title ?? group),
     role && roleTitle(role),
   ].filter((title): title is string => !!title);
+  const status = !mayHaveMore
+    ? t(
+        counted(users.length, {
+          one: messages.usersShownOne,
+          other: messages.usersShown,
+        }),
+        { number: users.length },
+      )
+    : data?.mayHaveMore
+      ? t(role ? messages.usersRoleMayHaveMore : messages.usersMayHaveMore, {
+          number: users.length,
+          total: data.items.length,
+        })
+      : t(messages.usersShownOf, {
+          number: users.length,
+          total: matching.length,
+        });
   const empty = isLoading ? (
     <Loading label={messages.usersLoading} />
   ) : (
     <div className="flex flex-col items-center gap-3 p-4 text-sm">
       <span>
         {t(
-          search && filters.length
-            ? messages.usersNoMatchesBoth
-            : search
-              ? messages.usersNoMatchesSearch
-              : filters.length
-                ? messages.usersNoMatchesFilters
-                : messages.usersNoMatches,
-          { search, filters: filters.join(', ') },
+          role && mayHaveMore
+            ? messages.usersNoMatchesLoaded
+            : search && filters.length
+              ? messages.usersNoMatchesBoth
+              : search
+                ? messages.usersNoMatchesSearch
+                : filters.length
+                  ? messages.usersNoMatchesFilters
+                  : messages.usersNoMatches,
+          {
+            search,
+            filters: filters.join(', '),
+            number: data?.items.length ?? 0,
+          },
         )}
       </span>
       <span className="flex flex-wrap justify-center gap-2">
@@ -600,21 +636,9 @@ function Users({
       {/* Always there, so screen readers announce what changes in it. */}
       <div className="flex flex-wrap items-center gap-3 text-sm">
         <p role="status" className="m-0 text-quanta-pigeon">
-          {showUsers && !isLoading && (
-            <>
-              {data?.mayHaveMore
-                ? t(messages.usersMayHaveMore, { number: users.length })
-                : t(
-                    counted(users.length, {
-                      one: messages.usersShownOne,
-                      other: messages.usersShown,
-                    }),
-                    { number: users.length },
-                  )}
-            </>
-          )}
+          {showUsers && !isLoading && <>{status}</>}
         </p>
-        {showUsers && data?.query === query && data.mayHaveMore && (
+        {showUsers && data?.query === query && mayHaveMore && (
           <Button
             accent
             isPending={isLoading}

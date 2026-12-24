@@ -36,6 +36,30 @@ function renderPanel(
   );
 }
 
+/** 30 people, and after them, by name, some Managers. */
+const driverWithManagersLast = (
+  managers: number,
+  changes: Partial<typeof settings> = {},
+) => {
+  const people = (name: string, count: number, role: string) =>
+    Array.from({ length: count }, (_, i) => ({
+      id: `${name.toLowerCase()}${i + 10}`,
+      username: `${name.toLowerCase()}${i + 10}`,
+      fullname: `${name} ${i + 10}`,
+      email: `${name.toLowerCase()}${i + 10}@example.com`,
+      roles: [role],
+    }));
+  return createUsersGroupsMockDriver({
+    data: {
+      users: [
+        ...people('Person', 30, 'Member'),
+        ...people('Zoe', managers, 'Manager'),
+      ],
+      settings: { ...settings, ...changes },
+    },
+  });
+};
+
 const names = () =>
   screen.queryAllByRole('rowheader').map((cell) => cell.textContent);
 // By text: queries by role and name are slow on a table of 25 rows.
@@ -125,6 +149,43 @@ describe('UsersGroupsPanel', () => {
     expect(names()).toHaveLength(1);
   });
 
+  it('filters by role among every user, not only the ones it had loaded', async () => {
+    const driver = driverWithManagersLast(30);
+    const searchUsers = vi.spyOn(driver, 'searchUsers');
+    renderPanel(driver);
+    await row('Person 10');
+    expect(names()).toHaveLength(25);
+    await choose('Role', 'Manager');
+    await row('Zoe 10');
+    expect(names()).toHaveLength(25);
+    expect(screen.getByText('Showing 25 of 30 users.')).toBeInTheDocument();
+    const requests = searchUsers.mock.calls.length;
+    fireEvent.click(screen.getByRole('button', { name: 'Load more' }));
+    await waitFor(() => expect(names()).toHaveLength(30));
+    expect(screen.getByText('30 users')).toBeInTheDocument();
+    expect(searchUsers).toHaveBeenCalledTimes(requests);
+  });
+
+  it('says how many users it checked for a role, with many users', async () => {
+    const driver = driverWithManagersLast(1, { manyUsers: true });
+    renderPanel(driver);
+    await screen.findByText('Search to list users');
+    searchFor('example.com');
+    await row('Person 10');
+    await choose('Role', 'Manager');
+    expect(
+      await screen.findByText(
+        /^None of the first 25 users match these filters: Manager\./,
+      ),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByText(/^Only the first 25 users were checked for this role/),
+    ).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'Load more' }));
+    await row('Zoe 10');
+    expect(names()).toHaveLength(1);
+  });
+
   it('filters by group in the backend and by role in the list', async () => {
     const driver = createUsersGroupsMockDriver();
     const searchUsers = vi.spyOn(driver, 'searchUsers');
@@ -135,10 +196,11 @@ describe('UsersGroupsPanel', () => {
     expect(searchUsers).toHaveBeenLastCalledWith(
       expect.objectContaining({ groups: ['Editors'] }),
     );
-    const requests = searchUsers.mock.calls.length;
     await choose('Role', 'Reviewer');
-    expect(names()).toHaveLength(1);
-    expect(searchUsers).toHaveBeenCalledTimes(requests);
+    await waitFor(() => expect(names()).toHaveLength(1));
+    expect(searchUsers).toHaveBeenLastCalledWith(
+      expect.objectContaining({ groups: ['Editors'] }),
+    );
   });
 
   it('sorts by a column', async () => {
