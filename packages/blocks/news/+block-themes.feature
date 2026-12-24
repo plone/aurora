@@ -1,1 +1,0 @@
-Added the default block themes, `default` and `grey`, to `config.blocks.themes`, and the `theme` style field definitions. `grey` points at `--secondary`, `--secondary-foreground` and `--popover`, so a skin recolors it. The title, the separator and the columns of a column group offer no Theme. @sneridagh

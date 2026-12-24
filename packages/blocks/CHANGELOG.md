@@ -8,6 +8,23 @@
 
 <!-- towncrier release notes start -->
 
+## 1.0.0-alpha.27 (2026-12-24)
+
+### Feature
+
+- Added an `offset` to the Listing block, which skips the first results of its query and pages over the rest. A block limited to the latest items and a second block offset by as many show no item twice, as in Volto. @ericof [#611](https://github.com/plone/aurora/pull/611)
+- The Listing block declares its `default` and `summary` variations, each with its `template`, so editors can choose one, and a project can add its own to `variations`. @sneridagh [#613](https://github.com/plone/aurora/pull/613)
+- Added `config.blocks.blocksOrder`, the order of the blocks in the block chooser and the "/" menu. It is the same in every language. @sneridagh 
+- Added `config.blocks.groupBlocksOrder`, with the sections of the block chooser and the "/" menu: "Most used", "Blocks", "Layout" and "Text blocks". The Plate.js blocks have their `group` and `mostUsed` in `config.blocks.plateBlocksConfig`. @sneridagh 
+- Added placeholders to the empty video, maps and listing blocks in the editor, like the ones of the image and teaser blocks, each in its own color. The video block takes its URL there, and in a new field of its settings: before, an empty one showed nothing and had no settings. The `--block-listing-placeholder-border-color` token is gone, as the listing's placeholder has no border anymore. @sneridagh 
+- Added the default block themes, `default` and `grey`, to `config.blocks.themes`, and the `theme` style field definitions. `grey` points at `--secondary`, `--secondary-foreground` and `--popover`, so a skin recolors it. The title, the separator and the columns of a column group offer no Theme. @sneridagh 
+- The image and teaser blocks are in the "Most used" group of the block chooser. @sneridagh 
+- The settings of the teaser call its `align` field "Image position" instead of "Alignment": it places the image left or right of the text, or above it. @sneridagh 
+
+### Internal
+
+- The teaser block now reads its target and preview image with the shared `getRelationTarget` helper of `@plone/helpers`. @sneridagh [#603](https://github.com/plone/aurora/pull/603)
+
 ## 1.0.0-alpha.26 (2026-12-10)
 
 ### Feature

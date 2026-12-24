@@ -1,1 +1,0 @@
-The teaser block now reads its target and preview image with the shared `getRelationTarget` helper of `@plone/helpers`. @sneridagh

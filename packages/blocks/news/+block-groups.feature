@@ -1,1 +1,0 @@
-Added `config.blocks.groupBlocksOrder`, with the sections of the block chooser and the "/" menu: "Most used", "Blocks", "Layout" and "Text blocks". The Plate.js blocks have their `group` and `mostUsed` in `config.blocks.plateBlocksConfig`. @sneridagh
