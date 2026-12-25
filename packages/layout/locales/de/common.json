@@ -17,7 +17,11 @@
           "search": "Suchen"
         }
       },
+      "breadcrumbs": {
+        "label": "Brotkrumen"
+      },
       "navigation": {
+        "label": "Hauptnavigation",
         "menu": "Menü"
       },
       "skiplinks": {

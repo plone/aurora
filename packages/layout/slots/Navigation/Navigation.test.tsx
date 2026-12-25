@@ -114,6 +114,15 @@ describe('Navigation menu toggle (DR-2026-349)', () => {
   });
 });
 
+describe('Navigation landmark', () => {
+  test('has a name that describes it, not one that repeats its role', () => {
+    renderAt();
+    expect(
+      screen.getByRole('navigation', { name: 'Main navigation' }),
+    ).toHaveAttribute('id', 'navigation');
+  });
+});
+
 describe('Navigation items', () => {
   test('every item is a link in tree order, closed or open', () => {
     renderAt();

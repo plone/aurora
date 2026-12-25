@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next';
 import type { SlotComponentProps } from './SlotRenderer';
 import config from '@plone/registry';
 import { HomeIcon } from '@plone/icons';
@@ -5,6 +6,7 @@ import SectionWrapper from '../components/SectionWrapper/SectionWrapper';
 
 const Breadcrumbs = (props: SlotComponentProps) => {
   const { content } = props;
+  const { t } = useTranslation();
   const PCBreadcrumbs = config.getComponent('Breadcrumbs').component!;
   const PCBreadcrumb = config.getComponent('Breadcrumb').component!;
   const items = content?.['@components']?.breadcrumbs.items;
@@ -22,6 +24,9 @@ const Breadcrumbs = (props: SlotComponentProps) => {
     <SectionWrapper
       section="header"
       as="nav"
+      aria-label={t('layout.slots.breadcrumbs.label', {
+        defaultValue: 'Breadcrumbs',
+      })}
       width="layout"
       className="breadcrumbs"
     >
