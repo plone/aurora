@@ -166,26 +166,18 @@ function TitleMetadataSync() {
     getState: (editor) => {
       const titleEntry = getTitleNodeEntry(editor.children as unknown[]);
 
-      if (!titleEntry) {
-        return {
-          isActive: false,
-          value: null,
-        };
-      }
-
-      const titlePath = [titleEntry.index];
-
-      return {
-        isActive: isSelectionInside(editor.selection, titlePath),
-        value: getNodeText(titleEntry.node),
-      };
+      return { value: titleEntry && getNodeText(titleEntry.node) };
     },
     writeToEditor: (editor, value) => {
       const titleEntry = getTitleNodeEntry(editor.children as unknown[]);
 
       if (!titleEntry) return;
 
-      setTitleNodeText(editor, [titleEntry.index], titleEntry.node, value);
+      const titlePath = [titleEntry.index];
+      const hasCaret = isSelectionInside(editor.selection, titlePath);
+      setTitleNodeText(editor, titlePath, titleEntry.node, value);
+      // Replacing the title moves its caret into the block below.
+      if (hasCaret) editor.tf.select(titlePath, { edge: 'end' });
     },
   });
 

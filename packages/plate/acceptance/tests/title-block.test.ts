@@ -2,6 +2,7 @@ import type { Page } from '@playwright/test';
 
 import { expect, test } from '../../../tooling/playwright/test';
 import { login } from '../../../tooling/playwright/login';
+import { selectPlateEditorText } from '../../../tooling/playwright/plate';
 import { getEditorHandle } from '@platejs/playwright';
 
 import {
@@ -128,6 +129,87 @@ test('Keyboard and markdown shortcuts keep the title block', async ({
   await page.keyboard.type('1. ');
 
   await expectBoundTitle(page, editorHandle, '1. Pricing');
+});
+
+test('A line with text becomes the title with "# "', async ({ page }) => {
+  await login(page);
+  const pageId = await createNativeBlocksPage(page, [], {
+    title: 'Stored title',
+    withTitle: false,
+    extra: [{ type: 'p', children: [{ text: 'Opening hours' }] }],
+  });
+  await openInEditor(page, pageId);
+  const editorHandle = await getEditorHandle(page);
+  await focusBlockStart(page, editorHandle, 0);
+  await page.keyboard.type('# ');
+
+  await expectBoundTitle(page, editorHandle, 'Opening hours');
+});
+
+// https://github.com/plone/aurora/issues/650
+test('Undo restores the title after deleting from it into the text', async ({
+  page,
+}) => {
+  await login(page);
+  const pageId = await createNativeBlocksPage(page, [], {
+    title: 'Pricing',
+    extra: [{ type: 'p', children: [{ text: 'Body text' }] }],
+  });
+  await openInEditor(page, pageId);
+  const editorHandle = await getEditorHandle(page);
+  const expectBlocks = (blocks: string[][]) =>
+    expect
+      .poll(async () =>
+        (await getValue(page, editorHandle))
+          .filter((node) => nodeText(node))
+          .map((node) => [node.type, nodeText(node)]),
+      )
+      .toEqual(blocks);
+
+  await selectPlateEditorText(
+    page,
+    editorHandle,
+    {
+      anchor: { path: [0, 0], offset: 3 },
+      focus: { path: [1, 0], offset: 4 },
+    },
+    'cing\nBody',
+  );
+  await page.keyboard.press('Delete');
+  await expectBlocks([['title', 'Pri text']]);
+
+  await page.keyboard.press('ControlOrMeta+z');
+  await expectBlocks([
+    ['title', 'Pricing'],
+    ['p', 'Body text'],
+  ]);
+
+  // Slate goes by the user agent, which is Windows in the tests on any system.
+  await page.keyboard.press('Control+Shift+z');
+  await expectBlocks([['title', 'Pri text']]);
+
+  await page.keyboard.press('ControlOrMeta+z');
+  await expectBoundTitle(page, editorHandle, 'Pricing');
+});
+
+test('Undo does not bring back the title from before a change in Metadata', async ({
+  page,
+}) => {
+  await login(page);
+  const pageId = await createNativeBlocksPage(page, [], {
+    title: 'Pricing',
+    extra: [{ type: 'p', children: [{ text: 'Body' }] }],
+  });
+  await openInEditor(page, pageId);
+  await page.getByRole('tab', { name: 'Metadata' }).click();
+  await page.locator('input[name="title"]').first().fill('From the field');
+  await page.getByRole('tab', { name: 'Blocks' }).click();
+  const editorHandle = await getEditorHandle(page);
+  await focusBlockStart(page, editorHandle, 1);
+  await page.keyboard.press('ControlOrMeta+z');
+  await page.keyboard.press('ControlOrMeta+z');
+
+  await expectBoundTitle(page, editorHandle, 'From the field');
 });
 
 for (const [label, type] of [

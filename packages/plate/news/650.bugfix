@@ -1,0 +1,1 @@
+Fixed undo and redo not restoring the page title after deleting a selection from the title into the text below. @deodorhunter
