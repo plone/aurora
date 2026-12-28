@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef } from 'react';
+import { useEffect, useRef } from 'react';
 import { atom, useAtomValue } from 'jotai';
 import { useOptionalFormContext } from '@plone/helpers';
 import {
@@ -8,18 +8,8 @@ import {
 } from 'platejs/react';
 
 type BindingState = {
-  isActive: boolean;
+  /** The text of the block, or `null` when the editor doesn't have it. */
   value: string | null;
-};
-
-type SyncAction = 'editor-to-field' | 'field-to-editor' | 'none';
-
-type GetSyncActionArgs = {
-  editorValue: string | null;
-  fieldValue: string;
-  isEditorActive: boolean;
-  lastAppliedFromEditor: string | null;
-  lastAppliedFromField: string | null;
 };
 
 type MetadataTextBinding = {
@@ -31,30 +21,14 @@ type MetadataTextBinding = {
 // Read when the editor is not inside a form: the binding is then inactive.
 const noFieldAtom = atom<unknown>(undefined);
 
-export function getMetadataTextSyncAction({
-  editorValue,
-  fieldValue,
-  isEditorActive,
-  lastAppliedFromEditor,
-  lastAppliedFromField,
-}: GetSyncActionArgs): SyncAction {
-  if (editorValue === null) return 'none';
-  if (editorValue === fieldValue) return 'none';
-  if (lastAppliedFromField !== null && editorValue === lastAppliedFromField) {
-    return 'none';
-  }
-  if (lastAppliedFromEditor !== null && fieldValue === lastAppliedFromEditor) {
-    return 'none';
-  }
-
-  return isEditorActive ? 'editor-to-field' : 'field-to-editor';
-}
+const toText = (value: unknown) => (typeof value === 'string' ? value : '');
 
 export function useMetadataTextBinding(binding: MetadataTextBinding) {
   const { field, getState, writeToEditor } = binding;
-  const editor = useEditorRef();
-  const lastAppliedFromEditorRef = useRef<string | null>(null);
-  const lastAppliedFromFieldRef = useRef<string | null>(null);
+  const editor = useEditorRef<TPlateEditor>();
+  // The field's value in the last sync: if it's still the same, the change is
+  // in the block. Not set until the editor opens.
+  const lastFieldTextRef = useRef<string | undefined>(undefined);
 
   // Callers pass a fresh `binding` object literal on every render. Stash the
   // callbacks in refs so the selector and effect deps below stay stable —
@@ -73,66 +47,33 @@ export function useMetadataTextBinding(binding: MetadataTextBinding) {
     form ? form.fieldAtom(field) : noFieldAtom,
     form ? { store: form.store } : undefined,
   );
-  const setFieldValue = useCallback(
-    (value: string) => form?.setFieldValue(field, value),
-    [form, field],
-  );
-  const state = useEditorSelector(
-    (currentEditor) => getStateRef.current(currentEditor as TPlateEditor),
+  const editorValue = useEditorSelector(
+    (currentEditor: TPlateEditor) => getStateRef.current(currentEditor).value,
     [],
   );
 
-  const hasFormAtom = !!form;
-  const normalizedFieldValue = typeof fieldValue === 'string' ? fieldValue : '';
-
   useEffect(() => {
-    if (!hasFormAtom) {
-      lastAppliedFromEditorRef.current = null;
-      lastAppliedFromFieldRef.current = null;
-      return;
-    }
+    if (!form) return;
 
-    if (
-      lastAppliedFromEditorRef.current !== null &&
-      normalizedFieldValue === lastAppliedFromEditorRef.current
-    ) {
-      lastAppliedFromEditorRef.current = null;
-    }
+    // The rendered values only start the sync. They can be out of date, such as
+    // when React runs the effect twice, so read both as they are now.
+    const fieldText = toText(form.getFieldValue(field));
+    const { value: editorText } = getStateRef.current(editor);
+    const lastFieldText = lastFieldTextRef.current;
+    lastFieldTextRef.current = fieldText;
 
-    if (
-      lastAppliedFromFieldRef.current !== null &&
-      state.value === lastAppliedFromFieldRef.current
-    ) {
-      lastAppliedFromFieldRef.current = null;
-    }
+    if (editorText === null || editorText === fieldText) return;
 
-    const action = getMetadataTextSyncAction({
-      editorValue: state.value,
-      fieldValue: normalizedFieldValue,
-      isEditorActive: state.isActive,
-      lastAppliedFromEditor: lastAppliedFromEditorRef.current,
-      lastAppliedFromField: lastAppliedFromFieldRef.current,
-    });
-
-    if (action === 'editor-to-field' && state.value !== null) {
-      lastAppliedFromEditorRef.current = state.value;
-      setFieldValue(state.value);
-      return;
-    }
-
-    if (action === 'field-to-editor') {
-      lastAppliedFromFieldRef.current = normalizedFieldValue;
-      writeToEditorRef.current(
-        editor as unknown as TPlateEditor,
-        normalizedFieldValue,
+    if (lastFieldText === undefined) {
+      // The editor opens: undo must not go back to the text from before.
+      editor.tf.withoutSaving(() =>
+        writeToEditorRef.current(editor, fieldText),
       );
+    } else if (lastFieldText !== fieldText) {
+      writeToEditorRef.current(editor, fieldText);
+    } else {
+      lastFieldTextRef.current = editorText;
+      form.setFieldValue(field, editorText);
     }
-  }, [
-    editor,
-    hasFormAtom,
-    normalizedFieldValue,
-    setFieldValue,
-    state.isActive,
-    state.value,
-  ]);
+  }, [editor, editorValue, field, fieldValue, form]);
 }
