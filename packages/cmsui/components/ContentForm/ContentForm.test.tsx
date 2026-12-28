@@ -18,6 +18,12 @@ const fetcher = vi.hoisted(() => ({
   submit: vi.fn(),
 }));
 
+// The form of the rendered editor, to change it as its fields would.
+const editor = vi.hoisted(() => ({
+  form: undefined as
+    ReturnType<typeof useFormContext<Record<string, unknown>>> | undefined,
+}));
+
 vi.mock('react-router', async (importOriginal) => ({
   ...(await importOriginal<typeof import('react-router')>()),
   useFetcher: () => fetcher,
@@ -48,6 +54,7 @@ vi.mock('@plone/icons/svg/chevron-right.svg?react', () => ({
 vi.mock('../BlockEditor/BlocksEditor', () => ({
   default: function BlocksEditor() {
     const form = useFormContext();
+    editor.form = form;
     return (
       <div data-testid="blocks-editor">
         <button onClick={() => form.setFieldValue('title', 'New title')}>
@@ -291,5 +298,129 @@ describe('ContentForm', () => {
         className: 'error',
       }),
     );
+  });
+
+  // A title changed in the Content tab, where the blocks editor isn't shown.
+  describe('title block on save', () => {
+    const titleNode = (...children: object[]) => ({
+      type: 'title',
+      id: 'title-id',
+      children,
+    });
+    const body = { type: 'p', children: [{ text: 'Body' }] };
+    const blocksWith = (...value: object[]) => ({
+      main: { '@type': 'plate', value },
+    });
+    const page = {
+      ...content,
+      blocks: blocksWith(titleNode({ text: 'Page' }), body),
+    };
+    const link = {
+      type: 'a',
+      url: 'https://plone.org',
+      children: [{ text: 'Plone' }],
+    };
+
+    const save = async (
+      changes: Record<string, unknown>,
+      props: Record<string, unknown> = {},
+    ) => {
+      renderForm({ content: page, ...props });
+      act(() => {
+        for (const [field, value] of Object.entries(changes)) {
+          editor.form?.setFieldValue(field, value);
+        }
+      });
+      showContentTab();
+      fireEvent.click(screen.getByLabelText('cmsui.save'));
+      await waitFor(() => expect(fetcher.submit).toHaveBeenCalledTimes(1));
+      return fetcher.submit.mock.calls[0][0];
+    };
+
+    it('writes a changed title into it', async () => {
+      expect(await save({ title: 'New title' })).toEqual({
+        title: 'New title',
+        blocks: blocksWith(titleNode({ text: 'New title' }), body),
+      });
+    });
+
+    it('fills it in a new item', async () => {
+      const added = {
+        '@type': 'Document',
+        title: '',
+        blocks: blocksWith(titleNode({ text: '' }), body),
+      };
+      expect(
+        await save(
+          { title: 'Library' },
+          { content: added, submitMethod: 'post' },
+        ),
+      ).toEqual({
+        '@type': 'Document',
+        title: 'Library',
+        blocks: blocksWith(titleNode({ text: 'Library' }), body),
+      });
+    });
+
+    it('does not send the blocks when only another field changed', async () => {
+      expect(await save({ description: 'About' })).toEqual({
+        description: 'About',
+      });
+    });
+
+    it('keeps a link whose text makes up the title', async () => {
+      const linked = {
+        ...content,
+        title: 'About Plone',
+        blocks: blocksWith(
+          titleNode({ text: 'About ' }, link, { text: '' }),
+          body,
+        ),
+      };
+      expect(await save({ description: 'About' }, { content: linked })).toEqual(
+        { description: 'About' },
+      );
+    });
+
+    it('writes the title without the spaces that the backend strips', async () => {
+      expect(await save({ title: '  New title ' })).toEqual({
+        title: '  New title ',
+        blocks: blocksWith(titleNode({ text: 'New title' }), body),
+      });
+    });
+
+    // As typed in the title block, which the title follows.
+    it.each(['Page ', ' Page'])(
+      'takes spaces around the title as no difference in "%s"',
+      async (text) => {
+        const spaced = {
+          ...content,
+          blocks: blocksWith(titleNode({ text }), body),
+        };
+        expect(await save({ title: 'Page ' }, { content: spaced })).toEqual({
+          title: 'Page ',
+        });
+      },
+    );
+
+    it.each([
+      ['only spaces', '   '],
+      ['not a string', null],
+    ])('leaves it alone when the title is %s', async (_, title) => {
+      expect(await save({ title })).toEqual({ title });
+    });
+
+    it.each([
+      ['no title block', { blocks: blocksWith(body) }],
+      ['no main region', { blocks: {} }],
+      ['no blocks', {}],
+    ])('sends only the title of a page with %s', async (_, fields) => {
+      expect(
+        await save(
+          { title: 'New title' },
+          { content: { ...content, ...fields } },
+        ),
+      ).toEqual({ title: 'New title' });
+    });
   });
 });

@@ -4,6 +4,7 @@ import type { Value } from '@plone/plate/components/editor';
 import { TITLE_BLOCK_TYPE } from '@plone/plate/components/editor/plugins/title';
 import { MAIN_REGION, PLATE_TYPE } from '@plone/plate/constants';
 import type { Content } from '@plone/types';
+import { NodeApi } from 'platejs';
 
 interface SchemaWithBlocks {
   properties?: Record<string, { default?: unknown } | undefined>;
@@ -131,18 +132,36 @@ export const getInitialFocusPath = (
   return search(value, []);
 };
 
+/**
+ * Writes the title into the document's first title node, unless `keep`
+ * accepts the node's text, links included. A node that is kept keeps its
+ * formatting, and the value is returned as it is.
+ */
+const replaceTitleText = (
+  value: Value,
+  title: string,
+  keep: (text: string) => boolean,
+): Value => {
+  const index = value.findIndex((node) => node.type === TITLE_BLOCK_TYPE);
+  if (index < 0 || keep(NodeApi.string(value[index]))) return value;
+  return value.map((node, i) =>
+    i === index ? { ...node, children: [{ text: title }] } : node,
+  );
+};
+
 /** Writes the title into the document's first title node, if it is empty. */
-export const withTitle = (value: Value, title: string): Value => {
-  if (!title) return value;
-  let done = false;
-  return value.map((node) => {
-    if (done || node.type !== TITLE_BLOCK_TYPE) return node;
-    done = true;
-    const text = (node.children as Array<{ text?: string }>)
-      .map((child) => child.text ?? '')
-      .join('');
-    return text ? node : { ...node, children: [{ text: title }] };
-  });
+export const withTitle = (value: Value, title: string): Value =>
+  title ? replaceTitleText(value, title, Boolean) : value;
+
+/**
+ * Writes the item's title into the document's first title node, if they
+ * differ. Spaces around them don't count, as the backend strips them from the
+ * title. An empty title is left to the validation, and the node as it is.
+ */
+export const syncTitle = (value: Value, title: unknown): Value => {
+  const trimmed = typeof title === 'string' ? title.trim() : '';
+  if (!trimmed) return value;
+  return replaceTitleText(value, trimmed, (text) => text.trim() === trimmed);
 };
 
 /**

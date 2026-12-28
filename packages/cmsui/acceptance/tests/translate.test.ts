@@ -69,6 +69,9 @@ test.describe('Translate view', () => {
     await expect(page).toHaveURL('/@@edit/de/das-museum');
     await waitForPlateEditorReady(page);
     await expect(page.getByText('Cell two')).toBeVisible();
+    // The title typed in the Metadata tab is the heading of the page.
+    await page.goto('/de/das-museum');
+    await expect(page.locator('h1')).toHaveText('Das Museum');
 
     // It is linked: translating again leads to the translation.
     await page.goto(TRANSLATE_URL);
