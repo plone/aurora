@@ -8,6 +8,7 @@ import {
 } from 'platejs';
 import { createTPlatePlugin } from 'platejs/react';
 
+import { TITLE_BLOCK_TYPE } from '../title';
 import {
   ACCORDION_EDITOR_KEY,
   enterPanel,
@@ -38,7 +39,8 @@ const handleAccordionNeighbor = (
 ): boolean => {
   const anchor = editor.selection?.anchor;
   if (!anchor || editor.api.isVoid(node)) return false;
-  const isEmpty = editor.api.isEmpty(node);
+  // The title stays, even if it's empty.
+  const isEmpty = node.type !== TITLE_BLOCK_TYPE && editor.api.isEmpty(node);
 
   if (event.key === 'Backspace') {
     const accordionPath = PathApi.previous(blockPath);

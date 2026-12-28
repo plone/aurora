@@ -1,4 +1,17 @@
-import { createRuleFactory, ElementApi, KEYS, PathApi } from 'platejs';
+import {
+  createRuleFactory,
+  ElementApi,
+  KEYS,
+  NodeApi,
+  PathApi,
+  RangeApi,
+  type AnyInputRule,
+  type At,
+  type BaseInputRule,
+  type Path,
+  type SelectionInputRuleContext,
+  type SlateEditor,
+} from 'platejs';
 import {
   PlateElement,
   type PlateElementProps,
@@ -14,6 +27,90 @@ const TITLE_PLACEHOLDER = 'Type the title...';
 
 const isTitleNode = (node: unknown) =>
   ElementApi.isElement(node) && node.type === TITLE_BLOCK_TYPE;
+
+/**
+ * Markdown shortcuts that make another block of a line, such as `## ` or `1. `,
+ * without the title block: there, they are left as typed. The condition is
+ * added to the rule, since Plate ignores the `enabled` option of the rules that
+ * have a condition of their own.
+ */
+export const outsideTitle = (rules: AnyInputRule[]): AnyInputRule[] =>
+  rules.map((rule) => {
+    const enabled = rule.enabled as BaseInputRule['enabled'];
+
+    return {
+      ...rule,
+      enabled: (context: SelectionInputRuleContext) =>
+        !isTitleNode(context.editor.api.block({ highest: true })?.[0]) &&
+        enabled?.(context) !== false,
+    };
+  });
+
+/**
+ * A location without the title: the parts of it above and below the title. A
+ * location that doesn't hold the title is returned as it is.
+ */
+const getPartsAroundTitle = (editor: SlateEditor, at: At): At[] => {
+  const titleIndex = editor.children.findIndex(isTitleNode);
+  const range = titleIndex < 0 ? undefined : editor.api.range(at);
+  if (!range) return [at];
+
+  const [start, end] = RangeApi.edges(range);
+  if (start.path[0] > titleIndex || end.path[0] < titleIndex) return [at];
+
+  return [
+    start.path[0] < titleIndex && editor.api.range(start, [titleIndex - 1]),
+    end.path[0] > titleIndex && editor.api.range([titleIndex + 1], end),
+  ].filter((part) => !!part);
+};
+
+/**
+ * Whether the caret is at an edge of the block at `path`, with nothing between
+ * the two. The points can differ, such as at the start of a link that starts
+ * the block.
+ */
+const isAtBlockEdge = (
+  editor: SlateEditor,
+  path: Path,
+  edge: 'start' | 'end',
+) => {
+  const caret = editor.selection?.anchor;
+  const focus = editor.api[edge](path);
+  if (!caret || !focus || !editor.api.isCollapsed()) return false;
+
+  const at = { anchor: caret, focus };
+  return (
+    !editor.api.string(at) &&
+    // Nor the edge of another block, such as an empty line in a column.
+    !editor.api.isAt({ at, blocks: true }) &&
+    !editor.api.some({
+      at,
+      match: (node) => ElementApi.isElement(node) && editor.api.isVoid(node),
+    })
+  );
+};
+
+/**
+ * Moves the caret from the title to a new line below it, for a block that is
+ * inserted from there: it would split the title, or replace an empty one.
+ */
+export const leaveTitle = (editor: SlateEditor) => {
+  const [node, path] = editor.api.block({ highest: true }) ?? [];
+  if (!path || !isTitleNode(node)) return false;
+
+  editor.tf.insertNodes(editor.api.create.block(), {
+    at: PathApi.next(path),
+    select: true,
+  });
+  return true;
+};
+
+/** Whether the top-level block at `index` is a line without any content. */
+const isEmptyLine = (editor: SlateEditor, index: number) => {
+  const node = editor.children[index];
+
+  return ElementApi.isElement(node) && editor.api.isEmpty(node);
+};
 
 const getTitleNodeEntry = (nodes: unknown[]) => {
   for (let index = 0; index < nodes.length; index += 1) {
@@ -223,7 +320,89 @@ export const BaseTitleBlockPlugin = createPlatePlugin({
 
     return editor;
   },
-});
+}).overrideEditor(
+  // The title block stays a title: the page's title field is bound to it. It
+  // can still be removed, from its menu or by deleting the selected block.
+  ({
+    editor,
+    tf: { apply, deleteBackward, deleteForward, replaceNodes, wrapNodes },
+  }) => ({
+    transforms: {
+      apply(operation) {
+        // The menus, the keyboard shortcuts and the reset of a block all set
+        // its type. Undo and redo run without saving, and only give back what
+        // was there.
+        if (
+          operation.type === 'set_node' &&
+          'type' in operation.newProperties &&
+          editor.api.isSaving() !== false &&
+          isTitleNode(NodeApi.get(editor, operation.path))
+        ) {
+          return;
+        }
+        apply(operation);
+      },
+      deleteBackward(unit) {
+        const [node, path] = editor.api.block({ highest: true }) ?? [];
+        if (path && isTitleNode(node) && isAtBlockEdge(editor, path, 'start')) {
+          // Only an empty line above the title is removed.
+          if (isEmptyLine(editor, path[0] - 1)) {
+            editor.tf.removeNodes({ at: PathApi.previous(path) });
+          }
+          return;
+        }
+        deleteBackward(unit);
+      },
+      deleteForward(unit) {
+        const [node, path] = editor.api.block({ highest: true }) ?? [];
+        const next = path && editor.children[path[0] + 1];
+        if (
+          next &&
+          (isTitleNode(node) || isTitleNode(next)) &&
+          isAtBlockEdge(editor, path, 'end')
+        ) {
+          const isEmpty = isEmptyLine(editor, path[0]);
+          if (isTitleNode(next)) {
+            // Only an empty line above the title is removed.
+            if (isEmpty) editor.tf.removeNodes({ at: path });
+            return;
+          }
+          // An empty title isn't removed in place of the divider below it.
+          if (isEmpty && editor.api.isVoid(next)) {
+            editor.tf.removeNodes({ at: PathApi.next(path) });
+            return;
+          }
+        }
+        deleteForward(unit);
+      },
+      // Columns replace the block that they are made of.
+      replaceNodes(nodes, options) {
+        const at = options?.at;
+        const [node] = Array.isArray(nodes) ? nodes : [nodes];
+        if (
+          PathApi.isPath(at) &&
+          !options?.children &&
+          !isTitleNode(node) &&
+          isTitleNode(NodeApi.get(editor, at))
+        ) {
+          return;
+        }
+        replaceNodes(nodes, options);
+      },
+      wrapNodes(element, options) {
+        const at = options?.at ?? editor.selection;
+        // A link wraps text inside the title.
+        if (!at || editor.api.isInline(element)) {
+          return wrapNodes(element, options);
+        }
+        // The last part first: wrapping blocks moves the ones below them.
+        for (const part of getPartsAroundTitle(editor, at).reverse()) {
+          wrapNodes(element, { ...options, at: part });
+        }
+      },
+    },
+  }),
+);
 
 /**
  * Markdown shortcut for the title: typing `# ` at the start of a top-level

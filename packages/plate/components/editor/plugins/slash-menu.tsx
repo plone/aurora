@@ -115,7 +115,10 @@ const insertSomersaultNativeBlock = (
       },
     );
 
-    if (block[0].type !== PLONE_BLOCK_TYPE) {
+    if (
+      block[0].type !== PLONE_BLOCK_TYPE &&
+      block[0].type !== TITLE_BLOCK_TYPE
+    ) {
       editor.getApi(SuggestionPlugin).suggestion.withoutSuggestions(() => {
         editor.tf.removeNodes({ previousEmptyBlock: true });
       });

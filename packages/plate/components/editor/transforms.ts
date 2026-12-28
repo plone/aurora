@@ -25,6 +25,7 @@ import { insertGrid, turnIntoGrid } from './plugins/grid/editor-transforms';
 import { GRID_KEY } from './plugins/grid/types';
 import { removeInsertLine } from './plugins/block-insert/transforms';
 import { SuggestionPlugin } from './plugins/suggestion-kit';
+import { leaveTitle } from './plugins/title';
 import { withBlockWidthDefaults } from './plugins/block-width-plugin';
 
 const ACTION_THREE_COLUMNS = 'action_three_columns';
@@ -86,6 +87,9 @@ const insertInlineMap: Record<
 
 export const insertBlock = (editor: PlateEditor, type: string) => {
   editor.tf.withoutNormalizing(() => {
+    // The new line is the text block itself.
+    if (leaveTitle(editor) && type === KEYS.p) return;
+
     const block = editor.api.block();
 
     if (!block) return;
