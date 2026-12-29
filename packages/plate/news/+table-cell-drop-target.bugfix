@@ -1,0 +1,1 @@
+Fixed the blocks in table cells rendering a whole drag wrapper in an editor with `DndKit`, which slowed down opening and typing in pages with large tables. @reebalazs

@@ -19,6 +19,26 @@ const getElementBlockType = (element: TElement) => {
   return typeof element.type === 'string' ? element.type : undefined;
 };
 
+/**
+ * What an element that wraps a block says about it, such as the wrapper that
+ * the editor puts around a block to drag it: the block's type, as in the
+ * block's own `data-block-type`, and the list style type of a paragraph that
+ * is a list item, as in its `data-list-style-type`.
+ *
+ * A wrapped block is no sibling of the next block anymore. With these, a
+ * theme can still write a rule about a block that follows another one, as a
+ * rule about their wrappers, without `:has()`.
+ */
+export const getWrappedBlockAttributes = (element: TElement) => {
+  const { listStyleType } = element as { listStyleType?: unknown };
+
+  return {
+    'data-wrapped-block-type': getElementBlockType(element),
+    'data-wrapped-list-style-type':
+      typeof listStyleType === 'string' ? listStyleType : undefined,
+  };
+};
+
 const getElementAnatomyConfig = (element: TElement, blockType?: string) => {
   if (element.type === PLONE_BLOCK_TYPE) {
     if (!blockType) return undefined;

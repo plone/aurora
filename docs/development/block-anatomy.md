@@ -127,6 +127,51 @@ The underlying Plone block type is stored in `@type`.
 
 `BlockAnatomyPlugin` resolves this as block type `image`, not `ploneBlock`.
 
+(block-anatomy-drag-wrapper-label)=
+
+## The wrapper of a block in the editor
+
+In the editor, drag and drop puts every block that can be dragged, and every block in a table cell, in two elements of its own.
+
+```html
+<div data-wrapped-block-type="h2">
+  <div class="slate-blockWrapper">
+    <h2 class="block block-h2 category-text" data-block-type="h2">...</h2>
+  </div>
+</div>
+```
+
+A wrapped block is no sibling of the next block, and it's always a first and a last child.
+A rule about a block that follows another one, such as `h2 + p`, doesn't apply to it.
+The published page has no wrapper.
+
+The outer element says what it wraps, so a theme can write such a rule about the wrappers:
+
+`data-wrapped-block-type`
+:   The type of the block: the type of the Plate.js node, such as `p`, `h2`, or `table`, or the `@type` of a Plone block, such as `teaser`.
+    It's the value that the block's own `data-block-type` has.
+    Every wrapper has it, so `[data-wrapped-block-type]` selects the wrappers.
+    That includes the wrapper of a block without a block config, which has no `data-block-type` itself.
+
+`data-wrapped-list-style-type`
+:   The list style type of a paragraph that is a list item, such as `disc` or `decimal`, as in the block's own `data-list-style-type`.
+    Other blocks don't have it.
+
+The following rules give a paragraph that follows a second level heading less room, in the published page and in the editor.
+
+```css
+h2 + .slate-p,
+[data-wrapped-block-type='h2']
+  + [data-wrapped-block-type='p']
+  > .slate-blockWrapper
+  > .slate-p {
+  margin-block-start: 0.5rem;
+}
+```
+
+Don't look into the wrapper with `:has()` to find out what it wraps, as in `:has(> .slate-blockWrapper > h2) + *`.
+The browser then computes the styles of the whole page again after every change, which makes typing slow in a long page.
+
 ## Style fields are separate
 
 Block anatomy controls DOM classes and data attributes.
@@ -150,6 +195,7 @@ Themes rely on the following hooks, in both the Public UI and the editor.
 | Plate node | Plate | `slate-p`, `slate-tr`, `slate-td`, `slate-a`, `slate-ploneBlock` | Nested nodes and inline elements, and telling Plate.js blocks from Plone blocks apart. |
 | Inner part | Each block | `block-<type>__<part>` | Elements inside a block that aren't Plate nodes. |
 | Variant | Data attributes | `data-align`, `data-style-*`, `data-list-style-type` | States and options. |
+| Wrapper of a block in the editor | Drag and drop | `data-wrapped-block-type`, `data-wrapped-list-style-type` | Rules about a block that follows another one, see {ref}`block-anatomy-drag-wrapper-label`. |
 
 The following rules apply to these hooks.
 

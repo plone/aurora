@@ -1,11 +1,19 @@
 import * as React from 'react';
 
-import { DndPlugin, useDraggable, useDropLine } from '@platejs/dnd';
+import {
+  DRAG_ITEM_BLOCK,
+  DndPlugin,
+  useDraggable,
+  useDropLine,
+  useDropNode,
+} from '@platejs/dnd';
 
+import { getWrappedBlockAttributes } from '../editor/plugins/block-anatomy-plugin';
 import { GRID_COLUMN_KEY } from '../editor/plugins/grid/types';
 import { expandListItemsWithChildren } from '@platejs/list';
 import { BlockSelectionPlugin } from '@platejs/selection/react';
 import { GripVertical } from 'lucide-react';
+import { NativeTypes } from 'react-dnd-html5-backend';
 import { type TElement, getPluginByType, isType, KEYS } from 'platejs';
 import {
   type PlateEditor,
@@ -64,9 +72,50 @@ export const BlockDraggable: RenderNodeWrapper = (props) => {
 
   if (!enabled) return;
 
+  if (path.length === 4) {
+    // eslint-disable-next-line react/display-name
+    return (props) => <CellDropTarget {...props} />;
+  }
+
   // eslint-disable-next-line react/display-name
   return (props) => <Draggable {...props} />;
 };
+
+/*
+ * A block in a table cell has no handle, so it can't be dragged, but other
+ * blocks and files can be dropped next to it. It only gets what a drop target
+ * needs: a large table has hundreds of cells, and they all render when it
+ * changes.
+ */
+function CellDropTarget({ children, editor, element }: PlateElementProps) {
+  const { blockSelection } = editor.getApi(BlockSelectionPlugin);
+  const nodeRef = React.useRef<HTMLDivElement>(null);
+  const [, drop] = useDropNode(editor, {
+    accept: [DRAG_ITEM_BLOCK, NativeTypes.FILE],
+    element,
+    multiplePreviewRef: null,
+    nodeRef,
+    onDropHandler: (_, { dragItem }) => {
+      blockSelection?.add((dragItem as { id: string[] | string }).id);
+    },
+  });
+  drop(nodeRef);
+
+  return (
+    <div className="group relative" {...getWrappedBlockAttributes(element)}>
+      <div
+        ref={nodeRef}
+        className="slate-blockWrapper flow-root"
+        onContextMenu={(event) =>
+          blockSelection.addOnContextMenu({ element, event })
+        }
+      >
+        <MemoizedChildren>{children}</MemoizedChildren>
+        <DropLine />
+      </div>
+    </div>
+  );
+}
 
 function Draggable(props: PlateElementProps) {
   const { children, editor, element, path } = props;
@@ -86,7 +135,6 @@ function Draggable(props: PlateElementProps) {
     });
 
   const isInColumn = path.length === 3;
-  const isInTable = path.length === 4;
 
   const [previewTop, setPreviewTop] = React.useState(0);
 
@@ -123,45 +171,44 @@ function Draggable(props: PlateElementProps) {
           ? 'group/container'
           : 'group',
       )}
+      {...getWrappedBlockAttributes(element)}
       onMouseEnter={() => {
         if (isDragging) return;
         setDragButtonTop(calcDragButtonTop(editor, element));
       }}
     >
-      {!isInTable && (
-        <Gutter>
+      <Gutter>
+        <div
+          className={cn(
+            'slate-blockToolbarWrapper',
+            'flex h-[1.5em]',
+            isInColumn && 'h-4',
+          )}
+        >
           <div
             className={cn(
-              'slate-blockToolbarWrapper',
-              'flex h-[1.5em]',
-              isInColumn && 'h-4',
+              'slate-blockToolbar relative w-4.5',
+              'pointer-events-auto mr-1 flex items-center',
+              isInColumn && 'mr-1.5',
             )}
           >
-            <div
-              className={cn(
-                'slate-blockToolbar relative w-4.5',
-                'pointer-events-auto mr-1 flex items-center',
-                isInColumn && 'mr-1.5',
-              )}
+            <Button
+              ref={handleRef}
+              variant="ghost"
+              className="absolute -left-0 h-6 w-full p-0"
+              style={{ top: `${dragButtonTop + 3}px` }}
+              data-plate-prevent-deselect
             >
-              <Button
-                ref={handleRef}
-                variant="ghost"
-                className="absolute -left-0 h-6 w-full p-0"
-                style={{ top: `${dragButtonTop + 3}px` }}
-                data-plate-prevent-deselect
-              >
-                <DragHandle
-                  isDragging={isDragging}
-                  previewRef={previewRef}
-                  resetPreview={resetPreview}
-                  setPreviewTop={setPreviewTop}
-                />
-              </Button>
-            </div>
+              <DragHandle
+                isDragging={isDragging}
+                previewRef={previewRef}
+                resetPreview={resetPreview}
+                setPreviewTop={setPreviewTop}
+              />
+            </Button>
           </div>
-        </Gutter>
-      )}
+        </div>
+      </Gutter>
 
       <div
         ref={previewRef}
