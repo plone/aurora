@@ -20,7 +20,6 @@ export const blockSelectionVariants = cva(
 
 export function BlockSelection(props: PlateElementProps) {
   const isBlockSelected = useBlockSelected();
-  const isDragging = usePluginOption(DndPlugin, 'isDragging');
 
   if (
     !isBlockSelected ||
@@ -29,11 +28,27 @@ export function BlockSelection(props: PlateElementProps) {
   )
     return null;
 
+  // Without drag and drop, no block is dragged. The option of a plugin that
+  // the editor does not have must not be read: Plate would build the plugin
+  // again every time a block renders.
+  return props.editor.plugins[DndPlugin.key] ? (
+    <DraggableBlockSelection />
+  ) : (
+    <BlockSelectionOverlay active />
+  );
+}
+
+/** The selection of a block that fades while blocks are dragged. */
+function DraggableBlockSelection() {
+  const isDragging = usePluginOption(DndPlugin, 'isDragging');
+
+  return <BlockSelectionOverlay active={!isDragging} />;
+}
+
+function BlockSelectionOverlay({ active }: { active: boolean }) {
   return (
     <div
-      className={blockSelectionVariants({
-        active: isBlockSelected && !isDragging,
-      })}
+      className={blockSelectionVariants({ active })}
       data-slot="block-selection"
     />
   );
