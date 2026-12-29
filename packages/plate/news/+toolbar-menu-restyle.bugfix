@@ -1,0 +1,1 @@
+Fixed the separators of the toolbar menus making the browser compute the styles of the whole page again after every change. @reebalazs
