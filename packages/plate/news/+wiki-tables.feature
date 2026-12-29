@@ -1,0 +1,1 @@
+Added to tables a header and a footer row with calculations, buttons and drag and drop to move rows and columns, width steps, a custom width, centering, and Tab to move between cells in the editor, and sorting and filtering in the published page. @reebalazs

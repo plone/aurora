@@ -11,11 +11,16 @@ import {
 
 import { Editor, EditorContainer, EditorView } from '../ui/editor';
 import { EditorToaster } from '../ui/editor-toaster';
-import { PlateHostProvider } from './plate-host-context';
+import {
+  PlateHostProvider,
+  type PlateHostContextValue,
+} from './plate-host-context';
 import {
   I18nPlugin,
   defaultLanguage,
   fallbackTranslate,
+  RendererContentLanguageProvider,
+  RendererTranslationProvider,
   translationFromIntl,
   type TranslateFunction,
 } from './plugins/i18n';
@@ -36,6 +41,15 @@ export function PlateEditor(props: {
    * formatting.
    */
   language?: string;
+  /**
+   * The content language: the language of the page being edited, or the
+   * default language of the site for a page without one. What the editor
+   * reads from the document and writes into it follows it, such as the
+   * numbers and the results of table calculations, never `language`, the
+   * language of the interface. Texts written into the document are asked from
+   * `t` with the `lng` option. Without it, the content language is English.
+   */
+  contentLanguage?: string;
   /**
    * @deprecated Pass `t` and `language` instead. A react-intl `intl` object,
    * adapted internally.
@@ -62,6 +76,11 @@ export function PlateEditor(props: {
    */
   settingsContainer?: () => HTMLElement | null;
   /**
+   * Reports the host's panels that lie over the page, so the editor's popovers
+   * keep clear of them. Pass a stable function, see `PlateHostContextValue`.
+   */
+  observeInsets?: PlateHostContextValue['observeInsets'];
+  /**
    * The path of the node where the cursor starts when the editor is created,
    * and where the editor takes the focus. Without it, the editor does not take
    * the focus.
@@ -79,10 +98,14 @@ export function PlateEditor(props: {
   );
   const t = props.t ?? legacy?.t ?? fallbackTranslate;
   const language = props.language ?? legacy?.language ?? defaultLanguage;
+  const { contentLanguage } = props;
 
   const host = useMemo(
-    () => ({ settingsContainer: props.settingsContainer }),
-    [props.settingsContainer],
+    () => ({
+      settingsContainer: props.settingsContainer,
+      observeInsets: props.observeInsets,
+    }),
+    [props.settingsContainer, props.observeInsets],
   );
 
   const editor = usePlateEditor({
@@ -94,7 +117,7 @@ export function PlateEditor(props: {
     ...props.editorConfig,
     plugins: [
       ...(props.editorConfig?.plugins ?? []),
-      I18nPlugin.configure({ options: { t, language } }),
+      I18nPlugin.configure({ options: { t, language, contentLanguage } }),
       NotifyPlugin.configure({ options: { notify: props.notify } }),
     ],
     value: props.value,
@@ -104,7 +127,8 @@ export function PlateEditor(props: {
   useEffect(() => {
     editor?.setOption(I18nPlugin, 't', t);
     editor?.setOption(I18nPlugin, 'language', language);
-  }, [editor, t, language]);
+    editor?.setOption(I18nPlugin, 'contentLanguage', contentLanguage);
+  }, [editor, t, language, contentLanguage]);
 
   useEffect(() => {
     editor?.setOption(NotifyPlugin, 'notify', props.notify);
@@ -186,7 +210,11 @@ export {
   type NodeSettingsDeclaration,
   type SettingsTarget,
 } from './plugins/block-settings';
-export { usePlateHost, type PlateHostContextValue } from './plate-host-context';
+export {
+  usePlateHost,
+  type HostInsets,
+  type PlateHostContextValue,
+} from './plate-host-context';
 
 export function PlateRenderer(
   props: Omit<
@@ -198,11 +226,38 @@ export function PlateRenderer(
        * which the title renders below the page title.
        */
       renderSlot?: RenderSlot;
+      /**
+       * Translation function for the controls of the content, such as the sort
+       * buttons of a table, with the same contract as `PlateEditor`'s `t`.
+       */
+      t?: TranslateFunction;
+      /** The current language of the interface, for `Intl` formatting. */
+      language?: string;
+      /**
+       * The content language: the language of the page being shown, or the
+       * default language of the site for a page without one. Sorting a table
+       * reads numbers and compares text by it, and the calculations of a
+       * filtered table are written in it, with the same contract as
+       * `PlateEditor`'s `contentLanguage`.
+       */
+      contentLanguage?: string;
     },
     'editor'
   >,
 ) {
-  const { editorConfig, renderSlot, ...rest } = props;
+  const {
+    editorConfig,
+    renderSlot,
+    t,
+    language = defaultLanguage,
+    contentLanguage,
+    ...rest
+  } = props;
+  // Without a `t`, the static components take the editor's translation.
+  const translation = useMemo(
+    () => (t ? { t, i18n: { language } } : null),
+    [t, language],
+  );
 
   const editor = usePlateEditor({
     ...editorConfig,
@@ -210,15 +265,19 @@ export function PlateRenderer(
   }) as unknown as TPlateEditor<Value, AnyPluginConfig>;
 
   return (
-    <RendererSlotsContext.Provider value={renderSlot}>
-      <Plate editor={editor} readOnly>
-        <EditorView
-          {...rest}
-          editor={editor as unknown as SlateEditor}
-          className={props.className}
-        />
-      </Plate>
-    </RendererSlotsContext.Provider>
+    <RendererTranslationProvider value={translation}>
+      <RendererContentLanguageProvider value={contentLanguage}>
+        <RendererSlotsContext.Provider value={renderSlot}>
+          <Plate editor={editor} readOnly>
+            <EditorView
+              {...rest}
+              editor={editor as unknown as SlateEditor}
+              className={props.className}
+            />
+          </Plate>
+        </RendererSlotsContext.Provider>
+      </RendererContentLanguageProvider>
+    </RendererTranslationProvider>
   );
 }
 

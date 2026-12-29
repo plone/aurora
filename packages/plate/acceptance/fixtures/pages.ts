@@ -1,4 +1,4 @@
-import type { Page } from '@playwright/test';
+import { expect, type Page } from '@playwright/test';
 
 import { createContent } from '../../../tooling/playwright/content';
 import { waitForPlateEditorReady } from '../../../tooling/playwright/plate';
@@ -84,16 +84,40 @@ export async function savePage(page: Page) {
   await saved;
 }
 
-/** Reads the somersault value of a page straight from the REST API. */
-export async function getStoredValue(page: Page, pageId: string) {
+const apiURL = () => {
   const hostname = process.env.BACKEND_HOST || '127.0.0.1';
   const siteId = process.env.SITE_ID || 'plone';
-  const apiURL = process.env.API_PATH || `http://${hostname}:55001/${siteId}`;
-  const response = await page.request.get(`${apiURL}/${pageId}`, {
-    headers: {
-      Accept: 'application/json',
-      Authorization: `Basic ${Buffer.from('admin:secret').toString('base64')}`,
+  return process.env.API_PATH || `http://${hostname}:55001/${siteId}`;
+};
+
+const apiHeaders = {
+  Accept: 'application/json',
+  Authorization: `Basic ${Buffer.from('admin:secret').toString('base64')}`,
+};
+
+/**
+ * Makes `language` the default language of the site. The pages of these
+ * tests have no language of their own, so it becomes their content language.
+ * The backend reset after the test undoes it.
+ */
+export async function setSiteLanguage(page: Page, language: string) {
+  const response = await page.request.patch(
+    `${apiURL()}/@controlpanels/language`,
+    {
+      headers: apiHeaders,
+      data: {
+        available_languages: [...new Set([language, 'en'])],
+        default_language: language,
+      },
     },
+  );
+  expect(response.ok()).toBe(true);
+}
+
+/** Reads the somersault value of a page straight from the REST API. */
+export async function getStoredValue(page: Page, pageId: string) {
+  const response = await page.request.get(`${apiURL()}/${pageId}`, {
+    headers: apiHeaders,
   });
   const content = await response.json();
 

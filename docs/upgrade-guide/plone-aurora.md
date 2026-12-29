@@ -31,6 +31,36 @@ It is usually better and quicker to move your items into new locations and copy 
 
 ## Upgrading to Plone Aurora
 
+(upgrade-guide-table-widths)=
+
+### Tables fill their block, and wide tables start at the text column
+
+```{versionchanged} 1.0.0-alpha.41
+These steps apply when you upgrade from Plone Aurora 1.0.0-alpha.40 or earlier to 1.0.0-alpha.41 or later.
+```
+
+A table was as wide as its columns, and Agave centered it in its block.
+It's now as wide as its block, and its columns share that width, in proportion to their stored widths.
+
+Tables can have the `default`, `medium`, `layout`, and `full` widths.
+Before, only `default` was allowed, and others were ignored.
+A wide table isn't centered: it starts at the left edge of the `default` width and grows to the right.
+Editors can center it.
+See {doc}`/development/configure-editor-block-widths`.
+
+Tables have no indent anymore.
+A `marginLeft` stored on a table is ignored.
+
+In your add-ons:
+
+-   If your theme sets the width or the alignment of `.slate-table > .block-inner-container`, `.block-table__wrapper`, or `.block-table__table`, check it against the new layout.
+-   If you replace the `table` entry of `config.blocks.plateBlocksConfig`, add the widths you want to offer.
+-   If you render `PlateRenderer` yourself, pass it `t` and `language`, as you do with `PlateEditor`.
+    They translate the buttons that sort and filter a table in the published page.
+-   If you render `PlateEditor` or `PlateRenderer` yourself, pass it `contentLanguage`: the language of the page, or the default language of the site for a page without one.
+    Table calculations and sorting read and write numbers in its notation, never in that of the interface language.
+    Without it, the content language is English.
+
 (upgrade-guide-icons-without-tailwind)=
 
 ### `@plone/icons` needs no Tailwind and no stylesheet

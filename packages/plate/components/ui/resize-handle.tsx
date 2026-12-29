@@ -11,6 +11,10 @@ import {
 import { cva } from 'class-variance-authority';
 
 import { cn } from '../../lib/utils';
+import {
+  useReportRowResizing,
+  useResizingReport,
+} from '../editor/plugins/table/table-row-resizing';
 
 export const mediaResizeHandleVariants = cva(
   cn(
@@ -50,6 +54,8 @@ export function ResizeHandle({
   VariantProps<typeof resizeHandleVariants>) {
   const state = useResizeHandleState(options ?? {});
   const resizeHandle = useResizeHandle(state);
+  // In a table, the row hides its grip while a handle in it is dragged.
+  useResizingReport(state.isResizing, useReportRowResizing());
 
   if (state.readOnly) return null;
 

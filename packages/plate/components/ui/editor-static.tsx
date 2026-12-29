@@ -3,6 +3,7 @@ import type { VariantProps } from 'class-variance-authority';
 import { cva } from 'class-variance-authority';
 import { type PlateStaticProps, PlateStatic } from 'platejs/static';
 
+import { TableViewProvider } from '../editor/plugins/table/table-view-context';
 import { cn } from '../../lib/utils';
 
 export const editorVariants = cva(
@@ -69,9 +70,12 @@ export function EditorStatic({
   ...props
 }: PlateStaticProps & VariantProps<typeof editorVariants>) {
   return (
-    <PlateStatic
-      className={cn(editorVariants({ variant }), className)}
-      {...props}
-    />
+    // Exported HTML and previews have nothing that sorts or filters a table.
+    <TableViewProvider interactive={false}>
+      <PlateStatic
+        className={cn(editorVariants({ variant }), className)}
+        {...props}
+      />
+    </TableViewProvider>
   );
 }

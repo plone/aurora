@@ -3,6 +3,8 @@ export * from './atoms';
 export * from './blocks';
 export * from './blockAnatomy';
 export * from './contents';
+export * from './contentLanguage';
+export * from './loadedLanguage';
 export * from './flattenToAppURL';
 export * from './itemHref';
 export * from './isInternalURL';

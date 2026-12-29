@@ -61,6 +61,7 @@
   "dependencies": {
     "@ai-sdk/react": "4.0.119",
     "@ariakit/react": "^0.4.19",
+    "@internationalized/number": "^3.6.9",
     "@platejs/ai": "^53.3.12",
     "@platejs/basic-nodes": "^53.0.0",
     "@platejs/basic-styles": "^53.0.0",

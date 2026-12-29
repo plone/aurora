@@ -7,6 +7,7 @@ export default function (config) {
         ...(config.optimizeDeps?.include ?? []),
         '@plone/plate > @ai-sdk/react',
         '@plone/plate > @ariakit/react',
+        '@plone/plate > @internationalized/number',
         '@plone/plate > @platejs/ai',
         '@plone/plate > @platejs/ai/react',
         '@plone/plate > @platejs/basic-nodes',
