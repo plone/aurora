@@ -220,11 +220,7 @@
   font-size: var(--font-size-sm);
 }
 
-/* ── Table: centred when narrower than its block ── */
-:where(.content-area .slate-table > .block-inner-container) {
-  display: grid;
-  justify-items: center;
-}
+/* ── Table ── */
 :where(.content-area .block-table__table) {
   font-size: var(--font-size-sm);
 }

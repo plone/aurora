@@ -444,10 +444,10 @@
 }
 
 /*
- * Table. The table scrolls horizontally inside the block. Cell borders are
- * drawn by each cell's `::before`, on the sides its `data-border-*` attributes
- * name; a cell's own background color is set inline as
- * `--block-table-cell-background`.
+ * Table. The table fills its block and scrolls horizontally inside it when
+ * its columns need more room. Cell borders are drawn by each cell's
+ * `::before`, on the sides its `data-border-*` attributes name; a cell's own
+ * background color is set inline as `--block-table-cell-background`.
  */
 
 :where(.block-table__scroll) {
@@ -457,13 +457,15 @@
 
 :where(.block-table__wrapper) {
   position: relative;
-  width: fit-content;
+  width: 100%;
 }
 
 :where(.block-table__table) {
   display: table;
+  width: 100%;
+  max-width: none;
   height: 1px;
-  margin: 0 0 0 1px;
+  margin: 0;
   border-collapse: collapse;
   table-layout: fixed;
   text-indent: 0;
@@ -484,7 +486,38 @@
   padding: 0;
   border-style: none;
   margin: 0;
-  background-color: var(--block-table-cell-background, transparent);
+  background-color: var(
+    --block-table-cell-background,
+    var(--block-table-state-background, transparent)
+  );
+}
+
+/*
+ * The backgrounds a theme can give to the cells without a color of their own,
+ * none by default.
+ */
+:where(.slate-th) {
+  --block-table-state-background: var(--block-table-header-background);
+}
+
+:where(.slate-tr:hover > .slate-td) {
+  --block-table-state-background: var(--block-table-hover-background);
+}
+
+:where(.block-table__footer > .slate-td) {
+  --block-table-state-background: var(--block-table-footer-background);
+}
+
+:where(.block-table__footer:hover > .slate-td) {
+  --block-table-state-background: var(
+    --block-table-hover-background,
+    var(--block-table-footer-background)
+  );
+}
+
+/* The blocks in a cell fill the cell, not the table's width. */
+:where(.slate-td, .slate-th) {
+  --block-width: 100%;
 }
 
 :where(.slate-th) {
@@ -528,6 +561,321 @@
   height: 100%;
   box-sizing: border-box;
   padding: calc(var(--spacing, 0.25rem) * 2) calc(var(--spacing, 0.25rem) * 4);
+}
+
+/*
+ * The width of a table at the top level of the page. A table in another block,
+ * such as a column, fills that block.
+ *
+ * The text column stays centered, and a table starts at its left edge and
+ * grows to the right. Its room reaches from there to the right edge of the
+ * content area, minus a side margin, and is never less than the text column.
+ * A width step (`blockWidth`) is at most the room: `default` is the text
+ * column, `medium` a step that only tables have, `layout` the layout width,
+ * and `full` the room itself.
+ *
+ * A custom width (`tableWidth`) is the sum of the columns, and can be more
+ * than the room. The table then scrolls inside its frame, the inner container.
+ * The frame widens into the area left of the text column, and the scroll
+ * container gives that area back as padding. So the table starts at the text
+ * column until it's scrolled, and uses the whole width then. The page never
+ * scrolls sideways.
+ *
+ * The frame's place is in `--block-table-frame-start` and
+ * `--block-table-frame-width`, for hosts that lay out the inner container with
+ * rules of their own.
+ *
+ * The editor reads the registered properties, in pixels, when a width is
+ * dragged.
+ */
+@property --block-table-text {
+  inherits: true;
+  initial-value: 0;
+  syntax: '<length>';
+}
+
+@property --block-table-medium {
+  inherits: true;
+  initial-value: 0;
+  syntax: '<length>';
+}
+
+@property --block-table-wide {
+  inherits: true;
+  initial-value: 0;
+  syntax: '<length>';
+}
+
+@property --block-table-margin {
+  inherits: true;
+  initial-value: 0;
+  syntax: '<length>';
+}
+
+:where(.block-table--top-level) {
+  --block-table-text: var(--default-container-width);
+  --block-table-medium: var(--block-table-medium-width, 1040px);
+  --block-table-wide: var(--layout-container-width);
+  --block-table-margin: var(--block-table-side-margin, 10px);
+
+  /* The text column's left edge in the block, 0 on a small screen */
+  --block-table-start: max(0px, calc((100cqw - var(--block-table-text)) / 2));
+  --block-table-room: max(
+    var(--block-table-text),
+    calc(100cqw - var(--block-table-start) - var(--block-table-margin))
+  );
+  --block-table-left-area: max(
+    0px,
+    calc(var(--block-table-start) - var(--block-table-margin))
+  );
+
+  /* The table's own width, and how far its frame reaches into the left area */
+  --block-table-w: var(--block-table-text);
+  --block-table-pad: 0px;
+  --block-table-frame-start: calc(
+    var(--block-table-start) - var(--block-table-pad)
+  );
+  --block-table-frame-width: calc(
+    min(var(--block-table-w), var(--block-table-room)) + var(--block-table-pad)
+  );
+
+  /* `cqw` is the block's content width in everything inside it. */
+  container-type: inline-size;
+}
+
+:where(.block-table--top-level.slate-blockWidth-medium) {
+  --block-table-w: min(var(--block-table-medium), var(--block-table-room));
+}
+
+:where(.block-table--top-level.slate-blockWidth-layout) {
+  --block-table-w: min(var(--block-table-wide), var(--block-table-room));
+}
+
+:where(.block-table--top-level.slate-blockWidth-full) {
+  --block-table-w: var(--block-table-room);
+}
+
+/*
+ * A custom width, set inline as `--block-table-width`, wins over the step. From
+ * one pixel wider than the room on, the frame takes the whole left area: the
+ * factor turns the difference into all of it.
+ */
+:where(.block-table--top-level.block-table--custom-width) {
+  --block-table-w: max(var(--block-table-width), var(--block-table-text));
+  --block-table-pad: clamp(
+    0px,
+    calc((var(--block-table-w) - var(--block-table-room) - 1px) * 1000),
+    var(--block-table-left-area)
+  );
+}
+
+/* The editor has the handles of the right edge in the margin. */
+:where(.block-table--top-level.block-table--editing) {
+  --block-table-margin: var(--block-table-editor-side-margin, 32px);
+}
+
+/*
+ * A centered table is centered on the page. One wider than the page minus the
+ * side margins starts at the left margin and scrolls.
+ */
+:where(.block-table--top-level.block-table--centered) {
+  /* The margin on either side, none on a small screen */
+  --block-table-gap: min(var(--block-table-margin), var(--block-table-start));
+  --block-table-pad: 0px;
+  --block-table-frame-start: max(
+    var(--block-table-gap),
+    calc((100cqw - var(--block-table-w)) / 2)
+  );
+  --block-table-frame-width: min(
+    var(--block-table-w),
+    calc(100cqw - 2 * var(--block-table-gap))
+  );
+}
+
+/*
+ * While the width of a centered table is dragged, its frame keeps its left
+ * edge, set inline as `--block-table-drag-left`.
+ */
+:where(.block-table--top-level.block-table--drag-pinned) {
+  --block-table-frame-start: var(--block-table-drag-left);
+  --block-table-frame-width: min(
+    var(--block-table-w),
+    calc(100cqw - var(--block-table-drag-left) - var(--block-table-gap))
+  );
+}
+
+/*
+ * The frame: the block's inner container, or the wrapper around it when a cell
+ * has a comment. The inner container in that wrapper fills it. The selector
+ * has the specificity of a class, to win over the centered inner container of
+ * `@plone/layout`, which loads later.
+ */
+.block-table--top-level
+  > :where(
+    .block-inner-container,
+    :has(.block-inner-container:not(.block-table__table *))
+  ) {
+  --block-width: var(--block-table-frame-width);
+
+  margin-right: 0;
+  margin-left: var(--block-table-frame-start);
+}
+
+:where(
+  .block-table--top-level
+    > :not(.block-inner-container)
+    .block-inner-container:not(.block-table__table *)
+) {
+  --block-width: 100%;
+}
+
+:where(
+  .block-table--top-level .block-table__scroll:not(.block-table__table *)
+) {
+  padding-left: var(--block-table-pad);
+}
+
+:where(
+  .block-table--top-level.block-table--custom-width
+    .block-table__wrapper:not(.block-table__table *)
+) {
+  width: var(--block-table-w);
+}
+
+/*
+ * A printed table is at most as wide as the page, instead of being cut off at
+ * the edge of its scroll container. The columns share that width. Their widths
+ * on the screen are inline styles, hence the `!important`.
+ */
+@media print {
+  :where(.block-table--top-level) {
+    --block-table-pad: 0px !important;
+  }
+
+  :where(.block-table__scroll) {
+    overflow: visible;
+  }
+
+  :where(.block-table__wrapper) {
+    width: 100% !important;
+  }
+
+  :where(.block-table__table) {
+    table-layout: auto;
+  }
+
+  :where(.slate-td, .slate-th) {
+    width: auto !important;
+    min-width: 0 !important;
+    max-width: none !important;
+  }
+}
+
+/*
+ * Sorting and filtering a table in the published view: a button in each header
+ * cell, and a field above the table. The header cell makes room for its button
+ * with the specificity of a class, to win over a theme's cell padding.
+ */
+.block-table__sortable > :where(.block-table__cell-content) {
+  padding-right: 2rem;
+}
+
+:where(.block-table__sort) {
+  position: absolute;
+  z-index: 30;
+  top: 50%;
+  right: 0.3rem;
+  display: inline-flex;
+  width: 1.5rem;
+  height: 1.5rem;
+  box-sizing: border-box;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  border: 0;
+  border-radius: 4px;
+  margin: 0;
+  appearance: none;
+  background-color: transparent;
+  color: var(--block-table-control-color, var(--muted-foreground));
+  cursor: pointer;
+  transform: translateY(-50%);
+}
+
+:where(.block-table__sort, .block-table__filter-clear) :where(svg) {
+  width: 14px;
+  height: 14px;
+}
+
+:where(.block-table__sort[data-hovered], .block-table__sort[data-active]) {
+  color: var(--block-table-control-active-color, var(--foreground));
+}
+
+:where(.block-table__sort[data-hovered]) {
+  background-color: var(--block-table-control-hover-background, var(--muted));
+}
+
+:where(.block-table__sort[data-focus-visible]) {
+  outline: 2px solid var(--block-table-focus-color, var(--ring));
+  outline-offset: 1px;
+}
+
+:where(.block-table__filter) {
+  display: flex;
+  align-items: center;
+  margin-bottom: 0.5rem;
+  font-size: 0.9em;
+  gap: 0.75rem;
+}
+
+:where(.block-table__filter-field) {
+  position: relative;
+  display: flex;
+  flex: 0 1 18rem;
+  align-items: center;
+}
+
+:where(.block-table__filter-input) {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 0.35em 2em 0.35em 0.6em;
+  border: 1px solid var(--block-table-border-color, var(--border));
+  border-radius: 4px;
+  margin: 0;
+  appearance: none;
+  background-color: transparent;
+  color: inherit;
+  font: inherit;
+}
+
+:where(.block-table__filter-input)::-webkit-search-cancel-button {
+  display: none;
+}
+
+:where(.block-table__filter-clear) {
+  position: absolute;
+  right: 0.25rem;
+  display: inline-flex;
+  width: 1.5rem;
+  height: 1.5rem;
+  box-sizing: border-box;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  border: 0;
+  margin: 0;
+  appearance: none;
+  background-color: transparent;
+  color: var(--block-table-control-color, var(--muted-foreground));
+  cursor: pointer;
+}
+
+:where(.block-table__filter-field[data-empty] .block-table__filter-clear) {
+  display: none;
+}
+
+:where(.block-table__filter-count) {
+  color: var(--block-table-control-color, var(--muted-foreground));
 }
 
 /*

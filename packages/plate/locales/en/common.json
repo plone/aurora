@@ -261,6 +261,65 @@
       "layout": "Layout",
       "matching": "Matching blocks",
       "noMatch": "No block matches."
+    },
+    "table": {
+      "headerRow": "Header row",
+      "footerRow": "Footer row",
+      "calculation": "Calculation",
+      "calculations": {
+        "none": "None",
+        "sum": "Sum",
+        "average": "Average",
+        "min": "Minimum",
+        "max": "Maximum",
+        "count": "Count"
+      },
+      "skippedCells": "{{count}} skipped",
+      "backgroundColor": "Background color",
+      "colors": "Colors",
+      "clearColor": "Clear",
+      "mergeCells": "Merge cells",
+      "splitCell": "Split cell",
+      "cellBorders": "Cell borders",
+      "borders": {
+        "top": "Top Border",
+        "right": "Right Border",
+        "bottom": "Bottom Border",
+        "left": "Left Border",
+        "none": "No Border",
+        "outside": "Outside Borders"
+      },
+      "deleteTable": "Delete table",
+      "insertRowBefore": "Insert row before",
+      "insertRowAfter": "Insert row after",
+      "moveRowUp": "Move row up",
+      "moveRowDown": "Move row down",
+      "deleteRow": "Delete row",
+      "insertColumnBefore": "Insert column before",
+      "insertColumnAfter": "Insert column after",
+      "moveColumnLeft": "Move column left",
+      "moveColumnRight": "Move column right",
+      "deleteColumn": "Delete column",
+      "width": "Width",
+      "widths": {
+        "default": "Text width",
+        "medium": "Medium",
+        "layout": "Wide",
+        "full": "Full width"
+      },
+      "widthNested": "The table takes the width of the surrounding block",
+      "centerTable": "Center table",
+      "dragRow": "Drag to move the row",
+      "dragColumn": "Drag to move the column",
+      "resizeTable": "Resize table",
+      "resizeLastColumn": "Resize the last column",
+      "resizeColumn": "Resize column",
+      "tableWidth": "Table {{width}}",
+      "sortBy": "Sort by {{column}}",
+      "filterTable": "Filter table",
+      "filterRows": "Filter rows…",
+      "clearFilter": "Clear filter",
+      "rowCount": "{{shown}} of {{total}} rows"
     }
   }
 }

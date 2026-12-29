@@ -261,6 +261,65 @@
       "layout": "Layout",
       "matching": "Blocchi corrispondenti",
       "noMatch": "Nessun blocco corrispondente."
+    },
+    "table": {
+      "headerRow": "Riga di intestazione",
+      "footerRow": "Riga di totale",
+      "calculation": "Calcolo",
+      "calculations": {
+        "none": "Nessuno",
+        "sum": "Somma",
+        "average": "Media",
+        "min": "Minimo",
+        "max": "Massimo",
+        "count": "Conteggio"
+      },
+      "skippedCells": "{{count}} ignorate",
+      "backgroundColor": "Colore di sfondo",
+      "colors": "Colori",
+      "clearColor": "Rimuovi",
+      "mergeCells": "Unisci celle",
+      "splitCell": "Dividi cella",
+      "cellBorders": "Bordi della cella",
+      "borders": {
+        "top": "Bordo superiore",
+        "right": "Bordo destro",
+        "bottom": "Bordo inferiore",
+        "left": "Bordo sinistro",
+        "none": "Nessun bordo",
+        "outside": "Bordi esterni"
+      },
+      "deleteTable": "Elimina tabella",
+      "insertRowBefore": "Inserisci riga sopra",
+      "insertRowAfter": "Inserisci riga sotto",
+      "moveRowUp": "Sposta riga in alto",
+      "moveRowDown": "Sposta riga in basso",
+      "deleteRow": "Elimina riga",
+      "insertColumnBefore": "Inserisci colonna a sinistra",
+      "insertColumnAfter": "Inserisci colonna a destra",
+      "moveColumnLeft": "Sposta colonna a sinistra",
+      "moveColumnRight": "Sposta colonna a destra",
+      "deleteColumn": "Elimina colonna",
+      "width": "Larghezza",
+      "widths": {
+        "default": "Larghezza del testo",
+        "medium": "Media",
+        "layout": "Ampia",
+        "full": "Larghezza piena"
+      },
+      "widthNested": "La tabella prende la larghezza del blocco che la contiene",
+      "centerTable": "Centra tabella",
+      "dragRow": "Trascina per spostare la riga",
+      "dragColumn": "Trascina per spostare la colonna",
+      "resizeTable": "Ridimensiona tabella",
+      "resizeLastColumn": "Ridimensiona l'ultima colonna",
+      "resizeColumn": "Ridimensiona colonna",
+      "tableWidth": "Tabella {{width}}",
+      "sortBy": "Ordina per {{column}}",
+      "filterTable": "Filtra tabella",
+      "filterRows": "Filtra righe…",
+      "clearFilter": "Cancella filtro",
+      "rowCount": "{{shown}} di {{total}} righe"
     }
   }
 }

@@ -141,6 +141,12 @@ config.blocks.plateBlocksConfig = {
       widths: ['layout', 'default', 'narrow'],
     },
   },
+  table: {
+    blockWidth: {
+      defaultWidth: 'default',
+      widths: ['default', 'medium', 'layout', 'full'],
+    },
+  },
 };
 ```
 
@@ -149,6 +155,66 @@ The key is the Plate element type, for example:
 - `p` for paragraphs
 - `title` for the title block
 - `toc` for the table of contents block
+- `table` for tables
+
+### Table widths
+
+A table takes its width from the toolbar of its cells, or from the handles on its right edge.
+The toolbar offers the widths of its policy that tables support: `default`, `medium`, `layout`, and `full`.
+A pasted table with many columns also only gets one of these, see {ref}`configure-editor-block-widths-pasted-tables-label`.
+
+`medium` is a width that only tables have.
+It isn't in `config.blocks.widths`: the content styles of `@plone/plate` set it, at `--block-table-medium-width`.
+
+Other blocks are centered in the content area.
+A table starts at the left edge of the `default` width and grows to the right, so its `layout` and `full` widths are at most the room from there to the right edge.
+Editors can center a table, which stores `tableAlign: 'center'` on its node.
+A width set with the handles is stored in pixels, as `tableWidth`, and takes precedence over `blockWidth`.
+
+(configure-editor-block-widths-pasted-tables-label)=
+
+### The width of a pasted table
+
+A table with many columns is cramped in the `default` width.
+`PastedTableWidthPlugin` of `@plone/plate`, with the plugin key `pastedTableWidth`, gives a table that is pasted into the editor a wider step, by the number of its columns.
+
+| Columns | Width |
+|---|---|
+| Fewer than 6 | `default` |
+| 6 or 7 | `medium` |
+| 8 or 9 | `layout` |
+| 10 or more | `full` |
+
+The plugin only uses the widths that the `table` entry of `config.blocks.plateBlocksConfig` allows.
+When the width for a column count isn't allowed, the table gets the nearest narrower one that is.
+For example, with `widths: ['default', 'layout']`, a table of 6 columns stays `default`, and a table of 12 columns gets `layout`.
+
+It applies to tables that arrive as a whole: HTML from a spreadsheet or a web page, Markdown, or a document.
+It leaves the following tables alone.
+
+-   A table that already has a `blockWidth`, such as one copied inside the editor.
+-   A table pasted into another block, such as a column, which it fills.
+-   A table inserted from the slash menu or a toolbar.
+-   A table that gets more columns later.
+
+The plugin is registered in `TableKit`, in {file}`packages/plate/components/editor/plugins/table-kit.tsx`, which the editor presets include.
+To change the widths it uses, change the allowed widths of tables.
+
+```ts
+config.blocks.plateBlocksConfig.table.blockWidth = {
+  defaultWidth: 'default',
+  widths: ['default', 'layout'],
+};
+```
+
+To leave the plugin out, filter it out of the plugins of the editor.
+An add-on does it by shadowing the editor preset, {file}`@plone/plate/config/presets/somersault-editor.ts`, and an app that builds its own list of plugins does it there.
+
+```ts
+const plugins = preset.plugins.filter(
+  (plugin) => plugin.key !== 'pastedTableWidth',
+);
+```
 
 To configure a new Plate block:
 

@@ -1,5 +1,5 @@
 import * as React from 'react';
-import { useLocation } from 'react-router';
+import { useLocation, useRouteLoaderData } from 'react-router';
 import { useTranslation } from 'react-i18next';
 import {
   PlateEditor,
@@ -8,8 +8,15 @@ import {
 } from '@plone/plate/components/editor';
 import plateBlockSomersaultConfig from '@plone/plate/config/presets/somersault-editor';
 import { MAIN_REGION, PLATE_TYPE } from '@plone/plate/constants';
-import { useFormContext } from '@plone/helpers';
+import {
+  getContentLanguage,
+  LANGUAGE_NOT_LOADED,
+  useFieldValue,
+  useFormContext,
+  useLoadedLanguage,
+} from '@plone/helpers';
 import config from '@plone/registry';
+import type { RootLoaderData } from '@plone/types';
 import { getDefaultBlocksValue, getInitialFocusPath } from './initialBlocks';
 
 /** The editor's notifications, such as "Panel deleted", as Aurora's toasts. */
@@ -55,8 +62,8 @@ const BlocksEditor = ({
   initialBlocksFocus,
 }: BlocksEditorProps) => {
   // The editor only writes the blocks. It reads the form once, below, to build
-  // Plate's initial value, so it does not subscribe to the form: every
-  // keystroke in Plate changes the blocks, and a subscription would re-render
+  // Plate's initial value, so it does not subscribe to the blocks of the form:
+  // every keystroke in Plate changes them, and a subscription would re-render
   // the editor host each time.
   const form = useFormContext();
   const somersaultPath = `blocks.${MAIN_REGION}`;
@@ -64,6 +71,20 @@ const BlocksEditor = ({
   // Plate's i18n contract follows react-i18next, so `t` is passed as is.
   // Plate re-renders its translated UI when the language changes.
   const { t, i18n } = useTranslation();
+  // What the editor writes into the page, such as the result of a table
+  // calculation, follows the language of the page, not the language of the
+  // interface. A new page takes the language of its container, which is the
+  // content at the current path.
+  const rootData = useRouteLoaderData<RootLoaderData>('root');
+  // Follows the Language field of the form.
+  const languageField = useFieldValue('language');
+  const contentLanguage = useLoadedLanguage(
+    i18n,
+    getContentLanguage(
+      languageField || rootData?.content?.language,
+      rootData?.site,
+    ),
+  );
 
   // Keep the initial Plate value stable across parent re-renders.
   // If we pass a freshly derived value on each change, Plate treats it as a
@@ -91,6 +112,10 @@ const BlocksEditor = ({
     };
   }
 
+  // The editor normalizes the page when it is created, and writes the results
+  // of the table calculations then.
+  if (contentLanguage === LANGUAGE_NOT_LOADED) return null;
+
   return (
     <PlateEditor
       // The content root, as in the Public UI: themes declare their content
@@ -101,6 +126,7 @@ const BlocksEditor = ({
       editorConfig={plateBlockSomersaultConfig}
       t={t}
       language={i18n.language}
+      contentLanguage={contentLanguage}
       notify={notifyWithToasts}
       value={stableInitialValueRef.current.value}
       initialFocusPath={stableInitialValueRef.current.focusPath}

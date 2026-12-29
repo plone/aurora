@@ -295,6 +295,11 @@ export default function install(config: ConfigType) {
     table: {
       category: 'common',
       group: 'text',
+      blockWidth: {
+        defaultWidth: 'default',
+        // `medium` is a step that only tables have, styled by `@plone/plate`.
+        widths: ['default', 'medium', 'layout', 'full'],
+      },
     },
     column_group: {
       category: 'layout',

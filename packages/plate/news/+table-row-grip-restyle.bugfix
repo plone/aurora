@@ -1,0 +1,1 @@
+Fixed the grip of a table row making the browser compute the styles of the whole row again after every change in it. @reebalazs

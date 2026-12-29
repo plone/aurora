@@ -62,6 +62,198 @@ Whatever the package needs from the app, it gets from a provider that the app re
 
 Each has a default, so the screens also run without an app, such as in Storybook and tests.
 
+(plate-host-label)=
+
+### What the Plate editor takes from its host
+
+`@plone/plate` follows the same pattern.
+`PlateEditor` takes what it needs from the app as props, all optional, and keeps the app's own part in `PlateHostContext`, which the editor's components read with `usePlateHost()`.
+A plain `PlateEditor`, such as in Storybook, works without any of them.
+
+`t`, `language`, and `contentLanguage`
+:   Translations, the language of the interface, and the language of the page. See [](#translations) and {ref}`plate-host-content-language-label`.
+
+`notify` and `toaster`
+:   Notifications.
+
+`settingsContainer`
+:   A function that returns the element where block settings render, such as the app's sidebar.
+    Without it, settings open in a popover next to the block.
+
+`observeInsets`
+:   Tells the editor how far the app's own panels reach over the page, so the editor's popovers keep clear of them.
+    The toolbar of a table cell uses it: it opens over the cell, and moves aside from a toolbar, a navigation panel, or a sidebar that would cover it.
+    Without it, popovers only keep clear of the edges of the window.
+
+`observeInsets` has the following signature.
+
+```ts
+type HostInsets = { left: number; right: number };
+
+type ObserveInsets = (onChange: (insets: HostInsets) => void) => () => void;
+```
+
+`left` and `right` are the widths, in pixels, that the app's panels cover from the left and the right edge of the window.
+
+The editor calls the function when a popover that needs the insets opens.
+The app then does the following.
+
+1.  It calls `onChange` with the current insets at once.
+2.  It calls `onChange` again whenever a panel opens, closes, or changes its width.
+3.  It returns a function that stops observing.
+    The editor calls it when the popover closes, and the app doesn't call `onChange` after that.
+
+Pass a stable function: one defined outside of the component, or memoized with `useCallback`.
+With a new function on every render, the editor stops and starts observing each time the app renders while a popover is open.
+
+The following example reports a toolbar on the left and a sidebar on the right.
+
+```tsx
+import { PlateEditor, type HostInsets } from '@plone/plate/components/editor';
+
+const observeInsets = (onChange: (insets: HostInsets) => void) => {
+  const toolbar = document.querySelector('#toolbar');
+  const sidebar = document.querySelector('#sidebar');
+  const report = () =>
+    onChange({
+      left: toolbar?.getBoundingClientRect().right ?? 0,
+      right: sidebar
+        ? window.innerWidth - sidebar.getBoundingClientRect().left
+        : 0,
+    });
+
+  report();
+  const observer = new ResizeObserver(report);
+  if (toolbar) observer.observe(toolbar);
+  if (sidebar) observer.observe(sidebar);
+  window.addEventListener('resize', report);
+
+  return () => {
+    observer.disconnect();
+    window.removeEventListener('resize', report);
+  };
+};
+
+<PlateEditor observeInsets={observeInsets} {...props} />;
+```
+
+(plate-host-content-language-label)=
+
+### The content language of the Plate editor
+
+`PlateEditor` and `PlateRenderer` take a `contentLanguage` prop: the language of the page, or the default language of the site for a page without one.
+Table calculations and the sorting of tables read and write numbers in its notation, and the note of a calculation about skipped cells is written in it.
+It isn't `language`, the language of the interface.
+Without it, the content language is English.
+
+An app that renders `PlateEditor` or `PlateRenderer` itself passes it.
+`@plone/helpers` has what it needs for that.
+
+`getContentLanguage(language, site)`
+:   The content language of a page.
+    `language` is the `language` field of the content: a token, such as `de`, or an object with a `token`.
+    `site` is the site's data, the `@site` service of plone.restapi, of which it reads `plone.default_language`.
+    It returns the page's language, or the default language of the site for a page without one, or `undefined` when neither is known.
+
+`useLoadLanguage(i18n, language)`
+:   Loads the texts of `language` and doesn't wait for them.
+    It returns nothing.
+    It's for a read-only view, which shows the stored page and only writes a text in the content language later, when a reader filters a table.
+
+`useLoadedLanguage(i18n, language)`
+:   Loads the texts of `language` and says when they are there.
+    It returns `LANGUAGE_NOT_LOADED`, which `@plone/helpers` exports, until the first language is loaded, and then `language`.
+    When `language` changes later, it keeps returning the one before until the new one is loaded.
+    It's for the editor, which writes the note when it is created, so the app renders the editor only once the hook returns a language.
+
+Both hooks take the i18next instance, such as `i18n` of react-i18next's `useTranslation()`, and call its `loadLanguages`.
+They are needed because the editor asks `t` for the note with i18next's `lng` option, and i18next answers in its fallback language for a language it hasn't loaded.
+A language of the interface, a language without texts, and an `i18n` without `loadLanguages` count as loaded.
+An app whose `t` isn't i18next's makes sure in its own way that `t` answers in the language given as `lng`.
+
+Only a page with a table that calculates writes such a text.
+`hasTableCalculation(value)`, of {file}`@plone/plate/components/editor/plugins/table/table-calc`, says whether a Plate value has a table whose footer row has a calculation, so a view loads the texts only then.
+
+The following example is an editor.
+
+```tsx
+import {
+  getContentLanguage,
+  LANGUAGE_NOT_LOADED,
+  useLoadedLanguage,
+} from '@plone/helpers';
+import { PlateEditor } from '@plone/plate/components/editor';
+import { useTranslation } from 'react-i18next';
+
+function Editor({ content, site, ...props }) {
+  const { t, i18n } = useTranslation();
+  const contentLanguage = useLoadedLanguage(
+    i18n,
+    getContentLanguage(content.language, site),
+  );
+  if (contentLanguage === LANGUAGE_NOT_LOADED) return null;
+
+  return (
+    <PlateEditor
+      t={t}
+      language={i18n.language}
+      contentLanguage={contentLanguage}
+      {...props}
+    />
+  );
+}
+```
+
+The following example is a view.
+
+```tsx
+import { getContentLanguage, useLoadLanguage } from '@plone/helpers';
+import { PlateRenderer } from '@plone/plate/components/editor';
+import { hasTableCalculation } from '@plone/plate/components/editor/plugins/table/table-calc';
+import { useTranslation } from 'react-i18next';
+
+function View({ content, site, value, ...props }) {
+  const { t, i18n } = useTranslation();
+  const contentLanguage = getContentLanguage(content.language, site);
+  useLoadLanguage(
+    i18n,
+    hasTableCalculation(value) ? contentLanguage : undefined,
+  );
+
+  return (
+    <PlateRenderer
+      t={t}
+      language={i18n.language}
+      contentLanguage={contentLanguage}
+      value={value}
+      {...props}
+    />
+  );
+}
+```
+
+(plate-host-table-view-label)=
+
+### Tables without sorting and filtering
+
+In a read-only view, a table with a header row and at least two body rows has buttons that sort it, and a table with more than five body rows has a field that filters it.
+A table with merged cells has neither.
+`TableViewProvider`, of {file}`@plone/plate/components/editor/plugins/table/table-view-context`, switches both off for the renderers inside it, with `interactive={false}`.
+The tables then show their rows in the stored order.
+
+Use it where the stored order matters, such as a comparison of two versions of a page, and where nothing handles a click, such as a preview.
+
+```tsx
+import { PlateRenderer } from '@plone/plate/components/editor';
+import { TableViewProvider } from '@plone/plate/components/editor/plugins/table/table-view-context';
+
+<TableViewProvider interactive={false}>
+  <PlateRenderer {...props} />
+</TableViewProvider>;
+```
+
+Without the provider, tables are interactive.
+
 ## Get data from a driver
 
 When the package reads and writes backend data, it doesn't call the backend itself.

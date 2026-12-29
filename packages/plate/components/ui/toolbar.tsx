@@ -1,9 +1,11 @@
 import * as React from 'react';
 
+import * as DropdownMenuPrimitive from '@radix-ui/react-dropdown-menu';
 import * as ToolbarPrimitive from '@radix-ui/react-toolbar';
 import * as TooltipPrimitive from '@radix-ui/react-tooltip';
 import { type VariantProps, cva } from 'class-variance-authority';
 import { ChevronDown } from 'lucide-react';
+import { useComposedRef } from 'platejs/react';
 
 import {
   DropdownMenuLabel,
@@ -455,12 +457,52 @@ function TooltipContent({
   );
 }
 
+const MENU_ITEMS = '[role=menuitem], [role=menuitemradio], [role=option]';
+
+/**
+ * A group of menu items, with a separator above it. A group without items is
+ * not shown, and the separator only shows below a group that has items.
+ *
+ * The group says whether it has items with the `data-has-items` attribute,
+ * which it keeps up to date. The separator reads it from the groups before
+ * it: a `:has()` selector on those groups would make the browser compute
+ * the styles of the page again after every change of the DOM.
+ */
 export function ToolbarMenuGroup({
   children,
   className,
   label,
+  ref,
   ...props
 }: React.ComponentProps<typeof DropdownMenuRadioGroup> & { label?: string }) {
+  const groupRef = React.useRef<HTMLDivElement>(null);
+  // The group keeps a ref of its own, next to the caller's.
+  const composedRef = useComposedRef(ref, groupRef);
+
+  React.useLayoutEffect(() => {
+    const group = groupRef.current;
+    if (!group) return;
+    // Set on the element, not as state: the items are rendered by the
+    // children, so the group does not render when they come and go, and the
+    // attribute is right before the browser paints.
+    const update = () => {
+      if (group.querySelector(MENU_ITEMS)) {
+        group.setAttribute('data-has-items', 'true');
+      } else {
+        group.removeAttribute('data-has-items');
+      }
+    };
+    update();
+    const observer = new MutationObserver(update);
+    observer.observe(group, {
+      attributeFilter: ['role'],
+      attributes: true,
+      childList: true,
+      subtree: true,
+    });
+    return () => observer.disconnect();
+  }, []);
+
   return (
     <>
       <DropdownMenuSeparator
@@ -468,22 +510,21 @@ export function ToolbarMenuGroup({
           'hidden',
           `
             mb-0 shrink-0
-            peer-has-[[role=menuitem]]/menu-group:block
-            peer-has-[[role=menuitemradio]]/menu-group:block
-            peer-has-[[role=option]]/menu-group:block
+            peer-data-[has-items=true]/menu-group:block
           `,
         )}
       />
 
-      <DropdownMenuRadioGroup
+      {/* The primitive, which takes a ref with every version of React. */}
+      <DropdownMenuPrimitive.RadioGroup
+        data-slot="dropdown-menu-radio-group"
         {...props}
+        ref={composedRef}
         className={cn(
           'hidden',
           `
             peer/menu-group group/menu-group my-1.5
-            has-[[role=menuitem]]:block
-            has-[[role=menuitemradio]]:block
-            has-[[role=option]]:block
+            data-[has-items=true]:block
           `,
           className,
         )}
@@ -494,7 +535,7 @@ export function ToolbarMenuGroup({
           </DropdownMenuLabel>
         )}
         {children}
-      </DropdownMenuRadioGroup>
+      </DropdownMenuPrimitive.RadioGroup>
     </>
   );
 }
