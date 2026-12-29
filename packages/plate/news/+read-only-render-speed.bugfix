@@ -1,0 +1,1 @@
+Fixed the read-only rendering looking up the path of every block, which made large tables slow to render. @reebalazs

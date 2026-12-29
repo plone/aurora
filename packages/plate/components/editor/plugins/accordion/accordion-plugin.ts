@@ -3,11 +3,13 @@ import {
   createTSlatePlugin,
   KEYS,
   TextApi,
+  type Path,
   type PluginConfig,
   type TElement,
 } from 'platejs';
 
 import { withInnerBlocksFragment } from '../containers/fragment';
+import { getElementPath } from '../element-path';
 import { getAccordionContainerSpec } from './container';
 import { normalizeAccordionNode } from './normalize';
 import { DEFAULT_ACCORDION_OPTIONS } from './options';
@@ -77,10 +79,18 @@ export const BaseAccordionPanelContentPlugin = createSlatePlugin({
     nodeProps: {
       // Marks the empty paragraphs of a panel, which the published view
       // doesn't show (see `styles/content.css`).
-      transformProps: ({ editor, element, props }) => {
+      transformProps: (options) => {
+        const { editor, element, props } = options;
         if (!isEmptyParagraph(element)) return props;
         try {
-          const path = editor.api.findPath(element!);
+          // The path the renderer gives the element: looking it up would
+          // scan the document for every empty paragraph of the read-only
+          // rendering.
+          const path = getElementPath(
+            editor,
+            element!,
+            (options as { path?: Path }).path,
+          );
           const parent = path && editor.api.parent(path);
           if (parent?.[0].type !== ACCORDION_PANEL_CONTENT_KEY) return props;
         } catch {

@@ -155,6 +155,29 @@ describe('style fields of native blocks', () => {
     );
   });
 
+  it('does not trust a path that is not the path of the element anymore', () => {
+    const editor = createEditor(
+      [
+        card({ id: 'first' }, p('One')),
+        card({ id: 'outer' }, card({ theme: 'sand' }, p('Hi'))),
+      ],
+      { styleDefinitions: undefined },
+    );
+    const inner = (editor.children[1] as any).children[0].children[0];
+    // A block is inserted before: a component that did not render again
+    // still has the old path, which is now in the first card.
+    editor.tf.insertNodes(card({ id: 'new' }, card({}, p('New'))) as any, {
+      at: [0],
+    });
+    registryThemes.mockClear();
+    getElementStyleFields(editor, inner, [1, 0, 0]);
+    expect(registryThemes).toHaveBeenCalledWith(
+      expect.objectContaining({
+        container: expect.objectContaining({ id: 'outer' }),
+      }),
+    );
+  });
+
   it('reads definitions from the plugin options with a function', () => {
     const editor = createEditor([card({ theme: 'night' }, p('Hi'))], {
       palette: [

@@ -42,6 +42,7 @@ import {
 
 import { getBlockConfig } from './containers/block-config';
 import { enhanceInnerBlockSchema } from './containers/inner-block-schema';
+import { getElementPath } from './element-path';
 import { getBlockContainer } from './containers/registry';
 import type { BlockSettingsSchema } from './containers/types';
 import { getTranslation } from './i18n';
@@ -542,24 +543,31 @@ export const resetStyleFieldOnEditor = (
 /**
  * The CSS custom properties and the values of an element's style fields,
  * with the data of the container it's in.
+ *
+ * `path` is the path a renderer says the element has (see
+ * `getElementPath`), which is taken when the document has the element
+ * there. The style fields of a block depend on where it is, such as in a
+ * container, so every element needs its path. Looking it up scans the
+ * document where there is no DOM, as in the read-only rendering, so a lookup
+ * for every element would make rendering quadratic.
  */
 export const getElementStyleFields = (
   editor: SlateEditor | undefined,
   element: TElement,
+  path?: Path,
 ) => {
-  let path: Path | undefined;
-  try {
-    path = editor?.api.findPath(element);
-  } catch {
-    path = undefined;
-  }
-  const fieldConfigs = getElementStyleFieldConfigs(element, editor, path);
+  const elementPath = getElementPath(editor, element, path);
+  const fieldConfigs = getElementStyleFieldConfigs(
+    element,
+    editor,
+    elementPath,
+  );
   if (!Object.keys(fieldConfigs).length) return { style: {}, values: {} };
 
   return resolveStyleFields({
     data: element as Record<string, unknown>,
     fieldConfigs,
-    container: getContainerData(editor, path),
+    container: getContainerData(editor, elementPath),
     resolveDefinitions: getStyleDefinitionResolver(editor, element),
   });
 };
@@ -572,7 +580,8 @@ export const BaseStyleFieldsPlugin = createSlatePlugin({
   inject: {
     isBlock: true,
     nodeProps: {
-      transformProps: ({ editor, element, props }) => {
+      transformProps: (options) => {
+        const { editor, element, props } = options;
         if (!element || !ElementApi.isElement(element)) {
           return props;
         }
@@ -580,6 +589,8 @@ export const BaseStyleFieldsPlugin = createSlatePlugin({
         const { style: fieldsStyle, values } = getElementStyleFields(
           editor as SlateEditor,
           element,
+          // The path the renderer gives the element.
+          (options as { path?: Path }).path,
         );
 
         const surface = toSurfaceAttribute(fieldsStyle);
