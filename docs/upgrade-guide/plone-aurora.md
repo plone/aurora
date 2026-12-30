@@ -31,6 +31,27 @@ It is usually better and quicker to move your items into new locations and copy 
 
 ## Upgrading to Plone Aurora
 
+(upgrade-guide-shadowing-by-file)=
+
+### Shadows that had no effect can start to work
+
+```{versionchanged} 1.0.0-alpha.41
+These steps apply when you upgrade from Plone Aurora 1.0.0-alpha.40 or earlier to 1.0.0-alpha.41 or later.
+```
+
+Plone Aurora now applies a shadow whenever an import leads to the file that it replaces.
+Until now, it ignored the shadows of some files, such as `index` files, JSON files, and all files of `@plone/controlpanels`.
+
+In your add-ons:
+
+-   Review the {file}`customizations` folders, and delete the shadows that you don't need.
+-   Fix or delete the files that Plone Aurora now reports as having no effect.
+-   If you import `relativeToAbsoluteImportPlugin` from `@plone/registry/vite-plugin`, remove it.
+
+```{seealso}
+{doc}`../how-to-guides/shadow-a-component`
+```
+
 (upgrade-guide-icons-without-tailwind)=
 
 ### `@plone/icons` needs no Tailwind and no stylesheet
