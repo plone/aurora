@@ -273,6 +273,29 @@ describe('the query of a shadowed file', () => {
   });
 });
 
+describe('a package without an entry file', () => {
+  it('has its files looked up as any other', () => {
+    createApp({
+      'node_modules/target/a.ts': '',
+      'node_modules/first/customizations/target/a.ts': '',
+      'node_modules/first/customizations/no-entry/a.js': '',
+      'node_modules/no-entry/package.json': pkg('no-entry', {
+        main: false,
+        module: false,
+      }),
+      'node_modules/no-entry/a.js': '',
+      'node_modules/no-entry/b.js': '',
+    });
+    const { registry } = AddonRegistry.init(root);
+    const { resolve } = createShadowing(registry);
+    const file = (name: string) => path.join(root, 'node_modules', name);
+    expect(resolve(file('no-entry/a.js'))).toBe(
+      file('first/customizations/no-entry/a.js'),
+    );
+    expect(resolve(file('no-entry/b.js'))).toBeUndefined();
+  });
+});
+
 describe('several shadows of one file', () => {
   const files = {
     'entry.ts': `export { a as default } from 'target/a';`,

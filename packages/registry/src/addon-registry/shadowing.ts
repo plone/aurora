@@ -29,8 +29,8 @@ export type UnusedShadow = {
 type PackageJson = {
   name?: string;
   type?: string;
-  main?: string;
-  module?: string;
+  main?: string | false;
+  module?: string | false;
   exports?: unknown;
   customizationPaths?: string[];
   dependencies?: Record<string, string>;
@@ -120,9 +120,16 @@ function getImportCondition(exports: unknown): string | undefined {
   return undefined;
 }
 
+/** A package can have `false` here, to say that it has no such entry. */
+const asPath = (value: unknown) =>
+  typeof value === 'string' ? value : undefined;
+
 function getEntry(pkg: PackageJson) {
   return path.posix.normalize(
-    getImportCondition(pkg.exports) ?? pkg.module ?? pkg.main ?? 'index.js',
+    getImportCondition(pkg.exports) ??
+      asPath(pkg.module) ??
+      asPath(pkg.main) ??
+      'index.js',
   );
 }
 
@@ -148,8 +155,8 @@ export function isESModule(dir: string): boolean {
  * The folders that a path in `customizations` can be relative to, by
  * preference: the folder of the package's entry, its `src`, and its root.
  */
-function getSources(dir: string, entry: string | undefined) {
-  const entryDir = path.dirname(path.join(dir, entry ?? 'index.js'));
+function getSources(dir: string, entry: unknown) {
+  const entryDir = path.dirname(path.join(dir, asPath(entry) ?? 'index.js'));
   return [...new Set([entryDir, path.join(dir, 'src'), dir])];
 }
 
