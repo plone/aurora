@@ -261,6 +261,10 @@
       "layout": "Diseño",
       "matching": "Bloques coincidentes",
       "noMatch": "Ningún bloque coincide."
+    },
+    "unknownBlock": {
+      "title": "Bloque desconocido: {{type}}",
+      "hint": "Este sitio no puede mostrar este bloque, por lo que los visitantes no lo ven. Su contenido se conserva."
     }
   }
 }

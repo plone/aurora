@@ -12,13 +12,49 @@ myst:
 Plone Aurora introduces the new {term}`Plate` editor, which also has an impact on existing Volto blocks.
 While the Plate editor supports Volto blocks, the default selection of Plate plugins makes some blocks redundant.
 
+When Plone Aurora loads a page made in Volto, it converts its blocks to the Plate editor.
+The page in the backend doesn't change until an editor saves it.
+
+## Blocks converted to Plate
+
+| Volto block | Becomes | Not kept |
+| --- | --- | --- |
+| Text (`slate`) | Text nodes | |
+| Title (`title`) | The title node | |
+| Description (`description`) | A paragraph with the description | The link with the metadata field: later changes to one don't change the other |
+| Grid (`gridBlock`) | A grid, with a column for each block | |
+| Table (`slateTable`) | A table, with its first row as headers | The style and sorting settings, and the first row if the table hides its headers, which Volto doesn't show either |
+| Table of contents (`toc`) | A table of contents | The levels, the variation, and the numbering |
+| Accordion (`accordion`) of `@eeacms/volto-accordion-block` | An accordion | The title size, filter, icon position, and theme |
+| Code (`codeBlock`) of `@plonegovbr/volto-code-block` | A code block | The style and line number settings |
+
+The blocks inside a grid or an accordion are converted too.
+
+```{important}
+Once an editor changes a page, the editor applies the rules of the grid and the accordion.
+A block that they don't allow moves below them, and a heading inside an accordion panel becomes a paragraph.
+Before you edit migrated pages, add the blocks that your site uses to `allowedBlocks`.
+See {doc}`../how-to-guides/configure-grid-blocks`.
+```
+
+To keep using your own version of one of these blocks, register it in `blocksConfig` under the same `@type`.
+To convert it in another way, see {doc}`../how-to-guides/add-editor-migration`.
+
+## Blocks that Plone Aurora doesn't know
+
+A registered block, such as an image or a listing, keeps working with its data.
+A block that isn't registered, such as the one of an add-on that isn't installed, stays in the page.
+The editor shows it as an unknown block, with its type, and visitors don't see it.
+It works again once you register the block.
+
 ## Migrate the table of contents block
 
 The Plate editor ships with a built-in table of contents (ToC) plugin that watches for headings and keeps the table of contents updated as the user types, making the old ToC block redundant.
 The plugin detects the title block and all heading nodes (`h1` to `h6`).
 Headings built into blocks are deliberately not supported anymore.
 
-When migrating to Plone Aurora, existing ToC blocks should be removed.
-If that is not practical, you may register the ToC block in the configuration and continue using the Volto block, but this is discouraged as to not mix the two variations.
+Existing ToC blocks become the one of the Plate editor.
+The title of the block, if it shows one, becomes a paragraph in bold above it.
+If you register a `toc` block in the configuration, the pages continue using the Volto block, but this is discouraged as to not mix the two variations.
 
 Furthermore, since the ToC plugin only recognizes heading nodes and the title block, any block that renders a heading through its own schema should have that heading removed and replaced by a heading node in the Plate editor.

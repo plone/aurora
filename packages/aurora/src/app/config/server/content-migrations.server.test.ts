@@ -90,6 +90,7 @@ describe('content migrations', () => {
           children: [{ text: 'First block' }],
         },
         {
+          id: 'titleBlock',
           blockWidth: 'default',
           type: 'title',
           children: [{ text: 'Page title' }],
@@ -357,6 +358,7 @@ describe('content migrations', () => {
       '@type': PLATE_TYPE,
       value: [
         {
+          id: 'titleBlock',
           blockWidth: 'default',
           type: 'title',
           children: [{ text: 'Page title' }],
@@ -394,7 +396,221 @@ describe('content migrations', () => {
           children: [{ text: '' }],
           type: PLONE_BLOCK_TYPE,
         },
+        // Not registered: kept with its data, as an unknown block.
+        {
+          id: 'custom',
+          '@type': 'custom-unregistered',
+          blockWidth: 'default',
+          children: [{ text: '' }],
+          foo: 'bar',
+          type: PLONE_BLOCK_TYPE,
+        },
       ],
+    });
+  });
+
+  describe('blocks of Volto', () => {
+    const migrateBlocks = (
+      blocks: Record<string, unknown>,
+      { blocksConfig = { image: {} }, ...fields }: Record<string, unknown> = {},
+    ) => {
+      config.blocks = { blocksConfig } as unknown as typeof config.blocks;
+      installMigrations();
+      const migrated = migrateContent({
+        '@id': 'http://example.com/',
+        title: 'Page title',
+        blocks,
+        blocks_layout: { items: Object.keys(blocks) },
+        ...fields,
+      } as unknown as Content);
+      return (migrated.blocks?.[MAIN_REGION] as unknown as { value: any[] })
+        .value;
+    };
+    const slate = (...value: unknown[]) => ({ '@type': 'slate', value });
+    const p = (text: string) => ({ type: 'p', children: [{ text }] });
+
+    it('migrates a grid, and the blocks in it', () => {
+      const [grid, ...rest] = migrateBlocks({
+        grid: {
+          '@type': 'gridBlock',
+          headline: 'Our work',
+          blocks: {
+            image: { '@type': 'image', url: '/image' },
+            text: slate({
+              type: 'p',
+              children: [
+                {
+                  type: 'link',
+                  data: { url: 'https://plone.org' },
+                  children: [{ type: 'strong', children: [{ text: 'Plone' }] }],
+                },
+              ],
+            }),
+            empty: { '@type': 'empty' },
+            custom: { '@type': 'custom', foo: 'bar' },
+          },
+          blocks_layout: { items: ['image', 'text', 'empty', 'custom'] },
+        },
+      });
+
+      expect(rest).toEqual([]);
+      expect(grid).toMatchObject({
+        type: 'grid',
+        id: 'grid',
+        headline: 'Our work',
+        blockWidth: 'default',
+      });
+      expect(grid.children).toMatchObject([
+        { children: [{ type: PLONE_BLOCK_TYPE, id: 'image', url: '/image' }] },
+        {
+          children: [
+            {
+              type: 'p',
+              children: [
+                {
+                  type: 'a',
+                  url: 'https://plone.org',
+                  children: [{ text: 'Plone', bold: true }],
+                },
+              ],
+            },
+          ],
+        },
+        { children: [{ type: 'p', children: [{ text: '' }] }] },
+        {
+          children: [{ type: PLONE_BLOCK_TYPE, '@type': 'custom', foo: 'bar' }],
+        },
+      ]);
+    });
+
+    it('migrates an accordion, with a grid in a panel', () => {
+      const value = migrateBlocks({
+        accordion: {
+          '@type': 'accordion',
+          data: {
+            blocks: {
+              one: {
+                title: 'One',
+                blocks: {
+                  grid: {
+                    '@type': 'gridBlock',
+                    blocks: { text: slate(p('In a grid')) },
+                    blocks_layout: { items: ['text'] },
+                  },
+                },
+                blocks_layout: { items: ['grid'] },
+              },
+            },
+            blocks_layout: { items: ['one'] },
+          },
+        },
+      });
+
+      expect(value).toMatchObject([
+        {
+          type: 'accordion',
+          children: [
+            {
+              children: [
+                { children: [{ text: 'One' }] },
+                {
+                  children: [
+                    {
+                      type: 'grid',
+                      children: [{ children: [p('In a grid')] }],
+                    },
+                  ],
+                },
+              ],
+            },
+          ],
+        },
+      ]);
+    });
+
+    it('migrates the description, the table and the table of contents', () => {
+      const value = migrateBlocks(
+        {
+          description: { '@type': 'description' },
+          toc: { '@type': 'toc' },
+          table: {
+            '@type': 'slateTable',
+            table: { rows: [{ cells: [{ type: 'header', value: [p('A')] }] }] },
+          },
+        },
+        { description: 'What it is about' },
+      );
+
+      expect(value).toMatchObject([
+        p('What it is about'),
+        { type: 'toc' },
+        {
+          type: 'table',
+          children: [
+            { type: 'tr', children: [{ type: 'th', children: [p('A')] }] },
+          ],
+        },
+      ]);
+    });
+
+    it('gives an ID to the headings, for the table of contents', () => {
+      const h2 = (text: string) => ({ type: 'h2', children: [{ text }] });
+      const value = migrateBlocks({
+        one: slate(h2('One')),
+        two: slate(h2('Two'), p('Text'), { ...h2('Own'), id: 'own' }),
+      });
+
+      expect(value.map(({ id }) => id)).toEqual([
+        'one',
+        'two-0',
+        undefined,
+        'own',
+      ]);
+    });
+
+    it('leaves out the blocks with nothing to show', () => {
+      expect(
+        migrateBlocks({
+          description: { '@type': 'description' },
+          newText: { '@type': 'slate' },
+          grid: { '@type': 'gridBlock' },
+          table: { '@type': 'slateTable', table: {} },
+          code: { '@type': 'codeBlock', code: '' },
+        }),
+      ).toEqual([]);
+    });
+
+    it('keeps the block of an add-on that registers one of them', () => {
+      const types = ['gridBlock', 'slateTable', 'toc', 'description'];
+      const value = migrateBlocks(
+        Object.fromEntries(types.map((type) => [type, { '@type': type }])),
+        {
+          blocksConfig: Object.fromEntries(types.map((type) => [type, {}])),
+          description: 'Text',
+        },
+      );
+
+      expect(value.map((node) => [node.type, node['@type']])).toEqual(
+        types.map((type) => [PLONE_BLOCK_TYPE, type]),
+      );
+    });
+
+    it('keeps an accordion block of another shape as an unknown block', () => {
+      expect(
+        migrateBlocks({ a: { '@type': 'accordion', panels: [] } }),
+      ).toMatchObject([
+        { type: PLONE_BLOCK_TYPE, '@type': 'accordion', panels: [] },
+      ]);
+    });
+
+    it("doesn't keep a block that a migration leaves out with null", () => {
+      config.registerUtility({
+        name: 'dropAds',
+        type: 'somersaultBlockMigration',
+        method: ({ block }) => (block['@type'] === 'ad' ? null : []),
+      });
+
+      expect(migrateBlocks({ ad: { '@type': 'ad' } })).toEqual([]);
     });
   });
 

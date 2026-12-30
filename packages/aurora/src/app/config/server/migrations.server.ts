@@ -4,6 +4,7 @@ import {
   getStyleFieldsFromBlockSchema,
   PLONE_BLOCK_TYPE,
 } from '@plone/helpers';
+import type { Value } from '@plone/plate/components/editor';
 import type { BlockConfigBase, BlocksFormData } from '@plone/types';
 import {
   migrateLegacyBlockquotesInValue,
@@ -14,7 +15,18 @@ import {
   migrateLegacyLinksInValueStatic,
   migrateLegacyListsInValue,
   migrateLegacyStrikethroughInValue,
+  isVoltoAccordionBlock,
+  isVoltoCodeBlock,
+  migrateVoltoAccordionBlock,
   migrateVoltoCodeBlock,
+  migrateVoltoDescriptionBlock,
+  migrateVoltoGridBlock,
+  migrateVoltoTableBlock,
+  migrateVoltoTocBlock,
+  VOLTO_DESCRIPTION_BLOCK_TYPE,
+  VOLTO_GRID_BLOCK_TYPE,
+  VOLTO_TABLE_BLOCK_TYPE,
+  VOLTO_TOC_BLOCK_TYPE,
 } from '@plone/plate/migrations';
 import {
   MAIN_REGION,
@@ -36,6 +48,31 @@ const isRegisteredNativeBlock = (block: Record<string, unknown>) => {
     Record<string, unknown> | undefined;
 
   return Boolean(blocksConfig?.[blockType]);
+};
+
+/**
+ * Registers the migration of a block of Volto, or of one of its add-ons, to
+ * Plate.js nodes. If an add-on registers the block in `blocksConfig`, its
+ * registration wins. A block without anything to show is left out.
+ */
+const registerVoltoBlockMigration = (
+  name: string,
+  matches: string | ((block: Record<string, unknown>) => boolean),
+  migrate: (args: SomersaultBlockMigrationArgs) => Value,
+) => {
+  config.registerUtility({
+    name,
+    type: 'somersaultBlockMigration',
+    method: (args: SomersaultBlockMigrationArgs) => {
+      const isMatch =
+        typeof matches === 'string'
+          ? args.block['@type'] === matches
+          : matches(args.block);
+      if (!isMatch || isRegisteredNativeBlock(args.block)) return [];
+      const nodes = migrate(args);
+      return nodes.length > 0 ? nodes : null;
+    },
+  });
 };
 
 const DEFAULT_BLOCK_WIDTH = 'default';
@@ -134,18 +171,56 @@ export default function install() {
   config.registerUtility({
     name: 'somersaultBlockMigrationLegacyValue',
     type: 'somersaultBlockMigration',
-    method: ({ block }: SomersaultBlockMigrationArgs) =>
-      Array.isArray(block.value) ? block.value : [],
+    method: ({ block }: SomersaultBlockMigrationArgs) => {
+      if (Array.isArray(block.value) && block.value.length > 0) {
+        return block.value;
+      }
+      // Volto stores new text blocks without a `value`, and the grid columns
+      // to fill as `empty`: there's nothing to show.
+      return block['@type'] === 'slate' || block['@type'] === 'empty'
+        ? null
+        : [];
+    },
   });
 
-  // The `codeBlock` of `@plonegovbr/volto-code-block` becomes a Plate code
-  // block, unless an add-on registers a `codeBlock` block of its own.
-  config.registerUtility({
-    name: 'somersaultBlockMigrationVoltoCodeBlock',
-    type: 'somersaultBlockMigration',
-    method: ({ block }: SomersaultBlockMigrationArgs) =>
-      isRegisteredNativeBlock(block) ? [] : migrateVoltoCodeBlock(block),
-  });
+  registerVoltoBlockMigration(
+    'somersaultBlockMigrationVoltoCodeBlock',
+    isVoltoCodeBlock,
+    ({ block }) => migrateVoltoCodeBlock(block),
+  );
+
+  registerVoltoBlockMigration(
+    'somersaultBlockMigrationDescription',
+    VOLTO_DESCRIPTION_BLOCK_TYPE,
+    ({ block, content }) =>
+      migrateVoltoDescriptionBlock(block, content.description),
+  );
+
+  registerVoltoBlockMigration(
+    'somersaultBlockMigrationVoltoTable',
+    VOLTO_TABLE_BLOCK_TYPE,
+    ({ block }) => migrateVoltoTableBlock(block),
+  );
+
+  registerVoltoBlockMigration(
+    'somersaultBlockMigrationVoltoToc',
+    VOLTO_TOC_BLOCK_TYPE,
+    ({ block }) => migrateVoltoTocBlock(block),
+  );
+
+  registerVoltoBlockMigration(
+    'somersaultBlockMigrationVoltoGrid',
+    VOLTO_GRID_BLOCK_TYPE,
+    ({ block, blockId, migrateBlock }) =>
+      migrateVoltoGridBlock(block, blockId, migrateBlock),
+  );
+
+  registerVoltoBlockMigration(
+    'somersaultBlockMigrationVoltoAccordion',
+    isVoltoAccordionBlock,
+    ({ block, blockId, migrateBlock }) =>
+      migrateVoltoAccordionBlock(block, blockId, migrateBlock),
+  );
 
   config.registerUtility({
     name: 'somersaultBlockMigrationUnknown',
