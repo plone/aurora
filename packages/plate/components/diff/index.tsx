@@ -70,6 +70,7 @@ export function PlateDiff({
       <div
         className={`
           content-area
+          [--block-theme-spacing:var(--block-spacing)]
           [--gutter:0px]
           [&_.block-inner-container]:max-w-none!
         `}

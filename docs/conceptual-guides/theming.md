@@ -249,8 +249,9 @@ In Aurora, `@plone/layout` then does four things:
    The contract recomputes `--border`, `--input`, and `--muted` there.
    So the element's own rules, and every block and component inside, follow the theme: lines, muted text, cards, and fills.
 2. It paints the element with `--background`, and sets its text to `--foreground`.
-   A block in the stack, such as a paragraph or a teaser, is a band: the whole width of the block, with the same room at the top as the gap below it, so its content sits inside the color.
-   The next block in the stack gets room at its top, so it doesn't sit flush under the color.
+   A block in the stack, such as a paragraph or a teaser, is a band, the whole width of the block.
+   Consecutive blocks with the same theme join into one band, and keep their usual gaps.
+   Where the theme changes, the blocks on both sides get more room, `--block-theme-spacing`: `80px`, or `60px` on small screens.
    A block theme nested in another block is painted, without this room.
 3. It points the roles at the theme, on the element's children.
    `--primary` and `--ring` follow `--brand`, which is `--theme-accent-color`, or the theme's foreground.
@@ -293,16 +294,25 @@ A block theme in a theme's own CSS sets them itself, or sets them to `initial`.
 Popovers and menus render in `.app-slot`, outside the block, and take the page's colors.
 
 A block that paints its theme on a part of its own, such as an inner box with rounded corners, turns the band off.
-It sets two hooks on the element, and paints the part with `--background` and `--foreground`, which there are the theme's:
+It sets three hooks on the element, and paints the part with `--background` and `--foreground`, which there are the theme's:
 
 ```css
 :where(.block-banner) {
   --block-theme-paint: transparent;
   --block-theme-spacing-before: 0;
+  --block-theme-spacing-after: var(--block-gap);
 }
 ```
 
 The hooks aren't inherited, so the blocks inside keep the default.
+
+#### How Aurora finds a change of theme
+
+CSS can't compare the themes of two neighbors.
+So a change of theme is the default, and Aurora generates two rules for each theme in `config.blocks.themes`, for a block followed by a block with the same theme, and for the second of the two.
+They are in {file}`/@layers.css`, which both the Public UI and the editor load.
+
+A block that is a block theme only through a theme's own CSS has no `data-style-theme`, so next to it there is always a change of theme.
 
 (theming-focus-ring-label)=
 

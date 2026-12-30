@@ -181,7 +181,8 @@ A theme sets one to change it.
 | Hook | Read by |
 | --- | --- |
 | `--block-spacing-after`, `--block-background` | The block stack of `@plone/layout` (`--block-spacing-after` also in `@plone/plate` and `@plone/blocks`) |
-| `--block-theme-paint`, `--block-theme-spacing-before` | The block themes of `@plone/layout`: `--block-theme-paint` paints the element, `--block-theme-spacing-before` is its room at the top |
+| `--block-theme-spacing` | The block themes of `@plone/layout`: the room on both sides of a change of theme. Set it on `.app-slot`, `.content-area`, or `:root` |
+| `--block-theme-paint`, `--block-theme-spacing-before`, `--block-theme-spacing-after` | The block themes of `@plone/layout`: `--block-theme-paint` paints the element, the other two are one block's room at the top and at the bottom on a change of theme |
 | `--block-h1-spacing-before` to `--block-h6-spacing-before`, `--block-title-spacing-after` | `@plone/plate` |
 | `--block-separator-color`, `--block-callout-background`, `--block-kbd-background`, `--block-mention-background`, `--block-highlight-color`, `--block-toc-highlight-color` | `@plone/plate` |
 | `--block-float-max-size` | `@plone/blocks` |
@@ -189,7 +190,7 @@ A theme sets one to change it.
 | `--block-accordion-radius`, `--block-accordion-border-color`, `--block-accordion-title-size`, `--block-accordion-title-weight` | `@plone/plate` |
 | `--block-grid-gap-s`, `--block-grid-gap-m`, `--block-grid-gap-l`, `--block-grid-headline-size`, `--block-grid-headline-weight` | `@plone/plate` |
 
-`--block-spacing-after`, `--block-background`, `--block-theme-paint`, and `--block-theme-spacing-before` are registered with `inherits: false`.
+`--block-spacing-after`, `--block-background`, `--block-theme-paint`, `--block-theme-spacing-before`, and `--block-theme-spacing-after` are registered with `inherits: false`.
 A theme sets them on a block selector, such as `.block-callout`, not on `.content-area`.
 The framework sets `--block-width` on sections and blocks, so a theme doesn't set it.
 

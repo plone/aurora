@@ -732,7 +732,7 @@ test.describe('with a plain CSS theme', () => {
       await gotoThemed(page, `/${SURFACES_ID}`);
       const style = '--theme-color: #204060; --theme-foreground-color: #f0e0d0';
       const band = await readBlockTheme(page, style, { next: true });
-      // The same room at the top as its gap
+      // The same room at the top as at the bottom
       expect(band.paddingTop).toBe(band.paddingBottom);
       expect(band.paddingTop).not.toBe('0px');
       // The piece after it does not sit flush under the colour
@@ -758,7 +758,7 @@ test.describe('with a plain CSS theme', () => {
       await gotoThemed(page, `/${SURFACES_ID}`);
       const theme = await readBlockTheme(
         page,
-        '--theme-color: #204060; --theme-foreground-color: #f0e0d0; --block-theme-paint: transparent; --block-theme-spacing-before: 0',
+        '--theme-color: #204060; --theme-foreground-color: #f0e0d0; --block-theme-paint: transparent; --block-theme-spacing-before: 0; --block-theme-spacing-after: var(--block-gap)',
       );
       expect(theme.paint).toBe('0,0,0,0');
       expect(theme.paddingTop).toBe('0px');

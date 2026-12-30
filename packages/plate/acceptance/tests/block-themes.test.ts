@@ -356,3 +356,75 @@ test('sets the theme of several paragraphs from the toolbar', async ({
   }
   expect(await getBlock(page, editorHandle, 4)).not.toHaveProperty('theme');
 });
+
+// The room at the top and the bottom of each top-level block, by its text.
+const roomOf = (page: Page) =>
+  page.locator('.slate-editor').evaluate((editor) =>
+    Object.fromEntries(
+      Array.from(editor.children, (block) => {
+        const { paddingTop, paddingBottom } = getComputedStyle(block);
+        return [
+          (block as HTMLElement).innerText.trim(),
+          [parseFloat(paddingTop), parseFloat(paddingBottom)],
+        ];
+      }),
+    ),
+  );
+
+test('gives a change of theme more room, in the editor and the published view', async ({
+  page,
+}) => {
+  const pageId = await createNativeBlocksPage(page, [], {
+    extra: [
+      p('Plain'),
+      p('Next plain'),
+      p('Grey one', { theme: 'grey' }),
+      p('Grey two', { theme: 'grey' }),
+      p('Grey three', { theme: 'grey' }),
+      p('Plain again'),
+      p('Last'),
+    ],
+  });
+  await openInView(page, pageId);
+  const room = await roomOf(page);
+  const gap = room.Plain[1];
+  const change = 80;
+  expect(gap).toBeGreaterThan(0);
+  expect(gap).toBeLessThan(change);
+  const expected = {
+    Plain: [0, gap],
+    'Next plain': [0, change],
+    // Neighbours with the same theme keep their usual gap.
+    'Grey one': [change, gap],
+    'Grey two': [0, gap],
+    'Grey three': [0, change],
+    'Plain again': [change, gap],
+    Last: [0, gap],
+  };
+  expect(room).toMatchObject(expected);
+
+  await page.setViewportSize({ width: 375, height: 720 });
+  expect((await roomOf(page))['Grey one'][0]).toBe(60);
+  await page.setViewportSize({ width: 1280, height: 720 });
+
+  await openInEditor(page, pageId);
+  await expect.poll(() => roomOf(page)).toMatchObject(expected);
+
+  // Changing the theme of a block updates its neighbours.
+  const editorHandle = await getEditorHandle(page);
+  await selectPlateEditorPoint(page, editorHandle, {
+    path: [4, 0],
+    offset: 0,
+  });
+  await sidebarOf(page)
+    .getByRole('radiogroup', { name: 'Theme' })
+    .getByRole('radio', { name: 'Default' })
+    .click({ force: true });
+  await expect
+    .poll(() => roomOf(page))
+    .toMatchObject({
+      'Grey one': [change, change],
+      'Grey two': [change, change],
+      'Grey three': [change, change],
+    });
+});

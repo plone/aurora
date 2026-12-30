@@ -60,7 +60,7 @@
  * declaration here: their default is the fallback where they're read.
  * A theme sets them to change the default.
  *   Block stack (@plone/layout) . --block-spacing-after, --block-background,
- *                                 --block-width
+ *                                 --block-width, --block-theme-spacing
  *   Block spacing (@plone/plate)  --block-h1-spacing-before …
  *                                 --block-h6-spacing-before,
  *                                 --block-title-spacing-after

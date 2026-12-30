@@ -93,8 +93,8 @@ Check the following when you move your configuration:
   Plone Aurora ignores the `themes` and `defaultTheme` of a block's config.
 - The `default` theme has no colors of its own, so it follows the page and its color mode, instead of setting white.
 - A block inside a grid or an accordion always takes the container's theme, even if it stores another one.
-- Each block with a theme is a band of its own.
-  Plone Aurora doesn't group consecutive blocks with the same theme, nor add the `has--background-color--<name>` classes, so CSS that relies on them needs `data-style-theme="<name>"` instead.
+- Consecutive blocks with the same theme look like one band, and a change of theme gets the same room as in volto-light-theme: `80px`, or `60px` on small screens.
+  Plone Aurora does it without a wrapper around the blocks, and doesn't add the `has--background-color--<name>` classes, so CSS that relies on them needs `data-style-theme="<name>"` instead.
 
 {ref}`configure-style-fields-block-themes-label` explains how to configure them.
 
