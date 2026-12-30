@@ -1,5 +1,6 @@
 # requirements.txt
-linkify-it-py
+# markdown-it-py, which MyST uses, does not support version 3 yet.
+linkify-it-py<3
 myst-parser
 plone-sphinx-theme<2
 sphinx-autobuild
