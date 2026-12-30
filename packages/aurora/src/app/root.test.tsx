@@ -254,6 +254,7 @@ it('should place the migrated title block in the legacy block order', async () =
         children: [{ text: 'First block' }],
       },
       {
+        id: 'titleBlock',
         type: 'title',
         children: [{ text: 'Page title' }],
       },

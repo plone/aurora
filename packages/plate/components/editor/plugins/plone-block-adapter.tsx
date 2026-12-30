@@ -17,6 +17,7 @@ import {
   type PlateElementProps,
 } from 'platejs/react';
 import { BlockInnerContainer } from '../../ui/block-inner-container';
+import { UnknownBlock } from '../../ui/unknown-block';
 
 type NativeBlockElement = TElement & {
   id?: string;
@@ -156,7 +157,7 @@ function PloneBlockAdapterContent(
     `
     : undefined;
 
-  if (!blockData || !block) {
+  if (!blockData) {
     return (
       <PlateElement
         {...restProps}
@@ -185,7 +186,9 @@ function PloneBlockAdapterContent(
           {/* A floated image collapses its container, so its frame would be a
               stray full-width line: it has none. */}
           <BlockInnerContainer className={frameClassName}>
-            {Edit ? (
+            {!block ? (
+              <UnknownBlock blockType={blockData['@type']} />
+            ) : Edit ? (
               <Edit
                 data={blockData}
                 variation={variation}

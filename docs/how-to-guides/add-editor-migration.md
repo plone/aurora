@@ -65,9 +65,7 @@ import config from '@plone/registry';
 
 const { data: content } = await cli.getHistoryVersion({ path, version });
 
-config
-  .getUtility({ name: 'default', type: 'migrateContent' })
-  .method(content);
+config.getUtility({ name: 'default', type: 'migrateContent' }).method(content);
 ```
 
 It changes the content in place, and returns it.
@@ -83,10 +81,20 @@ They run in this registration order.
 1. `somersaultBlockMigrationTitle` — turns the `title` block into a Plate.js `title` node, using the content's `title` metadata as its text.
 2. `somersaultBlockMigrationLegacyValue` — passes through the `value` array of a legacy text block (already Slate nodes) into the editor value.
 3. `somersaultBlockMigrationVoltoCodeBlock` — turns the `codeBlock` block of the Volto add-on `@plonegovbr/volto-code-block` into a Plate.js `code_block` node, with one `code_line` per line of code, followed by its caption as paragraphs. It leaves the block alone when an add-on registers a `codeBlock` block in `blocksConfig`.
-4. `somersaultBlockMigrationUnknown` — wraps any other registered block (image, listing, teaser, custom blocks) into a `ploneBlock` node, preserving its data and computing its `blockWidth`.
+4. `somersaultBlockMigrationDescription` — turns the `description` block into a paragraph, with the content's `description` metadata as its text.
+5. `somersaultBlockMigrationVoltoTable` — turns the `slateTable` block into a Plate.js `table` node.
+6. `somersaultBlockMigrationVoltoToc` — turns the `toc` block into a Plate.js `toc` node.
+7. `somersaultBlockMigrationVoltoGrid` — turns the `gridBlock` block into a Plate.js `grid` node, and migrates the blocks inside it.
+8. `somersaultBlockMigrationVoltoAccordion` — turns the `accordion` block of the Volto add-on `@eeacms/volto-accordion-block` into a Plate.js `accordion` node, and migrates the blocks inside it.
+9. `somersaultBlockMigrationUnknown` — wraps any other registered block (image, listing, teaser, custom blocks) into a `ploneBlock` node, preserving its data and computing its `blockWidth`.
 
-Because each block is offered to all four, and each returns `[]` when it does not apply, every block is handled by exactly one of them.
-The result is the assembled `__somersault__` value.
+The migrations 3 to 8 leave a block alone when an add-on registers a block with the same `@type` in `blocksConfig`.
+See {doc}`../upgrade-guide/volto-blocks-migration` for what each one keeps.
+
+Because each block is offered to all of them, and each returns `[]` when it does not apply, every block is handled by at most one of them.
+A block that none of them handles, such as one of an add-on that isn't installed, becomes a `ploneBlock` node too, with its data.
+The editor shows it as an unknown block, and visitors don't see it.
+The result is the assembled `main` value.
 
 **Normalization** — the `somersaultMigration` utilities, each run over that whole assembled value, in order:
 
@@ -111,25 +119,28 @@ Because utilities registered later under the same `name` override earlier ones, 
 ## Add a `somersaultBlockMigration`
 
 A block migration converts one legacy block into one or more Plate nodes.
-It must return an array — return `[]` for blocks it does not handle, since every registered block migration is offered every block.
+It returns an array of nodes.
+Return `[]` for blocks it does not handle, since every registered block migration is offered every block.
+Return `null` to leave a block out on purpose: with `[]`, the page keeps it as an unknown block.
 
 The utility method receives:
 
 - `block` — the block's data (`Record<string, unknown>`), including its `@type`.
 - `blockId` — the block's key in `blocks`.
 - `content` — the full content object, useful for reading metadata.
+- `migrateBlock` — a function that takes a block and its ID, and returns its nodes, for the blocks inside a container block.
 
-For example, to convert a legacy `description` block into a Plate.js paragraph:
+For example, to convert a `callToAction` block into a Plate.js paragraph:
 
 ```ts
 import config from '@plone/registry';
 import type { SomersaultBlockMigrationArgs } from '../types';
 
 config.registerUtility({
-  name: 'somersaultBlockMigrationDescription',
+  name: 'somersaultBlockMigrationCallToAction',
   type: 'somersaultBlockMigration',
   method: ({ block }: SomersaultBlockMigrationArgs) =>
-    block['@type'] === 'description'
+    block['@type'] === 'callToAction'
       ? [
           {
             type: 'p',

@@ -261,6 +261,10 @@
       "layout": "Disseny",
       "matching": "Blocs coincidents",
       "noMatch": "Cap bloc no coincideix."
+    },
+    "unknownBlock": {
+      "title": "Bloc desconegut: {{type}}",
+      "hint": "Aquest lloc no pot mostrar aquest bloc, per això els visitants no el veuen. El seu contingut es conserva."
     }
   }
 }

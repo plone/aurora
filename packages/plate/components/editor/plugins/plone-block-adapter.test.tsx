@@ -101,3 +101,44 @@ describe('the variation of a Plone block', () => {
     expect(titleOf(plugin, type, 'unknown')).toBe('The default');
   });
 });
+
+describe('a block that is not registered', () => {
+  const renderUnknown = (plugin: any) => {
+    function UnknownEditor() {
+      const editor = usePlateEditor({
+        plugins: [plugin],
+        value: [
+          {
+            type: PLONE_BLOCK_TYPE,
+            '@type': 'search',
+            children: [{ text: '' }],
+          },
+        ],
+      });
+      return (
+        <Plate editor={editor}>
+          <PlateContent />
+        </Plate>
+      );
+    }
+    return render(<UnknownEditor />);
+  };
+
+  it('shows its type in the editor, and can be selected', () => {
+    const { container, getByRole } = renderUnknown(PloneBlockAdapterPlugin);
+
+    expect(getByRole('group', { name: 'Unknown block: search' })).toBeTruthy();
+    expect(container.querySelector('[data-slate-spacer]')).not.toBeNull();
+  });
+
+  it('is hidden in the published view', () => {
+    const { container, queryByText } = renderUnknown(
+      PloneBlockAdapterRendererPlugin,
+    );
+
+    expect(queryByText(/search/)).toBeNull();
+    expect(
+      container.querySelector('[data-slate-node="element"]'),
+    ).toHaveProperty('hidden', true);
+  });
+});

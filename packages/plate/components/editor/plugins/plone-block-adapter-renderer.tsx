@@ -56,6 +56,19 @@ function PloneBlockAdapterRendererElement(
   const View = block?.view;
   const variation = resolveBlockVariation(block, blockData);
 
+  // A block that isn't registered has nothing for visitors, nor takes room.
+  // The editor shows a placeholder for it.
+  if (blockData && !block) {
+    return (
+      <PlateElement
+        {...props}
+        attributes={{ ...props.attributes, hidden: true }}
+      >
+        {props.children}
+      </PlateElement>
+    );
+  }
+
   if (!blockData || !View) {
     return <PlateElement {...props}>{props.children}</PlateElement>;
   }

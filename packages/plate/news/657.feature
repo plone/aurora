@@ -1,0 +1,1 @@
+Added migrations to Plate.js nodes for the grid, table, table of contents and description blocks of Volto, and for the accordion block of `@eeacms/volto-accordion-block`. The editor shows a placeholder for a Plone block that isn't registered, instead of nothing. @sneridagh
