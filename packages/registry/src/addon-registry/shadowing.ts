@@ -6,13 +6,15 @@ import type { AddonRegistry } from './addon-registry';
 /**
  * Shadowing by file: the bundler finds the file of an import first, and this
  * module then says which file replaces it. It knows nothing about the bundler:
- * see `shadowingPlugin` in `vite-plugin.js` for Vite's adapter.
+ * see `shadowingPlugin` in `vite-plugin.js` for Vite's adapter, and
+ * `webpack-plugin.ts` for webpack's.
  */
 
 const SHADOW_FILES =
   '**/*.{js,jsx,ts,tsx,mjs,cjs,json,less,svg,png,jpg,jpeg,gif,ico,webp,avif}';
 const SCRIPT_EXTENSIONS = ['tsx', 'ts', 'jsx', 'js', 'mjs', 'cjs'];
 const SCRIPT = new RegExp(`\\.(${SCRIPT_EXTENSIONS.join('|')})$`);
+const VOLTO = '@plone/volto';
 const COMPILED_FOLDER = /^(dist|build|lib|esm|cjs)\//;
 
 export type UnusedShadowReason =
@@ -41,6 +43,15 @@ type PackageJson = {
 type Installed = { name: string; dir: string; sources: string[] };
 
 export type Library = { name: string; from: string };
+
+export type ShadowingOptions = {
+  /**
+   * Whether the app is Volto, or a project that uses it. Then the project and
+   * the add-ons in the `ADDONS` environment variable can have shadows too, and
+   * a `customizations` folder without a `volto` folder is for Volto itself.
+   */
+  volto?: boolean;
+};
 
 export type Shadowing = {
   /** The packages with shadows, without the app itself (`@root`). */
@@ -201,26 +212,45 @@ function isImportedByShadow(file: string, others: string[]) {
   });
 }
 
+/** The folders with shadows, in the order in which they are applied. */
+function getCustomizers(registry: AddonRegistry, volto: boolean) {
+  const addons = registry
+    .getAddons()
+    .flatMap((addon) => (addon ? [path.dirname(addon.packageJson)] : []));
+  if (!volto) return addons;
+  const fromEnvVar = (process.env.ADDONS ?? '')
+    .split(';')
+    .filter(Boolean)
+    .map((name) =>
+      path.join(registry.projectRootPath, 'packages', name.split(':')[0]!),
+    )
+    .filter((dir) => isFile(path.join(dir, 'package.json')));
+  return [...addons, ...fromEnvVar, registry.projectRootPath];
+}
+
 /** Splits `@scope/name/path/to/file` in the package and the path in it. */
 function splitPackage(file: string): [string, string] {
   const parts = file.split('/');
   const length = parts[0]!.startsWith('@') && parts[0] !== '@root' ? 2 : 1;
   const name = parts.slice(0, length).join('/');
-  return [
-    name === 'volto' ? '@plone/volto' : name,
-    parts.slice(length).join('/'),
-  ];
+  return [name === 'volto' ? VOLTO : name, parts.slice(length).join('/')];
 }
 
-export function createShadowing(registry: AddonRegistry): Shadowing {
+export function createShadowing(
+  registry: AddonRegistry,
+  { volto = false }: ShadowingOptions = {},
+): Shadowing {
   const root = realPath(registry.projectRootPath);
+  const voltoDir = volto ? realPath(registry.voltoPath) : undefined;
+  /** The name of the app. Volto can be the app itself. */
+  const rootName = root === voltoDir ? VOLTO : '@root';
   /** For each package, its shadows by path in the package, in add-on order. */
   const wanted = new Map<string, Array<{ file: string; shadow: string }>>();
   const unused: UnusedShadow[] = [];
   const folders: string[] = [];
 
   const getInstalled = (name: string, dir: string): Installed => {
-    if (name === '@root')
+    if (name === '@root' || (volto && name === VOLTO))
       return { name, dir, sources: [path.join(dir, 'src')] };
     const registered = registry.packages[name];
     const isRegisteredCopy =
@@ -238,6 +268,7 @@ export function createShadowing(registry: AddonRegistry): Shadowing {
   const libraries = new Map<string, Library>();
   const findInstalled = (name: string, addonDir: string) => {
     if (name === '@root') return getInstalled(name, root);
+    if (name === VOLTO && voltoDir) return getInstalled(name, voltoDir);
     const registered = registry.packages[name];
     if (registered) {
       return getInstalled(name, realPath(path.dirname(registered.packageJson)));
@@ -251,9 +282,34 @@ export function createShadowing(registry: AddonRegistry): Shadowing {
     return undefined;
   };
 
-  for (const addon of registry.getAddons()) {
-    if (!addon) continue;
-    const addonDir = realPath(path.dirname(addon.packageJson));
+  /**
+   * The package and the path that a file in `customizations` is for. Without a
+   * `volto` folder, what isn't for another package is for Volto.
+   */
+  const splitShadow = (
+    file: string,
+    folder: string,
+    addonDir: string,
+  ): [string, string] => {
+    const [name, rest] = splitPackage(file);
+    if (name === '@root') return [rootName, rest];
+    if (
+      !voltoDir ||
+      name.startsWith('@') ||
+      registry.packages[name] ||
+      fs.existsSync(path.join(folder, 'volto'))
+    ) {
+      return [name, rest];
+    }
+    return findTarget([path.join(voltoDir, 'src')], file) ||
+      !rest ||
+      !findInstalled(name, addonDir)
+      ? [VOLTO, file]
+      : [name, rest];
+  };
+
+  for (const customizer of getCustomizers(registry, volto)) {
+    const addonDir = realPath(customizer);
     const { customizationPaths = ['src/customizations', 'customizations'] } =
       readPackageJson(addonDir) ?? {};
 
@@ -268,21 +324,23 @@ export function createShadowing(registry: AddonRegistry): Shadowing {
       }).sort();
 
       for (const shadow of shadows) {
-        const [name, file] = splitPackage(
+        const [name, file] = splitShadow(
           toPosix(path.relative(folder, shadow)),
+          folder,
+          addonDir,
         );
         if (!file) continue;
         const installed = findInstalled(name, addonDir);
         if (!installed) {
           // An add-on for both apps can bring shadows for Volto.
-          if (name !== '@plone/volto') {
+          if (name !== VOLTO) {
             unused.push({ shadow, package: name, reason: 'not-installed' });
           }
           continue;
         }
 
         const target = findTarget(installed.sources, file);
-        const reason = getUnusedReason(installed, target);
+        const reason = getUnusedReason(installed, target, libraries.has(name));
         if (reason) {
           if (reason !== 'no-file' || !isImportedByShadow(shadow, shadows)) {
             unused.push({ shadow, package: name, reason });
@@ -304,7 +362,7 @@ export function createShadowing(registry: AddonRegistry): Shadowing {
     const parent = path.dirname(dir);
     const owner =
       dir === root
-        ? getInstalled('@root', dir)
+        ? getInstalled(rootName, dir)
         : name
           ? getInstalled(name, dir)
           : parent === dir
@@ -334,7 +392,7 @@ export function createShadowing(registry: AddonRegistry): Shadowing {
     return result;
   };
 
-  const packages = [...wanted.keys()].filter((name) => name !== '@root');
+  const packages = [...wanted.keys()].filter((name) => name !== rootName);
 
   /** The last part of the imports that can lead to a shadowed file. */
   const names = new Set<string>();
@@ -394,16 +452,18 @@ export function createShadowing(registry: AddonRegistry): Shadowing {
 function getUnusedReason(
   { name, dir }: Installed,
   target: string | undefined,
+  isLibrary: boolean,
 ): UnusedShadowReason | undefined {
   if (!target) return 'no-file';
-  if (name === '@root') return undefined;
+  if (name === '@root' || name === VOLTO) return undefined;
   const entry = getEntry(readPackageJson(dir) ?? {});
   const compiledFolder = entry.match(COMPILED_FOLDER)?.[0];
   // The app uses the compiled files, so replacing the source has no effect.
   if (compiledFolder && !isInside(target, path.join(dir, compiledFolder))) {
     return 'compiled';
   }
-  return isESModule(dir) ? undefined : 'commonjs';
+  // The bundlers always process the add-ons, however they are written.
+  return isLibrary && !isESModule(dir) ? 'commonjs' : undefined;
 }
 
 const REASONS: Record<UnusedShadowReason, (name: string) => string> = {
@@ -431,9 +491,13 @@ export function describeUnusedShadows(unused: UnusedShadow[], root: string) {
  * The packages that import one of `names`, directly or not. A server that
  * loads them with Node.js, without the bundler, would give them the original
  * files, so the bundler has to process them too. CommonJS packages are left
- * out: a bundler can't process them in development.
+ * out by default: Vite can't process them in development, but webpack can.
  */
-export function getDependents(names: string[], from: string[]): string[] {
+export function getDependents(
+  names: string[],
+  from: string[],
+  { commonJS = false } = {},
+): string[] {
   const dependents = new Set<string>();
   const visited = new Map<string, boolean>();
 
@@ -452,7 +516,7 @@ export function getDependents(names: string[], from: string[]): string[] {
       if (!dependency) continue;
       if (visit(dependency)) {
         isDependent = true;
-        if (isESModule(dependency)) dependents.add(name);
+        if (commonJS || isESModule(dependency)) dependents.add(name);
       }
       if (names.includes(name)) isDependent = true;
     }
