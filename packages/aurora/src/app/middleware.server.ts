@@ -15,6 +15,7 @@ import {
 } from '@plone/react-router/context';
 import config from '@plone/registry';
 import type PloneClient from '@plone/client';
+import type { ContentExpander, ContentExpandParams } from '@plone/types';
 import installServer from './config/server.server';
 import { migrateContent } from './config/server/content-migrations.server';
 
@@ -289,6 +290,20 @@ function matchesExpanderPath(path: string, match: string) {
 }
 
 /**
+ * The expanders that apply to the content request of `path`. Expanders
+ * flagged `authenticated` apply only to signed-in users.
+ */
+function getMatchingExpanders(path: string, authenticated: boolean) {
+  return (config.settings.apiExpanders ?? []).filter(
+    (expander): expander is ContentExpander =>
+      // Volto-shaped expanders (`GET_CONTENT`) do not apply to Plone Aurora.
+      'expand' in expander &&
+      (!expander.authenticated || authenticated) &&
+      matchesExpanderPath(path, expander.match),
+  );
+}
+
+/**
  * Returns the components to expand in the content request of `path`, as
  * declared in `config.settings.apiExpanders` (see `defaultApiExpanders` in
  * `config/server.server.ts` for the core ones). Expanders flagged
@@ -298,17 +313,49 @@ function matchesExpanderPath(path: string, match: string) {
 export function getContentExpand(path: string, authenticated: boolean) {
   const expand: string[] = [];
 
-  for (const expander of config.settings.apiExpanders ?? []) {
-    // Volto-shaped expanders (`GET_CONTENT`) do not apply to Plone Aurora.
-    if (!('expand' in expander)) continue;
-    if (expander.authenticated && !authenticated) continue;
-    if (!matchesExpanderPath(path, expander.match)) continue;
+  for (const expander of getMatchingExpanders(path, authenticated)) {
     for (const name of expander.expand) {
       if (!expand.includes(name)) expand.push(name);
     }
   }
 
   return expand;
+}
+
+/**
+ * Returns the parameters of the expanded components in the content request of
+ * `path`, from the same expanders as `getContentExpand`, or `undefined` if
+ * they set none. When several expanders set the same parameter, lists are
+ * merged without duplicates, and otherwise the last value wins.
+ */
+export function getContentExpandParams(
+  path: string,
+  authenticated: boolean,
+): ContentExpandParams | undefined {
+  const params = new Map<
+    keyof ContentExpandParams,
+    ContentExpandParams[keyof ContentExpandParams]
+  >();
+
+  for (const { params: own } of getMatchingExpanders(path, authenticated)) {
+    for (const [key, value] of Object.entries(own ?? {})) {
+      const name = key as keyof ContentExpandParams;
+      const previous = params.get(name);
+      params.set(
+        name,
+        Array.isArray(value)
+          ? [
+              ...new Set([
+                ...(Array.isArray(previous) ? previous : []),
+                ...value,
+              ]),
+            ]
+          : value,
+      );
+    }
+  }
+
+  return params.size > 0 ? Object.fromEntries(params) : undefined;
 }
 
 export const fetchPloneContent: MiddlewareFunction<Response> = async (
@@ -345,6 +392,7 @@ export const fetchPloneContent: MiddlewareFunction<Response> = async (
   }
 
   const expand = getContentExpand(path, !!userId);
+  const expandParams = getContentExpandParams(path, !!userId);
 
   const setPloneContext = (
     content: Awaited<ReturnType<PloneClient['getContent']>>,
@@ -360,7 +408,12 @@ export const fetchPloneContent: MiddlewareFunction<Response> = async (
 
   try {
     const [content, site, user] = await Promise.all([
-      cli.getContent({ path, ...(version && { version }), expand }),
+      cli.getContent({
+        path,
+        ...(version && { version }),
+        expand,
+        ...(expandParams && { expandParams }),
+      }),
       cli.getSite(),
       userId ? cli.getUser({ id: userId }).catch(() => null) : null,
     ]);
@@ -385,12 +438,17 @@ export const fetchPloneContent: MiddlewareFunction<Response> = async (
       });
       context.set(ploneClientContext, cli);
 
+      const anonymousExpandParams = getContentExpandParams(path, false);
+
       try {
         const [content, site] = await Promise.all([
           cli.getContent({
             path,
             ...(version && { version }),
             expand: getContentExpand(path, false),
+            ...(anonymousExpandParams && {
+              expandParams: anonymousExpandParams,
+            }),
           }),
           cli.getSite(),
         ]);

@@ -8,6 +8,7 @@ import {
   fetchPloneContent,
   getAPIResourceWithAuth,
   getContentExpand,
+  getContentExpandParams,
   isResourcePattern,
   installServerMiddleware,
   linkMiddleware,
@@ -698,6 +699,93 @@ describe('middleware', () => {
     });
   });
 
+  describe('getContentExpandParams', () => {
+    afterEach(() => {
+      config.settings.apiExpanders = [];
+    });
+
+    it('returns nothing when no expander sets parameters', () => {
+      config.settings.apiExpanders = [
+        ...defaultApiExpanders,
+        { match: '', expand: ['inherit'], params: {} },
+      ];
+
+      expect(getContentExpandParams('/', false)).toBeUndefined();
+      expect(getContentExpandParams('/', true)).toBeUndefined();
+    });
+
+    it('merges lists without duplicates', () => {
+      config.settings.apiExpanders = [
+        {
+          match: '',
+          expand: ['inherit'],
+          params: { 'expand.inherit.behaviors': ['my.header', 'my.theme'] },
+        },
+        {
+          match: '',
+          expand: ['inherit'],
+          params: { 'expand.inherit.behaviors': ['my.theme', 'my.footer'] },
+        },
+      ];
+
+      expect(getContentExpandParams('/', false)).toEqual({
+        'expand.inherit.behaviors': ['my.header', 'my.theme', 'my.footer'],
+      });
+      // The configuration stays as it was.
+      expect(config.settings.apiExpanders[0]).toHaveProperty('params', {
+        'expand.inherit.behaviors': ['my.header', 'my.theme'],
+      });
+    });
+
+    it('takes the last single value', () => {
+      config.settings.apiExpanders = [
+        {
+          match: '',
+          expand: ['navigation'],
+          params: { 'expand.navigation.depth': 3 },
+        },
+        {
+          match: '',
+          expand: ['navigation'],
+          params: { 'expand.navigation.depth': 2 },
+        },
+      ];
+
+      expect(getContentExpandParams('/', false)).toEqual({
+        'expand.navigation.depth': 2,
+      });
+    });
+
+    it('applies `match`, `authenticated` and ignores Volto-shaped expanders', () => {
+      config.settings.apiExpanders = [
+        {
+          match: '/news',
+          expand: ['navigation'],
+          params: { 'expand.navigation.depth': 3 },
+        },
+        {
+          match: '',
+          expand: ['my-profile'],
+          params: { 'expand.my-profile.full': true },
+          authenticated: true,
+        },
+        {
+          match: '',
+          GET_CONTENT: ['inherit'],
+          querystring: { 'expand.inherit.behaviors': 'my.header' },
+        },
+      ];
+
+      expect(getContentExpandParams('/news/item', false)).toEqual({
+        'expand.navigation.depth': 3,
+      });
+      expect(getContentExpandParams('/newsletter', false)).toBeUndefined();
+      expect(getContentExpandParams('/newsletter', true)).toEqual({
+        'expand.my-profile.full': true,
+      });
+    });
+  });
+
   describe('fetchPloneContent', () => {
     beforeEach(() => {
       config.settings.apiExpanders = [...defaultApiExpanders];
@@ -1140,7 +1228,17 @@ describe('middleware', () => {
     it('retries anonymously after a 401 and clears the auth cookie context', async () => {
       config.settings.apiExpanders = [
         ...config.settings.apiExpanders,
-        { match: '', expand: ['my-profile'], authenticated: true },
+        {
+          match: '',
+          expand: ['navigation'],
+          params: { 'expand.navigation.depth': 3 },
+        },
+        {
+          match: '',
+          expand: ['my-profile'],
+          params: { 'expand.my-profile.full': true },
+          authenticated: true,
+        },
       ];
       const authContent = vi
         .fn()
@@ -1208,6 +1306,10 @@ describe('middleware', () => {
           'types',
           'my-profile',
         ],
+        expandParams: {
+          'expand.navigation.depth': 3,
+          'expand.my-profile.full': true,
+        },
       });
       expect(anonymousContent).toHaveBeenCalledWith({
         path: '/',
@@ -1218,6 +1320,7 @@ describe('middleware', () => {
           'actions',
           'translations',
         ],
+        expandParams: { 'expand.navigation.depth': 3 },
       });
       expect(context.get(ploneContentContext)).toEqual({
         '@id': '/',
