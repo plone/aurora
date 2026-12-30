@@ -99,6 +99,9 @@ if (steps.includes('types')) {
 
 // 2. Put the packed packages in Volto's workspace. Volto's own copy of a
 // package, if it has one, is replaced.
+const reactTypes = JSON.parse(
+  fs.readFileSync(path.join(voltoPackage, 'package.json'), 'utf-8'),
+).devDependencies?.['@types/react'];
 const tarballsDir = fs.mkdtempSync(path.join(os.tmpdir(), 'plone-shared-'));
 const overrides = [];
 for (const dir of SHARED) {
@@ -118,14 +121,19 @@ for (const dir of SHARED) {
     target,
   );
   // They're already built, so they don't need the tools they're built with. They
-  // do need the types: without them, the registry's configuration is `any`, and
-  // the type check finds nothing.
+  // do need the types. Without `@plone/types`, the registry's configuration is
+  // `any`, and the type check finds nothing. Without `@types/react`, the types of
+  // the components are `any`, and what uses them gets errors that it doesn't have
+  // with the packages from npm. Take Volto's version of it, as npm's would.
   const packageJsonPath = path.join(target, 'package.json');
   const packageJson = JSON.parse(fs.readFileSync(packageJsonPath, 'utf-8'));
   packageJson.devDependencies = Object.fromEntries(
-    Object.keys(packageJson.devDependencies ?? {})
-      .filter((name) => name === '@plone/types')
-      .map((name) => [name, 'workspace:*']),
+    Object.entries(packageJson.devDependencies ?? {})
+      .filter(([name]) => ['@plone/types', '@types/react'].includes(name))
+      .map(([name, version]) => [
+        name,
+        name === '@plone/types' ? 'workspace:*' : (reactTypes ?? version),
+      ]),
   );
   delete packageJson.scripts;
   fs.writeFileSync(
