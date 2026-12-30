@@ -14,6 +14,13 @@ afterEach(async () => {
 });
 
 describe('Login renew', () => {
+  // Before any login: the tests keep the backend's cookie (`setupTesting.ts`),
+  // which would authenticate this request too.
+  test('fails without a token', async () => {
+    const cli = PloneClient.initialize({ apiPath });
+    await expect(cli.loginRenew()).rejects.toMatchObject({ status: 401 });
+  });
+
   test('returns a new token that the backend accepts', async () => {
     const { data: login } = await PloneClient.initialize({ apiPath }).login({
       data: { login: 'admin', password: 'secret' },
@@ -26,10 +33,5 @@ describe('Login renew', () => {
     const renewed = PloneClient.initialize({ apiPath, token: data.token });
     const { data: user } = await renewed.getUser({ id: 'admin' });
     expect(user.id).toBe('admin');
-  });
-
-  test('fails without a token', async () => {
-    const cli = PloneClient.initialize({ apiPath });
-    await expect(cli.loginRenew()).rejects.toMatchObject({ status: 401 });
   });
 });
