@@ -20,6 +20,7 @@ import {
   getServerConflictError,
   getServerValidationErrors,
 } from '../components/Form/validation';
+import { getServerRefusal, requireSessionToSave } from '../helpers/saveSession';
 import { contentLanguage, type PlateNode } from '../helpers/translations';
 import { getTranslationsOrThrow } from '../helpers/translations.server';
 import { schemaHasBlocks } from '../components/BlockEditor/initialBlocks';
@@ -184,7 +185,8 @@ export async function action({
   request,
   context,
 }: ActionFunctionArgs<RouterContextProvider>) {
-  await requireAuthCookie(request);
+  const ended = await requireSessionToSave(request);
+  if (ended) return ended;
 
   const cli = context.get(ploneClientContext);
   const source = context.get(ploneContentContext);
@@ -228,6 +230,8 @@ export async function action({
     if (isTranslationExistsError(error)) return conflict();
     const refused = getServerConflictError(error);
     if (refused) return data({ error: refused }, { status: 409 });
+    const refusal = getServerRefusal(error);
+    if (refusal) return refusal;
     throw error;
   }
 

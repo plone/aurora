@@ -1707,6 +1707,37 @@ describe('middleware', () => {
       );
     });
 
+    describe('for a submission, whose action answers the form', () => {
+      const submitTo = async (starParam: string) => {
+        const request = new Request(
+          `http://example.com/@@edit/${starParam}.data`,
+          { method: 'PATCH', body: '{}' },
+        );
+        const context = new RouterContextProvider();
+        await initializePloneClientContext(request, context);
+        return fetchPloneContent(
+          {
+            request,
+            params: { '*': starParam },
+            context,
+            pattern: '/@@edit/*',
+            url: new URL(request.url),
+          },
+          vi.fn(),
+        );
+      };
+
+      it('does not redirect without a token', async () => {
+        anonymous401Setup();
+        expect(await submitTo('en/press')).toBeUndefined();
+      });
+
+      it('does not redirect with an expired token', async () => {
+        tokenBearing401Setup(Date.now() / 1000 - 60);
+        expect(await submitTo('en/press')).toBeUndefined();
+      });
+    });
+
     it('builds the login redirect like Volto', () => {
       expect(unauthorizedLoginRedirect('/en/internal')).toBe(
         '/login?return_url=%2Fen%2Finternal',
@@ -1716,6 +1747,20 @@ describe('middleware', () => {
   });
 
   describe('linkMiddleware', () => {
+    it('leaves a submission to its action', async () => {
+      const context = new RouterContextProvider();
+      const url = 'http://example.com/@@edit/link';
+      const args = {
+        request: new Request(url, { method: 'PATCH', body: '{}' }),
+        context,
+        params: {},
+        pattern: '/@@edit/*',
+        url: new URL(url),
+      };
+      // The context has no content, as after an expired session.
+      expect(await linkMiddleware(args, vi.fn())).toBeUndefined();
+    });
+
     const makeArgs = (context: RouterContextProvider) => ({
       request: new Request('http://example.com/link'),
       context,

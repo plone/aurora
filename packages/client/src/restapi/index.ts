@@ -60,6 +60,7 @@ export { updateLock } from './lock/update';
 export { deleteLock } from './lock/delete';
 
 export { login } from './login/post';
+export { loginRenew } from './login/renew';
 
 export { getNavigation } from './navigation/get';
 

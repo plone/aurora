@@ -8,7 +8,11 @@ import {
 } from 'react-router';
 import type { RootLoaderData } from '@plone/types';
 import config from '@plone/registry';
-import { getClearAuthCookieHeader } from '@plone/react-router';
+import {
+  getAuthFromRequest,
+  getClearAuthCookieHeader,
+  getTokenExpiresIn,
+} from '@plone/react-router';
 import { i18nextMiddleware, getLocale } from './i18next.server';
 import {
   ploneClearAuthCookieContext,
@@ -54,6 +58,12 @@ export async function loader({
   const site = context.get(ploneSiteContext);
   const user = context.get(ploneUserContext);
 
+  // The backend refused the token when the middleware asks to clear it.
+  const token = context.get(ploneClearAuthCookieContext)
+    ? undefined
+    : await getAuthFromRequest(request);
+  const expiresIn = token ? getTokenExpiresIn(token) : undefined;
+
   const path = `/${params['*'] || ''}`;
 
   const rootLoaderDataUtilities = config.getUtilities({
@@ -96,6 +106,7 @@ export async function loader({
       site,
       locale,
       isAuthenticated: user !== null,
+      ...(expiresIn && { session: { expiresIn } }),
       // Each `rootLoaderData` utility returns a `{ status, data }` envelope
       // (see `config/types.ts`). Merge each utility's `data` into the root
       // loader data; utilities namespace their `data` to avoid clobbering.

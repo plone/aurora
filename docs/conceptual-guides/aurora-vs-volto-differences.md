@@ -70,6 +70,14 @@ Plone Aurora looks up the add, edit, and translate forms per content type in the
 A registered form receives the data of the route's loader, and can render the default form with other props.
 {doc}`/how-to-guides/replace-the-forms-of-a-content-type` shows how.
 
+## Sessions
+
+Plone Volto stores the login token in a cookie that scripts can read, and renews it in the browser when 90% of its time has passed.
+When the token has expired, it leaves the page for the logout view.
+Plone Aurora keeps the token in an HTTP-only cookie, and renews it on the server, when half of its time has passed.
+When the session ends, an open form stays open with its changes.
+{doc}`/how-to-guides/keep-users-logged-in` explains how.
+
 ## Styling
 
 Plone Aurora uses standards-based CSS for styling.

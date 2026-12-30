@@ -1,3 +1,4 @@
+import { jwtDecode } from 'jwt-decode';
 import { createCookie, redirect, type LoaderFunctionArgs } from 'react-router';
 
 const secret = process.env.COOKIE_SECRET || 'default';
@@ -35,6 +36,37 @@ export async function getAuthFromRequest(
     // asd
   }
   return token ?? undefined;
+}
+
+/**
+ * When a token stops being valid. `undefined` for a token that never expires,
+ * as Plone issues them with a token timeout of 0, or that can't be read.
+ */
+export function getTokenExpiration(token: string): Date | undefined {
+  try {
+    const { exp } = jwtDecode(token);
+    return typeof exp === 'number' ? new Date(exp * 1000) : undefined;
+  } catch {
+    return undefined;
+  }
+}
+
+/** The seconds until a token expires, 0 if it has expired already. */
+export function getTokenExpiresIn(token: string): number | undefined {
+  const expiration = getTokenExpiration(token);
+  return (
+    expiration &&
+    Math.max(0, Math.floor((expiration.getTime() - Date.now()) / 1000))
+  );
+}
+
+/**
+ * Whether a request comes with a token that has not expired. The backend can
+ * still refuse it.
+ */
+export async function hasOpenSession(request: Request): Promise<boolean> {
+  const token = await getAuthFromRequest(request);
+  return !!token && getTokenExpiresIn(token) !== 0;
 }
 
 export async function setAuthOnResponse(

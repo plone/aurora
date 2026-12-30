@@ -18,6 +18,7 @@ import {
   getServerConflictError,
   getServerValidationErrors,
 } from '../components/Form/validation';
+import { getServerRefusal, requireSessionToSave } from '../helpers/saveSession';
 import {
   getInitialBlocksValue,
   schemaHasBlocks,
@@ -65,7 +66,8 @@ export async function action({
   request,
   context,
 }: ActionFunctionArgs<RouterContextProvider>) {
-  await requireAuthCookie(request);
+  const ended = await requireSessionToSave(request);
+  if (ended) return ended;
 
   const cli = context.get(ploneClientContext);
 
@@ -85,6 +87,8 @@ export async function action({
     // A refused write goes back to the form too, as a message.
     const conflict = getServerConflictError(error);
     if (conflict) return data({ error: conflict }, { status: 409 });
+    const refusal = getServerRefusal(error);
+    if (refusal) return refusal;
     throw error;
   }
 

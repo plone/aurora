@@ -9,6 +9,7 @@ import {
 
 vi.mock('@plone/react-router', () => ({
   requireAuthCookie: vi.fn().mockResolvedValue('fake-token'),
+  hasOpenSession: vi.fn().mockResolvedValue(true),
 }));
 
 const mockSchema = {
@@ -546,6 +547,7 @@ describe('Translate route', () => {
       vi.resetModules();
       vi.doMock('@plone/react-router', () => ({
         requireAuthCookie: vi.fn().mockResolvedValue('fake-token'),
+        hasOpenSession: vi.fn().mockResolvedValue(true),
       }));
       vi.doMock('react-router', async (importOriginal) => ({
         ...((await importOriginal()) as any),

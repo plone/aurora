@@ -292,4 +292,41 @@ describe('ContentForm', () => {
       }),
     );
   });
+
+  it('offers to log in again when the session is over, and keeps the values', () => {
+    const { rerender } = renderForm();
+    fireEvent.click(screen.getByText('Change title'));
+
+    fetcher.data = { sessionEnded: true };
+    act(() => {
+      rerender(
+        <ContentForm
+          content={content as any}
+          path="/en/page"
+          schema={schema}
+          breadcrumbs={[
+            { '@id': '/', title: 'Home' },
+            { '@id': '/en/page', title: 'Page' },
+          ]}
+          submitMethod="patch"
+        />,
+      );
+    });
+
+    expect(showToast).toHaveBeenCalledWith(
+      expect.objectContaining({
+        title: 'cmsui.saveFailed',
+        description: 'cmsui.sessionEnded.description',
+        action: expect.objectContaining({ label: 'cmsui.sessionEnded.login' }),
+      }),
+    );
+
+    // In another tab, so the form stays.
+    const open = vi.spyOn(window, 'open').mockReturnValue(null);
+    showToast.mock.calls[0][0].action.onAction();
+    expect(open).toHaveBeenCalledWith('/login', '_blank');
+
+    showContentTab();
+    expect(screen.getByRole('heading', { name: 'New title' })).toBeVisible();
+  });
 });

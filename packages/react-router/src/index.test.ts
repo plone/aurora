@@ -4,6 +4,9 @@ import {
   cookie,
   localeCookie,
   getReturnUrl,
+  getTokenExpiration,
+  getTokenExpiresIn,
+  hasOpenSession,
   redirectIfLoggedInLoader,
 } from './index';
 import { getAddonRoutesConfig } from './routes';
@@ -417,5 +420,43 @@ describe('localeCookie', () => {
     expect(header).toContain('HttpOnly');
     expect(header).toContain('SameSite=Lax');
     expect(await localeCookie.parse(header)).toBe('en');
+  });
+});
+
+describe('session', () => {
+  const now = () => Math.floor(Date.now() / 1000);
+  const jwt = (payload: object) =>
+    `e30.${Buffer.from(JSON.stringify(payload)).toString('base64url')}.x`;
+  const requestWith = async (token: string) =>
+    new Request('http://example.com/', {
+      headers: { Cookie: await cookie.serialize(token) },
+    });
+
+  it('reads when a token expires', () => {
+    expect(getTokenExpiration(jwt({ exp: 4102444800 }))).toEqual(
+      new Date('2100-01-01T00:00:00Z'),
+    );
+    expect(getTokenExpiresIn(jwt({ exp: now() + 100 }))).toBeGreaterThan(97);
+    expect(getTokenExpiresIn(jwt({ exp: now() - 100 }))).toBe(0);
+  });
+
+  it('knows no expiration of an endless or unreadable token', () => {
+    expect(getTokenExpiration(jwt({ sub: 'admin' }))).toBeUndefined();
+    expect(getTokenExpiresIn('unreadable')).toBeUndefined();
+  });
+
+  it('tells whether a request has an open session', async () => {
+    expect(await hasOpenSession(new Request('http://example.com/'))).toBe(
+      false,
+    );
+    expect(
+      await hasOpenSession(await requestWith(jwt({ exp: now() - 1 }))),
+    ).toBe(false);
+    expect(
+      await hasOpenSession(await requestWith(jwt({ exp: now() + 100 }))),
+    ).toBe(true);
+    expect(await hasOpenSession(await requestWith(jwt({ sub: 'a' })))).toBe(
+      true,
+    );
   });
 });

@@ -37,6 +37,7 @@ import { ContentTypesMenu } from '@plone/layout/components/Toolbar/ContentTypesM
 import { getMoreMenuData } from '@plone/layout/helpers/moreMenu';
 import { FolderIcon } from '@plone/icons';
 import Pencil from '@plone/icons/svg/pencil.svg?react';
+import { useSessionRenewal } from '@plone/layout/helpers/useSessionRenewal';
 import SlotRenderer from '@plone/layout/slots/SlotRenderer';
 import Toolbar from '@plone/layout/components/Toolbar/Toolbar';
 import SkipLinks from '@plone/layout/slots/SkipLinks/SkipLinks';
@@ -118,6 +119,7 @@ export async function loader({
 }
 
 export default function Index() {
+  useSessionRenewal();
   const location = useLocation();
   const { content, locale, user, moreData, multilingual } =
     useLoaderData<typeof loader>();

@@ -358,6 +358,15 @@ export function getContentExpandParams(
   return params.size > 0 ? Object.fromEntries(params) : undefined;
 }
 
+/**
+ * Whether a request submits something, such as a content form. A submission
+ * without a valid session never leaves for the login page, or for the target
+ * of a Link, from the middleware: the redirect would discard what the form
+ * holds. Its action checks the session and answers the form.
+ */
+const isSubmission = (request: Request) =>
+  !['GET', 'HEAD'].includes(request.method);
+
 export const fetchPloneContent: MiddlewareFunction<Response> = async (
   { request, params, context, pattern, url },
   next,
@@ -463,6 +472,7 @@ export const fetchPloneContent: MiddlewareFunction<Response> = async (
         if (rootRedirect) return clearAuthOnResponse(redirect(rootRedirect));
         return;
       } catch (anonymousError: any) {
+        if (isSubmission(request) && anonymousError?.status === 401) return;
         // An expired token is no sign-in at all (Aurora's cookie expires with
         // the token): the visitor logs in again and comes back here. A live
         // token without permission keeps the 401 page.
@@ -484,7 +494,10 @@ export const fetchPloneContent: MiddlewareFunction<Response> = async (
       !token && error?.status === 401
         ? unauthorizedLoginRedirect(path, pathname)
         : undefined;
-    if (loginRedirect) return redirect(loginRedirect);
+    if (loginRedirect) {
+      if (isSubmission(request)) return;
+      return redirect(loginRedirect);
+    }
 
     throw data('Content Not Found', {
       status: typeof error.status === 'number' ? error.status : 500,
@@ -493,10 +506,10 @@ export const fetchPloneContent: MiddlewareFunction<Response> = async (
 };
 
 export const linkMiddleware: MiddlewareFunction<Response> = async (
-  { context, pattern },
+  { request, context, pattern },
   next,
 ) => {
-  if (routeSkipsContent(pattern)) return;
+  if (routeSkipsContent(pattern) || isSubmission(request)) return;
 
   const content = context.get(ploneContentContext);
 

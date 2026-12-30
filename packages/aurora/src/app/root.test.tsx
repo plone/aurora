@@ -2,6 +2,7 @@ import { expect, describe, it, vi, afterEach } from 'vitest';
 import { render, screen } from '@testing-library/react';
 import { createRoutesStub, data, RouterContextProvider } from 'react-router';
 import config from '@plone/registry';
+import { cookie } from '@plone/react-router';
 import { Layout, ErrorBoundary } from './root';
 import { loader } from './root.server';
 import {
@@ -153,6 +154,49 @@ describe('loader', () => {
 
     expect(result.data.content).toEqual(mockContent);
     expect(result.init.headers['Set-Cookie']).toContain('auth_seven=');
+  });
+
+  describe('session', () => {
+    const jwt = (payload: object) =>
+      `e30.${Buffer.from(JSON.stringify(payload)).toString('base64url')}.x`;
+
+    const loadSession = async (token?: string, refused = false) => {
+      config.settings.defaultLanguage = 'en';
+      config.settings.supportedLanguages = ['en'];
+      const request = new Request('http://example.com', {
+        headers: token ? { Cookie: await cookie.serialize(token) } : {},
+      });
+      const context = new RouterContextProvider();
+      context.set(ploneClientContext, {} as any);
+      context.set(ploneContentContext, {} as any);
+      context.set(ploneSiteContext, {} as any);
+      context.set(ploneClearAuthCookieContext, refused);
+      const result = await loader({
+        request,
+        params: {},
+        context,
+        pattern: '/',
+        url: new URL(request.url),
+      });
+      expect(JSON.stringify(result.data)).not.toContain(token ?? 'e30.');
+      return result.data.session;
+    };
+    const inAnHour = () => Math.floor(Date.now() / 1000) + 3600;
+
+    it('gives the time left, not the token', async () => {
+      const session = await loadSession(jwt({ sub: 'admin', exp: inAnHour() }));
+      expect(session?.expiresIn).toBeGreaterThan(3590);
+      expect(session?.expiresIn).toBeLessThanOrEqual(3600);
+    });
+
+    it('gives none without a session that ends', async () => {
+      expect(await loadSession()).toBeUndefined();
+      // The backend's token timeout is 0.
+      expect(await loadSession(jwt({ sub: 'admin' }))).toBeUndefined();
+      expect(
+        await loadSession(jwt({ sub: 'admin', exp: inAnHour() }), true),
+      ).toBeUndefined();
+    });
   });
 });
 
