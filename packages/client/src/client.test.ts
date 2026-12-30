@@ -175,3 +175,90 @@ describe('PloneClient.extend', () => {
     expect(cli).not.toHaveProperty('getIdentityProviders');
   });
 });
+
+describe('getContent parameters', () => {
+  const cli = PloneClient.initialize(config);
+  let fetchMock: ReturnType<typeof vi.fn>;
+
+  const requestedURL = () => new URL(fetchMock.mock.calls[0][0]);
+
+  beforeEach(() => {
+    fetchMock = vi.fn().mockImplementation(
+      async () =>
+        new Response('{}', {
+          headers: { 'Content-Type': 'application/json' },
+        }),
+    );
+    vi.stubGlobal('fetch', fetchMock);
+  });
+
+  afterEach(() => {
+    vi.unstubAllGlobals();
+  });
+
+  it('sends the parameters of the expanders, with lists joined by commas', async () => {
+    await cli.getContent({
+      path: '/news',
+      expand: ['inherit', 'navigation'],
+      expandParams: {
+        'expand.inherit.behaviors': ['my.header', 'my.theme'],
+        'expand.navigation.depth': 3,
+        'expand.my-profile.full': false,
+      },
+    });
+
+    expect(Object.fromEntries(requestedURL().searchParams)).toEqual({
+      'expand:list': 'navigation',
+      'expand.inherit.behaviors': 'my.header,my.theme',
+      'expand.navigation.depth': '3',
+      'expand.my-profile.full': 'false',
+    });
+    expect(requestedURL().searchParams.getAll('expand:list')).toEqual([
+      'inherit',
+      'navigation',
+    ]);
+  });
+
+  it('sends them with the request of an old version', async () => {
+    await cli.getContent({
+      path: '/news',
+      version: '2',
+      expandParams: { 'expand.navigation.depth': 3 },
+    });
+
+    expect(requestedURL().pathname).toBe('/Plone/++api++/news/@history/2');
+    expect(requestedURL().searchParams.get('expand.navigation.depth')).toBe(
+      '3',
+    );
+  });
+
+  it('leaves the URL as it is without parameters', async () => {
+    const url =
+      'http://localhost:8080/Plone/++api++/news?expand:list=inherit&expand:list=navigation';
+    const args = { path: '/news', expand: ['inherit', 'navigation'] };
+
+    await cli.getContent(args);
+    await cli.getContent({ ...args, expandParams: {} });
+    await cli.getContent({
+      ...args,
+      expandParams: { 'expand.inherit.behaviors': [] },
+    });
+
+    expect(fetchMock.mock.calls.map(([requested]) => requested)).toEqual([
+      url,
+      url,
+      url,
+    ]);
+  });
+
+  it('rejects parameters that do not start with `expand.`', async () => {
+    await expect(
+      cli.getContent({
+        path: '/news',
+        // @ts-expect-error The name must start with `expand.`
+        expandParams: { version: '1' },
+      }),
+    ).rejects.toThrow('must start with `expand.`');
+    expect(fetchMock).not.toHaveBeenCalled();
+  });
+});

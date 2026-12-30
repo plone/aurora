@@ -18,6 +18,14 @@ type apiExpandersType =
     };
 
 /**
+ * Parameters of the `plone.restapi` expanders, by name, such as
+ * `expand.navigation.depth`. A list is sent as one value, separated by commas.
+ */
+export type ContentExpandParams = {
+  [name: `expand.${string}`]: string | number | boolean | string[];
+};
+
+/**
  * A Plone Aurora expander: components to expand in the main content request.
  */
 export type ContentExpander = {
@@ -25,6 +33,11 @@ export type ContentExpander = {
   match: string;
   /** The names of the `plone.restapi` components to expand. */
   expand: string[];
+  /**
+   * Parameters of the expanded components. When several expanders set the same
+   * one, lists are merged, and otherwise the last value wins.
+   */
+  params?: ContentExpandParams;
   /** When `true`, the expander applies to signed-in users only. */
   authenticated?: boolean;
 };
