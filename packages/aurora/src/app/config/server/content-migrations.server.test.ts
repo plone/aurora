@@ -56,6 +56,47 @@ describe('content migrations', () => {
     });
   });
 
+  it('keeps the theme of the text blocks, lists included', () => {
+    config.blocks = { blocksConfig: {} } as typeof config.blocks;
+    installMigrations();
+    const p = (text: string) => ({ type: 'p', children: [{ text }] });
+    const li = (text: string) => ({ type: 'li', children: [{ text }] });
+    const content = {
+      '@id': 'http://example.com/',
+      title: 'Themed page',
+      blocks: {
+        text: { '@type': 'slate', theme: 'grey', value: [p('Grey')] },
+        list: {
+          '@type': 'slate',
+          theme: 'grey',
+          value: [{ type: 'ul', children: [li('One'), li('Two')] }],
+        },
+        introduction: {
+          '@type': 'introduction',
+          theme: 'grey',
+          value: [p('Lead'), p('More')],
+        },
+        plain: { '@type': 'slate', value: [p('Plain')] },
+      },
+      blocks_layout: { items: ['text', 'list', 'introduction', 'plain'] },
+    } as unknown as Content;
+
+    const main = migrateContent(content).blocks?.[MAIN_REGION] as unknown as {
+      value: { theme?: string; children: { text: string }[] }[];
+    };
+
+    expect(
+      main.value.map(({ theme, children }) => [children[0].text, theme]),
+    ).toEqual([
+      ['Grey', 'grey'],
+      ['One', 'grey'],
+      ['Two', 'grey'],
+      ['Lead', 'grey'],
+      ['More', 'grey'],
+      ['Plain', undefined],
+    ]);
+  });
+
   it('migrates title and legacy value blocks into the main region', () => {
     config.blocks = {
       blocksConfig: {},

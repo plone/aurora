@@ -19,14 +19,14 @@ The page in the backend doesn't change until an editor saves it.
 
 | Volto block | Becomes | Not kept |
 | --- | --- | --- |
-| Text (`slate`) | Text nodes | |
+| Text (`slate`) | Text nodes, each with the theme of the block | |
 | Title (`title`) | The title node | |
-| Description (`description`) | A paragraph with the description | The link with the metadata field: later changes to one don't change the other |
+| Description (`description`) | A paragraph with the description | The theme, and the link with the metadata field: later changes to one don't change the other |
 | Grid (`gridBlock`) | A grid, with a column for each block | |
 | Table (`slateTable`) | A table, with its first row as headers | The style and sorting settings, and the first row if the table hides its headers, which Volto doesn't show either |
 | Table of contents (`toc`) | A table of contents | The levels, the variation, and the numbering |
 | Accordion (`accordion`) of `@eeacms/volto-accordion-block` | An accordion | The title size, filter, icon position, and theme |
-| Code (`codeBlock`) of `@plonegovbr/volto-code-block` | A code block | The style and line number settings |
+| Code (`codeBlock`) of `@plonegovbr/volto-code-block` | A code block | The theme, and the style and line number settings |
 
 The blocks inside a grid or an accordion are converted too.
 

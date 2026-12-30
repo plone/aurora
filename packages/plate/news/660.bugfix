@@ -1,0 +1,1 @@
+Added `migrateVoltoTextBlock`, which gives the theme of a text block of Volto to its nodes. The migration of lists keeps the theme for each item. @sneridagh

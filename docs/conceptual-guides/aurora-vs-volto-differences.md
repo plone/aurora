@@ -83,17 +83,21 @@ A theme overrides them with any selector, in the `custom` layer, and doesn't nee
 
 ## Block themes
 
-If your Plone Volto site uses the block themes of volto-light-theme, its content works in Plone Aurora as it is.
+If your Plone Volto site uses the block themes of volto-light-theme, its content keeps them in Plone Aurora.
 Both read the themes from `config.blocks.themes`, store the name of the chosen one in the block's `theme` field, and use the same `--theme-*` custom properties.
 Check the following when you move your configuration:
 
 - Every block offers a theme, unless its config sets `blockThemes: false`.
   You don't need to add the field to each block with `defaultStylingSchema`.
+- Code and description blocks lose their theme when Plone Aurora converts them.
+  See {doc}`../upgrade-guide/volto-blocks-migration`.
+- The older `backgroundColor` style, which volto-light-theme 6 replaced with the `theme` field, isn't converted.
 - All blocks share the themes of `config.blocks.themes`.
   Plone Aurora ignores the `themes` and `defaultTheme` of a block's config.
 - The `default` theme has no colors of its own, so it follows the page and its color mode, instead of setting white.
 - A block inside a grid or an accordion always takes the container's theme, even if it stores another one.
 - Each block with a theme is a band of its own.
+  A text block with several paragraphs or list items becomes one themed block for each of them, with more space between them than in Volto.
   Plone Aurora doesn't group consecutive blocks with the same theme, nor add the `has--background-color--<name>` classes, so CSS that relies on them needs `data-style-theme="<name>"` instead.
 
 {ref}`configure-style-fields-block-themes-label` explains how to configure them.
