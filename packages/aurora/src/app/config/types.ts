@@ -36,9 +36,12 @@ declare module '@plone/types' {
     // A `contentMigration` utility upgrades content stored in an older shape,
     // in place, before the editor value is built. See `migrateContent`.
     contentMigration: (args: ContentMigrationArgs) => void;
+    // A `somersaultBlockMigration` utility returns the nodes a block becomes,
+    // `[]` for a block it doesn't handle, or `null` for a block it handles by
+    // leaving it out. A block that none handles is kept as an unknown block.
     somersaultBlockMigration: (
       args: SomersaultBlockMigrationArgs,
-    ) => SomersaultMigrationArgs['value'];
+    ) => SomersaultMigrationArgs['value'] | null;
     somersaultMigration: (
       args: SomersaultMigrationArgs,
     ) => SomersaultMigrationArgs['value'];
@@ -75,4 +78,12 @@ export interface SomersaultBlockMigrationArgs {
   block: Record<string, unknown>;
   blockId: string;
   content: Content;
+  /**
+   * Runs the block migrations on another block, such as the ones inside a
+   * container block, and returns its nodes.
+   */
+  migrateBlock: (
+    block: Record<string, unknown>,
+    blockId: string,
+  ) => SomersaultMigrationArgs['value'];
 }

@@ -261,6 +261,10 @@
       "layout": "Layout",
       "matching": "Matching blocks",
       "noMatch": "No block matches."
+    },
+    "unknownBlock": {
+      "title": "Unknown block: {{type}}",
+      "hint": "This site can't show this block, so visitors don't see it. Its content is kept."
     }
   }
 }

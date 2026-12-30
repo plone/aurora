@@ -1,0 +1,170 @@
+import type { Page } from '@playwright/test';
+
+import { createContent } from '../../../tooling/playwright/content';
+import { login } from '../../../tooling/playwright/login';
+import { expect, test } from '../../../tooling/playwright/test';
+import {
+  getStoredValue,
+  openInEditor,
+  openInView,
+  savePage,
+} from '../fixtures/pages';
+
+// A page as Volto stores it, without a `main` region.
+
+const slate = (text: string, type = 'p') => ({
+  '@type': 'slate',
+  plaintext: text,
+  value: [{ type, children: [{ text }] }],
+});
+const cell = (text: string, type = 'data') => ({
+  key: text,
+  type,
+  value: [{ type: 'p', children: [{ text }] }],
+});
+const container = (blocks: Record<string, unknown>) => ({
+  blocks,
+  blocks_layout: { items: Object.keys(blocks) },
+});
+
+const voltoBlocks = container({
+  title: { '@type': 'title' },
+  description: { '@type': 'description' },
+  toc: { '@type': 'toc', title: 'On this page' },
+  heading: slate('A heading', 'h2'),
+  grid: {
+    '@type': 'gridBlock',
+    headline: 'Our work',
+    ...container({
+      left: slate('Left column'),
+      right: slate('Right column'),
+    }),
+  },
+  accordion: {
+    '@type': 'accordion',
+    collapsed: false,
+    data: container({
+      one: {
+        title: 'First panel',
+        ...container({ textOne: slate('First answer') }),
+      },
+      two: {
+        title: 'Second panel',
+        ...container({ textTwo: slate('Second answer') }),
+      },
+    }),
+  },
+  table: {
+    '@type': 'slateTable',
+    table: {
+      rows: [
+        { key: 'r1', cells: [cell('Name', 'header'), cell('City', 'header')] },
+        { key: 'r2', cells: [cell('Ada'), cell('London')] },
+      ],
+    },
+  },
+  unknown: { '@type': 'search', headline: 'Find it', facets: [] },
+  last: slate('The end'),
+});
+
+const createVoltoPage = async (page: Page) => {
+  const pageId = `volto-page-${Date.now()}`;
+  await createContent(page, {
+    contentType: 'Document',
+    contentId: pageId,
+    contentTitle: 'A Volto page',
+    contentDescription: 'What the page is about',
+    transition: 'publish',
+    bodyModifier: (body) => ({ ...body, ...voltoBlocks }),
+  });
+  return pageId;
+};
+
+test('the blocks of a Volto page show in the published view', async ({
+  page,
+}) => {
+  const pageId = await createVoltoPage(page);
+  await openInView(page, pageId);
+  const content = page.locator('[data-slate-editor]').first();
+
+  await expect(content.getByText('What the page is about')).toBeVisible();
+  await expect(content.getByText('On this page')).toBeVisible();
+
+  await expect(
+    content.getByRole('heading', { name: 'Our work' }),
+  ).toBeVisible();
+  await expect(content.locator('.block-grid__column')).toHaveText([
+    /Left column/,
+    /Right column/,
+  ]);
+
+  await expect(content.getByText('First answer')).toBeVisible();
+  await expect(content.getByText('Second answer')).toBeHidden();
+  await content.getByRole('button', { name: 'Second panel' }).click();
+  await expect(content.getByText('Second answer')).toBeVisible();
+
+  await expect(
+    content.getByRole('columnheader', { name: 'City' }),
+  ).toBeVisible();
+  await expect(content.getByRole('cell', { name: 'London' })).toBeVisible();
+
+  // Visitors see nothing of the block that isn't registered.
+  await expect(content.getByText(/search|Find it/)).toHaveCount(0);
+  await expect(content.getByText('The end')).toBeVisible();
+});
+
+test('the table of contents of a Volto page leads to its headings', async ({
+  page,
+}) => {
+  const pageId = await createVoltoPage(page);
+  await openInView(page, pageId);
+
+  await page.getByRole('button', { name: 'A heading' }).click();
+
+  await expect(page.locator('.block-toc__highlight')).toBeAttached();
+});
+
+test('saving a Volto page keeps its blocks', async ({ page }) => {
+  await login(page);
+  const pageId = await createVoltoPage(page);
+  await openInEditor(page, pageId);
+
+  await expect(
+    page.getByRole('group', { name: 'Unknown block: search' }),
+  ).toBeVisible();
+
+  await page.locator('[data-slate-editor]').getByText('The end').click();
+  await page.keyboard.press('End');
+  await page.keyboard.type(' of it');
+  await savePage(page);
+
+  const value = await getStoredValue(page, pageId);
+  expect(value.map(({ type }) => type)).toEqual([
+    'title',
+    'p',
+    'p',
+    'toc',
+    'h2',
+    'grid',
+    'accordion',
+    'table',
+    'ploneBlock',
+    'p',
+  ]);
+  expect(value[5]).toMatchObject({
+    headline: 'Our work',
+    children: [
+      { children: [{ children: [{ text: 'Left column' }] }] },
+      { children: [{ children: [{ text: 'Right column' }] }] },
+    ],
+  });
+  expect(value[6]).toMatchObject({
+    children: [{ startOpen: true }, { startOpen: false }],
+  });
+  expect(value[8]).toMatchObject({
+    '@type': 'search',
+    headline: 'Find it',
+    facets: [],
+  });
+  expect(value[9]).toMatchObject({ children: [{ text: 'The end of it' }] });
+});

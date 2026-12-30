@@ -29,6 +29,21 @@ import {
 } from './volto-code-block';
 
 export {
+  isVoltoAccordionBlock,
+  migrateVoltoAccordionBlock,
+  migrateVoltoDescriptionBlock,
+  migrateVoltoGridBlock,
+  migrateVoltoTableBlock,
+  migrateVoltoTocBlock,
+  VOLTO_ACCORDION_BLOCK_TYPE,
+  VOLTO_DESCRIPTION_BLOCK_TYPE,
+  VOLTO_GRID_BLOCK_TYPE,
+  VOLTO_TABLE_BLOCK_TYPE,
+  VOLTO_TOC_BLOCK_TYPE,
+  type MigrateInnerBlock,
+} from './volto-blocks';
+
+export {
   migrateLegacyBlockquotesInValue,
   migrateLegacyBold,
   migrateLegacyBoldInValue,

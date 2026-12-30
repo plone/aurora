@@ -261,6 +261,10 @@
       "layout": "Layout",
       "matching": "Passende Blöcke",
       "noMatch": "Kein Block passt."
+    },
+    "unknownBlock": {
+      "title": "Unbekannter Block: {{type}}",
+      "hint": "Diese Website kann diesen Block nicht anzeigen, daher sehen Besucher ihn nicht. Sein Inhalt bleibt erhalten."
     }
   }
 }
