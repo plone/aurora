@@ -187,6 +187,59 @@ describe('shadows an add-on', () => {
     expect(await load()).toBe('shadow');
   });
 
+  it('with any script as the shadow of any other, with or without the extension', async () => {
+    const extensions = ['js', 'jsx', 'ts', 'tsx', 'mjs'];
+    const pairs = extensions.flatMap((original) =>
+      extensions.map((shadow) => ({
+        original,
+        shadow,
+        name: `${original}-by-${shadow}`,
+      })),
+    );
+    // Only TypeScript files can have types.
+    const code = (value: string, extension: string) =>
+      `export default '${value}'${extension.startsWith('ts') ? ' as string' : ''};`;
+    const files: Files = {};
+    for (const { original, shadow, name } of pairs) {
+      files[`node_modules/target/${name}.${original}`] = code(
+        'original',
+        original,
+      );
+      files[`node_modules/first/customizations/target/${name}.${shadow}`] =
+        code('shadow', shadow);
+    }
+    createApp({
+      ...files,
+      'entry.ts': `
+        ${pairs
+          .map(
+            ({ original, name }, i) => `
+        import bare${i} from 'target/${name}';
+        import full${i} from 'target/${name}.${original}';`,
+          )
+          .join('')}
+        export default {
+          ${pairs.map(({ name }, i) => `'${name}': [bare${i}, full${i}],`).join('\n')}
+        };`,
+    });
+    expect(await load()).toEqual(
+      Object.fromEntries(pairs.map(({ name }) => [name, ['shadow', 'shadow']])),
+    );
+  });
+
+  it('with the same extension first, when a package has several', async () => {
+    createApp({
+      'entry.ts': `
+        import js from 'target/a.js';
+        import ts from 'target/a.ts';
+        export default { js, ts };`,
+      'node_modules/target/a.js': `export default 'original';`,
+      'node_modules/target/a.ts': `export default 'original';`,
+      'node_modules/first/customizations/target/a.js': `export default 'shadow';`,
+    });
+    expect(await load()).toEqual({ js: 'shadow', ts: 'original' });
+  });
+
   it('keeps the query of the import', async () => {
     createApp({
       'entry.ts': `export { default } from 'target/a.svg?raw';`,
