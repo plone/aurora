@@ -378,6 +378,18 @@ export function ContentsTable({
       // La richiesta è terminata.
       const data = fetcher.data;
 
+      // Plone refuses to move an item, or the items of a container, that
+      // someone is editing.
+      if (data?.locked) {
+        pendingMove.current = null;
+        showToast({
+          title: t('contents.locked.title'),
+          description: t('contents.locked.description'),
+          className: 'error',
+        });
+        return;
+      }
+
       if (pendingMove.current) {
         const { item, position } = pendingMove.current;
         pendingMove.current = null;

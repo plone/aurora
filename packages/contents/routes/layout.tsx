@@ -32,7 +32,11 @@ import Toolbar from '@plone/layout/components/Toolbar/Toolbar';
 import { ContentTypesMenu } from '@plone/layout/components/Toolbar/ContentTypesMenu/ContentTypesMenu';
 import { MoreMenu } from '@plone/layout/components/Toolbar/MoreMenu/MoreMenu';
 import { PersonalTools } from '@plone/layout/components/Toolbar/PersonalTools/PersonalTools';
-import { canViewContents, shouldShowToolbar } from '@plone/layout/helpers';
+import {
+  canViewContents,
+  getLockHolder,
+  shouldShowToolbar,
+} from '@plone/layout/helpers';
 import { getMoreMenuData } from '@plone/layout/helpers/moreMenu';
 import config from '@plone/registry';
 import ToolbarBackButton from '@plone/layout/components/Toolbar/ToolbarBackButton/ToolbarBackButton';
@@ -212,6 +216,7 @@ export default function Index() {
                   workflow={moreData.workflow}
                   layouts={moreData.layouts}
                   multilingual={multilingual}
+                  lockedBy={getLockHolder(content.lock, user?.id)?.name}
                   onChange={(operation, value) =>
                     moreFetcher.submit(
                       { path, operation, value },

@@ -4,6 +4,7 @@ import { deleteLockDataSchema } from '../../validation/lock';
 import type { LockInfo as DeleteLockResponse } from '@plone/types';
 import type PloneClient from '../../client';
 import type { RequestResponse } from '../types';
+import { lockPath } from './path';
 
 export const deleteLockArgsSchema = z.object({
   path: z.string(),
@@ -26,7 +27,5 @@ export async function deleteLock(
     config: this.config,
   };
 
-  const deleteLockPath = `/${validatedArgs.path}/@lock`;
-
-  return apiRequest('delete', deleteLockPath, options);
+  return apiRequest('delete', lockPath(validatedArgs.path), options);
 }

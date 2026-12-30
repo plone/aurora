@@ -1,0 +1,1 @@
+Fixed `updateLock`, which sent an empty change to the item instead of refreshing its lock. @sneridagh

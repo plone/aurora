@@ -13,9 +13,14 @@ import {
   ploneSiteContext,
   ploneUserContext,
 } from '@plone/react-router/context';
+import { getLockHolder } from '@plone/layout/helpers';
 import config from '@plone/registry';
 import type PloneClient from '@plone/client';
-import type { ContentExpander, ContentExpandParams } from '@plone/types';
+import type {
+  ContentExpander,
+  ContentExpandParams,
+  LockInfo,
+} from '@plone/types';
 import installServer from './config/server.server';
 import { migrateContent } from './config/server/content-migrations.server';
 
@@ -358,6 +363,52 @@ export function getContentExpandParams(
   return params.size > 0 ? Object.fromEntries(params) : undefined;
 }
 
+/**
+ * Gives back the `edit` action of an item that someone else is editing. Plone
+ * withdraws it while the item is locked, also from the users who may edit it,
+ * and with it they would lose the toolbar, and the edit view that tells them
+ * who has the lock.
+ *
+ * Only a request that needs the permission tells whether the user has it. On
+ * a locked item, asking for the lock changes nothing: Plone answers with the
+ * lock that exists.
+ *
+ * The lock of an original with a working copy is another matter: its changes
+ * belong in the working copy, so it stays without the action.
+ */
+export async function restoreEditAction(
+  cli: PloneClient,
+  content: Awaited<ReturnType<PloneClient['getContent']>>['data'],
+  path: string,
+  userId: string,
+) {
+  const actions = content['@components']?.actions?.object;
+  const lock: Partial<LockInfo> | undefined = content.lock;
+  if (
+    !userId ||
+    !actions ||
+    actions.some((action) => action.id === 'edit') ||
+    !getLockHolder(lock, userId) ||
+    lock?.name === 'iterate.lock'
+  ) {
+    return;
+  }
+
+  try {
+    const { data: current } = await cli.createLock({ path, data: {} });
+    // The other user has just finished: don't keep the lock.
+    if (current.creator === userId) await cli.deleteLock({ path, data: {} });
+    actions.push({
+      id: 'edit',
+      title: 'Edit',
+      icon: '',
+      url: `${content['@id']}/edit`,
+    });
+  } catch {
+    // The user can't edit the item.
+  }
+}
+
 export const fetchPloneContent: MiddlewareFunction<Response> = async (
   { request, params, context, pattern, url },
   next,
@@ -418,6 +469,7 @@ export const fetchPloneContent: MiddlewareFunction<Response> = async (
       userId ? cli.getUser({ id: userId }).catch(() => null) : null,
     ]);
 
+    await restoreEditAction(cli, content.data, path, userId);
     setPloneContext(content, site, user?.data ?? null);
 
     // On a multilingual site the root is managed, not visited: a request

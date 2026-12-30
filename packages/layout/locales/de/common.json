@@ -87,6 +87,9 @@
     "widgets": {
       "yes": "Ja",
       "no": "Nein"
+    },
+    "moreMenu": {
+      "lockedBy": "Gesperrt durch {{name}}"
     }
   }
 }

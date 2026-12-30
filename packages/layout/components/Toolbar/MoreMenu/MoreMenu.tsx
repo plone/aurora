@@ -45,6 +45,8 @@ export interface MoreMenuProps {
   } | null;
   layouts?: string[];
   multilingual?: boolean;
+  /** Who else is editing the item: its appearance can't change meanwhile. */
+  lockedBy?: string;
   onChange: (
     operation: 'workflow' | 'layout' | 'checkout' | 'checkin' | 'discard',
     value: string,
@@ -58,6 +60,7 @@ export function MoreMenu({
   workflow,
   layouts = [],
   multilingual = false,
+  lockedBy,
   onChange,
 }: MoreMenuProps) {
   const { t, i18n } = useTranslation();
@@ -183,6 +186,7 @@ export function MoreMenu({
                   textValue={t('layout.moreMenu.appearance', {
                     defaultValue: 'Appearance',
                   })}
+                  isDisabled={!!lockedBy}
                   shouldCloseOnSelect={false}
                 >
                   <span className="more-menu-label">
@@ -191,7 +195,12 @@ export function MoreMenu({
                     })}
                   </span>
                   <span className="more-menu-value">
-                    {content.layout || layouts[0]}
+                    {lockedBy
+                      ? t('layout.moreMenu.lockedBy', {
+                          name: lockedBy,
+                          defaultValue: 'Locked by {{name}}',
+                        })
+                      : content.layout || layouts[0]}
                   </span>
                   <ChevrondownIcon />
                 </MenuItem>

@@ -2,6 +2,13 @@ import { matchPath } from 'react-router';
 import type { Content } from '@plone/types';
 import type { Location, PathPattern } from 'react-router';
 
+export {
+  getLockHolder,
+  getOwnLockToken,
+  isLockedError,
+  type LockHolder,
+} from './contentLock';
+
 export function RouteCondition(path: string | PathPattern) {
   return ({ location }: { location: Location }) =>
     Boolean(matchPath(path, location.pathname));

@@ -77,7 +77,10 @@ export async function openInView(page: Page, pageId: string) {
 export async function savePage(page: Page) {
   const saved = page.waitForResponse(
     (response) =>
-      ['PATCH', 'POST'].includes(response.request().method()) && response.ok(),
+      ['PATCH', 'POST'].includes(response.request().method()) &&
+      // The editor locks the page with a request of its own.
+      !new URL(response.url()).pathname.startsWith('/@lock/') &&
+      response.ok(),
     { timeout: 15_000 },
   );
   await page.getByRole('button', { name: 'Save' }).click();

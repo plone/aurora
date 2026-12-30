@@ -146,6 +146,10 @@
       "skipped_no_workflow_other": "{{count}} selected items have no workflow: their state will not change.",
       "comment": "Comment",
       "include_children": "Apply to contained items"
+    },
+    "locked": {
+      "title": "The item is locked",
+      "description": "Someone is editing it. Try again when they are done."
     }
   }
 }

@@ -87,6 +87,9 @@
     "widgets": {
       "yes": "Sì",
       "no": "No"
+    },
+    "moreMenu": {
+      "lockedBy": "Bloccato da {{name}}"
     }
   }
 }

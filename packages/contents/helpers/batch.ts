@@ -5,6 +5,15 @@ export interface BatchResult<T> {
   errors: Array<T & { __error: unknown }>;
 }
 
+// Some errors of the backend, such as the one for a locked item, are nested:
+// `{ error: { type, message } }`.
+export function toItemError(reason: unknown): unknown {
+  const { data, ...rest } = (reason ?? {}) as { data?: { error?: unknown } };
+  return data?.error && typeof data.error === 'object'
+    ? { ...rest, data: data.error }
+    : reason;
+}
+
 // Runs the same mutation over every item and reports per-item success and
 // failure, so one bad item never aborts the rest of the selection.
 export async function settleItems<T extends object>(
@@ -26,7 +35,7 @@ export async function settleItems<T extends object>(
     if (response.status === 'fulfilled') {
       ok.push(items[i]);
     } else {
-      errors.push({ ...items[i], __error: response.reason });
+      errors.push({ ...items[i], __error: toItemError(response.reason) });
     }
   });
 

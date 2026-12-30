@@ -619,6 +619,21 @@
           "description": "Content that references this item in this field."
         }
       }
+    },
+    "lock": {
+      "title": "“{{title}}” is being edited",
+      "description": "{{name}} is editing this item, so you can't edit it now.",
+      "lastActivity": "Their editor was last active on {{date}}.",
+      "unlockHelp": "If you are sure that they are no longer working on it, you can unlock the item and edit it yourself. They can't save their open changes after that.",
+      "unlockAndEdit": "Unlock and edit",
+      "unlock": "Unlock",
+      "back": "Back to the item",
+      "unlockFailed": "The item couldn't be unlocked. Try again.",
+      "lostTitle": "{{name}} is editing this item now",
+      "lostDescription": "You can't save until the item is unlocked. Your changes stay on this page.",
+      "regainedTitle": "You can save again",
+      "regainedDescription": "{{name}} may have changed the item in the meantime. If you save now, your version replaces theirs in the fields that you changed.",
+      "saveRefused": "Someone else is editing the item. Your changes stay in the form."
     }
   }
 }

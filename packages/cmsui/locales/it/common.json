@@ -621,6 +621,21 @@
           "description": "Contenuti che fanno riferimento a questo elemento in questo campo."
         }
       }
+    },
+    "lock": {
+      "title": "“{{title}}” è in fase di modifica",
+      "description": "{{name}} sta modificando questo elemento, quindi ora non puoi modificarlo.",
+      "lastActivity": "Il suo editor è stato attivo l'ultima volta il {{date}}.",
+      "unlockHelp": "Se hai la certezza che questa persona non ci stia più lavorando, puoi sbloccare l'elemento e modificarlo. Dopo, questa persona non potrà salvare le modifiche che ha aperte.",
+      "unlockAndEdit": "Sblocca e modifica",
+      "unlock": "Sblocca",
+      "back": "Torna all'elemento",
+      "unlockFailed": "Non è stato possibile sbloccare l'elemento. Riprova.",
+      "lostTitle": "{{name}} sta modificando ora questo elemento",
+      "lostDescription": "Non puoi salvare finché l'elemento non viene sbloccato. Le tue modifiche restano in questa pagina.",
+      "regainedTitle": "Puoi salvare di nuovo",
+      "regainedDescription": "Nel frattempo {{name}} potrebbe aver modificato l'elemento. Se salvi ora, la tua versione sostituisce l'altra nei campi che hai modificato.",
+      "saveRefused": "Un'altra persona sta modificando l'elemento. Le tue modifiche restano nel modulo."
     }
   }
 }

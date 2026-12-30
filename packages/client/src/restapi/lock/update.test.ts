@@ -30,12 +30,20 @@ describe('Lock', () => {
 
     await cli.createContent({ path, data: contentData });
 
-    const locktoken = 'sample-token';
-
-    await cli.updateLock({
+    const { data: lock } = await cli.createLock({
       path: contentData.title,
-      locktoken,
+      data: {},
     });
+    // Zope keeps the time in seconds.
+    await new Promise((resolve) => setTimeout(resolve, 1100));
+
+    const { data: refreshed } = await cli.updateLock({
+      path: contentData.title,
+      locktoken: lock.token,
+    });
+
+    expect(refreshed.token).toBe(lock.token);
+    expect(refreshed.time).toBeGreaterThan(lock.time);
   });
 
   test('Failure', async () => {

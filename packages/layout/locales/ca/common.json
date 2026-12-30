@@ -87,6 +87,9 @@
     "widgets": {
       "yes": "Sí",
       "no": "No"
+    },
+    "moreMenu": {
+      "lockedBy": "Blocat per {{name}}"
     }
   }
 }

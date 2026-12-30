@@ -7,12 +7,14 @@ import {
 import { requireAuthCookie } from '@plone/react-router';
 import { ploneClientContext } from '@plone/react-router/context';
 import { flattenToAppURL } from '@plone/helpers';
+import { getOwnLockToken } from '@plone/layout/helpers';
+import { getTokenUserId } from '../../helpers/tokenUserId';
 
 export async function action({
   request,
   context,
 }: ActionFunctionArgs<RouterContextProvider>) {
-  await requireAuthCookie(request);
+  const token = await requireAuthCookie(request);
   const form = await request.formData();
   const path = form.get('path');
   const operation = form.get('operation');
@@ -35,7 +37,12 @@ export async function action({
     const { data: schema } = await cli.getType({ type: content['@type'] });
     if (!schema.layouts?.includes(value))
       return data({ error: 'Invalid layout' }, { status: 400 });
-    await cli.updateContent({ path, data: { layout: value } });
+    await cli.updateContent({
+      path,
+      data: { layout: value },
+      // The user may have the item open in the editor, which locks it.
+      locktoken: getOwnLockToken(content.lock, getTokenUserId(token)),
+    });
   } else if (operation === 'checkout') {
     const result = await cli.createWorkingcopy({
       path: path.replace(/^\//, ''),

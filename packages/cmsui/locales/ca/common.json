@@ -620,6 +620,21 @@
           "description": "Contingut que fa referència a aquest element en aquest camp."
         }
       }
+    },
+    "lock": {
+      "title": "S'està editant «{{title}}»",
+      "description": "{{name}} està editant aquest element, així que ara no el podeu editar.",
+      "lastActivity": "El seu editor va estar actiu per última vegada el {{date}}.",
+      "unlockHelp": "Si teniu la certesa que aquesta persona ja no hi treballa, podeu desblocar l'element i editar-lo. Després, aquesta persona no podrà desar els canvis que tingui oberts.",
+      "unlockAndEdit": "Desbloca i edita",
+      "unlock": "Desbloca",
+      "back": "Torna a l'element",
+      "unlockFailed": "No s'ha pogut desblocar l'element. Torneu-ho a provar.",
+      "lostTitle": "{{name}} està editant ara aquest element",
+      "lostDescription": "No podeu desar fins que l'element es desbloqui. Els vostres canvis es conserven en aquesta pàgina.",
+      "regainedTitle": "Ja podeu tornar a desar",
+      "regainedDescription": "És possible que {{name}} hagi canviat l'element mentrestant. Si deseu ara, la vostra versió substitueix l'altra en els camps que hàgiu canviat.",
+      "saveRefused": "Una altra persona està editant l'element. Els vostres canvis es conserven al formulari."
     }
   }
 }

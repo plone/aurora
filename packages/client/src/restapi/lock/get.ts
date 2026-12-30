@@ -3,6 +3,7 @@ import { z } from 'zod';
 import type { LockInfo as GetLockResponse } from '@plone/types';
 import type PloneClient from '../../client';
 import type { RequestResponse } from '../types';
+import { lockPath } from './path';
 
 const getLockSchema = z.object({
   path: z.string(),
@@ -22,7 +23,5 @@ export async function getLock(
     config: this.config,
     params: {},
   };
-  const getLockPath = `/${validatedArgs.path}/@lock`;
-
-  return apiRequest('get', getLockPath, options);
+  return apiRequest('get', lockPath(validatedArgs.path), options);
 }
