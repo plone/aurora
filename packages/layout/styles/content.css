@@ -75,6 +75,37 @@
   --gutter: 0px;
 }
 
+/* An indented piece, such as a list item, has a left margin. A block theme is
+   painted to the edge, so there the indent goes inside the colour: the same
+   place for the content. Both properties are set or read by the block's own
+   element, so an indented block inside it keeps its margin. */
+@property --block-indent {
+  inherits: false;
+  syntax: '*';
+}
+
+@property --block-indent-margin {
+  inherits: false;
+  syntax: '*';
+}
+
+/* In the editor, the editor itself is the content area, without a gutter for
+   the pieces, and it wraps the blocks of a very long page in chunks. */
+:where(
+  :is(.content-area.slate-editor, .content-area [data-slate-chunk])
+    > [data-surface='block']
+) {
+  --block-indent-margin: 0px;
+  padding-left: var(--block-indent, 0px);
+}
+
+:where(.content-area .slate-editor > [data-surface='block']) {
+  --block-indent-margin: 0px;
+  padding-left: calc(
+    var(--gutter, calc(var(--spacing, 0.25rem) * 4)) + var(--block-indent, 0px)
+  );
+}
+
 /* The inner container: the block's width */
 :where(.content-area .block-inner-container) {
   width: 100%;
