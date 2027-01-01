@@ -61,6 +61,7 @@ async function createImagePage(
           ],
         },
       },
+      blocks_layout: { items: ['__somersault__'] },
     }),
   });
 }
@@ -81,7 +82,7 @@ async function openImageBlockEditor(page: Page, pageId: string) {
 }
 
 function imageLocator(page: Page, imageId: string) {
-  return page.locator(`img[src*="/${imageId}/@@images/image"]`).first();
+  return page.locator(`img[src*="/${imageId}/@@images/"]`).first();
 }
 
 async function selectImageBlock(page: Page, imageId: string) {

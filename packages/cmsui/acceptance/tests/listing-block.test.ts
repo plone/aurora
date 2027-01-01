@@ -3,20 +3,29 @@ import { PLONE_BLOCK_TYPE } from '@plone/helpers';
 import { login } from '../../../tooling/playwright/login';
 import { createContent } from '../../../tooling/playwright/content';
 import { waitForPlateEditorReady } from '../../../tooling/playwright/plate';
+import {
+  acceptanceApiURL,
+  acceptanceAuthorization,
+} from '../../../tooling/playwright/backend';
 import type { APIRequestContext, Page } from '@playwright/test';
 
 const PAGE_ID = 'listing-block-page';
 
 // The backend of the tests, as the content helpers find it.
-const API =
-  process.env.API_PATH ||
-  `http://${process.env.BACKEND_HOST || '127.0.0.1'}:55001/${process.env.SITE_ID || 'plone'}`;
-const AUTH = `Basic ${Buffer.from('admin:secret').toString('base64')}`;
+const API = acceptanceApiURL();
 
 const getJSON = async (request: APIRequestContext, path: string) =>
   (
     await request.get(`${API}${path}`, {
-      headers: { Accept: 'application/json', Authorization: AUTH },
+      headers: {
+        Accept: 'application/json',
+        Authorization: await acceptanceAuthorization(
+          request,
+          API,
+          'admin',
+          'secret',
+        ),
+      },
     })
   ).json();
 

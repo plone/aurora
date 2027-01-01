@@ -2,14 +2,26 @@ import type { APIRequestContext } from '@playwright/test';
 import { expect, test } from '../../../tooling/playwright/test';
 import { login } from '../../../tooling/playwright/login';
 import { createContent } from '../../../tooling/playwright/content';
+import {
+  acceptanceApiURL,
+  acceptanceAuthorization,
+  acceptanceBackend,
+} from '../../../tooling/playwright/backend';
 
-const API = 'http://localhost:55001/plone';
-const AUTH = `Basic ${Buffer.from('admin:secret').toString('base64')}`;
+const API = acceptanceApiURL();
 
 const getJSON = async (request: APIRequestContext, path: string) =>
   (
     await request.get(`${API}${path}`, {
-      headers: { Accept: 'application/json', Authorization: AUTH },
+      headers: {
+        Accept: 'application/json',
+        Authorization: await acceptanceAuthorization(
+          request,
+          API,
+          'admin',
+          'secret',
+        ),
+      },
     })
   ).json();
 
@@ -144,14 +156,22 @@ test('A control panel saves its numbers as numbers, and hides passwords', async 
 
   const settings = await getJSON(request, '/@controlpanels/mail');
   expect(settings.data.smtp_port).toBe(2525);
-  expect(settings.data.smtp_pass).toBe('s3cret');
+  // Nick never sends a stored password back.
+  expect(settings.data.smtp_pass).toBe(
+    acceptanceBackend() === 'nick' ? null : 's3cret',
+  );
 
   // Leave the mail settings as they were.
   await request.patch(`${API}/@controlpanels/mail`, {
     headers: {
       Accept: 'application/json',
       'Content-Type': 'application/json',
-      Authorization: AUTH,
+      Authorization: await acceptanceAuthorization(
+        request,
+        API,
+        'admin',
+        'secret',
+      ),
     },
     data: {
       smtp_port: 25,
