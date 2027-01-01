@@ -57,6 +57,8 @@ If your site has widths of its own, add them to `config.blocks.widths` with the 
 
 An image, video, or map aligned `full` gets the full width, and one aligned `wide` gets the default width, unless it also stores a width.
 
+An image aligned `left` or `right` gets the narrow width, as the text beside it, or the default width if its size is large.
+
 Values that Plone Aurora doesn't know stay in `styles`, without effect.
 
 ## Blocks that Plone Aurora doesn't know

@@ -193,6 +193,32 @@ describe('content migrations', () => {
       ).toMatchObject({ blockWidth: 'narrow' });
     });
 
+    it.each([
+      ['left', 'm', 'narrow'],
+      ['right', undefined, 'narrow'],
+      ['left', 'l', 'default'],
+      ['center', 'l', 'default'],
+    ])(
+      'gives an image aligned %s with the size %s the width %s',
+      (align, size, blockWidth) => {
+        expect(migrateImage({ align, size }).blockWidth).toBe(blockWidth);
+      },
+    );
+
+    it('gives an image with the older alignment its width, whatever it stores', () => {
+      const stored = { 'blockWidth:noprefix': 'layout' };
+      const getWidth = (data: Record<string, unknown>) =>
+        migrateImage({ size: 'm', ...data }).blockWidth;
+
+      expect(getWidth({ align: 'left', styles: stored })).toBe('narrow');
+      // The newer alignment comes with its own width, if it stores one.
+      const aligned = { 'align:noprefix': 'left' };
+      expect(getWidth({ styles: { ...aligned, ...stored } })).toBe('layout');
+      expect(getWidth({ styles: aligned })).toBe('narrow');
+      // As does a width where Aurora reads it.
+      expect(getWidth({ align: 'left', blockWidth: 'full' })).toBe('full');
+    });
+
     it('leaves alone what the block does not offer', () => {
       const unknown = {
         'blockWidth:noprefix': { '--block-width': '45%' },

@@ -147,6 +147,21 @@ const VOLTO_ALIGN_WIDTHS: Record<string, string> = {
 };
 
 /**
+ * The width of an image that floats, as in volto-light-theme 8: narrow, as the
+ * text beside it, unless the image is large.
+ */
+const getVoltoFloatWidth = (
+  blockType: string,
+  align: string | undefined,
+  size: string | undefined,
+) => {
+  if (blockType !== 'image' || (align !== 'left' && align !== 'right')) {
+    return undefined;
+  }
+  return size === 'l' ? 'default' : 'narrow';
+};
+
+/**
  * The style fields of a registered block, such as its width, alignment and
  * size, to store at the top level of its node. volto-light-theme stores them
  * in `styles`, with a suffix: `styles['blockWidth:noprefix']`. Since version 8
@@ -212,6 +227,7 @@ const getMigratedStyleFields = (block: Record<string, unknown>) => {
   const alignWidth = VOLTO_MEDIA_BLOCK_TYPES.includes(blockType)
     ? VOLTO_ALIGN_WIDTHS[String(block.align)]
     : undefined;
+  const size = current.size ?? fromVolto.size;
   const converted = Object.keys(fromVolto);
 
   return {
@@ -220,7 +236,10 @@ const getMigratedStyleFields = (block: Record<string, unknown>) => {
     ),
     blockWidth:
       current.blockWidth ??
+      // Volto's older alignment field decides the width, whatever is stored.
+      getVoltoFloatWidth(blockType, current.align, size) ??
       fromVolto.blockWidth ??
+      getVoltoFloatWidth(blockType, fromVolto.align, size) ??
       alignWidth ??
       defaultBlockWidth,
     ...(converted.length > 0
