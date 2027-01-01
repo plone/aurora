@@ -1,7 +1,9 @@
 import type { Page } from '@playwright/test';
+import { getEditorHandle } from '@platejs/playwright';
 
 import { createContent } from '../../../tooling/playwright/content';
 import { login } from '../../../tooling/playwright/login';
+import { selectPlateEditorPoint } from '../../../tooling/playwright/plate';
 import { expect, test } from '../../../tooling/playwright/test';
 import {
   getStoredValue,
@@ -134,7 +136,11 @@ test('saving a Volto page keeps its blocks', async ({ page }) => {
   ).toBeVisible();
 
   await page.locator('[data-slate-editor]').getByText('The end').click();
-  await page.keyboard.press('End');
+  // Slate reads the click a moment later, which can undo an `End` key press.
+  await selectPlateEditorPoint(page, await getEditorHandle(page), {
+    path: [9, 0],
+    offset: 'The end'.length,
+  });
   await page.keyboard.type(' of it');
   await savePage(page);
 
