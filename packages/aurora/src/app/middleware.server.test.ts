@@ -635,6 +635,80 @@ describe('middleware', () => {
       expect(response.status).toBe(401);
       expect(response.headers.get('Set-Cookie')).toBeNull();
     });
+
+    const getResource = (path: string, headers?: HeadersInit) => {
+      const request = new Request(`http://example.com/${path}`, { headers });
+      return getAPIResourceWithAuth(
+        {
+          request,
+          params: { '*': path },
+          context: new RouterContextProvider(),
+          pattern: '/*',
+          url: new URL(request.url),
+        },
+        vi.fn(),
+      );
+    };
+
+    it.each([
+      'file.pdf/@@download/file',
+      'file.pdf/@@display-file/file',
+      'file.pdf/@@display-file',
+      'news/party/ics_view',
+      'ics_view',
+    ])('passes %s on with the headers of the backend', async (path) => {
+      const backendResponse = new Response('file', {
+        status: 206,
+        headers: {
+          'Content-Type': 'image/svg+xml',
+          'Content-Disposition': "attachment; filename*=UTF-8''a.svg",
+          'Content-Security-Policy': "script-src 'none'",
+          'Content-Range': 'bytes 0-3/10',
+        },
+      });
+      const fetchMock = vi.fn(
+        async (_url: string, _init: { headers: Headers }) => backendResponse,
+      );
+      global.fetch = fetchMock as any;
+      vi.mocked(getAuthFromRequest).mockResolvedValue('valid.jwt.token');
+
+      const response = await getResource(path, { Range: 'bytes=0-3' });
+
+      expect(response).toBe(backendResponse);
+      const [url, { headers }] = fetchMock.mock.calls[0];
+      expect(url).toBe(`http://localhost:8080/Plone/${path}`);
+      expect(headers.get('Authorization')).toBe('Bearer valid.jwt.token');
+      expect(headers.get('Range')).toBe('bytes=0-3');
+      expect(headers.get('Accept')).toBe('application/json');
+      expect(headers.get('Accept-Encoding')).toBe('identity');
+    });
+
+    it.each(['my-ics_view', 'ics_view/page', 'my-@@display-file/page'])(
+      'ignores the page %s',
+      async (path) => {
+        const fetchMock = vi.fn();
+        global.fetch = fetchMock;
+
+        expect(await getResource(path)).toBeUndefined();
+        expect(fetchMock).not.toHaveBeenCalled();
+      },
+    );
+
+    it('leaves a file that the user may not see to the content middleware', async () => {
+      global.fetch = vi.fn(async () => new Response('no', { status: 401 }));
+      vi.mocked(getAuthFromRequest).mockResolvedValue('valid.jwt.token');
+
+      expect(await getResource('party/ics_view')).toBeUndefined();
+    });
+
+    it('shows the not found page for a missing file', async () => {
+      global.fetch = vi.fn(async () => new Response('{}', { status: 404 }));
+      vi.mocked(getAuthFromRequest).mockResolvedValue(undefined);
+
+      await expect(getResource('nope/ics_view')).rejects.toMatchObject({
+        init: { status: 404 },
+      });
+    });
   });
 
   describe('getContentExpand', () => {
