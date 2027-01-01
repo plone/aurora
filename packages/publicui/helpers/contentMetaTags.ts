@@ -246,7 +246,9 @@ export function getContentMetaTags(
 
 function tagKey(tag: MetaDescriptor): string | undefined {
   const record = tag as Record<string, unknown>;
-  if ('title' in record) return 'title';
+  // Only `{ title }` is the document title. A `<link>` may have a `title` too,
+  // for example the name of an RSS feed.
+  if ('title' in record && !record.tagName) return 'title';
   if (typeof record.name === 'string') return `name:${record.name}`;
   if (typeof record.property === 'string') return `property:${record.property}`;
   // `rel="alternate"` and `og:locale:alternate` repeat, so only a canonical

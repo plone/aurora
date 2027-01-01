@@ -403,4 +403,26 @@ describe('getContentMetaTags', () => {
       { name: 'twitter:card', content: 'summary_large_image' },
     ]);
   });
+
+  it('keeps the document title when a utility adds a link with a title', () => {
+    const feed = {
+      tagName: 'link',
+      rel: 'alternate',
+      type: 'application/rss+xml',
+      title: 'Example feed',
+      href: 'https://www.example.com/news/@rss',
+    };
+    config.registerUtility({
+      name: 'feed',
+      type: 'contentMetaTags',
+      method: () => [feed],
+    });
+    const tags = getContentMetaTags({
+      content: makeContent(),
+      site,
+      publicURL,
+    });
+    expect(tags).toContainEqual({ title: 'Nachrichten' });
+    expect(tags).toContainEqual(feed);
+  });
 });
