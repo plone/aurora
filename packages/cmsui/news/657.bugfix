@@ -1,1 +1,0 @@
-The login page opens for a user whose token the backend refuses, and the views that need a login lead to it, instead of an error page. @sneridagh

@@ -1,1 +1,0 @@
-The session is renewed while a view is open, through the `@login-renew` route. A content form keeps its changes when they are saved after the session has ended, or when Plone refuses to save them, instead of leaving for the login page. @sneridagh

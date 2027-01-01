@@ -8,6 +8,16 @@
 
 <!-- towncrier release notes start -->
 
+## 1.0.0-alpha.29 (2027-01-01)
+
+### Feature
+
+- The session is renewed while a view is open, through the `@login-renew` route. A content form keeps its changes when they are saved after the session has ended, or when Plone refuses to save them, instead of leaving for the login page. @sneridagh [#657](https://github.com/plone/aurora/issues/657)
+
+### Bugfix
+
+- The login page opens for a user whose token the backend refuses, and the views that need a login lead to it, instead of an error page. @sneridagh [#657](https://github.com/plone/aurora/issues/657)
+
 ## 1.0.0-alpha.28 (2026-12-24)
 
 ### Feature
