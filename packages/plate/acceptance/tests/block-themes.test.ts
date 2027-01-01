@@ -101,6 +101,66 @@ test('paints the blocks with their theme in the published view', async ({
   expect(await backgroundOf(inside)).toBe(TRANSPARENT);
 });
 
+test('paints an indented block to the edge, with its text in the same place', async ({
+  page,
+}) => {
+  const item = (text: string, extra: Record<string, unknown> = {}) =>
+    p(text, { indent: 1, listStyleType: 'disc', ...extra });
+  const pageId = await createNativeBlocksPage(page, [], {
+    extra: [
+      p('Not indented', { theme: 'grey' }),
+      item('Plain item'),
+      item('Grey item', { theme: 'grey' }),
+      p('Grey indented', { theme: 'grey', indent: 2 }),
+      p('Plain indented', { indent: 2 }),
+      {
+        type: 'blockquote',
+        theme: 'grey',
+        children: [p('Quoted'), item('Quoted item')],
+      },
+    ],
+  });
+  const block = (text: string) =>
+    page.locator('.slate-p', { hasText: new RegExp(`^\\s*${text}`) });
+  const edges = (text: string) =>
+    block(text).evaluate((element) => {
+      const { left, right } = element.getBoundingClientRect();
+      return { left, right };
+    });
+  const textLeft = (text: string) =>
+    page
+      .getByText(text, { exact: true })
+      .last()
+      .evaluate((element) => {
+        const range = document.createRange();
+        range.selectNodeContents(element);
+        return range.getBoundingClientRect().left;
+      });
+
+  for (const open of [openInView, openInEditor]) {
+    await open(page, pageId);
+    for (const width of [1280, 375]) {
+      await page.setViewportSize({ width, height: 720 });
+      const band = await edges('Not indented');
+      expect(await edges('Grey item')).toEqual(band);
+      expect(await edges('Grey indented')).toEqual(band);
+      expect(await textLeft('Grey item')).toBeCloseTo(
+        await textLeft('Plain item'),
+        1,
+      );
+      expect(await textLeft('Grey indented')).toBeCloseTo(
+        await textLeft('Plain indented'),
+        1,
+      );
+      // Inside a block theme, an indent is still a margin.
+      expect(await textLeft('Quoted item')).toBeGreaterThan(
+        await textLeft('Quoted'),
+      );
+    }
+    await page.setViewportSize({ width: 1280, height: 720 });
+  }
+});
+
 test("sets the grid's theme in its settings", async ({ page }) => {
   const pageId = await createNativeBlocksPage(page, [], {
     extra: [grid({}, p('Inside')), p('After')],
