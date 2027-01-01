@@ -85,6 +85,7 @@
   .block-image[data-style-align='right']
 ) {
   --block-spacing-after: 0;
+  --block-theme-spacing-after: 0;
 }
 
 /*

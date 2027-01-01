@@ -31,6 +31,24 @@ It is usually better and quicker to move your items into new locations and copy 
 
 ## Upgrading to Plone Aurora
 
+(upgrade-guide-block-theme-spacing)=
+
+### A change of block theme gets more room
+
+```{versionchanged} 1.0.0-alpha.42
+These steps apply when you upgrade from Plone Aurora 1.0.0-alpha.41 or earlier to 1.0.0-alpha.42 or later.
+```
+
+Where the block theme changes from one block to the next, both blocks now have `80px` of room on that side, or `60px` on small screens, as in volto-light-theme.
+Consecutive blocks with the same theme join into one band, with their usual gaps.
+The editor shows the same room as the published page.
+
+- To change the room, set `--block-theme-spacing` on `.app-slot`, `.content-area`, or `:root`.
+- A block that turns the band off with `--block-theme-paint: transparent` and `--block-theme-spacing-before: 0` now also sets `--block-theme-spacing-after: var(--block-gap)`.
+  Otherwise it gets the new room at its bottom.
+
+{ref}`theming-block-themes-label` explains block themes.
+
 (upgrade-guide-auth-cookie)=
 
 ### The login cookie is now `aurora_auth`

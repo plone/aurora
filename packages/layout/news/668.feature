@@ -1,0 +1,1 @@
+Gave the blocks on both sides of a change of block theme more room, `80px` or `60px` on small screens, and joined consecutive blocks with the same theme into one band. Themes change the room with `--block-theme-spacing`. The editor now shows the same room as the published page. @sneridagh

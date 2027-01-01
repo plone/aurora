@@ -58,7 +58,7 @@ The content is a stack of blocks, each full width and flush at the top.
 The gap after a block is the block's own bottom padding, which `@plone/layout`'s {file}`styles/content.css` reads from the `--block-spacing-after` token.
 It falls back to `--block-spacing`, the default gap that a theme sets.
 Because the gap is part of the block, the block's background, `--block-background`, includes it.
-A block with a block theme is painted the same way, as a band, with the same room at the top as its gap, and the next block gets room at its top: see {ref}`theming-block-themes-label`.
+A block with a block theme is painted the same way, as a band, and a change of theme from one block to the next gets more room: see {ref}`theming-block-themes-label`.
 
 Block packages and themes set the values of these tokens, never margins or padding.
 A block sets its own gap with `--block-spacing-after`.
@@ -150,6 +150,7 @@ Themes rely on the following hooks, in both the Public UI and the editor.
 | Plate node | Plate | `slate-p`, `slate-tr`, `slate-td`, `slate-a`, `slate-ploneBlock` | Nested nodes and inline elements, and telling Plate.js blocks from Plone blocks apart. |
 | Inner part | Each block | `block-<type>__<part>` | Elements inside a block that aren't Plate nodes. |
 | Variant | Data attributes | `data-align`, `data-style-*`, `data-list-style-type` | States and options. |
+| Theme neighbors | `BlockThemeNeighborsPlugin` | `data-theme-previous`, `data-theme-next` | On the blocks of the stack, whether the block before and the one after have the same theme: `same` or `different`. |
 
 The following rules apply to these hooks.
 

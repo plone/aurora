@@ -18,10 +18,9 @@
  *
  * The gap is part of the block, so a block with a background
  * (`--block-background`) includes it. A block theme (below) is painted the
- * same way, with the same room at the top, so its content sits inside the
- * colour. Next step: a block followed by a block with a different
- * background cancels its gap (`--block-spacing-after: 0`), and consecutive
- * blocks with the same background join into one band.
+ * same way. Where the theme changes from one block to the next, both get
+ * more room, `--block-theme-spacing`; consecutive blocks with the same theme
+ * join into one band, with their usual gaps.
  *
  * Layout owns the mechanism; the block packages own the values. A block sets
  * its own gap with `--block-spacing-after` (on the block), and more room
@@ -48,13 +47,16 @@
 }
 
 /* A piece of the stack: full width, flush at the top, then its gap. The page
-   title of a view without blocks renders the title block too. */
+   title of a view without blocks renders the title block too. `--block-gap`
+   is the gap as computed for the block, for the rules below: themes don't
+   set it. */
 :where(.content-area :is(.slate-editor > *, .block, .slate-title)) {
-  padding-top: 0;
-  padding-bottom: var(
+  --block-gap: var(
     --block-spacing-after,
     var(--block-spacing, calc(var(--spacing, 0.25rem) * 5))
   );
+  padding-top: 0;
+  padding-bottom: var(--block-gap);
   margin: 0;
   background-color: var(--block-background, transparent);
 }
@@ -100,6 +102,10 @@
 :where(.content-area .block:has(+ .category-separator)) {
   --block-spacing-after: 0;
 }
+:where(.content-area .category-separator) {
+  --block-theme-spacing-before: 0;
+  --block-theme-spacing-after: 0;
+}
 
 /* Category heading */
 :where(.content-area .category-heading) {
@@ -137,20 +143,27 @@
    - On the children, the roles and the brand read on the theme:
      `--theme-accent-color` and `--theme-accent-foreground-color`, or the
      theme's own pair.
-   - A piece of the stack is a band: the same room at the top as its gap,
-     and the piece after it gets room at its top, so it does not sit flush
-     under the colour. A block theme nested in another block has neither.
+   - A piece of the stack is a band, and consecutive pieces with the same
+     theme are one band. On each change of theme, the pieces on both sides
+     get `--block-theme-spacing` instead of their gap. A block theme nested in
+     another block gets no such room.
 
    A block that paints the theme on a part of its own turns the band off on
-   its element: `--block-theme-paint: transparent` and
-   `--block-theme-spacing-before: 0`. Both are read with a fallback and not
-   inherited, so the blocks inside keep the default. */
+   its element: `--block-theme-paint: transparent`,
+   `--block-theme-spacing-before: 0` and
+   `--block-theme-spacing-after: var(--block-gap)`. They are read with a
+   fallback and not inherited, so the blocks inside keep the default. */
 @property --block-theme-paint {
   inherits: false;
   syntax: '*';
 }
 
 @property --block-theme-spacing-before {
+  inherits: false;
+  syntax: '*';
+}
+
+@property --block-theme-spacing-after {
   inherits: false;
   syntax: '*';
 }
@@ -172,27 +185,42 @@
   color: var(--foreground);
 }
 
-/* A piece of the stack is a band: the same room at the top as its gap, so
-   its content sits inside the colour. Not a block theme nested in a block. */
-:where(.content-area .slate-editor > [data-surface='block']) {
-  padding-top: var(
-    --block-theme-spacing-before,
-    var(
-      --block-spacing-after,
-      var(--block-spacing, calc(var(--spacing, 0.25rem) * 5))
-    )
+/* A change of theme: the blocks on both sides of it get
+   `--block-theme-spacing`. A theme sets it on any ancestor of the content, or
+   on the content area. CSS can't compare the themes of two neighbours, so
+   `@plone/plate` marks each piece of the stack with `data-theme-previous` and
+   `data-theme-next`, `same` or `different`. */
+:where(.content-area) {
+  --block-theme-change: var(
+    --block-theme-spacing,
+    calc(var(--spacing, 0.25rem) * 20)
   );
 }
 
-/* The piece after a band gets room at its top, so it does not sit flush
-   under the colour */
+@media (max-width: 767px) {
+  :where(.content-area) {
+    --block-theme-change: var(
+      --block-theme-spacing,
+      calc(var(--spacing, 0.25rem) * 15)
+    );
+  }
+}
+
+:where(.content-area [data-theme-previous='different']) {
+  padding-top: var(--block-theme-spacing-before, var(--block-theme-change));
+}
+
 :where(
-  .content-area
-    .slate-editor
-    > [data-surface='block']
-    + :not([data-surface='block'])
+  .content-area [data-theme-next='different'],
+  .content-area .slate-title[data-theme-next='different'] + .slate-below-title
 ) {
-  padding-top: var(--block-spacing, calc(var(--spacing, 0.25rem) * 5));
+  padding-bottom: var(--block-theme-spacing-after, var(--block-theme-change));
+}
+
+/* The `belowTitle` slot, such as a byline, is between the title and the next
+   block, so it gets the room instead of the title */
+:where(.content-area .slate-title:has(+ .slate-below-title)) {
+  --block-theme-spacing-after: var(--block-gap);
 }
 
 /* The roles and the brand, on the children: a theme's values, set on the
