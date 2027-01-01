@@ -146,6 +146,10 @@
       "skipped_no_workflow_other": "{{count}} itens selecionados não têm workflow: o estado deles não será alterado.",
       "comment": "Comentário",
       "include_children": "Aplicar aos itens contidos"
+    },
+    "locked": {
+      "title": "O item está bloqueado",
+      "description": "Alguém está editando o item. Tente novamente quando essa pessoa terminar."
     }
   }
 }

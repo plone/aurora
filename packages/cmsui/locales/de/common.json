@@ -623,6 +623,21 @@
           "description": "Inhalte, die in diesem Feld auf diesen Inhalt verweisen."
         }
       }
+    },
+    "lock": {
+      "title": "„{{title}}“ wird gerade bearbeitet",
+      "description": "{{name}} bearbeitet diesen Inhalt, deshalb können Sie ihn jetzt nicht bearbeiten.",
+      "lastActivity": "Der Editor dieser Person war zuletzt am {{date}} aktiv.",
+      "unlockHelp": "Wenn Sie sicher sind, dass die Person nicht mehr daran arbeitet, können Sie den Inhalt entsperren und selbst bearbeiten. Offene Änderungen der Person können danach nicht mehr gespeichert werden.",
+      "unlockAndEdit": "Entsperren und bearbeiten",
+      "unlock": "Entsperren",
+      "back": "Zurück zum Inhalt",
+      "unlockFailed": "Der Inhalt konnte nicht entsperrt werden. Versuchen Sie es erneut.",
+      "lostTitle": "{{name}} bearbeitet diesen Inhalt jetzt",
+      "lostDescription": "Sie können erst speichern, wenn der Inhalt entsperrt ist. Ihre Änderungen bleiben auf dieser Seite erhalten.",
+      "regainedTitle": "Sie können wieder speichern",
+      "regainedDescription": "{{name}} hat den Inhalt in der Zwischenzeit möglicherweise geändert. Wenn Sie jetzt speichern, ersetzt Ihre Version die andere in den Feldern, die Sie geändert haben.",
+      "saveRefused": "Eine andere Person bearbeitet den Inhalt. Ihre Änderungen bleiben im Formular erhalten."
     }
   }
 }

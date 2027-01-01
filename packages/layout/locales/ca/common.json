@@ -88,6 +88,9 @@
       "yes": "Sí",
       "no": "No"
     },
+    "moreMenu": {
+      "lockedBy": "Blocat per {{name}}"
+    },
     "session": {
       "endedTitle": "La vostra sessió ha acabat",
       "endedDescription": "Inicieu la sessió de nou en una altra pestanya per continuar. No es perd res d'aquesta pàgina mentre la mantingueu oberta.",

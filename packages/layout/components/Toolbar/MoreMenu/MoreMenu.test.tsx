@@ -48,6 +48,21 @@ describe('MoreMenu', () => {
     fireEvent.keyUp(transition, { key: 'Enter' });
     expect(onChange).toHaveBeenCalledWith('workflow', 'retract');
   });
+  it('does not change the appearance of an item that someone is editing', async () => {
+    render(
+      <MoreMenu
+        content={content}
+        path="/news"
+        layouts={['document_view', 'listing_view']}
+        lockedBy="Jane Doe"
+        onChange={() => {}}
+      />,
+    );
+    fireEvent.click(screen.getByRole('button', { name: 'More' }));
+    expect(
+      await screen.findByRole('menuitem', { name: /Appearance/ }),
+    ).toHaveAttribute('aria-disabled', 'true');
+  });
   it('uses backend menu entries instead of the default links', async () => {
     render(
       <MoreMenu

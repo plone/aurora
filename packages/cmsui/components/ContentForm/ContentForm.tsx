@@ -27,6 +27,7 @@ import Sidebar, { sidebarAtom, useToggleSidebar } from '../Sidebar/Sidebar';
 import BlocksEditor from '../BlockEditor/BlocksEditor';
 import { schemaHasBlocks } from '../BlockEditor/initialBlocks';
 import { removeBlocksFields } from '../../helpers/contentSchema';
+import { useReportLock } from '../ContentLock/ContentLock';
 import AsidePanel from './AsidePanel';
 import EditorBreadcrumbs, { type EditorBreadcrumb } from './EditorBreadcrumbs';
 
@@ -95,6 +96,7 @@ export default function ContentForm({
   // The blocks are edited in the Blocks tab, not as raw JSON fields.
   const schema = useMemo(() => removeBlocksFields(typeSchema), [typeSchema]);
   const fetcher = useFetcher();
+  const reportLock = useReportLock();
   const collapsed = useAtomValue(sidebarAtom);
   const toggleSidebar = useToggleSidebar();
   // A type without blocks is edited with its fields only: no blocks editor,
@@ -153,15 +155,24 @@ export default function ContentForm({
   );
 
   // The save action returns the server's validation errors, by field, or an
-  // `error` message that belongs to no field (eg. a conflict). When the session
-  // is over, the form keeps its values: they can be saved after logging in
-  // again in another tab.
+  // `error` message that belongs to no field (eg. a conflict), or `locked`
+  // when someone else has locked the item. When the session is over, the form
+  // keeps its values: they can be saved after logging in again in another tab.
   useEffect(() => {
-    const { errors, error, sessionEnded } = (fetcher.data ?? {}) as {
+    const { errors, error, locked, sessionEnded } = (fetcher.data ?? {}) as {
       errors?: Record<string, string[]>;
       error?: string;
+      locked?: boolean;
       sessionEnded?: boolean;
     };
+    if (locked) {
+      config.getUtility({ name: 'show', type: 'toast' }).method({
+        title: t('cmsui.saveFailed'),
+        description: t('cmsui.lock.saveRefused'),
+        className: 'error',
+      });
+      reportLock();
+    }
     if (sessionEnded) {
       config.getUtility({ name: 'show', type: 'toast' }).method({
         title: t('cmsui.saveFailed'),
@@ -183,7 +194,7 @@ export default function ContentForm({
     if (!errors) return;
     form.setServerErrors(errors);
     showErrors(errors);
-  }, [fetcher.data, form, showErrors, t]);
+  }, [fetcher.data, form, reportLock, showErrors, t]);
 
   // Non-reserved schema keys reach the widget, so a placeholder set on the
   // field's schema property is rendered by any widget that supports it.

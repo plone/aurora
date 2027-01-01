@@ -41,7 +41,11 @@ import { useSessionRenewal } from '@plone/layout/helpers/useSessionRenewal';
 import SlotRenderer from '@plone/layout/slots/SlotRenderer';
 import Toolbar from '@plone/layout/components/Toolbar/Toolbar';
 import SkipLinks from '@plone/layout/slots/SkipLinks/SkipLinks';
-import { canViewContents, shouldShowToolbar } from '@plone/layout/helpers';
+import {
+  canViewContents,
+  getLockHolder,
+  shouldShowToolbar,
+} from '@plone/layout/helpers';
 import { Plug, PluggablesProvider } from '@plone/layout/components/Pluggable';
 import PortalScope from '@plone/layout/components/PortalScope/PortalScope';
 import clsx from 'clsx';
@@ -245,6 +249,7 @@ export default function Index() {
                     workflow={moreData.workflow}
                     layouts={moreData.layouts}
                     multilingual={multilingual}
+                    lockedBy={getLockHolder(content.lock, user?.id)?.name}
                     onChange={(operation, value) =>
                       moreFetcher.submit(
                         { path: location.pathname, operation, value },

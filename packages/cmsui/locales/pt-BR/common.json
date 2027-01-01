@@ -624,6 +624,21 @@
           "description": "Conteúdo que faz referência a este item neste campo."
         }
       }
+    },
+    "lock": {
+      "title": "“{{title}}” está sendo editado",
+      "description": "{{name}} está editando este item, por isso você não pode editá-lo agora.",
+      "lastActivity": "O editor dessa pessoa esteve ativo pela última vez em {{date}}.",
+      "unlockHelp": "Se tiver certeza de que essa pessoa não está mais trabalhando nele, você pode desbloquear o item e editá-lo. Depois disso, ela não poderá salvar as alterações que tiver abertas.",
+      "unlockAndEdit": "Desbloquear e editar",
+      "unlock": "Desbloquear",
+      "back": "Voltar ao item",
+      "unlockFailed": "Não foi possível desbloquear o item. Tente novamente.",
+      "lostTitle": "{{name}} está editando este item agora",
+      "lostDescription": "Você não pode salvar até que o item seja desbloqueado. Suas alterações permanecem nesta página.",
+      "regainedTitle": "Você pode salvar novamente",
+      "regainedDescription": "{{name}} pode ter alterado o item nesse meio-tempo. Se você salvar agora, sua versão substituirá a outra nos campos que você alterou.",
+      "saveRefused": "Outra pessoa está editando o item. Suas alterações permanecem no formulário."
     }
   }
 }

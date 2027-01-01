@@ -41,6 +41,26 @@ describe('Update Content', () => {
     expect(page.data.title).toBe('My Page updated');
   });
 
+  test('A locked item needs the token of its lock', async () => {
+    const path = '/locked-page';
+    await cli.createContent({
+      path: '/',
+      data: { '@type': 'Document', title: 'Locked page' },
+    });
+    const { data: lock } = await cli.createLock({ path, data: {} });
+
+    await expect(
+      cli.updateContent({ path, data: { title: 'Changed' } }),
+    ).rejects.toMatchObject({ status: 403 });
+
+    const result = await cli.updateContent({
+      path,
+      data: { title: 'Changed' },
+      locktoken: lock.token,
+    });
+    expect(result.status).toBe(204);
+  });
+
   test('Failure', async () => {
     const path = '/blah';
     const data = {

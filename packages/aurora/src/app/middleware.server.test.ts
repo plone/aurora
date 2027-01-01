@@ -23,6 +23,7 @@ import {
   ploneSiteContext,
   ploneUserContext,
   routeSkipsContent,
+  restoreEditAction,
 } from './middleware.server';
 import { defaultApiExpanders } from './config/server.server';
 
@@ -1774,6 +1775,25 @@ describe('middleware', () => {
       expectNoCookies(result as Response);
     });
 
+    it("doesn't ask for the lock of an item with a refused token", async () => {
+      const createLock = vi.fn();
+      vi.mocked(getAuthFromRequest).mockResolvedValue('some.jwt.token');
+      vi.mocked(jwtDecode).mockReturnValue({ sub: 'salomon' } as any);
+      registerPloneClientFactory({
+        getContent: vi.fn().mockResolvedValue({
+          data: {
+            '@components': { actions: { object: [] } },
+            lock: { locked: true, creator: 'jane' },
+          },
+        }),
+        getSite: vi.fn().mockResolvedValue({ data: {} }),
+        getUser: refusedUser(),
+        createLock,
+      });
+      await runFetchFor('en/press');
+      expect(createLock).not.toHaveBeenCalled();
+    });
+
     describe('for a submission, whose action answers the form', () => {
       const submitTo = async (starParam: string) => {
         const request = new Request(
@@ -1810,6 +1830,77 @@ describe('middleware', () => {
         '/login?return_url=%2Fen%2Finternal',
       );
       expect(unauthorizedLoginRedirect('/', '/login')).toBeUndefined();
+    });
+  });
+
+  describe('restoreEditAction', () => {
+    const lock = { locked: true, stealable: true, creator: 'jane' };
+    const restore = async ({
+      userId = 'john',
+      content = {},
+      createLock = vi.fn().mockResolvedValue({ data: lock }),
+    }: {
+      userId?: string;
+      content?: Record<string, unknown>;
+      createLock?: ReturnType<typeof vi.fn>;
+    } = {}) => {
+      const deleteLock = vi.fn().mockResolvedValue({});
+      const item: any = {
+        '@id': 'http://example.com/news',
+        '@components': { actions: { object: [{ id: 'view' }] } },
+        lock,
+        ...content,
+      };
+      await restoreEditAction(
+        { createLock, deleteLock } as any,
+        item,
+        '/news',
+        userId,
+      );
+      return {
+        actions: item['@components'].actions.object.map(({ id }: any) => id),
+        createLock,
+        deleteLock,
+      };
+    };
+
+    it('gives the action back to a user who can edit the item', async () => {
+      const { actions, createLock, deleteLock } = await restore();
+      expect(actions).toEqual(['view', 'edit']);
+      expect(createLock).toHaveBeenCalledWith({ path: '/news', data: {} });
+      expect(deleteLock).not.toHaveBeenCalled();
+    });
+
+    it('does not give it to a user without the permission', async () => {
+      const { actions } = await restore({
+        createLock: vi.fn().mockRejectedValue({ status: 401 }),
+      });
+      expect(actions).toEqual(['view']);
+    });
+
+    it('does not keep a lock that it got by accident', async () => {
+      const { actions, deleteLock } = await restore({
+        createLock: vi
+          .fn()
+          .mockResolvedValue({ data: { ...lock, creator: 'john' } }),
+      });
+      expect(actions).toEqual(['view', 'edit']);
+      expect(deleteLock).toHaveBeenCalledWith({ path: '/news', data: {} });
+    });
+
+    it.each([
+      ['an anonymous visitor', { userId: '' }],
+      ["the user's own lock", { userId: 'jane' }],
+      ['an unlocked item', { content: { lock: { locked: false } } }],
+      ['an item that cannot be locked', { content: { lock: {} } }],
+      [
+        'an original with a working copy',
+        { content: { lock: { ...lock, name: 'iterate.lock' } } },
+      ],
+    ])('asks the backend nothing for %s', async (_, options) => {
+      const { actions, createLock } = await restore(options);
+      expect(actions).toEqual(['view']);
+      expect(createLock).not.toHaveBeenCalled();
     });
   });
 

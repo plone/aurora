@@ -146,6 +146,10 @@
       "skipped_no_workflow_other": "{{count}} ausgewählte Inhalte haben keinen Arbeitsablauf: Ihr Status ändert sich nicht.",
       "comment": "Kommentar",
       "include_children": "Auf enthaltene Inhalte anwenden"
+    },
+    "locked": {
+      "title": "Der Inhalt ist gesperrt",
+      "description": "Jemand bearbeitet ihn gerade. Versuchen Sie es erneut, wenn die Bearbeitung beendet ist."
     }
   }
 }

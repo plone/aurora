@@ -146,6 +146,10 @@
       "skipped_no_workflow_other": "{{count}} elements seleccionats no tenen flux de treball: el seu estat no canviarà.",
       "comment": "Comentari",
       "include_children": "Aplica als elements que conté"
+    },
+    "locked": {
+      "title": "L'element està blocat",
+      "description": "Algú l'està editant. Torneu-ho a provar quan acabi."
     }
   }
 }

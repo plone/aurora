@@ -1,5 +1,10 @@
 import { flattenToAppURL } from '@plone/helpers';
-import { canEdit } from '@plone/layout/helpers';
+import {
+  canEdit,
+  getLockHolder,
+  getOwnLockToken,
+  isLockedError,
+} from '@plone/layout/helpers';
 import { requireAuthCookie } from '@plone/react-router';
 import {
   data,
@@ -12,8 +17,11 @@ import {
 import {
   ploneClientContext,
   ploneContentContext,
+  ploneUserContext,
 } from '@plone/react-router/context';
+import type { Content } from '@plone/types';
 import config from '@plone/registry';
+import ContentLock from '../components/ContentLock/ContentLock';
 import EditForm from '../components/EditForm/EditForm';
 import {
   getServerConflictError,
@@ -52,7 +60,25 @@ export async function loader({
           title: content.title,
         });
 
-  return data(flattenToAppURL({ content, schema, initialBlocks }));
+  return data({
+    ...flattenToAppURL({ content, schema, initialBlocks }),
+    lockHolder: getLockHolder(content.lock, context.get(ploneUserContext)?.id),
+  });
+}
+
+/**
+ * The token of the user's own lock. The middleware has no content for a user
+ * who can't see the item any more: Plone refuses the change, and the form says
+ * so.
+ */
+function getLockToken(context: Readonly<RouterContextProvider>) {
+  let content: Content;
+  try {
+    content = context.get(ploneContentContext);
+  } catch {
+    return undefined;
+  }
+  return getOwnLockToken(content.lock, context.get(ploneUserContext)?.id);
 }
 
 export async function action({
@@ -72,11 +98,16 @@ export async function action({
     await cli.updateContent({
       path,
       data: formData,
+      // The editor locks the item (see `ContentLock`), and Plone refuses to
+      // change a locked item without the token, also to who locked it.
+      locktoken: getLockToken(context),
     });
   } catch (error) {
     // Validation errors go back to the form, on their fields.
     const errors = getServerValidationErrors(error);
     if (errors) return data({ errors }, { status: 400 });
+    // Someone else has the lock: the form says so, and keeps its values.
+    if (isLockedError(error)) return data({ locked: true }, { status: 423 });
     // A refused write goes back to the form too, as a message.
     const conflict = getServerConflictError(error);
     if (conflict) return data({ error: conflict }, { status: 409 });
@@ -89,12 +120,24 @@ export async function action({
 }
 
 export default function Edit() {
-  const data = useLoaderData<typeof loader>();
+  const { lockHolder, ...data } = useLoaderData<typeof loader>();
   // A form registered for the type replaces the default one.
   const Form =
     config.getComponent({
       name: 'EditForm',
       dependencies: [data.content['@type']],
     }).component ?? EditForm;
-  return <Form {...data} />;
+  const path = data.content['@id'];
+  return (
+    <ContentLock
+      key={path}
+      path={path}
+      title={data.content.title}
+      // Plone leaves the lock of a type without the locking behavior empty.
+      lockable={data.content.lock?.locked !== undefined}
+      holder={lockHolder}
+    >
+      <Form {...data} />
+    </ContentLock>
+  );
 }

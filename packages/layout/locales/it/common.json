@@ -88,6 +88,9 @@
       "yes": "Sì",
       "no": "No"
     },
+    "moreMenu": {
+      "lockedBy": "Bloccato da {{name}}"
+    },
     "session": {
       "endedTitle": "La tua sessione è terminata",
       "endedDescription": "Accedi di nuovo in un'altra scheda per continuare. Non perdi nulla di questa pagina finché la tieni aperta.",

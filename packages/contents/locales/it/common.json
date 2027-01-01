@@ -146,6 +146,10 @@
       "skipped_no_workflow_other": "{{count}} elementi selezionati non hanno un workflow: il loro stato non cambierà.",
       "comment": "Commento",
       "include_children": "Applica agli elementi contenuti"
+    },
+    "locked": {
+      "title": "L'elemento è bloccato",
+      "description": "Qualcuno lo sta modificando. Riprova quando ha finito."
     }
   }
 }

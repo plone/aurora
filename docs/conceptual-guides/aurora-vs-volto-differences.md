@@ -70,6 +70,13 @@ Plone Aurora looks up the add, edit, and translate forms per content type in the
 A registered form receives the data of the route's loader, and can render the default form with other props.
 {doc}`/how-to-guides/replace-the-forms-of-a-content-type` shows how.
 
+## Locking
+
+Both Plone Volto and Plone Aurora lock an item while someone edits it.
+Plone Volto sets the lock once, so it ends after 10 minutes, and shows an unlock button in the toolbar in place of the edit button.
+Plone Aurora renews the lock while the editor is open, and keeps the edit button: the edit view tells who has the lock, and offers to unlock the item.
+{doc}`/how-to-guides/lock-edited-content` explains how.
+
 ## Sessions
 
 Plone Volto stores the login token in a cookie that scripts can read, and renews it in the browser when 90% of its time has passed.

@@ -6,6 +6,7 @@ import { hasOpenSession } from '@plone/react-router';
 import {
   ploneClientContext,
   ploneContentContext,
+  ploneUserContext,
 } from '@plone/react-router/context';
 
 vi.mock('@plone/react-router', () => ({
@@ -216,6 +217,7 @@ describe('Edit route', () => {
       const updateContentMock = vi.fn().mockResolvedValue({});
       config.settings.apiPath = 'http://example.com';
       const context = new RouterContextProvider();
+      context.set(ploneContentContext, mockContent as any);
       context.set(ploneClientContext, {
         updateContent: updateContentMock,
       } as any);
@@ -252,6 +254,7 @@ describe('Edit route', () => {
       });
       config.settings.apiPath = 'http://example.com';
       const context = new RouterContextProvider();
+      context.set(ploneContentContext, mockContent as any);
       context.set(ploneClientContext, {
         updateContent: updateContentMock,
       } as any);
@@ -279,6 +282,7 @@ describe('Edit route', () => {
     it('returns a refused write to the form, as a message', async () => {
       config.settings.apiPath = 'http://example.com';
       const context = new RouterContextProvider();
+      context.set(ploneContentContext, mockContent as any);
       context.set(ploneClientContext, {
         updateContent: vi.fn().mockRejectedValue({
           status: 409,
@@ -359,10 +363,59 @@ describe('Edit route', () => {
       },
     );
 
+    describe('with a locked item', () => {
+      const save = (creator: string, updateContent: () => Promise<unknown>) => {
+        const context = new RouterContextProvider();
+        context.set(ploneClientContext, { updateContent } as any);
+        context.set(ploneUserContext, { id: 'jane' } as any);
+        context.set(ploneContentContext, {
+          ...mockContent,
+          lock: { locked: true, stealable: true, creator, token: 'abc' },
+        } as any);
+        const request = new Request('http://example.com/my-page/edit', {
+          method: 'PATCH',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ title: 'Updated' }),
+        });
+        return action({
+          request,
+          params: { '*': 'my-page' },
+          context,
+          pattern: '/my-page/edit',
+          url: new URL(request.url),
+        }) as any;
+      };
+
+      it("sends the token of the user's own lock", async () => {
+        const updateContent = vi.fn().mockResolvedValue({});
+        await save('jane', updateContent);
+        expect(updateContent).toHaveBeenCalledWith(
+          expect.objectContaining({ locktoken: 'abc' }),
+        );
+      });
+
+      it('tells the form that someone else has the lock', async () => {
+        const updateContent = vi.fn().mockRejectedValue({
+          status: 403,
+          data: {
+            error: { type: 'Forbidden', message: 'Resource is locked.' },
+          },
+        });
+        const result = await save('john', updateContent);
+        // Another user's token would get around the lock.
+        expect(updateContent).toHaveBeenCalledWith(
+          expect.objectContaining({ locktoken: undefined }),
+        );
+        expect(result.init.status).toBe(423);
+        expect(result.data).toEqual({ locked: true });
+      });
+    });
+
     it('rethrows other errors', async () => {
       const failure = { status: 500, data: { message: 'Boom' } };
       config.settings.apiPath = 'http://example.com';
       const context = new RouterContextProvider();
+      context.set(ploneContentContext, mockContent as any);
       context.set(ploneClientContext, {
         updateContent: vi.fn().mockRejectedValue(failure),
       } as any);
@@ -388,6 +441,7 @@ describe('Edit route', () => {
       const updateContentMock = vi.fn().mockResolvedValue({});
       config.settings.apiPath = 'http://example.com';
       const context = new RouterContextProvider();
+      context.set(ploneContentContext, mockContent as any);
       context.set(ploneClientContext, {
         updateContent: updateContentMock,
       } as any);
@@ -414,6 +468,7 @@ describe('Edit route', () => {
       const updateContentMock = vi.fn().mockResolvedValue({});
       config.settings.apiPath = 'http://example.com';
       const context = new RouterContextProvider();
+      context.set(ploneContentContext, mockContent as any);
       context.set(ploneClientContext, {
         updateContent: updateContentMock,
       } as any);

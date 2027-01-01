@@ -5,6 +5,7 @@ import {
 } from 'react-router';
 import { requireAuthCookie } from '@plone/react-router';
 import { ploneClientContext } from '@plone/react-router/context';
+import { isLockedError } from '@plone/layout/helpers';
 import { HandleCatchedError } from '../helpers/Errors';
 
 export async function action({
@@ -36,6 +37,7 @@ export async function action({
       await cli.moveContent(options);
     }
   } catch (e) {
+    if (isLockedError(e)) return data({ locked: true }, 200);
     HandleCatchedError(e, 'Error on paste');
   }
 

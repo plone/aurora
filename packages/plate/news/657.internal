@@ -1,0 +1,1 @@
+Adapted the `savePage` helper of the acceptance tests to the requests that lock the edited page. @sneridagh

@@ -302,6 +302,17 @@ export default function install(config: ConfigType) {
     ],
   });
   config.registerRoute({
+    type: 'prefix',
+    path: '@lock',
+    children: [
+      {
+        type: 'route',
+        path: '*',
+        file: '@plone/cmsui/routes/api/lock.tsx',
+      },
+    ],
+  });
+  config.registerRoute({
     type: 'route',
     path: '@login-renew',
     file: '@plone/cmsui/routes/api/login-renew.tsx',
