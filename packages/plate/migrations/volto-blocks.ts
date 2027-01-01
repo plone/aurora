@@ -43,6 +43,16 @@ const withFallback = (nodes: Value): Value =>
 const themeOf = (block: BlockData) =>
   typeof block.theme === 'string' && block.theme ? { theme: block.theme } : {};
 
+/**
+ * Converts a text block of Volto, or another block with its text in `value`,
+ * to its nodes. Each one gets the theme of the block. Returns `[]` for a block
+ * without text.
+ */
+export const migrateVoltoTextBlock = (block: BlockData): Value =>
+  Array.isArray(block.value)
+    ? block.value.map((node) => ({ ...node, ...themeOf(block) }))
+    : [];
+
 /** The blocks of a Volto container, in the order of its layout. */
 const getInnerBlocks = (container: BlockData): [string, BlockData][] => {
   const { blocks, blocks_layout: layout } = container;

@@ -79,7 +79,7 @@ They run in this registration order.
 **Assembly** — the `somersaultBlockMigration` utilities, offered every block in `blocks_layout.items` order:
 
 1. `somersaultBlockMigrationTitle` — turns the `title` block into a Plate.js `title` node, using the content's `title` metadata as its text.
-2. `somersaultBlockMigrationLegacyValue` — passes through the `value` array of a legacy text block (already Slate nodes) into the editor value.
+2. `somersaultBlockMigrationLegacyValue` — passes through the `value` array of a legacy text block (already Slate nodes) into the editor value, and gives each node the `theme` of the block.
 3. `somersaultBlockMigrationVoltoCodeBlock` — turns the `codeBlock` block of the Volto add-on `@plonegovbr/volto-code-block` into a Plate.js `code_block` node, with one `code_line` per line of code, followed by its caption as paragraphs. It leaves the block alone when an add-on registers a `codeBlock` block in `blocksConfig`.
 4. `somersaultBlockMigrationDescription` — turns the `description` block into a paragraph, with the content's `description` metadata as its text.
 5. `somersaultBlockMigrationVoltoTable` — turns the `slateTable` block into a Plate.js `table` node.

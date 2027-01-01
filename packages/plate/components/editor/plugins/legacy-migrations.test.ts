@@ -434,6 +434,24 @@ describe('legacy list migration helpers', () => {
     ]);
   });
 
+  it('gives the theme of a list to its items', () => {
+    const value: Value = [
+      {
+        type: 'ol',
+        theme: 'grey',
+        children: [
+          { type: 'li', children: [{ text: 'first' }] },
+          { type: 'li', children: [{ text: 'second' }] },
+        ],
+      } as any,
+    ];
+
+    expect(migrateLegacyListsInValue(value)).toMatchObject([
+      { type: KEYS.p, theme: 'grey', children: [{ text: 'first' }] },
+      { type: KEYS.p, theme: 'grey', children: [{ text: 'second' }] },
+    ]);
+  });
+
   it('normalizes nested lists within other elements', () => {
     const value: Value = [
       {
