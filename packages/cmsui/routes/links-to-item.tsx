@@ -25,7 +25,7 @@ export async function loader({
   params,
   context,
 }: LoaderFunctionArgs<RouterContextProvider>) {
-  await requireAuthCookie(request);
+  await requireAuthCookie(request, context);
   const path = `/${params['*'] || ''}`;
   const content = context.get(ploneContentContext);
   const { data } = await context

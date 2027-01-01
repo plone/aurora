@@ -18,8 +18,9 @@ export const links: LinksFunction = () => [
 
 export async function loader({
   request,
+  context,
 }: LoaderFunctionArgs<RouterContextProvider>) {
-  await requireAuthCookie(request);
+  await requireAuthCookie(request, context);
   return null;
 }
 

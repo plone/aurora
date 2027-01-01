@@ -31,6 +31,31 @@ It is usually better and quicker to move your items into new locations and copy 
 
 ## Upgrading to Plone Aurora
 
+(upgrade-guide-auth-cookie)=
+
+### The login cookie is now `aurora_auth`
+
+```{versionchanged} 1.0.0-alpha.42
+These steps apply when you upgrade from Plone Aurora 1.0.0-alpha.41 or earlier to 1.0.0-alpha.42 or later.
+```
+
+The cookie with the token of the logged in user was called `auth_seven`, and is now `aurora_auth`.
+Besides the token, it has the identifier of the session, which the new cookie `aurora_auth_session` has too.
+
+After the upgrade, every user has to log in once more.
+
+In your add-ons and projects:
+
+-   If you read the cookie, call `getAuthFromRequest` of `@plone/react-router` instead.
+-   If you set the cookie, for example for single sign-on, call `setAuthOnResponse` instead.
+    See {doc}`../how-to-guides/keep-users-logged-in`.
+-   If you use `requireAuthCookie`, pass it the `context` of the loader or action as well.
+    It then also sends a user whose token Plone refused to the login page.
+-   If you use `ploneClearAuthCookieContext`, replace it with `ploneAuthRefusedContext`.
+    It tells that Plone refused the token, and the response no longer removes the cookie.
+-   If your tests look for `auth_seven`, rename it to `aurora_auth`.
+    If they set it, they now have to set `aurora_auth_session` too, with the headers that `setAuthOnResponse` gives.
+
 (upgrade-guide-shadowing-by-file)=
 
 ### Shadows that had no effect can start to work
@@ -131,7 +156,7 @@ Change the imports of your add-on as follows.
 
 | Import from the app | Replacement |
 | --- | --- |
-| `ploneClientContext`, `ploneContentContext`, `ploneSiteContext`, `ploneUserContext`, `ploneClearAuthCookieContext` from `@plone/aurora/app/middleware.server` | The same names from `@plone/react-router/context` |
+| `ploneClientContext`, `ploneContentContext`, `ploneSiteContext`, `ploneUserContext` from `@plone/aurora/app/middleware.server` | The same names from `@plone/react-router/context` |
 | `getPloneClientClass` from `@plone/aurora/app/middleware.server` | `getPloneClientClass` from `@plone/react-router` |
 | `getLocale(context)` from `@plone/aurora/app/i18next.server` | `context.get(ploneLocaleContext)`, with `ploneLocaleContext` from `@plone/react-router/context` |
 | `RootLoader` from `@plone/aurora/app/root`, in `useRouteLoaderData` | `RootLoaderData` from `@plone/types` |

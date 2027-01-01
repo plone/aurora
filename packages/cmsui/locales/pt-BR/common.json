@@ -507,6 +507,10 @@
       }
     },
     "saveFailed": "Não foi possível salvar",
+    "sessionEnded": {
+      "description": "Sua sessão terminou. Entre novamente em outra aba e salve aqui mais uma vez. Suas alterações ainda estão nesta página.",
+      "login": "Entrar"
+    },
     "form": {
       "fieldsets": "Conjuntos de campos",
       "fieldsetHasErrors": "Este conjunto de campos tem erros"

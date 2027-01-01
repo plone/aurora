@@ -29,7 +29,7 @@ export async function loader({
   request,
   context,
 }: LoaderFunctionArgs<RouterContextProvider>) {
-  await requireAuthCookie(request);
+  await requireAuthCookie(request, context);
   const user = context.get(ploneUserContext);
   if (!user) throw data('User not found', { status: 401 });
   const { data: schema } = await context
@@ -50,7 +50,7 @@ export async function action({
   request,
   context,
 }: ActionFunctionArgs<RouterContextProvider>) {
-  await requireAuthCookie(request);
+  await requireAuthCookie(request, context);
   const user = context.get(ploneUserContext);
   if (!user) throw data('User not found', { status: 401 });
   const cli = context.get(ploneClientContext);

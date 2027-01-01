@@ -1,4 +1,12 @@
-import { createCookie, redirect, type LoaderFunctionArgs } from 'react-router';
+import { jwtDecode } from 'jwt-decode';
+import {
+  createCookie,
+  redirect,
+  type CookieOptions,
+  type LoaderFunctionArgs,
+  type RouterContextProvider,
+} from 'react-router';
+import { ploneAuthRefusedContext } from './context';
 
 const secret = process.env.COOKIE_SECRET || 'default';
 if (secret === 'default' && process.env.NODE_ENV === 'production') {
@@ -7,14 +15,39 @@ if (secret === 'default' && process.env.NODE_ENV === 'production') {
   );
 }
 
-export const cookie = createCookie('auth_seven', {
+const authCookieOptions: CookieOptions = {
   secrets: [secret],
-  // 30 days
-  // maxAge: 30 * 24 * 60 * 60,
   httpOnly: true,
   secure: process.env.NODE_ENV === 'production',
   sameSite: 'lax',
-});
+};
+
+/**
+ * The cookie with the user's token. Read it with `getAuthFromRequest`, which
+ * knows whether the token still counts.
+ *
+ * A browser applies the responses in the order they arrive, so the one to an
+ * older request can overwrite this cookie after a logout. So a second cookie,
+ * `aurora_auth_session`, has the id of the session that is open. Only a login
+ * and a logout set it. A renewal keeps the id, so the token that it brings
+ * after the logout doesn't count.
+ *
+ * A token that the backend refuses stays in the cookie, and the response is the
+ * one for an anonymous visitor: removing the cookie could take a newer token
+ * with it, which another tab may have got since.
+ */
+export const cookie = createCookie('aurora_auth', authCookieOptions);
+
+// The token decides when a session ends. The cookie with its id has to last
+// longer, and browsers keep none for more than 400 days.
+const SESSION_COOKIE_LIFETIME = {
+  expires: undefined,
+  maxAge: 400 * 24 * 60 * 60,
+};
+const sessionCookie = createCookie('aurora_auth_session', authCookieOptions);
+
+type AuthCookie = { token: string; session: string };
+type SerializeOptions = Parameters<typeof cookie.serialize>[1];
 
 /** Language preference shared by i18n detection and the preferences form. */
 export const localeCookie = createCookie('aurora_language', {
@@ -25,50 +58,145 @@ export const localeCookie = createCookie('aurora_language', {
   maxAge: 60 * 60 * 24 * 365,
 });
 
+const parseCookie = async (
+  { parse }: Pick<typeof cookie, 'parse'>,
+  request: Request,
+) => {
+  try {
+    return (await parse(request.headers.get('Cookie'))) || undefined;
+  } catch {
+    return undefined;
+  }
+};
+
+/** The token and the session's id of a request, if its session is open. */
+async function getSession(request: Request): Promise<AuthCookie | undefined> {
+  const auth: AuthCookie | undefined = await parseCookie(cookie, request);
+  if (!auth?.token || !auth.session) return undefined;
+
+  if (auth.session !== (await parseCookie(sessionCookie, request))) {
+    return undefined;
+  }
+  return auth;
+}
+
+/**
+ * The token of the logged in user, `undefined` after a logout. The backend can
+ * still refuse it: see `ploneAuthRefusedContext`.
+ */
 export async function getAuthFromRequest(
   request: Request,
 ): Promise<string | undefined> {
-  let token;
-  try {
-    token = await cookie.parse(request.headers.get('Cookie'));
-  } catch {
-    // asd
-  }
-  return token ?? undefined;
+  return (await getSession(request))?.token;
 }
 
+/**
+ * When a token stops being valid. `undefined` for a token that never expires,
+ * as Plone issues them with a token timeout of 0, or that can't be read.
+ */
+export function getTokenExpiration(token: string): Date | undefined {
+  try {
+    const { exp } = jwtDecode(token);
+    return typeof exp === 'number' ? new Date(exp * 1000) : undefined;
+  } catch {
+    return undefined;
+  }
+}
+
+/** The seconds until a token expires, 0 if it has expired already. */
+export function getTokenExpiresIn(token: string): number | undefined {
+  const expiration = getTokenExpiration(token);
+  return (
+    expiration &&
+    Math.max(0, Math.floor((expiration.getTime() - Date.now()) / 1000))
+  );
+}
+
+/**
+ * Whether a request comes with a token that has not expired. The backend can
+ * still refuse it.
+ */
+export async function hasOpenSession(request: Request): Promise<boolean> {
+  const token = await getAuthFromRequest(request);
+  return !!token && getTokenExpiresIn(token) !== 0;
+}
+
+/** Logs a user in: starts a session with the token of a login. */
 export async function setAuthOnResponse(
   response: Response,
   token: string,
-  options?: Parameters<typeof cookie.serialize>[1],
+  options?: SerializeOptions,
 ) {
-  const header = await cookie.serialize(token, options);
-  response.headers.append('Set-Cookie', header);
+  const session = crypto.randomUUID();
+  response.headers.append(
+    'Set-Cookie',
+    await cookie.serialize({ token, session } satisfies AuthCookie, options),
+  );
+  response.headers.append(
+    'Set-Cookie',
+    await sessionCookie.serialize(session, {
+      ...options,
+      ...SESSION_COOKIE_LIFETIME,
+    }),
+  );
   return response;
 }
 
+/**
+ * Gives the open session of a request a new token. If the user logs out before
+ * the response arrives, they stay logged out.
+ */
+export async function renewAuthOnResponse(
+  request: Request,
+  response: Response,
+  token: string,
+  options?: SerializeOptions,
+) {
+  const session = (await getSession(request))?.session;
+  if (session) {
+    response.headers.append(
+      'Set-Cookie',
+      await cookie.serialize({ token, session } satisfies AuthCookie, options),
+    );
+  }
+  return response;
+}
+
+/** Logs the user out, also if a renewal is still on its way. */
 export async function clearAuthOnResponse(
   response: Response,
-  options?: Parameters<typeof cookie.serialize>[1],
+  options?: SerializeOptions,
 ) {
-  const header = await getClearAuthCookieHeader(options);
-  response.headers.append('Set-Cookie', header);
+  response.headers.append(
+    'Set-Cookie',
+    await getClearAuthCookieHeader(options),
+  );
+  response.headers.append(
+    'Set-Cookie',
+    await sessionCookie.serialize('', { maxAge: 0, ...options }),
+  );
   return response;
 }
 
-export async function getClearAuthCookieHeader(
-  options?: Parameters<typeof cookie.serialize>[1],
-) {
+export async function getClearAuthCookieHeader(options?: SerializeOptions) {
   return await cookie.serialize('', {
     maxAge: 0,
     ...options,
   });
 }
 
-export async function requireAuthCookie(request: Request) {
+/**
+ * Sends a visitor who isn't logged in to the login page. With the `context` of
+ * the loader or action, also one whose token the backend refused.
+ */
+export async function requireAuthCookie(
+  request: Request,
+  context?: Readonly<RouterContextProvider>,
+) {
   const token = await getAuthFromRequest(request);
-  if (!token) {
-    throw await redirectWithClearedCookie('/login');
+  if (!token || context?.get(ploneAuthRefusedContext)) {
+    // The cookies stay: another tab may have logged in since.
+    throw redirect('/login');
   }
   return token;
 }
@@ -98,11 +226,17 @@ export function getReturnUrl(request: Request, fallback = '/'): string {
   return `${target.pathname}${target.search}${target.hash}`;
 }
 
+/**
+ * Sends a logged in user away from a page for visitors, such as the login
+ * page. It stays open for a user whose token the backend refused, who has to
+ * log in again.
+ */
 export async function redirectIfLoggedInLoader({
   request,
-}: LoaderFunctionArgs) {
+  context,
+}: LoaderFunctionArgs<RouterContextProvider>) {
   const token = await getAuthFromRequest(request);
-  if (token) {
+  if (token && !context.get(ploneAuthRefusedContext)) {
     throw redirect(getReturnUrl(request));
   }
   return null;

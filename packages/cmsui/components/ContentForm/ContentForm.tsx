@@ -153,12 +153,26 @@ export default function ContentForm({
   );
 
   // The save action returns the server's validation errors, by field, or an
-  // `error` message that belongs to no field (eg. a conflict).
+  // `error` message that belongs to no field (eg. a conflict). When the session
+  // is over, the form keeps its values: they can be saved after logging in
+  // again in another tab.
   useEffect(() => {
-    const { errors, error } = (fetcher.data ?? {}) as {
+    const { errors, error, sessionEnded } = (fetcher.data ?? {}) as {
       errors?: Record<string, string[]>;
       error?: string;
+      sessionEnded?: boolean;
     };
+    if (sessionEnded) {
+      config.getUtility({ name: 'show', type: 'toast' }).method({
+        title: t('cmsui.saveFailed'),
+        description: t('cmsui.sessionEnded.description'),
+        className: 'error',
+        action: {
+          label: t('cmsui.sessionEnded.login'),
+          onAction: () => window.open('/login', '_blank'),
+        },
+      });
+    }
     if (error) {
       config.getUtility({ name: 'show', type: 'toast' }).method({
         title: t('cmsui.saveFailed'),

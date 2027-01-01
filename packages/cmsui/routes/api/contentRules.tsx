@@ -33,7 +33,7 @@ export async function action({
   request,
   context,
 }: ActionFunctionArgs<RouterContextProvider>) {
-  await requireAuthCookie(request);
+  await requireAuthCookie(request, context);
   if (request.method !== 'POST') {
     return json({ message: 'Method not allowed' }, 405);
   }

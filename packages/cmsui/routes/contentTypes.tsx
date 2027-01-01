@@ -23,7 +23,7 @@ export async function loader({
   request,
   context,
 }: LoaderFunctionArgs<RouterContextProvider>) {
-  await requireAuthCookie(request);
+  await requireAuthCookie(request, context);
   const backend = await restApiBackend(context.get(ploneClientContext));
   return { capabilities: toCapabilities(backend) };
 }

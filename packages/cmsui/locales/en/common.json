@@ -506,6 +506,10 @@
       }
     },
     "saveFailed": "Could not save",
+    "sessionEnded": {
+      "description": "Your session has ended. Log in again in another tab, then save here once more. Your changes are still in this page.",
+      "login": "Log in"
+    },
     "form": {
       "fieldsets": "Fieldsets",
       "fieldsetHasErrors": "This fieldset has errors"

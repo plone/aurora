@@ -45,7 +45,7 @@ export async function loader({
   request,
   context,
 }: LoaderFunctionArgs<RouterContextProvider>) {
-  await requireAuthCookie(request);
+  await requireAuthCookie(request, context);
   const b_size = getContentsPageSize();
   const cli = context.get(ploneClientContext);
   const content = context.get(ploneContentContext);
