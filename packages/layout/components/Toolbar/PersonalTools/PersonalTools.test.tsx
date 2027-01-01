@@ -35,6 +35,9 @@ describe('PersonalTools', () => {
     expect(
       screen.getByRole('menuitem', { name: 'Preferences' }),
     ).toHaveAttribute('href', '/@@personal-preferences');
+    expect(
+      screen.getByRole('menuitem', { name: 'Change password' }),
+    ).toHaveAttribute('href', '/@@change-password');
   });
 
   it('uses personal tools actions in place of the default links', async () => {

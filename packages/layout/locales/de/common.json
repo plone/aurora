@@ -81,6 +81,7 @@
       "label": "Persönliche Werkzeuge",
       "profile": "Profil bearbeiten",
       "preferences": "Einstellungen",
+      "changePassword": "Passwort ändern",
       "siteSetup": "Website-Konfiguration",
       "logout": "Abmelden"
     },

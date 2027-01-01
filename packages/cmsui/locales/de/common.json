@@ -646,6 +646,21 @@
       "review": "Änderungen in neuem Tab ansehen",
       "saveAnyway": "Trotzdem speichern",
       "keepEditing": "Weiter bearbeiten"
+    },
+    "changePassword": {
+      "title": "Passwort ändern",
+      "description": "Geben Sie Ihr aktuelles Passwort und zweimal das neue ein.",
+      "currentPassword": "Aktuelles Passwort",
+      "submit": "Passwort ändern",
+      "success": "Ihr Passwort wurde geändert. Verwenden Sie bei der nächsten Anmeldung das neue.",
+      "errors": {
+        "currentRequired": "Geben Sie Ihr aktuelles Passwort ein.",
+        "wrongPassword": "Das aktuelle Passwort ist nicht richtig.",
+        "notAllowed": "Sie dürfen Ihr Passwort nicht ändern. Wenden Sie sich an die Administration der Website.",
+        "otherAccount": "Ihr Konto wird nicht auf dieser Website verwaltet. Deshalb können Sie das Passwort hier nicht ändern.",
+        "sessionEnded": "Ihre Sitzung ist abgelaufen und Ihr Passwort wurde nicht geändert. Melden Sie sich in einem anderen Tab erneut an und versuchen Sie es hier noch einmal.",
+        "failed": "Ihr Passwort konnte nicht geändert werden. Versuchen Sie es in Kürze erneut. Wenn Sie dasselbe Konto für andere Systeme verwenden, ändern Sie das Passwort dort."
+      }
     }
   }
 }

@@ -647,6 +647,21 @@
       "review": "Mostra els canvis en una pestanya nova",
       "saveAnyway": "Desa igualment",
       "keepEditing": "Continua editant"
+    },
+    "changePassword": {
+      "title": "Canvia la contrasenya",
+      "description": "Introduïu la vostra contrasenya actual i, dues vegades, la nova.",
+      "currentPassword": "Contrasenya actual",
+      "submit": "Canvia la contrasenya",
+      "success": "S'ha canviat la vostra contrasenya. Feu servir la nova la propera vegada que inicieu la sessió.",
+      "errors": {
+        "currentRequired": "Introduïu la vostra contrasenya actual.",
+        "wrongPassword": "La contrasenya actual no és correcta.",
+        "notAllowed": "No teniu permís per canviar la vostra contrasenya. Consulteu un administrador del lloc.",
+        "otherAccount": "El vostre compte no es gestiona en aquest lloc, i per això no en podeu canviar la contrasenya aquí.",
+        "sessionEnded": "La vostra sessió ha acabat i la contrasenya no s'ha canviat. Inicieu la sessió de nou en una altra pestanya i torneu-ho a provar aquí.",
+        "failed": "No s'ha pogut canviar la vostra contrasenya. Torneu-ho a provar d'aquí a una estona. Si feu servir el mateix compte en altres sistemes, canvieu la contrasenya allà."
+      }
     }
   }
 }

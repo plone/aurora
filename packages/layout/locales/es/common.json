@@ -81,6 +81,7 @@
       "label": "Herramientas personales",
       "profile": "Editar su perfil",
       "preferences": "Preferencias",
+      "changePassword": "Cambiar la contraseña",
       "siteSetup": "Configuración del sitio",
       "logout": "Cerrar sesión"
     },

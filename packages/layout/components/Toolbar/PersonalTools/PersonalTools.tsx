@@ -1,5 +1,11 @@
 import { ToolbarMenu } from '../ToolbarMenu';
-import { UserIcon, MixerIcon, OutIcon, SettingsIcon } from '@plone/icons';
+import {
+  UserIcon,
+  MixerIcon,
+  OutIcon,
+  SecurityIcon,
+  SettingsIcon,
+} from '@plone/icons';
 import {
   Header,
   Menu,
@@ -129,6 +135,19 @@ export function PersonalTools({ user, actions }: PersonalToolsProps) {
                 <Text slot="label">
                   {t('layout.personalTools.preferences', {
                     defaultValue: 'Preferences',
+                  })}
+                </Text>
+              </MenuItem>
+              <MenuItem
+                href="/@@change-password"
+                textValue={t('layout.personalTools.changePassword', {
+                  defaultValue: 'Change password',
+                })}
+              >
+                <SecurityIcon />
+                <Text slot="label">
+                  {t('layout.personalTools.changePassword', {
+                    defaultValue: 'Change password',
                   })}
                 </Text>
               </MenuItem>

@@ -171,6 +171,7 @@ Otherwise the menu shows its built-in links:
 | ----------- | ------------------------- | ---------------------------------------------------------- |
 | Profile     | `/@@personal-information` | always                                                     |
 | Preferences | `/@@personal-preferences` | always                                                     |
+| Change password | `/@@change-password` | always                                                 |
 | Site setup  | `/@@controlpanel`         | when the `user` category contains the `plone_setup` action |
 | Log out     | `/logout`                 | always                                                     |
 
@@ -244,6 +245,20 @@ The following example adds a `personal_tools` category with the same links as th
       <property name="available_expr">python:member is not None</property>
       <property name="permissions">
         <element value="View" />
+      </property>
+      <property name="visible">True</property>
+    </object>
+    <object name="change_password"
+            meta_type="CMF Action"
+            i18n:domain="plone"
+    >
+      <property name="title"
+                i18n:translate=""
+      >Change Password</property>
+      <property name="url_expr">string:/@@change-password</property>
+      <property name="available_expr">python:member is not None</property>
+      <property name="permissions">
+        <element value="Set own password" />
       </property>
       <property name="visible">True</property>
     </object>

@@ -647,6 +647,21 @@
       "review": "Ver as alterações em uma nova aba",
       "saveAnyway": "Salvar mesmo assim",
       "keepEditing": "Continuar editando"
+    },
+    "changePassword": {
+      "title": "Alterar senha",
+      "description": "Digite sua senha atual e, duas vezes, a nova.",
+      "currentPassword": "Senha atual",
+      "submit": "Alterar senha",
+      "success": "Sua senha foi alterada. Use a nova na próxima vez que entrar.",
+      "errors": {
+        "currentRequired": "Digite sua senha atual.",
+        "wrongPassword": "A senha atual não está correta.",
+        "notAllowed": "Você não tem permissão para alterar sua senha. Fale com um administrador do site.",
+        "otherAccount": "Sua conta não é gerenciada neste site, por isso não é possível alterar a senha aqui.",
+        "sessionEnded": "Sua sessão terminou e sua senha não foi alterada. Entre novamente em outra aba e tente aqui mais uma vez.",
+        "failed": "Não foi possível alterar sua senha. Tente novamente em alguns instantes. Se você usa a mesma conta em outros sistemas, altere a senha lá."
+      }
     }
   }
 }

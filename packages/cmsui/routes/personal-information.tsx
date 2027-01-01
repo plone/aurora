@@ -128,6 +128,11 @@ export default function PersonalInformation() {
             </form>
           </WidgetContextProvider>
         </FormProvider>
+        <p className="mt-6">
+          <Link href="/@@change-password">
+            {t('cmsui.changePassword.title')}
+          </Link>
+        </p>
       </Container>
     </main>
   );

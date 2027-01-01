@@ -16,6 +16,11 @@ export default function install(config: ConfigType) {
         file: '@plone/cmsui/routes/personal-preferences.tsx',
       },
       {
+        type: 'route',
+        path: '@@change-password',
+        file: '@plone/cmsui/routes/change-password.tsx',
+      },
+      {
         type: 'prefix',
         path: 'login',
         children: [
