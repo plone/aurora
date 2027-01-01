@@ -8,6 +8,21 @@
 
 <!-- towncrier release notes start -->
 
+## 1.0.0-alpha.41 (2027-01-01)
+
+### Feature
+
+- Marked each top-level block with `data-theme-previous` and `data-theme-next`, which tell whether the block theme changes from the block before it or to the block after it. @sneridagh [#668](https://github.com/plone/aurora/issues/668)
+
+### Bugfix
+
+- Added `migrateVoltoTextBlock`, which gives the theme of a text block of Volto to its nodes. The migration of lists keeps the theme for each item. @sneridagh [#660](https://github.com/plone/aurora/issues/660)
+- An indented block sets its indent as `--block-indent` too, and its margin can be turned off with `--block-indent-margin`, so the band of its block theme can reach the edge. @sneridagh 
+
+### Internal
+
+- Kept the usual room around blocks with a theme in the comparison of two versions. @sneridagh [#668](https://github.com/plone/aurora/issues/668)
+
 ## 1.0.0-alpha.40 (2027-01-01)
 
 ### Feature

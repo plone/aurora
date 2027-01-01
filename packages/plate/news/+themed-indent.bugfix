@@ -1,1 +1,0 @@
-An indented block sets its indent as `--block-indent` too, and its margin can be turned off with `--block-indent-margin`, so the band of its block theme can reach the edge. @sneridagh
