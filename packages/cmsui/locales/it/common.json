@@ -638,8 +638,16 @@
       "lostTitle": "{{name}} sta modificando ora questo elemento",
       "lostDescription": "Non puoi salvare finché l'elemento non viene sbloccato. Le tue modifiche restano in questa pagina.",
       "regainedTitle": "Puoi salvare di nuovo",
-      "regainedDescription": "Nel frattempo {{name}} potrebbe aver modificato l'elemento. Se salvi ora, la tua versione sostituisce l'altra nei campi che hai modificato.",
+      "regainedDescription": "Nel frattempo {{name}} potrebbe aver modificato l'elemento. Se queste modifiche riguardano gli stessi campi delle tue, ti verrà chiesta conferma prima che la tua versione le sostituisca.",
       "saveRefused": "Un'altra persona sta modificando l'elemento. Le tue modifiche restano nel modulo."
+    },
+    "saveConflict": {
+      "title": "L'elemento è cambiato dopo che l'hai aperto",
+      "lastSaved": "{{name}} l'ha salvato l'ultima volta il {{date}}.",
+      "description": "Alcuni campi che hai modificato hanno ora un nuovo contenuto. Le tue modifiche non sono ancora salvate e restano nel modulo. Se salvi comunque, la tua versione sostituisce quella nuova in questi campi.",
+      "review": "Vedi le modifiche in una nuova scheda",
+      "saveAnyway": "Salva comunque",
+      "keepEditing": "Continua a modificare"
     }
   }
 }

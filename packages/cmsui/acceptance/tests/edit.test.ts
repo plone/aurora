@@ -89,7 +89,10 @@ test('saves only the fields that changed', async ({ page }) => {
   await page.keyboard.type('Hello world!');
   let save = page.waitForRequest(isSave);
   await page.getByRole('button', { name: 'Save' }).click();
-  expect(Object.keys((await save).postDataJSON())).toEqual(['blocks']);
+  expect(Object.keys((await save).postDataJSON())).toEqual([
+    'blocks',
+    '@original',
+  ]);
   await page.waitForURL((url) => url.pathname === '/partial-save');
 
   // A field of the Metadata tab goes alone, without the untouched blocks.
@@ -99,7 +102,10 @@ test('saves only the fields that changed', async ({ page }) => {
   await description.fill('A new description');
   save = page.waitForRequest(isSave);
   await page.getByRole('button', { name: 'Save' }).click();
-  expect(Object.keys((await save).postDataJSON())).toEqual(['description']);
+  expect(Object.keys((await save).postDataJSON())).toEqual([
+    'description',
+    '@original',
+  ]);
   await page.waitForURL((url) => url.pathname === '/partial-save');
 
   // Both changes are stored.

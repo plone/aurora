@@ -411,6 +411,92 @@ describe('Edit route', () => {
       });
     });
 
+    describe('with the original values of the fields', () => {
+      const save = async (current: object, getHistory = vi.fn()) => {
+        const updateContent = vi.fn().mockResolvedValue({});
+        const context = new RouterContextProvider();
+        context.set(ploneClientContext, { updateContent, getHistory } as any);
+        context.set(ploneUserContext, { id: 'john' } as any);
+        context.set(ploneContentContext, {
+          ...mockContent,
+          modified: '2027-01-01T10:05:00+00:00',
+          ...current,
+        } as any);
+        const request = new Request('http://example.com/my-page/edit', {
+          method: 'PATCH',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            title: 'Updated',
+            '@original': {
+              title: 'My Page',
+              modified: '2027-01-01T10:00:00+00:00',
+            },
+          }),
+        });
+        const result: any = await action({
+          request,
+          params: { '*': 'my-page' },
+          context,
+          pattern: '/my-page/edit',
+          url: new URL(request.url),
+        });
+        return { result, updateContent };
+      };
+
+      it('saves nothing when someone else changed them, and says who', async () => {
+        const version = (number: number, time: string, fullname: string) => ({
+          version: number,
+          time,
+          actor: { fullname },
+        });
+        const getHistory = vi.fn().mockResolvedValue({
+          data: [
+            version(4, '2027-01-01T10:05:00+00:00', 'Jane Doe'),
+            version(3, '2027-01-01T10:04:00+00:00', 'Jane Doe'),
+            { type: 'workflow', time: '2027-01-01T10:02:00+00:00' },
+            version(2, '2027-01-01T10:00:00+00:00', 'John'),
+          ],
+        });
+        const { result, updateContent } = await save(
+          { title: 'From Jane' },
+          getHistory,
+        );
+
+        expect(updateContent).not.toHaveBeenCalled();
+        expect(result.init.status).toBe(409);
+        expect(result.data).toEqual({
+          changed: {
+            name: 'Jane Doe',
+            date: '2027-01-01T10:05:00+00:00',
+            changesPath: '/@@diff/my-page?base=2&compare=4',
+          },
+        });
+      });
+
+      it('warns without a history too', async () => {
+        const { result } = await save(
+          { title: 'From Jane' },
+          vi.fn().mockRejectedValue({ status: 404 }),
+        );
+        expect(result.data).toEqual({ changed: {} });
+      });
+
+      it('saves only the changes when the fields are the same', async () => {
+        const { updateContent } = await save({ description: 'From Jane' });
+        expect(updateContent).toHaveBeenCalledWith(
+          expect.objectContaining({ data: { title: 'Updated' } }),
+        );
+      });
+
+      it('leaves an item that someone else has locked to Plone', async () => {
+        const { updateContent } = await save({
+          title: 'From Jane',
+          lock: { locked: true, creator: 'jane', token: 'abc' },
+        });
+        expect(updateContent).toHaveBeenCalled();
+      });
+    });
+
     it('rethrows other errors', async () => {
       const failure = { status: 500, data: { message: 'Boom' } };
       config.settings.apiPath = 'http://example.com';

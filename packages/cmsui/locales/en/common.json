@@ -636,8 +636,16 @@
       "lostTitle": "{{name}} is editing this item now",
       "lostDescription": "You can't save until the item is unlocked. Your changes stay on this page.",
       "regainedTitle": "You can save again",
-      "regainedDescription": "{{name}} may have changed the item in the meantime. If you save now, your version replaces theirs in the fields that you changed.",
+      "regainedDescription": "{{name}} may have changed the item in the meantime. If those changes are in the same fields as yours, you are asked before your version replaces them.",
       "saveRefused": "Someone else is editing the item. Your changes stay in the form."
+    },
+    "saveConflict": {
+      "title": "The item was changed after you opened it",
+      "lastSaved": "{{name}} last saved it on {{date}}.",
+      "description": "Fields that you changed have new content now. Your changes aren't saved yet, and stay in the form. If you save anyway, your version replaces the new one in those fields.",
+      "review": "See the changes in a new tab",
+      "saveAnyway": "Save anyway",
+      "keepEditing": "Keep editing"
     }
   }
 }

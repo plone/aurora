@@ -636,8 +636,16 @@
       "lostTitle": "{{name}} bearbeitet diesen Inhalt jetzt",
       "lostDescription": "Sie können erst speichern, wenn der Inhalt entsperrt ist. Ihre Änderungen bleiben auf dieser Seite erhalten.",
       "regainedTitle": "Sie können wieder speichern",
-      "regainedDescription": "{{name}} hat den Inhalt in der Zwischenzeit möglicherweise geändert. Wenn Sie jetzt speichern, ersetzt Ihre Version die andere in den Feldern, die Sie geändert haben.",
+      "regainedDescription": "{{name}} hat den Inhalt in der Zwischenzeit möglicherweise geändert. Wenn diese Änderungen dieselben Felder betreffen wie Ihre, werden Sie gefragt, bevor Ihre Version sie ersetzt.",
       "saveRefused": "Eine andere Person bearbeitet den Inhalt. Ihre Änderungen bleiben im Formular erhalten."
+    },
+    "saveConflict": {
+      "title": "Der Inhalt wurde geändert, nachdem Sie ihn geöffnet haben",
+      "lastSaved": "{{name}} hat ihn zuletzt am {{date}} gespeichert.",
+      "description": "Felder, die Sie geändert haben, haben jetzt einen neuen Inhalt. Ihre Änderungen sind noch nicht gespeichert und bleiben im Formular erhalten. Wenn Sie trotzdem speichern, ersetzt Ihre Version in diesen Feldern die neue.",
+      "review": "Änderungen in neuem Tab ansehen",
+      "saveAnyway": "Trotzdem speichern",
+      "keepEditing": "Weiter bearbeiten"
     }
   }
 }
