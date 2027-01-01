@@ -5,7 +5,7 @@ export const ploneAuth = ['admin', 'secret'];
 
 async function cookieExists(page: Page) {
   const cookies = await page.context().cookies();
-  return cookies.some((cookie) => cookie.name === 'auth_seven');
+  return cookies.some((cookie) => cookie.name === 'aurora_auth');
 }
 
 test.describe('Login Route Tests', () => {

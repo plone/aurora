@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
 import { RouterContextProvider } from 'react-router';
-import { cookie } from '@plone/react-router';
+import { cookie, setAuthOnResponse } from '@plone/react-router';
 import { ploneClientContext } from '@plone/react-router/context';
 import { action } from './login-renew';
 
@@ -8,6 +8,13 @@ const jwt = (payload: object) =>
   `e30.${Buffer.from(JSON.stringify(payload)).toString('base64url')}.x`;
 
 const inAnHour = () => Math.floor(Date.now() / 1000) + 3600;
+
+/** The `Cookie` header of a session with a token. */
+const sessionCookies = async (token: string) =>
+  (await setAuthOnResponse(new Response(), token)).headers
+    .getSetCookie()
+    .map((header) => header.split(';')[0])
+    .join('; ');
 
 async function renew(
   loginRenew = vi.fn(),
@@ -23,7 +30,7 @@ async function renew(
     method,
     headers: {
       'Sec-Fetch-Site': site,
-      ...(token && { Cookie: await cookie.serialize(token) }),
+      ...(token && { Cookie: await sessionCookies(token) }),
     },
   });
   return action({
@@ -51,7 +58,7 @@ describe('@login-renew', () => {
     expect(JSON.parse(body).expiresAt).toBe(exp);
 
     const header = response.headers.get('Set-Cookie')!;
-    expect(await cookie.parse(header)).toBe(token);
+    expect(await cookie.parse(header)).toMatchObject({ token });
     expect(header).toContain('HttpOnly');
     expect(header).toContain('SameSite=Lax');
     expect(header).toContain('Path=/');

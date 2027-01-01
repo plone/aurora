@@ -28,27 +28,25 @@ const authCookieOptions: CookieOptions = {
  * older request can overwrite this cookie after a logout, or after a renewal.
  * Two more cookies settle what counts:
  *
- * - `auth_seven_session` has the id of the session that is open. Only a login
+ * - `aurora_auth_session` has the id of the session that is open. Only a login
  *   and a logout set it. A renewal keeps the id, so the token that it brings
  *   after the logout doesn't count.
- * - `auth_seven_refused` tells which token the backend refused, so a newer one
+ * - `aurora_auth_refused` tells which token the backend refused, so a newer one
  *   isn't lost with it.
  */
-export const cookie = createCookie('auth_seven', authCookieOptions);
+export const cookie = createCookie('aurora_auth', authCookieOptions);
 
-const sessionCookie = createCookie('auth_seven_session', {
-  ...authCookieOptions,
-  // The token decides when a session ends. This one has to last longer, and
-  // browsers keep no cookie for more than 400 days.
+// The token decides when a session ends. The cookie with its id has to last
+// longer, and browsers keep none for more than 400 days.
+const SESSION_COOKIE_LIFETIME = {
+  expires: undefined,
   maxAge: 400 * 24 * 60 * 60,
-});
+};
+const sessionCookie = createCookie('aurora_auth_session', authCookieOptions);
 
-const refusedCookie = createCookie('auth_seven_refused', authCookieOptions);
+const refusedCookie = createCookie('aurora_auth_refused', authCookieOptions);
 
-/** The id in `sessionCookie` after a logout: no token has it. */
-const NO_SESSION = 'none';
-
-type AuthCookie = { token: string; session?: string };
+type AuthCookie = { token: string; session: string };
 type SerializeOptions = Parameters<typeof cookie.serialize>[1];
 
 /** Language preference shared by i18n detection and the preferences form. */
@@ -81,15 +79,10 @@ const parseCookie = async (
   }
 };
 
-/**
- * The token and the session's id of a request. A cookie with only the token,
- * set before the sessions had an id, counts until the next logout.
- */
+/** The token and the session's id of a request, if its session is open. */
 async function getSession(request: Request): Promise<AuthCookie | undefined> {
-  const value = await parseCookie(cookie, request);
-  const auth: AuthCookie | undefined =
-    typeof value === 'string' ? { token: value } : value;
-  if (!auth?.token) return undefined;
+  const auth: AuthCookie | undefined = await parseCookie(cookie, request);
+  if (!auth?.token || !auth.session) return undefined;
 
   if (auth.session !== (await parseCookie(sessionCookie, request))) {
     return undefined;
@@ -140,19 +133,6 @@ export async function hasOpenSession(request: Request): Promise<boolean> {
   return !!token && getTokenExpiresIn(token) !== 0;
 }
 
-async function appendSession(
-  response: Response,
-  session: string,
-  // The expiration is the token's.
-  { expires, maxAge, ...options }: NonNullable<SerializeOptions> = {},
-) {
-  response.headers.append(
-    'Set-Cookie',
-    await sessionCookie.serialize(session, options),
-  );
-  return response;
-}
-
 /** Logs a user in: starts a session with the token of a login. */
 export async function setAuthOnResponse(
   response: Response,
@@ -164,12 +144,19 @@ export async function setAuthOnResponse(
     'Set-Cookie',
     await cookie.serialize({ token, session } satisfies AuthCookie, options),
   );
-  return appendSession(response, session, options);
+  response.headers.append(
+    'Set-Cookie',
+    await sessionCookie.serialize(session, {
+      ...options,
+      ...SESSION_COOKIE_LIFETIME,
+    }),
+  );
+  return response;
 }
 
 /**
- * Gives the session of a request a new token. If the user logs out before the
- * response arrives, they stay logged out.
+ * Gives the open session of a request a new token. If the user logs out before
+ * the response arrives, they stay logged out.
  */
 export async function renewAuthOnResponse(
   request: Request,
@@ -178,10 +165,12 @@ export async function renewAuthOnResponse(
   options?: SerializeOptions,
 ) {
   const session = (await getSession(request))?.session;
-  response.headers.append(
-    'Set-Cookie',
-    await cookie.serialize(session ? { token, session } : token, options),
-  );
+  if (session) {
+    response.headers.append(
+      'Set-Cookie',
+      await cookie.serialize({ token, session } satisfies AuthCookie, options),
+    );
+  }
   return response;
 }
 
@@ -194,7 +183,11 @@ export async function clearAuthOnResponse(
     'Set-Cookie',
     await getClearAuthCookieHeader(options),
   );
-  return appendSession(response, NO_SESSION, options);
+  response.headers.append(
+    'Set-Cookie',
+    await sessionCookie.serialize('', { maxAge: 0, ...options }),
+  );
+  return response;
 }
 
 /**

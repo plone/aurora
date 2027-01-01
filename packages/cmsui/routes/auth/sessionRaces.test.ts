@@ -3,7 +3,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { RouterContextProvider, type LoaderFunctionArgs } from 'react-router';
 import config from '@plone/registry';
-import { cookie, getAuthFromRequest } from '@plone/react-router';
+import { getAuthFromRequest } from '@plone/react-router';
 import { ploneClientContext } from '@plone/react-router/context';
 import { action as renewAction } from '../api/login-renew';
 import { action as loginAction } from './login';
@@ -78,38 +78,24 @@ describe('the session, when responses arrive late', () => {
     return browser;
   };
 
-  /** A cookie from before the sessions had an id, or from an add-on. */
-  const loggedInWithPlainCookie = async () => {
-    const browser = new Browser();
-    const response = new Response();
-    response.headers.append('Set-Cookie', await cookie.serialize('first'));
-    browser.receive(response);
-    return browser;
-  };
+  it('renews', async () => {
+    const browser = await loggedIn();
+    expect(await browser.token()).toBe('first');
+    browser.receive(await renew(browser, 'second'));
+    expect(await browser.token()).toBe('second');
+    browser.receive(await renew(browser, 'third'));
+    expect(await browser.token()).toBe('third');
+  });
 
-  describe.each([
-    ['a login', loggedIn],
-    ['a cookie with only the token', loggedInWithPlainCookie],
-  ])('after %s', (_, start) => {
-    it('renews', async () => {
-      const browser = await start();
-      expect(await browser.token()).toBe('first');
-      browser.receive(await renew(browser, 'second'));
-      expect(await browser.token()).toBe('second');
-      browser.receive(await renew(browser, 'third'));
-      expect(await browser.token()).toBe('third');
-    });
-
-    it('stays logged out when a renewal arrives after the logout', async () => {
-      const browser = await start();
-      const late = await renew(browser, 'second');
-      browser.receive(await logoutLoader());
-      browser.receive(late);
-      expect(await browser.token()).toBeUndefined();
-      // And the user can log in again.
-      browser.receive(await logIn(browser, 'third'));
-      expect(await browser.token()).toBe('third');
-    });
+  it('stays logged out when a renewal arrives after the logout', async () => {
+    const browser = await loggedIn();
+    const late = await renew(browser, 'second');
+    browser.receive(await logoutLoader());
+    browser.receive(late);
+    expect(await browser.token()).toBeUndefined();
+    // And the user can log in again.
+    browser.receive(await logIn(browser, 'third'));
+    expect(await browser.token()).toBe('third');
   });
 
   it('never goes back to an earlier user', async () => {

@@ -1,13 +1,20 @@
 import { expect, describe, it, vi, afterEach } from 'vitest';
 import { RouterContextProvider } from 'react-router';
 import config from '@plone/registry';
-import { cookie } from '@plone/react-router';
+import { setAuthOnResponse } from '@plone/react-router';
 import {
   ploneClientContext,
   ploneContentContext,
   ploneSiteContext,
 } from '@plone/react-router/context';
 import { action, loader } from './login';
+
+/** The `Cookie` header of a session with a token. */
+const sessionCookies = async (token: string) =>
+  (await setAuthOnResponse(new Response(), token)).headers
+    .getSetCookie()
+    .map((header) => header.split(';')[0])
+    .join('; ');
 
 describe('Login route', () => {
   afterEach(() => {
@@ -44,7 +51,7 @@ describe('Login route', () => {
       expect(result).toBeInstanceOf(Response);
       expect(result.status).toBe(302);
       expect(result.headers.get('Location')).toBe('/en/press');
-      expect(result.headers.get('Set-Cookie')).toContain('auth_seven=');
+      expect(result.headers.get('Set-Cookie')).toContain('aurora_auth=');
     });
 
     it('gives the cookie the expiration of the token', async () => {
@@ -97,7 +104,7 @@ describe('Login route', () => {
   describe('loader', () => {
     it('sends an already-logged-in visitor back to return_url', async () => {
       const request = new Request('http://example.com/login?return_url=/sv', {
-        headers: { Cookie: await cookie.serialize('a.jwt.token') },
+        headers: { Cookie: await sessionCookies('a.jwt.token') },
       });
       const context = new RouterContextProvider();
       context.set(ploneContentContext, {} as any);

@@ -31,6 +31,27 @@ It is usually better and quicker to move your items into new locations and copy 
 
 ## Upgrading to Plone Aurora
 
+(upgrade-guide-auth-cookie)=
+
+### The login cookie is now `aurora_auth`
+
+```{versionchanged} 1.0.0-alpha.42
+These steps apply when you upgrade from Plone Aurora 1.0.0-alpha.41 or earlier to 1.0.0-alpha.42 or later.
+```
+
+The cookie with the token of the logged in user was called `auth_seven`, and is now `aurora_auth`.
+Besides the token, it has the identifier of the session, which the new cookie `aurora_auth_session` has too.
+
+After the upgrade, every user has to log in once more.
+
+In your add-ons and projects:
+
+-   If you read the cookie, call `getAuthFromRequest` of `@plone/react-router` instead.
+-   If you set the cookie, for example for single sign-on, call `setAuthOnResponse` instead.
+    See {doc}`../how-to-guides/keep-users-logged-in`.
+-   If your tests look for `auth_seven`, rename it to `aurora_auth`.
+    If they set it, they now have to set `aurora_auth_session` too, with the headers that `setAuthOnResponse` gives.
+
 (upgrade-guide-icons-without-tailwind)=
 
 ### `@plone/icons` needs no Tailwind and no stylesheet

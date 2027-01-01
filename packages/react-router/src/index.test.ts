@@ -1,7 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
 import { RouterContextProvider } from 'react-router';
 import {
-  cookie,
   localeCookie,
   getReturnUrl,
   getTokenExpiration,
@@ -14,6 +13,13 @@ import {
 } from './index';
 import { getAddonRoutesConfig } from './routes';
 import type { ReactRouterRouteEntry } from '@plone/types';
+
+/** The `Cookie` header of a session with a token. */
+const sessionCookies = async (token: string) =>
+  (await setAuthOnResponse(new Response(), token)).headers
+    .getSetCookie()
+    .map((header) => header.split(';')[0])
+    .join('; ');
 
 describe('getAddonRoutesConfig', () => {
   const addonsInfo = [
@@ -333,7 +339,7 @@ describe('getReturnUrl', () => {
 describe('redirectIfLoggedInLoader', () => {
   const loggedInRequest = async (url: string) =>
     new Request(url, {
-      headers: { Cookie: await cookie.serialize('a.jwt.token') },
+      headers: { Cookie: await sessionCookies('a.jwt.token') },
     });
 
   // The loader throws its redirect; return the Location it carried, or the
@@ -432,7 +438,7 @@ describe('session', () => {
     `e30.${Buffer.from(JSON.stringify(payload)).toString('base64url')}.x`;
   const requestWith = async (token: string) =>
     new Request('http://example.com/', {
-      headers: { Cookie: await cookie.serialize(token) },
+      headers: { Cookie: await sessionCookies(token) },
     });
 
   it('reads when a token expires', () => {

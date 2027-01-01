@@ -2,7 +2,7 @@ import { expect, describe, it, vi, afterEach } from 'vitest';
 import { render, screen } from '@testing-library/react';
 import { createRoutesStub, data, RouterContextProvider } from 'react-router';
 import config from '@plone/registry';
-import { cookie, getAuthFromRequest } from '@plone/react-router';
+import { getAuthFromRequest, setAuthOnResponse } from '@plone/react-router';
 import { Layout, ErrorBoundary } from './root';
 import { loader } from './root.server';
 import {
@@ -18,6 +18,13 @@ vi.mock('./i18next.server', () => ({
   i18nextMiddleware: vi.fn(),
   getLocale: vi.fn().mockReturnValue('en'),
 }));
+
+/** The `Cookie` header of a session with a token. */
+const sessionCookies = async (token: string) =>
+  (await setAuthOnResponse(new Response(), token)).headers
+    .getSetCookie()
+    .map((header) => header.split(';')[0])
+    .join('; ');
 
 async function renderStub() {
   const Stub = createRoutesStub([
@@ -138,9 +145,8 @@ describe('loader', () => {
     const mockContent = { '@id': 'http://example.com/', title: 'Home' };
     const mockSite = { '@id': 'http://example.com/' };
     const withToken = async (token: string, cookies = '') => {
-      const [pair] = (await cookie.serialize(token)).split(';');
       return new Request('http://example.com', {
-        headers: { Cookie: `${pair}; ${cookies}` },
+        headers: { Cookie: `${await sessionCookies(token)}; ${cookies}` },
       });
     };
     const request = await withToken('old');
@@ -161,7 +167,7 @@ describe('loader', () => {
     expect(result.data.content).toEqual(mockContent);
     // The browser may have got a renewed token before this answer arrives.
     const header = result.init.headers['Set-Cookie'] as string;
-    expect(header).not.toMatch(/^auth_seven=/);
+    expect(header).not.toMatch(/^aurora_auth=/);
     const [refused] = header.split(';');
     expect(
       await getAuthFromRequest(await withToken('old', refused)),
@@ -179,7 +185,7 @@ describe('loader', () => {
       config.settings.defaultLanguage = 'en';
       config.settings.supportedLanguages = ['en'];
       const request = new Request('http://example.com', {
-        headers: token ? { Cookie: await cookie.serialize(token) } : {},
+        headers: token ? { Cookie: await sessionCookies(token) } : {},
       });
       const context = new RouterContextProvider();
       context.set(ploneClientContext, {} as any);

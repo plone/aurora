@@ -1,1 +1,1 @@
-Added `getTokenExpiration`, `getTokenExpiresIn` and `hasOpenSession`, to know when a session ends, and `renewAuthOnResponse` and `refuseAuthOnResponse`, to renew it or to drop a token that the backend refused. The `auth_seven` cookie now has the id of the session next to the token: read it with `getAuthFromRequest`. @sneridagh
+Added `getTokenExpiration`, `getTokenExpiresIn` and `hasOpenSession`, to know when a session ends, and `renewAuthOnResponse` and `refuseAuthOnResponse`, to renew it or to drop a token that the backend refused. @sneridagh

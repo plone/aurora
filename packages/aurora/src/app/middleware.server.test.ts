@@ -558,7 +558,7 @@ describe('middleware', () => {
     it('retries resource requests anonymously after a 401 and drops the refused token', async () => {
       const request = new Request('http://example.com', {
         headers: {
-          Cookie: 'auth_seven=token',
+          Cookie: 'aurora_auth=token',
         },
       });
       const context = new RouterContextProvider();

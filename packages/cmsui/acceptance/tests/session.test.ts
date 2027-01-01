@@ -1,12 +1,11 @@
 import type { Page } from '@playwright/test';
 import { expect, test } from '../../../tooling/playwright/test';
-import { login } from '../../../tooling/playwright/login';
+import { login, openSession } from '../../../tooling/playwright/login';
 import { createContent } from '../../../tooling/playwright/content';
 import { waitForPlateEditorReady } from '../../../tooling/playwright/plate';
-import { cookie } from '../../../react-router/src/index';
 
 const authCookie = async (page: Page) =>
-  (await page.context().cookies()).find(({ name }) => name === 'auth_seven');
+  (await page.context().cookies()).find(({ name }) => name === 'aurora_auth');
 
 const titleField = (page: Page) =>
   page.getByRole('textbox', { name: 'Title', exact: true });
@@ -61,7 +60,7 @@ for (const transition of [undefined, 'publish'] as const) {
   } page when the session is over`, async ({ page }) => {
     const id = `session-${transition ?? 'private'}`;
     await changeTitle(page, id, transition);
-    await page.context().clearCookies({ name: 'auth_seven' });
+    await page.context().clearCookies({ name: 'aurora_auth' });
 
     await page.getByRole('button', { name: 'Save' }).click();
     const notice = page.getByRole('alertdialog', { name: 'Could not save' });
@@ -92,7 +91,7 @@ test('says that the session is over, without leaving the editor', async ({
 }) => {
   await page.clock.install();
   await changeTitle(page, 'session-notice');
-  await page.context().clearCookies({ name: 'auth_seven' });
+  await page.context().clearCookies({ name: 'aurora_auth' });
 
   await page.clock.fastForward('06:00:10');
   // The second try, in case another tab was renewing the session.
@@ -129,41 +128,25 @@ const expectLoggedIn = async (page: Page, isLoggedIn: boolean) => {
   await expect(page).toHaveURL(isLoggedIn ? /@@edit/ : /login/);
 };
 
-for (const [name, logIn] of [
-  [
-    'the login page',
-    async (page: Page) => {
-      await page.goto('/login', { waitUntil: 'networkidle' });
-      await page.getByLabel('username').fill('admin');
-      await page.getByLabel('password').fill('secret');
-      await page.getByRole('button', { name: /sign in/i }).click();
-      await expect.poll(() => authCookie(page)).toBeTruthy();
-    },
-  ],
-  ['a cookie with only the token', login],
-] as const) {
-  test(`stays logged out when a renewal arrives late, after ${name}`, async ({
-    page,
-  }) => {
-    await page.clock.install();
-    await logIn(page);
-    await page.goto('/', { waitUntil: 'networkidle' });
-    const renewal = await holdResponse(page, '**/@login-renew');
-    const arrived = page.waitForResponse('**/@login-renew');
-    await page.clock.fastForward('06:00:10');
-    await renewal.isAnswered;
+test('stays logged out when a renewal arrives late', async ({ page }) => {
+  await page.clock.install();
+  await login(page);
+  await page.goto('/', { waitUntil: 'networkidle' });
+  const renewal = await holdResponse(page, '**/@login-renew');
+  const arrived = page.waitForResponse('**/@login-renew');
+  await page.clock.fastForward('06:00:10');
+  await renewal.isAnswered;
 
-    const otherTab = await page.context().newPage();
-    await otherTab.goto('/logout');
-    renewal.release();
-    await (await arrived).finished();
-    await expectLoggedIn(otherTab, false);
+  const otherTab = await page.context().newPage();
+  await otherTab.goto('/logout');
+  renewal.release();
+  await (await arrived).finished();
+  await expectLoggedIn(otherTab, false);
 
-    // A new login counts.
-    await login(otherTab);
-    await expectLoggedIn(otherTab, true);
-  });
-}
+  // A new login counts.
+  await login(otherTab);
+  await expectLoggedIn(otherTab, true);
+});
 
 test('keeps a new session when the answer to the old token arrives late', async ({
   page,
@@ -173,12 +156,7 @@ test('keeps a new session when the answer to the old token arrives late', async 
   const refused = `${btoa('{"alg":"HS256"}')}.${btoa(
     '{"sub":"admin","exp":4102444800}',
   )}.x`.replaceAll('=', '');
-  const [name, value] = (await cookie.serialize(refused))
-    .split(';')[0]
-    .split(/=(.*)/s);
-  await page
-    .context()
-    .addCookies([{ name, value, url: page.url(), httpOnly: true }]);
+  await openSession(page, refused);
 
   const read = await holdResponse(page, /\?late/);
   const arrived = page.evaluate(() =>
