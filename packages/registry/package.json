@@ -83,6 +83,10 @@
       "import": "./dist/addon-registry/create-app-info-loader.js",
       "default": "./dist/addon-registry/create-app-info-loader.cjs"
     },
+    "./shadowing": {
+      "import": "./dist/addon-registry/shadowing.js",
+      "default": "./dist/addon-registry/shadowing.cjs"
+    },
     "./vite-plugin": {
       "types": "./vite-plugin.d.ts",
       "import": "./vite-plugin.js"

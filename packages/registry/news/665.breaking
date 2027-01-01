@@ -1,0 +1,1 @@
+Shadows that Plone Aurora ignored until now can take effect: check the `customizations` folders of your add-ons. `@plone/registry/vite-plugin` no longer exports `relativeToAbsoluteImportPlugin`. Volto isn't affected. @sneridagh

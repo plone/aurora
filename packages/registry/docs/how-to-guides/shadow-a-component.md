@@ -13,7 +13,8 @@ Component or module shadowing is a technique that allows you to define an altern
 You normally would want to override a module from another add-on.
 This add-on should not be transpiled.
 
-This technique relies on the `resolve.alias` feature of the bundlers, so the module is effectively being replaced by the alternative one supplied.
+In Volto, this technique relies on the `resolve.alias` feature of webpack, so the module is effectively being replaced by the alternative one supplied.
+In Plone Aurora, the Vite plugin of `@plone/registry` replaces the file that an import leads to, and a shadow can also import the original.
 You will need to modify some imports in the alternative module to comply with the new placement and convert relative imports to absolute ones.
 
 To override the component, first, you should identify the component you want to shadow in the package.
