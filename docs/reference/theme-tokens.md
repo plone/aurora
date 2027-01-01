@@ -192,6 +192,8 @@ A theme sets one to change it.
 `--block-spacing-after`, `--block-background`, `--block-theme-paint`, and `--block-theme-spacing-before` are registered with `inherits: false`.
 A theme sets them on a block selector, such as `.block-callout`, not on `.content-area`.
 The framework sets `--block-width` on sections and blocks, so a theme doesn't set it.
+It also sets `--block-indent`, the indent of an indented block such as a list item, and `--block-indent-margin`, which turns off the left margin of an indented block with a block theme, so its color reaches the edge.
+They are internal: a theme doesn't set them either.
 
 The header of {file}`packages/theming/styles/tokens.css` lists the hooks.
 {doc}`../how-to-guides/style-blocks-in-a-theme` shows their defaults, and how a theme styles blocks.

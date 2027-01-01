@@ -77,8 +77,10 @@
 
 /* An indented piece, such as a list item, has a left margin. A block theme is
    painted to the edge, so there the indent goes inside the colour: the same
-   place for the content. Both properties are set or read by the block's own
-   element, so an indented block inside it keeps its margin. */
+   place for the content. Internal, not hooks for themes: `@plone/plate` sets
+   `--block-indent` with the margin, and the rules below turn the margin off
+   with `--block-indent-margin`. They aren't inherited, so an indented block
+   inside a block theme keeps its margin. */
 @property --block-indent {
   inherits: false;
   syntax: '*';

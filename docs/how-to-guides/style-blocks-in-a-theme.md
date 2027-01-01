@@ -139,7 +139,7 @@ Blocks don't set outer margins or padding; they set the value of their gap inste
 | `--gutter`                                                                          | `calc(var(--spacing) * 4)` | The room on both sides of the page: of the header and footer sections and of each block of the content. Set it on `.app-slot`, or on `:root`. In the editor, the editor's own padding is the gutter.                                                                                                                                                                                       |
 | `--content-spacing`                                                                 | `calc(var(--spacing) * 8)` | The room between the content and the header and footer, in the Public UI. Set it on `.app-slot`, or on `:root`.                                                                                                                                                                                                                                                                            |
 
-`--block-width` holds a block's computed width, and `--block-size`, `--block-margin`, and `--block-float` hold the image block's style fields.
+`--block-width` holds a block's computed width, `--block-indent` holds the indent of an indented block, such as a list item, and `--block-size`, `--block-margin`, and `--block-float` hold the image block's style fields.
 The framework sets them; don't set them in a theme.
 `--block-grid-column-size` holds a grid column's width weight.
 See {doc}`configure-grid-blocks`.
