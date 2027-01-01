@@ -8,6 +8,26 @@
 
 <!-- towncrier release notes start -->
 
+## 1.0.0-alpha.42 (2027-01-01)
+
+### Breaking
+
+- Renamed the `auth_seven` cookie to `aurora_auth`, which now has the id of the session next to the token. Every user has to log in once more. To read the token, use `getAuthFromRequest`, and to log a user in, `setAuthOnResponse`. See the upgrade guide. @sneridagh [#657](https://github.com/plone/aurora/issues/657)
+
+### Feature
+
+- The root loader gives the time until the session ends, and a form that is submitted without a session gets an answer from its action, instead of a redirect to the login page. @sneridagh [#657](https://github.com/plone/aurora/issues/657)
+
+### Bugfix
+
+- A user who opens an image or a file without permission to see it stays logged in. @sneridagh [#657](https://github.com/plone/aurora/issues/657)
+- Fixed the migration of pages made in Volto, which lost the theme of the text blocks. @sneridagh [#660](https://github.com/plone/aurora/issues/660)
+
+### Documentation
+
+- Documented which themes a page made in Volto keeps in Plone Aurora. @sneridagh [#660](https://github.com/plone/aurora/issues/660)
+- Documented the room on a change of block theme, and how to upgrade blocks that paint their theme themselves. @sneridagh [#668](https://github.com/plone/aurora/issues/668)
+
 ## 1.0.0-alpha.41 (2027-01-01)
 
 ### Feature
