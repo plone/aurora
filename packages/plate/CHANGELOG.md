@@ -8,6 +8,16 @@
 
 <!-- towncrier release notes start -->
 
+## 1.0.0-alpha.40 (2027-01-01)
+
+### Feature
+
+- Added migrations to Plate.js nodes for the grid, table, table of contents and description blocks of Volto, and for the accordion block of `@eeacms/volto-accordion-block`. The editor shows a placeholder for a Plone block that isn't registered, instead of nothing. @sneridagh [#657](https://github.com/plone/aurora/issues/657)
+
+### Internal
+
+- Fixed a flaky acceptance test, which saves a page that Volto made. @sneridagh [#672](https://github.com/plone/aurora/issues/672)
+
 ## 1.0.0-alpha.39 (2026-12-24)
 
 ### Feature
