@@ -25,6 +25,7 @@ import {
 import { HrElement } from '../../ui/hr-node';
 import { ParagraphElement } from '../../ui/paragraph-node';
 import { altShortcut, isAltGraphEvent } from './shortcut-keys';
+import { outsideTitle } from './title';
 
 export const BasicBlocksKit = [
   ParagraphPlugin.configure({
@@ -32,7 +33,7 @@ export const BasicBlocksKit = [
     shortcuts: { toggleParagraph: { ignoreEventWhen: isAltGraphEvent } },
   }),
   H2Plugin.configure({
-    inputRules: [HeadingRules.markdown()],
+    inputRules: outsideTitle([HeadingRules.markdown()]),
     node: {
       component: H2Element,
     },
@@ -42,7 +43,7 @@ export const BasicBlocksKit = [
     shortcuts: { toggle: altShortcut('mod+alt+2') },
   }),
   H3Plugin.configure({
-    inputRules: [HeadingRules.markdown()],
+    inputRules: outsideTitle([HeadingRules.markdown()]),
     node: {
       component: H3Element,
     },
@@ -52,7 +53,7 @@ export const BasicBlocksKit = [
     shortcuts: { toggle: altShortcut('mod+alt+3') },
   }),
   H4Plugin.configure({
-    inputRules: [HeadingRules.markdown()],
+    inputRules: outsideTitle([HeadingRules.markdown()]),
     node: {
       component: H4Element,
     },
@@ -62,7 +63,7 @@ export const BasicBlocksKit = [
     shortcuts: { toggle: altShortcut('mod+alt+4') },
   }),
   H5Plugin.configure({
-    inputRules: [HeadingRules.markdown()],
+    inputRules: outsideTitle([HeadingRules.markdown()]),
     node: {
       component: H5Element,
     },
@@ -72,7 +73,7 @@ export const BasicBlocksKit = [
     shortcuts: { toggle: altShortcut('mod+alt+5') },
   }),
   H6Plugin.configure({
-    inputRules: [HeadingRules.markdown()],
+    inputRules: outsideTitle([HeadingRules.markdown()]),
     node: {
       component: H6Element,
     },
@@ -82,15 +83,15 @@ export const BasicBlocksKit = [
     shortcuts: { toggle: altShortcut('mod+alt+6') },
   }),
   BlockquotePlugin.configure({
-    inputRules: [BlockquoteRules.markdown()],
+    inputRules: outsideTitle([BlockquoteRules.markdown()]),
     node: { component: BlockquoteElement },
     shortcuts: { toggle: { keys: 'mod+shift+period' } },
   }),
   HorizontalRulePlugin.configure({
-    inputRules: [
+    inputRules: outsideTitle([
       HorizontalRuleRules.markdown({ variant: '-' }),
       HorizontalRuleRules.markdown({ variant: '_' }),
-    ],
+    ]),
     node: { component: HrElement },
   }),
 ];

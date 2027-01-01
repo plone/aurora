@@ -7,6 +7,7 @@ import {
   showErrorToast,
   uploadFileToPlone,
 } from '../../../hooks/use-upload-file';
+import { TITLE_BLOCK_TYPE } from './title';
 
 export const PLONE_IMAGE_UPLOAD_KEY = 'ploneImageUpload';
 
@@ -16,7 +17,8 @@ function getImageFiles(dataTransfer?: DataTransfer | null) {
 
 /**
  * Uploads each image as an Image content item and inserts a Plone image block
- * pointing at it, replacing the current block when it is empty.
+ * pointing at it, replacing the current block when it is empty, unless it's the
+ * title.
  */
 export async function insertPloneImageBlocks(
   editor: PlateEditor,
@@ -24,7 +26,11 @@ export async function insertPloneImageBlocks(
 ) {
   const entry = editor.api.block({ highest: true });
   let emptyBlockPath =
-    entry && NodeApi.string(entry[0]).length === 0 ? entry[1] : undefined;
+    entry &&
+    entry[0].type !== TITLE_BLOCK_TYPE &&
+    NodeApi.string(entry[0]).length === 0
+      ? entry[1]
+      : undefined;
 
   for (const file of files) {
     let url: string;

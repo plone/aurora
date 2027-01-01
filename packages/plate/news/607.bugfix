@@ -1,0 +1,1 @@
+Fixed the title block being removed or turned into another block by Backspace, Delete, "Turn into", the keyboard and markdown shortcuts, or inserting a block from it. @deodorhunter

@@ -6,6 +6,7 @@ import {
   getInnerBlockEntry,
   removeInnerBlock,
 } from '../containers';
+import { TITLE_BLOCK_TYPE } from '../title';
 import { moveColumnBy } from './column-actions';
 import { getColumnEntry, getGridEntry } from './editor-transforms';
 import { getGridOptions } from './options';
@@ -61,7 +62,8 @@ const handleGridNeighbor = (editor: SlateEditor, event: KeyEvent): boolean => {
   if (!block) return false;
   const [node, blockPath] = block;
   if (editor.api.isVoid(node)) return false;
-  const isEmpty = editor.api.isEmpty(node);
+  // The title stays, even if it's empty.
+  const isEmpty = node.type !== TITLE_BLOCK_TYPE && editor.api.isEmpty(node);
 
   if (event.key === 'Backspace') {
     const gridPath = PathApi.previous(blockPath);

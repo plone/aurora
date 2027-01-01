@@ -7,6 +7,8 @@ import { getEditorHandle } from '@platejs/playwright';
 import {
   focusBlockStart,
   getBlock,
+  getValue,
+  insertWithSlashMenu,
   nodeText,
   type EditorHandle,
 } from '../fixtures/editor';
@@ -29,7 +31,7 @@ async function openPageWithoutTitle(page: Page) {
   return editorHandle;
 }
 
-async function expectRestoredTitle(
+async function expectBoundTitle(
   page: Page,
   editorHandle: EditorHandle,
   text: string,
@@ -41,7 +43,7 @@ async function expectRestoredTitle(
     .poll(async () => nodeText(await getBlock(page, editorHandle, 0)))
     .toBe(text);
 
-  // The restored title block drives the page title.
+  // The title block drives the page title.
   await page.getByRole('tab', { name: 'Metadata' }).click();
   await expect(page.locator('input[name="title"]').first()).toHaveValue(text);
 }
@@ -52,7 +54,7 @@ test('Typing "# " restores the title block when there is none', async ({
   const editorHandle = await openPageWithoutTitle(page);
   await page.keyboard.type('# Restored title');
 
-  await expectRestoredTitle(page, editorHandle, 'Restored title');
+  await expectBoundTitle(page, editorHandle, 'Restored title');
 });
 
 test('The slash menu restores the title block when there is none', async ({
@@ -63,7 +65,7 @@ test('The slash menu restores the title block when there is none', async ({
   await page.getByRole('option', { name: 'Title', exact: true }).click();
   await page.keyboard.type('Restored title');
 
-  await expectRestoredTitle(page, editorHandle, 'Restored title');
+  await expectBoundTitle(page, editorHandle, 'Restored title');
 });
 
 test('Typing "# " is left as typed while the title block exists', async ({
@@ -84,3 +86,79 @@ test('Typing "# " is left as typed while the title block exists', async ({
   expect((await getBlock(page, editorHandle, 1))?.type).toBe('p');
   expect((await getBlock(page, editorHandle, 0))?.type).toBe('title');
 });
+
+// https://github.com/plone/aurora/issues/607
+test('Backspace at the start of the title keeps it bound to the title field', async ({
+  page,
+}) => {
+  await login(page);
+  const pageId = await createNativeBlocksPage(page, [], {
+    title: 'Pricing',
+    extra: [{ type: 'p', children: [{ text: 'Body' }] }],
+  });
+  await openInEditor(page, pageId);
+  const editorHandle = await getEditorHandle(page);
+  await focusBlockStart(page, editorHandle, 0);
+  await page.keyboard.press('Backspace');
+  await page.keyboard.type('New ');
+
+  await expectBoundTitle(page, editorHandle, 'New Pricing');
+
+  // The field still writes to the block.
+  await page.locator('input[name="title"]').first().fill('From the field');
+  await page.getByRole('tab', { name: 'Blocks' }).click();
+  await expect(page.locator('[data-slate-editor="true"] h1')).toHaveText(
+    'From the field',
+  );
+});
+
+test('Keyboard and markdown shortcuts keep the title block', async ({
+  page,
+}) => {
+  await login(page);
+  const pageId = await createNativeBlocksPage(page, [], {
+    title: 'Pricing',
+    extra: [{ type: 'p', children: [{ text: 'Body' }] }],
+  });
+  await openInEditor(page, pageId);
+  const editorHandle = await getEditorHandle(page);
+  await focusBlockStart(page, editorHandle, 0);
+  await page.keyboard.press('ControlOrMeta+Alt+2');
+  await page.keyboard.press('ControlOrMeta+Alt+8');
+  await page.keyboard.type('1. ');
+
+  await expectBoundTitle(page, editorHandle, '1. Pricing');
+});
+
+for (const [label, type] of [
+  ['Heading 2', 'h2'],
+  ['Code Block', 'code_block'],
+  ['Image', 'ploneBlock'],
+]) {
+  test(`${label} inserted from an empty title goes below it`, async ({
+    page,
+  }) => {
+    await login(page);
+    const pageId = await createNativeBlocksPage(page, [], {
+      title: 'A',
+      extra: [{ type: 'p', children: [{ text: 'Body' }] }],
+    });
+    await openInEditor(page, pageId);
+    const editorHandle = await getEditorHandle(page);
+    await focusBlockStart(page, editorHandle, 0);
+    await page.keyboard.press('Delete');
+    await insertWithSlashMenu(page, editorHandle, 0, label);
+
+    await expect
+      .poll(async () =>
+        (await getValue(page, editorHandle))
+          .slice(0, 3)
+          .map((node) => [node.type, nodeText(node)]),
+      )
+      .toEqual([
+        ['title', ''],
+        [type, ''],
+        ['p', 'Body'],
+      ]);
+  });
+}
