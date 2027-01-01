@@ -357,9 +357,15 @@ test.describe("A content type's fields", () => {
     await row(page, 'Reviewed')
       .getByRole('button', { name: 'Reviewed' })
       .focus();
+    // The drag moves the focus to a drop target a moment after each key. A key
+    // that comes sooner gets lost.
+    const dropTarget = (name: string) => page.getByRole('button', { name });
     await page.keyboard.press('Enter');
+    await expect(dropTarget('Insert between Pages and Reviewed')).toBeFocused();
     await page.keyboard.press('ArrowUp');
+    await expect(dropTarget('Insert between Summary and Pages')).toBeFocused();
     await page.keyboard.press('Enter');
+    await expect(dropTarget('Insert between')).toHaveCount(0);
     await save(page);
 
     await page.reload({ waitUntil: 'networkidle' });
