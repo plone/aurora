@@ -8,6 +8,12 @@
 
 <!-- towncrier release notes start -->
 
+## 3.0.0-alpha.20 (2027-01-01)
+
+### Feature
+
+- Added `session`, the time until the session of the logged in user ends, to `RootLoaderData`. @sneridagh [#657](https://github.com/plone/aurora/issues/657)
+
 ## 3.0.0-alpha.19 (2027-01-01)
 
 ### Feature
