@@ -104,8 +104,6 @@ Check the following when you move your configuration:
 
 - Every block offers a theme, unless its config sets `blockThemes: false`.
   You don't need to add the field to each block with `defaultStylingSchema`.
-- Code and description blocks lose their theme when Plone Aurora converts them.
-  See {doc}`../upgrade-guide/volto-blocks-migration`.
 - The older `backgroundColor` style, which volto-light-theme 6 replaced with the `theme` field, isn't converted.
 - All blocks share the themes of `config.blocks.themes`.
   Plone Aurora ignores the `themes` and `defaultTheme` of a block's config.

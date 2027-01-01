@@ -44,14 +44,19 @@ const themeOf = (block: BlockData) =>
   typeof block.theme === 'string' && block.theme ? { theme: block.theme } : {};
 
 /**
+ * Gives the theme of a block to the nodes made from it: each one is a block of
+ * its own, and neighbors with the same theme look like one.
+ */
+export const withThemeOf = (block: BlockData, nodes: Value): Value =>
+  nodes.map((node) => ({ ...node, ...themeOf(block) }));
+
+/**
  * Converts a text block of Volto, or another block with its text in `value`,
  * to its nodes. Each one gets the theme of the block. Returns `[]` for a block
  * without text.
  */
 export const migrateVoltoTextBlock = (block: BlockData): Value =>
-  Array.isArray(block.value)
-    ? block.value.map((node) => ({ ...node, ...themeOf(block) }))
-    : [];
+  Array.isArray(block.value) ? withThemeOf(block, block.value) : [];
 
 /** The blocks of a Volto container, in the order of its layout. */
 const getInnerBlocks = (container: BlockData): [string, BlockData][] => {
@@ -151,10 +156,10 @@ export const migrateVoltoTocBlock = (block: BlockData): Value => {
   if (block['@type'] !== VOLTO_TOC_BLOCK_TYPE) return [];
 
   const title = block.hide_title ? '' : asText(block.title);
-  return [
+  return withThemeOf(block, [
     ...(title ? [paragraph(title, { bold: true })] : []),
-    { type: KEYS.toc, ...themeOf(block), children: [{ text: '' }] },
-  ];
+    { type: KEYS.toc, children: [{ text: '' }] },
+  ]);
 };
 
 /**
@@ -168,7 +173,7 @@ export const migrateVoltoDescriptionBlock = (
   if (block['@type'] !== VOLTO_DESCRIPTION_BLOCK_TYPE) return [];
 
   const text = asText(description);
-  return text ? [paragraph(text)] : [];
+  return text ? withThemeOf(block, [paragraph(text)]) : [];
 };
 
 /** Tells the add-on's block from another block with the same `@type`. */
@@ -209,12 +214,11 @@ export const migrateVoltoAccordionBlock = (
   if (panels.length === 0) return [];
 
   const headline = asText(block.headline);
-  return [
+  return withThemeOf(block, [
     ...(headline ? [{ type: KEYS.h2, children: [{ text: headline }] }] : []),
     {
       type: ACCORDION_KEY,
       id: blockId,
-      ...themeOf(block),
       exclusive: block.non_exclusive === false,
       children: panels.map(({ id, title, blocks }, index) => ({
         type: ACCORDION_PANEL_KEY,
@@ -230,5 +234,5 @@ export const migrateVoltoAccordionBlock = (
         ],
       })),
     },
-  ];
+  ]);
 };

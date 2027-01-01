@@ -1,0 +1,1 @@
+Fixed the migration of the code and description blocks of Volto, which lost their block theme. The titles above a table of contents and an accordion, and the caption of a code block, get the theme of their block too. @sneridagh
