@@ -3,7 +3,7 @@ import { getAuthFromRequest } from '@plone/react-router';
 import { ploneClientContext } from '@plone/react-router/context';
 import { getLockHolder, type LockHolder } from '@plone/layout/helpers';
 import { isSameOrigin } from '../../helpers/sameOrigin';
-import { getTokenUserId } from '../../helpers/tokenUserId';
+import { getTokenUserId } from '../../helpers/tokenUserId.server';
 
 export interface LockResult {
   /** Whether the user has the lock. */

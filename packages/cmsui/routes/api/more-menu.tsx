@@ -8,7 +8,7 @@ import { requireAuthCookie } from '@plone/react-router';
 import { ploneClientContext } from '@plone/react-router/context';
 import { flattenToAppURL } from '@plone/helpers';
 import { getOwnLockToken } from '@plone/layout/helpers';
-import { getTokenUserId } from '../../helpers/tokenUserId';
+import { getTokenUserId } from '../../helpers/tokenUserId.server';
 
 export async function action({
   request,
