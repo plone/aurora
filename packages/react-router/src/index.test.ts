@@ -1,13 +1,25 @@
 import { describe, expect, it, vi } from 'vitest';
 import { RouterContextProvider } from 'react-router';
 import {
-  cookie,
   localeCookie,
   getReturnUrl,
+  getTokenExpiration,
+  getTokenExpiresIn,
+  hasOpenSession,
   redirectIfLoggedInLoader,
+  requireAuthCookie,
+  setAuthOnResponse,
 } from './index';
+import { ploneAuthRefusedContext } from './context';
 import { getAddonRoutesConfig } from './routes';
 import type { ReactRouterRouteEntry } from '@plone/types';
+
+/** The `Cookie` header of a session with a token. */
+const sessionCookies = async (token: string) =>
+  (await setAuthOnResponse(new Response(), token)).headers
+    .getSetCookie()
+    .map((header) => header.split(';')[0])
+    .join('; ');
 
 describe('getAddonRoutesConfig', () => {
   const addonsInfo = [
@@ -327,7 +339,7 @@ describe('getReturnUrl', () => {
 describe('redirectIfLoggedInLoader', () => {
   const loggedInRequest = async (url: string) =>
     new Request(url, {
-      headers: { Cookie: await cookie.serialize('a.jwt.token') },
+      headers: { Cookie: await sessionCookies('a.jwt.token') },
     });
 
   // The loader throws its redirect; return the Location it carried, or the
@@ -417,5 +429,82 @@ describe('localeCookie', () => {
     expect(header).toContain('HttpOnly');
     expect(header).toContain('SameSite=Lax');
     expect(await localeCookie.parse(header)).toBe('en');
+  });
+});
+
+describe('session', () => {
+  const now = () => Math.floor(Date.now() / 1000);
+  const jwt = (payload: object) =>
+    `e30.${Buffer.from(JSON.stringify(payload)).toString('base64url')}.x`;
+  const requestWith = async (token: string) =>
+    new Request('http://example.com/', {
+      headers: { Cookie: await sessionCookies(token) },
+    });
+
+  it('reads when a token expires', () => {
+    expect(getTokenExpiration(jwt({ exp: 4102444800 }))).toEqual(
+      new Date('2100-01-01T00:00:00Z'),
+    );
+    expect(getTokenExpiresIn(jwt({ exp: now() + 100 }))).toBeGreaterThan(97);
+    expect(getTokenExpiresIn(jwt({ exp: now() - 100 }))).toBe(0);
+  });
+
+  it('knows no expiration of an endless or unreadable token', () => {
+    expect(getTokenExpiration(jwt({ sub: 'admin' }))).toBeUndefined();
+    expect(getTokenExpiresIn('unreadable')).toBeUndefined();
+  });
+
+  it('tells whether a request has an open session', async () => {
+    expect(await hasOpenSession(new Request('http://example.com/'))).toBe(
+      false,
+    );
+    expect(
+      await hasOpenSession(await requestWith(jwt({ exp: now() - 1 }))),
+    ).toBe(false);
+    expect(
+      await hasOpenSession(await requestWith(jwt({ exp: now() + 100 }))),
+    ).toBe(true);
+    expect(await hasOpenSession(await requestWith(jwt({ sub: 'a' })))).toBe(
+      true,
+    );
+  });
+
+  it('sends a user whose token the backend refused to the login page', async () => {
+    const request = await requestWith('refused');
+    const context = new RouterContextProvider();
+    expect(await requireAuthCookie(request, context)).toBe('refused');
+
+    context.set(ploneAuthRefusedContext, true);
+    const thrown = await requireAuthCookie(request, context).catch(
+      (response) => response,
+    );
+    expect(thrown.headers.get('Location')).toBe('/login');
+    expect(thrown.headers.get('Set-Cookie')).toBeNull();
+    // And the login page doesn't send them back.
+    expect(
+      await redirectIfLoggedInLoader({ request, context } as any),
+    ).toBeNull();
+  });
+
+  it('sends to the login page without touching the cookies', async () => {
+    const thrown = await requireAuthCookie(
+      new Request('http://example.com/'),
+    ).catch((response) => response);
+    expect(thrown.headers.get('Location')).toBe('/login');
+    expect(thrown.headers.get('Set-Cookie')).toBeNull();
+  });
+
+  it('keeps both cookies of a session from scripts and other sites', async () => {
+    const response = await setAuthOnResponse(new Response(), 'token', {
+      expires: new Date('2100-01-01T00:00:00Z'),
+    });
+    const [auth, session] = response.headers.getSetCookie();
+    for (const header of [auth, session]) {
+      expect(header).toContain('HttpOnly');
+      expect(header).toContain('SameSite=Lax');
+    }
+    expect(auth).toContain('Expires=Fri, 01 Jan 2100');
+    expect(session).not.toContain('Expires=');
+    expect(session).toContain('Max-Age=');
   });
 });

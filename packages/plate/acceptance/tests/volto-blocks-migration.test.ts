@@ -1,7 +1,9 @@
 import type { Page } from '@playwright/test';
+import { getEditorHandle } from '@platejs/playwright';
 
 import { createContent } from '../../../tooling/playwright/content';
 import { login } from '../../../tooling/playwright/login';
+import { selectPlateEditorPoint } from '../../../tooling/playwright/plate';
 import { expect, test } from '../../../tooling/playwright/test';
 import {
   getStoredValue,
@@ -67,7 +69,7 @@ const voltoBlocks = container({
   last: slate('The end'),
 });
 
-const createVoltoPage = async (page: Page) => {
+const createVoltoPage = async (page: Page, blocks = voltoBlocks) => {
   const pageId = `volto-page-${Date.now()}`;
   await createContent(page, {
     contentType: 'Document',
@@ -75,7 +77,7 @@ const createVoltoPage = async (page: Page) => {
     contentTitle: 'A Volto page',
     contentDescription: 'What the page is about',
     transition: 'publish',
-    bodyModifier: (body) => ({ ...body, ...voltoBlocks }),
+    bodyModifier: (body) => ({ ...body, ...blocks }),
   });
   return pageId;
 };
@@ -134,7 +136,11 @@ test('saving a Volto page keeps its blocks', async ({ page }) => {
   ).toBeVisible();
 
   await page.locator('[data-slate-editor]').getByText('The end').click();
-  await page.keyboard.press('End');
+  // Slate reads the click a moment later, which can undo an `End` key press.
+  await selectPlateEditorPoint(page, await getEditorHandle(page), {
+    path: [9, 0],
+    offset: 'The end'.length,
+  });
   await page.keyboard.type(' of it');
   await savePage(page);
 
@@ -167,4 +173,43 @@ test('saving a Volto page keeps its blocks', async ({ page }) => {
     facets: [],
   });
   expect(value[9]).toMatchObject({ children: [{ text: 'The end of it' }] });
+});
+
+test('the text blocks of a Volto page keep their theme', async ({ page }) => {
+  await login(page);
+  const li = (text: string) => ({ type: 'li', children: [{ text }] });
+  const pageId = await createVoltoPage(
+    page,
+    container({
+      title: { '@type': 'title' },
+      plain: slate('Plain text'),
+      grey: { ...slate('Grey text'), theme: 'grey' },
+      list: {
+        '@type': 'slate',
+        theme: 'grey',
+        value: [{ type: 'ul', children: [li('Grey one'), li('Grey two')] }],
+      },
+    }),
+  );
+  await openInView(page, pageId);
+
+  const block = (text: string) => page.locator('.slate-p', { hasText: text });
+  await expect(block('Plain text')).not.toHaveAttribute('data-surface');
+  for (const text of ['Grey text', 'Grey one', 'Grey two']) {
+    await expect(block(text)).toHaveAttribute('data-style-theme', 'grey');
+    await expect(block(text)).toHaveAttribute('data-surface', 'block');
+  }
+
+  await openInEditor(page, pageId);
+  await page.locator('[data-slate-editor]').getByText('Plain text').click();
+  await page.keyboard.press('End');
+  await page.keyboard.type(' edited');
+  await savePage(page);
+
+  const value = await getStoredValue(page, pageId);
+  expect(value.slice(2)).toMatchObject([
+    { theme: 'grey', children: [{ text: 'Grey text' }] },
+    { theme: 'grey', children: [{ text: 'Grey one' }] },
+    { theme: 'grey', children: [{ text: 'Grey two' }] },
+  ]);
 });

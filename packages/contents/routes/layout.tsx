@@ -35,6 +35,7 @@ import { PersonalTools } from '@plone/layout/components/Toolbar/PersonalTools/Pe
 import { canViewContents, shouldShowToolbar } from '@plone/layout/helpers';
 import { getMoreMenuData } from '@plone/layout/helpers/moreMenu';
 import config from '@plone/registry';
+import { useSessionRenewal } from '@plone/layout/helpers/useSessionRenewal';
 import ToolbarBackButton from '@plone/layout/components/Toolbar/ToolbarBackButton/ToolbarBackButton';
 import Pencil from '@plone/icons/svg/pencil.svg?react';
 
@@ -78,7 +79,7 @@ export async function loader({
   params,
   request,
 }: LoaderFunctionArgs<RouterContextProvider>) {
-  await requireAuthCookie(request);
+  await requireAuthCookie(request, context);
   const content = context.get(ploneContentContext);
   // Like Volto, the view needs the `folderContents` action, which Plone gives
   // to users who can list the contents of the item.
@@ -110,6 +111,7 @@ export async function loader({
 }
 
 export default function Index() {
+  useSessionRenewal();
   const { locale, content, path, moreData, multilingual, user } =
     useLoaderData<typeof loader>();
   const { t, i18n } = useTranslation();

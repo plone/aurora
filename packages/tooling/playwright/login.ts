@@ -1,5 +1,5 @@
 import type { Page } from '@playwright/test';
-import { cookie } from '@plone/react-router';
+import { setAuthOnResponse } from '@plone/react-router';
 
 export type LoginOptions = {
   apiURL?: string;
@@ -44,16 +44,40 @@ function normalizeSameSite(value: string): 'Lax' | 'Strict' | 'None' {
   }
 }
 
+/** Sets the cookies of a session with a token, the way the server does. */
+export async function openSession(
+  page: Page,
+  token: string,
+  url = process.env.FRONTEND_URL || 'http://localhost:3000',
+) {
+  const { headers } = await setAuthOnResponse(new Response(), token);
+  await page.context().addCookies(
+    headers.getSetCookie().map((header) => {
+      const [, name, value] = header.match(/^([^=]+)=([^;]*)/)!;
+      return {
+        name,
+        value,
+        url,
+        httpOnly: /; ?HttpOnly/i.test(header),
+        secure: /; ?Secure/i.test(header),
+        sameSite: normalizeSameSite(
+          /; ?SameSite=([^;]+)/i.exec(header)?.[1] || 'lax',
+        ),
+      };
+    }),
+  );
+}
+
 /**
- * Logs in by POSTing to `${apiURL}/@login` and setting the signed `auth_seven`
- * cookie in the current browser context (same behavior as the Cypress helper).
+ * Logs in by POSTing to `${apiURL}/@login` and setting the signed session
+ * cookies in the current browser context (same behavior as the Cypress helper).
  *
  * Usage:
  *   await login(page);
  *   await page.goto('/');
  *
- * Note: `cookie.serialize()` uses `process.env.COOKIE_SECRET` for signing. It
- * must match the app's secret for the cookie to be accepted server-side.
+ * Note: the cookies are signed with `process.env.COOKIE_SECRET`. It must match
+ * the app's secret for the cookies to be accepted server-side.
  */
 export async function login(page: Page, options: LoginOptions = {}) {
   const { apiURL, username, password, frontendURL } = getDefaults(options);
@@ -74,29 +98,7 @@ export async function login(page: Page, options: LoginOptions = {}) {
     throw new Error('Login failed: response did not include body.token');
   }
 
-  // Sign the token exactly like the server does so it passes cookie.parse on requests.
-  const serialized = await cookie.serialize(body.token);
-  const match = serialized.match(/^auth_seven=([^;]+);?/);
-  if (!match) {
-    throw new Error('Failed to serialize auth cookie');
-  }
-
-  const signedToken = match[1];
-  const httpOnly = /; ?HttpOnly/i.test(serialized);
-  const secure = /; ?Secure/i.test(serialized);
-  const sameSiteRaw = /; ?SameSite=([^;]+)/i.exec(serialized)?.[1] || 'lax';
-  const sameSite = normalizeSameSite(sameSiteRaw);
-
-  await page.context().addCookies([
-    {
-      name: 'auth_seven',
-      value: signedToken,
-      url: frontendURL,
-      httpOnly,
-      secure,
-      sameSite,
-    },
-  ]);
+  await openSession(page, body.token, frontendURL);
 
   return { token: body.token };
 }

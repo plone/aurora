@@ -9,6 +9,7 @@ import {
 
 vi.mock('@plone/react-router', () => ({
   requireAuthCookie: vi.fn().mockResolvedValue('fake-token'),
+  hasOpenSession: vi.fn().mockResolvedValue(true),
 }));
 
 const mockSchema = {
@@ -531,6 +532,25 @@ describe('Translate route', () => {
         expect(createContent).not.toHaveBeenCalled();
       },
     );
+
+    // Thrown, they would replace the form, and lose what it holds.
+    it.each([401, 403])(
+      'returns a %i of the translations to the form',
+      async (status) => {
+        const createContent = vi.fn();
+        const context = makeContext({
+          getTranslation: vi.fn().mockRejectedValue({ status }),
+          createContent,
+        });
+        const result = await action(
+          actionArgs(context, { title: 'Titel' }) as any,
+        );
+
+        expect((result as any).init.status).toBe(status);
+        expect((result as any).data.error).toBeTruthy();
+        expect(createContent).not.toHaveBeenCalled();
+      },
+    );
   });
 
   describe('form per content type', () => {
@@ -546,6 +566,7 @@ describe('Translate route', () => {
       vi.resetModules();
       vi.doMock('@plone/react-router', () => ({
         requireAuthCookie: vi.fn().mockResolvedValue('fake-token'),
+        hasOpenSession: vi.fn().mockResolvedValue(true),
       }));
       vi.doMock('react-router', async (importOriginal) => ({
         ...((await importOriginal()) as any),

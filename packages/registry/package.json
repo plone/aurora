@@ -9,7 +9,7 @@
   ],
   "funding": "https://github.com/sponsors/plone",
   "license": "MIT",
-  "version": "4.0.0-alpha.13",
+  "version": "4.0.0-alpha.14",
   "repository": {
     "type": "git",
     "url": "https://github.com/plone/aurora.git"
@@ -82,6 +82,14 @@
     "./create-app-info-loader": {
       "import": "./dist/addon-registry/create-app-info-loader.js",
       "default": "./dist/addon-registry/create-app-info-loader.cjs"
+    },
+    "./shadowing": {
+      "import": "./dist/addon-registry/shadowing.js",
+      "default": "./dist/addon-registry/shadowing.cjs"
+    },
+    "./webpack-plugin": {
+      "import": "./dist/addon-registry/webpack-plugin.js",
+      "default": "./dist/addon-registry/webpack-plugin.cjs"
     },
     "./vite-plugin": {
       "types": "./vite-plugin.d.ts",
@@ -174,6 +182,7 @@
     "tsup": "catalog:",
     "typescript": "catalog:",
     "vite": "catalog:",
-    "vitest": "catalog:"
+    "vitest": "catalog:",
+    "webpack": "^5.114.1"
   }
 }

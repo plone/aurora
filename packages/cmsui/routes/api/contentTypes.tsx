@@ -51,7 +51,7 @@ export async function loader({
   request,
   context,
 }: LoaderFunctionArgs<RouterContextProvider>) {
-  await requireAuthCookie(request);
+  await requireAuthCookie(request, context);
   const driver = await contentTypesDriver(context.get(ploneClientContext));
   const { type, part } = parse(params['*']);
 
@@ -97,7 +97,7 @@ export async function action({
   request,
   context,
 }: ActionFunctionArgs<RouterContextProvider>) {
-  await requireAuthCookie(request);
+  await requireAuthCookie(request, context);
   const driver = await contentTypesDriver(context.get(ploneClientContext));
   const { type, part } = parse(params['*']);
 

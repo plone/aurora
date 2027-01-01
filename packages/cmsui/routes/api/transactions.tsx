@@ -34,7 +34,7 @@ export async function loader({
   request,
   context,
 }: LoaderFunctionArgs<RouterContextProvider>) {
-  await requireAuthCookie(request);
+  await requireAuthCookie(request, context);
   try {
     return json(await undoDriver(context).listTransactions());
   } catch (error) {
@@ -49,7 +49,7 @@ export async function action({
   request,
   context,
 }: ActionFunctionArgs<RouterContextProvider>) {
-  await requireAuthCookie(request);
+  await requireAuthCookie(request, context);
   if (request.method !== 'PATCH') {
     return json({ message: 'Method not allowed' }, 405);
   }

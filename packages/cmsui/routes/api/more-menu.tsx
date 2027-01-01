@@ -12,7 +12,7 @@ export async function action({
   request,
   context,
 }: ActionFunctionArgs<RouterContextProvider>) {
-  await requireAuthCookie(request);
+  await requireAuthCookie(request, context);
   const form = await request.formData();
   const path = form.get('path');
   const operation = form.get('operation');

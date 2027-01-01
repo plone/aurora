@@ -13,7 +13,6 @@ export default function (config) {
         '@plone/cmsui > clsx',
         '@plone/cmsui > jotai',
         '@plone/cmsui > jotai-optics',
-        '@plone/cmsui > jwt-decode',
         '@plone/cmsui > lucide-react',
         '@plone/cmsui > platejs',
         '@plone/cmsui > platejs/react',
@@ -26,6 +25,16 @@ export default function (config) {
         '@plone/cmsui > tailwind-variants',
         '@plone/cmsui > usehooks-ts',
       ],
+    },
+    ssr: {
+      ...config.ssr,
+      optimizeDeps: {
+        ...config.ssr?.optimizeDeps,
+        include: [
+          ...(config.ssr?.optimizeDeps?.include ?? []),
+          '@plone/cmsui > jwt-decode',
+        ],
+      },
     },
   };
 }

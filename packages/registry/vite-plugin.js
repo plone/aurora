@@ -9,6 +9,13 @@ import { createAddonsLocalesLoader } from '@plone/registry/create-addons-locales
 import { createBlocksDocsLoader } from '@plone/registry/create-blocks-docs-loader';
 import { createPlatePluginsLoaders } from '@plone/registry/create-plate-plugins-loader';
 import { createAppInfoLoader } from '@plone/registry/create-app-info-loader';
+import {
+  createShadowing,
+  describeUnusedShadows,
+  findPackage,
+  getCommonJSDependencies,
+  getDependents,
+} from '@plone/registry/shadowing';
 import { runnerImport } from 'vite';
 
 function getAddonViteExtenders(registry) {
@@ -88,46 +95,176 @@ export async function applyViteExtenders(
   return config;
 }
 
-export function relativeToAbsoluteImportPlugin(options) {
-  const { packages } = options;
+const readPackageName = (dir) =>
+  JSON.parse(fs.readFileSync(path.join(dir, 'package.json'), 'utf-8')).name;
 
-  const entries = Object.entries(packages);
+const cleanUrl = (id) => id.replace(/[?#].*$/, '');
 
-  return {
-    name: 'relative-to-absolute-imports',
+/**
+ * A query such as `?url` stays, but not the version that Vite adds to the
+ * files of a package: browsers would cache the shadow, and miss its changes.
+ */
+const withoutVersion = (query) =>
+  query.replace(/([?&])v=[\w.-]+(&|$)/, (_, start, end) => (end ? start : ''));
+
+/** Whether an `optimizeDeps.include` entry optimizes one of the packages. */
+const optimizes = (entry, packages) => {
+  const name = entry.split('>').pop().trim();
+  return packages.some((pkg) => name === pkg || name.startsWith(`${pkg}/`));
+};
+
+/** The warnings already given: Vite creates the plugin several times. */
+const givenWarnings = new Set();
+
+/**
+ * Applies the shadows in the add-ons' `customizations` folders. Vite resolves
+ * each import first, and the file that it finds decides whether a shadow
+ * replaces it, so the way the import is written doesn't matter.
+ */
+export function shadowingPlugin({ registry }) {
+  const root = registry.projectRootPath;
+  const readShadows = () => {
+    const shadowing = createShadowing(registry);
+    const { libraries } = shadowing;
+    const names = libraries.map(({ name }) => name);
+    return {
+      shadowing,
+      libraries,
+      names,
+      // Vite has to process the shadowed packages that aren't add-ons, and on
+      // the server also the packages that import them.
+      noExternal: names.length
+        ? [
+            ...names,
+            ...getDependents(names, [root, ...registry.getDependencyPaths()]),
+          ]
+        : [],
+      commonJS: libraries.flatMap(({ name, from }) => {
+        const parent = from === root ? '' : `${readPackageName(from)} > `;
+        return getCommonJSDependencies(findPackage(name, from)).map(
+          (dependency) => `${parent}${name} > ${dependency}`,
+        );
+      }),
+    };
+  };
+  let { shadowing, libraries, names, noExternal, commonJS } = readShadows();
+
+  /**
+   * An optimized package is a single file, where no shadow applies. This runs
+   * after the other plugins have added their entries.
+   */
+  const optimizeDepsPlugin = {
+    name: 'plone-registry:shadowing-optimize-deps',
+    config: {
+      order: 'post',
+      handler(config) {
+        for (const options of [config.optimizeDeps, config.ssr?.optimizeDeps]) {
+          if (!options?.include) continue;
+          options.include = options.include.filter(
+            (entry) => !optimizes(entry, names),
+          );
+        }
+      },
+    },
+  };
+
+  const plugin = {
+    name: 'plone-registry:shadowing',
     enforce: 'pre',
 
-    async transform(code, id) {
-      const normalizedId = id.split('?')[0];
-
-      const match = entries.find(([, pkgInfo]) =>
-        normalizedId.startsWith(pkgInfo.basePath),
-      );
-
-      if (!match) return;
-
-      const [, pkgInfo] = match;
-
-      const transformedCode = code.replace(
-        /from\s+['"]((?:\.\.?)\/?[^'"]*)['"]/g,
-        (full, relImport) => {
-          const absImportPath = path.resolve(
-            path.dirname(normalizedId),
-            relImport,
-          );
-          const relativePath = path
-            .relative(pkgInfo.basePath, absImportPath)
-            .replace(/\\/g, '/');
-          return `from '${pkgInfo.name}/${relativePath}'`;
-        },
-      );
-
+    config() {
+      if (names.length === 0) return;
       return {
-        code: transformedCode,
-        map: null,
+        ssr: { noExternal, optimizeDeps: { exclude: names } },
+        optimizeDeps: { exclude: names, include: commonJS },
+      };
+    },
+
+    configResolved({ logger }) {
+      const warning = describeUnusedShadows(shadowing.unused, root);
+      if (!warning || givenWarnings.has(warning)) return;
+      givenWarnings.add(warning);
+      logger.warn(warning);
+    },
+
+    configureServer(server) {
+      const { folders } = shadowing;
+      server.watcher.add(folders.filter((folder) => fs.existsSync(folder)));
+
+      const update = (file) => {
+        if (!folders.some((dir) => file.startsWith(dir + path.sep))) return;
+        const before = { shadowing, names: names.join() };
+        ({ shadowing, libraries, names, noExternal, commonJS } = readShadows());
+        const warning = describeUnusedShadows(shadowing.unused, root);
+        if (warning) server.config.logger.warn(warning, { timestamp: true });
+        if (names.join() !== before.names) {
+          // Another package has to be processed: that's in the config.
+          server.restart();
+          return;
+        }
+        for (const environment of Object.values(server.environments)) {
+          // The modules that import the shadow, or the file it replaces, have
+          // to find the right one again.
+          const { moduleGraph } = environment;
+          const files = new Set([
+            file,
+            ...before.shadowing.getChain(file),
+            ...shadowing.getChain(file),
+          ]);
+          for (const [moduleFile, modules] of moduleGraph.fileToModulesMap) {
+            if (
+              !files.has(moduleFile) &&
+              before.shadowing.resolve(moduleFile) ===
+                shadowing.resolve(moduleFile)
+            ) {
+              continue;
+            }
+            for (const module of modules) {
+              module.importers.forEach((importer) =>
+                moduleGraph.invalidateModule(importer),
+              );
+            }
+          }
+          environment.hot.send({ type: 'full-reload' });
+        }
+      };
+      server.watcher.on('add', update);
+      server.watcher.on('unlink', update);
+    },
+
+    async resolveId(source, importer, options) {
+      // The app's entries have no importer. React Router imports the route
+      // modules on the server from a virtual module, but finds their browser
+      // files by the original path, so a route module is never replaced.
+      if (!importer || importer.includes('virtual:react-router/')) return;
+      if (!shadowing.mayBeShadowed(source)) return;
+
+      const resolveFrom = (from) =>
+        this.resolve(source, from, { ...options, skipSelf: true });
+      let resolved = await resolveFrom(importer);
+      if (!resolved) {
+        // The packages that Vite optimized import the library from the app's
+        // folder, where it may not be installed.
+        const library = libraries.find(
+          ({ name }) => source === name || source.startsWith(`${name}/`),
+        );
+        if (library) {
+          resolved = await resolveFrom(path.join(library.from, 'package.json'));
+        }
+      }
+      if (!resolved || resolved.external) return resolved;
+
+      const file = cleanUrl(resolved.id);
+      const shadow = shadowing.resolve(file, cleanUrl(importer));
+      if (!shadow) return resolved;
+      return {
+        id: shadow + withoutVersion(resolved.id.slice(file.length)),
+        moduleSideEffects: resolved.moduleSideEffects,
       };
     },
   };
+
+  return [plugin, optimizeDepsPlugin];
 }
 
 /**
@@ -265,7 +402,7 @@ export function addonPublicFilesPlugin(addonPublicDirs) {
 
 export const PloneRegistryVitePlugin = () => {
   const projectRootPath = path.resolve('.');
-  const { registry, shadowAliases } = AddonRegistry.init(projectRootPath);
+  const { registry } = AddonRegistry.init(projectRootPath);
 
   const ploneDir = path.join(projectRootPath, '.plone');
   if (!fs.existsSync(ploneDir)) {
@@ -331,9 +468,7 @@ export const PloneRegistryVitePlugin = () => {
     },
     resolve: {
       alias: [
-        ...shadowAliases,
-        // This is still needed for internal resolution to "self"
-        // in combination with shadowing
+        // The add-ons that the app doesn't depend on itself are found here
         ...addonAliases,
         // ToDo: Deprecate `theme` feature in Plone Aurora
         ...(registry.theme
@@ -379,9 +514,7 @@ export const PloneRegistryVitePlugin = () => {
   });
 
   return [
-    relativeToAbsoluteImportPlugin({
-      packages: registry.packages,
-    }),
+    ...shadowingPlugin({ registry }),
     {
       name: 'plone-registry',
       enforce: 'pre',

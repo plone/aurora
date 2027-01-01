@@ -28,6 +28,19 @@ export interface RootLoaderData {
   locale: string;
   /** Whether a user is logged in. */
   isAuthenticated: boolean;
+  /**
+   * The session of the logged in user, when it ends at some time. The time
+   * left is relative, so it doesn't depend on the clock of the browser.
+   */
+  session?: {
+    /** The seconds until the session ends, unless it's renewed. */
+    expiresIn: number;
+    /**
+     * When the session ends, in seconds since the epoch of the server's
+     * clock. It only changes with the token.
+     */
+    expiresAt: number;
+  };
 }
 
 /**

@@ -22,6 +22,7 @@ import {
   migrateVoltoDescriptionBlock,
   migrateVoltoGridBlock,
   migrateVoltoTableBlock,
+  migrateVoltoTextBlock,
   migrateVoltoTocBlock,
   VOLTO_DESCRIPTION_BLOCK_TYPE,
   VOLTO_GRID_BLOCK_TYPE,
@@ -172,9 +173,8 @@ export default function install() {
     name: 'somersaultBlockMigrationLegacyValue',
     type: 'somersaultBlockMigration',
     method: ({ block }: SomersaultBlockMigrationArgs) => {
-      if (Array.isArray(block.value) && block.value.length > 0) {
-        return block.value;
-      }
+      const nodes = migrateVoltoTextBlock(block);
+      if (nodes.length > 0) return nodes;
       // Volto stores new text blocks without a `value`, and the grid columns
       // to fill as `empty`: there's nothing to show.
       return block['@type'] === 'slate' || block['@type'] === 'empty'

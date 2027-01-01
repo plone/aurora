@@ -30,6 +30,7 @@ work-with-dates-in-widgets
 add-editor-migration
 register-slots
 customize-login-screen
+keep-users-logged-in
 shadow-a-component
 fetch-additional-data-root-loader
 add-content-expanders

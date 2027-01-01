@@ -1,0 +1,1 @@
+Added `getTokenExpiration`, `getTokenExpiresIn` and `hasOpenSession`, to know when a session ends, and `renewAuthOnResponse`, to renew it. `requireAuthCookie` takes the `context` too, to send a user whose token the backend refused to the login page. @sneridagh

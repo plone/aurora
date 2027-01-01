@@ -506,6 +506,10 @@
       }
     },
     "saveFailed": "Speichern fehlgeschlagen",
+    "sessionEnded": {
+      "description": "Ihre Sitzung ist abgelaufen. Melden Sie sich in einem anderen Tab erneut an und speichern Sie hier noch einmal. Ihre Änderungen sind auf dieser Seite noch vorhanden.",
+      "login": "Anmelden"
+    },
     "form": {
       "fieldsets": "Feldgruppen",
       "fieldsetHasErrors": "Diese Feldgruppe enthält Fehler"

@@ -20,6 +20,7 @@ import {
   getServerConflictError,
   getServerValidationErrors,
 } from '../components/Form/validation';
+import { getServerRefusal, requireSessionToSave } from '../helpers/saveSession';
 import { contentLanguage, type PlateNode } from '../helpers/translations';
 import { getTranslationsOrThrow } from '../helpers/translations.server';
 import { schemaHasBlocks } from '../components/BlockEditor/initialBlocks';
@@ -124,7 +125,7 @@ export async function loader({
   request,
   context,
 }: LoaderFunctionArgs<RouterContextProvider>) {
-  await requireAuthCookie(request);
+  await requireAuthCookie(request, context);
 
   const cli = context.get(ploneClientContext);
   const source = context.get(ploneContentContext);
@@ -184,7 +185,8 @@ export async function action({
   request,
   context,
 }: ActionFunctionArgs<RouterContextProvider>) {
-  await requireAuthCookie(request);
+  const ended = await requireSessionToSave(request, context);
+  if (ended) return ended;
 
   const cli = context.get(ploneClientContext);
   const source = context.get(ploneContentContext);
@@ -193,7 +195,14 @@ export async function action({
 
   const formData = (await request.json()) as Record<string, unknown>;
 
-  const translations = await getTranslationsOrThrow(cli, source);
+  let translations;
+  try {
+    translations = await getTranslationsOrThrow(cli, source);
+  } catch (error) {
+    const refusal = getServerRefusal(error);
+    if (refusal) return refusal;
+    throw error;
+  }
   const targetRoot = targetRootOf(translations, targetLanguage);
   if (!validTargetLanguage(source, targetLanguage) || !targetRoot) {
     throw data('Unknown target language', { status: 400 });
@@ -228,6 +237,8 @@ export async function action({
     if (isTranslationExistsError(error)) return conflict();
     const refused = getServerConflictError(error);
     if (refused) return data({ error: refused }, { status: 409 });
+    const refusal = getServerRefusal(error);
+    if (refusal) return refusal;
     throw error;
   }
 

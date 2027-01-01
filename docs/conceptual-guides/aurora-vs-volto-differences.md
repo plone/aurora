@@ -70,6 +70,14 @@ Plone Aurora looks up the add, edit, and translate forms per content type in the
 A registered form receives the data of the route's loader, and can render the default form with other props.
 {doc}`/how-to-guides/replace-the-forms-of-a-content-type` shows how.
 
+## Sessions
+
+Plone Volto stores the login token in a cookie that scripts can read, and renews it in the browser when 90% of its time has passed.
+When the token has expired, it leaves the page for the logout view.
+Plone Aurora keeps the token in an HTTP-only cookie, and renews it on the server, when half of its time has passed.
+When the session ends, an open form stays open with its changes.
+{doc}`/how-to-guides/keep-users-logged-in` explains how.
+
 ## Styling
 
 Plone Aurora uses standards-based CSS for styling.
@@ -83,18 +91,22 @@ A theme overrides them with any selector, in the `custom` layer, and doesn't nee
 
 ## Block themes
 
-If your Plone Volto site uses the block themes of volto-light-theme, its content works in Plone Aurora as it is.
+If your Plone Volto site uses the block themes of volto-light-theme, its content keeps them in Plone Aurora.
 Both read the themes from `config.blocks.themes`, store the name of the chosen one in the block's `theme` field, and use the same `--theme-*` custom properties.
 Check the following when you move your configuration:
 
 - Every block offers a theme, unless its config sets `blockThemes: false`.
   You don't need to add the field to each block with `defaultStylingSchema`.
+- Code and description blocks lose their theme when Plone Aurora converts them.
+  See {doc}`../upgrade-guide/volto-blocks-migration`.
+- The older `backgroundColor` style, which volto-light-theme 6 replaced with the `theme` field, isn't converted.
 - All blocks share the themes of `config.blocks.themes`.
   Plone Aurora ignores the `themes` and `defaultTheme` of a block's config.
 - The `default` theme has no colors of its own, so it follows the page and its color mode, instead of setting white.
 - A block inside a grid or an accordion always takes the container's theme, even if it stores another one.
 - Consecutive blocks with the same theme look like one band, and a change of theme gets the same room as in volto-light-theme: `80px`, or `60px` on small screens.
-  Plone Aurora does it without a wrapper around the blocks, and doesn't add the `has--background-color--<name>` classes, so CSS that relies on them needs `data-style-theme="<name>"` instead.
+  Plone Aurora doesn't wrap them in a group. It marks each block with `data-theme-previous` and `data-theme-next`, whose value is `same` or `different`.
+  It doesn't add the `has--background-color--<name>` classes either, so CSS that relies on them needs `data-style-theme="<name>"` instead.
 
 {ref}`configure-style-fields-block-themes-label` explains how to configure them.
 

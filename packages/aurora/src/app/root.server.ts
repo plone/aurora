@@ -8,10 +8,14 @@ import {
 } from 'react-router';
 import type { RootLoaderData } from '@plone/types';
 import config from '@plone/registry';
-import { getClearAuthCookieHeader } from '@plone/react-router';
+import {
+  getAuthFromRequest,
+  getTokenExpiration,
+  getTokenExpiresIn,
+} from '@plone/react-router';
 import { i18nextMiddleware, getLocale } from './i18next.server';
 import {
-  ploneClearAuthCookieContext,
+  ploneAuthRefusedContext,
   fetchPloneContent,
   getAPIResourceWithAuth,
   contentResourceMiddleware,
@@ -53,6 +57,12 @@ export async function loader({
   const content = context.get(ploneContentContext);
   const site = context.get(ploneSiteContext);
   const user = context.get(ploneUserContext);
+
+  const token = await getAuthFromRequest(request);
+  const isRefused = context.get(ploneAuthRefusedContext);
+  const expiration =
+    token && !isRefused ? getTokenExpiration(token) : undefined;
+  const expiresIn = expiration && getTokenExpiresIn(token!);
 
   const path = `/${params['*'] || ''}`;
 
@@ -96,6 +106,9 @@ export async function loader({
       site,
       locale,
       isAuthenticated: user !== null,
+      ...(expiresIn && {
+        session: { expiresIn, expiresAt: expiration.getTime() / 1000 },
+      }),
       // Each `rootLoaderData` utility returns a `{ status, data }` envelope
       // (see `config/types.ts`). Merge each utility's `data` into the root
       // loader data; utilities namespace their `data` to avoid clobbering.
@@ -111,13 +124,7 @@ export async function loader({
         ),
     } satisfies RootLoaderData;
 
-    return data(loaderData, {
-      headers: context.get(ploneClearAuthCookieContext)
-        ? {
-            'Set-Cookie': await getClearAuthCookieHeader(),
-          }
-        : undefined,
-    });
+    return data(loaderData);
   } catch (error: any) {
     throw data('Content Not Found', {
       status: typeof error.status === 'number' ? error.status : 500,

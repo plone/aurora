@@ -34,6 +34,7 @@ export {
   migrateVoltoDescriptionBlock,
   migrateVoltoGridBlock,
   migrateVoltoTableBlock,
+  migrateVoltoTextBlock,
   migrateVoltoTocBlock,
   VOLTO_ACCORDION_BLOCK_TYPE,
   VOLTO_DESCRIPTION_BLOCK_TYPE,

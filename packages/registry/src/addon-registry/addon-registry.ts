@@ -30,6 +30,8 @@ export type Package = {
 type VoltoConfigJS = {
   addons: Array<string>;
   theme: string;
+  /** Only for Volto: whether the resolved file decides if a shadow applies. */
+  shadowByFile?: boolean;
 };
 type Aliases = Record<string, string>;
 type AliasesObject = { find: string; replacement: string }[];

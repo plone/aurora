@@ -8,6 +8,7 @@ import {
   migrateVoltoDescriptionBlock,
   migrateVoltoGridBlock,
   migrateVoltoTableBlock,
+  migrateVoltoTextBlock,
   migrateVoltoTocBlock,
 } from './index';
 
@@ -30,6 +31,28 @@ const normalize = (value: Value) => {
   editor.tf.normalize({ force: true });
   return editor.children;
 };
+
+describe('migrateVoltoTextBlock', () => {
+  it('gives the theme of the block to each node', () => {
+    const block = { '@type': 'slate', theme: 'grey', value: [p('a'), p('b')] };
+
+    expect(migrateVoltoTextBlock(block)).toEqual([
+      { ...p('a'), theme: 'grey' },
+      { ...p('b'), theme: 'grey' },
+    ]);
+    // The stored block doesn't change.
+    expect(block.value).toEqual([p('a'), p('b')]);
+  });
+
+  it('leaves the nodes of a block without a theme as they are', () => {
+    expect(migrateVoltoTextBlock({ value: [p('a')] })).toEqual([p('a')]);
+  });
+
+  it('returns nothing for a block without text', () => {
+    expect(migrateVoltoTextBlock({ '@type': 'slate' })).toEqual([]);
+    expect(migrateVoltoTextBlock({ theme: 'grey', value: [] })).toEqual([]);
+  });
+});
 
 describe('migrateVoltoGridBlock', () => {
   const grid = {

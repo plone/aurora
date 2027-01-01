@@ -32,6 +32,8 @@ const flattenListNode = (node: LegacyListElement): any[] => {
       children,
       indent: 1,
       listStyleType,
+      // Each item is a block of its own, so it takes the list's block theme.
+      ...(node.theme ? { theme: node.theme } : {}),
       ...(isOrdered && index === 0 ? { listRestartPolite: position } : {}),
       ...(isOrdered && index > 0 ? { listStart: position } : {}),
       ...(!isOrdered && index > 0 ? { listStart: position } : {}),
