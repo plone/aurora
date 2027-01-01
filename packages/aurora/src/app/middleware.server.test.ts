@@ -2,10 +2,7 @@ import { expect, describe, it, vi, afterEach, beforeEach } from 'vitest';
 import config from '@plone/registry';
 import { RouterContextProvider } from 'react-router';
 import { jwtDecode } from 'jwt-decode';
-import {
-  getAuthFromRequest,
-  getRefusedAuthCookieHeader,
-} from '@plone/react-router';
+import { getAuthFromRequest } from '@plone/react-router';
 import {
   contentResourceMiddleware,
   fetchPloneContent,
@@ -17,7 +14,7 @@ import {
   linkMiddleware,
   matchContentResource,
   multilingualRootRedirect,
-  ploneClearAuthCookieContext,
+  ploneAuthRefusedContext,
   PloneClientMiddleware,
   otherResources,
   unauthorizedLoginRedirect,
@@ -38,11 +35,9 @@ vi.mock('@plone/react-router', async (importOriginal) => {
   };
 });
 
-/** The response drops the refused token, and would leave a newer one alone. */
-const expectRefused = async (response: Response, token: string) =>
-  expect(response.headers.getSetCookie()).toEqual([
-    await getRefusedAuthCookieHeader(token),
-  ]);
+/** A newer token, which the browser may have got since, stays. */
+const expectNoCookies = (response: Response) =>
+  expect(response.headers.get('Set-Cookie')).toBeNull();
 
 describe('middleware', () => {
   const initializePloneClientContext = async (
@@ -555,7 +550,7 @@ describe('middleware', () => {
       ).toBe('application/json');
     });
 
-    it('retries resource requests anonymously after a 401 and drops the refused token', async () => {
+    it('retries resource requests anonymously after a 401 and leaves the cookies alone', async () => {
       const request = new Request('http://example.com', {
         headers: {
           Cookie: 'aurora_auth=token',
@@ -617,7 +612,7 @@ describe('middleware', () => {
         ),
       ).toBeNull();
       expect(response.status).toBe(200);
-      await expectRefused(response, 'expired.jwt.token');
+      expectNoCookies(response);
     });
 
     it('keeps the session of a user without permission for a resource', async () => {
@@ -1174,6 +1169,8 @@ describe('middleware', () => {
       expect(getSiteMock).toHaveBeenCalled();
       expect(getUserMock).toHaveBeenCalledWith({ id: 'testuser' });
       expect(context.get(ploneUserContext)).toBeNull();
+      // The backend didn't refuse the token.
+      expect(context.get(ploneAuthRefusedContext)).toBe(false);
     });
 
     it('does not fetch user when token has no sub field', async () => {
@@ -1356,7 +1353,7 @@ describe('middleware', () => {
         title: 'Home',
       });
       expect(context.get(ploneUserContext)).toBeNull();
-      expect(context.get(ploneClearAuthCookieContext)).toBe(true);
+      expect(context.get(ploneAuthRefusedContext)).toBe(true);
     });
 
     it('redirects when getContent throws a 3xx error with location', async () => {
@@ -1638,7 +1635,7 @@ describe('middleware', () => {
 
       expect(result).toBeInstanceOf(Response);
       expect((result as Response).headers.get('Location')).toBe('/en');
-      expect(context.get(ploneClearAuthCookieContext)).toBe(true);
+      expect(context.get(ploneAuthRefusedContext)).toBe(true);
     });
 
     const anonymous401Setup = () => {
@@ -1706,16 +1703,59 @@ describe('middleware', () => {
       ).rejects.toMatchObject({ init: { status: 401 } });
     });
 
-    const tokenBearing401Setup = (exp: number) => {
+    const tokenBearing401Setup = (
+      exp: number,
+      getUser = vi.fn().mockResolvedValue({ data: { id: 'salomon' } }),
+      getContent = vi.fn().mockRejectedValue({ data: undefined, status: 401 }),
+    ) => {
       vi.mocked(getAuthFromRequest).mockResolvedValue('some.jwt.token');
       vi.mocked(jwtDecode).mockReturnValue({ sub: 'salomon', exp } as any);
       config.settings.apiPath = 'http://example.com';
       registerPloneClientFactory({
-        getContent: vi.fn().mockRejectedValue({ data: undefined, status: 401 }),
+        getContent,
         getSite: vi.fn().mockResolvedValue({ data: {} }),
-        getUser: vi.fn().mockResolvedValue(null),
+        getUser,
       });
     };
+
+    const refusedUser = () => vi.fn().mockRejectedValue({ status: 401 });
+
+    it('sends a live token that the backend refuses to the login page', async () => {
+      tokenBearing401Setup(Date.now() / 1000 + 3600, refusedUser());
+      const result = (await runFetchFor('en/press')) as Response;
+      expect(result.headers.get('Location')).toBe(
+        '/login?return_url=%2Fen%2Fpress',
+      );
+      expectNoCookies(result);
+    });
+
+    it.each([
+      ['refuses', refusedUser, true],
+      ['accepts', () => vi.fn().mockResolvedValue({ data: {} }), false],
+    ])(
+      'tells the routes of a public page whether the backend %s the token',
+      async (_, getUser, refused) => {
+        tokenBearing401Setup(
+          Date.now() / 1000 + 3600,
+          getUser(),
+          vi.fn().mockResolvedValue({ data: {} }),
+        );
+        const request = new Request('http://example.com/login');
+        const context = new RouterContextProvider();
+        await initializePloneClientContext(request, context);
+        await fetchPloneContent(
+          {
+            request,
+            params: {},
+            context,
+            pattern: '/login',
+            url: new URL(request.url),
+          },
+          vi.fn(),
+        );
+        expect(context.get(ploneAuthRefusedContext)).toBe(refused);
+      },
+    );
 
     it('keeps the 401 page for a live token without permission', async () => {
       tokenBearing401Setup(Date.now() / 1000 + 3600);
@@ -1724,14 +1764,14 @@ describe('middleware', () => {
       });
     });
 
-    it('sends an expired token to the login page and drops it', async () => {
+    it('sends an expired token to the login page', async () => {
       tokenBearing401Setup(Date.now() / 1000 - 60);
       const result = await runFetchFor('en/press');
       expect(result).toBeInstanceOf(Response);
       expect((result as Response).headers.get('Location')).toBe(
         '/login?return_url=%2Fen%2Fpress',
       );
-      await expectRefused(result as Response, 'some.jwt.token');
+      expectNoCookies(result as Response);
     });
 
     describe('for a submission, whose action answers the form', () => {

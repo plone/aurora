@@ -18,7 +18,7 @@ export async function loader({
   request,
   context,
 }: LoaderFunctionArgs<RouterContextProvider>) {
-  await requireAuthCookie(request);
+  await requireAuthCookie(request, context);
   return {
     locale: context.get(ploneLocaleContext),
     languages: config.settings.supportedLanguages as string[],
@@ -27,8 +27,9 @@ export async function loader({
 
 export async function action({
   request,
+  context,
 }: ActionFunctionArgs<RouterContextProvider>) {
-  await requireAuthCookie(request);
+  await requireAuthCookie(request, context);
   const language = (await request.formData()).get('language');
   if (
     typeof language !== 'string' ||

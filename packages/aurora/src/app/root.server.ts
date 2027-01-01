@@ -10,13 +10,12 @@ import type { RootLoaderData } from '@plone/types';
 import config from '@plone/registry';
 import {
   getAuthFromRequest,
-  getRefusedAuthCookieHeader,
   getTokenExpiration,
   getTokenExpiresIn,
 } from '@plone/react-router';
 import { i18nextMiddleware, getLocale } from './i18next.server';
 import {
-  ploneClearAuthCookieContext,
+  ploneAuthRefusedContext,
   fetchPloneContent,
   getAPIResourceWithAuth,
   contentResourceMiddleware,
@@ -60,7 +59,7 @@ export async function loader({
   const user = context.get(ploneUserContext);
 
   const token = await getAuthFromRequest(request);
-  const isRefused = context.get(ploneClearAuthCookieContext);
+  const isRefused = context.get(ploneAuthRefusedContext);
   const expiration =
     token && !isRefused ? getTokenExpiration(token) : undefined;
   const expiresIn = expiration && getTokenExpiresIn(token!);
@@ -125,12 +124,7 @@ export async function loader({
         ),
     } satisfies RootLoaderData;
 
-    return data(loaderData, {
-      headers:
-        isRefused && token
-          ? { 'Set-Cookie': await getRefusedAuthCookieHeader(token) }
-          : undefined,
-    });
+    return data(loaderData);
   } catch (error: any) {
     throw data('Content Not Found', {
       status: typeof error.status === 'number' ? error.status : 500,

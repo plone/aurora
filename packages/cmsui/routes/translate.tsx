@@ -125,7 +125,7 @@ export async function loader({
   request,
   context,
 }: LoaderFunctionArgs<RouterContextProvider>) {
-  await requireAuthCookie(request);
+  await requireAuthCookie(request, context);
 
   const cli = context.get(ploneClientContext);
   const source = context.get(ploneContentContext);
@@ -185,7 +185,7 @@ export async function action({
   request,
   context,
 }: ActionFunctionArgs<RouterContextProvider>) {
-  const ended = await requireSessionToSave(request);
+  const ended = await requireSessionToSave(request, context);
   if (ended) return ended;
 
   const cli = context.get(ploneClientContext);

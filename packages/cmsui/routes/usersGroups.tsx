@@ -39,7 +39,7 @@ export async function loader({
   request,
   context,
 }: LoaderFunctionArgs<RouterContextProvider>) {
-  await requireAuthCookie(request);
+  await requireAuthCookie(request, context);
   const user = context.get(ploneUserContext);
   if (!user || !canAdminister(user)) {
     throw data(null, {

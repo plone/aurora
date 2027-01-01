@@ -30,16 +30,18 @@ A session still ends if no page was open for the lifetime of the token, or if th
 ### Responses that arrive late
 
 Several tabs share the cookies, and a response to an older request can arrive after a newer one.
-Plone Aurora therefore keeps two more signed, HTTP-only cookies.
 
-`aurora_auth_session`
-:   The identifier of the open session, which the cookie with the token also has.
-    Only logging in and logging out change it.
-    If the token of a renewal arrives after the user logged out, its session is no longer open, and the user stays logged out.
+Plone Aurora therefore keeps a second signed, HTTP-only cookie, `aurora_auth_session`.
+It has the identifier of the open session, which the cookie with the token also has.
+Only logging in and logging out change it.
+If the token of a renewal arrives after the user logged out, its session is no longer open, and the user stays logged out.
 
-`aurora_auth_refused`
-:   The hash of the last token that Plone refused.
-    Plone Aurora ignores that token, and doesn't remove the cookie with the token, because another tab may have renewed it in the meantime.
+### Tokens that Plone refuses
+
+Plone can refuse a token before it expires, for example after the secret of the site changed.
+Plone Aurora then treats the user as an anonymous visitor: the login page opens, and the views that need a login lead to it.
+It doesn't remove the cookie with the token, because another tab may have renewed it in the meantime.
+The next login replaces it.
 
 ## Change how long a session lasts
 
@@ -82,23 +84,44 @@ The notice is a toast, so the layout also needs the `Toast` component of `@plone
 
 `requireAuthCookie` redirects to the login page, which discards what a form holds.
 In the action of a form with content worth keeping, check the session with `hasOpenSession`, and return an answer that the form can show.
+`ploneAuthRefusedContext` tells whether Plone refused the token of the request.
 
 ```tsx
 import { data, type ActionFunctionArgs } from 'react-router';
 import { hasOpenSession } from '@plone/react-router';
+import { ploneAuthRefusedContext } from '@plone/react-router/context';
 
-export async function action({ request }: ActionFunctionArgs) {
-  if (!(await hasOpenSession(request))) {
+export async function action({ request, context }: ActionFunctionArgs) {
+  if (
+    !(await hasOpenSession(request)) ||
+    context.get(ploneAuthRefusedContext)
+  ) {
     return data({ sessionEnded: true }, { status: 401 });
   }
   // Save the form
 }
 ```
 
+## Require a login in your own view
+
+Call `requireAuthCookie` of `@plone/react-router` in the loader.
+It sends visitors who aren't logged in to the login page.
+Pass it the `context` too, so that it does the same for a user whose token Plone refused.
+
+```ts
+import type { LoaderFunctionArgs } from 'react-router';
+import { requireAuthCookie } from '@plone/react-router';
+
+export async function loader({ request, context }: LoaderFunctionArgs) {
+  await requireAuthCookie(request, context);
+  // Load the data of the view
+}
+```
+
 ## Log users in and out in your own add-on
 
 If an add-on logs users in by other means, such as single sign-on, or sets the cookies itself, use the functions of `@plone/react-router`.
-They keep the three cookies in step.
+They keep the two cookies in step.
 
 `setAuthOnResponse(response, token, options)`
 :   Logs a user in with a token of Plone.
@@ -108,9 +131,6 @@ They keep the three cookies in step.
 
 `clearAuthOnResponse(response)`, or `redirectWithClearedCookie(url)`
 :   Logs the user out.
-
-`refuseAuthOnResponse(response, token)`
-:   Drops a token that Plone refused, but not a newer one.
 
 Pass the expiration of the token with `{ expires: getTokenExpiration(token) }`.
 

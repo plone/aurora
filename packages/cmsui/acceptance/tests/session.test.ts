@@ -7,6 +7,11 @@ import { waitForPlateEditorReady } from '../../../tooling/playwright/plate';
 const authCookie = async (page: Page) =>
   (await page.context().cookies()).find(({ name }) => name === 'aurora_auth');
 
+/** The backend doesn't accept it, but it hasn't expired. */
+const REFUSED_TOKEN = `${btoa('{"alg":"HS256"}')}.${btoa(
+  '{"sub":"admin","exp":4102444800}',
+)}.x`.replaceAll('=', '');
+
 const titleField = (page: Page) =>
   page.getByRole('textbox', { name: 'Title', exact: true });
 
@@ -152,11 +157,7 @@ test('keeps a new session when the answer to the old token arrives late', async 
   page,
 }) => {
   await page.goto('/', { waitUntil: 'networkidle' });
-  // The backend doesn't accept it, but it hasn't expired.
-  const refused = `${btoa('{"alg":"HS256"}')}.${btoa(
-    '{"sub":"admin","exp":4102444800}',
-  )}.x`.replaceAll('=', '');
-  await openSession(page, refused);
+  await openSession(page, REFUSED_TOKEN);
 
   const read = await holdResponse(page, /\?late/);
   const arrived = page.evaluate(() =>
@@ -168,3 +169,45 @@ test('keeps a new session when the answer to the old token arrives late', async 
   expect(await arrived).toBe(200);
   await expectLoggedIn(page, true);
 });
+
+// A public view that needs a login, and a page that visitors can't see.
+for (const path of ['/@@edit', '/private-page']) {
+  test(`asks a user whose token is refused to log in for ${path}`, async ({
+    page,
+  }) => {
+    await createContent(page, {
+      contentType: 'Document',
+      contentId: 'private-page',
+      contentTitle: 'Private page',
+    });
+    await openSession(page, REFUSED_TOKEN);
+    await page.goto(path);
+    await expect(page).toHaveURL(/\/login/);
+
+    await page.waitForLoadState('networkidle');
+    await page.getByLabel('username').fill('admin');
+    await page.getByLabel('password').fill('secret');
+    await page.getByRole('button', { name: /sign in/i }).click();
+    await expect(page).not.toHaveURL(/\/login/);
+    await expectLoggedIn(page, true);
+  });
+}
+
+for (const transition of [undefined, 'publish'] as const) {
+  test(`keeps the changes to a ${
+    transition ? 'published' : 'private'
+  } page when the token is refused`, async ({ page }) => {
+    const id = `refused-${transition ?? 'private'}`;
+    await changeTitle(page, id, transition);
+    await openSession(page, REFUSED_TOKEN);
+
+    await page.getByRole('button', { name: 'Save' }).click();
+    const notice = page.getByRole('alertdialog', { name: 'Could not save' });
+    await expect(notice.getByRole('button', { name: 'Log in' })).toBeVisible();
+    await expect(titleField(page)).toHaveValue('After');
+
+    await login(page);
+    await page.getByRole('button', { name: 'Save' }).click();
+    await expect(page.locator('h1', { hasText: 'After' })).toBeVisible();
+  });
+}

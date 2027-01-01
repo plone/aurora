@@ -4,7 +4,9 @@ import {
   redirect,
   type CookieOptions,
   type LoaderFunctionArgs,
+  type RouterContextProvider,
 } from 'react-router';
+import { ploneAuthRefusedContext } from './context';
 
 const secret = process.env.COOKIE_SECRET || 'default';
 if (secret === 'default' && process.env.NODE_ENV === 'production') {
@@ -25,14 +27,14 @@ const authCookieOptions: CookieOptions = {
  * knows whether the token still counts.
  *
  * A browser applies the responses in the order they arrive, so the one to an
- * older request can overwrite this cookie after a logout, or after a renewal.
- * Two more cookies settle what counts:
+ * older request can overwrite this cookie after a logout. So a second cookie,
+ * `aurora_auth_session`, has the id of the session that is open. Only a login
+ * and a logout set it. A renewal keeps the id, so the token that it brings
+ * after the logout doesn't count.
  *
- * - `aurora_auth_session` has the id of the session that is open. Only a login
- *   and a logout set it. A renewal keeps the id, so the token that it brings
- *   after the logout doesn't count.
- * - `aurora_auth_refused` tells which token the backend refused, so a newer one
- *   isn't lost with it.
+ * A token that the backend refuses stays in the cookie, and the response is the
+ * one for an anonymous visitor: removing the cookie could take a newer token
+ * with it, which another tab may have got since.
  */
 export const cookie = createCookie('aurora_auth', authCookieOptions);
 
@@ -43,8 +45,6 @@ const SESSION_COOKIE_LIFETIME = {
   maxAge: 400 * 24 * 60 * 60,
 };
 const sessionCookie = createCookie('aurora_auth_session', authCookieOptions);
-
-const refusedCookie = createCookie('aurora_auth_refused', authCookieOptions);
 
 type AuthCookie = { token: string; session: string };
 type SerializeOptions = Parameters<typeof cookie.serialize>[1];
@@ -57,16 +57,6 @@ export const localeCookie = createCookie('aurora_language', {
   secure: process.env.NODE_ENV === 'production',
   maxAge: 60 * 60 * 24 * 365,
 });
-
-const hash = async (token: string) => {
-  const digest = await crypto.subtle.digest(
-    'SHA-256',
-    new TextEncoder().encode(token),
-  );
-  return Array.from(new Uint8Array(digest), (byte) =>
-    byte.toString(16).padStart(2, '0'),
-  ).join('');
-};
 
 const parseCookie = async (
   { parse }: Pick<typeof cookie, 'parse'>,
@@ -87,14 +77,12 @@ async function getSession(request: Request): Promise<AuthCookie | undefined> {
   if (auth.session !== (await parseCookie(sessionCookie, request))) {
     return undefined;
   }
-  const refused = await parseCookie(refusedCookie, request);
-  if (refused && refused === (await hash(auth.token))) return undefined;
   return auth;
 }
 
 /**
- * The token of the logged in user. `undefined` after a logout, and when the
- * backend refused the token.
+ * The token of the logged in user, `undefined` after a logout. The backend can
+ * still refuse it: see `ploneAuthRefusedContext`.
  */
 export async function getAuthFromRequest(
   request: Request,
@@ -190,24 +178,6 @@ export async function clearAuthOnResponse(
   return response;
 }
 
-/**
- * The `Set-Cookie` header that drops a token that the backend refused. Unlike
- * a logout, it leaves a newer token alone, which another tab may have got
- * since.
- */
-export async function getRefusedAuthCookieHeader(token: string) {
-  return refusedCookie.serialize(await hash(token));
-}
-
-/** Drops a token that the backend refused, and leaves a newer one alone. */
-export async function refuseAuthOnResponse(response: Response, token: string) {
-  response.headers.append(
-    'Set-Cookie',
-    await getRefusedAuthCookieHeader(token),
-  );
-  return response;
-}
-
 export async function getClearAuthCookieHeader(options?: SerializeOptions) {
   return await cookie.serialize('', {
     maxAge: 0,
@@ -215,9 +185,16 @@ export async function getClearAuthCookieHeader(options?: SerializeOptions) {
   });
 }
 
-export async function requireAuthCookie(request: Request) {
+/**
+ * Sends a visitor who isn't logged in to the login page. With the `context` of
+ * the loader or action, also one whose token the backend refused.
+ */
+export async function requireAuthCookie(
+  request: Request,
+  context?: Readonly<RouterContextProvider>,
+) {
   const token = await getAuthFromRequest(request);
-  if (!token) {
+  if (!token || context?.get(ploneAuthRefusedContext)) {
     // The cookies stay: another tab may have logged in since.
     throw redirect('/login');
   }
@@ -249,11 +226,17 @@ export function getReturnUrl(request: Request, fallback = '/'): string {
   return `${target.pathname}${target.search}${target.hash}`;
 }
 
+/**
+ * Sends a logged in user away from a page for visitors, such as the login
+ * page. It stays open for a user whose token the backend refused, who has to
+ * log in again.
+ */
 export async function redirectIfLoggedInLoader({
   request,
-}: LoaderFunctionArgs) {
+  context,
+}: LoaderFunctionArgs<RouterContextProvider>) {
   const token = await getAuthFromRequest(request);
-  if (token) {
+  if (token && !context.get(ploneAuthRefusedContext)) {
     throw redirect(getReturnUrl(request));
   }
   return null;

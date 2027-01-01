@@ -16,7 +16,7 @@ export async function loader({
   request,
   context,
 }: LoaderFunctionArgs<RouterContextProvider>) {
-  await requireAuthCookie(request);
+  await requireAuthCookie(request, context);
   const cli = context.get(ploneClientContext);
 
   const paths = new URL(request.url).searchParams.getAll('path');
@@ -55,7 +55,7 @@ export async function action({
   request,
   context,
 }: ActionFunctionArgs<RouterContextProvider>) {
-  await requireAuthCookie(request);
+  await requireAuthCookie(request, context);
   const cli = context.get(ploneClientContext);
   const payload: PropertiesPayload = await request.json();
 

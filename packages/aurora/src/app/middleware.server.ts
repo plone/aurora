@@ -1,13 +1,9 @@
 import { jwtDecode } from 'jwt-decode';
 import { data, redirect, type MiddlewareFunction } from 'react-router';
 import { flattenToAppURL } from '@plone/helpers';
+import { getAuthFromRequest, getPloneClientClass } from '@plone/react-router';
 import {
-  getAuthFromRequest,
-  refuseAuthOnResponse,
-  getPloneClientClass,
-} from '@plone/react-router';
-import {
-  ploneClearAuthCookieContext,
+  ploneAuthRefusedContext,
   ploneClientContext,
   ploneContentContext,
   ploneSiteContext,
@@ -28,7 +24,7 @@ export {
   ploneContentContext,
   ploneSiteContext,
   ploneUserContext,
-  ploneClearAuthCookieContext,
+  ploneAuthRefusedContext,
   getPloneClientClass,
 };
 
@@ -219,17 +215,12 @@ export const getAPIResourceWithAuth: MiddlewareFunction<Response> = async (
       });
 
       if (anonymousResponse.ok) {
-        return refuseAuthOnResponse(
-          new Response(anonymousResponse.body, {
-            status: anonymousResponse.status,
-            statusText: anonymousResponse.statusText,
-            headers: anonymousResponse.headers,
-          }),
-          token,
-        );
+        return new Response(anonymousResponse.body, {
+          status: anonymousResponse.status,
+          statusText: anonymousResponse.statusText,
+          headers: anonymousResponse.headers,
+        });
       }
-      // Plone answers the same to a user without the permission, who stays
-      // logged in.
     }
 
     return response;
@@ -398,6 +389,17 @@ export const fetchPloneContent: MiddlewareFunction<Response> = async (
   const expand = getContentExpand(path, !!userId);
   const expandParams = getContentExpandParams(path, !!userId);
 
+  // Plone answers 401 both for a page that the user may not see and for a token
+  // that it no longer accepts. Users can always read themselves, so only the
+  // latter gives a 401 here.
+  let isRefused = !!token && (tokenExpired || !userId);
+  const userRequest = userId
+    ? cli.getUser({ id: userId }).catch((error: any) => {
+        if (error?.status === 401) isRefused = true;
+        return null;
+      })
+    : null;
+
   const setPloneContext = (
     content: Awaited<ReturnType<PloneClient['getContent']>>,
     site: Awaited<ReturnType<PloneClient['getSite']>>,
@@ -419,10 +421,11 @@ export const fetchPloneContent: MiddlewareFunction<Response> = async (
         ...(expandParams && { expandParams }),
       }),
       cli.getSite(),
-      userId ? cli.getUser({ id: userId }).catch(() => null) : null,
+      userRequest,
     ]);
 
     setPloneContext(content, site, user?.data ?? null);
+    context.set(ploneAuthRefusedContext, isRefused);
 
     // On a multilingual site the root is managed, not visited: a request
     // for / — a full load or a client-side navigation — goes to the default
@@ -458,26 +461,23 @@ export const fetchPloneContent: MiddlewareFunction<Response> = async (
         ]);
 
         setPloneContext(content, site, null);
-        context.set(ploneClearAuthCookieContext, true);
+        context.set(ploneAuthRefusedContext, true);
 
-        // The same root rule after an expired cookie's anonymous retry; the
-        // redirect leaves before the root loader, so it clears the cookie
-        // itself.
+        // The same root rule after the anonymous retry.
         const rootRedirect = multilingualRootRedirect(pathname, site.data);
-        if (rootRedirect)
-          return refuseAuthOnResponse(redirect(rootRedirect), token);
+        if (rootRedirect) return redirect(rootRedirect);
         return;
       } catch (anonymousError: any) {
+        await userRequest;
+        context.set(ploneAuthRefusedContext, isRefused);
         if (isSubmission(request) && anonymousError?.status === 401) return;
-        // An expired token is no sign-in at all (Aurora's cookie expires with
-        // the token): the visitor logs in again and comes back here. A live
-        // token without permission keeps the 401 page.
+        // A refused token is no sign-in at all: the visitor logs in again and
+        // comes back here. A user without permission keeps the 401 page.
         const loginRedirect =
-          tokenExpired && anonymousError?.status === 401
+          isRefused && anonymousError?.status === 401
             ? unauthorizedLoginRedirect(path, pathname)
             : undefined;
-        if (loginRedirect)
-          return refuseAuthOnResponse(redirect(loginRedirect), token);
+        if (loginRedirect) return redirect(loginRedirect);
         throw data('Content Not Found', {
           status:
             typeof anonymousError.status === 'number'

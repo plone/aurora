@@ -49,6 +49,10 @@ In your add-ons and projects:
 -   If you read the cookie, call `getAuthFromRequest` of `@plone/react-router` instead.
 -   If you set the cookie, for example for single sign-on, call `setAuthOnResponse` instead.
     See {doc}`../how-to-guides/keep-users-logged-in`.
+-   If you use `requireAuthCookie`, pass it the `context` of the loader or action as well.
+    It then also sends a user whose token Plone refused to the login page.
+-   If you use `ploneClearAuthCookieContext`, replace it with `ploneAuthRefusedContext`.
+    It tells that Plone refused the token, and the response no longer removes the cookie.
 -   If your tests look for `auth_seven`, rename it to `aurora_auth`.
     If they set it, they now have to set `aurora_auth_session` too, with the headers that `setAuthOnResponse` gives.
 
@@ -152,7 +156,7 @@ Change the imports of your add-on as follows.
 
 | Import from the app | Replacement |
 | --- | --- |
-| `ploneClientContext`, `ploneContentContext`, `ploneSiteContext`, `ploneUserContext`, `ploneClearAuthCookieContext` from `@plone/aurora/app/middleware.server` | The same names from `@plone/react-router/context` |
+| `ploneClientContext`, `ploneContentContext`, `ploneSiteContext`, `ploneUserContext` from `@plone/aurora/app/middleware.server` | The same names from `@plone/react-router/context` |
 | `getPloneClientClass` from `@plone/aurora/app/middleware.server` | `getPloneClientClass` from `@plone/react-router` |
 | `getLocale(context)` from `@plone/aurora/app/i18next.server` | `context.get(ploneLocaleContext)`, with `ploneLocaleContext` from `@plone/react-router/context` |
 | `RootLoader` from `@plone/aurora/app/root`, in `useRouteLoaderData` | `RootLoaderData` from `@plone/types` |

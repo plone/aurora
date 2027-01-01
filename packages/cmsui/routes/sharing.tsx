@@ -22,7 +22,7 @@ export async function loader({
   params,
   context,
 }: LoaderFunctionArgs<RouterContextProvider>) {
-  await requireAuthCookie(request);
+  await requireAuthCookie(request, context);
 
   const cli = context.get(ploneClientContext);
   const content = context.get(ploneContentContext);
@@ -46,7 +46,7 @@ export async function action({
   params,
   context,
 }: ActionFunctionArgs<RouterContextProvider>) {
-  await requireAuthCookie(request);
+  await requireAuthCookie(request, context);
 
   const cli = context.get(ploneClientContext);
   const content = context.get(ploneContentContext);

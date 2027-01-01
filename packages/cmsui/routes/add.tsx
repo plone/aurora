@@ -29,7 +29,7 @@ export async function loader({
   request,
   context,
 }: LoaderFunctionArgs<RouterContextProvider>) {
-  await requireAuthCookie(request);
+  await requireAuthCookie(request, context);
 
   const path = `/${params['*'] || ''}`;
   const cli = context.get(ploneClientContext);
@@ -66,7 +66,7 @@ export async function action({
   request,
   context,
 }: ActionFunctionArgs<RouterContextProvider>) {
-  const ended = await requireSessionToSave(request);
+  const ended = await requireSessionToSave(request, context);
   if (ended) return ended;
 
   const cli = context.get(ploneClientContext);

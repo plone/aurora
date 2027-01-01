@@ -54,7 +54,7 @@ export async function loader({
   request,
   context,
 }: LoaderFunctionArgs<RouterContextProvider>) {
-  await requireAuthCookie(request);
+  await requireAuthCookie(request, context);
 
   const cli = context.get(ploneClientContext);
   const addonsRes = await cli.getAddons();
@@ -68,7 +68,7 @@ export async function action({
   request,
   context,
 }: ActionFunctionArgs<RouterContextProvider>): Promise<ActionResult> {
-  await requireAuthCookie(request);
+  await requireAuthCookie(request, context);
 
   const cli = context.get(ploneClientContext);
   const formData = await request.formData();

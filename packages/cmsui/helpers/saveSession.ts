@@ -1,5 +1,6 @@
-import { data } from 'react-router';
+import { data, type RouterContextProvider } from 'react-router';
 import { hasOpenSession } from '@plone/react-router';
+import { ploneAuthRefusedContext } from '@plone/react-router/context';
 
 /**
  * The answer of a content form's action when nobody is logged in any more.
@@ -8,9 +9,18 @@ import { hasOpenSession } from '@plone/react-router';
  */
 const sessionEnded = () => data({ sessionEnded: true }, { status: 401 });
 
-/** `sessionEnded` when the request comes without a session that is open. */
-export async function requireSessionToSave(request: Request) {
-  return (await hasOpenSession(request)) ? undefined : sessionEnded();
+/**
+ * `sessionEnded` when the request comes without a session that is open, or the
+ * backend refused its token.
+ */
+export async function requireSessionToSave(
+  request: Request,
+  context: Readonly<RouterContextProvider>,
+) {
+  return (await hasOpenSession(request)) &&
+    !context.get(ploneAuthRefusedContext)
+    ? undefined
+    : sessionEnded();
 }
 
 /**

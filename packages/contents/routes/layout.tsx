@@ -79,7 +79,7 @@ export async function loader({
   params,
   request,
 }: LoaderFunctionArgs<RouterContextProvider>) {
-  await requireAuthCookie(request);
+  await requireAuthCookie(request, context);
   const content = context.get(ploneContentContext);
   // Like Volto, the view needs the `folderContents` action, which Plone gives
   // to users who can list the contents of the item.

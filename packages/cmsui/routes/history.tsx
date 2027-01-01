@@ -32,7 +32,7 @@ export async function loader({
   params,
   context,
 }: LoaderFunctionArgs<RouterContextProvider>) {
-  await requireAuthCookie(request);
+  await requireAuthCookie(request, context);
   const path = `/${params['*'] || ''}`;
   const content = context.get(ploneContentContext);
   const { data: history } = await context
@@ -55,7 +55,7 @@ export async function action({
   params,
   context,
 }: ActionFunctionArgs<RouterContextProvider>) {
-  await requireAuthCookie(request);
+  await requireAuthCookie(request, context);
   const version = (await request.formData()).get('version');
   if (typeof version !== 'string' || !/^\d+$/.test(version)) {
     return data({ ok: false as const }, { status: 400 });

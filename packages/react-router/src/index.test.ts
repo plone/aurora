@@ -7,10 +7,10 @@ import {
   getTokenExpiresIn,
   hasOpenSession,
   redirectIfLoggedInLoader,
-  refuseAuthOnResponse,
   requireAuthCookie,
   setAuthOnResponse,
 } from './index';
+import { ploneAuthRefusedContext } from './context';
 import { getAddonRoutesConfig } from './routes';
 import type { ReactRouterRouteEntry } from '@plone/types';
 
@@ -469,14 +469,21 @@ describe('session', () => {
     );
   });
 
-  it('takes the login page for a token that the backend refused', async () => {
-    const response = await refuseAuthOnResponse(new Response(), 'refused');
-    const [refused] = response.headers.get('Set-Cookie')!.split(';');
-    const auth = (await requestWith('refused')).headers.get('Cookie');
-    const request = new Request('http://example.com/login', {
-      headers: { Cookie: `${auth}; ${refused}` },
-    });
-    expect(await redirectIfLoggedInLoader({ request } as any)).toBeNull();
+  it('sends a user whose token the backend refused to the login page', async () => {
+    const request = await requestWith('refused');
+    const context = new RouterContextProvider();
+    expect(await requireAuthCookie(request, context)).toBe('refused');
+
+    context.set(ploneAuthRefusedContext, true);
+    const thrown = await requireAuthCookie(request, context).catch(
+      (response) => response,
+    );
+    expect(thrown.headers.get('Location')).toBe('/login');
+    expect(thrown.headers.get('Set-Cookie')).toBeNull();
+    // And the login page doesn't send them back.
+    expect(
+      await redirectIfLoggedInLoader({ request, context } as any),
+    ).toBeNull();
   });
 
   it('sends to the login page without touching the cookies', async () => {

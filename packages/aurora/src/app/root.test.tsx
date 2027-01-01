@@ -2,12 +2,12 @@ import { expect, describe, it, vi, afterEach } from 'vitest';
 import { render, screen } from '@testing-library/react';
 import { createRoutesStub, data, RouterContextProvider } from 'react-router';
 import config from '@plone/registry';
-import { getAuthFromRequest, setAuthOnResponse } from '@plone/react-router';
+import { setAuthOnResponse } from '@plone/react-router';
 import { Layout, ErrorBoundary } from './root';
 import { loader } from './root.server';
 import {
   ploneClientContext,
-  ploneClearAuthCookieContext,
+  ploneAuthRefusedContext,
   ploneContentContext,
   ploneSiteContext,
 } from './middleware.server';
@@ -139,44 +139,6 @@ describe('loader', () => {
     expect(result.data.site).toBeDefined();
   });
 
-  it('drops the token that the backend refused, and no newer one', async () => {
-    config.settings.defaultLanguage = 'en';
-    config.settings.supportedLanguages = ['en'];
-    const mockContent = { '@id': 'http://example.com/', title: 'Home' };
-    const mockSite = { '@id': 'http://example.com/' };
-    const withToken = async (token: string, cookies = '') => {
-      return new Request('http://example.com', {
-        headers: { Cookie: `${await sessionCookies(token)}; ${cookies}` },
-      });
-    };
-    const request = await withToken('old');
-    const context = new RouterContextProvider();
-    context.set(ploneClientContext, {} as any);
-    context.set(ploneContentContext, mockContent as any);
-    context.set(ploneSiteContext, mockSite as any);
-    context.set(ploneClearAuthCookieContext, true);
-
-    const result = (await loader({
-      request,
-      params: {},
-      context,
-      pattern: '/',
-      url: new URL(request.url),
-    })) as any;
-
-    expect(result.data.content).toEqual(mockContent);
-    // The browser may have got a renewed token before this answer arrives.
-    const header = result.init.headers['Set-Cookie'] as string;
-    expect(header).not.toMatch(/^aurora_auth=/);
-    const [refused] = header.split(';');
-    expect(
-      await getAuthFromRequest(await withToken('old', refused)),
-    ).toBeUndefined();
-    expect(await getAuthFromRequest(await withToken('new', refused))).toBe(
-      'new',
-    );
-  });
-
   describe('session', () => {
     const jwt = (payload: object) =>
       `e30.${Buffer.from(JSON.stringify(payload)).toString('base64url')}.x`;
@@ -191,7 +153,7 @@ describe('loader', () => {
       context.set(ploneClientContext, {} as any);
       context.set(ploneContentContext, {} as any);
       context.set(ploneSiteContext, {} as any);
-      context.set(ploneClearAuthCookieContext, refused);
+      context.set(ploneAuthRefusedContext, refused);
       const result = await loader({
         request,
         params: {},
@@ -200,6 +162,8 @@ describe('loader', () => {
         url: new URL(request.url),
       });
       expect(JSON.stringify(result.data)).not.toContain(token ?? 'e30.');
+      // The browser may have a newer token by the time this answer arrives.
+      expect(result.init).toBeNull();
       return result.data.session;
     };
     const inAnHour = () => Math.floor(Date.now() / 1000) + 3600;
