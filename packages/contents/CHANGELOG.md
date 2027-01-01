@@ -8,6 +8,12 @@
 
 <!-- towncrier release notes start -->
 
+## 1.0.0-alpha.14 (2027-01-01)
+
+### Feature
+
+- The session is renewed while the contents view is open. @sneridagh [#657](https://github.com/plone/aurora/issues/657)
+
 ## 1.0.0-alpha.13 (2026-12-24)
 
 ### Feature
