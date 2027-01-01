@@ -85,6 +85,22 @@ describe('migrateVoltoCodeBlock', () => {
     ).toEqual([{ type: 'p', children: [{ text: 'Title', bold: true }] }]);
   });
 
+  it('gives its theme to the code and the caption', () => {
+    expect(
+      migrateVoltoCodeBlock({
+        '@type': 'codeBlock',
+        theme: 'grey',
+        code: 'ls',
+        caption_title: 'List files',
+        caption_description: 'Run it in the project folder.',
+      }),
+    ).toMatchObject([
+      { type: 'code_block', theme: 'grey' },
+      { type: 'p', theme: 'grey' },
+      { type: 'p', theme: 'grey' },
+    ]);
+  });
+
   it('ignores other blocks', () => {
     expect(migrateVoltoCodeBlock({ '@type': 'slate', code: 'x' })).toEqual([]);
   });

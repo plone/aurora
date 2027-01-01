@@ -213,3 +213,62 @@ test('the text blocks of a Volto page keep their theme', async ({ page }) => {
     { theme: 'grey', children: [{ text: 'Grey two' }] },
   ]);
 });
+
+test('the other blocks of a Volto page keep their theme, titles included', async ({
+  page,
+}) => {
+  const pageId = await createVoltoPage(
+    page,
+    container({
+      title: { '@type': 'title' },
+      plain: slate('Plain text'),
+      toc: { '@type': 'toc', title: 'On this page', theme: 'grey' },
+      more: slate('More plain text'),
+      accordion: {
+        '@type': 'accordion',
+        headline: 'Questions',
+        theme: 'grey',
+        data: container({
+          one: { title: 'Panel', ...container({ text: slate('Answer') }) },
+        }),
+      },
+      last: slate('Last plain text'),
+      description: { '@type': 'description', theme: 'grey' },
+      code: {
+        '@type': 'codeBlock',
+        code: 'ls',
+        language: 'bash',
+        caption_title: 'List files',
+        theme: 'grey',
+      },
+    }),
+  );
+  await openInView(page, pageId);
+
+  const blocks = page.locator('.slate-editor > [data-slate-node="element"]');
+  // Each title is in the band of its block: no change of theme between them.
+  await expect
+    .poll(() =>
+      blocks.evaluateAll((elements) =>
+        elements
+          .filter((element) => element.getAttribute('data-surface') === 'block')
+          .map((element) => [
+            element.className.match(
+              /slate-(p|toc|h2|accordion|code_block)\b/,
+            )?.[1],
+            element.getAttribute('data-theme-previous'),
+            element.getAttribute('data-theme-next'),
+          ]),
+      ),
+    )
+    .toEqual([
+      ['p', 'different', 'same'],
+      ['toc', 'same', 'different'],
+      ['h2', 'different', 'same'],
+      ['accordion', 'same', 'different'],
+      ['p', 'different', 'same'],
+      ['code_block', 'same', 'same'],
+      // The end of the page counts as a change.
+      ['p', 'same', 'different'],
+    ]);
+});

@@ -1,6 +1,8 @@
 import type { Value } from 'platejs';
 import { KEYS } from 'platejs';
 
+import { withThemeOf } from './volto-blocks';
+
 /**
  * The `@type` of the code block of the `@plonegovbr/volto-code-block` add-on.
  */
@@ -29,9 +31,10 @@ export const isVoltoCodeBlock = (block: Record<string, unknown>) =>
  * to a Plate `code_block` node, with one `code_line` per line of code.
  *
  * The caption, if any, follows as paragraphs: the title in bold, then the
- * description. The Plate code block has no equivalent for the `style`,
- * `showLineNumbers`, `wrapLongLines` and `lineNbr` settings, so they are
- * dropped.
+ * description. All of them get the theme of the block.
+ *
+ * The Plate code block has no equivalent for the `style`, `showLineNumbers`,
+ * `wrapLongLines` and `lineNbr` settings, so they are dropped.
  *
  * Returns `[]` for any other block.
  */
@@ -73,5 +76,5 @@ export const migrateVoltoCodeBlock = (
     });
   }
 
-  return nodes;
+  return withThemeOf(block, nodes);
 };

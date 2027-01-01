@@ -172,6 +172,15 @@ describe('migrateVoltoTocBlock', () => {
     ]);
   });
 
+  it('gives its theme to the title too', () => {
+    expect(
+      migrateVoltoTocBlock({ '@type': 'toc', title: 'Here', theme: 'grey' }),
+    ).toMatchObject([
+      { type: 'p', theme: 'grey' },
+      { type: 'toc', theme: 'grey' },
+    ]);
+  });
+
   it('leaves out a hidden title', () => {
     expect(
       migrateVoltoTocBlock({ '@type': 'toc', title: 'X', hide_title: true }),
@@ -187,6 +196,13 @@ describe('migrateVoltoDescriptionBlock', () => {
     ]);
     expect(migrateVoltoDescriptionBlock(block, '')).toEqual([]);
     expect(migrateVoltoDescriptionBlock(block, undefined)).toEqual([]);
+  });
+
+  it('keeps its theme', () => {
+    const block = { '@type': 'description', theme: 'grey' };
+    expect(migrateVoltoDescriptionBlock(block, 'About it')).toEqual([
+      { ...p('About it'), theme: 'grey' },
+    ]);
   });
 });
 
@@ -272,6 +288,19 @@ describe('migrateVoltoAccordionBlock', () => {
         exclusive: true,
         children: [{ startOpen: true }, { startOpen: false }],
       },
+    ]);
+  });
+
+  it('gives its theme to the headline too', () => {
+    expect(
+      migrateVoltoAccordionBlock(
+        { ...accordion, headline: 'Questions', theme: 'grey' },
+        'acc',
+        migrateBlock,
+      ),
+    ).toMatchObject([
+      { type: 'h2', theme: 'grey' },
+      { type: 'accordion', theme: 'grey' },
     ]);
   });
 
