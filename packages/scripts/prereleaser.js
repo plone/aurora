@@ -2,12 +2,18 @@ import { spawnSync } from 'node:child_process';
 import { readFileSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import readline from 'node:readline/promises';
+import { setTimeout as sleep } from 'node:timers/promises';
 import { stdin as input, stdout as output } from 'node:process';
 import { globSync as glob } from 'glob';
 import semver from 'semver';
 
 const NEWS_GLOB = '**/news/*.{breaking,feature,bugfix,documentation,internal}';
 const IGNORE_GLOBS = ['**/node_modules/**', '_build/**', 'docs/**'];
+
+// npm validates a staged version for some minutes before it accepts its
+// approval.
+const VALIDATION_POLL_MS = 10 * 1000;
+const VALIDATION_TIMEOUT_MS = 20 * 60 * 1000;
 
 const RELEASE_GROUPS = [
   {
@@ -245,16 +251,79 @@ function getStagedVersions(packageMetadata) {
   });
 }
 
+// Waits until npm has validated all the staged versions, and returns them. An
+// approval before that fails, and only after the two-factor challenge.
+// `validating` is the only status that means "not yet": the registry can add
+// others, and it decides on them when it gets the approval.
+async function waitForValidation(packageMetadata) {
+  const deadline = Date.now() + VALIDATION_TIMEOUT_MS;
+  let lastPending;
+
+  for (;;) {
+    const staged = getStagedVersions(packageMetadata);
+    const validating = staged.filter((item) => item.status === 'validating');
+    if (validating.length === 0) return staged;
+
+    const pending = validating.map((item) => item.packageName).join(', ');
+    if (Date.now() >= deadline) {
+      throw new Error(
+        `npm is still validating ${pending}. Run \`pnpm prereleaser --approve\` later.`,
+      );
+    }
+    if (pending !== lastPending) {
+      console.log(
+        `\nWaiting for npm to validate ${validating.length} of ${staged.length} staged versions: ${pending}`,
+      );
+      lastPending = pending;
+    }
+    await sleep(VALIDATION_POLL_MS);
+  }
+}
+
+// npm removes a staged version that doesn't pass the validation. The packages
+// that depend on it must not be published then, or nobody can install them.
+function validateStagedDependencies(staged, packageMetadata) {
+  const stagedNames = new Set(staged.map((item) => item.packageName));
+  const dependencies = new Set(
+    staged
+      .flatMap(
+        (item) =>
+          packageMetadata.byDir.get(
+            packageMetadata.byName.get(item.packageName),
+          ).dependencies,
+      )
+      .filter(
+        (name) => packageMetadata.byName.has(name) && !stagedNames.has(name),
+      ),
+  );
+  const missing = [...dependencies]
+    .map((name) => ({
+      name,
+      version: packageMetadata.byDir.get(packageMetadata.byName.get(name))
+        .version,
+    }))
+    .filter(({ name, version }) => !getPublishedDependencies(name, version))
+    .map(({ name, version }) => `${name}@${version}`);
+
+  if (missing.length > 0) {
+    throw new Error(
+      `Nothing published. The staged versions depend on versions that are neither staged nor on npm: ${missing.join(', ')}. npm removes a staged version that fails its validation: check the package on npmjs.com.`,
+    );
+  }
+}
+
 // Publishes the staged versions. pnpm approves them in dependency order with
 // a single two-factor challenge, and skips a package when the approval of one
 // of its dependencies fails.
 async function approveStagedVersions(packageMetadata) {
-  const staged = getStagedVersions(packageMetadata);
+  const staged = await waitForValidation(packageMetadata);
 
   if (staged.length === 0) {
     console.log('\nNo staged versions to approve.');
     return;
   }
+
+  validateStagedDependencies(staged, packageMetadata);
 
   console.log('\nStaged versions');
   console.log('===============\n');

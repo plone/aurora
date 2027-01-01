@@ -235,7 +235,9 @@ The prereleases of `@plone/aurora` and `@plone/client` get the `latest` tag inst
 ### Publish the staged versions
 
 A staged version isn't available on npm until you approve it.
-After the last package, the script lists the versions that you staged, and asks you whether to publish them.
+npm validates each staged version first, which takes some minutes, and doesn't accept an approval before that.
+After the last package, the script waits for the validation of all the staged versions.
+It then lists them, and asks you whether to publish them.
 Confirm, and enter your one-time password or authenticate in the browser.
 
 pnpm publishes the versions in dependency order.
@@ -250,8 +252,10 @@ To publish the staged versions later, or to try again after a failure, run the f
 pnpm prereleaser --approve
 ```
 
-npm scans each staged version, and you can't approve it until the scan finishes.
-If the approval fails for that reason, wait a few minutes and run the command again.
+You can stop the script while it waits for the validation, and run this command later.
+
+npm removes a staged version that doesn't pass the validation.
+If another staged version depends on it, the script stops without publishing anything.
 
 When you release a new package for the first time, npm publishes a placeholder version `0.0.0-stage` until you approve the staged version.
 
