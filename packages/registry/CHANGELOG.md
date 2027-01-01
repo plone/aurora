@@ -8,6 +8,17 @@
 
 <!-- towncrier release notes start -->
 
+## 4.0.0-alpha.14 (2027-01-01)
+
+### Breaking
+
+- Shadows that Plone Aurora ignored until now can take effect: check the `customizations` folders of your add-ons. `@plone/registry/vite-plugin` no longer exports `relativeToAbsoluteImportPlugin`. Volto isn't affected. @sneridagh [#665](https://github.com/plone/aurora/issues/665)
+
+### Feature
+
+- In Plone Aurora, shadowing replaces the file that an import leads to, however the import is written. It now also works for packages with their code in `src`, such as `@plone/controlpanels`, for `index` and JSON files, dynamic imports, and installed packages that aren't add-ons. A shadow can import the original to wrap it. The Vite plugin warns about files in `customizations` without effect. @sneridagh [#665](https://github.com/plone/aurora/issues/665)
+- Added the webpack plugin `ShadowingPlugin` in `@plone/registry/webpack-plugin`, for Volto. As in Plone Aurora, the file that an import leads to decides whether a shadow replaces it. Volto uses it when `shadowByFile` is `true` in `volto.config.js`. @sneridagh [#665](https://github.com/plone/aurora/issues/665)
+
 ## 4.0.0-alpha.13 (2026-12-24)
 
 ### Feature
