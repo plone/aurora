@@ -8,6 +8,21 @@
 
 <!-- towncrier release notes start -->
 
+## 1.0.0-alpha.30 (2027-01-01)
+
+### Feature
+
+- Added `useSessionRenewal`, which keeps the user logged in while a page is open, for the layouts of an app. @sneridagh [#657](https://github.com/plone/aurora/issues/657)
+- Gave the blocks on both sides of a change of block theme more room, `80px` or `60px` on small screens, and joined consecutive blocks with the same theme into one band. Themes change the room with `--block-theme-spacing`. The editor now shows the same room as the published page. @sneridagh [#668](https://github.com/plone/aurora/issues/668)
+
+### Bugfix
+
+- Fixed the band of an indented block with a block theme, such as a list item, which started at its indent instead of at the edge. @sneridagh 
+
+### Documentation
+
+- Documented `--block-indent` and `--block-indent-margin`, which the framework sets on an indented block. @sneridagh 
+
 ## 1.0.0-alpha.29 (2026-12-24)
 
 ### Feature
