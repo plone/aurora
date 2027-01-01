@@ -87,6 +87,10 @@
       "import": "./dist/addon-registry/shadowing.js",
       "default": "./dist/addon-registry/shadowing.cjs"
     },
+    "./webpack-plugin": {
+      "import": "./dist/addon-registry/webpack-plugin.js",
+      "default": "./dist/addon-registry/webpack-plugin.cjs"
+    },
     "./vite-plugin": {
       "types": "./vite-plugin.d.ts",
       "import": "./vite-plugin.js"
@@ -178,6 +182,7 @@
     "tsup": "catalog:",
     "typescript": "catalog:",
     "vite": "catalog:",
-    "vitest": "catalog:"
+    "vitest": "catalog:",
+    "webpack": "^5.114.1"
   }
 }

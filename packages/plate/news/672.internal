@@ -1,0 +1,1 @@
+Fixed a flaky acceptance test, which saves a page that Volto made. @sneridagh

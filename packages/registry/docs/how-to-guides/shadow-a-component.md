@@ -15,6 +15,7 @@ This add-on should not be transpiled.
 
 In Volto, this technique relies on the `resolve.alias` feature of webpack, so the module is effectively being replaced by the alternative one supplied.
 In Plone Aurora, the Vite plugin of `@plone/registry` replaces the file that an import leads to, and a shadow can also import the original.
+Volto works in this way too when you set `shadowByFile` to `true` in its {file}`volto.config.js` file, with the webpack plugin of `@plone/registry`.
 You will need to modify some imports in the alternative module to comply with the new placement and convert relative imports to absolute ones.
 
 To override the component, first, you should identify the component you want to shadow in the package.
