@@ -8,6 +8,16 @@
 
 <!-- towncrier release notes start -->
 
+## 1.0.0-alpha.22 (2027-01-01)
+
+### Feature
+
+- The session is renewed while a public page is open. @sneridagh [#657](https://github.com/plone/volto/issues/657)
+
+### Internal
+
+- Covered the room on a change of block theme in the `no-agave` acceptance tests. @sneridagh [#668](https://github.com/plone/volto/issues/668)
+
 ## 1.0.0-alpha.21 (2026-12-24)
 
 ### Feature
