@@ -7,6 +7,7 @@ import { Link, Tab, TabList, TabPanel, Tabs } from '@plone/quanta';
 import { FormProvider, useFieldValue, useFormStore } from '@plone/helpers';
 import { Plug } from '@plone/layout/components/Pluggable';
 import config from '@plone/registry';
+import { MAIN_REGION } from '@plone/plate/constants';
 import type { Value } from '@plone/plate/components/editor';
 import type { Content } from '@plone/types';
 import clsx from 'clsx';
@@ -25,7 +26,11 @@ import {
 import { WidgetContextProvider } from '../Form/WidgetContext';
 import Sidebar, { sidebarAtom, useToggleSidebar } from '../Sidebar/Sidebar';
 import BlocksEditor from '../BlockEditor/BlocksEditor';
-import { schemaHasBlocks } from '../BlockEditor/initialBlocks';
+import {
+  getMainRegionValue,
+  schemaHasBlocks,
+  syncTitle,
+} from '../BlockEditor/initialBlocks';
 import { removeBlocksFields } from '../../helpers/contentSchema';
 import AsidePanel from './AsidePanel';
 import EditorBreadcrumbs, { type EditorBreadcrumb } from './EditorBreadcrumbs';
@@ -124,10 +129,20 @@ export default function ContentForm({
     initialValues: content,
     validators,
     onSubmit: (values) => {
+      // The blocks editor keeps the title block equal to the title only while
+      // it is shown, and it is not when the title changes in the Content tab.
+      const main = getMainRegionValue(values);
+      if (main) {
+        form.setFieldValue(
+          `blocks.${MAIN_REGION}.value`,
+          syncTitle(main, values.title),
+        );
+      }
       // An edit sends only the fields that changed, so it does not write back
       // the others, which someone else may have changed meanwhile. The backend
       // replaces a field as a whole, so `blocks` goes with all its blocks.
-      const data = submitMethod === 'patch' ? form.getChangedValues() : values;
+      const data =
+        submitMethod === 'patch' ? form.getChangedValues() : form.getValues();
       fetcher.submit(data as unknown as SubmitTarget, {
         method: submitMethod,
         encType: 'application/json',

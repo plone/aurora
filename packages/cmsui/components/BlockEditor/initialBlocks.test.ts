@@ -187,6 +187,55 @@ describe('initial blocks', () => {
       ).toEqual({ type: 'title', children: [{ text: 'A page' }] });
     });
 
+    it('keeps a title node that holds only a link', () => {
+      const linkTitle = {
+        type: 'title',
+        children: [
+          { text: '' },
+          { type: 'a', url: '/', children: [{ text: 'Home' }] },
+          { text: '' },
+        ],
+      };
+      config.blocks.initialBlocks = { Document: [linkTitle] };
+      expect(
+        getInitialBlocksValue({
+          type: 'Document',
+          schema: { properties: {} },
+          title: 'A page',
+        }),
+      ).toEqual([linkTitle]);
+    });
+
+    it('keeps a title node with only a mention when there is no title', () => {
+      const mentionTitle = {
+        type: 'title',
+        children: [
+          { text: '' },
+          { type: 'mention', value: 'Ann', children: [{ text: '' }] },
+          { text: '' },
+        ],
+      };
+      config.blocks.initialBlocks = { Document: [mentionTitle] };
+      expect(
+        getInitialBlocksValue({ type: 'Document', schema: { properties: {} } }),
+      ).toEqual([mentionTitle]);
+    });
+
+    it('writes the title into the first title node only', () => {
+      const emptyTitle = { type: 'title', children: [{ text: '' }] };
+      config.blocks.initialBlocks = { Document: [emptyTitle, emptyTitle] };
+      expect(
+        getInitialBlocksValue({
+          type: 'Document',
+          schema: { properties: {} },
+          title: 'A page',
+        }),
+      ).toEqual([
+        { type: 'title', children: [{ text: 'A page' }] },
+        emptyTitle,
+      ]);
+    });
+
     it('returns nothing when neither gives a value', () => {
       expect(
         getInitialBlocksValue({ type: 'Document', schema: { properties: {} } }),
