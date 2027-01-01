@@ -27,7 +27,7 @@ describe('session renewal', () => {
 
   const start = (expiresIn: number) => {
     const renewal = startSessionRenewal({ onEnded, onRenewed });
-    renewal.update(expiresIn);
+    renewal.update({ expiresIn, expiresAt: expiresIn });
     running.push(renewal);
     return renewal;
   };
@@ -66,6 +66,37 @@ describe('session renewal', () => {
     await advance(30 * MINUTE);
     expect(fetchMock).toHaveBeenCalledTimes(2);
     expect(onEnded).not.toHaveBeenCalled();
+  });
+
+  it('keeps the time of the renewal while the token is the same', async () => {
+    const renewal = start(12 * HOUR);
+    // Each navigation brings the time that is left.
+    await advance(300 * MINUTE);
+    renewal.update({ expiresIn: 7 * HOUR, expiresAt: 12 * HOUR });
+    await advance(59 * MINUTE);
+    renewal.update({ expiresIn: 6 * HOUR + 60, expiresAt: 12 * HOUR });
+    expect(fetchMock).not.toHaveBeenCalled();
+    await advance(MINUTE);
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+  });
+
+  it('starts over with the token of a new login', async () => {
+    const renewal = start(HOUR);
+    await advance(20 * MINUTE);
+    renewal.update({ expiresIn: HOUR, expiresAt: HOUR + 1200 });
+    await advance(29 * MINUTE);
+    expect(fetchMock).not.toHaveBeenCalled();
+    await advance(MINUTE);
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+  });
+
+  it('stays ended when a navigation brings the refused token', async () => {
+    fetchMock.mockImplementation(() => answer(401));
+    const renewal = start(HOUR);
+    await advance(30 * MINUTE + 3000);
+    expect(onEnded).toHaveBeenCalledTimes(1);
+    renewal.update({ expiresIn: 1700, expiresAt: HOUR });
+    expect(onRenewed).not.toHaveBeenCalled();
   });
 
   it('renews when the page is focused after the computer slept', async () => {
@@ -184,7 +215,9 @@ describe('session renewal', () => {
     const show = vi.fn();
     const close = vi.fn();
     const Page = ({ expiresIn }: { expiresIn?: number }) => {
-      rootData.current = expiresIn ? { session: { expiresIn } } : {};
+      rootData.current = expiresIn
+        ? { session: { expiresIn, expiresAt: expiresIn } }
+        : {};
       useSessionRenewal();
       return null;
     };

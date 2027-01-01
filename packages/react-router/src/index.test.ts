@@ -8,6 +8,9 @@ import {
   getTokenExpiresIn,
   hasOpenSession,
   redirectIfLoggedInLoader,
+  refuseAuthOnResponse,
+  requireAuthCookie,
+  setAuthOnResponse,
 } from './index';
 import { getAddonRoutesConfig } from './routes';
 import type { ReactRouterRouteEntry } from '@plone/types';
@@ -458,5 +461,37 @@ describe('session', () => {
     expect(await hasOpenSession(await requestWith(jwt({ sub: 'a' })))).toBe(
       true,
     );
+  });
+
+  it('takes the login page for a token that the backend refused', async () => {
+    const response = await refuseAuthOnResponse(new Response(), 'refused');
+    const [refused] = response.headers.get('Set-Cookie')!.split(';');
+    const auth = (await requestWith('refused')).headers.get('Cookie');
+    const request = new Request('http://example.com/login', {
+      headers: { Cookie: `${auth}; ${refused}` },
+    });
+    expect(await redirectIfLoggedInLoader({ request } as any)).toBeNull();
+  });
+
+  it('sends to the login page without touching the cookies', async () => {
+    const thrown = await requireAuthCookie(
+      new Request('http://example.com/'),
+    ).catch((response) => response);
+    expect(thrown.headers.get('Location')).toBe('/login');
+    expect(thrown.headers.get('Set-Cookie')).toBeNull();
+  });
+
+  it('keeps both cookies of a session from scripts and other sites', async () => {
+    const response = await setAuthOnResponse(new Response(), 'token', {
+      expires: new Date('2100-01-01T00:00:00Z'),
+    });
+    const [auth, session] = response.headers.getSetCookie();
+    for (const header of [auth, session]) {
+      expect(header).toContain('HttpOnly');
+      expect(header).toContain('SameSite=Lax');
+    }
+    expect(auth).toContain('Expires=Fri, 01 Jan 2100');
+    expect(session).not.toContain('Expires=');
+    expect(session).toContain('Max-Age=');
   });
 });

@@ -2,7 +2,7 @@ import { expect, describe, it, vi, afterEach } from 'vitest';
 import { render, screen } from '@testing-library/react';
 import { createRoutesStub, data, RouterContextProvider } from 'react-router';
 import config from '@plone/registry';
-import { cookie } from '@plone/react-router';
+import { cookie, getAuthFromRequest } from '@plone/react-router';
 import { Layout, ErrorBoundary } from './root';
 import { loader } from './root.server';
 import {
@@ -132,12 +132,18 @@ describe('loader', () => {
     expect(result.data.site).toBeDefined();
   });
 
-  it('should clear the auth cookie when middleware requests it', async () => {
+  it('drops the token that the backend refused, and no newer one', async () => {
     config.settings.defaultLanguage = 'en';
     config.settings.supportedLanguages = ['en'];
     const mockContent = { '@id': 'http://example.com/', title: 'Home' };
     const mockSite = { '@id': 'http://example.com/' };
-    const request = new Request('http://example.com');
+    const withToken = async (token: string, cookies = '') => {
+      const [pair] = (await cookie.serialize(token)).split(';');
+      return new Request('http://example.com', {
+        headers: { Cookie: `${pair}; ${cookies}` },
+      });
+    };
+    const request = await withToken('old');
     const context = new RouterContextProvider();
     context.set(ploneClientContext, {} as any);
     context.set(ploneContentContext, mockContent as any);
@@ -153,7 +159,16 @@ describe('loader', () => {
     })) as any;
 
     expect(result.data.content).toEqual(mockContent);
-    expect(result.init.headers['Set-Cookie']).toContain('auth_seven=');
+    // The browser may have got a renewed token before this answer arrives.
+    const header = result.init.headers['Set-Cookie'] as string;
+    expect(header).not.toMatch(/^auth_seven=/);
+    const [refused] = header.split(';');
+    expect(
+      await getAuthFromRequest(await withToken('old', refused)),
+    ).toBeUndefined();
+    expect(await getAuthFromRequest(await withToken('new', refused))).toBe(
+      'new',
+    );
   });
 
   describe('session', () => {
@@ -184,7 +199,9 @@ describe('loader', () => {
     const inAnHour = () => Math.floor(Date.now() / 1000) + 3600;
 
     it('gives the time left, not the token', async () => {
-      const session = await loadSession(jwt({ sub: 'admin', exp: inAnHour() }));
+      const exp = inAnHour();
+      const session = await loadSession(jwt({ sub: 'admin', exp }));
+      expect(session?.expiresAt).toBe(exp);
       expect(session?.expiresIn).toBeGreaterThan(3590);
       expect(session?.expiresIn).toBeLessThanOrEqual(3600);
     });

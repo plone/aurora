@@ -4,7 +4,7 @@ import {
   getAuthFromRequest,
   getTokenExpiration,
   getTokenExpiresIn,
-  setAuthOnResponse,
+  renewAuthOnResponse,
 } from '@plone/react-router';
 import { isSameOrigin } from '../../helpers/sameOrigin';
 
@@ -17,7 +17,7 @@ const json = (body: unknown, status = 200) =>
 /**
  * `POST /@login-renew`: renews the session of the logged in user. The new
  * token only travels in the HTTP-only cookie: the page gets the seconds until
- * it expires, `null` if it never does.
+ * it expires, and when that is, both `null` if it never does.
  *
  * A 401 means that the session is over. It leaves the cookie alone, since
  * another tab may have set a new one in the meantime.
@@ -44,9 +44,14 @@ export async function action({
     return json({ message: "The session couldn't be renewed" }, status);
   }
 
-  return setAuthOnResponse(
-    json({ expiresIn: getTokenExpiresIn(token) ?? null }),
+  const expires = getTokenExpiration(token);
+  return renewAuthOnResponse(
+    request,
+    json({
+      expiresIn: getTokenExpiresIn(token) ?? null,
+      expiresAt: expires ? expires.getTime() / 1000 : null,
+    }),
     token,
-    { expires: getTokenExpiration(token) },
+    { expires },
   );
 }

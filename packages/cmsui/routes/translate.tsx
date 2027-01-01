@@ -195,7 +195,14 @@ export async function action({
 
   const formData = (await request.json()) as Record<string, unknown>;
 
-  const translations = await getTranslationsOrThrow(cli, source);
+  let translations;
+  try {
+    translations = await getTranslationsOrThrow(cli, source);
+  } catch (error) {
+    const refusal = getServerRefusal(error);
+    if (refusal) return refusal;
+    throw error;
+  }
   const targetRoot = targetRootOf(translations, targetLanguage);
   if (!validTargetLanguage(source, targetLanguage) || !targetRoot) {
     throw data('Unknown target language', { status: 400 });

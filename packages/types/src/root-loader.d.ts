@@ -35,6 +35,11 @@ export interface RootLoaderData {
   session?: {
     /** The seconds until the session ends, unless it's renewed. */
     expiresIn: number;
+    /**
+     * When the session ends, in seconds since the epoch of the server's
+     * clock. It only changes with the token.
+     */
+    expiresAt: number;
   };
 }
 

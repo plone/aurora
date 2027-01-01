@@ -10,7 +10,8 @@ import type { RootLoaderData } from '@plone/types';
 import config from '@plone/registry';
 import {
   getAuthFromRequest,
-  getClearAuthCookieHeader,
+  getRefusedAuthCookieHeader,
+  getTokenExpiration,
   getTokenExpiresIn,
 } from '@plone/react-router';
 import { i18nextMiddleware, getLocale } from './i18next.server';
@@ -58,11 +59,11 @@ export async function loader({
   const site = context.get(ploneSiteContext);
   const user = context.get(ploneUserContext);
 
-  // The backend refused the token when the middleware asks to clear it.
-  const token = context.get(ploneClearAuthCookieContext)
-    ? undefined
-    : await getAuthFromRequest(request);
-  const expiresIn = token ? getTokenExpiresIn(token) : undefined;
+  const token = await getAuthFromRequest(request);
+  const isRefused = context.get(ploneClearAuthCookieContext);
+  const expiration =
+    token && !isRefused ? getTokenExpiration(token) : undefined;
+  const expiresIn = expiration && getTokenExpiresIn(token!);
 
   const path = `/${params['*'] || ''}`;
 
@@ -106,7 +107,9 @@ export async function loader({
       site,
       locale,
       isAuthenticated: user !== null,
-      ...(expiresIn && { session: { expiresIn } }),
+      ...(expiresIn && {
+        session: { expiresIn, expiresAt: expiration.getTime() / 1000 },
+      }),
       // Each `rootLoaderData` utility returns a `{ status, data }` envelope
       // (see `config/types.ts`). Merge each utility's `data` into the root
       // loader data; utilities namespace their `data` to avoid clobbering.
@@ -123,11 +126,10 @@ export async function loader({
     } satisfies RootLoaderData;
 
     return data(loaderData, {
-      headers: context.get(ploneClearAuthCookieContext)
-        ? {
-            'Set-Cookie': await getClearAuthCookieHeader(),
-          }
-        : undefined,
+      headers:
+        isRefused && token
+          ? { 'Set-Cookie': await getRefusedAuthCookieHeader(token) }
+          : undefined,
     });
   } catch (error: any) {
     throw data('Content Not Found', {

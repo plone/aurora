@@ -19,13 +19,27 @@ Plone Aurora stores it in a signed, HTTP-only cookie that expires with the token
 
 While a page is open, Plone Aurora renews the token when half of its time has passed.
 The browser sends a request to the `@login-renew` route, which gets a new token from Plone and sets it in the cookie.
-The answer only contains the seconds until the new token expires.
+The answer only tells when the new token expires.
 
 - All the tabs of a browser share the session, and one renewal counts for all.
 - After the computer slept, or was offline, the page checks the session when the user comes back to it.
 - If Plone isn't reachable, the page tries again after a minute.
 
 A session still ends if no page was open for the lifetime of the token, or if the computer slept for longer than that.
+
+### Responses that arrive late
+
+Several tabs share the cookies, and a response to an older request can arrive after a newer one.
+Plone Aurora therefore keeps two more signed, HTTP-only cookies.
+
+`auth_seven_session`
+:   The identifier of the open session, which the cookie with the token also has.
+    Only logging in and logging out change it.
+    If the token of a renewal arrives after the user logged out, its session is no longer open, and the user stays logged out.
+
+`auth_seven_refused`
+:   The hash of the last token that Plone refused.
+    Plone Aurora ignores that token, and doesn't remove the cookie with the token, because another tab may have renewed it in the meantime.
 
 ## Change how long a session lasts
 
@@ -80,3 +94,26 @@ export async function action({ request }: ActionFunctionArgs) {
   // Save the form
 }
 ```
+
+## Log users in and out in your own add-on
+
+If an add-on logs users in by other means, such as single sign-on, or sets the cookies itself, use the functions of `@plone/react-router`.
+They keep the three cookies in step.
+
+`setAuthOnResponse(response, token, options)`
+:   Logs a user in with a token of Plone.
+
+`renewAuthOnResponse(request, response, token, options)`
+:   Gives the session of the request a new token.
+
+`clearAuthOnResponse(response)`, or `redirectWithClearedCookie(url)`
+:   Logs the user out.
+
+`refuseAuthOnResponse(response, token)`
+:   Drops a token that Plone refused, but not a newer one.
+
+Pass the expiration of the token with `{ expires: getTokenExpiration(token) }`.
+
+To get the token of a request, use `getAuthFromRequest`.
+Don't read the `auth_seven` cookie yourself: besides the token, it has the identifier of the session, and its token may no longer count.
+A cookie that you set with only the token works until the user logs out for the first time in that browser.

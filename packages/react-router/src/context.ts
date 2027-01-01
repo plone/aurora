@@ -24,7 +24,7 @@ export const ploneSiteContext = createContext<GetSiteResponse>();
 /** The logged-in user, or `null` for an anonymous visitor. */
 export const ploneUserContext = createContext<User | null>(null);
 
-/** Whether the response has to clear the authentication cookie. */
+/** Whether the backend refused the token, so the response has to drop it. */
 export const ploneClearAuthCookieContext = createContext<boolean>(false);
 
 /** The interface language that the app negotiated for the request. */

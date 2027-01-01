@@ -37,7 +37,8 @@ async function renew(
 
 describe('@login-renew', () => {
   it('sets the new token in the cookie, and only tells how long it lasts', async () => {
-    const token = jwt({ sub: 'admin', exp: inAnHour() });
+    const exp = inAnHour();
+    const token = jwt({ sub: 'admin', exp });
     const response = await renew(
       vi.fn().mockResolvedValue({ data: { token } }),
     );
@@ -47,6 +48,7 @@ describe('@login-renew', () => {
     const body = await response.text();
     expect(body).not.toContain(token);
     expect(JSON.parse(body).expiresIn).toBeGreaterThan(3590);
+    expect(JSON.parse(body).expiresAt).toBe(exp);
 
     const header = response.headers.get('Set-Cookie')!;
     expect(await cookie.parse(header)).toBe(token);
@@ -60,7 +62,7 @@ describe('@login-renew', () => {
     const response = await renew(
       vi.fn().mockResolvedValue({ data: { token: jwt({ sub: 'admin' }) } }),
     );
-    expect(await response.json()).toEqual({ expiresIn: null });
+    expect(await response.json()).toEqual({ expiresIn: null, expiresAt: null });
     expect(response.headers.get('Set-Cookie')).not.toContain('Expires=');
   });
 

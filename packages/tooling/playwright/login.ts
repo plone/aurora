@@ -87,6 +87,9 @@ export async function login(page: Page, options: LoginOptions = {}) {
   const sameSiteRaw = /; ?SameSite=([^;]+)/i.exec(serialized)?.[1] || 'lax';
   const sameSite = normalizeSameSite(sameSiteRaw);
 
+  // A cookie with only the token doesn't count next to the one of a session
+  // that the login page started, or that was logged out.
+  await page.context().clearCookies({ name: 'auth_seven_session' });
   await page.context().addCookies([
     {
       name: 'auth_seven',

@@ -2,8 +2,8 @@ import { jwtDecode } from 'jwt-decode';
 import { data, redirect, type MiddlewareFunction } from 'react-router';
 import { flattenToAppURL } from '@plone/helpers';
 import {
-  clearAuthOnResponse,
   getAuthFromRequest,
+  refuseAuthOnResponse,
   getPloneClientClass,
 } from '@plone/react-router';
 import {
@@ -219,22 +219,17 @@ export const getAPIResourceWithAuth: MiddlewareFunction<Response> = async (
       });
 
       if (anonymousResponse.ok) {
-        return clearAuthOnResponse(
+        return refuseAuthOnResponse(
           new Response(anonymousResponse.body, {
             status: anonymousResponse.status,
             statusText: anonymousResponse.statusText,
             headers: anonymousResponse.headers,
           }),
+          token,
         );
       }
-
-      return clearAuthOnResponse(
-        new Response(response.body, {
-          status: response.status,
-          statusText: response.statusText,
-          headers: response.headers,
-        }),
-      );
+      // Plone answers the same to a user without the permission, who stays
+      // logged in.
     }
 
     return response;
@@ -469,7 +464,8 @@ export const fetchPloneContent: MiddlewareFunction<Response> = async (
         // redirect leaves before the root loader, so it clears the cookie
         // itself.
         const rootRedirect = multilingualRootRedirect(pathname, site.data);
-        if (rootRedirect) return clearAuthOnResponse(redirect(rootRedirect));
+        if (rootRedirect)
+          return refuseAuthOnResponse(redirect(rootRedirect), token);
         return;
       } catch (anonymousError: any) {
         if (isSubmission(request) && anonymousError?.status === 401) return;
@@ -480,7 +476,8 @@ export const fetchPloneContent: MiddlewareFunction<Response> = async (
           tokenExpired && anonymousError?.status === 401
             ? unauthorizedLoginRedirect(path, pathname)
             : undefined;
-        if (loginRedirect) return clearAuthOnResponse(redirect(loginRedirect));
+        if (loginRedirect)
+          return refuseAuthOnResponse(redirect(loginRedirect), token);
         throw data('Content Not Found', {
           status:
             typeof anonymousError.status === 'number'

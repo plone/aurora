@@ -2,7 +2,10 @@ import { expect, describe, it, vi, afterEach, beforeEach } from 'vitest';
 import config from '@plone/registry';
 import { RouterContextProvider } from 'react-router';
 import { jwtDecode } from 'jwt-decode';
-import { getAuthFromRequest } from '@plone/react-router';
+import {
+  getAuthFromRequest,
+  getRefusedAuthCookieHeader,
+} from '@plone/react-router';
 import {
   contentResourceMiddleware,
   fetchPloneContent,
@@ -34,6 +37,12 @@ vi.mock('@plone/react-router', async (importOriginal) => {
     getAuthFromRequest: vi.fn(),
   };
 });
+
+/** The response drops the refused token, and would leave a newer one alone. */
+const expectRefused = async (response: Response, token: string) =>
+  expect(response.headers.getSetCookie()).toEqual([
+    await getRefusedAuthCookieHeader(token),
+  ]);
 
 describe('middleware', () => {
   const initializePloneClientContext = async (
@@ -546,7 +555,7 @@ describe('middleware', () => {
       ).toBe('application/json');
     });
 
-    it('retries resource requests anonymously after a 401 and clears the cookie', async () => {
+    it('retries resource requests anonymously after a 401 and drops the refused token', async () => {
       const request = new Request('http://example.com', {
         headers: {
           Cookie: 'auth_seven=token',
@@ -608,7 +617,27 @@ describe('middleware', () => {
         ),
       ).toBeNull();
       expect(response.status).toBe(200);
-      expect(response.headers.get('Set-Cookie')).toContain('auth_seven=');
+      await expectRefused(response, 'expired.jwt.token');
+    });
+
+    it('keeps the session of a user without permission for a resource', async () => {
+      const request = new Request('http://example.com');
+      global.fetch = vi.fn(async () => new Response('no', { status: 401 }));
+      vi.mocked(getAuthFromRequest).mockResolvedValue('valid.jwt.token');
+
+      const response = (await getAPIResourceWithAuth(
+        {
+          request,
+          params: { '*': 'image.png/@@images/image' },
+          context: new RouterContextProvider(),
+          pattern: '/image.png/@@images/image',
+          url: new URL(request.url),
+        },
+        vi.fn(),
+      )) as Response;
+
+      expect(response.status).toBe(401);
+      expect(response.headers.get('Set-Cookie')).toBeNull();
     });
   });
 
@@ -1695,16 +1724,14 @@ describe('middleware', () => {
       });
     });
 
-    it('sends an expired token to the login page and clears the cookie', async () => {
+    it('sends an expired token to the login page and drops it', async () => {
       tokenBearing401Setup(Date.now() / 1000 - 60);
       const result = await runFetchFor('en/press');
       expect(result).toBeInstanceOf(Response);
       expect((result as Response).headers.get('Location')).toBe(
         '/login?return_url=%2Fen%2Fpress',
       );
-      expect((result as Response).headers.get('Set-Cookie')).toMatch(
-        /auth_seven=;/,
-      );
+      await expectRefused(result as Response, 'some.jwt.token');
     });
 
     describe('for a submission, whose action answers the form', () => {

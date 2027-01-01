@@ -13,6 +13,9 @@ const UNAUTHORIZED_DELAY = 2_000;
 /** Browsers fire a longer timeout at once. */
 const MAX_TIMEOUT = 2 ** 31 - 1;
 
+/** When the session ends. `null` if it never does. */
+type SessionEnd = { expiresIn: number | null; expiresAt: number | null };
+
 type SessionRenewalOptions = {
   /** The session is over: the backend refuses to renew it. */
   onEnded: () => void;
@@ -35,6 +38,7 @@ export function startSessionRenewal({
   let expiresAt = Infinity;
   let renewAt = Infinity;
   let timer: ReturnType<typeof setTimeout> | undefined;
+  let current: SessionEnd['expiresAt'] | undefined;
   let ended = false;
   let renewing = false;
   const abort = new AbortController();
@@ -50,8 +54,10 @@ export function startSessionRenewal({
     );
   };
 
-  /** Starts over with the seconds that the session has left. */
-  const update = (expiresIn: number | null) => {
+  /** Starts over with a new token. */
+  const startOver = (session: SessionEnd) => {
+    const { expiresIn } = session;
+    current = session.expiresAt;
     const left = expiresIn === null ? Infinity : expiresIn * 1000;
     expiresAt = Date.now() + left;
     schedule(Date.now() + left / 2);
@@ -59,6 +65,14 @@ export function startSessionRenewal({
       ended = false;
       onRenewed();
     }
+  };
+
+  /**
+   * Takes the session that a navigation brings. With the same token, the time
+   * of the renewal stays: starting over each time would put it off.
+   */
+  const update = (session: SessionEnd) => {
+    if (session.expiresAt !== current) startOver(session);
   };
 
   const post = () =>
@@ -81,9 +95,9 @@ export function startSessionRenewal({
       }
 
       if (response.ok) {
-        const { expiresIn } = await response.json();
-        update(expiresIn);
-        channel?.postMessage(expiresIn);
+        const session = await response.json();
+        startOver(session);
+        channel?.postMessage(session);
       } else if (response.status === 401) {
         schedule(Infinity);
         if (!ended) {
@@ -119,7 +133,9 @@ export function startSessionRenewal({
 
   const channel =
     'BroadcastChannel' in window ? new BroadcastChannel(CHANNEL) : undefined;
-  channel?.addEventListener('message', ({ data }) => update(data), { signal });
+  channel?.addEventListener('message', ({ data }) => startOver(data), {
+    signal,
+  });
   for (const event of ['focus', 'pageshow', 'online']) {
     window.addEventListener(event, check, { signal });
   }
@@ -193,8 +209,8 @@ export function useSessionRenewal() {
     // eslint-disable-next-line react-hooks/exhaustive-deps -- `showNotice` is an effect event
   }, [isActive]);
 
-  // Each navigation brings the time that is left.
+  // Each navigation brings the session.
   useEffect(() => {
-    if (session) renewal.current?.update(session.expiresIn);
+    if (session) renewal.current?.update(session);
   }, [session]);
 }
