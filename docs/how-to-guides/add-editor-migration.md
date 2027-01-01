@@ -73,7 +73,7 @@ It changes the content in place, and returns it.
 
 ### The default core pipeline
 
-The migrations Plone Aurora registers by default (in [`migrations.server.ts`](https://github.com/plone/aurora/blob/main/packages/aurora/src/app/config/server/migrations.server.ts) of `@plone/aurora`) are a good illustration of the two phases.
+The migrations Plone Aurora registers by default (in the [`migrations`](https://github.com/plone/aurora/tree/main/packages/aurora/src/app/config/server/migrations) folder of `@plone/aurora`) are a good illustration of the two phases.
 They run in this registration order.
 
 **Assembly** — the `somersaultBlockMigration` utilities, offered every block in `blocks_layout.items` order:
@@ -111,7 +111,13 @@ Your own migrations are appended to these chains, so by default they run after t
 ## Where to register migrations
 
 Migrations are registered from server-side configuration.
-The built-in ones live in [`src/app/config/server/migrations.server.ts`](https://github.com/plone/aurora/blob/main/packages/aurora/src/app/config/server/migrations.server.ts) of `@plone/aurora`, which is installed from `src/app/config/server.server.ts`.
+The built-in ones live in the [`src/app/config/server/migrations`](https://github.com/plone/aurora/tree/main/packages/aurora/src/app/config/server/migrations) folder of `@plone/aurora`, with one module for each type:
+
+- `content.server.ts`: the `contentMigration` utilities.
+- `blocks.server.ts`: the `somersaultBlockMigration` utilities.
+- `value.server.ts`: the `somersaultMigration` utilities.
+
+`src/app/config/server/migrations.server.ts` installs them in that order, and is installed from `src/app/config/server.server.ts`.
 You can add your own there, if you are working in Plone Aurora core, or register them from an add-on's server-side configuration.
 
 Because utilities registered later under the same `name` override earlier ones, an add-on can also replace a built-in migration by reusing its `name`.

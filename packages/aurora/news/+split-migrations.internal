@@ -1,0 +1,1 @@
+Split the migrations of `migrations.server.ts` into one module for each type, in the `migrations` folder. @sneridagh
