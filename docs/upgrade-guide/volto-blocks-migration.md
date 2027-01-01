@@ -43,6 +43,24 @@ See {doc}`../how-to-guides/configure-grid-blocks`.
 To keep using your own version of one of these blocks, register it in `blocksConfig` under the same `@type`.
 To convert it in another way, see {doc}`../how-to-guides/add-editor-migration`.
 
+## Width, alignment, and size
+
+volto-light-theme stores the width, alignment, and size of a block in its `styles`.
+Version 8 stores their names, for example `styles['blockWidth:noprefix']: 'narrow'`.
+Versions 6 and 7 stored their CSS, for example `{ '--block-width': 'var(--narrow-container-width)' }`.
+
+Plone Aurora moves the name of each one to the field `blockWidth`, `align`, or `size`, if the block offers that field and that value.
+Every block has a width, and the image block also has an alignment and a size.
+A valid value that the block already has in the field wins.
+
+If your site has widths of its own, add them to `config.blocks.widths` with the same name and the same CSS as in Plone Volto.
+
+An image, video, or map aligned `full` gets the full width, and one aligned `wide` gets the default width, unless it also stores a width.
+
+An image aligned `left` or `right` gets the narrow width, as the text beside it, or the default width if its size is large.
+
+Values that Plone Aurora doesn't know stay in `styles`, without effect.
+
 ## Blocks that Plone Aurora doesn't know
 
 A registered block, such as an image or a listing, keeps working with its data.

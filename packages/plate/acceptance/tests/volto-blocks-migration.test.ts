@@ -1,4 +1,4 @@
-import type { Page } from '@playwright/test';
+import type { Locator, Page } from '@playwright/test';
 import { getEditorHandle } from '@platejs/playwright';
 
 import { createContent } from '../../../tooling/playwright/content';
@@ -271,4 +271,93 @@ test('the other blocks of a Volto page keep their theme, titles included', async
       // The end of the page counts as a change.
       ['p', 'same', 'different'],
     ]);
+});
+
+test('an image of a Volto page keeps its width, alignment and size', async ({
+  page,
+}) => {
+  await login(page);
+  const url =
+    'data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" width="800" height="400"/>';
+  const styles = {
+    'blockWidth:noprefix': 'narrow',
+    'align:noprefix': 'left',
+    'size:noprefix': 'm',
+  };
+  const pageId = await createVoltoPage(
+    page,
+    container({
+      title: { '@type': 'title' },
+      plain: slate('Plain text'),
+      image: { '@type': 'image', url, alt: 'Floating', styles },
+      // As volto-light-theme stored it before version 8.
+      layout: {
+        '@type': 'image',
+        url,
+        alt: 'Layout width',
+        styles: {
+          'blockWidth:noprefix': {
+            '--block-width': 'var(--layout-container-width)',
+          },
+        },
+      },
+      grid: {
+        '@type': 'gridBlock',
+        ...container({
+          inner: { '@type': 'image', url, alt: 'In a grid', styles },
+        }),
+      },
+      accordion: {
+        '@type': 'accordion',
+        collapsed: false,
+        data: container({
+          one: {
+            title: 'Panel',
+            ...container({
+              panelText: slate('In a panel'),
+              panelImage: { '@type': 'image', url, alt: 'In a panel', styles },
+            }),
+          },
+        }),
+      },
+    }),
+  );
+  await openInView(page, pageId);
+
+  const image = page.locator('.block-image').first();
+  await expect(image).toHaveAttribute('data-style-block-width', 'narrow');
+  await expect(image).toHaveAttribute('data-style-align', 'left');
+  await expect(image).toHaveAttribute('data-style-size', 'm');
+
+  await expect(page.locator('.block-image').nth(1)).toHaveAttribute(
+    'data-style-block-width',
+    'layout',
+  );
+
+  // Inside a container, an image fills the room whatever it stores.
+  const getWidth = (locator: Locator) =>
+    locator.evaluate((element) =>
+      Math.round(element.getBoundingClientRect().width),
+    );
+  const expectFilledContainers = async () => {
+    const narrow = await getWidth(page.getByText('Plain text'));
+    for (const name of ['.block-grid__column', '.block-accordion__content']) {
+      const inner = page.locator(`${name} .block-image`);
+      const width = await getWidth(inner);
+      expect(width).toBeGreaterThan(narrow);
+      expect(await getWidth(inner.locator('.block-image__frame'))).toBe(width);
+    }
+  };
+  await expectFilledContainers();
+
+  await openInEditor(page, pageId);
+  await expectFilledContainers();
+  await page.locator('[data-slate-editor]').getByText('Plain text').click();
+  await page.keyboard.press('End');
+  await page.keyboard.type(' edited');
+  await savePage(page);
+
+  const value = await getStoredValue(page, pageId);
+  const converted = { blockWidth: 'narrow', align: 'left', size: 'm' };
+  expect(value[2]).toMatchObject(converted);
 });
