@@ -637,8 +637,16 @@
       "lostTitle": "{{name}} está editando este item agora",
       "lostDescription": "Você não pode salvar até que o item seja desbloqueado. Suas alterações permanecem nesta página.",
       "regainedTitle": "Você pode salvar novamente",
-      "regainedDescription": "{{name}} pode ter alterado o item nesse meio-tempo. Se você salvar agora, sua versão substituirá a outra nos campos que você alterou.",
+      "regainedDescription": "{{name}} pode ter alterado o item nesse meio-tempo. Se essas alterações estiverem nos mesmos campos que as suas, você receberá uma pergunta antes que sua versão as substitua.",
       "saveRefused": "Outra pessoa está editando o item. Suas alterações permanecem no formulário."
+    },
+    "saveConflict": {
+      "title": "O item foi alterado depois que você o abriu",
+      "lastSaved": "{{name}} salvou o item pela última vez em {{date}}.",
+      "description": "Alguns campos que você alterou têm agora um novo conteúdo. Suas alterações ainda não foram salvas e permanecem no formulário. Se você salvar mesmo assim, sua versão substituirá a nova nesses campos.",
+      "review": "Ver as alterações em uma nova aba",
+      "saveAnyway": "Salvar mesmo assim",
+      "keepEditing": "Continuar editando"
     }
   }
 }

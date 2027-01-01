@@ -11,7 +11,7 @@ import type { Value } from '@plone/plate/components/editor';
 import type { Content } from '@plone/types';
 import clsx from 'clsx';
 import { useAtomValue } from 'jotai';
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { ReactNode } from 'react';
 import type { Key } from 'react-aria-components';
 import { useTranslation } from 'react-i18next';
@@ -27,7 +27,9 @@ import Sidebar, { sidebarAtom, useToggleSidebar } from '../Sidebar/Sidebar';
 import BlocksEditor from '../BlockEditor/BlocksEditor';
 import { schemaHasBlocks } from '../BlockEditor/initialBlocks';
 import { removeBlocksFields } from '../../helpers/contentSchema';
+import { withOriginal, type SaveConflict } from '../../helpers/saveConflict';
 import { useReportLock } from '../ContentLock/ContentLock';
+import SaveConflictDialog from '../SaveConflictDialog/SaveConflictDialog';
 import AsidePanel from './AsidePanel';
 import EditorBreadcrumbs, { type EditorBreadcrumb } from './EditorBreadcrumbs';
 
@@ -118,6 +120,10 @@ export default function ContentForm({
     [schema, t],
   );
 
+  // What the form opened with: the page's data may be loaded again meanwhile.
+  const [original] = useState(content);
+  const overwrite = useRef(false);
+
   // The form's values are the single source of truth for the content being
   // edited: the fields, the blocks editor and Plate's title binding all read
   // and write them through the form.
@@ -129,7 +135,15 @@ export default function ContentForm({
       // An edit sends only the fields that changed, so it does not write back
       // the others, which someone else may have changed meanwhile. The backend
       // replaces a field as a whole, so `blocks` goes with all its blocks.
-      const data = submitMethod === 'patch' ? form.getChangedValues() : values;
+      // With the values that they had, the action finds out if someone else
+      // changed the same ones.
+      const changes = form.getChangedValues() as Record<string, unknown>;
+      const data =
+        submitMethod === 'post'
+          ? values
+          : overwrite.current
+            ? changes
+            : withOriginal(changes, { ...original });
       fetcher.submit(data as unknown as SubmitTarget, {
         method: submitMethod,
         encType: 'application/json',
@@ -153,6 +167,18 @@ export default function ContentForm({
     },
     [schema],
   );
+
+  const save = async ({ force = false } = {}) => {
+    overwrite.current = force;
+    const result = await form.submit();
+    overwrite.current = false;
+    if (!result.ok) showErrors(result.errors);
+  };
+
+  // The action saved nothing, because someone else changed the same fields.
+  const conflict = (fetcher.data as { changed?: SaveConflict } | undefined)
+    ?.changed;
+  const [answered, setAnswered] = useState<SaveConflict>();
 
   // The save action returns the server's validation errors, by field, or an
   // `error` message that belongs to no field (eg. a conflict), or `locked`
@@ -330,10 +356,7 @@ export default function ContentForm({
               <button
                 aria-label={t('cmsui.save')}
                 type="submit"
-                onClick={async () => {
-                  const result = await form.submit();
-                  if (!result.ok) showErrors(result.errors);
-                }}
+                onClick={() => save()}
                 className="primary"
               >
                 <Checkbox />
@@ -361,6 +384,14 @@ export default function ContentForm({
           </main>
           {withBlocks && <Sidebar />}
         </div>
+        <SaveConflictDialog
+          conflict={conflict && conflict !== answered ? conflict : null}
+          onCancel={() => setAnswered(conflict)}
+          onSaveAnyway={() => {
+            setAnswered(conflict);
+            void save({ force: true });
+          }}
+        />
       </WidgetContextProvider>
     </FormProvider>
   );

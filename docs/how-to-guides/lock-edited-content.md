@@ -23,6 +23,13 @@ If Plone allows it, they can unlock the item and edit it themselves.
 An editor who loses the lock keeps the form with its changes, and gets a notice with the same option to unlock the item.
 Plone refuses to save the form until then.
 
+The lock alone can't prevent every overwrite: after an editor loses it, someone else can change the item, save it, and leave.
+Items of types without locking have no lock at all.
+So when a user saves, Plone Aurora compares the fields that the user changed with the saved item.
+If someone else changed the same fields after the form opened, nothing is saved, and the form keeps its changes.
+A dialog tells who saved the item last, links to the changes if the item has versions, and offers to save anyway.
+Changes to other fields, publishing the item, or adding items to it don't open the dialog, because saving doesn't replace them.
+
 If the session of the user ends, nobody renews the lock, so others can edit the item after at most 10 minutes.
 After logging in again in another tab, the view locks the item again when the user comes back to it, or tells who has taken the lock.
 
@@ -61,6 +68,20 @@ export default function EventForm() {
 
   // Render the form
 }
+```
+
+The edit route only warns about newer changes if the form sends what its fields were when it opened.
+Build the data with `withOriginal`, and handle the `changed` answer, which has the `name`, `date`, and `changesPath` of the last save if they are known.
+To save anyway, send the changes without the original values.
+
+```tsx
+import { withOriginal } from '@plone/cmsui/helpers/saveConflict';
+
+// `content` is the item that the form opened with.
+fetcher.submit(withOriginal({ title: 'New title' }, content), {
+  method: 'patch',
+  encType: 'application/json',
+});
 ```
 
 ## Change a locked item from your own routes

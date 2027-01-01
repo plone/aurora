@@ -23,8 +23,23 @@ vi.mock('react-router', async (importOriginal) => ({
   useFetcher: () => fetcher,
 }));
 
+// jsdom has no `matchMedia`, which the dialogs use.
+window.matchMedia ??= vi.fn().mockImplementation((query: string) => ({
+  matches: false,
+  media: query,
+  addEventListener: vi.fn(),
+  removeEventListener: vi.fn(),
+  addListener: vi.fn(),
+  removeListener: vi.fn(),
+  onchange: null,
+  dispatchEvent: vi.fn(),
+}));
+
 vi.mock('react-i18next', () => ({
-  useTranslation: () => ({ t: (key: string) => key }),
+  useTranslation: () => ({
+    t: (key: string) => key,
+    i18n: { language: 'en' },
+  }),
 }));
 
 vi.mock('@plone/layout/components/Pluggable', () => ({
@@ -250,7 +265,11 @@ describe('ContentForm', () => {
   });
 
   it.each([
-    ['patch', 'only the changed fields', { title: 'New title' }],
+    [
+      'patch',
+      'only the changed fields, with what they were',
+      { title: 'New title', '@original': { title: 'Page' } },
+    ],
     ['post', 'all the fields', { ...content, title: 'New title' }],
   ])('submits with %s %s', async (submitMethod, _, expected) => {
     renderForm({ submitMethod });
@@ -262,6 +281,42 @@ describe('ContentForm', () => {
       method: submitMethod,
       encType: 'application/json',
     });
+  });
+
+  it('warns before replacing newer changes, and saves them anyway', async () => {
+    renderForm();
+    fireEvent.click(screen.getByText('Change title'));
+    fetcher.data = {
+      changed: {
+        name: 'Jane Doe',
+        date: '2027-01-01T10:00:00+00:00',
+        changesPath: '/@@diff/en/page?base=1&compare=2',
+      },
+    };
+    // Renders the form again.
+    showContentTab();
+
+    const dialog = await screen.findByRole('dialog', {
+      name: 'cmsui.saveConflict.title',
+    });
+    expect(dialog).toHaveTextContent('cmsui.saveConflict.lastSaved');
+    expect(
+      screen.getByRole('link', { name: 'cmsui.saveConflict.review' }),
+    ).toHaveAttribute('href', '/@@diff/en/page?base=1&compare=2');
+
+    fireEvent.click(screen.getByText('cmsui.saveConflict.saveAnyway'));
+    await waitFor(() =>
+      expect(fetcher.submit).toHaveBeenCalledWith(
+        { title: 'New title' },
+        expect.anything(),
+      ),
+    );
+    await waitFor(() => expect(dialog).not.toBeInTheDocument());
+
+    // Only that save: the next one asks again.
+    fireEvent.click(screen.getByLabelText('cmsui.save'));
+    await waitFor(() => expect(fetcher.submit).toHaveBeenCalledTimes(2));
+    expect(fetcher.submit.mock.calls[1][0]).toHaveProperty('@original');
   });
 
   it('shows an error that belongs to no field as a toast', () => {

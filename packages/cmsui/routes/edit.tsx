@@ -27,6 +27,11 @@ import {
   getServerConflictError,
   getServerValidationErrors,
 } from '../components/Form/validation';
+import {
+  describeConflict,
+  overwritesChanges,
+  splitOriginal,
+} from '../helpers/saveConflict';
 import { getServerRefusal, requireSessionToSave } from '../helpers/saveSession';
 import {
   getInitialBlocksValue,
@@ -67,18 +72,17 @@ export async function loader({
 }
 
 /**
- * The token of the user's own lock. The middleware has no content for a user
- * who can't see the item any more: Plone refuses the change, and the form says
- * so.
+ * The item as it is now. The middleware has no content for a user who can't see
+ * the item any more: Plone refuses the change, and the form says so.
  */
-function getLockToken(context: Readonly<RouterContextProvider>) {
-  let content: Content;
+function getCurrentContent(
+  context: Readonly<RouterContextProvider>,
+): Content | undefined {
   try {
-    content = context.get(ploneContentContext);
+    return context.get(ploneContentContext);
   } catch {
     return undefined;
   }
-  return getOwnLockToken(content.lock, context.get(ploneUserContext)?.id);
 }
 
 export async function action({
@@ -92,15 +96,30 @@ export async function action({
   const cli = context.get(ploneClientContext);
 
   const path = `/${params['*'] || ''}`;
-  const formData = await request.json();
+  const { changes, original } = splitOriginal(await request.json());
+  const content = getCurrentContent(context);
+  const userId = content && context.get(ploneUserContext)?.id;
+
+  // While someone else has the lock, Plone refuses the change anyway.
+  if (
+    content &&
+    original &&
+    !getLockHolder(content.lock, userId) &&
+    overwritesChanges(changes, original, content)
+  ) {
+    return data(
+      { changed: await describeConflict(cli, path, original.modified) },
+      { status: 409 },
+    );
+  }
 
   try {
     await cli.updateContent({
       path,
-      data: formData,
+      data: changes,
       // The editor locks the item (see `ContentLock`), and Plone refuses to
       // change a locked item without the token, also to who locked it.
-      locktoken: getLockToken(context),
+      locktoken: getOwnLockToken(content?.lock, userId),
     });
   } catch (error) {
     // Validation errors go back to the form, on their fields.

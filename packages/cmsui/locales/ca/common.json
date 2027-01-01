@@ -637,8 +637,16 @@
       "lostTitle": "{{name}} està editant ara aquest element",
       "lostDescription": "No podeu desar fins que l'element es desbloqui. Els vostres canvis es conserven en aquesta pàgina.",
       "regainedTitle": "Ja podeu tornar a desar",
-      "regainedDescription": "És possible que {{name}} hagi canviat l'element mentrestant. Si deseu ara, la vostra versió substitueix l'altra en els camps que hàgiu canviat.",
+      "regainedDescription": "És possible que {{name}} hagi canviat l'element mentrestant. Si aquests canvis són als mateixos camps que els vostres, se us demanarà confirmació abans que la vostra versió els substitueixi.",
       "saveRefused": "Una altra persona està editant l'element. Els vostres canvis es conserven al formulari."
+    },
+    "saveConflict": {
+      "title": "L'element ha canviat després que l'obríssiu",
+      "lastSaved": "{{name}} l'ha desat per última vegada el {{date}}.",
+      "description": "Alguns camps que heu canviat tenen ara un contingut nou. Els vostres canvis encara no s'han desat i es conserven al formulari. Si deseu igualment, la vostra versió substitueix la nova en aquests camps.",
+      "review": "Mostra els canvis en una pestanya nova",
+      "saveAnyway": "Desa igualment",
+      "keepEditing": "Continua editant"
     }
   }
 }

@@ -637,8 +637,16 @@
       "lostTitle": "{{name}} está editando ahora este elemento",
       "lostDescription": "No puede guardar hasta que se desbloquee el elemento. Sus cambios se conservan en esta página.",
       "regainedTitle": "Ya puede guardar de nuevo",
-      "regainedDescription": "Es posible que {{name}} haya cambiado el elemento mientras tanto. Si guarda ahora, su versión sustituye a la otra en los campos que haya cambiado.",
+      "regainedDescription": "Es posible que {{name}} haya cambiado el elemento mientras tanto. Si esos cambios están en los mismos campos que los suyos, se le preguntará antes de que su versión los sustituya.",
       "saveRefused": "Otra persona está editando el elemento. Sus cambios se conservan en el formulario."
+    },
+    "saveConflict": {
+      "title": "El elemento ha cambiado después de que lo abriera",
+      "lastSaved": "{{name}} lo guardó por última vez el {{date}}.",
+      "description": "Algunos campos que ha cambiado tienen ahora un contenido nuevo. Sus cambios aún no se han guardado y se conservan en el formulario. Si guarda de todos modos, su versión sustituye a la nueva en esos campos.",
+      "review": "Ver los cambios en una pestaña nueva",
+      "saveAnyway": "Guardar de todos modos",
+      "keepEditing": "Seguir editando"
     }
   }
 }
