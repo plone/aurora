@@ -290,6 +290,17 @@ test('an image of a Volto page keeps its width, alignment and size', async ({
       title: { '@type': 'title' },
       plain: slate('Plain text'),
       image: { '@type': 'image', url, alt: 'Floating', styles },
+      // As volto-light-theme stored it before version 8.
+      layout: {
+        '@type': 'image',
+        url,
+        alt: 'Layout width',
+        styles: {
+          'blockWidth:noprefix': {
+            '--block-width': 'var(--layout-container-width)',
+          },
+        },
+      },
       grid: {
         '@type': 'gridBlock',
         ...container({
@@ -317,6 +328,11 @@ test('an image of a Volto page keeps its width, alignment and size', async ({
   await expect(image).toHaveAttribute('data-style-block-width', 'narrow');
   await expect(image).toHaveAttribute('data-style-align', 'left');
   await expect(image).toHaveAttribute('data-style-size', 'm');
+
+  await expect(page.locator('.block-image').nth(1)).toHaveAttribute(
+    'data-style-block-width',
+    'layout',
+  );
 
   // Inside a container, an image fills the room whatever it stores.
   const getWidth = (locator: Locator) =>

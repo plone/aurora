@@ -33,16 +33,6 @@ The blocks inside a grid or an accordion are converted too.
 A converted block keeps its block theme, the one in its `theme` field.
 If it becomes several nodes, such as the paragraphs of a text block, or a title above an accordion, each one gets the theme.
 
-## Width, alignment, and size
-
-volto-light-theme 8 stores the width, alignment, and size of a block by name in its `styles`, for example `styles['blockWidth:noprefix']: 'narrow'`.
-Plone Aurora moves each one to the field of the same name, `blockWidth`, `align`, or `size`, if the block offers that field and that value.
-Every block has a width, and the image block also has an alignment and a size.
-A valid value that the block already has in the field wins.
-
-Values that Plone Aurora doesn't know stay in `styles`, without effect.
-These include the CSS objects that volto-light-theme stored before version 8, such as `{ '--block-width': 'var(--narrow-container-width)' }`.
-
 ```{important}
 Once an editor changes a page, the editor applies the rules of the grid and the accordion.
 A block that they don't allow moves below them, and a heading inside an accordion panel becomes a paragraph.
@@ -52,6 +42,22 @@ See {doc}`../how-to-guides/configure-grid-blocks`.
 
 To keep using your own version of one of these blocks, register it in `blocksConfig` under the same `@type`.
 To convert it in another way, see {doc}`../how-to-guides/add-editor-migration`.
+
+## Width, alignment, and size
+
+volto-light-theme stores the width, alignment, and size of a block in its `styles`.
+Version 8 stores their names, for example `styles['blockWidth:noprefix']: 'narrow'`.
+Versions 6 and 7 stored their CSS, for example `{ '--block-width': 'var(--narrow-container-width)' }`.
+
+Plone Aurora moves the name of each one to the field `blockWidth`, `align`, or `size`, if the block offers that field and that value.
+Every block has a width, and the image block also has an alignment and a size.
+A valid value that the block already has in the field wins.
+
+If your site has widths of its own, add them to `config.blocks.widths` with the same name and the same CSS as in Plone Volto.
+
+An image, video, or map aligned `full` gets the full width, and one aligned `wide` gets the default width, unless it also stores a width.
+
+Values that Plone Aurora doesn't know stay in `styles`, without effect.
 
 ## Blocks that Plone Aurora doesn't know
 

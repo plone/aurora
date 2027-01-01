@@ -62,7 +62,13 @@ describe('content migrations', () => {
         type: 'styleFieldDefinition',
         name,
         method: () =>
-          names.map((value) => ({ name: value, label: value, style: {} })),
+          names.map((value) => ({
+            name: value,
+            label: value,
+            style: (value === 'half'
+              ? { '--block-width': '50%' }
+              : {}) as Record<`--${string}`, string>,
+          })),
       });
 
     const migrateImage = (
@@ -92,7 +98,13 @@ describe('content migrations', () => {
         },
       } as unknown as typeof config.blocks;
       installMigrations();
-      styleDefinition('blockWidth', ['narrow', 'default', 'layout', 'full']);
+      styleDefinition('blockWidth', [
+        'narrow',
+        'default',
+        'layout',
+        'full',
+        'half',
+      ]);
       styleDefinition('align', ['left', 'center', 'right']);
       styleDefinition('size', ['s', 'm', 'l']);
 
@@ -146,9 +158,44 @@ describe('content migrations', () => {
       ).toMatchObject({ blockWidth: 'layout', align: 'right', size: 'm' });
     });
 
+    it('converts the CSS that versions 6 and 7 stored to its name', () => {
+      const node = migrateImage({
+        styles: {
+          'blockWidth:noprefix': {
+            '--block-width': 'var(--layout-container-width)',
+          },
+          'align:noprefix': { '--block-alignment': 'var(--align-right)' },
+          'size:noprefix': 'var(--size-medium)',
+        },
+      });
+      expect(node).toMatchObject({
+        blockWidth: 'layout',
+        align: 'right',
+        size: 'm',
+        styles: {},
+      });
+    });
+
+    it('converts the CSS of a width that the site adds', () => {
+      const node = migrateImage({
+        styles: { 'blockWidth:noprefix': { '--block-width': '50%' } },
+      });
+      expect(node.blockWidth).toBe('half');
+    });
+
+    it.each([
+      ['full', 'full'],
+      ['wide', 'default'],
+    ])('makes a width of an image aligned %s', (align, blockWidth) => {
+      expect(migrateImage({ align })).toMatchObject({ blockWidth });
+      expect(
+        migrateImage({ align, styles: { 'blockWidth:noprefix': 'narrow' } }),
+      ).toMatchObject({ blockWidth: 'narrow' });
+    });
+
     it('leaves alone what the block does not offer', () => {
       const unknown = {
-        'blockWidth:noprefix': { '--block-width': '50%' },
+        'blockWidth:noprefix': { '--block-width': '45%' },
         'align:noprefix': 'wide',
         'size:noprefix': 'small',
       };
