@@ -308,11 +308,23 @@ The hooks aren't inherited, so the blocks inside keep the default.
 
 #### How Aurora finds a change of theme
 
-CSS can't compare the themes of two neighbors.
-So a change of theme is the default, and Aurora generates two rules for each theme in `config.blocks.themes`, for a block followed by a block with the same theme, and for the second of the two.
-They are in {file}`/@layers.css`, which both the Public UI and the editor load.
+CSS can't compare the themes of two neighbors, so `@plone/plate` does it when it renders the blocks, in the published page and in the editor.
+Each block of the stack carries two attributes, `data-theme-previous` and `data-theme-next`.
+Their value is `different` if the theme changes there, and `same` if it doesn't.
 
-A block that is a block theme only through a theme's own CSS has no `data-style-theme`, so next to it there is always a change of theme.
+It compares the `--theme-color` of the blocks, so two themes with the same color join into one band.
+A block without a theme has the page's background, and so does what is before the first block and after the last one.
+
+The comparison only knows the themes that the style fields set.
+A block that is a block theme only through a theme's own CSS counts as a block without a theme.
+
+A theme can use the attributes in its own rules:
+
+```css
+:where(.content-area .block-image[data-theme-next='different']) {
+  --block-theme-spacing-after: 0;
+}
+```
 
 (theming-focus-ring-label)=
 

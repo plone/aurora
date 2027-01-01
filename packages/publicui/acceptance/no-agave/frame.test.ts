@@ -603,10 +603,15 @@ test.describe('with a plain CSS theme', () => {
               root.append(block);
               editor.append(root);
             } else {
+              // What `@plone/plate` sets on a piece of the stack, where the
+              // theme changes
+              block.dataset.themePrevious = 'different';
+              block.dataset.themeNext = 'different';
               editor.append(block);
               if (next) {
                 after = document.createElement('p');
                 after.className = 'block';
+                after.dataset.themePrevious = 'different';
                 after.textContent = 'After the band.';
                 editor.append(after);
               }

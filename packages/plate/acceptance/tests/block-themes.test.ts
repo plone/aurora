@@ -427,4 +427,16 @@ test('gives a change of theme more room, in the editor and the published view', 
       'Grey two': [change, change],
       'Grey three': [change, change],
     });
+
+  // So does removing a block.
+  await page.evaluate(
+    (editor) => (editor as any).tf.removeNodes({ at: [4] }),
+    editorHandle,
+  );
+  await expect
+    .poll(() => roomOf(page))
+    .toMatchObject({
+      'Grey one': [change, gap],
+      'Grey three': [0, change],
+    });
 });

@@ -168,18 +168,6 @@
   syntax: '*';
 }
 
-/* Set by the rules that `/@layers.css` generates for each block theme, on
-   neighbours with the same theme (see `helpers/blockThemeStyles.ts`) */
-@property --block-theme-join-before {
-  inherits: false;
-  syntax: '*';
-}
-
-@property --block-theme-join-after {
-  inherits: false;
-  syntax: '*';
-}
-
 :where(.content-area [data-surface='block']) {
   --background: var(--theme-color);
   --foreground: var(--theme-foreground-color);
@@ -197,15 +185,11 @@
   color: var(--foreground);
 }
 
-/* A change of theme: a block theme, and the pieces next to it, get
-   `--block-theme-spacing` on the side of the change. A theme sets it on any
-   ancestor of the content, or on the content area. CSS can't compare the
-   themes of two neighbours, so a change is the default, and the generated
-   rules turn it off between neighbours with the same theme, with
-   `--block-theme-join-before` and `--block-theme-join-after`.
-
-   In the editor, the editor itself is the content area, and it wraps the
-   blocks of a very long page in chunks. */
+/* A change of theme: the blocks on both sides of it get
+   `--block-theme-spacing`. A theme sets it on any ancestor of the content, or
+   on the content area. CSS can't compare the themes of two neighbours, so
+   `@plone/plate` marks each piece of the stack with `data-theme-previous` and
+   `data-theme-next`, `same` or `different`. */
 :where(.content-area) {
   --block-theme-change: var(
     --block-theme-spacing,
@@ -222,37 +206,21 @@
   }
 }
 
-/* The top of a block theme, and of the piece after it */
-:where(
-  :is(
-      .content-area .slate-editor,
-      .content-area.slate-editor,
-      .content-area [data-slate-chunk]
-    )
-    > :is(
-      [data-surface='block'],
-      [data-surface='block'] + :not([data-surface='block'])
-    )
-) {
-  padding-top: var(
-    --block-theme-join-before,
-    var(--block-theme-spacing-before, var(--block-theme-change))
-  );
+:where(.content-area [data-theme-previous='different']) {
+  padding-top: var(--block-theme-spacing-before, var(--block-theme-change));
 }
 
-/* The bottom of a block theme, and of the piece before it */
 :where(
-  :is(
-      .content-area .slate-editor,
-      .content-area.slate-editor,
-      .content-area [data-slate-chunk]
-    )
-    > :is([data-surface='block'], :has(+ [data-surface='block']))
+  .content-area [data-theme-next='different'],
+  .content-area .slate-title[data-theme-next='different'] + .slate-below-title
 ) {
-  padding-bottom: var(
-    --block-theme-join-after,
-    var(--block-theme-spacing-after, var(--block-theme-change))
-  );
+  padding-bottom: var(--block-theme-spacing-after, var(--block-theme-change));
+}
+
+/* The `belowTitle` slot, such as a byline, is between the title and the next
+   block, so it gets the room instead of the title */
+:where(.content-area .slate-title:has(+ .slate-below-title)) {
+  --block-theme-spacing-after: var(--block-gap);
 }
 
 /* The roles and the brand, on the children: a theme's values, set on the
