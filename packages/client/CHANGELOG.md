@@ -8,6 +8,12 @@
 
 <!-- towncrier release notes start -->
 
+## 2.0.0-alpha.20 (2027-01-01)
+
+### Feature
+
+- Added `loginRenew`, which exchanges a valid token for a new one. @sneridagh [#657](https://github.com/plone/aurora/pull/657)
+
 ## 2.0.0-alpha.19 (2027-01-01)
 
 ### Feature
