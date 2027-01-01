@@ -312,7 +312,7 @@ CSS can't compare the themes of two neighbors, so `@plone/plate` does it when it
 Each block of the stack carries two attributes, `data-theme-previous` and `data-theme-next`.
 Their value is `different` if the theme changes there, and `same` if it doesn't.
 
-It compares the `--theme-color` of the blocks, so two themes with the same color join into one band.
+It compares the names of the themes, so there is a change between two themes even if they have the same color.
 A block without a theme has the page's background, and so does what is before the first block and after the last one.
 
 The comparison only knows the themes that the style fields set.

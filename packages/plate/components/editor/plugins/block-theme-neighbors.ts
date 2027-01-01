@@ -27,20 +27,26 @@ const NEIGHBORS = {
   },
 };
 
-/** The background of the page, where a block without a theme is. */
-const PAGE = '';
+/** What a block without a theme has, as the page around the blocks. */
+const NO_THEME = '';
 
-/** The background that a block's theme paints, or the page's without one. */
-const getBackground = (editor: SlateEditor, element: TElement) => {
-  const { style } = getElementStyleFields(editor, element);
-  return toSurfaceAttribute(style)['data-surface']
-    ? String(style['--theme-color'])
-    : PAGE;
+/**
+ * The name of the theme that paints a block. Two themes are different even if
+ * their colours are the same. A theme without colours, such as `default`, or
+ * one that isn't configured paints nothing, so it counts as none.
+ */
+const getTheme = (editor: SlateEditor, element: TElement) => {
+  const { style, values } = getElementStyleFields(editor, element);
+  if (!toSurfaceAttribute(style)['data-surface']) return NO_THEME;
+  // Another style field can set the colours of a theme too, without a name.
+  return String(
+    (values as Record<string, unknown>).theme ?? style['--theme-color'],
+  );
 };
 
 type EditorCache = {
   /** By element: Slate replaces an element when it changes. */
-  backgrounds: WeakMap<TElement, string>;
+  themeCache: WeakMap<TElement, string>;
   blocks?: unknown;
   neighbors: Map<TElement, ThemeNeighbors>;
 };
@@ -60,28 +66,28 @@ export const getThemeNeighbors = (
 ): ThemeNeighbors | undefined => {
   let cache = caches.get(editor);
   if (!cache) {
-    cache = { backgrounds: new WeakMap(), neighbors: new Map() };
+    cache = { themeCache: new WeakMap(), neighbors: new Map() };
     caches.set(editor, cache);
   }
 
   if (cache.blocks !== editor.children) {
-    const { backgrounds } = cache;
+    const { themeCache } = cache;
     const blocks = editor.children as TElement[];
-    const colors = blocks.map((block) => {
-      let background = backgrounds.get(block);
-      if (background === undefined) {
-        background = getBackground(editor, block);
-        backgrounds.set(block, background);
+    const themes = blocks.map((block) => {
+      let theme = themeCache.get(block);
+      if (theme === undefined) {
+        theme = getTheme(editor, block);
+        themeCache.set(block, theme);
       }
-      return background;
+      return theme;
     });
     // Before the first block and after the last one is the page.
-    const at = (index: number, color: string): Comparison =>
-      (colors[index] ?? PAGE) === color ? 'same' : 'different';
+    const at = (index: number, theme: string): Comparison =>
+      (themes[index] ?? NO_THEME) === theme ? 'same' : 'different';
     cache.neighbors = new Map(
       blocks.map((block, index) => [
         block,
-        NEIGHBORS[at(index - 1, colors[index])][at(index + 1, colors[index])],
+        NEIGHBORS[at(index - 1, themes[index])][at(index + 1, themes[index])],
       ]),
     );
     cache.blocks = blocks;

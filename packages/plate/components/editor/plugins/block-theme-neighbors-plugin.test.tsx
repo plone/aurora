@@ -85,12 +85,12 @@ describe('the published page', () => {
     expect(renderStatic([p('one')])).toEqual(['one: same same']);
   });
 
-  it('compares the colors, and takes an unknown theme for none', () => {
+  it('compares the names, and takes an unknown theme for none', () => {
     expect(
       renderStatic([p('one', 'grey'), p('two', 'silver'), p('three', 'gone')]),
     ).toEqual([
-      'one: different same',
-      'two: same different',
+      'one: different different',
+      'two: different different',
       'three: different same',
     ]);
   });
