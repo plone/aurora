@@ -5,11 +5,13 @@ import { type Heading, BaseTocPlugin, isHeading } from '@platejs/toc';
 import { NodeApi } from 'platejs';
 import { SlateElement } from 'platejs/static';
 
+import { getHeadingAnchors } from '../editor/plugins/toc-anchors';
 import { BlockInnerContainer } from './block-inner-container';
 
 export function TocElementStatic(props: SlateElementProps) {
   const { editor } = props;
   const headingList = getHeadingList(editor);
+  const anchors = getHeadingAnchorMap(editor);
 
   return (
     <SlateElement {...props}>
@@ -18,7 +20,7 @@ export function TocElementStatic(props: SlateElementProps) {
           {headingList.length > 0 ? (
             headingList.map((item) => (
               <button
-                key={item.title}
+                key={item.id ?? item.path.join('-')}
                 type="button"
                 className="block-toc__item"
                 data-depth={item.depth}
@@ -29,6 +31,16 @@ export function TocElementStatic(props: SlateElementProps) {
                     `[data-block-id="${item.id}"]`,
                   );
                   if (!el) return;
+                  const anchor = anchors.get(item.id);
+                  if (anchor) {
+                    // Keeps the state of the router, which it needs to go
+                    // back and forth.
+                    window.history.pushState(
+                      window.history.state,
+                      '',
+                      `#${anchor}`,
+                    );
+                  }
                   el.scrollIntoView({ behavior: 'smooth', block: 'start' });
                   const overlay = document.createElement('div');
                   overlay.className = 'block-toc__highlight';
@@ -63,6 +75,24 @@ const headingDepth: Record<string, number> = {
   h4: 4,
   h5: 5,
   h6: 6,
+};
+
+const anchorMaps = new WeakMap<object, Map<string, string>>();
+
+/**
+ * The anchors of the editor's headings, by heading id, which the headings
+ * render as their `id`. Cached per value, since every heading asks for them.
+ */
+export const getHeadingAnchorMap = (editor?: SlateEditor) => {
+  if (!editor) return new Map<string, string>();
+
+  let anchors = anchorMaps.get(editor.children);
+  if (!anchors) {
+    anchors = getHeadingAnchors(getHeadingList(editor));
+    anchorMaps.set(editor.children, anchors);
+  }
+
+  return anchors;
 };
 
 const getHeadingList = (editor?: SlateEditor) => {
