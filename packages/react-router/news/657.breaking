@@ -1,1 +1,0 @@
-Renamed the `auth_seven` cookie to `aurora_auth`, which now has the id of the session next to the token. Every user has to log in once more. To read the token, use `getAuthFromRequest`, and to log a user in, `setAuthOnResponse`. See the upgrade guide. @sneridagh

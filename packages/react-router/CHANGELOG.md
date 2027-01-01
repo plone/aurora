@@ -8,6 +8,17 @@
 
 <!-- towncrier release notes start -->
 
+## 2.0.0-alpha.12 (2027-01-01)
+
+### Breaking
+
+- Replaced `ploneClearAuthCookieContext` with `ploneAuthRefusedContext`, which tells whether the backend refused the token of the request. The response no longer removes the cookie, since another tab may have got a newer token. @sneridagh [#657](https://github.com/plone/aurora/issues/657)
+- Renamed the `auth_seven` cookie to `aurora_auth`, which now has the id of the session next to the token. Every user has to log in once more. To read the token, use `getAuthFromRequest`, and to log a user in, `setAuthOnResponse`. See the upgrade guide. @sneridagh [#657](https://github.com/plone/aurora/issues/657)
+
+### Feature
+
+- Added `getTokenExpiration`, `getTokenExpiresIn` and `hasOpenSession`, to know when a session ends, and `renewAuthOnResponse`, to renew it. `requireAuthCookie` takes the `context` too, to send a user whose token the backend refused to the login page. @sneridagh [#657](https://github.com/plone/aurora/issues/657)
+
 ## 2.0.0-alpha.11 (2026-12-03)
 
 ### Bugfix
