@@ -26,6 +26,7 @@ import Toast from '@plone/layout/components/Toast/Toast';
 import Toolbar from '@plone/layout/components/Toolbar/Toolbar';
 import { shouldShowToolbar } from '@plone/layout/helpers';
 import config from '@plone/registry';
+import { useSessionRenewal } from '@plone/layout/helpers/useSessionRenewal';
 
 import stylesheet from '@plone/registry/styles/cmsui.css?url';
 import { PersonalTools } from '@plone/layout/components/Toolbar/PersonalTools/PersonalTools';
@@ -84,6 +85,7 @@ export async function loader({
 }
 
 export default function Index() {
+  useSessionRenewal();
   const { locale, content, user } = useLoaderData<typeof loader>();
   const { i18n } = useTranslation();
   const navigate = useNavigate();

@@ -14,7 +14,7 @@ export async function action({
   request,
   context,
 }: ActionFunctionArgs<RouterContextProvider>) {
-  const token = await requireAuthCookie(request);
+  const token = await requireAuthCookie(request, context);
   const form = await request.formData();
   const path = form.get('path');
   const operation = form.get('operation');

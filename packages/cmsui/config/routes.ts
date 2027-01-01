@@ -314,6 +314,11 @@ export default function install(config: ConfigType) {
   });
   config.registerRoute({
     type: 'route',
+    path: '@login-renew',
+    file: '@plone/cmsui/routes/api/login-renew.tsx',
+  });
+  config.registerRoute({
+    type: 'route',
     path: '@more-menu',
     file: '@plone/cmsui/routes/api/more-menu.tsx',
   });

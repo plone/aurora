@@ -39,7 +39,7 @@ export async function loader({
   request,
   context,
 }: LoaderFunctionArgs<RouterContextProvider>) {
-  await requireAuthCookie(request);
+  await requireAuthCookie(request, context);
   const { type = '', tab } = params;
   if (!tab || !TABS.includes(tab as ContentTypeTab)) {
     throw redirect(contentTypeHref(CONTENT_TYPES_PATH, type));

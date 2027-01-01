@@ -36,7 +36,7 @@ export async function loader({
   request,
   context,
 }: LoaderFunctionArgs<RouterContextProvider>) {
-  await requireAuthCookie(request);
+  await requireAuthCookie(request, context);
 
   const panel_id = params.id || 'navigation';
 
@@ -51,7 +51,7 @@ export async function action({
   request,
   context,
 }: ActionFunctionArgs<RouterContextProvider>) {
-  await requireAuthCookie(request);
+  await requireAuthCookie(request, context);
 
   const cli = context.get(ploneClientContext);
   const panel_id = params.id || 'navigation';

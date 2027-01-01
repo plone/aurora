@@ -90,6 +90,11 @@
     },
     "moreMenu": {
       "lockedBy": "Gesperrt durch {{name}}"
+    },
+    "session": {
+      "endedTitle": "Ihre Sitzung ist abgelaufen",
+      "endedDescription": "Melden Sie sich in einem anderen Tab erneut an, um fortzufahren. Solange Sie diese Seite geöffnet lassen, geht nichts verloren.",
+      "login": "Anmelden"
     }
   }
 }

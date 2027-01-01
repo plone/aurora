@@ -507,6 +507,10 @@
       }
     },
     "saveFailed": "Impossibile salvare",
+    "sessionEnded": {
+      "description": "La tua sessione è terminata. Accedi di nuovo in un'altra scheda, poi salva ancora qui. Le tue modifiche sono ancora in questa pagina.",
+      "login": "Accedi"
+    },
     "form": {
       "fieldsets": "Gruppi di campi",
       "fieldsetHasErrors": "Questo gruppo di campi contiene errori"

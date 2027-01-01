@@ -1,12 +1,13 @@
 import { RouterContextProvider } from 'react-router';
 import { describe, expect, it, vi } from 'vitest';
+import { getAuthFromRequest } from '@plone/react-router';
 import { ploneClientContext } from '@plone/react-router/context';
 import { action } from './lock';
 
 // A token of the user `jane`.
 const token = `x.${btoa(JSON.stringify({ sub: 'jane' }))}.x`;
 vi.mock('@plone/react-router', () => ({
-  requireAuthCookie: vi.fn(async () => token),
+  getAuthFromRequest: vi.fn(async () => token),
 }));
 
 const lockOf = (creator: string) => ({
@@ -97,6 +98,17 @@ describe('@lock', () => {
     expect(status).toBe(403);
     expect(cli.createLock).not.toHaveBeenCalled();
   });
+
+  it.each(['POST', 'DELETE'])(
+    'answers a %s without a session, instead of sending it to the login page',
+    async (method) => {
+      vi.mocked(getAuthFromRequest).mockResolvedValueOnce(undefined);
+      const { status, cli } = await call({}, { method });
+      expect(status).toBe(401);
+      expect(cli.createLock).not.toHaveBeenCalled();
+      expect(cli.deleteLock).not.toHaveBeenCalled();
+    },
+  );
 
   it("passes on the backend's status", async () => {
     const { status } = await call({

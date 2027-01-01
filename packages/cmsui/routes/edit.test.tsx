@@ -2,6 +2,7 @@ import { expect, describe, it, vi, afterEach } from 'vitest';
 import config from '@plone/registry';
 import { loader, action } from './edit';
 import { RouterContextProvider } from 'react-router';
+import { hasOpenSession } from '@plone/react-router';
 import {
   ploneClientContext,
   ploneContentContext,
@@ -10,6 +11,7 @@ import {
 
 vi.mock('@plone/react-router', () => ({
   requireAuthCookie: vi.fn().mockResolvedValue('fake-token'),
+  hasOpenSession: vi.fn().mockResolvedValue(true),
 }));
 
 const mockSchema = {
@@ -306,6 +308,61 @@ describe('Edit route', () => {
       expect(result.data).toEqual({ error: 'The page was changed meanwhile' });
     });
 
+    it('tells the form that the session is over, instead of leaving it', async () => {
+      vi.mocked(hasOpenSession).mockResolvedValueOnce(false);
+      const updateContent = vi.fn();
+      const context = new RouterContextProvider();
+      context.set(ploneClientContext, { updateContent } as any);
+
+      const request = new Request('http://example.com/my-page/edit', {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ title: 'New title' }),
+      });
+
+      const result: any = await action({
+        request,
+        params: { '*': 'my-page' },
+        context,
+        pattern: '/my-page/edit',
+        url: new URL(request.url),
+      });
+
+      expect(result.init.status).toBe(401);
+      expect(result.data).toEqual({ sessionEnded: true });
+      expect(updateContent).not.toHaveBeenCalled();
+    });
+
+    it.each([401, 403])(
+      'returns a write that is not allowed (%i) to the form, as a message',
+      async (status) => {
+        const context = new RouterContextProvider();
+        context.set(ploneClientContext, {
+          updateContent: vi.fn().mockRejectedValue({
+            status,
+            data: { type: 'Unauthorized', message: 'You are not authorized' },
+          }),
+        } as any);
+
+        const request = new Request('http://example.com/my-page/edit', {
+          method: 'PATCH',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ title: 'New title' }),
+        });
+
+        const result: any = await action({
+          request,
+          params: { '*': 'my-page' },
+          context,
+          pattern: '/my-page/edit',
+          url: new URL(request.url),
+        });
+
+        expect(result.init.status).toBe(status);
+        expect(result.data).toEqual({ error: 'You are not authorized' });
+      },
+    );
+
     describe('with a locked item', () => {
       const save = (creator: string, updateContent: () => Promise<unknown>) => {
         const context = new RouterContextProvider();
@@ -442,6 +499,7 @@ describe('Edit route', () => {
 
       vi.doMock('@plone/react-router', () => ({
         requireAuthCookie: vi.fn().mockResolvedValue('fake-token'),
+        hasOpenSession: vi.fn().mockResolvedValue(true),
       }));
 
       vi.doMock('react-router', async (importOriginal) => {
@@ -495,6 +553,7 @@ describe('Edit route', () => {
       vi.resetModules();
       vi.doMock('@plone/react-router', () => ({
         requireAuthCookie: vi.fn().mockResolvedValue('fake-token'),
+        hasOpenSession: vi.fn().mockResolvedValue(true),
       }));
       vi.doMock('react-router', async (importOriginal) => ({
         ...((await importOriginal()) as any),

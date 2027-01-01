@@ -90,6 +90,11 @@
     },
     "moreMenu": {
       "lockedBy": "Locked by {{name}}"
+    },
+    "session": {
+      "endedTitle": "Your session has ended",
+      "endedDescription": "Log in again in another tab to go on. Nothing on this page is lost while you keep it open.",
+      "login": "Log in"
     }
   }
 }

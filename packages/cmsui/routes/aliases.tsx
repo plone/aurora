@@ -20,7 +20,7 @@ export async function loader({
   params,
   context,
 }: LoaderFunctionArgs<RouterContextProvider>) {
-  await requireAuthCookie(request);
+  await requireAuthCookie(request, context);
   const path = `/${params['*'] || ''}`;
   const { data: aliases } = await context
     .get(ploneClientContext)
@@ -37,7 +37,7 @@ export async function action({
   params,
   context,
 }: ActionFunctionArgs<RouterContextProvider>) {
-  await requireAuthCookie(request);
+  await requireAuthCookie(request, context);
   const path = `/${params['*'] || ''}`;
   const form = await request.formData();
   const alias = form.get('alias');

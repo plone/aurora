@@ -1,7 +1,7 @@
 import { expect, describe, it, vi, afterEach } from 'vitest';
 import { RouterContextProvider } from 'react-router';
 import config from '@plone/registry';
-import { cookie } from '@plone/react-router';
+import { setAuthOnResponse } from '@plone/react-router';
 import {
   ploneClientContext,
   ploneContentContext,
@@ -9,11 +9,12 @@ import {
 } from '@plone/react-router/context';
 import { action, loader } from './login';
 
-vi.mock('jwt-decode', () => ({
-  jwtDecode: vi
-    .fn()
-    .mockReturnValue({ sub: 'admin', exp: 4102444800, fullname: null }),
-}));
+/** The `Cookie` header of a session with a token. */
+const sessionCookies = async (token: string) =>
+  (await setAuthOnResponse(new Response(), token)).headers
+    .getSetCookie()
+    .map((header) => header.split(';')[0])
+    .join('; ');
 
 describe('Login route', () => {
   afterEach(() => {
@@ -23,10 +24,8 @@ describe('Login route', () => {
 
   // A successful login posted to `url`, the way the login page's <Form> posts
   // (to the current URL, its query string included).
-  const login = async (url: string) => {
-    const loginMock = vi
-      .fn()
-      .mockResolvedValue({ data: { token: 'a.jwt.token' } });
+  const login = async (url: string, token = 'a.jwt.token') => {
+    const loginMock = vi.fn().mockResolvedValue({ data: { token } });
     const context = new RouterContextProvider();
     context.set(ploneClientContext, { login: loginMock } as any);
     const request = new Request(url, {
@@ -52,7 +51,26 @@ describe('Login route', () => {
       expect(result).toBeInstanceOf(Response);
       expect(result.status).toBe(302);
       expect(result.headers.get('Location')).toBe('/en/press');
-      expect(result.headers.get('Set-Cookie')).toContain('auth_seven=');
+      expect(result.headers.get('Set-Cookie')).toContain('aurora_auth=');
+    });
+
+    it('gives the cookie the expiration of the token', async () => {
+      const jwt = (payload: object) =>
+        `e30.${Buffer.from(JSON.stringify(payload)).toString('base64url')}.x`;
+      const expiring = await login(
+        'http://example.com/login',
+        jwt({ exp: 4102444800 }),
+      );
+      expect(expiring.headers.get('Set-Cookie')).toContain(
+        'Expires=Fri, 01 Jan 2100 00:00:00 GMT',
+      );
+      // The backend's token timeout is 0.
+      const endless = await login(
+        'http://example.com/login',
+        jwt({ sub: 'admin' }),
+      );
+      expect(endless.status).toBe(302);
+      expect(endless.headers.get('Set-Cookie')).not.toContain('Expires');
     });
 
     it('reads return_url from a data request too', async () => {
@@ -86,7 +104,7 @@ describe('Login route', () => {
   describe('loader', () => {
     it('sends an already-logged-in visitor back to return_url', async () => {
       const request = new Request('http://example.com/login?return_url=/sv', {
-        headers: { Cookie: await cookie.serialize('a.jwt.token') },
+        headers: { Cookie: await sessionCookies('a.jwt.token') },
       });
       const context = new RouterContextProvider();
       context.set(ploneContentContext, {} as any);

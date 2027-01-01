@@ -19,6 +19,7 @@ import {
   ploneContentContext,
   ploneUserContext,
 } from '@plone/react-router/context';
+import type { Content } from '@plone/types';
 import config from '@plone/registry';
 import ContentLock from '../components/ContentLock/ContentLock';
 import EditForm from '../components/EditForm/EditForm';
@@ -26,6 +27,7 @@ import {
   getServerConflictError,
   getServerValidationErrors,
 } from '../components/Form/validation';
+import { getServerRefusal, requireSessionToSave } from '../helpers/saveSession';
 import {
   getInitialBlocksValue,
   getMainRegionValue,
@@ -36,7 +38,7 @@ export async function loader({
   request,
   context,
 }: LoaderFunctionArgs<RouterContextProvider>) {
-  await requireAuthCookie(request);
+  await requireAuthCookie(request, context);
 
   const cli = context.get(ploneClientContext);
   const content = context.get(ploneContentContext);
@@ -64,12 +66,28 @@ export async function loader({
   });
 }
 
+/**
+ * The token of the user's own lock. The middleware has no content for a user
+ * who can't see the item any more: Plone refuses the change, and the form says
+ * so.
+ */
+function getLockToken(context: Readonly<RouterContextProvider>) {
+  let content: Content;
+  try {
+    content = context.get(ploneContentContext);
+  } catch {
+    return undefined;
+  }
+  return getOwnLockToken(content.lock, context.get(ploneUserContext)?.id);
+}
+
 export async function action({
   params,
   request,
   context,
 }: ActionFunctionArgs<RouterContextProvider>) {
-  await requireAuthCookie(request);
+  const ended = await requireSessionToSave(request, context);
+  if (ended) return ended;
 
   const cli = context.get(ploneClientContext);
 
@@ -82,10 +100,7 @@ export async function action({
       data: formData,
       // The editor locks the item (see `ContentLock`), and Plone refuses to
       // change a locked item without the token, also to who locked it.
-      locktoken: getOwnLockToken(
-        context.get(ploneContentContext)?.lock,
-        context.get(ploneUserContext)?.id,
-      ),
+      locktoken: getLockToken(context),
     });
   } catch (error) {
     // Validation errors go back to the form, on their fields.
@@ -96,6 +111,8 @@ export async function action({
     // A refused write goes back to the form too, as a message.
     const conflict = getServerConflictError(error);
     if (conflict) return data({ error: conflict }, { status: 409 });
+    const refusal = getServerRefusal(error);
+    if (refusal) return refusal;
     throw error;
   }
 

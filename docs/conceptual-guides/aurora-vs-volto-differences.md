@@ -77,6 +77,14 @@ Plone Volto sets the lock once, so it ends after 10 minutes, and shows an unlock
 Plone Aurora renews the lock while the editor is open, and keeps the edit button: the edit view tells who has the lock, and offers to unlock the item.
 {doc}`/how-to-guides/lock-edited-content` explains how.
 
+## Sessions
+
+Plone Volto stores the login token in a cookie that scripts can read, and renews it in the browser when 90% of its time has passed.
+When the token has expired, it leaves the page for the logout view.
+Plone Aurora keeps the token in an HTTP-only cookie, and renews it on the server, when half of its time has passed.
+When the session ends, an open form stays open with its changes.
+{doc}`/how-to-guides/keep-users-logged-in` explains how.
+
 ## Styling
 
 Plone Aurora uses standards-based CSS for styling.

@@ -1,5 +1,5 @@
 import { RouterContextProvider, type ActionFunctionArgs } from 'react-router';
-import { requireAuthCookie } from '@plone/react-router';
+import { getAuthFromRequest } from '@plone/react-router';
 import { ploneClientContext } from '@plone/react-router/context';
 import { getLockHolder, type LockHolder } from '@plone/layout/helpers';
 import { isSameOrigin } from '../../helpers/sameOrigin';
@@ -27,6 +27,9 @@ const json = (body: unknown, status = 200) =>
  *   `{ "force": true }` it takes the lock from another user first.
  * - `DELETE /@lock/<path>` releases the user's own lock.
  *
+ * A 401 means that the session is over. The editor stays open, and locks the item
+ * again after the user has logged in.
+ *
  * Neither is held nor has a holder an item that can't be locked, or a site
  * with locking turned off.
  */
@@ -40,7 +43,9 @@ export async function action({
   }
   if (!isSameOrigin(request)) return json({ message: 'Forbidden' }, 403);
 
-  const userId = getTokenUserId(await requireAuthCookie(request));
+  const token = await getAuthFromRequest(request);
+  if (!token) return json({ message: 'Not logged in' }, 401);
+  const userId = getTokenUserId(token);
   const cli = context.get(ploneClientContext);
   const path = `/${params['*'] || ''}`;
 

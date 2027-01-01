@@ -161,6 +161,7 @@ class PloneClient {
   deleteLock = restapi.deleteLock;
 
   login = restapi.login;
+  loginRenew = restapi.loginRenew;
 
   getNavigation = restapi.getNavigation;
 

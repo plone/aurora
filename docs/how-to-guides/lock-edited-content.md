@@ -23,6 +23,9 @@ If Plone allows it, they can unlock the item and edit it themselves.
 An editor who loses the lock keeps the form with its changes, and gets a notice with the same option to unlock the item.
 Plone refuses to save the form until then.
 
+If the session of the user ends, nobody renews the lock, so others can edit the item after at most 10 minutes.
+After logging in again in another tab, the view locks the item again when the user comes back to it, or tells who has taken the lock.
+
 ## Which content is locked
 
 Plone locks the content types that have the {guilabel}`Locking` behavior.

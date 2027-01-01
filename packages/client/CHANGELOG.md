@@ -8,6 +8,12 @@
 
 <!-- towncrier release notes start -->
 
+## 2.0.0-alpha.19 (2027-01-01)
+
+### Feature
+
+- Added the `expandParams` argument to `getContent`, which sends parameters to the expanded components. @sneridagh [#659](https://github.com/plone/aurora/pull/659)
+
 ## 2.0.0-alpha.18 (2026-12-24)
 
 ### Feature

@@ -13,8 +13,9 @@ const SITE_SETUP = '/@@controlpanel';
 
 export async function loader({
   request,
+  context,
 }: LoaderFunctionArgs<RouterContextProvider>) {
-  await requireAuthCookie(request);
+  await requireAuthCookie(request, context);
   return null;
 }
 

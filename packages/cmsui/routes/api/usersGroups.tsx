@@ -96,7 +96,7 @@ export async function loader({
   request,
   context,
 }: LoaderFunctionArgs<RouterContextProvider>) {
-  await requireAuthCookie(request);
+  await requireAuthCookie(request, context);
   try {
     const driver = await usersGroupsDriver(context.get(ploneClientContext));
     const answer = read(driver, params['*'], new URL(request.url).searchParams);
@@ -198,7 +198,7 @@ export async function action({
   request,
   context,
 }: ActionFunctionArgs<RouterContextProvider>) {
-  await requireAuthCookie(request);
+  await requireAuthCookie(request, context);
   if (request.method !== 'POST') {
     return json({ message: 'Method not allowed' }, 405);
   }

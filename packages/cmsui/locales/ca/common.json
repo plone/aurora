@@ -507,6 +507,10 @@
       }
     },
     "saveFailed": "No s'ha pogut desar",
+    "sessionEnded": {
+      "description": "La vostra sessió ha acabat. Inicieu la sessió de nou en una altra pestanya i torneu a desar aquí. Els vostres canvis encara són en aquesta pàgina.",
+      "login": "Inicia la sessió"
+    },
     "form": {
       "fieldsets": "Conjunts de camps",
       "fieldsetHasErrors": "Aquest conjunt de camps té errors"

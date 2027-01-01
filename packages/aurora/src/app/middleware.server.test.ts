@@ -14,7 +14,7 @@ import {
   linkMiddleware,
   matchContentResource,
   multilingualRootRedirect,
-  ploneClearAuthCookieContext,
+  ploneAuthRefusedContext,
   PloneClientMiddleware,
   otherResources,
   unauthorizedLoginRedirect,
@@ -35,6 +35,10 @@ vi.mock('@plone/react-router', async (importOriginal) => {
     getAuthFromRequest: vi.fn(),
   };
 });
+
+/** A newer token, which the browser may have got since, stays. */
+const expectNoCookies = (response: Response) =>
+  expect(response.headers.get('Set-Cookie')).toBeNull();
 
 describe('middleware', () => {
   const initializePloneClientContext = async (
@@ -547,10 +551,10 @@ describe('middleware', () => {
       ).toBe('application/json');
     });
 
-    it('retries resource requests anonymously after a 401 and clears the cookie', async () => {
+    it('retries resource requests anonymously after a 401 and leaves the cookies alone', async () => {
       const request = new Request('http://example.com', {
         headers: {
-          Cookie: 'auth_seven=token',
+          Cookie: 'aurora_auth=token',
         },
       });
       const context = new RouterContextProvider();
@@ -609,7 +613,27 @@ describe('middleware', () => {
         ),
       ).toBeNull();
       expect(response.status).toBe(200);
-      expect(response.headers.get('Set-Cookie')).toContain('auth_seven=');
+      expectNoCookies(response);
+    });
+
+    it('keeps the session of a user without permission for a resource', async () => {
+      const request = new Request('http://example.com');
+      global.fetch = vi.fn(async () => new Response('no', { status: 401 }));
+      vi.mocked(getAuthFromRequest).mockResolvedValue('valid.jwt.token');
+
+      const response = (await getAPIResourceWithAuth(
+        {
+          request,
+          params: { '*': 'image.png/@@images/image' },
+          context: new RouterContextProvider(),
+          pattern: '/image.png/@@images/image',
+          url: new URL(request.url),
+        },
+        vi.fn(),
+      )) as Response;
+
+      expect(response.status).toBe(401);
+      expect(response.headers.get('Set-Cookie')).toBeNull();
     });
   });
 
@@ -1146,6 +1170,8 @@ describe('middleware', () => {
       expect(getSiteMock).toHaveBeenCalled();
       expect(getUserMock).toHaveBeenCalledWith({ id: 'testuser' });
       expect(context.get(ploneUserContext)).toBeNull();
+      // The backend didn't refuse the token.
+      expect(context.get(ploneAuthRefusedContext)).toBe(false);
     });
 
     it('does not fetch user when token has no sub field', async () => {
@@ -1328,7 +1354,7 @@ describe('middleware', () => {
         title: 'Home',
       });
       expect(context.get(ploneUserContext)).toBeNull();
-      expect(context.get(ploneClearAuthCookieContext)).toBe(true);
+      expect(context.get(ploneAuthRefusedContext)).toBe(true);
     });
 
     it('redirects when getContent throws a 3xx error with location', async () => {
@@ -1610,7 +1636,7 @@ describe('middleware', () => {
 
       expect(result).toBeInstanceOf(Response);
       expect((result as Response).headers.get('Location')).toBe('/en');
-      expect(context.get(ploneClearAuthCookieContext)).toBe(true);
+      expect(context.get(ploneAuthRefusedContext)).toBe(true);
     });
 
     const anonymous401Setup = () => {
@@ -1678,16 +1704,59 @@ describe('middleware', () => {
       ).rejects.toMatchObject({ init: { status: 401 } });
     });
 
-    const tokenBearing401Setup = (exp: number) => {
+    const tokenBearing401Setup = (
+      exp: number,
+      getUser = vi.fn().mockResolvedValue({ data: { id: 'salomon' } }),
+      getContent = vi.fn().mockRejectedValue({ data: undefined, status: 401 }),
+    ) => {
       vi.mocked(getAuthFromRequest).mockResolvedValue('some.jwt.token');
       vi.mocked(jwtDecode).mockReturnValue({ sub: 'salomon', exp } as any);
       config.settings.apiPath = 'http://example.com';
       registerPloneClientFactory({
-        getContent: vi.fn().mockRejectedValue({ data: undefined, status: 401 }),
+        getContent,
         getSite: vi.fn().mockResolvedValue({ data: {} }),
-        getUser: vi.fn().mockResolvedValue(null),
+        getUser,
       });
     };
+
+    const refusedUser = () => vi.fn().mockRejectedValue({ status: 401 });
+
+    it('sends a live token that the backend refuses to the login page', async () => {
+      tokenBearing401Setup(Date.now() / 1000 + 3600, refusedUser());
+      const result = (await runFetchFor('en/press')) as Response;
+      expect(result.headers.get('Location')).toBe(
+        '/login?return_url=%2Fen%2Fpress',
+      );
+      expectNoCookies(result);
+    });
+
+    it.each([
+      ['refuses', refusedUser, true],
+      ['accepts', () => vi.fn().mockResolvedValue({ data: {} }), false],
+    ])(
+      'tells the routes of a public page whether the backend %s the token',
+      async (_, getUser, refused) => {
+        tokenBearing401Setup(
+          Date.now() / 1000 + 3600,
+          getUser(),
+          vi.fn().mockResolvedValue({ data: {} }),
+        );
+        const request = new Request('http://example.com/login');
+        const context = new RouterContextProvider();
+        await initializePloneClientContext(request, context);
+        await fetchPloneContent(
+          {
+            request,
+            params: {},
+            context,
+            pattern: '/login',
+            url: new URL(request.url),
+          },
+          vi.fn(),
+        );
+        expect(context.get(ploneAuthRefusedContext)).toBe(refused);
+      },
+    );
 
     it('keeps the 401 page for a live token without permission', async () => {
       tokenBearing401Setup(Date.now() / 1000 + 3600);
@@ -1696,16 +1765,64 @@ describe('middleware', () => {
       });
     });
 
-    it('sends an expired token to the login page and clears the cookie', async () => {
+    it('sends an expired token to the login page', async () => {
       tokenBearing401Setup(Date.now() / 1000 - 60);
       const result = await runFetchFor('en/press');
       expect(result).toBeInstanceOf(Response);
       expect((result as Response).headers.get('Location')).toBe(
         '/login?return_url=%2Fen%2Fpress',
       );
-      expect((result as Response).headers.get('Set-Cookie')).toMatch(
-        /auth_seven=;/,
-      );
+      expectNoCookies(result as Response);
+    });
+
+    it("doesn't ask for the lock of an item with a refused token", async () => {
+      const createLock = vi.fn();
+      vi.mocked(getAuthFromRequest).mockResolvedValue('some.jwt.token');
+      vi.mocked(jwtDecode).mockReturnValue({ sub: 'salomon' } as any);
+      registerPloneClientFactory({
+        getContent: vi.fn().mockResolvedValue({
+          data: {
+            '@components': { actions: { object: [] } },
+            lock: { locked: true, creator: 'jane' },
+          },
+        }),
+        getSite: vi.fn().mockResolvedValue({ data: {} }),
+        getUser: refusedUser(),
+        createLock,
+      });
+      await runFetchFor('en/press');
+      expect(createLock).not.toHaveBeenCalled();
+    });
+
+    describe('for a submission, whose action answers the form', () => {
+      const submitTo = async (starParam: string) => {
+        const request = new Request(
+          `http://example.com/@@edit/${starParam}.data`,
+          { method: 'PATCH', body: '{}' },
+        );
+        const context = new RouterContextProvider();
+        await initializePloneClientContext(request, context);
+        return fetchPloneContent(
+          {
+            request,
+            params: { '*': starParam },
+            context,
+            pattern: '/@@edit/*',
+            url: new URL(request.url),
+          },
+          vi.fn(),
+        );
+      };
+
+      it('does not redirect without a token', async () => {
+        anonymous401Setup();
+        expect(await submitTo('en/press')).toBeUndefined();
+      });
+
+      it('does not redirect with an expired token', async () => {
+        tokenBearing401Setup(Date.now() / 1000 - 60);
+        expect(await submitTo('en/press')).toBeUndefined();
+      });
     });
 
     it('builds the login redirect like Volto', () => {
@@ -1788,6 +1905,20 @@ describe('middleware', () => {
   });
 
   describe('linkMiddleware', () => {
+    it('leaves a submission to its action', async () => {
+      const context = new RouterContextProvider();
+      const url = 'http://example.com/@@edit/link';
+      const args = {
+        request: new Request(url, { method: 'PATCH', body: '{}' }),
+        context,
+        params: {},
+        pattern: '/@@edit/*',
+        url: new URL(url),
+      };
+      // The context has no content, as after an expired session.
+      expect(await linkMiddleware(args, vi.fn())).toBeUndefined();
+    });
+
     const makeArgs = (context: RouterContextProvider) => ({
       request: new Request('http://example.com/link'),
       context,

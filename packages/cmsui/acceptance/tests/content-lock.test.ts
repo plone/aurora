@@ -140,6 +140,76 @@ test('tells another editor who is editing, and lets them unlock', async ({
   await janesPage.context().close();
 });
 
+const focusWindow = (page: Page) =>
+  page.evaluate(() => window.dispatchEvent(new Event('focus')));
+
+test('locks the item again after logging in again', async ({ page }) => {
+  await openEditor(page, 'my-page');
+  await titleField(page).fill('Changed');
+  await expect
+    .poll(() => getLock(page, 'my-page'))
+    .toMatchObject({ locked: true });
+
+  // The session ends, and so does the lock that nobody renews.
+  await page.context().clearCookies({ name: 'aurora_auth' });
+  const refused = page.waitForResponse('**/@lock/my-page');
+  await focusWindow(page);
+  expect((await refused).status()).toBe(401);
+  await api(page, 'DELETE', '/my-page/@lock', { force: true });
+  await expect(page.getByRole('alertdialog')).toHaveCount(0);
+
+  await login(page);
+  await focusWindow(page);
+  await expect
+    .poll(() => getLock(page, 'my-page'))
+    .toMatchObject({ locked: true, creator: 'admin' });
+  await page.getByRole('button', { name: 'Save' }).click();
+  await expect(page.locator('h1', { hasText: 'Changed' })).toBeVisible();
+});
+
+test('tells one thing at a time when both the session and the lock are lost', async ({
+  page,
+  browser,
+  baseURL,
+}) => {
+  await openEditor(page, 'my-page');
+  await titleField(page).fill('From admin');
+  await expect
+    .poll(() => getLock(page, 'my-page'))
+    .toMatchObject({ locked: true });
+  await page.context().clearCookies({ name: 'aurora_auth' });
+
+  const janesPage = await openAsJane(browser, baseURL);
+  await janesPage.goto('/@@edit/my-page', { waitUntil: 'networkidle' });
+  await janesPage.getByRole('button', { name: 'Unlock and edit' }).click();
+  await expect
+    .poll(() => getLock(page, 'my-page'))
+    .toMatchObject({ locked: true, creator: 'jane' });
+
+  // First the session...
+  const notices = page.getByRole('alertdialog');
+  await page.getByRole('button', { name: 'Save' }).click();
+  await expect(notices.getByRole('button', { name: 'Log in' })).toBeVisible();
+  await expect(notices).toHaveCount(1);
+
+  // ...and after logging in, the lock.
+  await login(page);
+  await focusWindow(page);
+  const taken = page.getByRole('alertdialog', {
+    name: 'Jane Doe is editing this item now',
+  });
+  await expect(taken).toBeVisible();
+  await expect(titleField(page)).toHaveValue('From admin');
+
+  await taken.getByRole('button', { name: 'Unlock' }).click();
+  await expect(
+    page.getByRole('alertdialog', { name: 'You can save again' }),
+  ).toBeVisible();
+  await page.getByRole('button', { name: 'Save' }).click();
+  await expect(page.locator('h1', { hasText: 'From admin' })).toBeVisible();
+  await janesPage.context().close();
+});
+
 test('the contents view says that an item is locked', async ({
   page,
   browser,
@@ -169,5 +239,29 @@ test('the contents view says that an item is locked', async ({
   await expect(
     janesPage.getByRole('alertdialog', { name: 'The item is locked' }),
   ).toBeVisible();
+  await janesPage.context().close();
+});
+
+test('keeps the changes of a user who has lost the access to the item', async ({
+  page,
+  browser,
+  baseURL,
+}) => {
+  const janesPage = await openAsJane(browser, baseURL);
+  await openEditor(janesPage, 'my-page');
+  await titleField(janesPage).fill('From Jane');
+  await expect
+    .poll(() => getLock(page, 'my-page'))
+    .toMatchObject({ locked: true, creator: 'jane' });
+
+  const response = await api(page, 'PATCH', '/@users/jane', {
+    roles: { Manager: false },
+  });
+  expect(response.ok()).toBe(true);
+  await janesPage.getByRole('button', { name: 'Save' }).click();
+  await expect(
+    janesPage.getByRole('alertdialog', { name: 'Could not save' }),
+  ).toBeVisible();
+  await expect(titleField(janesPage)).toHaveValue('From Jane');
   await janesPage.context().close();
 });

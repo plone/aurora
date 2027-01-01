@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import config from '@plone/registry';
-import { cookie } from '@plone/react-router';
+import { setAuthOnResponse } from '@plone/react-router';
 import blocksDocs from '@plone/registry/blocks-docs';
 import {
   blocksSchemaContentResource,
@@ -112,6 +112,13 @@ afterEach(() => {
   vi.restoreAllMocks();
 });
 
+/** The `Cookie` header of a session with a token. */
+const sessionCookies = async (token: string) =>
+  (await setAuthOnResponse(new Response(), token)).headers
+    .getSetCookie()
+    .map((header) => header.split(';')[0])
+    .join('; ');
+
 describe('authentication', () => {
   it('needs a token', async () => {
     const response = await blocksSchemaResponse({
@@ -187,7 +194,7 @@ describe('authentication', () => {
     const response = await blocksSchemaResponse({
       request: request('/@blocks-schema', {
         auth: null,
-        headers: { Cookie: await cookie.serialize(token) },
+        headers: { Cookie: await sessionCookies(token) },
       }),
       docsFiles: docs,
     });

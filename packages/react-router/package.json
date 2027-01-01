@@ -80,6 +80,7 @@
     "@plone/client": "workspace:^",
     "@plone/registry": "workspace:^",
     "@plone/types": "workspace:^",
+    "jwt-decode": "^4.0.0",
     "react-router": "catalog:"
   },
   "devDependencies": {

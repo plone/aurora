@@ -108,7 +108,7 @@ test('As a visitor I can register with my email address as login name and choose
   await expect
     .poll(async () =>
       (await page.context().cookies()).some(
-        ({ name }) => name === 'auth_seven',
+        ({ name }) => name === 'aurora_auth',
       ),
     )
     .toBe(true);

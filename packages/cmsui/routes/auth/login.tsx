@@ -9,7 +9,6 @@ import {
   useLocation,
   type MetaFunction,
 } from 'react-router';
-import { jwtDecode } from 'jwt-decode';
 import {
   ploneClientContext,
   ploneContentContext,
@@ -18,6 +17,7 @@ import {
 import type { RootLoader } from '@plone/types';
 import {
   getReturnUrl,
+  getTokenExpiration,
   redirectIfLoggedInLoader,
   setAuthOnResponse,
 } from '@plone/react-router';
@@ -72,16 +72,12 @@ export async function action({
 
   try {
     const { data } = await cli.login({ data: { login: username, password } });
-    const decodedToken = jwtDecode<{
-      sub: string;
-      exp: number;
-      fullname: string | null;
-    }>(data.token);
-    const expires = new Date(decodedToken.exp * 1000);
     // Back to the page the login link was pressed on (its `return_url`),
     // the site root when none was sent.
     const response = redirect(getReturnUrl(request));
-    return await setAuthOnResponse(response, data.token, { expires });
+    return await setAuthOnResponse(response, data.token, {
+      expires: getTokenExpiration(data.token),
+    });
   } catch (error: any) {
     return {
       status: Number(error?.status) || 500,

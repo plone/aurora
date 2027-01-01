@@ -174,6 +174,28 @@ describe('ContentLock', () => {
     expect(await screen.findByText('cmsui.lock.unlockFailed')).toBeVisible();
   });
 
+  it('says nothing when the session is over, and locks again after a login', async () => {
+    renderLock();
+    const input = await screen.findByLabelText('Title');
+    fireEvent.change(input, { target: { value: 'My text' } });
+    await waitFor(() => expect(fetchMock).toHaveBeenCalledTimes(1));
+
+    fetchMock.mockResolvedValueOnce(
+      Response.json({ message: 'Not logged in' }, { status: 401 }),
+    );
+    await focusWindow();
+    await waitFor(() => expect(fetchMock).toHaveBeenCalledTimes(2));
+    // The notice about the session is enough.
+    expect(show).not.toHaveBeenCalled();
+    expect(input).toHaveValue('My text');
+
+    // Someone took the lock meanwhile.
+    answer = taken;
+    await focusWindow();
+    await waitFor(() => expect(show).toHaveBeenCalledTimes(1));
+    expect(show.mock.calls[0][0].title).toContain('cmsui.lock.lostTitle');
+  });
+
   it('keeps the editor open when someone takes the lock', async () => {
     renderLock();
     const input = await screen.findByLabelText('Title');
