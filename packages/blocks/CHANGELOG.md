@@ -8,6 +8,12 @@
 
 <!-- towncrier release notes start -->
 
+## 1.0.0-alpha.29 (2027-01-01)
+
+### Internal
+
+- Kept the usual gap below left and right aligned images next to a block with another block theme. @sneridagh [#668](https://github.com/plone/aurora/pull/668)
+
 ## 1.0.0-alpha.28 (2026-12-24)
 
 ### Feature
