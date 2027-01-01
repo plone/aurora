@@ -8,6 +8,12 @@
 
 <!-- towncrier release notes start -->
 
+## 1.0.0-alpha.15 (2027-01-01)
+
+### Documentation
+
+- Listed the `--block-theme-spacing` hook in the token contract. @sneridagh [#668](https://github.com/plone/aurora/issues/668)
+
 ## 1.0.0-alpha.14 (2026-12-06)
 
 ### Internal
