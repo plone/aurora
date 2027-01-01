@@ -1,0 +1,1 @@
+Fixed the missing `<title>` of public pages when a `contentMetaTags` utility adds a `<link>` with a `title`, such as an RSS feed. @sneridagh
