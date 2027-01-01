@@ -12,8 +12,9 @@ myst:
 Component or module shadowing allows you to override a component from an existing package in a clean and structured way, without directly modifying third-party code.
 This technique is particularly useful for customizing the behavior or appearance of specific components in Plone Aurora or any add-ons.
 
-This mechanism is powered by Vite's [`resolve.alias`](https://vite.dev/config/shared-options#resolve-alias), which maps a module path to an alternative file or folder.
-Vite resolves the override at build time, replacing the original module with your custom implementation.
+Vite first finds the file that an import leads to.
+If an add-on has a shadow for that file, Vite uses the shadow instead.
+It doesn't matter how the import is written.
 
 To shadow a component, perform the following tasks.
 
@@ -42,15 +43,69 @@ customizations/
 Use absolute imports in your shadowed modules to avoid resolution issues.
 ```
 
-## Clarification: only registered add-ons can be shadowed
+The path is the one inside the package.
+If the package keeps its code in a {file}`src` folder, you can leave out {file}`src`.
+A script can be shadowed by another kind of script, for example a {file}`.jsx` file by a {file}`.tsx` file.
 
-Shadowing only works with **registered add-ons** that are explicitly declared as such in {file}`registry.config.ts`.
-If you attempt to shadow a module from a package that is not registered as an add-on, the override will **not be resolved**, and your changes will be silently ignored.
-Always ensure the package you want to shadow is installed and registered in your application configuration.
+You can shadow JavaScript, TypeScript, JSON, and image files.
+
+
+## Wrap the original
+
+A shadow can import the file that it replaces.
+It then gets the original, so you can extend a component without copying it.
+
+```tsx
+// customizations/@plone/layout/slots/Logo/Logo.tsx
+import type { ComponentProps } from 'react';
+import Original from '@plone/layout/slots/Logo/Logo';
+
+const Logo = (props: ComponentProps<typeof Original>) => (
+  <div className="framed">
+    <Original {...props} />
+  </div>
+);
+
+export default Logo;
+```
+
+Import the file itself, not the entry of the package, such as `@plone/layout`.
+The entry leads to your shadow again.
+
+If several add-ons shadow the same file, the add-on that is loaded last wins.
+When that shadow imports the original, it gets the shadow of the add-on before it.
+
+
+## Shadow a package that isn't an add-on
+
+You can shadow any installed package that is published as ES modules, not only registered add-ons.
+Add the package to the `dependencies` of your add-on if your shadow imports from it.
+
+
+## Shadows without effect
+
+Plone Aurora shows a warning when it starts, or builds, for each file in {file}`customizations` that has no effect.
+This happens in the following cases.
+
+-   The package isn't installed.
+-   The package has no such file.
+    It may have moved in a new version.
+-   The package is compiled, such as `@plone/components`.
+    Its source files aren't used by the app.
+-   The package is a CommonJS package.
+
+
+## Limitations
+
+-   Route modules can't be shadowed.
+    Register your own route for the same path instead.
+-   Files that a style sheet imports can't be shadowed.
+-   If you create the {file}`customizations` folder while the development server runs, restart the server.
+    After that, it notices new and deleted shadows.
+
 
 ## Summary
 
--   Component shadowing is safe and modular when done properly.
--   The key is to mirror the original file path in the {file}`customizations` folder.
--   Only registered add-ons can be shadowed.
+-   Mirror the original file path in the {file}`customizations` folder.
+-   Prefer a shadow that wraps the original to a copy of it.
 -   Keep your shadowed components up to date with upstream changes.

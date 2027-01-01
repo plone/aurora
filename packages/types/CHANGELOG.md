@@ -8,6 +8,12 @@
 
 <!-- towncrier release notes start -->
 
+## 3.0.0-alpha.19 (2027-01-01)
+
+### Feature
+
+- Added the optional `params` key to `ContentExpander`, and the `ContentExpandParams` type. @sneridagh [#659](https://github.com/plone/aurora/issues/659)
+
 ## 3.0.0-alpha.18 (2026-12-24)
 
 ### Feature
