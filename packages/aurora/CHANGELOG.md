@@ -8,6 +8,17 @@
 
 <!-- towncrier release notes start -->
 
+## 1.0.0-alpha.41 (2027-01-01)
+
+### Feature
+
+- Pages made in Volto keep their grids, tables, tables of contents, descriptions and accordions (of `@eeacms/volto-accordion-block`), which become the blocks of the Plate editor, with the blocks inside them. A block that isn't registered stays in the page as an unknown block, instead of being left out. A `somersaultBlockMigration` utility gets `migrateBlock`, to migrate the blocks inside a container, and can return `null` to leave a block out. @sneridagh [#657](https://github.com/plone/aurora/issues/657)
+- Added the `params` key to the expanders in `config.settings.apiExpanders`, which sends parameters to the expanded components, such as `expand.inherit.behaviors`. @sneridagh [#659](https://github.com/plone/aurora/issues/659)
+
+### Documentation
+
+- Documented how to send parameters to an expander in "Add expanders to the content request". @sneridagh [#659](https://github.com/plone/aurora/issues/659)
+
 ## 1.0.0-alpha.40 (2026-12-24)
 
 ### Feature
