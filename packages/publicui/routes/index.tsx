@@ -131,10 +131,11 @@ export default function Index() {
   const { i18n } = useTranslation();
   const appSlotRef = useRef<HTMLDivElement>(null);
   const navigate = useNavigate();
-  // A file's URL (see `getItemHref`) isn't a page of the app: the browser
-  // opens or downloads it, not the router.
+  // The URL of a file (see `getItemHref`), or of an event's calendar file,
+  // isn't a page of the app: the browser opens or downloads it, not the router.
   const navigateTo: typeof navigate = (to: any, options?: any) =>
-    typeof to === 'string' && /\/@@(download|display-file)\//.test(to)
+    typeof to === 'string' &&
+    /\/(@@(download|display-file)\/|ics_view$)/.test(to)
       ? window.location.assign(to)
       : navigate(to, options);
   const matches = useMatches() as UIMatch<unknown, { bodyClass: string }>[];

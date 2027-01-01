@@ -185,27 +185,40 @@ export const otherResources: MiddlewareFunction<Response> = async (
   }
 };
 
+/** The images that the pages show. */
+const IMAGE_PATH = /\/(@@images|@@site-logo|@portrait)\//;
+/**
+ * The files that a link opens or downloads. `ics_view` is the calendar file of
+ * an event, or of the events in a folder.
+ */
+const FILE_PATH = /\/(@@download|@@display-file)(\/|$)|\/ics_view$/;
+
+/**
+ * Passes the images and files of the backend on, with the headers that the
+ * backend sends: they also decide whether a browser may show a file, or has to
+ * download it.
+ */
 export const getAPIResourceWithAuth: MiddlewareFunction<Response> = async (
   { request, params },
   next,
 ) => {
   const path = `/${params['*'] || ''}`;
+  const isFile = FILE_PATH.test(path);
 
-  if (
-    /\/@@images\//.test(path) ||
-    /\/@@download\//.test(path) ||
-    /\/@@site-logo\//.test(path) ||
-    /\/@portrait\//.test(path)
-  ) {
+  if (isFile || IMAGE_PATH.test(path)) {
     const token = await getAuthFromRequest(request);
     const url = `${config.settings.apiPath}${path}`;
     const resourceHeaders = (authToken?: string) => {
       const headers = new Headers(
         getAuthorizedResourceHeaders(request, authToken),
       );
-      // The REST API's portrait endpoint is selected through JSON content
-      // negotiation, even though its response is an image.
-      if (/\/@portrait\//.test(path)) headers.set('Accept', 'application/json');
+      // For a request that accepts JSON, Plone answers with the same file, but
+      // with a 401 instead of the login page of Classic UI. The REST API's
+      // portrait endpoint needs it too.
+      headers.set('Accept', 'application/json');
+      // `fetch` unpacks a compressed answer, and keeps the headers that say
+      // that it's compressed.
+      headers.set('Accept-Encoding', 'identity');
       return headers;
     };
     const response = await fetch(url, {
@@ -226,6 +239,13 @@ export const getAPIResourceWithAuth: MiddlewareFunction<Response> = async (
           headers: anonymousResponse.headers,
         });
       }
+    }
+
+    // Without a file to open, a link leads to a page: `fetchPloneContent` sends
+    // the visitor to the login page, or tells that they can't see the file.
+    if (isFile && response.status === 401) return;
+    if (isFile && response.status === 404) {
+      throw data('Content Not Found', { status: 404 });
     }
 
     return response;

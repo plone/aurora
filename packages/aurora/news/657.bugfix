@@ -1,0 +1,1 @@
+Fixed the download link of events (`ics_view`) and the `@@display-file` links of files, which showed an error page: they now give the file from Plone. A file that a visitor may not see leads to the login page. @sneridagh
