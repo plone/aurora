@@ -56,6 +56,119 @@ describe('content migrations', () => {
     });
   });
 
+  describe('the style fields of volto-light-theme', () => {
+    const styleDefinition = (name: string, names: string[]) =>
+      config.registerUtility({
+        type: 'styleFieldDefinition',
+        name,
+        method: () =>
+          names.map((value) => ({ name: value, label: value, style: {} })),
+      });
+
+    const migrateImage = (
+      data: Record<string, unknown>,
+      toBlock = (image: Record<string, unknown>) => image,
+    ) => {
+      config.blocks = {
+        blocksConfig: {
+          image: {
+            id: 'image',
+            blockSchema: {
+              title: 'Image',
+              fieldsets: [],
+              required: [],
+              properties: {
+                blockWidth: { default: 'default', styleField: true },
+                align: {
+                  default: 'center',
+                  actions: ['left', 'right', 'center'],
+                  styleField: true,
+                },
+                size: { default: 'l', styleField: true },
+              },
+            },
+          },
+          video: { id: 'video', defaultBlockWidth: 'default' },
+        },
+      } as unknown as typeof config.blocks;
+      installMigrations();
+      styleDefinition('blockWidth', ['narrow', 'default', 'layout', 'full']);
+      styleDefinition('align', ['left', 'center', 'right']);
+      styleDefinition('size', ['s', 'm', 'l']);
+
+      const content = {
+        '@id': '/page',
+        title: 'Page',
+        blocks: { one: toBlock({ '@type': 'image', ...data }) },
+        blocks_layout: { items: ['one'] },
+      } as unknown as Content;
+      const main = migrateContent(content).blocks?.[MAIN_REGION] as unknown as {
+        value: any[];
+      };
+      return main.value[0];
+    };
+
+    afterEach(() => {
+      delete (config.utilities as Partial<Record<string, unknown>>)
+        .styleFieldDefinition;
+    });
+
+    const styles = {
+      'blockWidth:noprefix': 'narrow',
+      'align:noprefix': 'left',
+      'size:noprefix': 'm',
+    };
+    const converted = { blockWidth: 'narrow', align: 'left', size: 'm' };
+
+    it('keeps the width, alignment and size, and the other styles', () => {
+      const node = migrateImage({ styles: { ...styles, custom: 'x' } });
+      expect(node).toMatchObject(converted);
+      expect(node.styles).toEqual({ custom: 'x' });
+    });
+
+    it('keeps them on a block inside a grid', () => {
+      const grid = migrateImage({ styles }, (image) => ({
+        '@type': 'gridBlock',
+        blocks: { image },
+        blocks_layout: { items: ['image'] },
+      }));
+      expect(grid.children[0].children[0]).toMatchObject(converted);
+    });
+
+    it('prefers a valid value that the block already has', () => {
+      expect(
+        migrateImage({
+          blockWidth: 'layout',
+          align: 'right',
+          size: 'small',
+          styles,
+        }),
+      ).toMatchObject({ blockWidth: 'layout', align: 'right', size: 'm' });
+    });
+
+    it('leaves alone what the block does not offer', () => {
+      const unknown = {
+        'blockWidth:noprefix': { '--block-width': '50%' },
+        'align:noprefix': 'wide',
+        'size:noprefix': 'small',
+      };
+      const node = migrateImage({ styles: unknown });
+      expect(node).toMatchObject({ blockWidth: 'default', styles: unknown });
+      expect(node).not.toHaveProperty('align');
+      expect(node).not.toHaveProperty('size');
+    });
+
+    it('keeps only the width of a block without style fields', () => {
+      const node = migrateImage({ '@type': 'video', styles });
+      expect(node.blockWidth).toBe('narrow');
+      expect(node).not.toHaveProperty('align');
+      expect(node.styles).toEqual({
+        'align:noprefix': 'left',
+        'size:noprefix': 'm',
+      });
+    });
+  });
+
   it('keeps the theme of the text blocks, lists included', () => {
     config.blocks = { blocksConfig: {} } as typeof config.blocks;
     installMigrations();

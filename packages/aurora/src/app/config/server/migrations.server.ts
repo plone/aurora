@@ -1,8 +1,10 @@
 import config from '@plone/registry';
 import {
   applySchemaEnhancer,
+  getStyleFieldDefinitionsFromRegistry,
   getStyleFieldsFromBlockSchema,
   PLONE_BLOCK_TYPE,
+  resolveStyleFields,
 } from '@plone/helpers';
 import type { Value } from '@plone/plate/components/editor';
 import type { BlockConfigBase, BlocksFormData } from '@plone/types';
@@ -78,13 +80,17 @@ const registerVoltoBlockMigration = (
 
 const DEFAULT_BLOCK_WIDTH = 'default';
 
-const getMigratedPloneBlockWidth = (block: Record<string, unknown>) => {
-  const blockType = block['@type'];
+const VOLTO_STYLE_SUFFIX = ':noprefix';
 
-  if (typeof blockType !== 'string') {
-    return DEFAULT_BLOCK_WIDTH;
-  }
-
+/**
+ * The style fields of a registered block, such as its width, alignment and
+ * size, to store at the top level of its node. volto-light-theme stores them
+ * by name in `styles`, with a suffix: `styles['blockWidth:noprefix']`. A value
+ * that the block already has where Aurora reads it wins, and a name that the
+ * block doesn't offer is left alone in `styles`.
+ */
+const getMigratedStyleFields = (block: Record<string, unknown>) => {
+  const blockType = block['@type'] as string;
   const blocksConfig = config.blocks?.blocksConfig as
     Record<string, BlockConfigBase> | undefined;
   const blockConfig = blocksConfig?.[blockType];
@@ -104,11 +110,62 @@ const getMigratedPloneBlockWidth = (block: Record<string, unknown>) => {
     block as BlocksFormData,
   );
 
-  return (
+  const defaultBlockWidth =
     styleFields.blockWidth?.defaultValue ??
     blockConfig?.defaultBlockWidth ??
-    DEFAULT_BLOCK_WIDTH
+    DEFAULT_BLOCK_WIDTH;
+  // Every block has a width, also one without a field for it. Without the
+  // defaults, only the values that the block offers are left.
+  const fieldConfigs = Object.fromEntries(
+    Object.entries({ blockWidth: {}, ...styleFields }).map(
+      ([fieldName, fieldConfig]) => [
+        fieldName,
+        { ...fieldConfig, defaultValue: undefined },
+      ],
+    ),
   );
+  const getKnownValues = (data: Record<string, unknown>) =>
+    resolveStyleFields({
+      data,
+      fieldConfigs,
+      resolveDefinitions: (fieldName, args) =>
+        blockConfig?.styleDefinitions?.[fieldName] ??
+        getStyleFieldDefinitionsFromRegistry(fieldName, args),
+    }).values;
+
+  const styles = (block.styles ?? {}) as Record<string, unknown>;
+  const current = getKnownValues(block);
+  const fromVolto = getKnownValues({
+    '@type': blockType,
+    ...Object.fromEntries(
+      Object.entries(styles)
+        .filter(([key]) => key.endsWith(VOLTO_STYLE_SUFFIX))
+        .map(([key, value]) => [
+          key.slice(0, -VOLTO_STYLE_SUFFIX.length),
+          value,
+        ]),
+    ),
+  });
+  const converted = Object.keys(fromVolto);
+
+  return {
+    ...Object.fromEntries(
+      Object.entries(fromVolto).filter(([fieldName]) => !current[fieldName]),
+    ),
+    blockWidth: current.blockWidth ?? fromVolto.blockWidth ?? defaultBlockWidth,
+    ...(converted.length > 0
+      ? {
+          styles: Object.fromEntries(
+            Object.entries(styles).filter(
+              ([key]) =>
+                !converted.some(
+                  (fieldName) => key === `${fieldName}${VOLTO_STYLE_SUFFIX}`,
+                ),
+            ),
+          ),
+        }
+      : {}),
+  };
 };
 
 /**
@@ -233,7 +290,7 @@ export default function install() {
               // uses, as in Volto.
               id: blockId,
               ...block,
-              blockWidth: getMigratedPloneBlockWidth(block),
+              ...getMigratedStyleFields(block),
               type: PLONE_BLOCK_TYPE,
               children: [{ text: '' }],
             },

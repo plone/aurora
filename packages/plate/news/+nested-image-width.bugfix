@@ -1,0 +1,1 @@
+Fixed the width of an image inside a grid or an accordion: it fills its column or panel, also if it stores a narrower width of its own. @sneridagh

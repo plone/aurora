@@ -86,7 +86,7 @@ They run in this registration order.
 6. `somersaultBlockMigrationVoltoToc` — turns the `toc` block into a Plate.js `toc` node.
 7. `somersaultBlockMigrationVoltoGrid` — turns the `gridBlock` block into a Plate.js `grid` node, and migrates the blocks inside it.
 8. `somersaultBlockMigrationVoltoAccordion` — turns the `accordion` block of the Volto add-on `@eeacms/volto-accordion-block` into a Plate.js `accordion` node, and migrates the blocks inside it.
-9. `somersaultBlockMigrationUnknown` — wraps any other registered block (image, listing, teaser, custom blocks) into a `ploneBlock` node, preserving its data and computing its `blockWidth`.
+9. `somersaultBlockMigrationUnknown` — wraps any other registered block (image, listing, teaser, custom blocks) into a `ploneBlock` node, preserving its data. It computes its `blockWidth`, and moves the style fields that volto-light-theme stores in `styles`, such as `styles['align:noprefix']`, to the top level of the node.
 
 The migrations 3 to 8 leave a block alone when an add-on registers a block with the same `@type` in `blocksConfig`.
 See {doc}`../upgrade-guide/volto-blocks-migration` for what each one keeps.
