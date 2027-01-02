@@ -572,7 +572,8 @@
         "results": {
           "title": "Ergebnisse",
           "showAs": "Anzeigen als",
-          "total": "Anzahl der Ergebnisse"
+          "total": "Anzahl der Ergebnisse",
+          "views": "Besucher können wechseln zu"
         }
       }
     },

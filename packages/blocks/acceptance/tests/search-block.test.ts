@@ -363,10 +363,85 @@ test('each search block of a page has its own filters', async ({ page }) => {
   ]);
 });
 
+test('a visitor switches between the views of the results', async ({
+  page,
+  browser,
+}) => {
+  await createSearchPage(page, 'publications', {
+    // The site doesn't have the last one.
+    availableViews: ['default', 'summary', 'cards'],
+  });
+  await page.goto('/publications?Subject=Finance');
+  await page.getByRole('checkbox', { name: 'Mobility' }).check();
+  await page.waitForURL(/Mobility/);
+  await page.getByRole('link', { name: 'Page 2' }).click();
+  await page.waitForURL(/page=2/);
+  const views = page.getByRole('group', { name: 'Show results as' });
+  await expect(views.getByRole('link')).toHaveText(['List', 'With images']);
+  const items = page.locator('.block-listing__item');
+  await expect(items).toHaveCount(1);
+
+  const other = views.getByRole('link', { name: 'With images' });
+  await other.focus();
+  await page.keyboard.press('Enter');
+  await page.waitForURL(/view=summary/);
+  await expect(items).toHaveAttribute('data-variation', 'summary');
+  await expect(other).toHaveAttribute('aria-current', 'true');
+  await expect(other).toBeFocused();
+  expect([...new URLSearchParams(search(page))]).toEqual([
+    ['Subject', 'Finance'],
+    ['Subject', 'Mobility'],
+    ['view', 'summary'],
+    ['page', '2'],
+  ]);
+  expect(await accessibilityProblems(page)).toEqual([]);
+
+  // Another search and another page stay in the view.
+  await page.getByRole('checkbox', { name: 'Mobility' }).uncheck();
+  await page.waitForURL((url) => !url.search.includes('Mobility'));
+  await expect(items.first()).toHaveAttribute('data-variation', 'summary');
+  await page.goBack();
+  await page.goBack();
+  await expect(items.first()).not.toHaveAttribute('data-variation', 'summary');
+
+  // It fits on a phone.
+  await page.setViewportSize({ width: 320, height: 700 });
+  expect(
+    await page.evaluate(
+      () => document.documentElement.scrollWidth <= window.innerWidth,
+    ),
+  ).toBe(true);
+
+  // A view that the block doesn't offer is ignored.
+  await page.goto('/publications?view=cards');
+  await expect(views.getByRole('link', { name: 'List' })).toHaveAttribute(
+    'aria-current',
+    'true',
+  );
+
+  // Without JavaScript, the views are links, and a search keeps the view.
+  const context = await browser.newContext({ javaScriptEnabled: false });
+  const plain = await context.newPage();
+  await plain.goto(page.url().split('?')[0]);
+  await plain.getByRole('link', { name: 'With images' }).click();
+  await plain.getByRole('searchbox').first().fill('report');
+  await plain.getByRole('searchbox').first().press('Enter');
+  await expect(plain).toHaveURL(
+    /SearchableText=report.*view=summary|view=summary.*SearchableText=report/,
+  );
+  await expect(plain.locator('.block-listing__item').first()).toHaveAttribute(
+    'data-variation',
+    'summary',
+  );
+  await context.close();
+});
+
 test('the editor keeps the settings of a search block of Volto', async ({
   page,
 }) => {
-  await createSearchPage(page, 'publications', { availableViews: ['summary'] });
+  await createSearchPage(page, 'publications', {
+    availableViews: ['summary', 'cards'],
+  });
   await login(page);
   await page.goto('/@@edit/publications');
   await waitForPlateEditorReady(page);
@@ -389,7 +464,7 @@ test('the editor keeps the settings of a search block of Volto', async ({
   expect(block).toMatchObject({
     headline: 'Our publications',
     querystring: volto.query,
-    availableViews: ['summary'],
+    availableViews: ['summary', 'cards'],
     sortOnOptions: ['sortable_title'],
     facets: [
       { title: 'Type', field: 'portal_type', multiple: true },
@@ -449,6 +524,11 @@ test('an editor sets up the filters, the order and the results', async ({
     .getByRole('listbox')
     .getByRole('option', { name: 'Title, A to Z' })
     .click();
+  await page
+    .getByRole('combobox', { name: 'Visitors can switch to' })
+    .fill('im');
+  await page.getByRole('option', { name: 'With images' }).click();
+  await expect(editor.getByText('With images')).toBeVisible();
   await page.getByRole('spinbutton', { name: 'Per page' }).fill('1');
   await expect(
     editor.getByRole('heading', { name: 'Annual report' }),
@@ -464,6 +544,7 @@ test('an editor sets up the filters, the order and the results', async ({
       { field: 'Subject', title: 'Topic', type: 'selectFacet' },
       { field: 'portal_type', type: 'checkboxFacet', multiple: true },
     ],
+    availableViews: ['summary'],
     querystring: {
       query: volto.query.query,
       sort_on: 'sortable_title',

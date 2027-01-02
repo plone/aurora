@@ -573,7 +573,8 @@
         "results": {
           "title": "Risultati",
           "showAs": "Mostra come",
-          "total": "Numero di risultati"
+          "total": "Numero di risultati",
+          "views": "I visitatori possono passare a"
         }
       }
     },

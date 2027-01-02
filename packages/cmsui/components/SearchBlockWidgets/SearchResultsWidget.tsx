@@ -1,9 +1,19 @@
 import { useTranslation } from 'react-i18next';
 import config from '@plone/registry';
-import { resolveBlockVariation } from '@plone/helpers';
-import { Select, SelectItem, Switch, TextField } from '@plone/quanta';
-import type { FormWidgetProps, QuerystringParameter } from '@plone/types';
+import {
+  MultiSelect,
+  Select,
+  SelectItem,
+  Switch,
+  TextField,
+} from '@plone/quanta';
+import type {
+  BlockExtension,
+  FormWidgetProps,
+  QuerystringParameter,
+} from '@plone/types';
 import { getPageSize } from '@plone/blocks/Listing/pagination';
+import { getListingVariation, getViewTitle } from '@plone/blocks/Search/views';
 import { useWidgetForm } from '../ObjectWidget/useWidgetForm';
 import { SettingsGroup } from './SettingsGroup';
 import { useFormValue } from './useFormValue';
@@ -12,7 +22,8 @@ const KEY = 'cmsui.widgets.searchBlock.results';
 
 /**
  * The results of a search block: how they look, which is the value of the
- * widget and one of the variations of the Listing block, how many, which the
+ * widget and one of the variations of the Listing block, the other ones that
+ * visitors can switch to, how many, which the
  * block's `querystring` stores, and whether their number shows. Registered as
  * `widget: 'search_results'`.
  */
@@ -34,8 +45,33 @@ export function SearchResultsWidget({
     'showTotalResults',
   );
   const isDisabled = !!disabled || !!readOnly;
-  const listing = config.blocks?.blocksConfig?.listing;
-  const variations = listing?.variations ?? [];
+  const variations = config.blocks?.blocksConfig?.listing?.variations ?? [];
+  const own = getListingVariation(value ?? undefined);
+  const [storedViews, setViews] = useFormValue<string[]>(
+    form,
+    'availableViews',
+  );
+  const views = Array.isArray(storedViews) ? storedViews : [];
+  const toItem = (variation: BlockExtension) => ({
+    id: variation.id,
+    name: getViewTitle(variation, t as any),
+  });
+  const others = variations.filter(({ id }) => id !== own?.id);
+
+  const changeView = (id: string) => {
+    // The view that visitors could switch to and the one of the block change
+    // places.
+    if (own && views.includes(id) && !views.includes(own.id)) {
+      setViews(views.map((view) => (view === id ? own.id : view)));
+    }
+    onChange(id);
+  };
+  const changeViews = (ids: string[]) =>
+    setViews([
+      ...ids,
+      // The ones that the site doesn't have stay, for when it has them again.
+      ...views.filter((view) => !variations.some(({ id }) => id === view)),
+    ]);
 
   const changeCount = (key: 'b_size' | 'limit', text: string) => {
     const count = Number.parseInt(text, 10);
@@ -47,20 +83,29 @@ export function SearchResultsWidget({
   return (
     <SettingsGroup title={t(`${KEY}.title`)}>
       {variations.length > 1 && (
-        <Select
-          label={t(`${KEY}.showAs`)}
-          selectedKey={
-            resolveBlockVariation(listing, { variation: value })?.id ?? null
-          }
-          onSelectionChange={(key) => key && onChange(String(key))}
-          isDisabled={isDisabled}
-        >
-          {variations.map(({ id, title }) => (
-            <SelectItem key={id} id={id}>
-              {title}
-            </SelectItem>
-          ))}
-        </Select>
+        <>
+          <Select
+            label={t(`${KEY}.showAs`)}
+            selectedKey={own?.id ?? null}
+            onSelectionChange={(key) => key && changeView(String(key))}
+            isDisabled={isDisabled}
+          >
+            {variations.map(toItem).map((item) => (
+              <SelectItem key={item.id} id={item.id}>
+                {item.name}
+              </SelectItem>
+            ))}
+          </Select>
+          <MultiSelect
+            label={t(`${KEY}.views`)}
+            items={others.map(toItem)}
+            value={views.flatMap((view) =>
+              others.filter(({ id }) => id === view).map(toItem),
+            )}
+            onChange={(items) => changeViews(items.map(({ id }) => id))}
+            isDisabled={isDisabled}
+          />
+        </>
       )}
       <div
         className={`

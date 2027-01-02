@@ -151,19 +151,29 @@ export interface SearchSortOption {
   isDate: boolean;
 }
 
+/** A way to show the results: a variation of the Listing block. */
+export interface SearchView {
+  id: string;
+  title: string;
+}
+
 /** What the visitor searches for in a Search block, from the address. */
 export interface SearchBlockState {
   blockId: string;
   /** The path of the page the block is in. */
   path: string;
   /** The parameters of the block in the address. */
-  names: { text: string; sort: string };
+  names: { text: string; sort: string; view: string };
   /** The parameters in the address that aren't of this block. */
   otherParams: Array<[string, string]>;
   text: string;
   /** The chosen sort order, or an empty string for the default one. */
   sort: string;
   sortOptions: SearchSortOption[];
+  /** The chosen view, or an empty string for the one of the block. */
+  view: string;
+  /** The views to switch between, first the one of the block, or none. */
+  views: SearchView[];
   facets: SearchFacet[];
   /** The search failed: that there are no items says nothing. */
   failed?: boolean;

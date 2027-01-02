@@ -13,8 +13,10 @@ import type {
   SearchFacet,
 } from '@plone/types';
 import SearchBlock from '@plone/blocks/Search/SearchBlock';
+import ListingBlockInfo from '@plone/blocks/Listing';
 import SearchBlockInfo from '@plone/blocks/Search';
 import { readAddress } from '@plone/blocks/Search/address';
+import { getOtherViews, getViews } from '@plone/blocks/Search/views';
 import common from '@plone/blocks/locales/en/common.json';
 import '@plone/blocks/styles/content.css';
 
@@ -33,6 +35,7 @@ config.set('blocks', {
   ...config.blocks,
   blocksConfig: {
     ...config.blocks?.blocksConfig,
+    listing: ListingBlockInfo,
     search: SearchBlockInfo,
   },
 } as unknown as BlocksConfig);
@@ -120,6 +123,8 @@ type StoryArgs = {
   /** The address of the search. */
   address: string;
   data?: Partial<SearchBlockFormData>;
+  /** The views that visitors can switch to. */
+  availableViews?: string[];
   failed?: boolean;
   isLoading?: boolean;
   width?: number;
@@ -133,11 +138,13 @@ const SearchStory = ({
   layout,
   address,
   data,
+  availableViews,
   failed,
   isLoading,
   width,
 }: StoryArgs) => {
   const [search, setSearch] = useState(address);
+  const views = getViews({ availableViews });
   const sortOptions = [
     { value: '-effective', title: 'Publication date', isDate: true },
     { value: 'effective', title: 'Publication date', isDate: true },
@@ -149,15 +156,18 @@ const SearchStory = ({
     readPlain: true,
     facets,
     sortOptions: sortOptions.map(({ value }) => value),
+    views: getOtherViews(views),
   });
   const state: SearchBlockState = {
     blockId: 'story',
     path: '',
-    names: { text: 'SearchableText', sort: 'sort' },
+    names: { text: 'SearchableText', sort: 'sort', view: 'view' },
     otherParams: [],
     text: choices.text,
     sort: choices.sort,
     sortOptions,
+    view: choices.view,
+    views,
     facets: facets.map((facet) => ({
       ...facet,
       value: choices.facets[facet.field],
@@ -227,6 +237,9 @@ export const ChosenFilters: Story = {
     address: 'SearchableText=report&Subject=Finance&effective.from=2026-01-01',
   },
 };
+
+/** Visitors switch between the views of the results. */
+export const Views: Story = { args: { availableViews: ['summary'] } };
 
 /** Without room for the filters, they open in a panel. */
 export const Narrow: Story = {

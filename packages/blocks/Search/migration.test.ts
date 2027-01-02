@@ -88,6 +88,20 @@ describe('migrateSearchData', () => {
     ).toEqual({ querystring: { query } });
   });
 
+  it('has views only if Volto shows the switch, which needs two', () => {
+    expect(
+      migrateSearchData({ query: { query }, availableViews: ['summary'] }),
+    ).toEqual({ querystring: { query } });
+    // Also the ones that the site doesn't have.
+    expect(
+      migrateSearchData({ ...volto, availableViews: ['cards', 'summary'] })
+        .availableViews,
+    ).toEqual(['cards', 'summary']);
+    expect(migrateSearchData({ availableViews: ['summary'] })).toEqual({
+      availableViews: ['summary'],
+    });
+  });
+
   it('takes a block without settings, and facets without an id', () => {
     expect(migrateSearchData({ '@type': 'search' })).toEqual({
       '@type': 'search',

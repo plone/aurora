@@ -19,6 +19,7 @@ const facets: FacetDefinition[] = [
 const nothing = {
   text: '',
   sort: '',
+  view: '',
   facets: {
     Subject: [],
     portal_type: [],
@@ -37,6 +38,7 @@ const read = (
     readPlain: true,
     facets,
     sortOptions: ['effective', '-effective'],
+    views: ['summary'],
     ...options,
   });
 
@@ -50,6 +52,7 @@ describe('readAddress', () => {
     ).toEqual({
       text: 'annual report',
       sort: '-effective',
+      view: '',
       facets: {
         Subject: ['a', 'b'],
         portal_type: ['Document'],
@@ -71,6 +74,18 @@ describe('readAddress', () => {
     expect(
       read('effective.from=soon&effective.to=2026-02-31&sort=Creator').choices,
     ).toEqual(nothing);
+  });
+
+  it('reads a view that the block offers, and ignores any other', () => {
+    expect(read('view=summary').choices.view).toBe('summary');
+    expect(read('view=cards').choices.view).toBe('');
+    expect(read('view=cards').otherParams).toEqual([]);
+    expect(
+      read('view_b_1=summary&view=x', { several: true, readPlain: false }),
+    ).toMatchObject({
+      choices: { view: 'summary' },
+      otherParams: [['view', 'x']],
+    });
   });
 
   it('leaves the parameters of others apart, and drops its own page', () => {
@@ -133,6 +148,7 @@ describe('the addresses of Volto', () => {
     expect(choices).toEqual({
       text: 'report',
       sort: '-effective',
+      view: '',
       facets: {
         Subject: ['a', 'b'],
         portal_type: ['Document'],
@@ -174,6 +190,7 @@ describe('the address of a search', () => {
   const choices = {
     text: ' annual report ',
     sort: '-effective',
+    view: '',
     facets: {
       Subject: ['a', 'b & c'],
       portal_type: [],

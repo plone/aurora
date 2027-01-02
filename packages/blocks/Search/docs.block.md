@@ -22,6 +22,7 @@ The block searches in the content that its query finds. What the visitor chooses
 - `sortOnOptions`: optional list of the indexes that visitors can sort by, such as `["effective", "sortable_title"]`. Without it, the block has no sort order to choose.
 - `showTotalResults`: whether to show the number of results, `true` by default.
 - `listingBodyTemplate`: how the results are shown, one of the variations of the listing block. Without it, or with one that the site doesn't have, the block uses the default one.
+- `availableViews`: optional list of other variations of the listing block that visitors can switch to, such as `["summary"]`. The settings that the chosen variation has are stored in the block too.
 
 ### Example
 

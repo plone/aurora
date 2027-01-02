@@ -1,8 +1,6 @@
 import { useEffect, useId, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { SearchIcon } from '@plone/icons';
-import { resolveBlockVariation } from '@plone/helpers';
-import config from '@plone/registry';
 import type {
   BlockExtension,
   ListingBlockFormData,
@@ -18,6 +16,7 @@ import {
   getChosen,
   getSearchHref,
   getSearchParams,
+  getViewHref,
   readForm,
   type SearchChoices,
 } from './address';
@@ -26,7 +25,9 @@ import { getSortLabel } from './indexes';
 import SearchChips from './SearchChips';
 import SearchFilters from './SearchFilters';
 import SearchSelect from './SearchSelect';
+import SearchViews from './SearchViews';
 import { FacetsRightSide } from './layouts/SideLayout';
+import { getListingVariation } from './views';
 
 export type SearchBlockProps = {
   data: SearchBlockFormData;
@@ -71,6 +72,10 @@ function useChoices(state: SearchBlockState) {
   }
   return {
     choices: current.choices,
+    /** Without the text that the visitor hasn't searched for yet. */
+    searched: { ...current.choices, text: current.searchedText },
+    changeView: (view: string) =>
+      setCurrent({ ...current, choices: { ...current.choices, view } }),
     typeText: (text: string) =>
       setCurrent({ ...current, choices: { ...current.choices, text } }),
     choose: (choices: SearchChoices) =>
@@ -97,7 +102,7 @@ const SearchBlock = ({
   const { t } = useTranslation();
   const formId = useId();
   const status = useRef<HTMLParagraphElement>(null);
-  const { choices, typeText, choose } = useChoices(state);
+  const { choices, searched, typeText, changeView, choose } = useChoices(state);
 
   const HeadlineTag = data.headlineTag || 'h2';
   // The headings of the filters and of the results go below the headline.
@@ -167,11 +172,17 @@ const SearchBlock = ({
   const listing = {
     ...data,
     '@type': 'listing',
-    variation: data.listingBodyTemplate,
+    variation: choices.view || data.listingBodyTemplate,
   } as unknown as ListingBlockFormData;
   const ResultsTemplate =
-    resolveBlockVariation(config.blocks?.blocksConfig?.listing, listing)
-      ?.template ?? DefaultTemplate;
+    getListingVariation(listing.variation)?.template ?? DefaultTemplate;
+  const toViewHref = (view: string) =>
+    getViewHref(
+      state,
+      searched,
+      view === state.views[0].id ? '' : view,
+      data.pagination,
+    );
 
   const form = (
     <form
@@ -190,6 +201,9 @@ const SearchBlock = ({
       {state.otherParams.map(([name, value], index) => (
         <input key={index} type="hidden" name={name} value={value} />
       ))}
+      {choices.view && (
+        <input type="hidden" name={state.names.view} value={choices.view} />
+      )}
       <div className="block-search__field">
         <SearchIcon aria-hidden />
         <input
@@ -295,6 +309,18 @@ const SearchBlock = ({
               ))}
             </SearchSelect>
           </label>
+        )}
+        {isFound && state.views.length > 1 && (
+          <SearchViews
+            views={state.views}
+            current={choices.view || state.views[0].id}
+            getHref={toViewHref}
+            onChange={(view) => {
+              changeView(view === state.views[0].id ? '' : view);
+              navigate(toViewHref(view));
+            }}
+            isEditMode={isEditMode}
+          />
         )}
       </div>
       <div

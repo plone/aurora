@@ -790,6 +790,55 @@
   font-size: 1em;
 }
 
+/* The views of the results, next to each other, or below if they don't fit */
+:where(.block-search__views) {
+  display: flex;
+  overflow: hidden;
+  max-width: 100%;
+  flex-wrap: wrap;
+  border: 1px solid var(--search-border);
+  border-radius: var(--search-radius);
+  font-size: 0.85em;
+}
+
+:where(.block-search__status + .block-search__views) {
+  margin-inline-start: auto;
+}
+
+:where(.block-search__view) {
+  display: flex;
+  min-height: calc(2.75rem - 2px);
+  flex: 1 0 auto;
+  align-items: center;
+  justify-content: center;
+  padding: 0 calc(var(--spacing, 0.25rem) * 3.5);
+  color: var(--foreground, CanvasText);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+:where(.block-search__view:hover) {
+  background: var(--muted, #f1f3f3);
+}
+
+/* The focus ring stays inside, where the group doesn't cut it */
+:where(.block-search__view:focus-visible) {
+  outline-offset: -4px;
+}
+
+:where(.block-search__view[aria-current]) {
+  background: var(--foreground, CanvasText);
+  color: var(--background, Canvas);
+}
+
+@media (forced-colors: active) {
+  :where(.block-search__view[aria-current]) {
+    background: Highlight;
+    color: HighlightText;
+    forced-color-adjust: none;
+  }
+}
+
 :where(.block-search__items) {
   transition: opacity 0.15s;
 }

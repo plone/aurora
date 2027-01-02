@@ -294,7 +294,30 @@ describe('SearchResultsWidget', () => {
     expect(form.getValues().showTotalResults).toBe(false);
 
     fireEvent.click(screen.getByRole('button', { name: /Show as/ }));
-    fireEvent.click(await screen.findByRole('option', { name: 'Summary' }));
+    fireEvent.click(await screen.findByRole('option', { name: 'With images' }));
     expect(form.getValues().listingBodyTemplate).toBe('summary');
+  });
+
+  it('stores the views to switch to, and keeps the unknown ones', async () => {
+    await renderWidget('listingBodyTemplate', SearchResultsWidget, {
+      listingBodyTemplate: 'default',
+      availableViews: ['cards', 'summary'],
+    });
+    const tags = screen.getByRole('grid');
+    expect(within(tags).getAllByRole('row')).toHaveLength(1);
+    expect(tags).toHaveTextContent('With images');
+
+    // The view of the block and the other one change places.
+    fireEvent.click(screen.getByRole('button', { name: /Show as/ }));
+    fireEvent.click(await screen.findByRole('option', { name: 'With images' }));
+    expect(form.getValues()).toMatchObject({
+      listingBodyTemplate: 'summary',
+      availableViews: ['cards', 'default'],
+    });
+
+    fireEvent.click(
+      within(screen.getByRole('grid')).getByRole('button', { name: /Remove/ }),
+    );
+    expect(form.getValues().availableViews).toEqual(['cards']);
   });
 });

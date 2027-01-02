@@ -572,7 +572,8 @@
         "results": {
           "title": "Results",
           "showAs": "Show as",
-          "total": "Number of results"
+          "total": "Number of results",
+          "views": "Visitors can switch to"
         }
       }
     },

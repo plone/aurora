@@ -24,7 +24,7 @@ const narrow = (
 ) =>
   narrowQuery({
     querystring: { query },
-    choices: { text: '', sort: '', facets: {}, ...choices },
+    choices: { text: '', sort: '', view: '', facets: {}, ...choices },
     facets,
     now,
     ...options,
@@ -143,7 +143,7 @@ describe('the text', () => {
     const search = (text: string, sort = '') =>
       narrowQuery({
         querystring,
-        choices: { text, sort, facets: {} },
+        choices: { text, sort, view: '', facets: {} },
         facets: [],
       });
     expect(search('')).toMatchObject({ sort_on: 'effective' });

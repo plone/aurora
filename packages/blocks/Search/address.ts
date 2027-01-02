@@ -1,15 +1,19 @@
 import type {
+  ListingPagination,
   SearchBlockState,
   SearchDateRange,
   SearchFacetType,
   SearchFacetValue,
 } from '@plone/types';
 import { getPageKey } from '../Listing/pagination';
+import { getOtherViews } from './views';
 
 /** What the visitor chose: the part of the address that is of the block. */
 export interface SearchChoices {
   text: string;
   sort: string;
+  /** The view of the results, or an empty string for the one of the block. */
+  view: string;
   /** By the index of the filter. */
   facets: Record<string, SearchFacetValue>;
 }
@@ -26,6 +30,7 @@ const MAX_VALUES = 100;
 
 const TEXT = 'SearchableText';
 const SORT = 'sort';
+const VIEW = 'view';
 const TRUE_VALUES = ['true', '1', 'on'];
 
 /**
@@ -41,6 +46,7 @@ export const getParameterName = (
 export const getNames = (blockId: string, several: boolean) => ({
   text: getParameterName(TEXT, blockId, several),
   sort: getParameterName(SORT, blockId, several),
+  view: getParameterName(VIEW, blockId, several),
 });
 
 /** The parameters with the ends of a range: `effective.from=2027-01-01`. */
@@ -176,12 +182,15 @@ export function readAddress(
     readPlain,
     facets,
     sortOptions,
+    views,
   }: {
     blockId: string;
     several: boolean;
     readPlain: boolean;
     facets: FacetDefinition[];
     sortOptions: string[];
+    /** The views that the visitor can switch to. */
+    views: string[];
   },
 ): { choices: SearchChoices; otherParams: Array<[string, string]> } {
   const own = new Set<string>([getPageKey(blockId, several)]);
@@ -190,6 +199,7 @@ export function readAddress(
     const names = getNames(blockId, isSeveral);
     own.add(names.text);
     own.add(names.sort);
+    own.add(names.view);
     const values = facets.map((facet) => {
       const name = getParameterName(facet.field, blockId, isSeveral);
       const range = getRangeNames(name, facet.field);
@@ -199,12 +209,14 @@ export function readAddress(
     return {
       text: (search.get(names.text) ?? '').trim(),
       sort: search.get(names.sort) ?? '',
+      view: search.get(names.view) ?? '',
       facets: Object.fromEntries(values),
     };
   };
   const isEmpty = (choices: SearchChoices) =>
     !choices.text &&
     !choices.sort &&
+    !choices.view &&
     !Object.values(choices.facets).some(hasValue);
 
   let choices = read(several);
@@ -216,6 +228,7 @@ export function readAddress(
     choices = {
       text: choices.text || (typeof text === 'string' ? text.trim() : ''),
       sort: choices.sort || readVoltoSort(search),
+      view: choices.view,
       facets: Object.fromEntries(
         facets.map((facet) => {
           const value = choices.facets[facet.field];
@@ -230,6 +243,7 @@ export function readAddress(
     };
   }
   if (!sortOptions.includes(choices.sort)) choices.sort = '';
+  if (!views.includes(choices.view)) choices.view = '';
 
   return {
     choices,
@@ -268,6 +282,7 @@ export function getSearchParams(
     }
   }
   if (choices.sort) params.set(state.names.sort, choices.sort);
+  if (choices.view) params.set(state.names.view, choices.view);
   return params;
 }
 
@@ -276,11 +291,34 @@ export function getSearchHref(state: AddressState, choices: SearchChoices) {
   return `${state.path}${query ? `?${query}` : ''}`;
 }
 
+/**
+ * The address of the same results in another view. It keeps the page, unless
+ * the visitor has just chosen something else, which starts from the first one.
+ */
+export function getViewHref(
+  state: SearchBlockState,
+  choices: SearchChoices,
+  view: string,
+  pagination?: Pick<ListingPagination, 'page' | 'pageKey'>,
+) {
+  const params = getSearchParams(state, { ...choices, view });
+  const isSameSearch =
+    getSearchHref(state, { ...choices, view: '' }) ===
+    getSearchHref(state, { ...getChoices(state), view: '' });
+  const { page, pageKey } = pagination ?? {};
+  if (isSameSearch && pageKey && page && page > 1) {
+    params.set(pageKey, String(page));
+  }
+  const query = params.toString();
+  return `${state.path}${query ? `?${query}` : ''}`;
+}
+
 /** What the visitor chose, from the state that the server filled in. */
 export function getChoices(state: SearchBlockState): SearchChoices {
   return {
     text: state.text,
     sort: state.sort,
+    view: state.view,
     facets: Object.fromEntries(
       state.facets.map(({ field, value }) => [field, value]),
     ),
@@ -305,6 +343,7 @@ export function readForm(
     readPlain: false,
     facets: state.facets,
     sortOptions: state.sortOptions.map(({ value }) => value),
+    views: getOtherViews(state.views),
   });
   // The filters that aren't in the form keep what the address has.
   const hidden = state.facets.filter(
