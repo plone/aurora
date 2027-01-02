@@ -420,6 +420,24 @@
   text-align: center;
 }
 
+/* ── Search: the listing's headline, and its rows as the results ── */
+:where(.content-area .block-search__container) {
+  --search-gap: var(--space-l);
+  --search-columns-gap: var(--space-3xl);
+}
+:where(.content-area .block-search__headline) {
+  padding-bottom: var(--space-m);
+  border-bottom: var(--section-rule, 0 solid transparent);
+  margin: 0 0 var(--space-m);
+  font-size: var(--font-size-2xl); /* an h2 */
+}
+:where(
+  .content-area :is(.block-search__filters-title, .block-search__panel-title)
+) {
+  font-size: var(--font-size-lg);
+  line-height: var(--line-height-snug);
+}
+
 /* ── Teaser: the card lifts on hover ── */
 :where(.content-area .block-teaser .react-aria-Link) {
   display: block;

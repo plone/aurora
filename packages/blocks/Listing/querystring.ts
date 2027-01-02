@@ -1,4 +1,5 @@
 import type { ListingBlockFormData, QuerystringParameter } from '@plone/types';
+import { mapBlockNodes } from '../helpers/mapBlockNodes';
 
 /**
  * The query of a listing block. Listing blocks saved before Volto had block
@@ -29,31 +30,19 @@ const LEGACY_KEYS = [
  * Leaves the other nodes as they are.
  */
 export function migrateLegacyListingQuery<T>(value: T): T {
-  if (Array.isArray(value)) {
-    return value.map((node) => migrateLegacyListingQuery(node)) as T;
-  }
-  if (!value || typeof value !== 'object') return value;
-  const node = value as Record<string, unknown>;
-  const migrated: Record<string, unknown> = Array.isArray(node.children)
-    ? { ...node, children: migrateLegacyListingQuery(node.children) }
-    : node;
-  if (
-    node['@type'] !== 'listing' ||
-    node.querystring ||
-    !Array.isArray(node.query)
-  ) {
-    return migrated as T;
-  }
-  const querystring = Object.fromEntries(
-    LEGACY_KEYS.filter((key) => node[key] !== undefined).map((key) => [
-      key,
-      node[key],
-    ]),
-  );
-  const rest = Object.fromEntries(
-    Object.entries(migrated).filter(
-      ([key]) => !(LEGACY_KEYS as readonly string[]).includes(key),
-    ),
-  );
-  return { ...rest, querystring } as T;
+  return mapBlockNodes(value, 'listing', (node) => {
+    if (node.querystring || !Array.isArray(node.query)) return node;
+    const querystring = Object.fromEntries(
+      LEGACY_KEYS.filter((key) => node[key] !== undefined).map((key) => [
+        key,
+        node[key],
+      ]),
+    );
+    const rest = Object.fromEntries(
+      Object.entries(node).filter(
+        ([key]) => !(LEGACY_KEYS as readonly string[]).includes(key),
+      ),
+    );
+    return { ...rest, querystring };
+  });
 }

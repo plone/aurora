@@ -233,6 +233,630 @@
 }
 
 /*
+ * Search block: a search field, the filters and the results, which are items
+ * of a listing. The filters are a column at a side of the results, or a row of
+ * menus above them. Where the block is narrow, a button opens them in a panel
+ * instead. It measures the block and not the window, so it's the same in a
+ * column of a grid and on a phone.
+ *
+ * Without JavaScript the button can't open the panel, so the filters stay in
+ * the page, and nothing in them is folded.
+ */
+
+:where(.block-search__container) {
+  --search-border: var(--block-search-border, var(--input, #b9bfc2));
+  --search-gap: calc(var(--spacing, 0.25rem) * 6);
+  --search-columns-gap: calc(var(--spacing, 0.25rem) * 12);
+  --search-muted: var(--muted-foreground, #5a6265);
+  --search-radius: var(--radius, 0.5rem);
+
+  container: block-search / inline-size;
+}
+
+:where(.block-search__container *) {
+  box-sizing: border-box;
+}
+
+:where(.block-search__headline) {
+  margin: 0 0 var(--search-gap);
+}
+
+:where(.block-search__layout) {
+  display: flex;
+  flex-direction: column;
+  gap: var(--search-gap);
+}
+
+:where(.block-search__columns) {
+  display: grid;
+  align-items: start;
+  gap: var(--search-gap) var(--search-columns-gap);
+  grid-template-areas: 'results filters';
+  grid-template-columns: minmax(0, 1fr) var(--block-search-filters-size, 260px);
+}
+
+:where(.block-search__columns[data-side='left']) {
+  grid-template-areas: 'filters results';
+  grid-template-columns: var(--block-search-filters-size, 260px) minmax(0, 1fr);
+}
+
+:where(.block-search__columns > .block-search__filters) {
+  grid-area: filters;
+}
+
+:where(.block-search__columns > .block-search__results) {
+  grid-area: results;
+}
+
+:where(.block-search__results) {
+  min-width: 0;
+}
+
+/* The fields and the buttons */
+
+:where(.block-search__container :is(button, input, select)) {
+  margin: 0;
+  color: inherit;
+  font: inherit;
+}
+
+:where(.block-search__container :is(button, select, summary)) {
+  cursor: pointer;
+}
+
+:where(
+  .block-search__container :is(a, button, input, select, summary):focus-visible
+) {
+  outline: 2px solid var(--ring, currentColor);
+  outline-offset: 2px;
+}
+
+:where(.block-search__container svg) {
+  width: 1.25em;
+  height: 1.25em;
+  flex: none;
+}
+
+:where(.block-search__form) {
+  display: flex;
+  gap: calc(var(--spacing, 0.25rem) * 3);
+}
+
+:where(.block-search__field) {
+  display: flex;
+  min-width: 0;
+  height: var(--block-search-field-size, 3.25rem);
+  flex: 1;
+  align-items: center;
+  padding: 0 calc(var(--spacing, 0.25rem) * 4);
+  border: 1px solid var(--search-border);
+  border-radius: var(--search-radius);
+  background: var(--background, Canvas);
+  gap: calc(var(--spacing, 0.25rem) * 2.5);
+}
+
+:where(.block-search__field:focus-within) {
+  outline: 2px solid var(--ring, currentColor);
+  outline-offset: 2px;
+}
+
+:where(.block-search__field svg) {
+  color: var(--search-muted);
+}
+
+:where(.block-search__field input) {
+  width: 100%;
+  min-width: 0;
+  height: 100%;
+  padding: 0;
+  border: 0;
+  appearance: none;
+  background: transparent;
+}
+
+/* The field around it shows the focus. */
+:where(.block-search__field input:focus-visible) {
+  outline: none;
+}
+
+:where(.block-search__submit, .block-search__secondary) {
+  display: inline-flex;
+  min-height: 2.75rem;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  padding: 0 calc(var(--spacing, 0.25rem) * 5.5);
+  border: 1px solid var(--primary, currentColor);
+  border-radius: var(--radius-control, 999px);
+  font-size: 0.9em;
+  font-weight: 600;
+  line-height: 1.2;
+  text-decoration: none;
+}
+
+:where(.block-search__submit) {
+  background: var(--primary, #16191a);
+  color: var(--primary-foreground, #fff);
+}
+
+:where(.block-search__secondary) {
+  background: transparent;
+  color: inherit;
+}
+
+:where(.block-search__form .block-search__submit) {
+  --quanta-icon-display: none;
+}
+
+:where(.block-search__control) {
+  width: 100%;
+  min-width: 0;
+  height: 2.75rem;
+  padding: 0 calc(var(--spacing, 0.25rem) * 3);
+  border: 1px solid var(--search-border);
+  border-radius: var(--search-radius);
+  background: var(--background, Canvas);
+  font-size: 0.9em;
+}
+
+/* The arrow of a menu, at the same distance from the edge as its text */
+:where(.block-search__select) {
+  position: relative;
+  display: block;
+  min-width: 0;
+}
+
+:where(.block-search__select select) {
+  appearance: none;
+  padding-inline-end: calc(var(--spacing, 0.25rem) * 9);
+  text-overflow: ellipsis;
+}
+
+:where(.block-search__select svg) {
+  position: absolute;
+  top: 50%;
+  width: 1rem;
+  height: 1rem;
+  inset-inline-end: calc(var(--spacing, 0.25rem) * 3);
+  pointer-events: none;
+  translate: 0 -50%;
+}
+
+:where(.block-search__link) {
+  display: inline-block;
+  padding: calc(var(--spacing, 0.25rem) * 1.5) 0;
+  border: 0;
+  background: transparent;
+  color: var(--brand, LinkText);
+  font-size: 0.85em;
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+/* The filters */
+
+:where(.block-search__filters-title, .block-search__panel-title) {
+  margin: 0;
+  font-size: 1.125em;
+}
+
+:where(.block-search__filters-inline) {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--search-gap);
+}
+
+:where(.block-search__facets) {
+  display: flex;
+  width: 100%;
+  flex-direction: column;
+  gap: var(--search-gap);
+}
+
+:where(.block-search__facets[data-placement='top']) {
+  flex-flow: row wrap;
+  align-items: center;
+  gap: calc(var(--spacing, 0.25rem) * 2.5);
+}
+
+:where(.block-search__facet) {
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  margin: 0;
+}
+
+:where(.block-search__facet-title) {
+  padding: 0;
+  font-size: 0.9em;
+  font-weight: 600;
+  margin-block-end: calc(var(--spacing, 0.25rem) * 1.5);
+}
+
+:where(.block-search__option) {
+  display: flex;
+  min-height: 2.25rem;
+  align-items: center;
+  font-size: 0.9em;
+  gap: calc(var(--spacing, 0.25rem) * 2.5);
+  overflow-wrap: anywhere;
+}
+
+:where(.block-search__option input) {
+  width: 1.125rem;
+  height: 1.125rem;
+  flex: none;
+  accent-color: var(--brand, auto);
+}
+
+:where(.block-search__show-more) {
+  display: none;
+}
+
+@media (scripting: enabled) {
+  :where(.block-search__show-more) {
+    display: inline-block;
+  }
+
+  :where(
+    .block-search__facets:not([data-placement='top'])
+      > .block-search__facet
+      .block-search__options:not([data-open])
+      .block-search__option[data-extra]
+  ) {
+    display: none;
+  }
+}
+
+/* Below each other if the browser's date fields don't fit in one row */
+:where(.block-search__range) {
+  display: flex;
+  flex-wrap: wrap;
+  gap: calc(var(--spacing, 0.25rem) * 2);
+}
+
+:where(.block-search__range-end) {
+  display: flex;
+  min-width: 0;
+  flex: 1 1 auto;
+  flex-direction: column;
+  color: var(--search-muted);
+  font-size: 0.8em;
+  gap: calc(var(--spacing, 0.25rem) * 1);
+}
+
+:where(.block-search__range-end .block-search__control) {
+  padding: 0 calc(var(--spacing, 0.25rem) * 2);
+  color: var(--foreground, CanvasText);
+  font-size: 1em;
+}
+
+/* In the editor, a filter without its values */
+:where(.block-search__sample) {
+  height: 3.5rem;
+  background: repeating-linear-gradient(
+    var(--muted, #f1f3f3) 0 1rem,
+    transparent 1rem 2.25rem
+  );
+}
+
+:where(.block-search__container summary) {
+  list-style: none;
+}
+
+:where(.block-search__container summary)::-webkit-details-marker {
+  display: none;
+}
+
+:where(
+  .block-search__advanced[open] > summary > [data-when='closed'],
+  .block-search__advanced:not([open]) > summary > [data-when='open']
+) {
+  display: none;
+}
+
+:where(.block-search__advanced > .block-search__facets) {
+  margin-block-start: calc(var(--spacing, 0.25rem) * 3);
+}
+
+/* The filters in menus */
+
+:where(.block-search__menu) {
+  position: relative;
+}
+
+:where(.block-search__menu-button) {
+  display: flex;
+  height: 2.75rem;
+  align-items: center;
+  padding: 0 calc(var(--spacing, 0.25rem) * 3.5);
+  border: 1px solid var(--search-border);
+  border-radius: var(--search-radius);
+  background: var(--background, Canvas);
+  font-size: 0.9em;
+  font-weight: 600;
+  gap: calc(var(--spacing, 0.25rem) * 2);
+}
+
+:where(.block-search__menu[open] > .block-search__menu-button svg) {
+  rotate: 180deg;
+}
+
+:where(.block-search__menu-panel) {
+  position: absolute;
+  z-index: 5;
+  width: 18.75rem;
+  max-width: 100cqi;
+  max-height: 24rem;
+  padding: calc(var(--spacing, 0.25rem) * 3.5)
+    calc(var(--spacing, 0.25rem) * 4.5);
+  border: 1px solid var(--search-border);
+  border-radius: var(--search-radius);
+  background: var(--popover, Canvas);
+  box-shadow: 0 18px 40px -24px rgb(0 0 0 / 45%);
+  color: var(--popover-foreground, CanvasText);
+  margin-block-start: calc(var(--spacing, 0.25rem) * 1.5);
+  overflow-y: auto;
+}
+
+/* A menu shows all its values, as it scrolls. */
+:where(.block-search__menu .block-search__show-more) {
+  display: none;
+}
+
+/* The panel with the filters, where there is no room for them */
+
+:where(.block-search__panel-opener) {
+  display: none;
+}
+
+:where(.block-search__panel-button) {
+  display: flex;
+  width: 100%;
+  height: 2.75rem;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid var(--search-border);
+  border-radius: var(--radius-control, 999px);
+  background: transparent;
+  font-size: 0.9em;
+  font-weight: 600;
+  gap: calc(var(--spacing, 0.25rem) * 2);
+}
+
+:where(.block-search__panel) {
+  width: min(100%, 30rem);
+  max-width: none;
+  height: 100%;
+  max-height: none;
+  padding: 0;
+  border: 0;
+  margin: 0 0 0 auto;
+  background: var(--background, Canvas);
+  color: var(--foreground, CanvasText);
+}
+
+:where(.block-search__panel)::backdrop {
+  background: rgb(0 0 0 / 40%);
+}
+
+:where(.block-search__panel-content) {
+  display: flex;
+  height: 100%;
+  flex-direction: column;
+}
+
+:where(.block-search__panel-header, .block-search__panel-footer) {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: space-between;
+  padding: calc(var(--spacing, 0.25rem) * 4) calc(var(--spacing, 0.25rem) * 5);
+  border: 0 solid var(--border, #dde1e2);
+  gap: calc(var(--spacing, 0.25rem) * 3);
+}
+
+:where(.block-search__panel-header) {
+  border-block-end-width: 1px;
+}
+
+:where(.block-search__panel-footer) {
+  border-block-start-width: 1px;
+}
+
+:where(.block-search__panel-footer .block-search__submit) {
+  flex: 1;
+}
+
+:where(.block-search__panel-close) {
+  display: flex;
+  width: 2.75rem;
+  height: 2.75rem;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  border: 0;
+  background: transparent;
+}
+
+:where(.block-search__panel-body) {
+  flex: 1;
+  padding: var(--search-gap) calc(var(--spacing, 0.25rem) * 5);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+/* A finger needs more room than a mouse. */
+:where(.block-search__panel .block-search__option) {
+  min-height: 2.75rem;
+}
+
+/* What is above the results */
+
+:where(.block-search__chosen) {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: calc(var(--spacing, 0.25rem) * 2) calc(var(--spacing, 0.25rem) * 3);
+  margin-block-end: calc(var(--spacing, 0.25rem) * 4.5);
+}
+
+:where(.block-search__chips) {
+  display: flex;
+  flex-wrap: wrap;
+  padding: 0;
+  margin: 0;
+  gap: calc(var(--spacing, 0.25rem) * 2);
+  list-style: none;
+}
+
+:where(.block-search__chips > li) {
+  padding: 0;
+  margin: 0;
+}
+
+:where(.block-search__chip) {
+  display: inline-flex;
+  min-height: 2.25rem;
+  align-items: center;
+  padding: calc(var(--spacing, 0.25rem) * 1) calc(var(--spacing, 0.25rem) * 3);
+  border: 1px solid var(--search-border);
+  border-radius: var(--radius-control, 999px);
+  background: var(--muted, #f1f3f3);
+  color: var(--foreground, CanvasText);
+  font-size: 0.85em;
+  gap: calc(var(--spacing, 0.25rem) * 2);
+  line-height: 1.3;
+  text-decoration: none;
+}
+
+:where(.block-search__chip:hover) {
+  border-color: currentColor;
+}
+
+:where(.block-search__chip-title) {
+  color: var(--search-muted);
+}
+
+:where(.block-search__bar) {
+  position: relative;
+  display: flex;
+  min-height: 2.75rem;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  border-block-end: 1px solid var(--search-border);
+  gap: calc(var(--spacing, 0.25rem) * 3);
+  padding-block-end: calc(var(--spacing, 0.25rem) * 3.5);
+}
+
+:where(.block-search__status) {
+  margin: 0;
+  font-size: 0.9em;
+  font-weight: 600;
+}
+
+/* Only for screen readers */
+:where(.block-search__status[data-hidden]) {
+  position: absolute;
+  overflow: hidden;
+  width: 1px;
+  height: 1px;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+:where(
+  .block-search__bar:has(> .block-search__status[data-hidden]:only-child)
+) {
+  min-height: 0;
+  padding: 0;
+  border: 0;
+}
+
+:where(.block-search__sort) {
+  display: flex;
+  align-items: center;
+  font-size: 0.85em;
+  gap: calc(var(--spacing, 0.25rem) * 2);
+  margin-inline-start: auto;
+  white-space: nowrap;
+}
+
+:where(.block-search__sort .block-search__control) {
+  width: auto;
+  font-size: 1em;
+}
+
+:where(.block-search__items) {
+  transition: opacity 0.15s;
+}
+
+:where(.block-search__items[data-loading]) {
+  opacity: 0.6;
+}
+
+:where(.block-search__message) {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  padding: calc(var(--spacing, 0.25rem) * 9) 0;
+  gap: calc(var(--spacing, 0.25rem) * 2);
+}
+
+:where(.block-search__message strong) {
+  font-size: 1.125em;
+}
+
+:where(.block-search__message p) {
+  margin: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :where(.block-search__items) {
+    transition: none;
+  }
+}
+
+@container block-search (max-width: 700px) {
+  :where(.block-search__columns, .block-search__columns[data-side='left']) {
+    grid-template-areas: 'filters' 'results';
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  @media (scripting: enabled) {
+    :where(.block-search__filters-inline) {
+      display: none;
+    }
+
+    :where(.block-search__panel-opener) {
+      display: block;
+    }
+  }
+}
+
+@container block-search (max-width: 480px) {
+  /* The button is its icon, and keeps its text for screen readers. */
+  :where(.block-search__form .block-search__submit) {
+    --quanta-icon-display: block;
+
+    width: var(--block-search-field-size, 3.25rem);
+    padding: 0;
+  }
+
+  :where(.block-search__form .block-search__submit span) {
+    position: absolute;
+    overflow: hidden;
+    width: 1px;
+    height: 1px;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+}
+
+/*
  * The empty blocks, in the editor: a box with the block's icon in a badge, a
  * title, the field that fills the block and a hint, after the placeholder of
  * the image block. Each block has its own Quanta color family: blue for the

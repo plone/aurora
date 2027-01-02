@@ -1,5 +1,10 @@
 import type { Content } from '../content';
-import type { BlockViewProps, BlockEditProps, BlocksFormData } from '../blocks';
+import type {
+  BlockViewProps,
+  BlockEditProps,
+  BlocksFormData,
+  SearchFacetType,
+} from '../blocks';
 import type { IntlShape } from '../i18n';
 import { User } from '../services';
 import { StyleDefinition } from '../blocks';
@@ -235,7 +240,11 @@ export interface BlockConfigBase {
    * A block can define extensions that enhance the default stock block
    */
   // TODO: Improve extensions shape
-  extensions?: Record<string, BlockExtension>;
+  extensions?: {
+    /** The types of filters of the Search block. */
+    facetWidgets?: { types: SearchFacetType[]; [key: string]: any };
+    [id: string]: any;
+  };
   blocksConfig?: Partial<BlocksConfigData>;
   defaultBlockWidth?: string;
   /**

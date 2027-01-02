@@ -79,3 +79,33 @@ The title of the block, if it shows one, becomes a paragraph in bold above it.
 If you register a `toc` block in the configuration, the pages continue using the Volto block, but this is discouraged as to not mix the two variations.
 
 Furthermore, since the ToC plugin only recognizes heading nodes and the title block, any block that renders a heading through its own schema should have that heading removed and replaced by a heading node in the Plate editor.
+
+## Migrate the search block
+
+A search block of Plone Volto works in Plone Aurora with its layout, its filters, its query, and its sort order.
+Plone Aurora changes these settings when it loads the page:
+
+| Plone Volto | Plone Aurora |
+| --- | --- |
+| `query` | `querystring`, as in the Listing block |
+| `field` of a filter, an object or a text | The name of the index |
+| `hidden` and `advanced` of a filter | One setting, `visibility` |
+| `showSearchInput` and `showSearchButton` | Dropped: the block always has the search field and its button, also where Plone Volto hid them |
+| `searchInputPrompt` and `searchButtonLabel` | Dropped: the block has its own, translated texts |
+| `showSortOn` | Dropped: the sort order shows if the block has `sortOnOptions`. The migration removes them if Plone Volto didn't show them |
+
+The block keeps `listingBodyTemplate`, and shows the results in the default variation of the Listing block if the site doesn't have that one.
+It also keeps `availableViews`, but visitors can't switch between views yet.
+
+These things work in another way:
+
+-   A filter applies at once, and a text with {kbd}`Enter` or the button.
+-   A filter only narrows the query of the block, also when both use the same index.
+-   A filter needs an index of its own.
+    If two filters have the same one, the block shows the first.
+-   A filter on an index that the query uses with an operation other than "any of" doesn't show.
+-   The addresses are shorter.
+    Links with the addresses of Plone Volto still work, with the same limits.
+
+Types of filters and layouts of your own need to be ported.
+See {doc}`../how-to-guides/configure-the-search-block`.

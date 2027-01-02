@@ -65,7 +65,7 @@ const voltoBlocks = container({
       ],
     },
   },
-  unknown: { '@type': 'search', headline: 'Find it', facets: [] },
+  unknown: { '@type': 'notInstalled', headline: 'Find it', facets: [] },
   last: slate('The end'),
 });
 
@@ -111,9 +111,18 @@ test('the blocks of a Volto page show in the published view', async ({
   await expect(content.getByRole('cell', { name: 'London' })).toBeVisible();
 
   // Visitors see nothing of the block that isn't registered.
-  await expect(content.getByText(/search|Find it/)).toHaveCount(0);
+  await expect(content.getByText(/notInstalled|Find it/)).toHaveCount(0);
   await expect(content.getByText('The end')).toBeVisible();
 });
+
+const expectTocToWork = async (page: Page) => {
+  const highlight = page.locator('.block-toc__highlight');
+  // The entries do nothing until the page is interactive.
+  await expect(async () => {
+    await page.getByRole('button', { name: 'A heading' }).click();
+    await expect(highlight).toBeAttached({ timeout: 500 });
+  }).toPass();
+};
 
 test('the table of contents of a Volto page leads to its headings', async ({
   page,
@@ -121,9 +130,28 @@ test('the table of contents of a Volto page leads to its headings', async ({
   const pageId = await createVoltoPage(page);
   await openInView(page, pageId);
 
-  await page.getByRole('button', { name: 'A heading' }).click();
+  await expectTocToWork(page);
+});
 
+test('the table of contents works in a page with a search block', async ({
+  page,
+}) => {
+  const pageId = await createVoltoPage(
+    page,
+    container({
+      title: { '@type': 'title' },
+      toc: { '@type': 'toc', title: 'On this page' },
+      heading: slate('A heading', 'h2'),
+      search: { '@type': 'search', headline: 'Find it', facets: [] },
+    }),
+  );
+  await openInView(page, pageId);
+
+  await expectTocToWork(page);
+  // The highlight stays, and the search block doesn't change the address.
+  await expect(page.getByRole('search', { name: 'Find it' })).toBeVisible();
   await expect(page.locator('.block-toc__highlight')).toBeAttached();
+  expect(new URL(page.url()).search).toBe('');
 });
 
 test('saving a Volto page keeps its blocks', async ({ page }) => {
@@ -132,7 +160,7 @@ test('saving a Volto page keeps its blocks', async ({ page }) => {
   await openInEditor(page, pageId);
 
   await expect(
-    page.getByRole('group', { name: 'Unknown block: search' }),
+    page.getByRole('group', { name: 'Unknown block: notInstalled' }),
   ).toBeVisible();
 
   await page.locator('[data-slate-editor]').getByText('The end').click();
@@ -168,7 +196,7 @@ test('saving a Volto page keeps its blocks', async ({ page }) => {
     children: [{ startOpen: true }, { startOpen: false }],
   });
   expect(value[8]).toMatchObject({
-    '@type': 'search',
+    '@type': 'notInstalled',
     headline: 'Find it',
     facets: [],
   });
