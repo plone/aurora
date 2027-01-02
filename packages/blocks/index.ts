@@ -6,6 +6,7 @@ import VideoBlockInfo from './Video';
 import TeaserBlockInfo from './Teaser';
 import ListingBlockInfo from './Listing';
 import MapsBlockInfo from './Maps';
+import SearchBlockInfo from './Search';
 import { DEFAULT_PAGE_SIZE } from './Listing/pagination';
 import { defaultLayoutSettings } from './helpers/imageSizes';
 
@@ -133,6 +134,8 @@ export default function install(config: ConfigType) {
     VideoBlockInfo as unknown as BlockConfigBase;
   config.blocks.blocksConfig.listing =
     ListingBlockInfo as unknown as BlockConfigBase;
+  config.blocks.blocksConfig.search =
+    SearchBlockInfo as unknown as BlockConfigBase;
   config.blocks.blocksConfig.maps = MapsBlockInfo as unknown as BlockConfigBase;
 
   // The sections of the block chooser and the "/" menu, in their order. A
@@ -171,6 +174,7 @@ export default function install(config: ConfigType) {
     // Blocks
     'video',
     'listing',
+    'search',
     'maps',
     // Layout
     'accordion',

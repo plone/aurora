@@ -22,4 +22,20 @@ describe('Get QueryString', () => {
       'http://localhost:55001/plone/@querystring',
     );
   });
+
+  test('Of a content item', async () => {
+    await cli.createContent({
+      path: '/',
+      data: { '@type': 'Document', id: 'my-page', title: 'My page' },
+    });
+
+    const result = await cli.getQuerystring({
+      path: '/my-page',
+      language: 'en',
+    });
+
+    expect(result.data['@id']).toBe(
+      'http://localhost:55001/plone/my-page/@querystring',
+    );
+  });
 });

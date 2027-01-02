@@ -249,15 +249,25 @@ test('Slash menu goes through every block with the arrow keys', async ({
   await expect(active).toHaveText('Text');
   await page.keyboard.press('ArrowUp');
   await expect(active).toHaveText('Text');
-  for (const name of ['Image', 'Teaser', 'Grid', 'Video', 'Listing', 'Maps']) {
+  for (const name of [
+    'Image',
+    'Teaser',
+    'Grid',
+    'Video',
+    'Listing',
+    'Search',
+    'Maps',
+  ]) {
     await page.keyboard.press('ArrowDown');
     await expect(active).toHaveText(name);
   }
   await page.keyboard.press('ArrowUp');
-  await expect(active).toHaveText('Listing');
+  await expect(active).toHaveText('Search');
   await page.keyboard.press('ArrowRight');
   await expect(active).toHaveText('Maps');
   await page.keyboard.press('ArrowLeft');
+  await expect(active).toHaveText('Search');
+  await page.keyboard.press('ArrowUp');
   await expect(active).toHaveText('Listing');
   // What a screen reader announces
   await expect(page.getByRole('combobox')).toHaveAttribute(

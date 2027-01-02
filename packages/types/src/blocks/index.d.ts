@@ -60,10 +60,156 @@ export interface ListingPagination {
   blockId?: string;
 }
 
+/** When a filter of a Search block shows. */
+export type SearchFacetVisibility =
+  /** With the other filters. */
+  | 'always'
+  /** Under "More filters". */
+  | 'advanced'
+  /** Never, but a link to the page can still use it. */
+  | 'hidden';
+
+/** A filter of a Search block, as the block stores it. */
+export interface SearchFacetSettings {
+  '@id': string;
+  title?: string;
+  /** The index of the catalog it filters, such as `Subject`. */
+  field?: string;
+  /** The `id` of its facet type, such as `checkboxFacet`. */
+  type?: string;
+  /** Whether the visitor can choose several values. */
+  multiple?: boolean;
+  visibility?: SearchFacetVisibility;
+}
+
+export interface SearchBlockFormData extends BaseBlockFormData {
+  '@type': 'search';
+  /** The layout: one of the block's variations. */
+  variation?: string;
+  headline?: string;
+  /** The content the block searches. Without it, the whole site. */
+  querystring?: QuerystringParameter;
+  facetsTitle?: string;
+  facets?: SearchFacetSettings[];
+  /** Default: `true`. */
+  showSearchInput?: boolean;
+  searchInputPrompt?: string;
+  searchButtonLabel?: string;
+  showSortOn?: boolean;
+  /** The indexes that the visitor can sort by. */
+  sortOnOptions?: string[];
+  /** Default: `true`. */
+  showTotalResults?: boolean;
+  /** The Listing block's variation that shows the results. */
+  listingBodyTemplate?: string;
+  /** The Listing block's variations that the visitor can switch between. */
+  availableViews?: string[];
+  /** The results, which the server fills in. */
+  items?: Brain[];
+  /** The page of the results in `items`, given with them. */
+  pagination?: ListingPagination;
+  /** What the visitor searches for, which the server fills in. */
+  search?: SearchBlockState;
+}
+
+/**
+ * What the visitor chose in a filter: a list of values, the ends of a range
+ * of dates (`YYYY-MM-DD`, or an empty string), or whether it's on.
+ */
+export type SearchFacetValue = string[] | SearchDateRange | boolean;
+
+export interface SearchDateRange {
+  from: string;
+  to: string;
+}
+
+export interface SearchFacetOption {
+  value: string;
+  label: string;
+}
+
+/** A filter of a Search block, ready to show. */
+export interface SearchFacet {
+  /** The index it filters. */
+  field: string;
+  /** Its parameter in the address. */
+  name: string;
+  title: string;
+  type: string;
+  kind: SearchFacetType['kind'];
+  multiple: boolean;
+  visibility: SearchFacetVisibility;
+  /** The values to choose from, in the order of the site. */
+  options: SearchFacetOption[];
+  value: SearchFacetValue;
+}
+
+export interface SearchSortOption {
+  /** The value in the address: the index, with a `-` before it if descending. */
+  value: string;
+  title: string;
+  isDate: boolean;
+}
+
+/** What the visitor searches for in a Search block, from the address. */
+export interface SearchBlockState {
+  blockId: string;
+  /** The path of the page the block is in. */
+  path: string;
+  /** The parameters of the block in the address. */
+  names: { text: string; sort: string };
+  /** The parameters in the address that aren't of this block. */
+  otherParams: Array<[string, string]>;
+  text: string;
+  /** The chosen sort order, or an empty string for the default one. */
+  sort: string;
+  sortOptions: SearchSortOption[];
+  facets: SearchFacet[];
+  /** The search failed: that there are no items says nothing. */
+  failed?: boolean;
+}
+
+/**
+ * A type of filter for the Search block. Register yours in
+ * `config.blocks.blocksConfig.search.extensions.facetWidgets.types`.
+ */
+export interface SearchFacetType {
+  id: string;
+  title: string;
+  isDefault?: boolean;
+  /**
+   * What the visitor chooses, which decides how the filter is in the address
+   * and how it narrows the search: some values, a range of dates, or yes.
+   */
+  kind: 'values' | 'dateRange' | 'boolean';
+  /** Renders the fields, inside the `fieldset` of the filter. */
+  template: React.ComponentType<SearchFacetTemplateProps>;
+}
+
+/** The props of the `template` of a type of filter. */
+export interface SearchFacetTemplateProps {
+  facet: SearchFacet;
+  value: SearchFacetValue;
+  onChange: (value: SearchFacetValue) => void;
+  /** The `id` of the form, for the `form` attribute of the fields. */
+  formId: string;
+}
+
+/** The props of the `template` of a layout of the Search block. */
+export interface SearchLayoutProps {
+  /** The search field and its button, or nothing if the block hides them. */
+  form: React.ReactNode;
+  /** The filters, as a list or as a row of menus, or nothing without any. */
+  renderFilters: (placement: 'side' | 'top') => React.ReactNode;
+  /** The chosen filters, the count, the sort order, and the results. */
+  results: React.ReactNode;
+}
+
 // This type must be removed once each block will have been properly typed
 export type DummyBlockFormData = BaseBlockFormData<AvailableBlocks>;
 
-export type BlocksFormData = ListingBlockFormData | DummyBlockFormData;
+export type BlocksFormData =
+  ListingBlockFormData | SearchBlockFormData | DummyBlockFormData;
 
 export interface BlockViewProps {
   blocksConfig: BlocksConfigData;

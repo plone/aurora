@@ -1,0 +1,404 @@
+import { expect, test } from '../../../tooling/playwright/test';
+import { accessibilityProblems } from '../../../tooling/playwright/accessibility';
+import {
+  createContent,
+  setWorkflowSeven,
+} from '../../../tooling/playwright/content';
+import { login } from '../../../tooling/playwright/login';
+import { waitForPlateEditorReady } from '../../../tooling/playwright/plate';
+import type { APIRequestContext, Browser, Page } from '@playwright/test';
+
+// The search block, in pages as Volto saves them: with its data and its
+// addresses.
+
+const API =
+  process.env.API_PATH ||
+  `http://${process.env.BACKEND_HOST || '127.0.0.1'}:55001/${process.env.SITE_ID || 'plone'}`;
+const AUTH = `Basic ${Buffer.from('admin:secret').toString('base64')}`;
+const op = (name: string) => `plone.app.querystring.operation.${name}`;
+
+const ITEMS = [
+  ['Annual report', 'News Item', ['Finance'], '2026-11-20'],
+  ['Cycle paths', 'News Item', ['Mobility', 'Climate'], '2026-09-04'],
+  ['Budget at a glance', 'Document', ['Finance'], '2026-03-12'],
+  ['Heat in the city', 'Event', ['Climate'], '2025-07-30'],
+] as const;
+
+const volto = {
+  '@type': 'search',
+  headline: 'Publications',
+  query: {
+    query: [
+      { i: 'path', o: op('string.absolutePath'), v: '/library' },
+      {
+        i: 'portal_type',
+        o: op('selection.any'),
+        v: ['News Item', 'Document'],
+      },
+    ],
+    sort_on: 'effective',
+    sort_order: 'descending',
+    b_size: '2',
+  },
+  facets: [
+    {
+      '@id': '1',
+      title: 'Type',
+      field: { label: 'Type', value: 'portal_type' },
+      type: 'checkboxFacet',
+      multiple: true,
+    },
+    {
+      '@id': '2',
+      title: 'Topic',
+      field: 'Subject',
+      type: 'checkboxFacet',
+      multiple: true,
+    },
+    {
+      '@id': '3',
+      title: 'Published',
+      field: 'effective',
+      type: 'daterangeFacet',
+      advanced: true,
+    },
+  ],
+  showSortOn: true,
+  sortOnOptions: ['sortable_title'],
+};
+
+async function createSearchPage(
+  page: Page,
+  id: string,
+  ...blocks: Array<Record<string, unknown>>
+) {
+  const ids = blocks.map((_, index) => `search-${index + 1}`);
+  await createContent(page, {
+    contentType: 'Document',
+    contentId: id,
+    contentTitle: 'Search',
+    transition: 'publish',
+    bodyModifier: (body) => ({
+      ...body,
+      blocks: {
+        title: { '@type': 'title' },
+        ...Object.fromEntries(
+          blocks.map((block, index) => [ids[index], { ...volto, ...block }]),
+        ),
+      },
+      blocks_layout: { items: ['title', ...ids] },
+    }),
+  });
+}
+
+async function createLibrary(page: Page) {
+  await createContent(page, {
+    contentType: 'Document',
+    contentId: 'library',
+    contentTitle: 'Library',
+  });
+  for (const [title, contentType, subjects, effective] of ITEMS) {
+    const contentId = title.toLowerCase().replaceAll(' ', '-');
+    await createContent(page, {
+      contentType,
+      contentId,
+      contentTitle: title,
+      path: 'library',
+      bodyModifier: (body) => ({ ...body, subjects }),
+    });
+    await setWorkflowSeven(page, {
+      path: `library/${contentId}`,
+      review_state: 'publish',
+      effective: `${effective}T12:00:00`,
+      expires: '2099-01-01T00:00:00',
+    });
+  }
+}
+
+const titles = (page: Page) => page.locator('.block-listing__title a');
+const search = (page: Page) => new URL(page.url()).search;
+
+const findSearchBlock = (value: unknown): Record<string, any> | undefined => {
+  if (!value || typeof value !== 'object') return undefined;
+  if ((value as any)['@type'] === 'search') return value as any;
+  return Object.values(value)
+    .map(findSearchBlock)
+    .find((found) => !!found);
+};
+
+async function getSavedBlock(request: APIRequestContext, path: string) {
+  const response = await request.get(`${API}${path}`, {
+    headers: { Accept: 'application/json', Authorization: AUTH },
+  });
+  return findSearchBlock((await response.json()).blocks);
+}
+
+async function withoutJavaScript(
+  browser: Browser,
+  check: (page: Page) => Promise<void>,
+) {
+  const context = await browser.newContext({ javaScriptEnabled: false });
+  await check(await context.newPage());
+  await context.close();
+}
+
+test.beforeEach(async ({ page }) => {
+  await createLibrary(page);
+});
+
+test('a search block filters, sorts and pages with the address', async ({
+  page,
+}) => {
+  await createSearchPage(page, 'publications', {});
+  await page.goto('/publications');
+  const status = page.locator('.block-search__status');
+
+  await expect(titles(page)).toHaveText(['Annual report', 'Cycle paths']);
+  await expect(status).toHaveText('3 results');
+
+  // The topics of the content the visitor can find, in alphabetical order.
+  const topic = page.getByRole('group', { name: 'Topic' });
+  await expect(topic.getByRole('checkbox')).toHaveCount(3);
+
+  // The second page, and a filter that starts again from the first one.
+  await page.getByRole('link', { name: 'Page 2' }).click();
+  await expect(titles(page)).toHaveText(['Budget at a glance']);
+  const finance = page.getByRole('checkbox', { name: 'Finance' });
+  await finance.check();
+  await expect(status).toHaveText('2 results');
+  await expect(finance).toBeFocused();
+  expect(search(page)).toBe('?Subject=Finance');
+
+  // Another filter narrows it, and the order stays.
+  await page.getByLabel('Sort by').selectOption({ label: 'Title, Z to A' });
+  await expect(page).toHaveURL(/sort=-sortable_title/);
+  await expect(titles(page)).toHaveText([
+    'Budget at a glance',
+    'Annual report',
+  ]);
+  await page.getByRole('checkbox', { name: 'News Item' }).check();
+  await expect(titles(page)).toHaveText(['Annual report']);
+
+  // "Back" goes one choice back, in the results and in the fields.
+  await page.goBack();
+  await expect(status).toHaveText('2 results');
+  await expect(
+    page.getByRole('checkbox', { name: 'News Item' }),
+  ).not.toBeChecked();
+  await expect(finance).toBeChecked();
+
+  // Removing the filter moves the focus, as its link is gone.
+  await page
+    .getByRole('link', { name: 'Remove the filter Topic: Finance' })
+    .click();
+  await expect(status).toHaveText('3 results');
+  await expect(status).toBeFocused();
+  await expect(finance).not.toBeChecked();
+
+  expect(await accessibilityProblems(page)).toEqual([]);
+});
+
+test('a search block searches by text, and says what it found', async ({
+  page,
+}) => {
+  await createSearchPage(page, 'publications', {});
+  await page.goto('/publications');
+  const field = page
+    .getByRole('searchbox', { name: 'Search', exact: true })
+    .and(page.locator('.block-search__field input'));
+
+  // A word that the catalog would take as an operator, and an open quote.
+  await field.fill('"annual and');
+  await field.press('Enter');
+  await expect(titles(page)).toHaveText(['Annual report']);
+  await expect(page.getByLabel('Sort by')).toHaveValue('');
+  await expect(
+    page.getByRole('option', { name: 'Most relevant' }),
+  ).toBeAttached();
+
+  await field.fill('regatta');
+  await field.press('Enter');
+  await expect(page.getByText('No results for “regatta”')).toBeVisible();
+
+  // The content that isn't in the query of the block.
+  await field.fill('heat');
+  await field.press('Enter');
+  await expect(page.getByText('No results for “heat”')).toBeVisible();
+  await page.goto('/publications?portal_type=Event&review_state=published');
+  await expect(
+    page.getByRole('link', { name: 'Remove the filter Type: Event' }),
+  ).toBeVisible();
+  await expect(titles(page)).toHaveCount(0);
+});
+
+test('a search block filters with one end of a range of dates', async ({
+  page,
+}) => {
+  await createSearchPage(page, 'publications', {});
+  await page.goto('/publications');
+  await page.getByText('More filters').click();
+  const from = page.getByLabel('From');
+  await from.fill('2026-09-01');
+  await from.blur();
+  await expect(page).toHaveURL(/\?effective\.from=2026-09-01$/);
+  await expect(titles(page)).toHaveText(['Annual report', 'Cycle paths']);
+
+  await page.getByLabel('To', { exact: true }).fill('2026-09-04');
+  await page.getByLabel('To', { exact: true }).blur();
+  await expect(titles(page)).toHaveText(['Cycle paths']);
+});
+
+test('a search block opens its filters in a panel on a phone', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await createSearchPage(page, 'publications', {});
+  await page.goto('/publications');
+  await expect(page.getByRole('checkbox', { name: 'Finance' })).toBeHidden();
+
+  const opener = page.getByRole('button', { name: 'Filters' });
+  const panel = page.getByRole('dialog', { name: 'Filters' });
+  // The button needs the page to be interactive.
+  await expect(async () => {
+    await opener.click();
+    await expect(panel).toBeVisible({ timeout: 500 });
+  }).toPass();
+  await panel.getByRole('checkbox', { name: 'Finance' }).check();
+  expect(await accessibilityProblems(page)).toEqual([]);
+  await panel.getByRole('button', { name: 'Show 2 results' }).click();
+  await expect(panel).toBeHidden();
+  await expect(titles(page)).toHaveText([
+    'Annual report',
+    'Budget at a glance',
+  ]);
+  await expect(page.getByRole('button', { name: 'Filters (1)' })).toBeFocused();
+});
+
+test('a search block with its filters at the top has a menu for each', async ({
+  page,
+}) => {
+  await createSearchPage(page, 'publications', { variation: 'facetsTopSide' });
+  await page.goto('/publications');
+
+  const menu = page.locator('.block-search__menu-button', { hasText: 'Topic' });
+  await menu.click();
+  await page.getByRole('checkbox', { name: 'Climate' }).check();
+  await expect(titles(page)).toHaveText(['Cycle paths']);
+  await expect(menu).toHaveText('Topic (1)');
+  // The menu stays open for another choice, and closes with the keyboard.
+  await expect(page.getByRole('checkbox', { name: 'Climate' })).toBeFocused();
+  await page.keyboard.press('Escape');
+  await expect(page.getByRole('checkbox', { name: 'Climate' })).toBeHidden();
+  await expect(menu).toBeFocused();
+});
+
+test('a search block works without JavaScript', async ({ page, browser }) => {
+  await createSearchPage(page, 'publications', {});
+
+  await withoutJavaScript(browser, async (plain) => {
+    await plain.goto('/publications');
+    await expect(titles(plain)).toHaveText(['Annual report', 'Cycle paths']);
+    await plain.getByRole('checkbox', { name: 'Finance' }).check();
+    await plain.getByRole('button', { name: 'Apply filters' }).click();
+    await expect(titles(plain)).toHaveText([
+      'Annual report',
+      'Budget at a glance',
+    ]);
+    await plain
+      .getByRole('link', { name: 'Remove the filter Topic: Finance' })
+      .click();
+    await expect(titles(plain)).toHaveText(['Annual report', 'Cycle paths']);
+  });
+});
+
+test('a search block understands the addresses of Volto', async ({ page }) => {
+  await createSearchPage(page, 'publications', {});
+  const query = JSON.stringify([
+    { i: 'Subject', o: 'paqo.selection.any', v: ['Finance'] },
+    { i: 'path', o: 'paqo.string.absolutePath', v: '/' },
+  ]);
+  await page.goto(
+    `/publications?query=${encodeURIComponent(query)}&sort_on=sortable_title&sort_order=ascending`,
+  );
+  await expect(titles(page)).toHaveText([
+    'Annual report',
+    'Budget at a glance',
+  ]);
+  await expect(page.getByLabel('Sort by')).toHaveValue('sortable_title');
+
+  await page.getByRole('checkbox', { name: 'News Item' }).check();
+  await expect(titles(page)).toHaveText(['Annual report']);
+  const params = new URLSearchParams(search(page));
+  expect([...params]).toEqual([
+    ['portal_type', 'News Item'],
+    ['Subject', 'Finance'],
+    ['sort', 'sortable_title'],
+  ]);
+});
+
+test('each search block of a page has its own filters', async ({ page }) => {
+  await createSearchPage(
+    page,
+    'publications',
+    { headline: 'First' },
+    { headline: 'Second' },
+  );
+  await page.goto('/publications');
+  const block = (name: string) =>
+    page.locator('.block-search__container', {
+      has: page.getByRole('heading', { name }),
+    });
+
+  await block('Second').getByRole('checkbox', { name: 'Climate' }).check();
+  await expect(titles(page)).toHaveText([
+    'Annual report',
+    'Cycle paths',
+    'Cycle paths',
+  ]);
+  await block('First').getByRole('checkbox', { name: 'Finance' }).check();
+  await expect(titles(page)).toHaveText([
+    'Annual report',
+    'Budget at a glance',
+    'Cycle paths',
+  ]);
+});
+
+test('the editor keeps the settings of a search block of Volto', async ({
+  page,
+}) => {
+  await createSearchPage(page, 'publications', { availableViews: ['summary'] });
+  await login(page);
+  await page.goto('/@@edit/publications');
+  await waitForPlateEditorReady(page);
+
+  // The preview has the results, and the titles of the filters.
+  const editor = page.locator('[data-slate-editor]').first();
+  await expect(editor.getByText('Cycle paths')).toBeVisible();
+  await expect(editor.getByText('Topic')).toBeVisible();
+
+  await editor.getByText('Publications').click();
+  const headline = page.getByRole('textbox', { name: 'Headline' });
+  await headline.fill('Our publications');
+  await page.getByRole('button', { name: 'Save' }).click();
+  await page.waitForURL(/\/\/[^/]+\/publications$/);
+  await expect(
+    page.getByRole('heading', { name: 'Our publications' }),
+  ).toBeVisible();
+
+  const block = await getSavedBlock(page.request, '/publications');
+  expect(block).toMatchObject({
+    headline: 'Our publications',
+    querystring: volto.query,
+    availableViews: ['summary'],
+    sortOnOptions: ['sortable_title'],
+    facets: [
+      { title: 'Type', field: 'portal_type', multiple: true },
+      { title: 'Topic', field: 'Subject' },
+      { title: 'Published', field: 'effective', visibility: 'advanced' },
+    ],
+  });
+  // What the server fills in isn't saved.
+  for (const key of ['items', 'pagination', 'search', 'query']) {
+    expect(block).not.toHaveProperty(key);
+  }
+});

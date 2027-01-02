@@ -50,6 +50,7 @@ add-plate-plugins
 arrange-the-block-chooser
 configure-accordion-blocks
 configure-grid-blocks
+configure-the-search-block
 create-a-container-block
 bind-metadata-fields-to-plate-text-blocks
 set-initial-blocks
