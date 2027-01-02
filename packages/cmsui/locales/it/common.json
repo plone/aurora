@@ -648,6 +648,21 @@
       "review": "Vedi le modifiche in una nuova scheda",
       "saveAnyway": "Salva comunque",
       "keepEditing": "Continua a modificare"
+    },
+    "changePassword": {
+      "title": "Cambia password",
+      "description": "Inserisci la tua password attuale e, due volte, quella nuova.",
+      "currentPassword": "Password attuale",
+      "submit": "Cambia password",
+      "success": "La tua password è stata cambiata. Usa quella nuova al prossimo accesso.",
+      "errors": {
+        "currentRequired": "Inserisci la tua password attuale.",
+        "wrongPassword": "La password attuale non è corretta.",
+        "notAllowed": "Non hai il permesso di cambiare la tua password. Rivolgiti a un amministratore del sito.",
+        "otherAccount": "Il tuo account non è gestito in questo sito, quindi non puoi cambiarne la password qui.",
+        "sessionEnded": "La tua sessione è terminata e la password non è stata cambiata. Accedi di nuovo in un'altra scheda, poi riprova qui.",
+        "failed": "Non è stato possibile cambiare la tua password. Riprova tra qualche istante. Se usi lo stesso account in altri sistemi, cambia la password lì."
+      }
     }
   }
 }

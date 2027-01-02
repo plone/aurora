@@ -50,3 +50,30 @@ export function validatePasswordMatch(
   if (password !== confirm) return { code: 'passwordsDoNotMatch' };
   return null;
 }
+
+/** The fields of the form that changes a password, in their order. */
+export const PASSWORD_FIELDS = [
+  'old_password',
+  'new_password',
+  'confirm_password',
+] as const;
+export type PasswordField = (typeof PASSWORD_FIELDS)[number];
+export type PasswordErrors = Partial<
+  Record<PasswordField, NonNullable<ValidationFailure>>
+>;
+
+/** What is wrong in the form that changes a password, by field. */
+export function validatePasswordChange(
+  values: Record<PasswordField, string>,
+): PasswordErrors | undefined {
+  const failures = {
+    old_password: values.old_password ? null : { code: 'currentRequired' },
+    new_password: validatePassword(values.new_password),
+    confirm_password: validatePasswordMatch(
+      values.new_password,
+      values.confirm_password,
+    ),
+  };
+  const errors = Object.entries(failures).filter(([, failure]) => failure);
+  return errors.length > 0 ? Object.fromEntries(errors) : undefined;
+}

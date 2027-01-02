@@ -647,6 +647,21 @@
       "review": "Ver los cambios en una pestaña nueva",
       "saveAnyway": "Guardar de todos modos",
       "keepEditing": "Seguir editando"
+    },
+    "changePassword": {
+      "title": "Cambiar la contraseña",
+      "description": "Introduzca su contraseña actual y, dos veces, la nueva.",
+      "currentPassword": "Contraseña actual",
+      "submit": "Cambiar la contraseña",
+      "success": "Su contraseña se ha cambiado. Use la nueva la próxima vez que inicie sesión.",
+      "errors": {
+        "currentRequired": "Introduzca su contraseña actual.",
+        "wrongPassword": "La contraseña actual no es correcta.",
+        "notAllowed": "No tiene permiso para cambiar su contraseña. Consulte a un administrador del sitio.",
+        "otherAccount": "Su cuenta no se gestiona en este sitio, por lo que no puede cambiar aquí su contraseña.",
+        "sessionEnded": "Su sesión ha terminado y su contraseña no se ha cambiado. Inicie sesión de nuevo en otra pestaña y vuelva a intentarlo aquí.",
+        "failed": "No se ha podido cambiar su contraseña. Inténtelo de nuevo en unos instantes. Si usa la misma cuenta en otros sistemas, cambie la contraseña allí."
+      }
     }
   }
 }

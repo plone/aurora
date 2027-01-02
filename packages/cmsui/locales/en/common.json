@@ -646,6 +646,21 @@
       "review": "See the changes in a new tab",
       "saveAnyway": "Save anyway",
       "keepEditing": "Keep editing"
+    },
+    "changePassword": {
+      "title": "Change password",
+      "description": "Enter your current password, and the new one twice.",
+      "currentPassword": "Current password",
+      "submit": "Change password",
+      "success": "Your password has been changed. Use the new one the next time you log in.",
+      "errors": {
+        "currentRequired": "Enter your current password.",
+        "wrongPassword": "The current password is not correct.",
+        "notAllowed": "You are not allowed to change your password. Ask an administrator of the site.",
+        "otherAccount": "Your account is not managed on this site, so its password can't be changed here.",
+        "sessionEnded": "Your session has ended, and your password has not been changed. Log in again in another tab, then try here once more.",
+        "failed": "Your password could not be changed. Try again in a few moments. If you use the same account for other systems, change the password there."
+      }
     }
   }
 }
