@@ -500,10 +500,81 @@
         "limit": "Com a màxim",
         "offset": "Omet els primers",
         "offsetDescription": "El llistat comença després d'aquest nombre de resultats. Fes-lo servir per continuar un altre llistat amb la mateixa consulta.",
-        "all": "Tots"
+        "all": "Tots",
+        "search": {
+          "where": "On es cerca",
+          "empty": "Cerca a tot el lloc. Afegiu criteris per cercar només en una part.",
+          "field": "Cerca al contingut si",
+          "matches_one": "{{count}} element on cercar",
+          "matches_other": "{{count}} elements on cercar"
+        }
       },
       "richtext": {
         "unsupported": "Aquest text té un format que l'editor no admet: {{elements}}. El text es conserva, però si l'editeu es perd aquest format."
+      },
+      "searchBlock": {
+        "filters": {
+          "title": "Filtres per als visitants",
+          "untitled": "Filtre {{position}}",
+          "settings": "Configuració del filtre",
+          "add": "Afegeix un filtre",
+          "done": "Fet",
+          "startFrom": "Comenceu amb",
+          "starters": {
+            "portal_type": "Tipus",
+            "Subject": "Etiqueta",
+            "effective": "Publicació"
+          },
+          "field": "Filtra per",
+          "fieldPlaceholder": "Trieu un camp…",
+          "label": "Nom",
+          "labelDescription": "Si és buit, mostra el nom del camp.",
+          "showAs": "Mostra com a",
+          "useType": "Mostra com a: {{type}}",
+          "types": {
+            "selectFacet": "Desplegable",
+            "checkboxFacet": "Caselles",
+            "daterangeFacet": "Dates, des de i fins a",
+            "toggleFacet": "Una casella"
+          },
+          "several": "{{type}}, diversos valors",
+          "one": "{{type}}, un valor",
+          "multiple": "Triar-ne diversos",
+          "visible": "Visible",
+          "visibility": {
+            "always": "Sempre",
+            "advanced": "A «Més filtres»",
+            "hidden": "Només des d’un enllaç",
+            "alwaysHint": "Els visitants el veuen amb els altres filtres.",
+            "advancedHint": "Els visitants el veuen quan obren «Més filtres».",
+            "hiddenHint": "Els visitants no el veuen, però un enllaç a la pàgina el pot fer servir."
+          },
+          "groupTitle": "Títol dels filtres",
+          "problems": {
+            "noField": "Trieu el camp pel qual filtrar, o elimineu aquest filtre.",
+            "unknownField": "Aquest lloc ja no té el camp «{{field}}». Els visitants no veuen aquest filtre.",
+            "repeated": "Un altre filtre fa servir el mateix camp. Els visitants només veuen el primer.",
+            "inQuery": "«On es cerca» fa servir aquest camp d’una manera que un filtre no pot acotar. Els visitants no veuen aquest filtre.",
+            "unsuited": "Aquest camp no es pot mostrar així. Obriu el filtre per canviar-ho."
+          },
+          "summary": {
+            "advanced": "Més filtres",
+            "hidden": "Només enllaç"
+          }
+        },
+        "order": {
+          "title": "Ordre",
+          "start": "Comença ordenat per",
+          "startDescription": "Quan un visitant escriu paraules, els resultats més rellevants surten primer.",
+          "none": "Cap ordre concret",
+          "choices": "Els visitants també poden ordenar per",
+          "choicesDescription": "Cadascun ofereix les dues direccions, com ara més recents o més antics primer."
+        },
+        "results": {
+          "title": "Resultats",
+          "showAs": "Mostra com a",
+          "total": "Nombre de resultats"
+        }
       }
     },
     "saveFailed": "No s'ha pogut desar",

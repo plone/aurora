@@ -500,10 +500,81 @@
         "limit": "No máximo",
         "offset": "Pular os primeiros",
         "offsetDescription": "A listagem começa depois deste número de resultados. Use para continuar outra listagem com a mesma consulta.",
-        "all": "Todos"
+        "all": "Todos",
+        "search": {
+          "where": "Onde buscar",
+          "empty": "Busca em todo o site. Adicione critérios para buscar só em uma parte.",
+          "field": "Buscar no conteúdo se",
+          "matches_one": "{{count}} item onde buscar",
+          "matches_other": "{{count}} itens onde buscar"
+        }
       },
       "richtext": {
         "unsupported": "Este texto tem formatação que o editor não suporta: {{elements}}. O texto é mantido, mas editá-lo remove essa formatação."
+      },
+      "searchBlock": {
+        "filters": {
+          "title": "Filtros para os visitantes",
+          "untitled": "Filtro {{position}}",
+          "settings": "Configurações do filtro",
+          "add": "Adicionar filtro",
+          "done": "Concluído",
+          "startFrom": "Comece com",
+          "starters": {
+            "portal_type": "Tipo",
+            "Subject": "Tag",
+            "effective": "Publicação"
+          },
+          "field": "Filtrar por",
+          "fieldPlaceholder": "Escolha um campo…",
+          "label": "Rótulo",
+          "labelDescription": "Vazio mostra o nome do campo.",
+          "showAs": "Mostrar como",
+          "useType": "Mostrar como: {{type}}",
+          "types": {
+            "selectFacet": "Lista suspensa",
+            "checkboxFacet": "Caixas de seleção",
+            "daterangeFacet": "Datas, de e até",
+            "toggleFacet": "Uma caixa de seleção"
+          },
+          "several": "{{type}}, vários valores",
+          "one": "{{type}}, um valor",
+          "multiple": "Escolher vários",
+          "visible": "Visível",
+          "visibility": {
+            "always": "Sempre",
+            "advanced": "Em “Mais filtros”",
+            "hidden": "Só a partir de um link",
+            "alwaysHint": "Os visitantes o veem com os outros filtros.",
+            "advancedHint": "Os visitantes o veem ao abrir “Mais filtros”.",
+            "hiddenHint": "Os visitantes não o veem, mas um link para a página pode usá-lo."
+          },
+          "groupTitle": "Título dos filtros",
+          "problems": {
+            "noField": "Escolha o campo pelo qual filtrar, ou remova este filtro.",
+            "unknownField": "Este site não tem mais o campo “{{field}}”. Os visitantes não veem este filtro.",
+            "repeated": "Outro filtro usa o mesmo campo. Os visitantes veem só o primeiro.",
+            "inQuery": "“Onde buscar” usa este campo de um modo que um filtro não pode restringir. Os visitantes não veem este filtro.",
+            "unsuited": "Este campo não pode ser mostrado assim. Abra o filtro para mudar."
+          },
+          "summary": {
+            "advanced": "Mais filtros",
+            "hidden": "Só link"
+          }
+        },
+        "order": {
+          "title": "Ordem",
+          "start": "Começa ordenado por",
+          "startDescription": "Quando um visitante digita palavras, os resultados mais relevantes vêm primeiro.",
+          "none": "Nenhuma ordem específica",
+          "choices": "Os visitantes também podem ordenar por",
+          "choicesDescription": "Cada um oferece as duas direções, como mais recentes e mais antigos primeiro."
+        },
+        "results": {
+          "title": "Resultados",
+          "showAs": "Mostrar como",
+          "total": "Número de resultados"
+        }
       }
     },
     "saveFailed": "Não foi possível salvar",

@@ -9,6 +9,7 @@ import {
 import { useTranslation } from 'react-i18next';
 import type { TextFieldProps as QuantaTextFieldProps } from '@plone/quanta';
 import type { QuerystringParameter } from '@plone/types';
+import { isDeepEqual } from '@plone/helpers';
 import { Description, Label } from '../Field/Field';
 import { Button } from 'react-aria-components';
 import { iconButtonClass } from '../ObjectListWidget/ItemActions';
@@ -30,6 +31,7 @@ import {
   type QueryCriterion,
   type FieldMetadata,
 } from './QuerystringWidgetContext';
+import { AddButton } from './AddButton';
 import {
   asList,
   dateFormatter,
@@ -40,9 +42,10 @@ import {
   getPreviewSearch,
   getVisibleTotal,
 } from '@plone/blocks/Listing/pagination';
+import { getBlockQuery } from '@plone/blocks/Search/query';
 import { useQuerystringResults } from './useQuerystringResults';
 import { availableStarters, type Starter } from './starters';
-import { BinIcon, AddIcon, ChevronrightIcon } from '@plone/icons';
+import { BinIcon, ChevronrightIcon } from '@plone/icons';
 
 type BaseFormFieldProps = Pick<
   QuantaTextFieldProps,
@@ -50,16 +53,6 @@ type BaseFormFieldProps = Pick<
 >;
 
 // The add button of the criteria list, as the one of the object list widget.
-const addCriterionButtonClass = `
-  flex min-h-10 w-full cursor-pointer items-center justify-center gap-2 rounded-lg
-  border-[1.5px] border-dashed border-quanta-azure bg-quanta-arctic/60 px-4 py-2 text-sm
-  font-bold text-quanta-sapphire
-  hover:border-solid hover:border-quanta-sapphire hover:bg-quanta-arctic
-  focus-visible:outline-2 focus-visible:outline-offset-2
-  focus-visible:outline-quanta-cobalt
-  disabled:cursor-not-allowed disabled:opacity-50
-`;
-
 // The title of a group of the widget: "What to list", "Order", "How many".
 const groupTitleClass =
   'text-[11px] font-semibold tracking-wider text-quanta-iron uppercase';
@@ -68,6 +61,12 @@ interface QuerystringWidgetProps extends BaseFormFieldProps {
   value?: QuerystringValue;
   defaultValue?: QuerystringValue;
   onChange?: (value: QuerystringValue) => void;
+  /**
+   * What the query is for: the content that a block lists, or the content that
+   * visitors search in. The second one may be the whole site, without any
+   * criteria, and the widget leaves its order and its size to other fields.
+   */
+  usage?: 'list' | 'search';
 }
 
 const isPath = (criterion: QueryCriterion) => criterion.i === 'path';
@@ -349,6 +348,7 @@ function CriterionEditor({
   index,
   availableFields,
   depth,
+  fieldLabel,
   disabled,
   onChange,
   onDepthChange,
@@ -359,6 +359,7 @@ function CriterionEditor({
   index: number;
   availableFields: FieldMetadata[];
   depth: number | undefined;
+  fieldLabel: string;
   disabled: boolean;
   onChange: (criterion: QueryCriterion) => void;
   onDepthChange: (depth: number | undefined) => void;
@@ -424,7 +425,7 @@ function CriterionEditor({
         `}
       >
         <ComboBox
-          label={t('cmsui.widgets.querystring.field')}
+          label={fieldLabel}
           selectedKey={criterion.i}
           onSelectionChange={(key) => key && handleFieldChange(key as string)}
           isDisabled={disabled}
@@ -502,10 +503,18 @@ function CriterionEditor({
  * How many items the query finds, live, so the editor knows the listing
  * shows something.
  */
-function MatchCount({ value }: { value: QuerystringValue }) {
+function MatchCount({
+  value,
+  isSearch,
+}: {
+  value: QuerystringValue;
+  isSearch: boolean;
+}) {
   const { t } = useTranslation();
   // The search of the first page of the block's preview, so both share it.
-  const querystring = value as QuerystringParameter;
+  const querystring = (
+    isSearch ? { ...value, query: getBlockQuery(value as any) } : value
+  ) as QuerystringParameter;
   const results = useQuerystringResults(getPreviewSearch(querystring, 1));
   const { loading, loaded } = results;
   // The results the offset skips aren't in the listing.
@@ -550,9 +559,14 @@ function MatchCount({ value }: { value: QuerystringValue }) {
           />
           <span>
             <strong className="font-semibold">
-              {t('cmsui.widgets.querystring.matches', { count: total })}
+              {t(
+                isSearch
+                  ? 'cmsui.widgets.querystring.search.matches'
+                  : 'cmsui.widgets.querystring.matches',
+                { count: total },
+              )}
             </strong>
-            {pages > 1 && (
+            {!isSearch && pages > 1 && (
               <span className="text-quanta-iron">
                 {' · '}
                 {t('cmsui.widgets.querystring.pages', { count: pages })}
@@ -569,7 +583,15 @@ function MatchCount({ value }: { value: QuerystringValue }) {
  * Inner component with the widget UI
  */
 function QuerystringWidgetComponent(props: QuerystringWidgetProps) {
-  const { label, description, errorMessage, value = {}, onChange } = props;
+  const {
+    label,
+    description,
+    errorMessage,
+    value = {},
+    onChange,
+    usage = 'list',
+  } = props;
+  const isSearch = usage === 'search';
   // Outside a React Aria field there is no validation result to resolve a
   // function message with, so only a text message is shown.
   const error = typeof errorMessage === 'string' ? errorMessage : undefined;
@@ -602,6 +624,17 @@ function QuerystringWidgetComponent(props: QuerystringWidgetProps) {
     () => ({ ...value, ...contextValue }),
     [value, contextValue],
   );
+
+  // Something else changed the value, such as an undo, or another field of the
+  // form that has the order of the same query.
+  const valueSignature = JSON.stringify(props.value);
+  useEffect(() => {
+    if (props.value && !isDeepEqual(props.value, contextValue)) {
+      setValue(props.value);
+    }
+    // Only when the value changes, and not each time it's another object.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [valueSignature]);
 
   const handleValueChange = useCallback(
     (newValue: QuerystringValue) => {
@@ -671,23 +704,15 @@ function QuerystringWidgetComponent(props: QuerystringWidgetProps) {
   );
 
   const addButton = (
-    <Button onPress={handleAddCriterion} className={addCriterionButtonClass}>
-      <span
-        aria-hidden
-        className={`
-          flex size-5 items-center justify-center rounded-full bg-quanta-sapphire text-quanta-air
-          [&_svg]:size-4
-        `}
-      >
-        <AddIcon />
-      </span>
+    <AddButton onPress={handleAddCriterion}>
       {t('cmsui.widgets.querystring.add')}
-    </Button>
+    </AddButton>
   );
 
   return (
     <div className="mb-4 flex flex-col gap-3">
-      {(label || description) && (
+      {/* A search is a group of its form, which its title already names. */}
+      {!isSearch && (label || description) && (
         <div className="flex flex-col gap-1">
           {label && (
             <Label id={id} className={error ? 'text-quanta-candy' : undefined}>
@@ -702,8 +727,8 @@ function QuerystringWidgetComponent(props: QuerystringWidgetProps) {
 
       <div
         role="group"
-        aria-labelledby={label ? id : undefined}
-        aria-describedby={description ? descriptionId : undefined}
+        aria-labelledby={label && !isSearch ? id : undefined}
+        aria-describedby={description && !isSearch ? descriptionId : undefined}
         className="flex flex-col gap-4"
       >
         <div
@@ -712,7 +737,9 @@ function QuerystringWidgetComponent(props: QuerystringWidgetProps) {
           className="flex flex-col gap-2"
         >
           <span id={whatId} className={groupTitleClass}>
-            {t('cmsui.widgets.querystring.whatToList')}
+            {isSearch
+              ? t('cmsui.widgets.querystring.search.where')
+              : t('cmsui.widgets.querystring.whatToList')}
           </span>
           {query.length > 0 ? (
             <>
@@ -734,6 +761,11 @@ function QuerystringWidgetComponent(props: QuerystringWidgetProps) {
                           index={index}
                           availableFields={availableFields}
                           depth={synced.depth}
+                          fieldLabel={
+                            isSearch
+                              ? t('cmsui.widgets.querystring.search.field')
+                              : t('cmsui.widgets.querystring.field')
+                          }
                           disabled={false}
                           onChange={(updated) =>
                             handleCriterionChange(index, updated)
@@ -767,7 +799,7 @@ function QuerystringWidgetComponent(props: QuerystringWidgetProps) {
                 })}
               </ol>
               {addButton}
-              <MatchCount value={synced} />
+              <MatchCount value={synced} isSearch={isSearch} />
             </>
           ) : (
             <div
@@ -776,11 +808,13 @@ function QuerystringWidgetComponent(props: QuerystringWidgetProps) {
                 border-quanta-silver px-4 py-4 text-center text-sm text-quanta-iron
               `}
             >
-              {t('cmsui.widgets.querystring.empty')}
+              {isSearch
+                ? t('cmsui.widgets.querystring.search.empty')
+                : t('cmsui.widgets.querystring.empty')}
               {addButton}
             </div>
           )}
-          {query.length === 0 && starters.length > 0 && (
+          {!isSearch && query.length === 0 && starters.length > 0 && (
             <div
               role="group"
               aria-labelledby={startersId}
@@ -813,7 +847,7 @@ function QuerystringWidgetComponent(props: QuerystringWidgetProps) {
           )}
         </div>
 
-        {query.length > 0 && (
+        {!isSearch && query.length > 0 && (
           <>
             <div
               role="group"

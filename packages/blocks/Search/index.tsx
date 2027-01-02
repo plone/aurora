@@ -7,7 +7,7 @@ import ToggleFacet from './facets/ToggleFacet';
 import ValuesFacet from './facets/ValuesFacet';
 import { FacetsLeftSide, FacetsRightSide } from './layouts/SideLayout';
 import { FacetsTopSide } from './layouts/TopLayout';
-import { SearchSchema } from './schema';
+import { SearchSchema, withLayoutField } from './schema';
 
 const SearchBlockInfo = {
   id: 'search',
@@ -19,6 +19,7 @@ const SearchBlockInfo = {
     () => import(/* webpackChunkName: "plone-blocks" */ './SearchBlockEdit'),
   ),
   blockSchema: SearchSchema,
+  schemaEnhancer: withLayoutField,
   // The layouts, with the ids of Volto.
   variations: [
     {
@@ -44,26 +45,26 @@ const SearchBlockInfo = {
       types: [
         {
           id: 'selectFacet',
-          title: 'Menu',
+          title: 'Dropdown',
           isDefault: true,
           kind: 'values',
           template: SelectFacet,
         },
         {
           id: 'checkboxFacet',
-          title: 'List',
+          title: 'Checkboxes',
           kind: 'values',
           template: ValuesFacet,
         },
         {
           id: 'daterangeFacet',
-          title: 'Dates',
+          title: 'Dates, from and to',
           kind: 'dateRange',
           template: DateRangeFacet,
         },
         {
           id: 'toggleFacet',
-          title: 'Yes or no',
+          title: 'One checkbox',
           kind: 'boolean',
           template: ToggleFacet,
         },

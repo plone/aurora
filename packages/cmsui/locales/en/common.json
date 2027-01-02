@@ -499,10 +499,81 @@
         "limit": "At most",
         "offset": "Skip the first",
         "offsetDescription": "The listing starts after this many results. Use it to continue another listing with the same query.",
-        "all": "All"
+        "all": "All",
+        "search": {
+          "where": "Where to search",
+          "empty": "Searches the whole site. Add criteria to search only a part of it.",
+          "field": "Search content if",
+          "matches_one": "{{count}} item to search in",
+          "matches_other": "{{count}} items to search in"
+        }
       },
       "richtext": {
         "unsupported": "This text has formatting that the editor does not support: {{elements}}. Its text is kept, but editing the text removes that formatting."
+      },
+      "searchBlock": {
+        "filters": {
+          "title": "Filters for visitors",
+          "untitled": "Filter {{position}}",
+          "settings": "Settings of the filter",
+          "add": "Add filter",
+          "done": "Done",
+          "startFrom": "Start from",
+          "starters": {
+            "portal_type": "Type",
+            "Subject": "Tag",
+            "effective": "Published"
+          },
+          "field": "Filter by",
+          "fieldPlaceholder": "Choose a field…",
+          "label": "Label",
+          "labelDescription": "Empty shows the name of the field.",
+          "showAs": "Show as",
+          "useType": "Show as: {{type}}",
+          "types": {
+            "selectFacet": "Dropdown",
+            "checkboxFacet": "Checkboxes",
+            "daterangeFacet": "Dates, from and to",
+            "toggleFacet": "One checkbox"
+          },
+          "several": "{{type}}, several",
+          "one": "{{type}}, one",
+          "multiple": "Choose several",
+          "visible": "Visible",
+          "visibility": {
+            "always": "Always",
+            "advanced": "Under “More filters”",
+            "hidden": "Only from a link",
+            "alwaysHint": "Visitors see it with the other filters.",
+            "advancedHint": "Visitors see it after opening “More filters”.",
+            "hiddenHint": "Visitors don’t see it, but a link to the page can use it."
+          },
+          "groupTitle": "Title of the filters",
+          "problems": {
+            "noField": "Choose the field to filter by, or remove this filter.",
+            "unknownField": "This site has no field “{{field}}” any more. Visitors don’t see this filter.",
+            "repeated": "Another filter uses the same field. Visitors see only the first one.",
+            "inQuery": "“Where to search” uses this field in a way that a filter can’t narrow. Visitors don’t see this filter.",
+            "unsuited": "This field can’t show this way. Open the filter to change it."
+          },
+          "summary": {
+            "advanced": "More filters",
+            "hidden": "Link only"
+          }
+        },
+        "order": {
+          "title": "Order",
+          "start": "Starts sorted by",
+          "startDescription": "When a visitor types words, the most relevant results come first.",
+          "none": "No particular order",
+          "choices": "Visitors can also sort by",
+          "choicesDescription": "Each one offers both directions, such as newest and oldest first."
+        },
+        "results": {
+          "title": "Results",
+          "showAs": "Show as",
+          "total": "Number of results"
+        }
       }
     },
     "saveFailed": "Could not save",

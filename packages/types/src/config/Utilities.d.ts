@@ -1,5 +1,9 @@
 import type { StyleDefinition } from '../blocks';
-import type { Brain, QuerystringParameter } from '../services';
+import type {
+  Brain,
+  QuerystringIndexInfo,
+  QuerystringParameter,
+} from '../services';
 
 /**
  * Map utility "type" to its method signature.
@@ -14,6 +18,7 @@ export interface UtilityTypeMap {
   documentModel: () => DocumentModel;
   styleFieldDefinition: StyleFieldDefinitionUtility;
   useQuerystringResults: UseQuerystringResultsUtility;
+  useQuerystringIndexes: UseQuerystringIndexesUtility;
   fetchContentItem: FetchContentItemUtility;
 }
 
@@ -101,6 +106,17 @@ export type UseQuerystringResultsUtility = (
   items: Brain[];
   total: number;
   loading: boolean;
+  loaded: boolean;
+};
+
+/**
+ * A React hook with the indexes of the site that a query can use, by name, for
+ * the editor's live preview of the search block. They're empty until they're
+ * loaded. The CMS UI registers it as the `default` `useQuerystringIndexes`
+ * utility.
+ */
+export type UseQuerystringIndexesUtility = () => {
+  indexes: Partial<Record<string, QuerystringIndexInfo>>;
   loaded: boolean;
 };
 

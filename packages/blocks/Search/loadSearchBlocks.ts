@@ -4,7 +4,6 @@ import type {
   SearchBlockFormData,
   SearchBlockState,
   SearchFacet,
-  SearchSortOption,
 } from '@plone/types';
 import {
   findPagedBlocks,
@@ -20,15 +19,15 @@ import {
   hasValue,
   readAddress,
 } from './address';
-import { getConfiguredFacets, type ConfiguredFacet } from './facetTypes';
-import { migrateSearchData } from './migration';
+import type { ConfiguredFacet } from './facetTypes';
 import {
-  canFilter,
-  getBlockQuery,
-  getFacetOptions,
-  narrowQuery,
-  type Indexes,
-} from './query';
+  getSortOptions,
+  getUsableFacets,
+  toSearchFacet,
+  type PartialIndexes,
+} from './indexes';
+import { migrateSearchData } from './migration';
+import { getBlockQuery, narrowQuery } from './query';
 
 export type LoadSearchBlocksArgs = LoadPagedBlocksArgs & {
   cli: LoadPagedBlocksArgs['cli'] & {
@@ -40,28 +39,6 @@ export type LoadSearchBlocksArgs = LoadPagedBlocksArgs & {
   };
   locale?: string;
 };
-
-type PartialIndexes = Partial<Indexes> & Partial<Record<string, any>>;
-
-const isDateIndex = (index?: { operations?: string[] | null }) =>
-  !!index?.operations?.some((name) => name.includes('.operation.date.'));
-
-/** Both directions of each index that the block offers to sort by. */
-function getSortOptions(
-  data: SearchBlockFormData,
-  indexes: PartialIndexes,
-): SearchSortOption[] {
-  return [...new Set(data.sortOnOptions ?? [])].flatMap((name) => {
-    const index = indexes[name];
-    // The index to sort by title has a technical name: "Sortable Title".
-    const { title } =
-      (name === 'sortable_title' && indexes.Title) || index || {};
-    const option = { title: title || name, isDate: isDateIndex(index) };
-    const ascending = { ...option, value: name };
-    const descending = { ...option, value: `-${name}` };
-    return option.isDate ? [descending, ascending] : [ascending, descending];
-  });
-}
 
 /** In how many results to look for the values of an index. */
 const MAX_VALUE_RESULTS = 500;
@@ -128,16 +105,7 @@ export async function loadSearchBlocks(args: LoadSearchBlocksArgs) {
 
   const searches = blocks.map(({ id, block }) => {
     const data = migrateSearchData(block);
-    const query = getBlockQuery(data.querystring);
-    return {
-      id,
-      block,
-      data,
-      query,
-      facets: getConfiguredFacets(data).filter((facet) =>
-        canFilter(query, facet),
-      ),
-    };
+    return { id, block, data, query: getBlockQuery(data.querystring) };
   });
 
   // The titles and the values of the indexes, in the language of the page.
@@ -145,7 +113,7 @@ export async function loadSearchBlocks(args: LoadSearchBlocksArgs) {
   let indexes: PartialIndexes = {};
   if (
     searches.some(
-      ({ data, facets }) => facets.length || data.sortOnOptions?.length,
+      ({ data }) => data.facets?.length || data.sortOnOptions?.length,
     )
   ) {
     try {
@@ -169,8 +137,9 @@ export async function loadSearchBlocks(args: LoadSearchBlocksArgs) {
       .catch(() => 'UTC'));
 
   await Promise.all(
-    searches.map(async ({ id, block, data, query, facets }, position) => {
-      const sortOptions = getSortOptions(data, indexes);
+    searches.map(async ({ id, block, data, query }, position) => {
+      const facets = getUsableFacets(data, indexes);
+      const sortOptions = getSortOptions(data.sortOnOptions, indexes);
       const { choices, otherParams } = readAddress(getPageSearch(request), {
         blockId: id,
         several,
@@ -197,27 +166,14 @@ export async function loadSearchBlocks(args: LoadSearchBlocksArgs) {
         facet: ConfiguredFacet,
         found: PartialIndexes,
       ): SearchFacet => {
-        const { settings, field, kind, type, multiple } = facet;
-        const value = choices.facets[field];
-        return {
-          field,
-          kind,
-          type,
-          multiple,
+        const { field } = facet;
+        const values = found[field];
+        return toSearchFacet(facet, {
+          query,
+          index: values ? { ...indexes[field], values } : indexes[field],
           name: getParameterName(field, id, several),
-          title: settings.title || indexes[field]?.title || field,
-          visibility: settings.visibility ?? 'always',
-          options:
-            kind === 'values'
-              ? getFacetOptions(
-                  query,
-                  field,
-                  found[field] ? { values: found[field] } : indexes[field],
-                  value as string[],
-                )
-              : [],
-          value,
-        };
+          value: choices.facets[field],
+        });
       };
 
       const names = getNames(id, several);

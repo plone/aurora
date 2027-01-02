@@ -4,10 +4,9 @@ import {
   useState,
   useCallback,
   useMemo,
-  useEffect,
 } from 'react';
-import { useFetcher } from 'react-router';
-import type { loader, BackendIndex } from '../../routes/queryStringOptions';
+import type { BackendIndex } from '../../routes/queryStringOptions';
+import { useQuerystringIndexes } from './useQuerystringIndexes';
 
 /**
  * Represents a single query criterion
@@ -152,18 +151,11 @@ export function QuerystringProvider({
   backendIndexes,
   children,
 }: QuerystringProviderProps) {
-  const fetcher = useFetcher<typeof loader>();
+  const fetched = useQuerystringIndexes();
 
-  // Fetch querystring options on mount
-  useEffect(() => {
-    if (fetcher.state === 'idle' && !fetcher.data) {
-      fetcher.load('/@queryStringOptions');
-    }
-  }, [fetcher]);
-
-  // Use transformed backend indexes from fetcher, prop, or defaults
-  const fetchedIndexes = (fetcher.data as any)?.indexes;
-  const indexes = backendIndexes || fetchedIndexes;
+  // The indexes given, the ones of the site, or none until they're loaded
+  const indexes =
+    backendIndexes || (fetched.loaded ? fetched.indexes : undefined);
 
   const fields = useMemo(
     () => availableFields || (indexes ? transformBackendIndexes(indexes) : []),

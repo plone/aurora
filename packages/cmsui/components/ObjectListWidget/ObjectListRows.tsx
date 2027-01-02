@@ -21,13 +21,16 @@ export type RowItem = {
   summary: ReactNode;
   /** Some fields of the item have errors. */
   invalid?: boolean;
+  /** Something to fix in the item, which is an error if it's `invalid`. */
+  notice?: ReactNode;
 };
 
 type ObjectListRowsProps = {
   rows: RowItem[];
   labelId: string;
   isDisabled?: boolean;
-  canDuplicate: boolean;
+  /** Without it, the menus don't offer to duplicate an item. */
+  canDuplicate?: boolean;
   dragAndDropHooks?: DragAndDropHooks;
   onAction: (index: number, action: ItemAction) => void;
 } & (
@@ -239,9 +242,14 @@ function RowTitle({
             {row.summary}
           </span>
         ) : null}
-        {row.invalid && (
-          <span className="text-xs text-quanta-candy">
-            {t('cmsui.widgets.objectList.invalid')}
+        {(row.invalid || row.notice) && (
+          <span
+            className={`
+              text-xs
+              ${row.invalid ? 'text-quanta-candy' : 'text-quanta-bronze'}
+            `}
+          >
+            {row.notice ?? t('cmsui.widgets.objectList.invalid')}
           </span>
         )}
       </span>

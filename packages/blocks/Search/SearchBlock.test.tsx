@@ -180,6 +180,12 @@ describe('SearchBlock', () => {
     expect(screen.getByRole('checkbox', { name: 'Value 1' })).toBeChecked();
   });
 
+  it('shows a filter that an editor adds', () => {
+    const { update } = setup({ state: { facets: [] } });
+    update({ facets: [facet()] });
+    expect(screen.getAllByRole('checkbox').length).toBeGreaterThan(0);
+  });
+
   it('starts a long list with its first values and the chosen ones', () => {
     setup({
       state: { facets: [facet({ options: options(12), value: ['v11'] })] },

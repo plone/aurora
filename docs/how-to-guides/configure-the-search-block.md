@@ -16,10 +16,30 @@ myst:
 The Search block lets visitors search in a part of the site with a search field, filters, and a sort order.
 This guide explains how the block works, and how an add-on extends it.
 
-```{note}
-The form of the block doesn't have the settings of the filters, the sort order, and the results yet.
-A block that comes from Plone Volto keeps them, and the page uses them.
-```
+## The form of the block
+
+The form has a group for each part of the block:
+
+Where to search
+: The criteria of the content that visitors search in.
+Without criteria, the block searches the whole site.
+
+Filters for visitors
+: The filters, in the order that visitors see them.
+To move one, drag it, or use its menu.
+Only the types that suit the field are offered.
+If visitors don't see a filter, for example because another one has the same field, its row says why.
+
+Order
+: The order that the results start with, and the indexes that visitors can sort by.
+
+Results
+: How the results look, how many there are on a page, and how many there are at most.
+
+Layout
+: Where the filters are.
+
+The preview in the editor follows each change.
 
 ## What a visitor can find
 
@@ -184,6 +204,34 @@ search.extensions?.facetWidgets?.types.push({
   kind: 'values',
   template: ButtonsFacet,
 });
+```
+
+The form offers the type for the indexes that suit its `kind`.
+
+### Add settings to a type of filter
+
+To let editors configure a type of filter, give it a `schemaEnhancer`.
+It gets a schema without fields, the filter as `formData`, and `t` to translate the titles.
+It returns the schema with the fields of the type, which the form shows under the ones that all the filters have.
+
+```ts
+search.extensions?.facetWidgets?.types.push({
+  id: 'buttonsFacet',
+  title: 'Buttons',
+  kind: 'values',
+  template: ButtonsFacet,
+  schemaEnhancer: ({ schema }) => ({
+    ...schema,
+    fieldsets: [{ id: 'default', title: 'Default', fields: ['rounded'] }],
+    properties: { rounded: { title: 'Round buttons', type: 'boolean' } },
+  }),
+});
+```
+
+The block stores the values in the filter, and the template reads them from `facet.settings`:
+
+```tsx
+const isRounded = !!facet.settings?.rounded;
 ```
 
 A filter with a type that isn't registered shows as the default one, and keeps its type in the data of the block.
