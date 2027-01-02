@@ -57,11 +57,13 @@ const facet = (extra: Partial<SearchFacet> = {}): SearchFacet => ({
 const makeState = (extra: Partial<SearchBlockState> = {}) => ({
   blockId: 'one',
   path: '/page',
-  names: { text: 'SearchableText', sort: 'sort' },
+  names: { text: 'SearchableText', sort: 'sort', view: 'view' },
   otherParams: [] as Array<[string, string]>,
   text: '',
   sort: '',
   sortOptions: [],
+  view: '',
+  views: [],
   facets: [facet()],
   ...extra,
 });
@@ -184,6 +186,66 @@ describe('SearchBlock', () => {
     const { update } = setup({ state: { facets: [] } });
     update({ facets: [facet()] });
     expect(screen.getAllByRole('checkbox').length).toBeGreaterThan(0);
+  });
+
+  describe('with several views', () => {
+    const views = [
+      { id: 'default', title: 'Default' },
+      { id: 'summary', title: 'Summary' },
+    ];
+    const pagination = { page: 2, total: 30, pageKey: 'page' } as any;
+
+    it('links to the same results in each of them', async () => {
+      const { container } = setup({
+        data: { pagination },
+        state: { views, text: 'report', facets: [facet({ value: ['v1'] })] },
+      });
+      const group = screen.getByRole('group', {
+        name: 'views.label',
+      });
+      const [own, other] = within(group).getAllByRole('link');
+      expect(own).toHaveAttribute('aria-current', 'true');
+      expect(own).toHaveAttribute(
+        'href',
+        '/page?SearchableText=report&Subject=v1&page=2',
+      );
+      expect(other).not.toHaveAttribute('aria-current');
+      expect(other).toHaveAttribute(
+        'href',
+        '/page?SearchableText=report&Subject=v1&view=summary&page=2',
+      );
+      expect(await axe(container)).toHaveNoViolations();
+    });
+
+    it('switches at once, and keeps the focus and a text being typed', () => {
+      const { navigate, update } = setup({ state: { views } });
+      fireEvent.change(screen.getByRole('searchbox'), {
+        target: { value: 'rep' },
+      });
+      const [, other] = within(
+        screen.getByRole('group', { name: 'views.label' }),
+      ).getAllByRole('link');
+      other.focus();
+      fireEvent.click(other);
+      expect(navigate).toHaveBeenCalledWith('/page?view=summary');
+      expect(other).toHaveAttribute('aria-current', 'true');
+
+      update({ views, view: 'summary' });
+      expect(other).toHaveFocus();
+      expect(screen.getByRole('searchbox')).toHaveValue('rep');
+    });
+
+    it('keeps the view in another search', () => {
+      const { navigate, container } = setup({
+        data: { pagination },
+        state: { views, view: 'summary' },
+      });
+      expect(container.querySelector('input[name="view"]')).toHaveValue(
+        'summary',
+      );
+      fireEvent.click(screen.getAllByRole('checkbox')[0]);
+      expect(navigate).toHaveBeenCalledWith('/page?Subject=v1&view=summary');
+    });
   });
 
   it('starts a long list with its first values and the chosen ones', () => {

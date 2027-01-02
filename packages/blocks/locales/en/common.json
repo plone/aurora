@@ -61,6 +61,11 @@
         "descending": "{{title}}, Z to A",
         "position-ascending": "{{title}}",
         "position-descending": "{{title}}, reversed"
+      },
+      "views": {
+        "label": "Show results as",
+        "default": "List",
+        "summary": "With images"
       }
     },
     "maps": {

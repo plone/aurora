@@ -28,6 +28,7 @@ import {
 } from './indexes';
 import { migrateSearchData } from './migration';
 import { getBlockQuery, narrowQuery } from './query';
+import { getOtherViews, getViews } from './views';
 
 export type LoadSearchBlocksArgs = LoadPagedBlocksArgs & {
   cli: LoadPagedBlocksArgs['cli'] & {
@@ -140,12 +141,14 @@ export async function loadSearchBlocks(args: LoadSearchBlocksArgs) {
     searches.map(async ({ id, block, data, query }, position) => {
       const facets = getUsableFacets(data, indexes);
       const sortOptions = getSortOptions(data.sortOnOptions, indexes);
+      const views = getViews(data);
       const { choices, otherParams } = readAddress(getPageSearch(request), {
         blockId: id,
         several,
         readPlain: position === 0,
         facets,
         sortOptions: sortOptions.map(({ value }) => value),
+        views: getOtherViews(views),
       });
 
       // The filters to choose from, whose values the backend doesn't list. A
@@ -226,6 +229,8 @@ export async function loadSearchBlocks(args: LoadSearchBlocksArgs) {
         text: choices.text,
         sort: choices.sort,
         sortOptions,
+        view: choices.view,
+        views,
         facets: facets
           .map((facet) => toFacet(facet, found as PartialIndexes))
           .filter(hasChoices),

@@ -61,6 +61,11 @@
         "descending": "{{title}}, de la Z a la A",
         "position-ascending": "{{title}}",
         "position-descending": "{{title}}, a l’inrevés"
+      },
+      "views": {
+        "label": "Mostra els resultats com a",
+        "default": "Llista",
+        "summary": "Amb imatges"
       }
     },
     "maps": {

@@ -1,4 +1,5 @@
 import React from 'react';
+import { composeSchema } from '@plone/helpers';
 import type { BlockConfigBase } from '@plone/types';
 import { SearchIcon } from '@plone/icons';
 import DateRangeFacet from './facets/DateRangeFacet';
@@ -7,7 +8,7 @@ import ToggleFacet from './facets/ToggleFacet';
 import ValuesFacet from './facets/ValuesFacet';
 import { FacetsLeftSide, FacetsRightSide } from './layouts/SideLayout';
 import { FacetsTopSide } from './layouts/TopLayout';
-import { SearchSchema, withLayoutField } from './schema';
+import { SearchSchema, withLayoutField, withResultsSettings } from './schema';
 
 const SearchBlockInfo = {
   id: 'search',
@@ -19,7 +20,7 @@ const SearchBlockInfo = {
     () => import(/* webpackChunkName: "plone-blocks" */ './SearchBlockEdit'),
   ),
   blockSchema: SearchSchema,
-  schemaEnhancer: withLayoutField,
+  schemaEnhancer: composeSchema(withResultsSettings, withLayoutField),
   // The layouts, with the ids of Volto.
   variations: [
     {

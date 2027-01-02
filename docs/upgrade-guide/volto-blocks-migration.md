@@ -95,7 +95,9 @@ Plone Aurora changes these settings when it loads the page:
 | `showSortOn` | Dropped: the sort order shows if the block has `sortOnOptions`. The migration removes them if Plone Volto didn't show them |
 
 The block keeps `listingBodyTemplate`, and shows the results in the default variation of the Listing block if the site doesn't have that one.
-It also keeps `availableViews`, but visitors can't switch between views yet.
+It also keeps `availableViews`, and visitors can switch between the ones that the site has.
+If Plone Volto had only one, it didn't show the switch, so the migration drops it.
+The settings of a variation of the Listing block stay in the block, and the form shows them.
 
 These things work in another way:
 

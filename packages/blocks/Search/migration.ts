@@ -42,6 +42,7 @@ function migrateFacet(facet: Data, index: number): SearchFacetSettings {
  *   press. Their texts, `searchInputPrompt` and `searchButtonLabel`, aren't
  *   in the form of Volto, and the block has translated ones.
  * - `showSortOn` is gone: the sort order shows if it has `sortOnOptions`.
+ * - `availableViews` is gone if it has only one: Volto didn't show a switch.
  */
 export function migrateSearchData<T extends object>(
   data: T,
@@ -51,10 +52,15 @@ export function migrateSearchData<T extends object>(
   delete migrated.showSearchInput;
   delete migrated.searchInputPrompt;
   delete migrated.searchButtonLabel;
-  // Volto shows the sort orders only with the switch on. It's data of Volto
-  // if it has the switch, or `query`.
-  if (!migrated.showSortOn && ('showSortOn' in migrated || query)) {
-    delete migrated.sortOnOptions;
+  // It's data of Volto if it has the switch of the sort order, or `query`.
+  if (query || 'showSortOn' in migrated) {
+    // Volto shows the sort orders only with the switch on, and the views only
+    // if there are two.
+    if (!migrated.showSortOn) delete migrated.sortOnOptions;
+    const views = migrated.availableViews;
+    if (!Array.isArray(views) || views.length < 2) {
+      delete migrated.availableViews;
+    }
   }
   delete migrated.showSortOn;
   if (!migrated.querystring && query) {

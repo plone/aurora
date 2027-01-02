@@ -34,7 +34,7 @@ Order
 : The order that the results start with, and the indexes that visitors can sort by.
 
 Results
-: How the results look, how many there are on a page, and how many there are at most.
+: How the results look, the other views that visitors can switch to, how many results there are on a page, and how many there are at most.
 
 Layout
 : Where the filters are.
@@ -71,6 +71,10 @@ One of them is enough.
 
 `sort`
 : The index to sort by, with a `-` before it for descending order.
+
+`view`
+: The variation of the Listing block that shows the results, if it isn't the one of the block.
+The page ignores a view that the block doesn't offer.
 
 If a page has more than one Search or Listing block, each parameter ends in `_` and the ID of its block.
 
@@ -241,5 +245,15 @@ A filter with a type that isn't registered shows as the default one, and keeps i
 The results use the variations of the Listing block.
 The block stores the `id` of one in `listingBodyTemplate`.
 To add one, see {doc}`add-a-block-variation`.
+
+Visitors can switch between the views in `availableViews`, a list of IDs, and the one of the block.
+The switch shows if the site has at least two of them.
+
+The name of a view is the `title` of the variation.
+To translate it, add `blocks.search.views.<id>` to the translations of your add-on.
+
+If the variation has a `schemaEnhancer`, the form of the Search block shows the settings that it adds while it's the view of the block.
+The block stores them with its own settings, as Plone Volto does, and the template gets them in `data`, also when a visitor switches to the variation.
+A setting with the name of one of the Search block, such as `facets`, doesn't show.
 
 To style the block, see {doc}`style-blocks-in-a-theme`.

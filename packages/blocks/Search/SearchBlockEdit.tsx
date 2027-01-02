@@ -16,6 +16,7 @@ import { emptyValue, getNames } from './address';
 import { getSortOptions, getUsableFacets, toSearchFacet } from './indexes';
 import { migrateSearchData } from './migration';
 import { getBlockQuery } from './query';
+import { getViews } from './views';
 import SearchBlock from './SearchBlock';
 
 const noPreview: UseQuerystringResultsUtility = () => ({
@@ -64,6 +65,8 @@ const SearchBlockEdit = (props: BlockEditProps) => {
     text: '',
     sort: '',
     sortOptions: getSortOptions(data.sortOnOptions, indexes),
+    view: '',
+    views: getViews(data),
     facets: getUsableFacets(data, indexes).map((facet) =>
       toSearchFacet(facet, {
         query,
