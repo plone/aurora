@@ -232,7 +232,6 @@ describe('loadSearchBlocks', () => {
 
   it('offers both directions of each sort order', async () => {
     const block: any = search({
-      showSortOn: true,
       sortOnOptions: ['effective', 'sortable_title'],
     });
     const args = makeArgs([block], '/page?sort=sortable_title');

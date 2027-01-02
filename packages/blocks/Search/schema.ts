@@ -11,16 +11,7 @@ export function SearchSchema(): JSONSchema {
       {
         id: 'default',
         title: 'Default',
-        fields: [
-          'headline',
-          'querystring',
-          'showSearchInput',
-          'searchInputPrompt',
-          'searchButtonLabel',
-          'facetsTitle',
-          'showSortOn',
-          'showTotalResults',
-        ],
+        fields: ['headline', 'querystring', 'facetsTitle', 'showTotalResults'],
       },
     ],
     properties: {
@@ -33,23 +24,8 @@ export function SearchSchema(): JSONSchema {
           'The content that visitors search in. Without criteria, it is the whole site.',
         widget: 'querystring',
       },
-      showSearchInput: {
-        title: 'Show the search field',
-        type: 'boolean',
-        default: true,
-      },
-      searchInputPrompt: {
-        title: 'Text in the empty search field',
-      },
-      searchButtonLabel: {
-        title: 'Label of the search button',
-      },
       facetsTitle: {
         title: 'Title of the filters',
-      },
-      showSortOn: {
-        title: 'Let visitors sort the results',
-        type: 'boolean',
       },
       showTotalResults: {
         title: 'Show the number of results',

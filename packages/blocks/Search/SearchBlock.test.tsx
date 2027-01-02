@@ -256,10 +256,9 @@ describe('SearchBlock', () => {
 
   it('hides what the block does not show', () => {
     setup({
-      data: { showSearchInput: false, showTotalResults: false },
+      data: { showTotalResults: false },
       state: { facets: [] },
     });
-    expect(screen.queryByRole('searchbox')).toBeNull();
     expect(screen.queryByRole('region')).toBeNull();
     // The count is still there for screen readers.
     expect(screen.getByRole('status')).toHaveAttribute('data-hidden');

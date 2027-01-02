@@ -19,8 +19,7 @@ The block searches in the content that its query finds. What the visitor chooses
   - `type`: `selectFacet`, a menu, which is the default; `checkboxFacet`, a list; `daterangeFacet`, two dates, for a date index; or `toggleFacet`, a yes or no, for a boolean index.
   - `multiple`: whether the visitor can choose several values, for the first two types.
   - `visibility`: `always`, the default; `advanced`, under "More filters"; or `hidden`, only for links to the page.
-- `showSearchInput`: whether to show the search field, `true` by default. `searchInputPrompt` is the text in it while it's empty, and `searchButtonLabel` the one of its button.
-- `showSortOn`: whether to show the sort order, with the indexes in `sortOnOptions`, such as `["effective", "sortable_title"]`.
+- `sortOnOptions`: optional list of the indexes that visitors can sort by, such as `["effective", "sortable_title"]`. Without it, the block has no sort order to choose.
 - `showTotalResults`: whether to show the number of results, `true` by default.
 - `listingBodyTemplate`: how the results are shown, one of the variations of the listing block. Without it, or with one that the site doesn't have, the block uses the default one.
 
@@ -59,7 +58,6 @@ The block searches in the content that its query finds. What the visitor chooses
       "visibility": "advanced"
     }
   ],
-  "showSortOn": true,
   "sortOnOptions": ["effective", "sortable_title"],
   "listingBodyTemplate": "summary"
 }

@@ -37,14 +37,26 @@ function migrateFacet(facet: Data, index: number): SearchFacetSettings {
  *   `query`.
  * - The `field` of a filter is the name of its index, and not an option.
  * - A filter's `hidden` and `advanced` are one setting, `visibility`.
- * - `showSearchButton` is gone: the field always has a button, which Volto
- *   replaced with a search at each key press.
+ * - `showSearchInput` and `showSearchButton` are gone: the block always has
+ *   the field and its button. Without the button, Volto searched at each key
+ *   press. Their texts, `searchInputPrompt` and `searchButtonLabel`, aren't
+ *   in the form of Volto, and the block has translated ones.
+ * - `showSortOn` is gone: the sort order shows if it has `sortOnOptions`.
  */
 export function migrateSearchData<T extends object>(
   data: T,
 ): T & SearchBlockFormData {
   const { query, ...migrated } = data as Data;
   delete migrated.showSearchButton;
+  delete migrated.showSearchInput;
+  delete migrated.searchInputPrompt;
+  delete migrated.searchButtonLabel;
+  // Volto shows the sort orders only with the switch on. It's data of Volto
+  // if it has the switch, or `query`.
+  if (!migrated.showSortOn && ('showSortOn' in migrated || query)) {
+    delete migrated.sortOnOptions;
+  }
+  delete migrated.showSortOn;
   if (!migrated.querystring && query) {
     migrated.querystring = (
       Array.isArray(query) ? { query } : query

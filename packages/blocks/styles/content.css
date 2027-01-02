@@ -317,7 +317,7 @@
   flex: none;
 }
 
-:where(.block-search__form:not([hidden])) {
+:where(.block-search__form) {
   display: flex;
   gap: calc(var(--spacing, 0.25rem) * 3);
 }
@@ -397,6 +397,29 @@
   border-radius: var(--search-radius);
   background: var(--background, Canvas);
   font-size: 0.9em;
+}
+
+/* The arrow of a menu, at the same distance from the edge as its text */
+:where(.block-search__select) {
+  position: relative;
+  display: block;
+  min-width: 0;
+}
+
+:where(.block-search__select select) {
+  appearance: none;
+  padding-inline-end: calc(var(--spacing, 0.25rem) * 9);
+  text-overflow: ellipsis;
+}
+
+:where(.block-search__select svg) {
+  position: absolute;
+  top: 50%;
+  width: 1rem;
+  height: 1rem;
+  inset-inline-end: calc(var(--spacing, 0.25rem) * 3);
+  pointer-events: none;
+  translate: 0 -50%;
 }
 
 :where(.block-search__link) {
@@ -487,15 +510,17 @@
   }
 }
 
+/* Below each other if the browser's date fields don't fit in one row */
 :where(.block-search__range) {
-  display: grid;
+  display: flex;
+  flex-wrap: wrap;
   gap: calc(var(--spacing, 0.25rem) * 2);
-  grid-template-columns: repeat(2, minmax(0, 1fr));
 }
 
 :where(.block-search__range-end) {
   display: flex;
   min-width: 0;
+  flex: 1 1 auto;
   flex-direction: column;
   color: var(--search-muted);
   font-size: 0.8em;

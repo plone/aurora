@@ -47,6 +47,10 @@ describe('migrateSearchData', () => {
     expect(migrateSearchData(volto)).toEqual({
       ...kept,
       showSearchButton: undefined,
+      showSearchInput: undefined,
+      searchInputPrompt: undefined,
+      searchButtonLabel: undefined,
+      showSortOn: undefined,
       querystring: voltoQuery,
       facets: [
         {
@@ -72,6 +76,16 @@ describe('migrateSearchData', () => {
   it('leaves data that is already converted as it is', () => {
     const migrated = migrateSearchData(volto);
     expect(migrateSearchData(migrated)).toEqual(migrated);
+  });
+
+  it('has sort orders only if Volto shows them', () => {
+    for (const showSortOn of [undefined, false]) {
+      const data = { ...volto, showSortOn };
+      expect(migrateSearchData(data)).not.toHaveProperty('sortOnOptions');
+    }
+    expect(
+      migrateSearchData({ query: { query }, sortOnOptions: ['effective'] }),
+    ).toEqual({ querystring: { query } });
   });
 
   it('takes a block without settings, and facets without an id', () => {

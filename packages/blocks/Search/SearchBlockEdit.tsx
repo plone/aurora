@@ -53,10 +53,9 @@ const SearchBlockEdit = (props: BlockEditProps) => {
     text: '',
     sort: '',
     // One is enough to show the field, whose first option is the default.
-    sortOptions:
-      data.showSortOn && data.sortOnOptions?.length
-        ? [{ value: data.sortOnOptions[0], title: '', isDate: false }]
-        : [],
+    sortOptions: data.sortOnOptions?.length
+      ? [{ value: data.sortOnOptions[0], title: '', isDate: false }]
+      : [],
     facets: getConfiguredFacets(data).map(
       ({ settings, field, kind, type, multiple }) => ({
         field,

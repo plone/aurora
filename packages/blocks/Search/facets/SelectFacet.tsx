@@ -1,5 +1,6 @@
 import { useTranslation } from 'react-i18next';
 import type { SearchFacetTemplateProps } from '@plone/types';
+import SearchSelect from '../SearchSelect';
 import ValuesFacet from './ValuesFacet';
 
 /**
@@ -12,8 +13,7 @@ const SelectFacet = (props: SearchFacetTemplateProps) => {
   if (facet.multiple) return <ValuesFacet {...props} />;
 
   return (
-    <select
-      className="block-search__control"
+    <SearchSelect
       form={formId}
       name={facet.name}
       aria-label={facet.title}
@@ -28,7 +28,7 @@ const SelectFacet = (props: SearchFacetTemplateProps) => {
           {option.label}
         </option>
       ))}
-    </select>
+    </SearchSelect>
   );
 };
 

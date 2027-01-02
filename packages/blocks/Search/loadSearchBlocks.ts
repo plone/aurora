@@ -51,7 +51,6 @@ function getSortOptions(
   data: SearchBlockFormData,
   indexes: PartialIndexes,
 ): SearchSortOption[] {
-  if (!data.showSortOn) return [];
   return [...new Set(data.sortOnOptions ?? [])].flatMap((name) => {
     const index = indexes[name];
     // The index to sort by title has a technical name: "Sortable Title".
@@ -144,7 +143,11 @@ export async function loadSearchBlocks(args: LoadSearchBlocksArgs) {
   // The titles and the values of the indexes, in the language of the page.
   // Without them, the filters show the ids, and the search still works.
   let indexes: PartialIndexes = {};
-  if (searches.some(({ data, facets }) => facets.length || data.showSortOn)) {
+  if (
+    searches.some(
+      ({ data, facets }) => facets.length || data.sortOnOptions?.length,
+    )
+  ) {
     try {
       const { data } = await cli.getQuerystring({
         path: content['@id'],

@@ -91,11 +91,6 @@ export interface SearchBlockFormData extends BaseBlockFormData {
   querystring?: QuerystringParameter;
   facetsTitle?: string;
   facets?: SearchFacetSettings[];
-  /** Default: `true`. */
-  showSearchInput?: boolean;
-  searchInputPrompt?: string;
-  searchButtonLabel?: string;
-  showSortOn?: boolean;
   /** The indexes that the visitor can sort by. */
   sortOnOptions?: string[];
   /** Default: `true`. */

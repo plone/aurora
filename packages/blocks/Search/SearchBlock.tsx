@@ -25,6 +25,7 @@ import {
 import FiltersPanel from './FiltersPanel';
 import SearchChips from './SearchChips';
 import SearchFilters from './SearchFilters';
+import SearchSelect from './SearchSelect';
 import { FacetsRightSide } from './layouts/SideLayout';
 
 export type SearchBlockProps = {
@@ -100,7 +101,6 @@ const SearchBlock = ({
   const Layout = variation?.template ?? FacetsRightSide;
   const items = data.items ?? [];
   const total = data.pagination?.total ?? items.length;
-  const canSearch = data.showSearchInput !== false;
   const isFound = !state.failed && items.length > 0;
 
   const search = (next: SearchChoices) => {
@@ -115,7 +115,7 @@ const SearchBlock = ({
     if (isEditMode || !formElement.current) return;
     const filled = readForm(formElement.current, state);
     const address = getChoices(state);
-    const text = canSearch ? filled.text : address.text;
+    const { text } = filled;
     const isSameSearch =
       getSearchHref(state, { ...filled, text: '' }) ===
       getSearchHref(state, { ...address, text: '' });
@@ -184,7 +184,6 @@ const SearchBlock = ({
       aria-label={data.headline || t('blocks.search.label')}
       className="block-search__form"
       action={state.path}
-      hidden={!canSearch}
       inert={isEditMode}
       onSubmit={(event) => {
         event.preventDefault();
@@ -194,25 +193,21 @@ const SearchBlock = ({
       {state.otherParams.map(([name, value], index) => (
         <input key={index} type="hidden" name={name} value={value} />
       ))}
-      {canSearch && (
-        <>
-          <div className="block-search__field">
-            <SearchIcon aria-hidden />
-            <input
-              type="search"
-              name={state.names.text}
-              aria-label={data.searchInputPrompt || t('blocks.search.words')}
-              placeholder={data.searchInputPrompt || t('blocks.search.words')}
-              value={choices.text}
-              onChange={(event) => typeText(event.target.value)}
-            />
-          </div>
-          <button type="submit" className="block-search__submit">
-            <SearchIcon aria-hidden />
-            <span>{data.searchButtonLabel || t('blocks.search.submit')}</span>
-          </button>
-        </>
-      )}
+      <div className="block-search__field">
+        <SearchIcon aria-hidden />
+        <input
+          type="search"
+          name={state.names.text}
+          aria-label={t('blocks.search.words')}
+          placeholder={t('blocks.search.words')}
+          value={choices.text}
+          onChange={(event) => typeText(event.target.value)}
+        />
+      </div>
+      <button type="submit" className="block-search__submit">
+        <SearchIcon aria-hidden />
+        <span>{t('blocks.search.submit')}</span>
+      </button>
     </form>
   );
 
@@ -283,8 +278,7 @@ const SearchBlock = ({
         {state.sortOptions.length > 0 && (
           <label className="block-search__sort">
             {t('blocks.search.sort.label')}
-            <select
-              className="block-search__control"
+            <SearchSelect
               form={formId}
               name={state.names.sort}
               value={choices.sort}
@@ -302,7 +296,7 @@ const SearchBlock = ({
                   {getSortLabel(option)}
                 </option>
               ))}
-            </select>
+            </SearchSelect>
           </label>
         )}
       </div>

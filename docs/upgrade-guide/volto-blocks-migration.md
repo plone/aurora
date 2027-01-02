@@ -90,7 +90,9 @@ Plone Aurora changes these settings when it loads the page:
 | `query` | `querystring`, as in the Listing block |
 | `field` of a filter, an object or a text | The name of the index |
 | `hidden` and `advanced` of a filter | One setting, `visibility` |
-| `showSearchButton` | Dropped: the block always has the button |
+| `showSearchInput` and `showSearchButton` | Dropped: the block always has the search field and its button, also where Plone Volto hid them |
+| `searchInputPrompt` and `searchButtonLabel` | Dropped: the block has its own, translated texts |
+| `showSortOn` | Dropped: the sort order shows if the block has `sortOnOptions`. The migration removes them if Plone Volto didn't show them |
 
 The block keeps `listingBodyTemplate`, and shows the results in the default variation of the Listing block if the site doesn't have that one.
 It also keeps `availableViews`, but visitors can't switch between views yet.
