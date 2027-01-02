@@ -16,6 +16,10 @@ import {
 import { DateTimeWidget } from '../components/DateTimeWidget/DateTimeWidget';
 import { QuerystringWidget } from '../components/QuerystringWidget/QuerystringWidget';
 import { useQuerystringResults } from '../components/QuerystringWidget/useQuerystringResults';
+import { useQuerystringIndexesUtility } from '../components/QuerystringWidget/useQuerystringIndexes';
+import { SearchFiltersWidget } from '../components/SearchBlockWidgets/SearchFiltersWidget';
+import { SearchOrderWidget } from '../components/SearchBlockWidgets/SearchOrderWidget';
+import { SearchResultsWidget } from '../components/SearchBlockWidgets/SearchResultsWidget';
 import { fetchItemAtPath } from '../components/ObjectBrowserWidget/manualLink';
 import { SelectWidget } from '../components/SelectWidget/SelectWidget';
 import { ArrayWidget } from '../components/ArrayWidget/ArrayWidget';
@@ -123,11 +127,26 @@ export default function install(config: ConfigType) {
       querystring: QuerystringWidget,
     },
   });
+  // The settings of the search block.
+  config.registerWidget({
+    key: 'widget',
+    definition: {
+      search_filters: SearchFiltersWidget,
+      search_order: SearchOrderWidget,
+      search_results: SearchResultsWidget,
+    },
+  });
   // The live preview of the listing blocks in the editor.
   config.registerUtility({
     name: 'default',
     type: 'useQuerystringResults',
     method: useQuerystringResults,
+  });
+  // The indexes of the site, for the filters in the preview of the search block.
+  config.registerUtility({
+    name: 'default',
+    type: 'useQuerystringIndexes',
+    method: useQuerystringIndexesUtility,
   });
   // Looks up an item of the site, such as a teaser's target to refresh it.
   config.registerUtility({

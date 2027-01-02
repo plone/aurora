@@ -1,8 +1,9 @@
-import type { JSONSchema } from '@plone/types';
+import type { BlockConfigBase, JSONSchema } from '@plone/types';
 
 /**
- * The settings of the search block. The filters and the sort orders of a
- * block are kept as they are, until they have a form of their own.
+ * The settings of the search block. Each of its widgets is a group of the
+ * form, and some also write in `querystring`, which has the order and the
+ * number of results.
  */
 export function SearchSchema(): JSONSchema {
   return {
@@ -11,7 +12,13 @@ export function SearchSchema(): JSONSchema {
       {
         id: 'default',
         title: 'Default',
-        fields: ['headline', 'querystring', 'facetsTitle', 'showTotalResults'],
+        fields: [
+          'headline',
+          'querystring',
+          'facets',
+          'sortOnOptions',
+          'listingBodyTemplate',
+        ],
       },
     ],
     properties: {
@@ -19,20 +26,40 @@ export function SearchSchema(): JSONSchema {
         title: 'Headline',
       },
       querystring: {
-        title: 'Query',
-        description:
-          'The content that visitors search in. Without criteria, it is the whole site.',
+        title: 'Where to search',
         widget: 'querystring',
+        usage: 'search',
       },
-      facetsTitle: {
-        title: 'Title of the filters',
+      facets: {
+        title: 'Filters for visitors',
+        widget: 'search_filters',
       },
-      showTotalResults: {
-        title: 'Show the number of results',
-        type: 'boolean',
-        default: true,
+      sortOnOptions: {
+        title: 'Order',
+        widget: 'search_order',
+      },
+      listingBodyTemplate: {
+        title: 'Results',
+        widget: 'search_results',
       },
     },
     required: [],
   };
 }
+
+/** The variation is the layout, and the last field instead of the first one. */
+export const withLayoutField: NonNullable<
+  BlockConfigBase['schemaEnhancer']
+> = ({ schema }) => {
+  const [first, ...rest] = schema.fieldsets;
+  if (!first?.fields.includes('variation')) return schema;
+  const fields = first.fields.filter((field) => field !== 'variation');
+  return {
+    ...schema,
+    properties: {
+      ...schema.properties,
+      variation: { ...schema.properties.variation, title: 'Layout' },
+    },
+    fieldsets: [{ ...first, fields: [...fields, 'variation'] }, ...rest],
+  };
+};

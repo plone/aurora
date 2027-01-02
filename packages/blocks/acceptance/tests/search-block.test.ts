@@ -402,3 +402,77 @@ test('the editor keeps the settings of a search block of Volto', async ({
     expect(block).not.toHaveProperty(key);
   }
 });
+
+test('an editor sets up the filters, the order and the results', async ({
+  page,
+}) => {
+  test.slow();
+  await createSearchPage(page, 'publications', { facets: [] });
+  await login(page);
+  await page.goto('/@@edit/publications');
+  await waitForPlateEditorReady(page);
+  const editor = page.locator('[data-slate-editor]').first();
+  await editor.getByText('Publications').click();
+
+  const filters = page.getByRole('group', { name: 'Filters for visitors' });
+  await filters.getByRole('button', { name: 'Type', exact: true }).click();
+  const rows = filters.getByRole('row');
+  await expect(rows).toHaveText([/Type.*Checkboxes, several/]);
+
+  // A new filter says what it needs, and the preview shows it at once.
+  await filters.getByRole('button', { name: 'Add filter' }).click();
+  await filters.getByRole('combobox', { name: 'Filter by' }).fill('Tag');
+  await page.getByRole('option', { name: 'Tag', exact: true }).click();
+  await filters.getByRole('textbox', { name: 'Label' }).fill('Topic');
+  await expect(editor.getByText('Topic')).toBeVisible();
+  await expect(editor.getByText('Climate')).toBeVisible();
+  await filters.getByRole('radio', { name: 'Dropdown' }).click();
+  expect(
+    await accessibilityProblems(page, '[role="group"]:has([role="grid"])'),
+  ).toEqual([]);
+  await filters.getByRole('button', { name: 'Done' }).click();
+  await expect(rows).toHaveText([/^Type/, /^Topic.*Dropdown, one/]);
+
+  // The handle of a row also works with the keyboard.
+  await filters.getByRole('button', { name: /^Drag Topic/ }).focus();
+  await page.keyboard.press('Enter');
+  const first = filters.getByRole('button', { name: 'Insert before Type' });
+  await expect(async () => {
+    await page.keyboard.press('ArrowUp');
+    await expect(first).toBeFocused({ timeout: 200 });
+  }).toPass();
+  await page.keyboard.press('Enter');
+  await expect(rows).toHaveText([/^Topic/, /^Type/]);
+
+  await page.getByRole('button', { name: /Starts sorted by/ }).click();
+  await page
+    .getByRole('listbox')
+    .getByRole('option', { name: 'Title, A to Z' })
+    .click();
+  await page.getByRole('spinbutton', { name: 'Per page' }).fill('1');
+  await expect(
+    editor.getByRole('heading', { name: 'Annual report' }),
+  ).toBeVisible();
+  await expect(editor.getByText('Cycle paths')).toBeHidden();
+
+  await page.getByRole('button', { name: 'Save' }).click();
+  await page.waitForURL(/\/\/[^/]+\/publications$/);
+  await expect(titles(page)).toHaveText(['Annual report']);
+  const block = await getSavedBlock(page.request, '/publications');
+  expect(block).toMatchObject({
+    facets: [
+      { field: 'Subject', title: 'Topic', type: 'selectFacet' },
+      { field: 'portal_type', type: 'checkboxFacet', multiple: true },
+    ],
+    querystring: {
+      query: volto.query.query,
+      sort_on: 'sortable_title',
+      sort_order: 'ascending',
+      b_size: 1,
+    },
+  });
+
+  // The visitor filters with them.
+  await page.getByLabel('Topic').selectOption('Climate');
+  await expect(titles(page)).toHaveText(['Cycle paths']);
+});

@@ -9,7 +9,6 @@ import type {
   SearchBlockFormData,
   SearchBlockState,
   SearchFacetValue,
-  SearchSortOption,
 } from '@plone/types';
 import DefaultTemplate from '../Listing/DefaultTemplate';
 import ListingPagination from '../Listing/ListingPagination';
@@ -23,6 +22,7 @@ import {
   type SearchChoices,
 } from './address';
 import FiltersPanel from './FiltersPanel';
+import { getSortLabel } from './indexes';
 import SearchChips from './SearchChips';
 import SearchFilters from './SearchFilters';
 import SearchSelect from './SearchSelect';
@@ -43,11 +43,16 @@ export type SearchBlockProps = {
 
 /**
  * What the visitor chose, which the fields show at once. It starts again from
- * the address whenever that changes, also with the "Back" button.
+ * the address whenever that changes, also with the "Back" button, and when
+ * the filters change.
  */
 function useChoices(state: SearchBlockState) {
   const fromAddress = getChoices(state);
-  const key = getSearchParams(state, fromAddress).toString();
+  // An editor also adds filters, and changes their fields.
+  const key = [
+    getSearchParams(state, fromAddress),
+    ...state.facets.map(({ field, kind }) => `${field}:${kind}`),
+  ].join(' ');
   const [current, setCurrent] = useState({
     key,
     choices: fromAddress,
@@ -157,14 +162,6 @@ const SearchBlock = ({
       .filter(({ isDate }) => isDate)
       .map(({ value }) => value.replace(/^-/, '')),
   );
-  const getSortLabel = ({ value, title, isDate }: SearchSortOption) => {
-    const order = value.startsWith('-') ? 'descending' : 'ascending';
-    if (!isDate) return t(`blocks.search.sort.${order}`, { title });
-    return dates.size > 1
-      ? t(`blocks.search.sort.date-${order}`, { title })
-      : t(`blocks.search.sort.${order === 'descending' ? 'newest' : 'oldest'}`);
-  };
-
   // The results, in a variation of the Listing block. One that isn't
   // registered shows the default one.
   const listing = {
@@ -293,7 +290,7 @@ const SearchBlock = ({
               </option>
               {state.sortOptions.map((option) => (
                 <option key={option.value} value={option.value}>
-                  {getSortLabel(option)}
+                  {getSortLabel(option, t, dates.size > 1)}
                 </option>
               ))}
             </SearchSelect>

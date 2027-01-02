@@ -4,6 +4,19 @@ export interface GetQuerystringResponse {
   sortable_indexes: SortableIndexes;
 }
 
+/**
+ * What the editor and the blocks read of an index of the site, which can be
+ * one that an add-on adds.
+ */
+export interface QuerystringIndexInfo {
+  title?: string;
+  enabled?: boolean;
+  sortable?: boolean;
+  operations?: string[] | null;
+  vocabulary?: string | null;
+  values?: unknown;
+}
+
 interface Common {
   description: string;
   enabled: boolean;

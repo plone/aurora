@@ -3,6 +3,7 @@ import type {
   AvailableBlocks,
   BlockExtension,
   BlocksConfigData,
+  JSONSchema,
 } from '../config/Blocks';
 import type { IntlShape } from '../i18n';
 import type { Location, History } from '../router';
@@ -80,6 +81,8 @@ export interface SearchFacetSettings {
   /** Whether the visitor can choose several values. */
   multiple?: boolean;
   visibility?: SearchFacetVisibility;
+  /** The settings that its type adds. */
+  [x: string]: unknown;
 }
 
 export interface SearchBlockFormData extends BaseBlockFormData {
@@ -137,6 +140,8 @@ export interface SearchFacet {
   /** The values to choose from, in the order of the site. */
   options: SearchFacetOption[];
   value: SearchFacetValue;
+  /** What the block stores, with the settings that its type adds. */
+  settings?: SearchFacetSettings;
 }
 
 export interface SearchSortOption {
@@ -179,6 +184,16 @@ export interface SearchFacetType {
   kind: 'values' | 'dateRange' | 'boolean';
   /** Renders the fields, inside the `fieldset` of the filter. */
   template: React.ComponentType<SearchFacetTemplateProps>;
+  /**
+   * Adds the settings of the type to the form of a filter. It gets a schema
+   * without fields, and the filter as `formData`. The template finds them in
+   * `facet.settings`.
+   */
+  schemaEnhancer?: (args: {
+    schema: JSONSchema;
+    formData: SearchFacetSettings;
+    t: (key: string, options?: Record<string, unknown>) => string;
+  }) => JSONSchema;
 }
 
 /** The props of the `template` of a type of filter. */
@@ -192,7 +207,7 @@ export interface SearchFacetTemplateProps {
 
 /** The props of the `template` of a layout of the Search block. */
 export interface SearchLayoutProps {
-  /** The search field and its button, or nothing if the block hides them. */
+  /** The search field and its button. */
   form: React.ReactNode;
   /** The filters, as a list or as a row of menus, or nothing without any. */
   renderFilters: (placement: 'side' | 'top') => React.ReactNode;

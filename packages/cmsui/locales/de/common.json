@@ -499,10 +499,81 @@
         "limit": "Höchstens",
         "offset": "Die ersten überspringen",
         "offsetDescription": "Die Auflistung beginnt nach so vielen Ergebnissen. So setzt sie eine andere Auflistung mit derselben Abfrage fort.",
-        "all": "Alle"
+        "all": "Alle",
+        "search": {
+          "where": "Wo gesucht wird",
+          "empty": "Durchsucht die ganze Website. Fügen Sie Kriterien hinzu, um nur einen Teil davon zu durchsuchen.",
+          "field": "Inhalte durchsuchen, wenn",
+          "matches_one": "{{count}} Inhalt wird durchsucht",
+          "matches_other": "{{count}} Inhalte werden durchsucht"
+        }
       },
       "richtext": {
         "unsupported": "Dieser Text enthält Formatierungen, die der Editor nicht unterstützt: {{elements}}. Der Text bleibt erhalten, aber beim Bearbeiten geht diese Formatierung verloren."
+      },
+      "searchBlock": {
+        "filters": {
+          "title": "Filter für Besucher",
+          "untitled": "Filter {{position}}",
+          "settings": "Einstellungen des Filters",
+          "add": "Filter hinzufügen",
+          "done": "Fertig",
+          "startFrom": "Beginnen Sie mit",
+          "starters": {
+            "portal_type": "Typ",
+            "Subject": "Schlagwort",
+            "effective": "Veröffentlicht"
+          },
+          "field": "Filtern nach",
+          "fieldPlaceholder": "Feld auswählen…",
+          "label": "Beschriftung",
+          "labelDescription": "Ohne Angabe wird der Name des Feldes angezeigt.",
+          "showAs": "Anzeigen als",
+          "useType": "Anzeigen als: {{type}}",
+          "types": {
+            "selectFacet": "Dropdown",
+            "checkboxFacet": "Kontrollkästchen",
+            "daterangeFacet": "Daten, von und bis",
+            "toggleFacet": "Ein Kontrollkästchen"
+          },
+          "several": "{{type}}, mehrere Werte",
+          "one": "{{type}}, ein Wert",
+          "multiple": "Mehrere auswählen",
+          "visible": "Sichtbar",
+          "visibility": {
+            "always": "Immer",
+            "advanced": "Unter „Weitere Filter“",
+            "hidden": "Nur über einen Link",
+            "alwaysHint": "Besucher sehen ihn bei den anderen Filtern.",
+            "advancedHint": "Besucher sehen ihn, wenn sie „Weitere Filter“ öffnen.",
+            "hiddenHint": "Besucher sehen ihn nicht, aber ein Link zur Seite kann ihn verwenden."
+          },
+          "groupTitle": "Titel der Filter",
+          "problems": {
+            "noField": "Wählen Sie das Feld zum Filtern aus, oder entfernen Sie diesen Filter.",
+            "unknownField": "Diese Website hat kein Feld „{{field}}“ mehr. Besucher sehen diesen Filter nicht.",
+            "repeated": "Ein anderer Filter verwendet dasselbe Feld. Besucher sehen nur den ersten.",
+            "inQuery": "„Wo gesucht wird“ verwendet dieses Feld so, dass ein Filter es nicht eingrenzen kann. Besucher sehen diesen Filter nicht.",
+            "unsuited": "Dieses Feld kann nicht so angezeigt werden. Öffnen Sie den Filter, um es zu ändern."
+          },
+          "summary": {
+            "advanced": "Weitere Filter",
+            "hidden": "Nur per Link"
+          }
+        },
+        "order": {
+          "title": "Reihenfolge",
+          "start": "Anfangs sortiert nach",
+          "startDescription": "Wenn Besucher Wörter eingeben, kommen die relevantesten Ergebnisse zuerst.",
+          "none": "Keine bestimmte Reihenfolge",
+          "choices": "Besucher können auch sortieren nach",
+          "choicesDescription": "Jedes bietet beide Richtungen, etwa neueste und älteste zuerst."
+        },
+        "results": {
+          "title": "Ergebnisse",
+          "showAs": "Anzeigen als",
+          "total": "Anzahl der Ergebnisse"
+        }
       }
     },
     "saveFailed": "Speichern fehlgeschlagen",

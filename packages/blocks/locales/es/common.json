@@ -58,7 +58,9 @@
         "date-descending": "{{title}}, más recientes primero",
         "date-ascending": "{{title}}, más antiguos primero",
         "ascending": "{{title}}, de la A a la Z",
-        "descending": "{{title}}, de la Z a la A"
+        "descending": "{{title}}, de la Z a la A",
+        "position-ascending": "{{title}}",
+        "position-descending": "{{title}}, al revés"
       }
     },
     "maps": {

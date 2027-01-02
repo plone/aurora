@@ -16,7 +16,8 @@ type ItemActionsProps = {
   title: string;
   index: number;
   count: number;
-  canDuplicate: boolean;
+  /** Without it, the menu doesn't offer to duplicate the item. */
+  canDuplicate?: boolean;
   isDisabled?: boolean;
   onAction: (action: ItemAction) => void;
 };
@@ -48,7 +49,7 @@ export function ItemActions({
   const disabledKeys: ItemAction[] = [];
   if (index === 0) disabledKeys.push('moveUp');
   if (index === count - 1) disabledKeys.push('moveDown');
-  if (!canDuplicate) disabledKeys.push('duplicate');
+  if (canDuplicate === false) disabledKeys.push('duplicate');
 
   return (
     <MenuTrigger placement="bottom end">
@@ -74,13 +75,15 @@ export function ItemActions({
           <ArrowdownIcon className="size-4" />
           {t('cmsui.widgets.objectList.moveDown')}
         </MenuItem>
-        <MenuItem
-          id="duplicate"
-          textValue={t('cmsui.widgets.objectList.duplicate')}
-        >
-          <CopyIcon className="size-4" />
-          {t('cmsui.widgets.objectList.duplicate')}
-        </MenuItem>
+        {canDuplicate !== undefined && (
+          <MenuItem
+            id="duplicate"
+            textValue={t('cmsui.widgets.objectList.duplicate')}
+          >
+            <CopyIcon className="size-4" />
+            {t('cmsui.widgets.objectList.duplicate')}
+          </MenuItem>
+        )}
         <MenuItem
           id="remove"
           textValue={t('cmsui.widgets.objectList.remove')}

@@ -14,13 +14,13 @@ const TEXT = 'SearchableText';
 
 const ANY = `${OPERATION}selection.any`;
 const NONE = `${OPERATION}selection.none`;
-const IS_TRUE = `${OPERATION}boolean.isTrue`;
+export const IS_TRUE = `${OPERATION}boolean.isTrue`;
 const IS_FALSE = `${OPERATION}boolean.isFalse`;
 const LARGER_THAN = `${OPERATION}date.largerThan`;
 const LESS_THAN = `${OPERATION}date.lessThan`;
 
 /** The operations that find the content with any of the values. */
-const ANY_OPERATIONS = [
+export const ANY_OPERATIONS = [
   'selection.any',
   'selection.is',
   'list.contains',

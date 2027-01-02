@@ -8,7 +8,7 @@ import {
 } from 'react';
 import { atom, useAtomValue } from 'jotai';
 import { useTranslation } from 'react-i18next';
-import { Button, useDragAndDrop } from 'react-aria-components';
+import { Button } from 'react-aria-components';
 import { useResizeObserver } from 'usehooks-ts';
 import { twMerge } from 'tailwind-merge';
 import { FormProvider } from '@plone/helpers';
@@ -18,7 +18,6 @@ import { ObjectFields } from '../ObjectWidget/ObjectFields';
 import { useWidgetForm } from '../ObjectWidget/useWidgetForm';
 import {
   cellText,
-  dropIndex,
   duplicateItem,
   itemKeys,
   moveItem,
@@ -39,6 +38,7 @@ import { ObjectListRows } from './ObjectListRows';
 import { ObjectListTable } from './ObjectListTable';
 import { ItemDialog } from './ItemDialog';
 import { RemoveItemDialog } from './RemoveItemDialog';
+import { useItemReorder } from './useItemReorder';
 
 /** How a column's cells render an item's value. Other columns show text. */
 export type CellRenderer = (value: unknown, item: ObjectListItem) => ReactNode;
@@ -75,7 +75,6 @@ export type ObjectListWidgetProps = FormWidgetProps<ObjectListItem[] | null> & {
 // Below this width, the table shows its items as a list of rows, as in the
 // sidebar: 28rem.
 const NARROW_TABLE = 448;
-const DRAG_TYPE = 'application/x-plone-object-list-item';
 
 /**
  * Edits a list of objects whose fields a schema describes, such as the
@@ -235,22 +234,11 @@ export function ObjectListWidget(props: ObjectListWidgetProps) {
 
   // An open item's fields take the pointer, so rows drag only while every
   // item is closed. The menu still moves them.
-  const { dragAndDropHooks } = useDragAndDrop({
+  const { dragAndDropHooks } = useItemReorder({
+    keys,
+    titleAt,
     isDisabled: isDisabled || items.length < 2 || expanded !== null,
-    getItems: (dragged) =>
-      [...dragged].map((key) => ({
-        [DRAG_TYPE]: String(key),
-        'text/plain': titleAt(keys.indexOf(String(key))),
-      })),
-    acceptedDragTypes: [DRAG_TYPE],
-    onReorder: (event) => {
-      const moved = [...event.keys][0];
-      const from = keys.indexOf(String(moved));
-      const target = keys.indexOf(String(event.target.key));
-      if (from < 0 || target < 0) return;
-      const to = dropIndex(from, target, event.target.dropPosition);
-      if (to !== from) change(moveItem(items, from, to));
-    },
+    onMove: (from, to) => change(moveItem(items, from, to)),
   });
 
   // The table becomes a list of rows where it has no room, as in the sidebar.
